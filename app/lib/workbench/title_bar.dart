@@ -24,6 +24,7 @@ import 'sidebar_position.dart';
 import 'window_caption_button.dart';
 import 'window_chrome_configuration.dart';
 import 'window_chrome_driver.dart';
+import '../theme/workbench_typography.dart';
 
 enum TitleMenuItemKind { command, submenu, separator }
 
@@ -720,7 +721,9 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                            fontSize: 13, color: text),
+                                          fontSize: WorkbenchFontSizes.statusBar,
+                                          color: text,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1683,11 +1686,11 @@ class _MenuButton extends StatelessWidget {
   final VoidCallback? onClose;
 
   static const ButtonStyle _barButtonStyle = ButtonStyle(
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 10)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
     minimumSize: WidgetStatePropertyAll(Size(0, 35)),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     visualDensity: VisualDensity.compact,
-    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: WorkbenchFontSizes.base)),
   );
 
   static const MenuStyle _popupMenuStyle = MenuStyle(
@@ -1699,7 +1702,7 @@ class _MenuButton extends StatelessWidget {
     minimumSize: WidgetStatePropertyAll(Size(180, 34)),
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
     visualDensity: VisualDensity.compact,
-    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: WorkbenchFontSizes.base)),
   );
 
   @override
@@ -1990,5 +1993,5 @@ const ButtonStyle _layoutControlsMenuItemStyle = ButtonStyle(
   minimumSize: WidgetStatePropertyAll(Size(180, 34)),
   padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
   visualDensity: VisualDensity.compact,
-  textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+  textStyle: WidgetStatePropertyAll(TextStyle(fontSize: WorkbenchFontSizes.base)),
 );

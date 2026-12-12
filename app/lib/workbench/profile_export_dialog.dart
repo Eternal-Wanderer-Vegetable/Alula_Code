@@ -8,6 +8,7 @@ import 'profile_gist_export.dart';
 import 'profile_gist_export_dialog.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
+import '../theme/workbench_typography.dart';
 
 class ProfileExportDialog extends StatefulWidget {
   const ProfileExportDialog({
@@ -169,7 +170,7 @@ class _ProfileExportDialogState extends State<ProfileExportDialog> {
                     child: SelectableText(
                       preview,
                       key: const ValueKey('profile-export-preview'),
-                      style: const TextStyle(fontFamily: 'monospace'),
+                      style: WorkbenchFonts.monospaceText(),
                     ),
                   ),
                 ),

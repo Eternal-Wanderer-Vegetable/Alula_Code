@@ -7847,6 +7847,18 @@
       "evidence": "固定版 Windows 桌面与 Alula 共用 Unicode 夹具。改词和取消复验真实子进程回收与当前正文，见 docs/diagnostics/2026-12-07-p06/issue-119-search-editor-rerun.md。",
       "track": "vscode-builtin-parity",
       "phase": "P06"
+    },
+    {
+      "id": "feat-614",
+      "name": "P05.514 工作台字体族与字号对齐（简体中文）",
+      "description": "按固定 Code-OSS 的 :lang(zh-Hans) 字体栈与 EDITOR_FONT_DEFAULTS 统一 UI、编辑器与等宽文本字体，修正实测字号偏差，并以文档和守护测试防止回归。",
+      "dependencies": [
+        "feat-564"
+      ],
+      "status": "done",
+      "evidence": "字体族与字号统一到 app/lib/theme/workbench_typography.dart，规范与实测见 docs/12-字体规范.md。固定 Code-OSS 4bda7217 在 Windows 以 CDP CSS.getPlatformFontsForNode 实测 lang=en 与 lang=zh-Hans：UI 中文字形 Microsoft YaHei（en 下为系统回退 Noto Sans SC），编辑器 Consolas 栈中的中文字形为 NSimSun；原始数据 docs/diagnostics/2026-12-12-fonts/。Windows bash init.sh：cargo fmt --check、cargo test、clippy -D warnings、build_core 全部通过；flutter analyze 0 issues；flutter test 2,896 通过、56 跳过、2 失败（parity_cfg_07 窗口标题模板与 parity_thm_08 产品图标字体源顺序；未修改的 main 在本机同样 3/3 失败，main CI 通过，属本机环境问题）。新增守护 app/test/workbench_typography_test.dart。未做 Release 像素复拍；macOS 与 Linux 未实测，预览类界面字号未对照，缺口见 docs/12 §5。",
+      "track": "vscode-builtin-parity",
+      "phase": "P05"
     }
   ],
   "active_track": "vscode-builtin-parity",

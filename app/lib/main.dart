@@ -37,6 +37,7 @@ import 'workbench/window_open_routing.dart';
 import 'workbench/workbench_page.dart';
 import 'workbench/workbench_colors.dart';
 import 'workbench/workspace_file.dart';
+import 'theme/workbench_typography.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -402,7 +403,7 @@ class _AlulaAppState extends State<AlulaApp> {
     return MaterialApp(
       title: 'Alula Code',
       themeAnimationDuration: Duration.zero,
-      theme: ThemeData(
+      theme: withWorkbenchTypography(ThemeData(
         brightness: Brightness.dark,
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFF14161A),
@@ -420,7 +421,7 @@ class _AlulaAppState extends State<AlulaApp> {
             side: _colors.borderSide('menu.border'),
           ),
         ),
-      ),
+      )),
       home: WindowChromeConfigurationScope(
         configuration: windowChrome,
         child: WorkbenchPage(

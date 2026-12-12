@@ -28,6 +28,9 @@
    不允许放宽容忍度。
 5. **内存预算是设计约束**（docs/04）：避免无界缓存与常驻轮询；LSP/子进程按需启停、
    关闭工作区必须退出；新增常驻结构要在 mem-probe 基准里可见。
+6. **字体只走 token**（docs/12）：字体族/字号统一由 `app/lib/theme/workbench_typography.dart`
+   提供，按固定 Code-OSS 的简体中文（`:lang(zh-Hans)`）栈对齐；禁止在 widget 中写字面族名
+   （尤其 `'monospace'`），新字号先在 docs/12 登记参考实测值。
 
 ## 完成定义（DoD）— 提交前全部通过
 

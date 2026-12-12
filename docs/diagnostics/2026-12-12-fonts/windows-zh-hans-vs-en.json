@@ -1,0 +1,999 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "probedAt": "2026-12-12T01:39:48.721Z",
+  "langs": {
+    "en": {
+      "editorLineCjk": {
+        "text": "let 变量 = \"你好，世界\";",
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "19px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 14
+          },
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 20
+          }
+        ]
+      },
+      "editorLineCommentCjk": {
+        "text": "// 中文注释：字体对照 sample",
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "19px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 18
+          },
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 20
+          }
+        ]
+      },
+      "editorLineAscii": null,
+      "explorerRowCjk": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 4
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 8
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 22
+          }
+        ]
+      },
+      "tabLabelCjk": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "nodeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 4
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 4
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          }
+        ]
+      },
+      "breadcrumbCjk": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 4
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 8
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 22
+          }
+        ]
+      },
+      "statusBarItem": {
+        "text": "",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "sidebarTitle": {
+        "text": "Explorer",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "600",
+        "lineHeight": "32px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ]
+      },
+      "paneHeader": {
+        "text": "ws",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "600",
+        "lineHeight": "28px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ]
+      },
+      "activityBadgeOrTitle": {
+        "text": "ws",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 2
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ]
+      },
+      "menubarItem": {
+        "text": "File",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 5
+          }
+        ]
+      },
+      "statusBarText": {
+        "text": " 0  0",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 5
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 5
+          },
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ]
+      },
+      "lineNumber": {
+        "text": "1",
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "19px",
+        "nodeFonts": [
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "explorerRow": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "seti",
+            "postScriptName": "seti",
+            "isCustomFont": true,
+            "glyphCount": 1
+          },
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 8
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 22
+          }
+        ]
+      },
+      "tabDescriptionOrLabel": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "nodeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 4
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Noto Sans SC",
+            "postScriptName": "Noto-Sans-SC",
+            "isCustomFont": false,
+            "glyphCount": 4
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          }
+        ]
+      },
+      "panelTab": {
+        "text": "Problems",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ]
+      },
+      "panelBody": {
+        "text": "Drag a view here to display.Terminal.xterm .xterm-scrollable",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "18.2px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "terminalOrOutput": null,
+      "quickInputBox": {
+        "text": "",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "18.2px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "quickInputRow": {
+        "text": "Accounts: Manage Accounts",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 25
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 50
+          }
+        ]
+      },
+      "quickInputDescription": null,
+      "quickInputKeybinding": {
+        "text": "Ctrl",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "11px",
+        "fontWeight": "400",
+        "lineHeight": "10px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ]
+      },
+      "workbenchRoot": {
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", sans-serif",
+        "fontSize": "13px",
+        "monospace": "Consolas, \"Courier New\", monospace",
+        "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium noauxiliarybar floating-panels panel-position-bottom panel-alignment-center file-icons-enabled vs-dark vscode-theme-defaults-themes-dark_modern-json modern-ui-frosted-glass floating-panel-outer-right sash-grippers-hidden"
+      },
+      "editorConfig": {
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "lineHeight": "19px",
+        "letterSpacing": "normal"
+      }
+    },
+    "zh-Hans": {
+      "editorLineCjk": {
+        "text": "let 变量 = \"你好，世界\";",
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "19px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 20
+          },
+          {
+            "familyName": "NSimSun",
+            "postScriptName": "NSimSun",
+            "isCustomFont": false,
+            "glyphCount": 14
+          }
+        ]
+      },
+      "editorLineCommentCjk": {
+        "text": "// 中文注释：字体对照 sample",
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "19px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 20
+          },
+          {
+            "familyName": "NSimSun",
+            "postScriptName": "NSimSun",
+            "isCustomFont": false,
+            "glyphCount": 18
+          }
+        ]
+      },
+      "editorLineAscii": null,
+      "explorerRowCjk": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 22
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ]
+      },
+      "tabLabelCjk": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ]
+      },
+      "breadcrumbCjk": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 22
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ]
+      },
+      "statusBarItem": {
+        "text": "",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "sidebarTitle": {
+        "text": "Explorer",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "600",
+        "lineHeight": "32px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ]
+      },
+      "paneHeader": {
+        "text": "ws",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "600",
+        "lineHeight": "28px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI Semibold",
+            "postScriptName": "SegoeUI-Semibold",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ]
+      },
+      "activityBadgeOrTitle": {
+        "text": "ws",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 2
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ]
+      },
+      "menubarItem": {
+        "text": "File",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 5
+          }
+        ]
+      },
+      "statusBarText": {
+        "text": " 0  0",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 5
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 5
+          },
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ]
+      },
+      "lineNumber": {
+        "text": "1",
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "19px",
+        "nodeFonts": [
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Consolas",
+            "postScriptName": "Consolas",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "explorerRow": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "seti",
+            "postScriptName": "seti",
+            "isCustomFont": true,
+            "glyphCount": 1
+          },
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 22
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ]
+      },
+      "tabDescriptionOrLabel": {
+        "text": "示例文件 sample.txt",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei",
+            "postScriptName": "MicrosoftYaHei",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ]
+      },
+      "panelTab": {
+        "text": "Problems",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 8
+          }
+        ]
+      },
+      "panelBody": {
+        "text": "Drag a view here to display.Terminal.xterm .xterm-scrollable",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "18.2px",
+        "nodeFonts": [],
+        "subtreeFonts": [
+          {
+            "familyName": "codicon",
+            "postScriptName": "codicon",
+            "isCustomFont": true,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "terminalOrOutput": null,
+      "quickInputBox": {
+        "text": "",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "18.2px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ]
+      },
+      "quickInputRow": {
+        "text": "Accounts: Manage Accounts",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "22px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 25
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 50
+          }
+        ]
+      },
+      "quickInputDescription": null,
+      "quickInputKeybinding": {
+        "text": "Ctrl",
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "11px",
+        "fontWeight": "400",
+        "lineHeight": "10px",
+        "nodeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ],
+        "subtreeFonts": [
+          {
+            "familyName": "Segoe UI",
+            "postScriptName": "SegoeUI",
+            "isCustomFont": false,
+            "glyphCount": 4
+          }
+        ]
+      },
+      "workbenchRoot": {
+        "fontFamily": "\"Segoe WPC\", \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "monospace": "Consolas, \"Courier New\", monospace",
+        "classes": "monaco-enable-motion modern-ui modern-ui-tabs modern-ui-connected-editor-tabs modern-ui-notifications-dialogs monaco-workbench windows chromium noauxiliarybar floating-panels panel-position-bottom panel-alignment-center file-icons-enabled vs-dark vscode-theme-defaults-themes-dark_modern-json modern-ui-frosted-glass floating-panel-outer-right sash-grippers-hidden"
+      },
+      "editorConfig": {
+        "fontFamily": "Consolas, \"Courier New\", monospace",
+        "fontSize": "14px",
+        "lineHeight": "19px",
+        "letterSpacing": "normal"
+      }
+    }
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) code-oss-dev/1.145.0 Chrome/150.0.7871.250 Electron/43.8.3 Safari/537.36"
+}

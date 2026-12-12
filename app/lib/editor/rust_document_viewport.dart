@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SelectedContent;
 
 import '../bridge/alula_core.dart';
+import '../theme/workbench_typography.dart';
 
 const int rustViewportLinesPerPage = 32;
 const int rustViewportLineWindowUtf16 = 2048;
@@ -146,9 +147,10 @@ class _RustDocumentViewportState extends State<RustDocumentViewport> {
                             child: Text(
                               '${line.line + 1}',
                               textAlign: TextAlign.right,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Color(0xFF858585),
-                                fontFamily: 'monospace',
+                                fontFamily: WorkbenchFonts.editorFamily(),
+                                fontFamilyFallback: WorkbenchFonts.editorFallback(),
                                 fontSize: 12,
                               ),
                             ),
@@ -164,9 +166,10 @@ class _RustDocumentViewportState extends State<RustDocumentViewport> {
                                   'rust-viewport-${widget.viewId}-line-${line.line}',
                                 ),
                                 maxLines: 1,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Color(0xFFD4D4D4),
-                                  fontFamily: 'monospace',
+                                  fontFamily: WorkbenchFonts.editorFamily(),
+                                  fontFamilyFallback: WorkbenchFonts.editorFallback(),
                                   fontSize: 13,
                                 ),
                               ),

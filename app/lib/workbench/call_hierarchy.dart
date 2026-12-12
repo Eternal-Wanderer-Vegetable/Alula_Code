@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../bridge/alula_core.dart' show HierarchyDirection;
 import 'definition_peek.dart' show DefinitionPeekLine;
+import '../theme/workbench_typography.dart';
 
 class CallHierarchyRow {
   const CallHierarchyRow({
@@ -365,7 +366,11 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                     TextSpan(text: line.text.substring(end)),
                   ],
                 ),
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: TextStyle(
+                  fontFamily: WorkbenchFonts.editorFamily(),
+                  fontFamilyFallback: WorkbenchFonts.editorFallback(),
+                  fontSize: 12,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.clip,
               );

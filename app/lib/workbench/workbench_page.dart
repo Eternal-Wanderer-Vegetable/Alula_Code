@@ -232,6 +232,7 @@ import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
 import 'modal_editor.dart';
+import '../theme/workbench_typography.dart';
 
 /// 语法 token 颜色（VS Code Dark+ 风格）。
 const Map<String, Color> _tokenColors = {
@@ -5276,7 +5277,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         autofocus: true,
         semanticsLabel: '${view.name} 比较修改侧编辑器',
         rangeDecorations: decorations,
-        style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+        style: workbenchEditorTextStyle(
+          Theme.of(context).platform,
+          WorkbenchColors.of(context),
+        ),
         onDelta: (delta) {
           if (binding.isDisposed ||
               !identical(_snapshotCompareViews[view], binding) ||
@@ -24753,7 +24757,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 scrollController: doc.editorScrollController,
                 tabSize: doc.tabSize,
                 semanticsLabel: '${doc.name} 模态编辑器',
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: workbenchEditorTextStyle(
+                  Theme.of(context).platform,
+                  WorkbenchColors.of(context),
+                ),
                 rangeDecorations: scope == null
                     ? const []
                     : _diagnosticDecorationsFor(doc, markers: markers),
@@ -39711,8 +39718,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 SelectableText(_loadError,
-                    style:
-                        const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                    style: WorkbenchFonts.monospaceText(fontSize: 12)),
               ],
             ),
           ),
@@ -43142,15 +43148,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       style: TextStyle(
                         color: colors['sideBarTitle.foreground'] ??
                             colors['sideBar.foreground'] ?? colors.foreground,
-                        fontFamily: switch (platform) {
-                          TargetPlatform.linux => 'system-ui',
-                          TargetPlatform.windows => 'Segoe UI',
-                          _ => null,
-                        },
-                        fontFamilyFallback: platform == TargetPlatform.windows
-                            ? const ['Microsoft YaHei']
-                            : null,
-                        fontSize: 12,
+                        fontFamily: WorkbenchFonts.uiFamily(platform),
+                        fontFamilyFallback: WorkbenchFonts.uiFallback(platform),
+                        fontSize: WorkbenchFontSizes.viewTitle,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0,
                       ),
@@ -53318,8 +53318,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       child: SelectableText.rich(
         TextSpan(
           children: spans,
-          style: const TextStyle(
-              fontFamily: 'monospace', fontSize: 12, height: 1.4),
+          style: WorkbenchFonts.monospaceText(fontSize: 12)
+              .copyWith(height: 1.4),
         ),
       ),
     );

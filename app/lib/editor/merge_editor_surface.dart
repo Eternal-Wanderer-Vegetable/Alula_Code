@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../bridge/alula_core.dart';
 import 'package:flutter/material.dart';
+import '../theme/workbench_typography.dart';
 
 enum MergeEditorLayout { mixed, columns }
 
@@ -316,8 +317,9 @@ class _MergeSourcePane extends StatelessWidget {
           child: SelectableText(
             text,
             key: ValueKey('merge-editor-source-text-${title.toLowerCase()}'),
-            style: const TextStyle(
-              fontFamily: 'monospace',
+            style: TextStyle(
+              fontFamily: WorkbenchFonts.editorFamily(),
+              fontFamilyFallback: WorkbenchFonts.editorFallback(),
               fontSize: 12,
               height: 1.45,
               color: Color(0xFFD4D4D4),

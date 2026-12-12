@@ -14,6 +14,7 @@ import '../bridge/alula_core.dart';
 import '../editor/rust_text_input_field.dart' show editorFontFamilyFallbacks;
 import 'layout_store.dart' show minPeekHeightInLines, maxPeekHeightInLines;
 import 'pane_group_split.dart';
+import '../theme/workbench_typography.dart';
 
 typedef DefinitionPeekEntry = ({
   String path,
@@ -642,7 +643,7 @@ class _DefinitionPeekState extends State<DefinitionPeek> {
       text: TextSpan(
         text: ' ',
         style: baseStyle.copyWith(
-          fontFamily: 'monospace',
+          fontFamily: WorkbenchFonts.editorFamily(),
           fontFamilyFallback: editorFontFamilyFallbacks,
         ),
       ),
@@ -1036,7 +1037,11 @@ class _DefinitionPeekState extends State<DefinitionPeek> {
         }
         final text = Text.rich(
           TextSpan(
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+            style: TextStyle(
+              fontFamily: WorkbenchFonts.editorFamily(),
+              fontFamilyFallback: WorkbenchFonts.editorFallback(),
+              fontSize: 12,
+            ),
             children: [
               for (final line in lines) ...[
                 TextSpan(

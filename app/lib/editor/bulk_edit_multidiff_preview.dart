@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'bulk_edit_multidiff_projection.dart';
 import 'diff_view_model.dart';
 import 'word_diff.dart';
+import '../theme/workbench_typography.dart';
 
 /// Opens a transient, read-only Multi Diff surface for a frozen projection.
 Future<void> showBulkEditMultiDiffPreview({
@@ -414,7 +415,8 @@ class _BulkEditMultiDiffPreviewState extends State<BulkEditMultiDiffPreview> {
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
-                  fontFamily: 'monospace',
+                  fontFamily: WorkbenchFonts.editorFamily(),
+                  fontFamilyFallback: WorkbenchFonts.editorFallback(),
                   fontSize: 11,
                 ),
               ),
@@ -427,7 +429,8 @@ class _BulkEditMultiDiffPreviewState extends State<BulkEditMultiDiffPreview> {
                   TextSpan(
                     style: TextStyle(
                       color: colors.onSurface,
-                      fontFamily: 'monospace',
+                      fontFamily: WorkbenchFonts.editorFamily(),
+                      fontFamilyFallback: WorkbenchFonts.editorFallback(),
                       fontSize: 12,
                     ),
                     children: _wordSpans(

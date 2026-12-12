@@ -43,6 +43,7 @@ import 'system_wide_keybindings.dart';
 import 'window_caption_button.dart';
 import 'window_chrome_configuration.dart';
 import 'workbench_colors.dart';
+import '../theme/workbench_typography.dart';
 
 const auxiliaryWorkbenchThemeMethod = 'alula_auxiliary_workbench_theme_v1';
 const auxiliaryLockedScrollingMethod = 'alula_locked_scrolling_v1';
@@ -3023,7 +3024,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       themeAnimationDuration: Duration.zero,
-      theme: ThemeData.dark(useMaterial3: false).copyWith(extensions: [_colors]),
+      theme: withWorkbenchTypography(
+        ThemeData.dark(useMaterial3: false).copyWith(extensions: [_colors]),
+      ),
       builder: (context, child) => FileIconThemeScope(
         themeId: _fileIconThemeId,
         child: CallbackShortcuts(

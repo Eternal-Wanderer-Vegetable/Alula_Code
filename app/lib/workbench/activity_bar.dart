@@ -15,6 +15,7 @@ import 'layout_model.dart';
 import 'product_icon_theme.dart';
 import 'product_icons.dart';
 import 'workbench_colors.dart';
+import '../theme/workbench_typography.dart';
 
 /// A built-in view dragged from an Activity Bar item.
 class ActivityBarViewDrag {
@@ -133,7 +134,7 @@ class _ActivityBarState extends State<ActivityBar> {
           minimumSize: WidgetStatePropertyAll(Size(190, 34)),
           padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
           visualDensity: VisualDensity.compact,
-          textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+          textStyle: WidgetStatePropertyAll(TextStyle(fontSize: WorkbenchFontSizes.base)),
         ),
       );
 
