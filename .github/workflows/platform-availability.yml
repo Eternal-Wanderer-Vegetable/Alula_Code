@@ -175,11 +175,30 @@ jobs:
   windows:
     name: Windows x64 build and launch smoke
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - name: Provide Windows ZIP extraction for Flutter setup
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          tools_dir="$(mktemp -d)"
+          cat > "$tools_dir/unzip" <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          # flutter-action extracts the SDK with unzip -q -o ZIP -d DEST.
+          if [[ $# != 5 || $1 != -q || $2 != -o || $4 != -d ]]; then
+            echo 'Expected unzip -q -o ZIP -d DEST' >&2
+            exit 2
+          fi
+          exec "$(cygpath -ua "$WINDIR")/System32/tar.exe" -xf "$3" -C "$5"
+          SCRIPT
+          chmod +x "$tools_dir/unzip"
+          cygpath -wa "$tools_dir" >> "$GITHUB_PATH"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.8
@@ -219,9 +238,12 @@ jobs:
         working-directory: app
       - name: Add Rust core DLL
         id: windows_core_bundle
+        if: ${{ always() && !cancelled() && steps.build_rust_core.outcome == 'success' && steps.windows_release.outcome == 'success' }}
         shell: pwsh
         run: Copy-Item app/native/alula_core.dll app/build/windows/x64/runner/Release/ -Force
       - name: Launch Windows app and capture visible client area
+        id: windows_client_smoke
+        if: ${{ always() && !cancelled() && steps.windows_core_bundle.outcome == 'success' }}
         shell: powershell
         run: |
           Add-Type -AssemblyName System.Drawing
@@ -726,13 +748,15 @@ jobs:
             }
             $process.Refresh()
             $exitCode = if ($process.HasExited) { $process.ExitCode } else { $null }
-            $metadata = Get-Content $metadataPath -Raw | ConvertFrom-Json
-            $gracefulClose = $wmCloseSent -and !$closeTimedOut -and $exitCode -eq 0
-            $metadata | Add-Member -NotePropertyName wmClosePosted -NotePropertyValue $wmCloseSent -Force
-            $metadata | Add-Member -NotePropertyName closeTimedOut -NotePropertyValue $closeTimedOut -Force
-            $metadata | Add-Member -NotePropertyName gracefulClose -NotePropertyValue $gracefulClose -Force
-            $metadata | Add-Member -NotePropertyName exitCode -NotePropertyValue $exitCode -Force
-            $metadata | ConvertTo-Json -Depth 4 | Set-Content -Path $metadataPath -Encoding UTF8
+            if ($metadataPath -and (Test-Path -LiteralPath $metadataPath)) {
+              $metadata = Get-Content $metadataPath -Raw | ConvertFrom-Json
+              $gracefulClose = $wmCloseSent -and !$closeTimedOut -and $exitCode -eq 0
+              $metadata | Add-Member -NotePropertyName wmClosePosted -NotePropertyValue $wmCloseSent -Force
+              $metadata | Add-Member -NotePropertyName closeTimedOut -NotePropertyValue $closeTimedOut -Force
+              $metadata | Add-Member -NotePropertyName gracefulClose -NotePropertyValue $gracefulClose -Force
+              $metadata | Add-Member -NotePropertyName exitCode -NotePropertyValue $exitCode -Force
+              $metadata | ConvertTo-Json -Depth 4 | Set-Content -Path $metadataPath -Encoding UTF8
+            }
           }
       - name: Run P03.7 Windows desktop interaction suite
         id: windows_p037
@@ -759,7 +783,7 @@ jobs:
         working-directory: app
         run: flutter test --no-pub -d windows --reporter expanded integration_test/editor_clipboard_desktop_test.dart
       - name: Verify Windows accessibility tree and smoke lifecycle
-        if: always()
+        if: ${{ always() && !cancelled() && steps.windows_client_smoke.outcome == 'success' }}
         shell: pwsh
         run: |
           $metadataPath = Join-Path $env:RUNNER_TEMP 'alula-windows-client.json'
@@ -781,6 +805,19 @@ jobs:
           if ($metadata.closeTimedOut) { throw "Alula did not exit within 10 seconds after WM_CLOSE" }
           if ($metadata.exitCode -ne 0) { throw "Alula exited after WM_CLOSE with code $($metadata.exitCode)" }
           if (!$metadata.gracefulClose) { throw "Alula did not complete a graceful WM_CLOSE exit" }
+      - name: Run persistent P07 Windows breadcrumb and paste regressions
+        if: ${{ always() && !cancelled() && steps.build_rust_core.outcome == 'success' && steps.windows_release.outcome == 'success' }}
+        shell: pwsh
+        working-directory: app
+        run: |
+          $env:ALULA_CORE_PATH = (Resolve-Path native/alula_core.dll).Path
+          $failures = @()
+          foreach ($test in 'breadcrumb_settings_desktop_test.dart', 'resource_paste_settings_desktop_test.dart') {
+            flutter test --no-pub -d windows --reporter expanded "integration_test/$test" 2>&1 |
+              Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP "$test.log")
+            if ($LASTEXITCODE -ne 0) { $failures += $test }
+          }
+          if ($failures.Count) { throw "Failed P07 desktop tests: $($failures -join ', ')" }
       - name: Launch Windows native-titlebar mode and close gracefully
         shell: pwsh
         run: |
@@ -810,6 +847,8 @@ jobs:
             app/build/windows/x64/runner/Release
             ${{ runner.temp }}/alula-windows-client.png
             ${{ runner.temp }}/alula-windows-client.json
+            ${{ runner.temp }}/breadcrumb_settings_desktop_test.dart.log
+            ${{ runner.temp }}/resource_paste_settings_desktop_test.dart.log
 
   macos:
     name: macOS build, launch smoke, and app package

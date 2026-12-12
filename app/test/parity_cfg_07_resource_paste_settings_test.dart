@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:super_clipboard/super_clipboard.dart';
 
 import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
@@ -37,7 +38,9 @@ void resourcePasteSettingsTests({bool native = false}) {
     addTearDown(() async {
       EditorClipboard.readForPasteAsOverrideForTesting = savedOverride;
       EditorClipboard.forceFlutterClipboardFallbackForTesting = savedFallback;
-      messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      if (!native) {
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      }
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       await tester.runAsync(() => deleteWatchedFixture(home));
@@ -71,11 +74,23 @@ void resourcePasteSettingsTests({bool native = false}) {
       html: '<b>Markup</b>',
       uriList: clipboardUri.toString(),
     );
-    EditorClipboard.forceFlutterClipboardFallbackForTesting = true;
-    EditorClipboard.readForPasteAsOverrideForTesting = () async => payload;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      return call.method == 'Clipboard.getData' ? {'text': plainText} : null;
-    });
+    if (native) {
+      final item = DataWriterItem()
+        ..add(Formats.plainText(plainText))
+        ..add(Formats.htmlText(payload.html!))
+        ..add(EditorClipboard.uriListFormat(payload.uriList!));
+      await SystemClipboard.instance!.write([item]);
+      final actual = await EditorClipboard.readForPasteAs();
+      expect(actual?.text, plainText);
+      expect(actual?.html, contains(payload.html!));
+      expect(actual?.uriList?.trim(), payload.uriList);
+    } else {
+      EditorClipboard.forceFlutterClipboardFallbackForTesting = true;
+      EditorClipboard.readForPasteAsOverrideForTesting = () async => payload;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        return call.method == 'Clipboard.getData' ? {'text': plainText} : null;
+      });
+    }
 
     const leftSettings = 'left/.vscode/settings.json';
     Map<String, Object?> leftConfig(String selector) => {

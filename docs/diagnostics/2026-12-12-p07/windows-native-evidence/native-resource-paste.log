@@ -1,0 +1,4 @@
+00:00 +0: loading C:/Users/Vegetable/.codex/worktrees/issue-370/Alula_Code/app/integration_test/resource_paste_settings_desktop_test.dart
+00:00 +0: CFG-07 routes the same clipboard through resource paste settings (variant: TargetPlatform.windows)
+00:11 +1: (tearDownAll)
+00:11 +1: All tests passed!

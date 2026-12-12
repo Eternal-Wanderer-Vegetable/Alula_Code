@@ -1,0 +1,7 @@
+{
+  "appSoSha256": "015dc9aad62420160ad3304a6d5fd7e516d495891fa885d103ca994761555242",
+  "input": "Windows keybd_event with scan codes and left Ctrl in the foreground Release window",
+  "removedCtrlJKeptPanelClosed": true,
+  "restoredCtrlJOpenedAndClosedPanel": true,
+  "exitCode": 0
+}

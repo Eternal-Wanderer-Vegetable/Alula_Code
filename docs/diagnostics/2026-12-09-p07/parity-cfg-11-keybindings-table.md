@@ -25,6 +25,8 @@ Windows `bash init.sh` 通过。Flutter 2,781 项通过、8 项跳过。Rust 格
 
 Windows Release 使用独立用户目录，在 1320×840 窗口内以键消息打开表格、按 End 到达未绑定行，再按 Escape 返回原文本页。已有 `native-table-top.png`、`native-table-end.png`、`native-table-closed.png` 三张原生窗口截图，视觉核对四列、表尾高亮和关闭后的编辑器。进程退出码为 0，`app.so` SHA-256 为 `bdad2d61104290dacb6a4faa5f3a364ec8ae00fa0e9f16e0213f58800cde1505`。构建日志包含 Cargokit 访问 AppData 的既有警告。
 
+原始 Windows 截图随 #370 归档。[表头](../2026-12-12-p07/windows-native-evidence/native-table-top.png) · [表尾](../2026-12-12-p07/windows-native-evidence/native-table-end.png) · [关闭后编辑器](../2026-12-12-p07/windows-native-evidence/native-table-closed.png)
+
 在独立配置目录启动空工作台，以 `mem-probe` 每秒采样进程树 Private Bytes，共 30 秒。每条样本含一个应用进程，稳态取尾部 40% 的中位数。
 
 | 构建 | 峰值 MiB | 稳态 MiB |
