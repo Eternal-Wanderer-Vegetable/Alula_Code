@@ -1,0 +1,808 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "packages": 51,
+  "declarations": 89,
+  "declarationsWithoutLanguage": 15,
+  "files": 84,
+  "notices": 4,
+  "languages": 72,
+  "unresolved": 90,
+  "byBehavior": {
+    "skip-missing-scope": 58,
+    "skip-unresolved-local-rule": 20,
+    "retain-embedded-id-without-grammar": 3,
+    "skip-missing-external-rule": 1,
+    "ignore-unregistered-id": 8
+  },
+  "fallback": {
+    "survivingMatches": 2,
+    "openedOnce": [
+      "source.alula-fixture",
+      "source.alula-fixture.loop",
+      "source.alula-fixture.missing-file"
+    ],
+    "unavailable": [
+      "source.alula-fixture.missing-file"
+    ]
+  },
+  "references": [
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.arm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.asm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.x86",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.c",
+      "kind": "includeScope",
+      "target": "source.x86_64",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.c",
+      "kind": "localRule",
+      "target": "#string_context",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 2,
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.arm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 2,
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.asm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 2,
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.glsl",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 2,
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.x86",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 2,
+      "scopeName": "source.cpp",
+      "kind": "includeScope",
+      "target": "source.x86_64",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.arm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.asm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.glsl",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.x86",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cpp.embedded.latex",
+      "kind": "includeScope",
+      "target": "source.x86_64",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.arm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.asm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.glsl",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.x86",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.cpp.embedded.macro",
+      "kind": "includeScope",
+      "target": "source.x86_64",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/less/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.css.less",
+      "kind": "localRule",
+      "target": "#at-viewport",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.arm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.asm",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.glsl",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.x86",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "includeScope",
+      "target": "source.x86_64",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#block_innards",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#c_conditional_context",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#preprocessor_number_literal",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/cpp/package.json",
+      "declarationIndex": 4,
+      "scopeName": "source.cuda-cpp",
+      "kind": "localRule",
+      "target": "#string_escaped_char",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/groovy/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.groovy",
+      "kind": "includeScope",
+      "target": "text.html.javadoc",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/javascript/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.js",
+      "kind": "embeddedLanguage",
+      "target": "jsx-tags",
+      "referenceBehavior": "retain-embedded-id-without-grammar"
+    },
+    {
+      "manifestPath": "extensions/javascript/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.js.jsx",
+      "kind": "embeddedLanguage",
+      "target": "jsx-tags",
+      "referenceBehavior": "retain-embedded-id-without-grammar"
+    },
+    {
+      "manifestPath": "extensions/json/package.json",
+      "declarationIndex": 3,
+      "scopeName": "source.json.comments.snippets",
+      "kind": "includeScope",
+      "target": "source.syntax.regexp.tmLanguage",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": false
+    },
+    {
+      "manifestPath": "extensions/json/package.json",
+      "declarationIndex": 3,
+      "scopeName": "source.json.comments.snippets",
+      "kind": "localRule",
+      "target": "#body_string_key_content",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/julia/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.julia",
+      "kind": "includeRule",
+      "target": "source.cpp#root_context",
+      "referenceBehavior": "skip-missing-external-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.objc",
+      "kind": "localRule",
+      "target": "#function_call_context",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.objc",
+      "kind": "localRule",
+      "target": "#string_context",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.objc",
+      "kind": "localRule",
+      "target": "#string_context_c",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#function-innards",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#function_call_context",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#probably_a_parameter",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#string_context",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/objective-c/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.objcpp",
+      "kind": "localRule",
+      "target": "#string_context_c",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/perl/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.perl",
+      "kind": "includeScope",
+      "target": "source.postscript",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/restructuredtext/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.rst",
+      "kind": "includeScope",
+      "target": "source.cmake",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/restructuredtext/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.rst",
+      "kind": "includeScope",
+      "target": "source.dts",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/restructuredtext/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.rst",
+      "kind": "includeScope",
+      "target": "source.kconfig",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/ruby/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "source.graphql",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/ruby/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "source.js.jquery",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/ruby/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "text.haml",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/ruby/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.ruby",
+      "kind": "includeScope",
+      "target": "text.slim",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/scss/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.sassdoc",
+      "kind": "includeScope",
+      "target": "source.html",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": false
+    },
+    {
+      "manifestPath": "extensions/shellscript/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.shell",
+      "kind": "localRule",
+      "target": "#arithmetic_dollar",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/shellscript/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.shell",
+      "kind": "localRule",
+      "target": "#line_continuation_character",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/swift/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.swift",
+      "kind": "localRule",
+      "target": "#constraint",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/swift/package.json",
+      "declarationIndex": 0,
+      "scopeName": "source.swift",
+      "kind": "localRule",
+      "target": "#member-references",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/typescript-basics/package.json",
+      "declarationIndex": 1,
+      "scopeName": "source.tsx",
+      "kind": "embeddedLanguage",
+      "target": "jsx-tags",
+      "referenceBehavior": "retain-embedded-id-without-grammar"
+    },
+    {
+      "manifestPath": "extensions/html/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.basic",
+      "kind": "embeddedLanguage",
+      "target": "smarty",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/razor/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.cshtml",
+      "kind": "localRule",
+      "target": "#implicit-expression-extension",
+      "referenceBehavior": "skip-unresolved-local-rule"
+    },
+    {
+      "manifestPath": "extensions/html/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.html.derivative",
+      "kind": "embeddedLanguage",
+      "target": "smarty",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.abap",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.elixir",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.erlang",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.scala",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.twig",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "includeScope",
+      "target": "source.yang",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "vs_net",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "dosbatch",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "coffee",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "objc",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "perl6",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/markdown-basics/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.html.markdown",
+      "kind": "embeddedLanguage",
+      "target": "scala",
+      "referenceBehavior": "ignore-unregistered-id"
+    },
+    {
+      "manifestPath": "extensions/php/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.html.php",
+      "kind": "includeScope",
+      "target": "text.html.php.blade#blade",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/pug/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.pug",
+      "kind": "includeScope",
+      "target": "source.less",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/pug/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.pug",
+      "kind": "includeScope",
+      "target": "source.sass",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/pug/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.pug",
+      "kind": "includeScope",
+      "target": "source.stylus",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/search-result/package.json",
+      "declarationIndex": 0,
+      "scopeName": "text.searchResult",
+      "kind": "includeScope",
+      "target": "source.scala",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.asy",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.asymptote",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.dot",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.gnuplot",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.haskell",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 1,
+      "scopeName": "text.tex.latex",
+      "kind": "includeScope",
+      "target": "source.scala",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 3,
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.abap",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 3,
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.elixir",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 3,
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.erlang",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 3,
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.scala",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 3,
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.twig",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    },
+    {
+      "manifestPath": "extensions/latex/package.json",
+      "declarationIndex": 3,
+      "scopeName": "text.tex.markdown_latex_combined",
+      "kind": "includeScope",
+      "target": "source.yang",
+      "referenceBehavior": "skip-missing-scope",
+      "requestedByRegistry": true
+    }
+  ]
+}

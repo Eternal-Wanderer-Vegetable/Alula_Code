@@ -404,7 +404,7 @@
         "feat-029"
       ],
       "status": "not-started",
-      "evidence": "#381 / parity-lng-01-catalog：固定版 90 个 manifest、81 条声明、74 个语言 ID 及同 ID 原值合并。固定版 74 个识别夹具通过，P00 运行时和未知项逐项登记。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md。#382 / parity-lng-01-assoc 接入打开、另存为、重命名和重开，固定版 21 个优先级夹具及 zsh 别名通过，Windows 工作台及既有回归专项 106 项通过。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-assoc.md。",
+      "evidence": "#381 / parity-lng-01-catalog：固定版 90 个 manifest、81 条声明、74 个语言 ID 及同 ID 原值合并。固定版 74 个识别夹具通过，P00 运行时和未知项逐项登记。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md。#382 / parity-lng-01-assoc 接入打开、另存为、重命名和重开，固定版 21 个优先级夹具及 zsh 别名通过，Windows 工作台及既有回归专项 106 项通过。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-assoc.md。#383 / parity-lng-02-grammar 注册51 个包、89 条声明、84 份离线语法，逐项对账 #252 的 90 条引用并验证缺文件和循环回退。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-02-grammar.md。",
       "track": "vscode-builtin-parity",
       "phase": "P08"
     },

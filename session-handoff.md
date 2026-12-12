@@ -4,6 +4,11 @@ Last Updated: 2026-12-12
 
 ## Current Objective
 
+P08 / LNG-02 的 #383 已注册51 个包、89 条声明、84 份离线语法，逐项对账 #252 的 90 条引用并验证缺文件和循环回退。[验收与复跑](docs/diagnostics/2026-12-12-p08/parity-lng-02-grammar.md)。
+
+- 入口为 `app/lib/workbench/bundled_grammars.dart`，随包索引、同源生成器和 `tools/vscode-parity/parity-lng-02-grammar.mjs` 提供逐条来源及回退证据。
+- P08 父项仍等待阶段前置。Linux、macOS 原生部署与全量逐词元对拍待补，后续分工见 #380。
+
 P08 / LNG-01 的 #382 已交付文件和首行到语言模式的映射，复跑了 #381 的 74 个夹具。打开、另存为、Explorer 重命名和重开使用同一份随附清单。[识别与复测](docs/diagnostics/2026-12-12-p08/parity-lng-01-assoc.md)
 
 - 涉及 `app/lib/editor/bundled_language_associations.dart`、`app/lib/workbench/workbench_page.dart` 和 `app/test/parity_lng_01_assoc_test.dart`。
@@ -1517,6 +1522,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #383 关联 PR 的提交与检查，再根据 #384 的直接前置和 docs/03 选择下一个独立切片。
 
 - 从最新 `main` 读取 [P07 验收账本](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md)，按 #368 的 Linux 启动和 X11 系统级快捷键余项复验。其他开放验收见 #369、#377、#378、#379。
 
