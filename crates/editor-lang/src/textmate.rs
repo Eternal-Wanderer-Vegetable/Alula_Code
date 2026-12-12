@@ -1,6 +1,7 @@
 //! Bounded TextMate tokenization for a document snapshot.
 
 use std::borrow::Cow;
+use std::ops::Range;
 use std::sync::{Arc, OnceLock};
 
 use syntactic::{Grammar, LineState, Registry, Tokenizer};
@@ -10,6 +11,8 @@ use crate::Token;
 
 pub const MAX_TEXTMATE_UTF16: usize = 64 * 1024;
 const MAX_LINES: usize = 4096;
+pub const MAX_TEXTMATE_VIEW_PREFIX_UTF16: usize = 256 * 1024;
+const MAX_VIEW_PREFIX_LINES: usize = 16_384;
 const MAX_LINE_BYTES: usize = 20_000;
 const MAX_DEPTH: usize = 64;
 const MAX_STATE_FRAMES: usize = 16_384;
@@ -77,6 +80,59 @@ impl TextMateDocument {
         Some(Self::new(Arc::clone(grammar)))
     }
 
+    /// Tokenize a range in a bounded prefix of a large document. Earlier
+    /// lines supply the rule stack, without caching their text or tokens.
+    /// The prefix must end at a full line or at the actual end of the file.
+    pub fn tokenize_view(
+        &self,
+        prefix: &str,
+        view: Range<usize>,
+        mut cancelled: impl FnMut() -> bool,
+    ) -> Result<Vec<Token>, TextMateStop> {
+        let mut tokenizer =
+            Tokenizer::new(Arc::clone(&self.grammar)).with_max_line_length(MAX_LINE_BYTES);
+        let mut state = None;
+        let mut tokens = Vec::new();
+        let mut utf16 = 0;
+        let mut scopes = 0;
+        for raw in prefix.split_inclusive('\n').take(MAX_VIEW_PREFIX_LINES) {
+            if cancelled() {
+                return Err(TextMateStop::Cancelled);
+            }
+            if utf16 >= view.end {
+                break;
+            }
+            let end = utf16 + raw.encode_utf16().count();
+            if end > MAX_TEXTMATE_VIEW_PREFIX_UTF16 {
+                break;
+            }
+            let text = line_content(raw);
+            if end <= view.start || text.len() > MAX_LINE_BYTES {
+                state = Some(tokenizer.advance_line(text, state.as_ref()));
+            } else {
+                let line = tokenizer.tokenize_line(text, state.as_ref());
+                extend_tokens(
+                    raw,
+                    &line.tokens,
+                    self.metadata.as_deref(),
+                    utf16,
+                    &view,
+                    &mut tokens,
+                    &mut scopes,
+                )?;
+                state = Some(line.state);
+            }
+            if state
+                .as_ref()
+                .is_some_and(|state| state.depth() > MAX_DEPTH)
+            {
+                return Err(TextMateStop::BudgetExceeded);
+            }
+            utf16 = end;
+        }
+        Ok(tokens)
+    }
+
     /// Refresh a UTF-16 token snapshot. Reuse the unchanged prefix and resume
     /// at the first changed line. An unchanged suffix becomes reusable once
     /// its incoming rule stack matches the one cached for that suffix.
@@ -131,9 +187,7 @@ impl TextMateDocument {
                 }
             }
 
-            let text = raw
-                .strip_suffix('\n')
-                .map_or(*raw, |line| line.strip_suffix('\r').unwrap_or(line));
+            let text = line_content(raw);
             // The engine carries the incoming stack across overlong lines.
             // Suppress its synthetic token so the skipped line uses plain text.
             let (tokens, end) = if text.len() > MAX_LINE_BYTES {
@@ -177,39 +231,71 @@ fn flatten(
         if frames > MAX_STATE_FRAMES || tokens.len() + line.tokens.len() > MAX_TOKENS {
             return Err(TextMateStop::BudgetExceeded);
         }
-        let mut byte = 0;
-        for token in &line.tokens {
-            if token.start == token.end {
-                continue;
-            }
-            scopes += token.scopes.len();
-            if scopes > MAX_TOKEN_SCOPES {
-                return Err(TextMateStop::BudgetExceeded);
-            }
-            utf16 += line.raw[byte..token.start].encode_utf16().count();
-            let start = utf16;
-            utf16 += line.raw[token.start..token.end].encode_utf16().count();
-            byte = token.end;
-            let stack = token.scopes.to_vec();
-            let (language_id, token_type) = metadata
-                .map(|metadata| {
-                    let (language, kind) = metadata.for_scopes(&stack);
-                    (Some(language), Some(kind))
-                })
-                .unwrap_or_default();
-            tokens.push(Token {
-                language_id,
-                token_type,
-                start_utf16: start,
-                end_utf16: utf16,
-                kind: "textmate".to_owned(),
-                scopes: stack
-                    .into_iter()
-                    .map(|scope| Cow::Owned(scope.to_owned()))
-                    .collect(),
-            });
-        }
-        utf16 += line.raw[byte..].encode_utf16().count();
+        extend_tokens(
+            &line.raw,
+            &line.tokens,
+            metadata,
+            utf16,
+            &(0..usize::MAX),
+            &mut tokens,
+            &mut scopes,
+        )?;
+        utf16 += line.raw.encode_utf16().count();
     }
     Ok(tokens)
+}
+
+fn line_content(raw: &str) -> &str {
+    raw.strip_suffix('\n')
+        .map_or(raw, |line| line.strip_suffix('\r').unwrap_or(line))
+}
+
+fn extend_tokens(
+    raw: &str,
+    line_tokens: &[syntactic::Token],
+    metadata: Option<&Metadata>,
+    mut utf16: usize,
+    view: &Range<usize>,
+    tokens: &mut Vec<Token>,
+    scopes: &mut usize,
+) -> Result<(), TextMateStop> {
+    let mut byte = 0;
+    for token in line_tokens {
+        if token.start == token.end {
+            continue;
+        }
+        utf16 += raw[byte..token.start].encode_utf16().count();
+        let start = utf16;
+        utf16 += raw[token.start..token.end].encode_utf16().count();
+        byte = token.end;
+        if utf16 <= view.start || start >= view.end {
+            continue;
+        }
+        *scopes += token.scopes.len();
+        if tokens.len() == MAX_TOKENS
+            || *scopes > MAX_TOKEN_SCOPES
+            || token.scopes.len() > MAX_DEPTH
+        {
+            return Err(TextMateStop::BudgetExceeded);
+        }
+        let stack = token.scopes.to_vec();
+        let (language_id, token_type) = metadata
+            .map(|metadata| {
+                let (language, kind) = metadata.for_scopes(&stack);
+                (Some(language), Some(kind))
+            })
+            .unwrap_or_default();
+        tokens.push(Token {
+            language_id,
+            token_type,
+            start_utf16: start,
+            end_utf16: utf16,
+            kind: "textmate".to_owned(),
+            scopes: stack
+                .into_iter()
+                .map(|scope| Cow::Owned(scope.to_owned()))
+                .collect(),
+        });
+    }
+    Ok(())
 }

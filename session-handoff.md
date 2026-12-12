@@ -4,6 +4,10 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-02 的 #386 将当前语言和有界输入窗口接入 TextMate、编辑主题和检查器。入口为 `app/lib/editor/editor_highlight_tokens.dart`、`app/lib/workbench/workbench_page.dart` 和 ABI 65 的 `crates/editor-core/src/lib.rs`。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-02-paint.md)。
+
+- 下一会话先核对 #386 的关联 PR 与 CI，再按 #380 的前置继续下一切片。设备缺口及阶段前置见 docs/03。
+
 P08 / LNG-02 的 #385 接入 HTML 与 Markdown 嵌入注入。Rust 入口为 `crates/editor-lang/src/bundled_textmate.rs`，工作台检查器通过 ABI 64 读取子语言和标准词元类型。[验收及复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-inject.md)。
 
 - 下一会话首步核对 #385 的关联 PR 和平台验证，再按 #380 的前置继续下一切片。

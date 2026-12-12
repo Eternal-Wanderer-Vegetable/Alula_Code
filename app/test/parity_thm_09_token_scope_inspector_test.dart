@@ -133,6 +133,251 @@ void tokenScopeInspectorTests({bool native = false}) {
   _Json scenario(String name) => cases[name]! as _Json;
 
   testWidgets(
+      'parity-lng-02-paint shares a selected grammar across split views',
+      (tester) async {
+    final root = Directory.systemTemp.createTempSync('lng02-paint-');
+    _configureView(tester, root);
+    final fixture = _fixture('editor_textmate_customizations.json');
+    final original = fixture['text']! as String;
+    final edited = fixture['edited']! as String;
+    List<int> diskText(String text) =>
+        utf8.encode('\uFEFF${text.replaceAll('\n', '\r\n')}');
+    final file = File(p.join(root.path, 'sample.txt'))
+      ..writeAsBytesSync(diskText(original));
+    final settings = File(p.join(root.path, 'settings.json'));
+    void writeSettings(String theme, {bool custom = true}) {
+      settings.writeAsStringSync(
+          jsonEncode({
+            'workbench.colorTheme': theme,
+            if (custom)
+              'editor.tokenColorCustomizations': fixture['customizations'],
+          }),
+          flush: true);
+    }
+
+    Future<void> execute(String query, String label) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      final picker = find.byKey(const ValueKey('quick-input'));
+      await _waitFor(tester, () => picker.evaluate().isNotEmpty);
+      await tester.enterText(
+          find.descendant(of: picker, matching: find.byType(TextField)), query);
+      final item = find.byKey(ValueKey('qi-$label'));
+      await _waitFor(tester, () => item.evaluate().isNotEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    }
+
+    Future<void> mode(String label) async {
+      await execute('更改语言模式', '编辑器: 更改语言模式');
+      final picker = find.byKey(const ValueKey('quick-input'));
+      final input =
+          find.descendant(of: picker, matching: find.byType(TextField));
+      await tester.pumpAndSettle();
+      await tester.enterText(input, label);
+      final item = find.byKey(ValueKey('qi-$label'));
+      await _waitFor(tester, () => item.evaluate().isNotEmpty);
+      await tester.tap(item);
+      await _waitFor(tester, () => picker.evaluate().isEmpty);
+    }
+
+    final fields = find.byType(RustTextInputField);
+    final editors =
+        find.descendant(of: fields, matching: find.byType(EditableText));
+    Iterable<RustTextInputField> inputs() => tester.widgetList(fields);
+    bool tokenAt(_Json token, int offset) =>
+        (token['start_utf16']! as int) <= offset &&
+        offset < (token['end_utf16']! as int);
+    TextStyle paintedStyle(int view, int offset) {
+      final editable = editors.at(view);
+      final editor = tester.widget<EditableText>(editable);
+      final span = editor.controller.buildTextSpan(
+        context: tester.element(editable),
+        style: editor.style,
+        withComposing: false,
+      );
+      var start = 0;
+      for (final child in span.children!.cast<TextSpan>()) {
+        final end = start + child.text!.length;
+        if (offset < end) return editor.style.merge(child.style);
+        start = end;
+      }
+      throw StateError('Missing painted UTF-16 position $offset');
+    }
+
+    int flags(TextStyle style) =>
+        (style.fontStyle == FontStyle.italic ? 1 : 0) |
+        (style.fontWeight == FontWeight.bold ? 2 : 0) |
+        (style.decoration?.contains(TextDecoration.underline) == true ? 4 : 0) |
+        (style.decoration?.contains(TextDecoration.lineThrough) == true
+            ? 8
+            : 0);
+
+    Future<void> verify(String phase, String text) async {
+      final probes = (fixture[phase]! as List).cast<_Json>();
+      final sample = probes.firstWhere((probe) => probe['marker'] == '42');
+      final sampleOffset = sample['offset']! as int;
+      await _waitFor(tester, () {
+        return inputs().length == 2 &&
+            inputs().every((field) =>
+                field.inputWindow.text == text &&
+                field.syntaxVersion == field.inputWindow.document.version &&
+                field.syntaxTokenStyle != null &&
+                field.syntaxTokens
+                    .any((token) => tokenAt(token, sampleOffset))) &&
+            paintedStyle(0, sampleOffset).color!.toARGB32() ==
+                (0xff000000 |
+                    int.parse((sample['foreground']! as String).substring(1),
+                        radix: 16));
+      });
+      for (final (index, field) in inputs().indexed) {
+        for (final probe in probes) {
+          final offset = probe['offset']! as int;
+          final expectedColor = 0xff000000 |
+              int.parse((probe['foreground']! as String).substring(1),
+                  radix: 16);
+          for (var i = offset;
+              i < offset + (probe['marker']! as String).length;
+              i++) {
+            expect(
+                field.syntaxTokens
+                    .firstWhere((token) => tokenAt(token, i))['scopes'],
+                probe['scopes'],
+                reason: '$phase view $index at $i');
+            final painted = paintedStyle(index, i);
+            expect(painted.color?.toARGB32(), expectedColor);
+            expect(flags(painted), probe['fontStyle']);
+          }
+        }
+      }
+    }
+
+    writeSettings('Dark+');
+    await tester.pumpWidget(_workbench(root, file));
+    await _waitFor(
+        tester,
+        () =>
+            fields.evaluate().length == 1 &&
+            inputs().single.inputWindow.text == original);
+    final document = inputs().single.inputWindow.document;
+    final initialVersion = document.version;
+    expect(inputs().single.syntaxTokens, isEmpty);
+    await mode('JSON with Comments');
+    await execute('向右拆分编辑器', '编辑器: 向右拆分编辑器');
+    await verify('dark', original);
+    expect(inputs().map((field) => field.inputWindow.document.id),
+        everyElement(document.id));
+
+    final number = original.indexOf('42');
+    Future<void> inspectBoth(String foreground) async {
+      for (var index = 0; index < 2; index++) {
+        await tester.tap(editors.at(index));
+        await tester.pump();
+        tester.widget<EditableText>(editors.at(index)).controller.selection =
+            TextSelection.collapsed(offset: number);
+        await _runInspector(tester);
+        expect(tester.widget<Text>(_title).data, '42');
+        expect(
+            find.textContaining(
+                'meta.structure.dictionary.value.json.comments constant.numeric.json.comments'),
+            findsOneWidget);
+        expect(find.textContaining(foreground), findsWidgets);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump();
+      }
+    }
+
+    await inspectBoth('#219567');
+    writeSettings('Monokai');
+    await verify('monokai', original);
+    await inspectBoth('#DF8444');
+    await mode('自动识别语言');
+    expect(inputs().every((view) => view.syntaxTokens.isEmpty), isTrue);
+    await mode('JSON with Comments');
+    expect(document.version, initialVersion);
+    final controller = tester.widget<EditableText>(editors.last).controller;
+    final close = original.indexOf('*/');
+    controller.selection =
+        TextSelection(baseOffset: close, extentOffset: close + 2);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await verify('editedMonokai', edited);
+    writeSettings('Monokai', custom: false);
+    await verify('clearedMonokai', edited);
+    expect(document.resync().content, edited);
+    expect(file.readAsBytesSync(), diskText(original));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await _waitFor(
+        tester,
+        () =>
+            utf8.decode(file.readAsBytesSync()) ==
+            utf8.decode(diskText(edited)));
+    expect(file.readAsBytesSync(), diskText(edited));
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
+  testWidgets('parity-lng-02-paint replaces tokens as the large window moves',
+      (tester) async {
+    final root = Directory.systemTemp.createTempSync('lng02-paint-view-');
+    _configureView(tester, root);
+    final padding = 'long comment continuation line\n' * 2500;
+    final before = '/* 🦀👩‍💻 e\u0301\n$padding';
+    final text = '${before}comment body\n*/\n{"answer": true}\n$padding';
+    final file = File(p.join(root.path, 'large.jsonc'))
+      ..writeAsStringSync(text);
+    await tester.pumpWidget(_workbench(root, file));
+    RustTextInputField field() => tester.widget<RustTextInputField>(_input);
+    await _waitFor(
+        tester,
+        () =>
+            _input.evaluate().isNotEmpty &&
+            field().inputWindow.text.startsWith('/*') &&
+            field().syntaxTokens.isNotEmpty);
+
+    Future<void> go(int line) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyG);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      final picker = find.byKey(const ValueKey('quick-input'));
+      await _waitFor(tester, () => picker.evaluate().isNotEmpty);
+      await tester.enterText(
+          find.descendant(of: picker, matching: find.byType(TextField)),
+          ':$line');
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _waitFor(tester, () => picker.evaluate().isEmpty);
+    }
+
+    final answer = text.indexOf('answer');
+    final comment = before.length;
+    final initialVersion = field().inputWindow.version;
+    await go(2504);
+    await tester.pump(const Duration(milliseconds: 100));
+    debugPrint(
+        'far window ${field().inputWindow.startUtf16}..${field().inputWindow.endUtf16} '
+        'syntax ${field().syntaxVersion}, ${field().syntaxTokens.length} tokens');
+    Iterable<_Json> at(int offset) => field().syntaxTokens.where((token) =>
+        (token['start_utf16']! as int) <= offset &&
+        offset < (token['end_utf16']! as int));
+    await _waitFor(
+        tester,
+        () =>
+            field().inputWindow.startUtf16 > maxDocReadRangeUtf16 &&
+            at(answer).isNotEmpty);
+    expect(
+        at(comment).single['scopes'], contains('comment.block.json.comments'));
+    expect(at(answer).single['scopes'],
+        contains('support.type.property-name.json.comments'));
+    expect(field().syntaxVersion, initialVersion);
+    expect(at(0), isEmpty);
+
+    await go(1);
+    await _waitFor(
+        tester, () => field().inputWindow.startUtf16 == 0 && at(0).isNotEmpty);
+    expect(at(answer), isEmpty);
+    expect(field().inputWindow.document.version, initialVersion);
+    expect(file.readAsStringSync(), text);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
+  testWidgets(
       'parity-thm-09 inspects JSONC, whitespace and a live theme switch',
       (tester) async {
     final root = Directory.systemTemp.createTempSync('thm09-jsonc-');
@@ -198,7 +443,6 @@ void tokenScopeInspectorTests({bool native = false}) {
     expect(_panel, findsNothing);
     expect(second.existsSync(), isTrue);
   }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
-
 
   testWidgets('parity-lng-02 inspects and styles embedded HTML tokens',
       (tester) async {

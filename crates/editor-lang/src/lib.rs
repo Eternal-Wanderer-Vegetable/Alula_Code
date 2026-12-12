@@ -10,7 +10,9 @@ use tree_sitter::{Node, Parser, Query, QueryCursor, StreamingIterator};
 mod bundled_textmate;
 mod textmate;
 
-pub use textmate::{TextMateDocument, TextMateStop, MAX_TEXTMATE_UTF16};
+pub use textmate::{
+    TextMateDocument, TextMateStop, MAX_TEXTMATE_UTF16, MAX_TEXTMATE_VIEW_PREFIX_UTF16,
+};
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Token {

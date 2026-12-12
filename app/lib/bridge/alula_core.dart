@@ -17,6 +17,7 @@ export 'alula_merge.dart'
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'alula_ffi.dart';
@@ -24,7 +25,33 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 64;
+const int expectedAbiVersion = 65;
+
+typedef SyntaxViewRequest = ({
+  int docId,
+  int version,
+  String language,
+  int startUtf16,
+  int endUtf16,
+});
+
+/// Native tokenization and JSON decoding run off the Flutter UI isolate.
+Future<List<Map<String, Object?>>?> readSyntaxView(SyntaxViewRequest request) =>
+    Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      final result = jsonDecode(ffi.syntaxForViewJson(
+        request.docId,
+        request.version,
+        request.language,
+        request.startUtf16,
+        request.endUtf16,
+      )) as Map<String, Object?>;
+      if (result['ok'] != true || result['version'] != request.version) {
+        return null;
+      }
+      return (result['tokens'] as List).cast<Map<String, Object?>>();
+    });
 
 const int maxDocMinimapSampleLines = 512;
 const int maxDocMinimapLineSampleUtf16 = 48;

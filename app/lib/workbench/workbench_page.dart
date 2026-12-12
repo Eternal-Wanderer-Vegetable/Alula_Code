@@ -1449,8 +1449,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   })?
   _pendingDiagnosticNavigation;
   _PendingProblemsOpen? _pendingProblemsOpen;
-  Map<int, List<Map<String, Object?>>> _syntaxByDoc = {};
-  Map<int, int> _syntaxVersionByDoc = {};
+  final _editorSyntaxRequests = EditorSyntaxRequests();
   String? _requestedSyntaxThemeId;
   BundledColorTheme? _syntaxTheme;
   Map<int, List<Map<String, Object?>>> _semanticTokensByDoc = {};
@@ -9768,11 +9767,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         g.activeDocId = g.docs.last.id;
         _noteActiveDocument(g, g.activeDocId);
       }
-      for (final doc in _allDocs) {
-        if (supportsLocalEditorSyntax(doc.path ?? doc.name)) {
-          _scheduleSyntaxRefresh(doc.id);
-        }
-      }
       _state = WbSyncState.idle;
       _statusDetail = _journalRecoveryNotice ?? '已连接 Rust 核心 v$_abiVersion';
       var openedFolder = false;
@@ -11610,17 +11604,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String text,
     int selectionStartUtf16,
   ) {
-    final languageId =
-        doc.path == null ? 'plaintext' : _languageIdOf(doc.path!);
-    if (languageId != 'rust' ||
-        _syntaxVersionByDoc[doc.id] != doc.doc.version) {
-      return null;
-    }
+    final languageId = _documentLanguage(doc);
+    if (languageId != 'rust') return null;
     return buildRichTextClipboardHtml(
       text: text,
       selectionStartUtf16: selectionStartUtf16,
       languageId: languageId,
-      tokens: _syntaxByDoc[doc.id] ?? const <Map<String, Object?>>[],
+      tokens: _currentEditorSyntax(doc) ?? const [],
       colorForToken: (kind) {
         final value = _tokenColor(kind).toARGB32() & 0x00FFFFFF;
         return '#${value.toRadixString(16).padLeft(6, '0')}';
@@ -18437,7 +18427,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         target.activeDocId = id;
         _noteActiveDocument(target, id);
       });
-      if (supportsLocalEditorSyntax(untitled.name)) _scheduleSyntaxRefresh(id);
       _scheduleStateSave();
       _syncCommandContext();
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -18596,8 +18585,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _lspStatus = 'LSP 未启动';
     _replaceDiagnostics(const [], resetNavigation: true);
     _problemsMessageLines.overrides.clear();
-    _syntaxByDoc.clear();
-    _syntaxVersionByDoc.clear();
+    _editorSyntaxRequests.clear();
     _semanticTokensByDoc.clear();
     _semanticTokensVersionByDoc.clear();
     for (final timer in _syntaxRefreshTimers.values) {
@@ -27895,6 +27883,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final wasActive = owner.activeDocId == id;
     for (final view in doc._tabViews) {
       _editorFocusNodes.remove(_focusKeyFor(owner, view))?.dispose();
+      _editorSyntaxRequests.release(view);
     }
     final isLastView = doc.sharedViewCount == doc._tabViewCount;
     if (isLastView) {
@@ -27905,15 +27894,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         } catch (_) {}
       }
     }
-    final nextSyntax = Map<int, List<Map<String, Object?>>>.of(_syntaxByDoc);
-    final nextSyntaxVersion = Map<int, int>.of(_syntaxVersionByDoc);
     final nextSemanticTokens =
         Map<int, List<Map<String, Object?>>>.of(_semanticTokensByDoc);
     final nextSemanticTokensVersion =
         Map<int, int>.of(_semanticTokensVersionByDoc);
     if (isLastView) {
-      nextSyntax.remove(id);
-      nextSyntaxVersion.remove(id);
       nextSemanticTokens.remove(id);
       nextSemanticTokensVersion.remove(id);
     }
@@ -27940,8 +27925,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     doc.disposeView(deferScrollControllerDisposal: true);
     if (isLastView) _navigationHistory.closeDocument(id);
     setState(() {
-      _syntaxByDoc = nextSyntax;
-      _syntaxVersionByDoc = nextSyntaxVersion;
       _semanticTokensByDoc = nextSemanticTokens;
       _semanticTokensVersionByDoc = nextSemanticTokensVersion;
       if (nextWelcome != null) {
@@ -28930,52 +28913,54 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _scheduleSyntaxRefresh(int docId) {
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
-    if (doc == null ||
-        (!doc.lspAttached && !supportsLocalEditorSyntax(doc.path ?? doc.name))) {
-      return;
-    }
+    if (doc == null || !doc.lspAttached) return;
     _syntaxRefreshTimers.remove(docId)?.cancel();
     _syntaxRefreshTimers[docId] = Timer(const Duration(milliseconds: 80), () {
       _syntaxRefreshTimers.remove(docId);
-      if (!mounted) return;
-      final current = _allDocs.where((item) => item.id == docId).firstOrNull;
-      if (current == null) return;
-      if (current.lspAttached) unawaited(_refreshSemanticTokens(docId));
-      if (!supportsLocalEditorSyntax(current.path ?? current.name)) return;
-      try {
-        final core = _core;
-        if (core == null) return;
-        // An attached provider already owns the URI. Setting it would cancel
-        // its in-flight semantic token and definition requests.
-        if (!current.lspAttached) {
-          final uri = current.uri ??
-              Uri(scheme: 'untitled', path: '/${current.name}').toString();
-          core.lsp.setUri(docId, uri);
-        }
-        final syntax = core.lsp.syntax(docId);
-        if (!mounted) return;
-        if (syntax != null) {
-          setState(() {
-            _syntaxByDoc = {..._syntaxByDoc, docId: syntax.tokens};
-            _syntaxVersionByDoc = {
-              ..._syntaxVersionByDoc,
-              docId: syntax.version,
-            };
-          });
-        }
-      } catch (error) {
-        debugPrint('语法状态刷新失败（doc=$docId）：$error');
-      }
+      if (mounted) unawaited(_refreshSemanticTokens(docId));
     });
   }
 
-  RustStringContext _rustStringContextAt(OpenDoc doc, int offsetUtf16) =>
-      rustStringContextAt(
-        tokens: _syntaxByDoc[doc.id] ?? const <Map<String, Object?>>[],
-        tokenVersion: _syntaxVersionByDoc[doc.id] ?? -1,
-        documentVersion: doc.doc.version,
-        offsetUtf16: offsetUtf16,
-      );
+  SyntaxViewRequest? _syntaxRequestFor(OpenDoc view) {
+    final window = view.inputWindow;
+    if (window.pendingText != null || window.version != view.doc.version) {
+      return null;
+    }
+    final language = _documentLanguage(view);
+    if (!supportsLocalEditorSyntax(language)) return null;
+    final keepFullSnapshot = window.totalUtf16Length <= maxDocReadRangeUtf16;
+    return (
+      docId: view.id,
+      version: window.version,
+      language: language,
+      startUtf16: keepFullSnapshot ? 0 : window.startUtf16,
+      endUtf16: keepFullSnapshot ? window.totalUtf16Length : window.endUtf16,
+    );
+  }
+
+  List<Map<String, Object?>>? _currentEditorSyntax(OpenDoc view) {
+    final request = _syntaxRequestFor(view);
+    return request == null
+        ? null
+        : _editorSyntaxRequests.tokensFor(view, request);
+  }
+
+  bool _isCurrentSyntaxView(Object key, SyntaxViewRequest request) {
+    if (!mounted || _disposing) return false;
+    final view = key as OpenDoc;
+    return view.inputFieldKey.currentState?.mounted == true &&
+        _syntaxRequestFor(view) == request;
+  }
+
+  RustStringContext _rustStringContextAt(OpenDoc doc, int offsetUtf16) {
+    final syntax = _currentEditorSyntax(doc);
+    return rustStringContextAt(
+      tokens: syntax ?? const [],
+      tokenVersion: syntax == null ? -1 : doc.doc.version,
+      documentVersion: doc.doc.version,
+      offsetUtf16: offsetUtf16,
+    );
+  }
 
   Future<void> _refreshSemanticTokens(int docId) async {
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
@@ -31106,8 +31091,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : detected;
 
     _syntaxRefreshTimers.remove(doc.id)?.cancel();
-    _syntaxByDoc.remove(doc.id);
-    _syntaxVersionByDoc.remove(doc.id);
+    _editorSyntaxRequests.release(doc);
     _semanticTokensByDoc.remove(doc.id);
     _semanticTokensVersionByDoc.remove(doc.id);
     try {
@@ -39446,6 +39430,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       timer.cancel();
     }
     _syntaxRefreshTimers.clear();
+    _editorSyntaxRequests.clear();
     _panelTab.dispose();
     _panelTabFocus.dispose();
     _layoutCustomizationFocus.dispose();
@@ -48873,14 +48858,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
     _indentationFor(active);
-    final usesRustSyntax = active.path?.toLowerCase().endsWith('.rs') == true;
-    final hasLocalSyntax = supportsLocalEditorSyntax(active.path ?? active.name);
-    final localSyntaxTokens = hasLocalSyntax
-        ? _syntaxByDoc[active.id] ?? const <Map<String, Object?>>[]
+    final language = _documentLanguage(active);
+    final usesRustSyntax = language == 'rust';
+    final syntaxRequest = _syntaxRequestFor(active);
+    final snapshot = syntaxRequest == null
+        ? null
+        : _editorSyntaxRequests.tokensFor(active, syntaxRequest);
+    if (syntaxRequest != null && snapshot == null) {
+      _editorSyntaxRequests.request(
+        active,
+        syntaxRequest,
+        isCurrent: _isCurrentSyntaxView,
+        onChange: () => setState(() {}),
+      );
+    }
+    final localSyntaxTokens = snapshot ?? const <Map<String, Object?>>[];
+    final localSyntaxVersion = snapshot == null ? -1 : syntaxRequest!.version;
+    // Semantic providers are attached to the file's original language.
+    final semanticTokens = active._shared.languageOverride == null ||
+            language == _languageIdOf(active.path ?? active.name)
+        ? _semanticTokensByDoc[active.id] ?? const []
         : const <Map<String, Object?>>[];
-    final localSyntaxVersion =
-        hasLocalSyntax ? _syntaxVersionByDoc[active.id] ?? -1 : -1;
-    final semanticTokens = _semanticTokensByDoc[active.id] ?? const [];
     final semanticVersion = _semanticTokensVersionByDoc[active.id] ?? -1;
     final syntaxTheme = localSyntaxTokens.isNotEmpty || semanticTokens.isNotEmpty
         ? _syntaxThemeFor(colors.id)
@@ -48889,7 +48887,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final textMateTheme = syntaxTheme == null
         ? null
         : settings.colorThemes.textMateTokensFor(syntaxTheme);
-    final language = _documentLanguage(active);
     SemanticTokenTheme? semanticTheme;
     var semanticEnabled = false;
     if (active.lspAttached &&
@@ -53335,7 +53332,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
       );
     }
-    final tokens = _syntaxByDoc[active.id] ?? const [];
+    final tokens = _currentEditorSyntax(active) ?? const [];
     if (tokens.isEmpty) {
       return Center(
         child: Text('暂无语法数据\n等待轮询（800ms）或启动 LSP',
