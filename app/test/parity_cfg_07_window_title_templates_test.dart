@@ -31,11 +31,10 @@ void windowTitleTemplateTests({bool desktop = false}) {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final home = Directory.systemTemp.createTempSync('alula-title-');
+    final home = createAliasedTempFixture('alula-title-');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-      await tester.runAsync(() => deleteWatchedFixture(home));
     });
 
     final defaults =

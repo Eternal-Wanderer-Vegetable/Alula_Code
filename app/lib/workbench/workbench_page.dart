@@ -39679,9 +39679,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     };
     if (diskState != null) return diskState;
     final gitRoot = _gitReady ? _gitWorktreeRoot : null;
-    if (gitRoot == null) return null;
+    if (gitRoot == null || _gitEntries.isEmpty) return null;
+    var editorPath = path;
+    var repositoryPath = gitRoot;
+    if (!p.isWithin(gitRoot, path)) {
+      // Git can report the physical root when the editor opens a file
+      // through a junction or short path. Keep the displayed path intact.
+      try {
+        editorPath = File(path).resolveSymbolicLinksSync();
+        repositoryPath = Directory(gitRoot).resolveSymbolicLinksSync();
+      } on FileSystemException {
+        return null;
+      }
+    }
     for (final entry in _gitEntries) {
-      if (!_pathsEqual(path, p.join(gitRoot, entry.path))) continue;
+      if (!_pathsEqual(editorPath, p.join(repositoryPath, entry.path))) {
+        continue;
+      }
       return switch (entry.code) {
         '??' => 'Untracked',
         'UU' || 'AA' || 'DD' || 'AU' || 'UA' || 'DU' || 'UD' => 'Conflict',

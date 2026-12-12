@@ -679,9 +679,20 @@ void main() {
     await tester.pumpAndSettle();
     final openRecent = find.textContaining('needle-recent.txt — ');
     expect(openRecent, findsOneWidget);
-    await tester.tap(openRecent);
+    // A long directory label can extend past the right edge of the viewport.
+    await tester
+        .tapAt(tester.getRect(openRecent).centerLeft + const Offset(8, 0));
     await tester.pumpAndSettle();
-    expect(history.load().quickOpenFiles.single.label, 'needle-recent.txt');
+    // The picker can close before the asynchronous open writes recent history.
+    for (var attempt = 0;
+        attempt < 100 && history.load().quickOpenFiles.isEmpty;
+        attempt++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    expect(history.load().quickOpenFiles.map((file) => file.label),
+        ['needle-recent.txt']);
     expect(panel, findsNothing);
   });
 
