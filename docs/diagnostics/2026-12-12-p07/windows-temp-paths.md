@@ -14,3 +14,7 @@ flutter test --no-pub test/parity_thm_08_product_icon_theme_picker_test.dart tes
 指定 junction TEMP 后，修复前 1 项通过、2 项失败，修复后 3 项通过。
 
 默认 TEMP 下，Dart 使用带有 8.3 短路径的临时目录。一次完整 `bash init.sh` 通过，Flutter 2,945 项通过、9 项跳过，Rust 工作区测试、Clippy 和动态库构建全部通过。`cargo fmt --check` 与 `flutter analyze --no-pub` 通过。
+
+junction TEMP 下全量另捕获到 Quick Open 的失败。长目录标签把 `tester.tap()` 的点击点推到 800 px 测试视口之外。专项改为点击可见的文件名区域，等待异步历史写入并要求恰好读到预期的一条记录。
+
+修正点击位置后，在同一长路径 junction TEMP 下定向用例通过，随后完整运行 `bash init.sh` 通过，Flutter 2,945 项通过、9 项跳过，Rust 工作区测试、Clippy 和动态库构建全部通过。
