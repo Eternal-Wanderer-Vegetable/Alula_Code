@@ -4,6 +4,12 @@ Last Updated: 2026-12-12
 
 ## Current Objective
 
+P07 阶段验收（Issue #267，分支 `codex/p07-stage-exit`）完成逐行复核，账本 [docs/diagnostics/2026-12-12-p07/p07-stage-exit.md](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md)。feat-029 保持 in-progress。下一会话可按以下顺序续作：
+
+- #372：Windows 默认 TEMP 为目录链接或 8.3 路径时，`parity_thm_08_product_icon_theme_picker_test` 与 `parity_cfg_07_window_title_templates_test` 确定性失败；检查产品路径比较是否统一规范化。
+- #368：基线 Platform Availability [48927809751](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48927809751) 中 Linux Release 启动间歇段错误，X11 系统级步骤断言失败；Windows 无障碍与生命周期步骤自 12-10 起失败（#370）。
+- #369 macOS 实机、#371 固定版差异逐项收口。
+
 字体对齐对应 P05.514 / feat-614，分支 `codex/workbench-fonts`。字体规范 [docs/12-字体规范.md](docs/12-字体规范.md) 是唯一依据，实现位于 `app/lib/theme/workbench_typography.dart`，守护测试 `app/test/workbench_typography_test.dart`。参考实测脚本与数据在 `docs/diagnostics/2026-12-12-fonts/`。后续：macOS/Linux 参考实测、预览类界面（Git 补丁、快照比较、批量编辑、合并、大文件视口、Peek）字号与布局对照、Release 像素复拍、菜单栏溢出折叠、`editor.fontFamily` 设置接入。
 
 - Issue #266 交付面包屑符号排序、种类筛选和配置变化时的回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md)
