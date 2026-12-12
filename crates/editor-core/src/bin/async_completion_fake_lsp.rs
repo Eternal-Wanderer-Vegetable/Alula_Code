@@ -8,7 +8,7 @@ use std::{
     path::PathBuf,
     sync::{Arc, Condvar, Mutex},
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 fn read_message(reader: &mut impl BufRead) -> Option<Value> {
@@ -139,6 +139,27 @@ fn publish_paged_diagnostics(message: &Value) {
     }
 }
 
+// Responses are released independently so a test can send a reply for an
+// earlier snapshot after the editor has received a new version.
+fn scripted_semantic_reply(trace_path: PathBuf, id: Value, sequence: usize) {
+    thread::spawn(move || {
+        let input = trace_path.with_extension(format!("semantic-{sequence}.json"));
+        let deadline = Instant::now() + Duration::from_secs(8);
+        while Instant::now() < deadline {
+            if let Some(data) = std::fs::read(&input)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<Vec<u32>>(&bytes).ok())
+            {
+                send(json!({"jsonrpc": "2.0", "id": id, "result": {"data": data}}));
+                trace(&trace_path, &format!("semantic:sent:{sequence}"));
+                return;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+        trace(&trace_path, &format!("semantic:timeout:{sequence}"));
+    });
+}
+
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let trace_path = PathBuf::from(args.next().expect("trace path argument"));
@@ -156,6 +177,18 @@ fn main() {
         option.as_deref() == Some(std::ffi::OsStr::new("unopened-diagnostics"));
     let provide_paged_diagnostics =
         option.as_deref() == Some(std::ffi::OsStr::new("paged-diagnostics"));
+    let semantic_legend = match option.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("semantic-legend-a" | "semantic-legend-invalid") => {
+            Some((["function", "property"], ["readonly", "static"]))
+        }
+        Some("semantic-legend-b") => Some((["property", "function"], ["static", "readonly"])),
+        Some("semantic-overlay") => Some((["alulaProbe", "function"], ["static", "readonly"])),
+        _ => None,
+    };
+    let invalid_semantic_index =
+        option.as_deref() == Some(std::ffi::OsStr::new("semantic-legend-invalid"));
+    let scripted_semantics = option.as_deref() == Some(std::ffi::OsStr::new("semantic-overlay"));
+    let mut semantic_sequence = 0;
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     let pending_completions = Arc::new((Mutex::new(HashSet::<i64>::new()), Condvar::new()));
@@ -187,12 +220,19 @@ fn main() {
                 } else {
                     json!(false)
                 };
+                let semantic_provider = semantic_legend.map(|(types, modifiers)| {
+                    json!({
+                        "legend": {"tokenTypes": types, "tokenModifiers": modifiers},
+                        "full": true,
+                    })
+                });
                 send(json!({
                     "jsonrpc": "2.0",
                     "id": message["id"],
                     "result": {"capabilities": {
                         "textDocumentSync": 1,
                         "workspaceSymbolProvider": true,
+                        "semanticTokensProvider": semantic_provider,
                         "definitionProvider": true,
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
@@ -226,6 +266,26 @@ fn main() {
                     }
                     pending_completions.1.notify_all();
                 }
+            }
+            "textDocument/semanticTokens/full" if scripted_semantics => {
+                semantic_sequence += 1;
+                trace(
+                    &trace_path,
+                    &format!("semantic:request:{semantic_sequence}"),
+                );
+                scripted_semantic_reply(
+                    trace_path.clone(),
+                    message["id"].clone(),
+                    semantic_sequence,
+                );
+            }
+            "textDocument/semanticTokens/full" if semantic_legend.is_some() => {
+                let index = if invalid_semantic_index { 2 } else { 0 };
+                send(json!({
+                    "jsonrpc": "2.0",
+                    "id": message["id"],
+                    "result": {"data": [0, 3, 4, index, 3, 1, 3, 4, index, 1]},
+                }));
             }
             "textDocument/completion" => {
                 let request_id = message["id"].clone();

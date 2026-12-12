@@ -213,7 +213,7 @@ void main() {
     await palette(tester, _untrusted);
     expect(find.text('尚无信任条目。'), findsOneWidget);
     await unmount(tester);
-  });
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
   testWidgets('parity-cfg-17 confirms direct trust and revocation by keyboard',
       (tester) async {

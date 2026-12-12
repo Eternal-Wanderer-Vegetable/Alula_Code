@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'workbench_colors.dart';
+
 class SecondarySidebarEmptyState extends StatelessWidget {
   const SecondarySidebarEmptyState({super.key, this.title = '次侧栏'});
 
@@ -11,8 +13,9 @@ class SecondarySidebarEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
     return ColoredBox(
-      color: const Color(0xFF181B20),
+      color: colors['sideBar.background'] ?? Colors.transparent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -20,13 +23,16 @@ class SecondarySidebarEmptyState extends StatelessWidget {
             height: 34,
             alignment: Alignment.centerLeft,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0xFF2A2E37))),
+            decoration: BoxDecoration(
+              color: colors['sideBarTitle.background'],
+              border: Border(bottom: colors.borderSide('sideBarTitle.border')),
             ),
             child: Text(
               title,
-              style: const TextStyle(
-                color: Color(0xFFCCCCCC),
+              style: TextStyle(
+                color: colors['sideBarTitle.foreground'] ??
+                    colors['sideBar.foreground'] ??
+                    colors.foreground,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -38,20 +44,20 @@ class SecondarySidebarEmptyState extends StatelessWidget {
                 container: true,
                 liveRegion: true,
                 label: _semanticsLabel,
-                child: const ExcludeSemantics(
+                child: ExcludeSemantics(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.inbox_outlined,
                         size: 28,
-                        color: Color(0xFF858585),
+                        color: colors['descriptionForeground'],
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Text(
                         '此侧栏暂时没有视图',
                         style: TextStyle(
-                          color: Color(0xFF9B9B9B),
+                          color: colors['descriptionForeground'],
                           fontSize: 12,
                         ),
                       ),

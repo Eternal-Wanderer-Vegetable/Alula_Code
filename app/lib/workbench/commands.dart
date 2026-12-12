@@ -9,6 +9,17 @@ import 'package:flutter/foundation.dart';
 import 'context_keys.dart';
 
 const openSettingsCommandId = 'workbench.action.openSettings';
+const selectColorThemeCommandId = 'workbench.action.selectTheme';
+const selectColorThemeTitle = '颜色主题';
+const selectFileIconThemeCommandId = 'workbench.action.selectIconTheme';
+const selectFileIconThemeTitle = '文件图标主题';
+const selectProductIconThemeCommandId = 'workbench.action.selectProductIconTheme';
+const selectProductIconThemeTitle = '产品图标主题';
+const inspectEditorTokensCommandId = 'editor.action.inspectTMScopes';
+const inspectEditorTokensTitle = 'Inspect Editor Tokens and Scopes';
+const generateColorThemeCommandId = 'workbench.action.generateColorTheme';
+const generateColorThemeTitle = 'Generate Color Theme From Current Settings';
+const toggleLightDarkThemesCommandId = 'workbench.action.toggleLightDarkThemes';
 const showCommandsCommandId = 'workbench.action.showCommands';
 const commandPaletteCommandAliases = <String, String>{
   'view.commandPalette': showCommandsCommandId,

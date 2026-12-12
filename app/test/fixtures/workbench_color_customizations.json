@@ -1,0 +1,359 @@
+[
+  {
+    "name": "global RGBA and shorthand",
+    "rules": {
+      "titleBar.activeBackground": "#11223380",
+      "editor.selectionBackground": "#acda",
+      "foreground": "#456",
+      "not-a-registered-id": "#abc"
+    },
+    "ids": [
+      "titleBar.activeBackground",
+      "editor.selectionBackground",
+      "foreground",
+      "editor.foreground",
+      "statusBar.background",
+      "contrastBorder"
+    ],
+    "themes": {
+      "Dark 2026": [
+        2148606515,
+        2863320285,
+        4282668390,
+        4290494143,
+        4279835163,
+        null
+      ],
+      "Light 2026": [
+        2148606515,
+        2863320285,
+        4282668390,
+        4280295456,
+        4294638333,
+        null
+      ],
+      "Default High Contrast": [
+        2148606515,
+        2863320285,
+        4282668390,
+        4294967295,
+        null,
+        4285514719
+      ]
+    }
+  },
+  {
+    "name": "scope order and alternatives",
+    "rules": {
+      "titleBar.activeBackground": "#11223380",
+      "[Dark*]": {
+        "titleBar.activeBackground": "#224466aa",
+        "editor.foreground": "#abcd"
+      },
+      "[Dark 2026]": {
+        "titleBar.activeBackground": "#13579bdf",
+        "editor.foreground": "#234567"
+      },
+      "[*2026]": {
+        "titleBar.activeBackground": "#335577bb"
+      },
+      "[Light 2026][*Blue]": {
+        "titleBar.activeBackground": "#abcdef7f"
+      },
+      "[*Modern*]": {
+        "editor.foreground": "#31f"
+      }
+    },
+    "ids": [
+      "titleBar.activeBackground",
+      "editor.foreground",
+      "titleBar.border",
+      "editor.selectionBackground"
+    ],
+    "themes": {
+      "Dark 2026": [
+        3140703607,
+        4280501607,
+        4280953644,
+        3710347138
+      ],
+      "Light 2026": [
+        2141965807,
+        4280295456,
+        4293980658,
+        1073768908
+      ],
+      "Dark Modern": [
+        2854372454,
+        4281537023,
+        4281019179,
+        4280700792
+      ],
+      "Light Modern": [
+        2148606515,
+        4281537023,
+        4293256677,
+        4289582847
+      ],
+      "Quiet Light": [
+        2148606515,
+        4281545523,
+        null,
+        4291416281
+      ],
+      "Tomorrow Night Blue": [
+        2141965807,
+        4294967295,
+        null,
+        4278206350
+      ]
+    }
+  },
+  {
+    "name": "wildcard may precede or follow exact",
+    "rules": {
+      "titleBar.activeBackground": "#445566",
+      "[*]": {
+        "titleBar.activeBackground": "#05f",
+        "tab.activeForeground": "#89ab"
+      },
+      "[Dark 2026]": {
+        "titleBar.activeBackground": "#686867",
+        "tab.activeForeground": "default"
+      },
+      "[Dark*]": {
+        "titleBar.activeBackground": "#a2bc",
+        "tab.activeForeground": ""
+      }
+    },
+    "ids": [
+      "titleBar.activeBackground",
+      "tab.activeForeground",
+      "editor.foreground",
+      "titleBar.inactiveBackground"
+    ],
+    "themes": {
+      "Dark 2026": [
+        3433702075,
+        4294967295,
+        4290494143,
+        4279374612
+      ],
+      "Light 2026": [
+        4278212095,
+        3146291626,
+        4280295456,
+        4294638333
+      ],
+      "Dark+": [
+        3433702075,
+        3146291626,
+        4292138196,
+        4281479731
+      ],
+      "Default High Contrast Light": [
+        4278212095,
+        3146291626,
+        4280887593,
+        4294967295
+      ]
+    }
+  },
+  {
+    "name": "default skips theme value and resolves aliases",
+    "rules": {
+      "foreground": "#994433a0",
+      "descriptionForeground": "default",
+      "editor.background": "#203040",
+      "editor.foreground": "#deedff",
+      "editorCursor.foreground": "default",
+      "tab.activeBackground": "default",
+      "titleBar.activeBackground": "default",
+      "sideBarTitle.foreground": "default",
+      "panelTitle.inactiveForeground": "default",
+      "focusBorder": "#f80a",
+      "statusBar.focusBorder": "default",
+      "list.focusOutline": "default",
+      "minimap.background": "default"
+    },
+    "ids": [
+      "foreground",
+      "descriptionForeground",
+      "editor.background",
+      "editor.foreground",
+      "editorCursor.foreground",
+      "tab.activeBackground",
+      "titleBar.activeBackground",
+      "sideBarTitle.foreground",
+      "panelTitle.inactiveForeground",
+      "focusBorder",
+      "statusBar.focusBorder",
+      "list.focusOutline",
+      "minimap.background"
+    ],
+    "themes": {
+      "Dark 2026": [
+        2694399027,
+        1889092659,
+        4280299584,
+        4292799999,
+        4289638317,
+        4280299584,
+        4282137660,
+        4290756543,
+        2579480511,
+        2868873216,
+        4287401100,
+        2868873216,
+        null
+      ],
+      "Light 2026": [
+        2694399027,
+        4285624689,
+        4280299584,
+        4292799999,
+        4278190080,
+        4280299584,
+        4292730333,
+        4280295456,
+        3206553632,
+        2868873216,
+        4284506208,
+        2868873216,
+        null
+      ],
+      "Default High Contrast": [
+        2694399027,
+        1889092659,
+        4280299584,
+        4292799999,
+        4294967295,
+        4280299584,
+        4278190080,
+        null,
+        4294967295,
+        2868873216,
+        null,
+        2868873216,
+        null
+      ],
+      "Default High Contrast Light": [
+        2694399027,
+        1889092659,
+        4280299584,
+        4292799999,
+        4279192197,
+        4280299584,
+        4294967295,
+        null,
+        4292799999,
+        2868873216,
+        4292799999,
+        2868873216,
+        null
+      ],
+      "Visual Studio Dark": [
+        2694399027,
+        1889092659,
+        4280299584,
+        4292799999,
+        4289638317,
+        4280299584,
+        4282137660,
+        null,
+        2582112231,
+        2868873216,
+        4294967295,
+        2868873216,
+        null
+      ]
+    }
+  },
+  {
+    "name": "malformed values and optional defaults",
+    "rules": {
+      "titleBar.activeBackground": "not a color",
+      "titleBar.inactiveBackground": "#g12z",
+      "menu.selectionBorder": null,
+      "editor.background": 42,
+      "menu.background": "#235",
+      "widget.border": "default",
+      "[Dark 2026]": {
+        "titleBar.activeBackground": false,
+        "menu.background": "#fed"
+      },
+      "[Dark*]": {
+        "menu.background": [],
+        "titleBar.inactiveBackground": ""
+      }
+    },
+    "ids": [
+      "titleBar.activeBackground",
+      "titleBar.inactiveBackground",
+      "menu.selectionBorder",
+      "editor.background",
+      "menu.background",
+      "widget.border"
+    ],
+    "themes": {
+      "Dark 2026": [
+        4294901760,
+        4386,
+        4281963708,
+        4279374612,
+        4280431445,
+        null
+      ],
+      "Light 2026": [
+        4294901760,
+        4386,
+        4278217164,
+        4294967295,
+        4280431445,
+        null
+      ],
+      "Default High Contrast": [
+        4294901760,
+        4386,
+        4294149400,
+        4278190080,
+        4280431445,
+        4285514719
+      ]
+    }
+  },
+  {
+    "name": "reset all customizations",
+    "rules": {},
+    "ids": [
+      "titleBar.activeBackground",
+      "editor.foreground",
+      "editor.selectionBackground",
+      "tab.activeBackground",
+      "minimap.background"
+    ],
+    "themes": {
+      "Dark 2026": [
+        4279835163,
+        4290494143,
+        3710347138,
+        4279374612,
+        null
+      ],
+      "Light 2026": [
+        4294638333,
+        4280295456,
+        1073768908,
+        4294967295,
+        null
+      ],
+      "Default High Contrast Light": [
+        4294967295,
+        4280887593,
+        4279192197,
+        4294967295,
+        null
+      ]
+    }
+  }
+]

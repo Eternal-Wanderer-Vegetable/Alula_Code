@@ -210,10 +210,10 @@ void main() {
     expect(picker, findsOneWidget);
     expect(input, findsNothing);
     expect(
-        tester.widget<Container>(row('资源管理器')).color, const Color(0xFF2F3542));
+        tester.widget<Container>(row('资源管理器')).color, const Color(0xFF297AA0));
     await tester.sendKeyEvent(LogicalKeyboardKey.keyQ);
     await tester.pumpAndSettle();
-    expect(tester.widget<Container>(row('搜索')).color, const Color(0xFF2F3542));
+    expect(tester.widget<Container>(row('搜索')).color, const Color(0xFF297AA0));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pumpAndSettle();
     expect(picker, findsNothing);

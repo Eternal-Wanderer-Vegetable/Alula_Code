@@ -1,11 +1,106 @@
 # Session Handoff
 
-Last Updated: 2026-12-10
+Last Updated: 2026-12-12
 
 ## Current Objective
 
+- Issue #266 交付面包屑符号排序、种类筛选和配置变化时的回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md)
+- 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
+
+- Issue #265 交付面包屑图标、受支持的编辑器类型与复制分隔符。[验收与截图](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md)
+- #265 已由 [PR #365](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/365) 合入 main，issue 已关闭。
+
+- Issue #264 交付正式面包屑设置、选择器目标和跨组回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
+- #264 已由 [PR #364](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/364) 合入 main，issue 已关闭。
+
+- Issue #263 交付 Open Editors 的正式排序设置、历史会话兼容和 Settings 重置。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md)
+- #263 已由 [PR #363](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/363) 合入 main，issue 已关闭。
+
+- Issue #262 交付八项 Zen 设置的进入、热更新和会话恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-zen-mode-settings.md)
+- #262 已由 [PR #362](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/362) 合入 main，issue 已关闭。
+
+- Issue #261 交付菜单助记键和 Alt 聚焦的用户配置及桌面复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
+- #261 已由 [PR #361](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/361) 合入 main，issue 已关闭。Windows 本地与 Linux、macOS 桌面用例通过。
+
+- Issue #260 交付窗口标题模板、系统标题、工作区与 Profile 变化复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-window-title-templates.md)
+- #260 已由 [PR #360](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/360) 合入 main，issue 已关闭。
+
+- Issue #259 交付当前文档的粘贴配置、首选格式和回退、编辑模式及原生双根分屏复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-resource-paste-settings.md)
+- #259 已由 [PR #359](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/359) 合入 main，issue 已关闭。
+
+- Issue #258 交付当前文档的配置、检测、缩进选择器和原生双根验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-document-indentation.md)
+- #258 已由 [PR #358](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/358) 合入 main，issue 已关闭。
+
+- Issue #257 由 [PR #357](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/357) 合入 main，issue 已关闭。[五项离线发布验收](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48765060536) · [验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-release-resources.md)
+
+- Issue #256 交付当前主题生成、设置定制诊断与保存读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-generate-color-theme.md)
+- #256 已由 [PR #356](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/356) 合入 main，issue 已关闭。
+
+- Issue #255 交付光标检查面板、规则来源、文档及主题变更验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-token-scope-inspector.md)
+- #255 已由 [PR #355](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/355) 合入 main，issue 已关闭。
+
+- Issue #254 交付语义开关、词法叠加以及版本化的过期响应验收。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-syntax-fallback.md)
+- #254 已由 [PR #354](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/354) 合入 main，issue 已关闭。
+
+- Issue #253 交付随包 JSONC grammar 的编辑器着色和 TextMate 用户定制。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-editor-textmate-customizations.md)
+- #253 已由 [PR #353](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/353) 合入 main，issue 已关闭。
+
+- Issue #252 交付离线语法资产、按 scope 读取的目录及 Release 断网复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-grammar-assets.md)
+- #252 已由 [PR #352](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/352) 合入 main，issue 已关闭，Linux x64 与 arm64 断网复验均通过。
+
+- Issue #251 交付产品图标主题命令、档案本地贡献及字形回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-product-icon-theme-picker.md)
+- #251 已由 [PR #351](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/351) 合入 main，issue 已关闭。
+
+- Issue #250 交付默认产品图标目录、别名、字体覆盖和工作台图标入口。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-default-product-icons.md)
+- #250 已由 [PR #350](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/350) 合入 main，CI 及五项 Release 打包通过。
+
+- Issue #249 交付文件图标主题选择器、None 以及主辅窗资源标签主题复用。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-theme-picker.md)
+- #249 已由 [PR #349](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/349) 合入 main，issue 已关闭。
+
+- Issue #248 交付 Explorer 根目录、嵌套目录、展开态和图标槽位。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-explorer-folder-icons.md)
+- #248 已由 [PR #348](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/348) 合入 main，issue 已关闭。
+
+- Issue #247 交付随附图标目录、文件匹配和明暗取样。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-catalog.md)
+- #247 已由 [PR #347](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/347) 合入 main，CI 和五项桌面打包通过。
+
+- Issue #246 交付 legend 结果到语义主题样式、规则热更及禁用回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-token-themes.md)
+- #246 已由 [PR #346](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/346) 合入 main，issue 已关闭。
+
+- Issue #245 交付 Rust 语法 scope 栈、固定版规则解析和两套内置主题逐词复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-textmate-scope-themes.md)
+- #245 已由 [PR #345](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/345) 合入 main，issue 已关闭。
+
+- Issue #244 交付工作台颜色定制的全局、主题限定和实时应用。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-04-workbench-color-customizations.md)
+- #244 已由 [PR #344](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/344) 合入 main，issue 已关闭。
+
+- Issue #243 交付高对比检测优先级、桌面信号与恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-high-contrast.md)
+- #243 已由 [PR #343](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/343) 合入 main，issue 已关闭。
+
+- Issue #242 交付系统明暗检测、首选主题及切换命令。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-color-theme.md)
+- #242 已由 [PR #342](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/342) 合入 main，issue 已关闭。
+
+- Issue #241 交付颜色主题 Quick Pick、预览、取消和配置写入。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-02-color-theme-picker.md)
+- #241 已由 [PR #341](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/341) 合入 main，issue 已关闭。
+
+- Issue #240 交付编辑区、标签和辅助窗口颜色。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-editor-window-colors.md)
+- #240 已由 [PR #340](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/340) 合入 main，issue 已关闭。
+
+- Issue #239 交付主工作台颜色注册表接入与按配置切换。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-workbench-colors.md)
+- #239 已由 [PR #339](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/339) 合入 main，issue 已关闭。
+
+- Issue #238 交付 19 项随附颜色主题的可查询目录、加载规则与相对 include。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-bundled-color-themes.md)
+- #238 已由 [PR #338](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/338) 合入 main，issue 已关闭。
+
+- Issue #237 交付档案预览后的 Gist 导出、账号权限验证和分享链接。受控服务验证创建和读回。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export-gist.md)
+- #237 已由 [PR #337](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/337) 合入 main，issue 已关闭。
+
+- Issue #236 交付 GitHub Gist 读取及分享标识预览。真实匿名访问与受控故障复测均已记录。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-gist.md)
+- #236 已由 [PR #336](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/336) 合入 main，issue 已关闭。
+
+- Issue #235 交付通用 URL 读取、受控 HTTPS 对照及既有预览和部分导入。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-url.md)
+- #235 已由 [PR #335](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/335) 合入 main，issue 已关闭。
+
 - Issue #234 交付档案导入中断恢复与故障阶段提示。重试保留名称和资源选择。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-recovery.md)
-- 核对 #234 关联 PR 的最终提交检查与合并状态，合入 `main` 后推进 #235。
+- #234 已由 [PR #328](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/328) 合入 main，issue 已关闭。
 
 - Issue #233 交付本地档案选择、内容预览、部分导入和命名档案更新。[固定参考与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import.md)
 - #233 已由 [PR #327](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/327) 合入 main，issue 已关闭。
@@ -910,6 +1005,18 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #251 使用已启用的本地扩展声明及原生 TrueType/OpenType 字体。其他封装和损坏字形按默认目录回退。桌面原生复测覆盖 Windows。
+
+- #250 的注册表取自固定版 Windows 桌面默认产品图标和内置视图。原生皮肤验证覆盖含本地图标字体的 Windows runner。
+
+- #249 使用固定版内置文件图标目录。桌面原生取样覆盖 Windows。
+
+- #248 验收 Explorer 根目录及普通目录。#247 的文件关联取样位于主窗口标签。
+
+- #246 的原生逐词样式使用隔离的受控 LSP。内存复验另以真实 rust-analyzer 打开同一份小工作区。语义渲染沿现有版本化词元列表路径。
+
+- #245 的产品语法范围是现有 Rust tree-sitter 捕获。验收夹具来自固定 Code-OSS 的 Rust TextMate grammar。
+
 - #230 在声明式片段上验证档案选择与启用。扩展下载、安装、认证和执行扩展主机由 P13 跟踪。
 
 - #199 三平台 US 默认键位目录和工作台变体已验证。Linux 与 macOS 物理键盘复验保留，布局变化和物理键映射见 #200。
@@ -945,6 +1052,34 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- #251 的本地资源和字形回退在 `app/lib/workbench/product_icon_theme.dart`、`app/lib/workbench/product_icon_glyph_coverage.dart`，扩展扫描在 `app/lib/workbench/profile_extension_inventory.dart`，选择器在 `app/lib/workbench/workbench_page.dart`。
+
+- #250 的产品图标解析位于 `app/lib/workbench/product_icons.dart`，固定注册表和字体由 `tools/vscode-parity/generate-product-icons.mjs` 校验。原生复测入口为 `app/integration_test/default_product_icons_desktop_test.dart`。
+
+- #249 的命令和设置写入位于 `app/lib/workbench/workbench_page.dart`，资源行复用 `app/lib/workbench/editor_tab_file_icon.dart`，辅助窗口由 `app/lib/workbench/auxiliary_window.dart` 同步。原生多窗夹具为 `app/tool/parity_thm_07_auxiliary_file_icons.dart`。
+
+- #248 的目录选择器位于 `app/lib/workbench/editor_tab_file_icon.dart`，Explorer 行在 `app/lib/workbench/workbench_page.dart`，对拍夹具为 `app/test/fixtures/folder_icon_themes.json`。
+
+- #247 的文件图标解析和标签入口位于 `app/lib/workbench/editor_tab_file_icon.dart`，随附资源和 CSS 夹具由 `tools/vscode-parity/generate-file-icon-themes.mjs` 生成。
+
+- #246 的语义主题规则在 `app/lib/workbench/semantic_token_theme.dart`，固定版默认探测规则由 `tools/vscode-parity/generate-semantic-token-fixture.mjs` 生成。
+
+- #245 的语法 scope 栈由 `crates/editor-lang/src/lib.rs` 产生，`app/lib/workbench/textmate_theme.dart` 解析并向编辑器与小地图提供样式。夹具由 `tools/vscode-parity/generate-textmate-scope-fixture.mjs` 生成。
+
+- #244 的颜色定制解析位于 `app/lib/workbench/workbench_color_customizations.dart`，缺省注册表由 `tools/vscode-parity/generate-color-themes.mjs` 生成。
+- #243 的高对比优先级在 `app/lib/workbench/workbench_page.dart`，macOS AppKit 订阅在 `app/macos/Runner/MainFlutterWindow.swift`。
+- #242 的主题配置快照位于 `app/lib/workbench/color_theme_settings.dart`，工作台消费平台亮度，Windows 原生测试入口为 `app/integration_test/system_color_theme_windows_test.dart`。
+- #241 的分组和主题条目位于 `app/lib/workbench/color_theme_picker.dart`，预览和写入接入 `app/lib/workbench/workbench_page.dart`。
+- #240 的共享编辑区配色位于 `app/lib/workbench/editor_presentation.dart`，辅助窗口主题接收位于 `app/lib/workbench/auxiliary_window.dart`，实际多窗口采样入口为 `app/tool/parity_thm_01_auxiliary_editor_colors.dart`。
+- #239 的颜色读取与生成结果位于 `app/lib/workbench/workbench_colors.dart` 和 `workbench_color_values.g.dart`，采样入口为 `app/integration_test/parity_thm_01_workbench_colors_desktop_test.dart`。
+- #238 的颜色主题查询和继承位于 `app/lib/workbench/bundled_color_themes.dart`，资源位于 `app/assets/bundled_color_themes/`，生成和固定版探针位于 `tools/vscode-parity/`。
+
+- #237 的 GitHub CLI 会话、权限和创建在 `app/lib/workbench/profile_gist_export.dart`，确认与链接显示在 `profile_gist_export_dialog.dart`，本地预览入口沿用 `profile_export_dialog.dart`。
+
+- #236 的分享标识解析、首文件和 HTTP 错误在 `app/lib/workbench/profile_gist_import.dart`，读取复用 `profile_url_request.dart`。真实 GitHub 可选测试位于 `app/test/parity_cfg_16_profile_gist_request_test.dart`。
+
+- #235 的 URL 读取在 `app/lib/workbench/profile_url_request.dart`，页内输入在 `profile_url_import_picker.dart`，预览复用 `profile_import_dialog.dart`。固定版探针位于 `tools/vscode-parity/parity-cfg-16-pinned-profile-url.mjs`。
 
 - #234 的导入日志和恢复在 `app/lib/workbench/profile_import_files.dart` 与 `user_data_profile_store.dart`，阶段在 `profile_import_progress.dart` 与 `profile_import_dialog.dart`，真实中断复验在 `app/test/parity_cfg_16_profile_import_recovery_test.dart`。
 
@@ -1368,7 +1503,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #234 关联 PR 的最终提交检查、合并及 issue 状态，再从最新 `main` 开始 #235。
+- 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
 
 - 核对 #199 关联 PR 的最新提交和 GitHub 检查，再从最新 `main` 按 docs/03 与 issue 前置选择下一切片。
 

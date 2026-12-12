@@ -358,7 +358,7 @@ void main() {
     await _press(tester, LogicalKeyboardKey.escape);
     verifyGlyph('deepLeaf', 60);
     final font = await tester.runAsync(
-      () => rootBundle.load('assets/outline_symbols/outline-symbols.ttf'),
+      () => rootBundle.load('assets/outline_symbols/codicon.ttf'),
     );
     expect(font!.lengthInBytes, greaterThan(0));
     await _finish(tester, fixture.file, fixture.bytes);
@@ -369,9 +369,9 @@ void main() {
     final fixture = await _mount(tester, _sample);
     tester.view.devicePixelRatio = 1.25;
     await tester.pumpAndSettle();
-    const active = Color(0xFF373839);
+    const active = Color(0x22FFFFFF);
     const inactive = Color(0xFF2C2D2E);
-    const outline = Color(0xFF387995);
+    const outline = Color(0xB33994BC);
 
     ListTile tile(String name) => tester.widget<ListTile>(_rowNamed(name));
 
@@ -497,7 +497,7 @@ void main() {
     final sourcePoint = tester.getTopLeft(_editor) + const Offset(75, 24);
     await mouse.addPointer(location: sourcePoint);
     await tester.pumpAndSettle();
-    const hoverColor = Color(0xFF2B2C2D);
+    const hoverColor = Color(0x14FFFFFF);
 
     Finder highlight(String name) => find.ancestor(
       of: _rowNamed(name),

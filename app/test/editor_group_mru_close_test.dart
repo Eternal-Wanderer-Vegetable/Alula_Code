@@ -538,7 +538,7 @@ void main() {
       void expectHighlighted(String name) {
         expect(picker, findsOneWidget);
         expect(
-            tester.widget<Container>(row(name)).color, const Color(0xFF2F3542));
+            tester.widget<Container>(row(name)).color, const Color(0xFF297AA0));
       }
 
       Future<void> confirmEditor(String region, int id) async {

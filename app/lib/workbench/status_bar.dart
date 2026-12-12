@@ -2,6 +2,8 @@
 library;
 
 import 'package:flutter/material.dart';
+
+import 'workbench_colors.dart';
 import 'package:flutter/services.dart';
 
 import 'layout_model.dart';
@@ -31,7 +33,8 @@ class ProblemsStatusCounts {
           infos++;
       }
     }
-    return ProblemsStatusCounts(errors: errors, warnings: warnings, infos: infos);
+    return ProblemsStatusCounts(
+        errors: errors, warnings: warnings, infos: infos);
   }
 
   final int errors;
@@ -54,6 +57,7 @@ enum StatusBarEntry {
   notification,
   problems,
   lockedScrolling,
+  indentation,
   encoding,
   lineEnding,
   overtype,
@@ -130,6 +134,7 @@ class StatusBarKeyboardFocus {
       if (notificationAtStart) StatusBarEntry.notification,
       StatusBarEntry.problems,
       StatusBarEntry.lockedScrolling,
+      StatusBarEntry.indentation,
       StatusBarEntry.encoding,
       StatusBarEntry.lineEnding,
       StatusBarEntry.overtype,
@@ -176,6 +181,8 @@ class AlulaStatusBar extends StatelessWidget {
     required this.onTogglePanel,
     this.lockedScrolling = false,
     this.onToggleLockedScrolling,
+    this.indentationLabel,
+    this.onIndentationTap,
     this.encodingLabel,
     this.encodingTooltip,
     this.lineEndingLabel,
@@ -188,6 +195,7 @@ class AlulaStatusBar extends StatelessWidget {
     this.keyboardFocus,
     this.onLeaveFocus,
     this.layoutDensity = WorkbenchLayoutDensity.standard,
+    this.hasWorkspace = false,
   });
 
   final WbSyncState state;
@@ -206,6 +214,8 @@ class AlulaStatusBar extends StatelessWidget {
   final VoidCallback onTogglePanel;
   final bool lockedScrolling;
   final VoidCallback? onToggleLockedScrolling;
+  final String? indentationLabel;
+  final VoidCallback? onIndentationTap;
   final String? encodingLabel;
   final String? encodingTooltip;
   final String? lineEndingLabel;
@@ -219,6 +229,7 @@ class AlulaStatusBar extends StatelessWidget {
   final StatusBarKeyboardFocus? keyboardFocus;
   final VoidCallback? onLeaveFocus;
   final WorkbenchLayoutDensity layoutDensity;
+  final bool hasWorkspace;
 
   @override
   Widget build(BuildContext context) {
@@ -226,156 +237,199 @@ class AlulaStatusBar extends StatelessWidget {
     final combinedCount =
         onToggleProblems == null ? ' · 诊断 ${problems.total}' : '';
     final focus = keyboardFocus;
+    final colors = WorkbenchColors.of(context);
+    final foreground = colors[hasWorkspace
+            ? 'statusBar.foreground'
+            : 'statusBar.noFolderForeground'] ??
+        colors.foreground;
     final bar = Container(
+      key: const ValueKey('workbench-status-surface'),
       height: compact ? 22 : 28,
       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10),
-      decoration: const BoxDecoration(color: Color(0xFF181818)),
-      child: Row(
-        children: [
-          if (notificationButton != null && notificationAtStart) ...[
-            notificationButton!,
-            const SizedBox(width: 8),
-          ],
-          _stateIcon(),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              detail,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              '$lspStatus$combinedCount · 标签 $tabCount · '
-              'ABI v$abiVersion · 同步 $syncCount 次',
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
-            ),
-          ),
-          if (onToggleProblems case final toggleProblems?) ...[
-            const SizedBox(width: 8),
-            Semantics(
-              button: true,
-              label: problems.description,
-              child: Tooltip(
-                message: problems.description,
-                excludeFromSemantics: true,
-                child: InkWell(
-                  key: const ValueKey('status-problems'),
-                  focusNode: focus?.entry(StatusBarEntry.problems),
-                  onTap: toggleProblems,
-                  child: ExcludeSemantics(
+      decoration: BoxDecoration(
+        color: colors[hasWorkspace
+                ? 'statusBar.background'
+                : 'statusBar.noFolderBackground'] ??
+            colors.background,
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border(
+            top: colors.borderSide(
+          hasWorkspace ? 'statusBar.border' : 'statusBar.noFolderBorder',
+        )),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: foreground),
+          child: IconTheme.merge(
+            data: IconThemeData(color: foreground),
+            child: Row(
+              children: [
+                if (notificationButton != null && notificationAtStart) ...[
+                  notificationButton!,
+                  const SizedBox(width: 8),
+                ],
+                _stateIcon(),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    detail,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    '$lspStatus$combinedCount · 标签 $tabCount · '
+                    'ABI v$abiVersion · 同步 $syncCount 次',
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                ),
+                if (onToggleProblems case final toggleProblems?) ...[
+                  const SizedBox(width: 8),
+                  Semantics(
+                    button: true,
+                    label: problems.description,
+                    child: Tooltip(
+                      message: problems.description,
+                      excludeFromSemantics: true,
+                      child: _StatusBarItem(
+                        itemKey: const ValueKey('status-problems'),
+                        focusNode: focus?.entry(StatusBarEntry.problems),
+                        onTap: toggleProblems,
+                        child: ExcludeSemantics(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _problemCount(
+                                  Icons.cancel_outlined, problems.errors),
+                              const SizedBox(width: 6),
+                              _problemCount(
+                                Icons.warning_amber_outlined,
+                                problems.warnings,
+                              ),
+                              if (problems.infos > 0) ...[
+                                const SizedBox(width: 6),
+                                _problemCount(
+                                    Icons.info_outline, problems.infos),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                if (lockedScrolling && onToggleLockedScrolling != null) ...[
+                  const SizedBox(width: 8),
+                  LockedScrollingStatusItem(
+                    onToggle: onToggleLockedScrolling!,
+                    focusNode: focus?.entry(StatusBarEntry.lockedScrolling),
+                  ),
+                ],
+                if (indentationLabel != null && onIndentationTap != null) ...[
+                  const SizedBox(width: 8),
+                  _StatusBarItem(
+                    itemKey: const ValueKey('status-indentation'),
+                    focusNode: focus?.entry(StatusBarEntry.indentation),
+                    onTap: onIndentationTap!,
+                    child: Tooltip(
+                      message: '选择缩进',
+                      child: Text(
+                        indentationLabel!,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  ),
+                ],
+                if (encodingLabel != null && onEncodingTap != null) ...[
+                  const SizedBox(width: 10),
+                  _StatusBarItem(
+                    itemKey: const ValueKey('status-encoding'),
+                    focusNode: focus?.entry(StatusBarEntry.encoding),
+                    onTap: onEncodingTap!,
+                    child: Tooltip(
+                      message: encodingTooltip ?? '文件编码',
+                      child: Text(
+                        encodingLabel!,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  ),
+                ],
+                if (lineEndingLabel != null && onLineEndingTap != null) ...[
+                  const SizedBox(width: 8),
+                  _StatusBarItem(
+                    itemKey: const ValueKey('status-line-ending'),
+                    focusNode: focus?.entry(StatusBarEntry.lineEnding),
+                    onTap: onLineEndingTap!,
+                    child: Tooltip(
+                      message: '行尾格式',
+                      child: Text(
+                        lineEndingLabel!,
+                        style: const TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  ),
+                ],
+                if (overtypeMode && onToggleOvertype != null) ...[
+                  const SizedBox(width: 8),
+                  _StatusBarItem(
+                    itemKey: const ValueKey('status-overtype'),
+                    focusNode: focus?.entry(StatusBarEntry.overtype),
+                    onTap: onToggleOvertype!,
+                    child: const Tooltip(
+                      message: '启用插入模式',
+                      child: Text(
+                        'OVR',
+                        style: TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  ),
+                ],
+                if (resourcePressure != null) ...[
+                  const SizedBox(width: 10),
+                  Tooltip(
+                    message: _resourceDetails,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _problemCount(Icons.cancel_outlined, problems.errors),
-                        const SizedBox(width: 6),
-                        _problemCount(
-                          Icons.warning_amber_outlined,
-                          problems.warnings,
-                        ),
-                        if (problems.infos > 0) ...[
-                          const SizedBox(width: 6),
-                          _problemCount(Icons.info_outline, problems.infos),
-                        ],
+                        Icon(Icons.memory, size: 13, color: _resourceColor),
+                        const SizedBox(width: 4),
+                        Text(_resourceLabel,
+                            style:
+                                TextStyle(color: _resourceColor, fontSize: 11)),
                       ],
                     ),
                   ),
-                ),
-              ),
-            ),
-          ],
-          if (lockedScrolling && onToggleLockedScrolling != null) ...[
-            const SizedBox(width: 8),
-            LockedScrollingStatusItem(
-              onToggle: onToggleLockedScrolling!,
-              focusNode: focus?.entry(StatusBarEntry.lockedScrolling),
-            ),
-          ],
-          if (encodingLabel != null && onEncodingTap != null) ...[
-            const SizedBox(width: 10),
-            InkWell(
-              key: const ValueKey('status-encoding'),
-              focusNode: focus?.entry(StatusBarEntry.encoding),
-              onTap: onEncodingTap,
-              child: Tooltip(
-                message: encodingTooltip ?? '文件编码',
-                child: Text(
-                  encodingLabel!,
-                  style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                ),
-              ),
-            ),
-          ],
-          if (lineEndingLabel != null && onLineEndingTap != null) ...[
-            const SizedBox(width: 8),
-            InkWell(
-              key: const ValueKey('status-line-ending'),
-              focusNode: focus?.entry(StatusBarEntry.lineEnding),
-              onTap: onLineEndingTap,
-              child: Tooltip(
-                message: '行尾格式',
-                child: Text(
-                  lineEndingLabel!,
-                  style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                ),
-              ),
-            ),
-          ],
-          if (overtypeMode && onToggleOvertype != null) ...[
-            const SizedBox(width: 8),
-            InkWell(
-              key: const ValueKey('status-overtype'),
-              focusNode: focus?.entry(StatusBarEntry.overtype),
-              onTap: onToggleOvertype,
-              child: const Tooltip(
-                message: '启用插入模式',
-                child: Text(
-                  'OVR',
-                  style: TextStyle(color: Color(0xFFE8E8E8), fontSize: 11),
-                ),
-              ),
-            ),
-          ],
-          if (resourcePressure != null) ...[
-            const SizedBox(width: 10),
-            Tooltip(
-              message: _resourceDetails,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.memory, size: 13, color: _resourceColor),
-                  const SizedBox(width: 4),
-                  Text(_resourceLabel,
-                      style: TextStyle(color: _resourceColor, fontSize: 11)),
                 ],
-              ),
-            ),
-          ],
-          if (notificationButton != null && !notificationAtStart) ...[
-            const SizedBox(width: 8),
-            notificationButton!,
-          ],
-          const SizedBox(width: 8),
-          InkWell(
-            key: const ValueKey('status-panel'),
-            focusNode: focus?.entry(StatusBarEntry.panel),
-            onTap: onTogglePanel,
-            child: Icon(
-              panelCollapsed
-                  ? Icons.keyboard_arrow_up
-                  : Icons.keyboard_arrow_down,
-              size: 16,
-              color: Colors.grey.shade400,
+                if (notificationButton != null && !notificationAtStart) ...[
+                  const SizedBox(width: 8),
+                  notificationButton!,
+                ],
+                const SizedBox(width: 8),
+                _StatusBarItem(
+                  itemKey: const ValueKey('status-panel'),
+                  focusNode: focus?.entry(StatusBarEntry.panel),
+                  onTap: onTogglePanel,
+                  child: Icon(
+                    panelCollapsed
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    size: 16,
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
     if (focus == null) return bar;
@@ -396,7 +450,8 @@ class AlulaStatusBar extends StatelessWidget {
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             border: focus.root.hasPrimaryFocus
-                ? Border.all(color: Theme.of(context).colorScheme.primary)
+                ? Border.fromBorderSide(
+                    colors.borderSide('statusBar.focusBorder'))
                 : null,
           ),
           child: child,
@@ -406,15 +461,14 @@ class AlulaStatusBar extends StatelessWidget {
   }
 
   Widget _problemCount(IconData icon, int count) {
-    final color = Colors.grey.shade400;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 12, color: color),
+        Icon(icon, size: 12),
         const SizedBox(width: 3),
         Text(
           _packProblemCount(count),
-          style: TextStyle(color: color, fontSize: 11),
+          style: const TextStyle(fontSize: 11),
         ),
       ],
     );
@@ -473,6 +527,86 @@ class AlulaStatusBar extends StatelessWidget {
   }
 }
 
+/// The state colors on status actions track the same hover, press, and focus
+/// states used by the underlying InkWell.
+class _StatusBarItem extends StatefulWidget {
+  const _StatusBarItem({
+    this.itemKey,
+    this.focusNode,
+    required this.onTap,
+    required this.child,
+    this.prominent = false,
+  });
+
+  final Key? itemKey;
+  final FocusNode? focusNode;
+  final VoidCallback onTap;
+  final Widget child;
+  final bool prominent;
+
+  @override
+  State<_StatusBarItem> createState() => _StatusBarItemState();
+}
+
+class _StatusBarItemState extends State<_StatusBarItem> {
+  final _states = WidgetStatesController();
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
+    return ValueListenableBuilder(
+      valueListenable: _states,
+      child: widget.child,
+      builder: (context, states, child) {
+        final pressed = states.contains(WidgetState.pressed);
+        final hovered = states.contains(WidgetState.hovered);
+        final focused = states.contains(WidgetState.focused);
+        final background = pressed
+            ? colors['statusBarItem.activeBackground']
+            : widget.prominent
+                ? colors[hovered
+                    ? 'statusBarItem.prominentHoverBackground'
+                    : 'statusBarItem.prominentBackground']
+                : (hovered ? colors['statusBarItem.hoverBackground'] : null);
+        final foreground = widget.prominent
+            ? colors[hovered
+                ? 'statusBarItem.prominentHoverForeground'
+                : 'statusBarItem.prominentForeground']
+            : (hovered ? colors['statusBarItem.hoverForeground'] : null);
+        return InkWell(
+          key: widget.itemKey,
+          focusNode: widget.focusNode,
+          statesController: _states,
+          onTap: widget.onTap,
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          child: Container(
+            decoration: BoxDecoration(color: background),
+            foregroundDecoration: focused
+                ? BoxDecoration(
+                    border: Border.fromBorderSide(
+                    colors.borderSide('statusBarItem.focusBorder'),
+                  ))
+                : const BoxDecoration(),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: foreground),
+              child: IconTheme.merge(
+                data: IconThemeData(color: foreground),
+                child: child!,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// The same active-only status action is used by each workbench window.
 class LockedScrollingStatusItem extends StatelessWidget {
   const LockedScrollingStatusItem({
@@ -488,8 +622,9 @@ class LockedScrollingStatusItem extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         container: true,
         button: true,
-        child: InkWell(
-          key: const ValueKey('status-bar-locked-scrolling'),
+        child: _StatusBarItem(
+          itemKey: const ValueKey('status-bar-locked-scrolling'),
+          prominent: true,
           focusNode: focusNode,
           onTap: onToggle,
           child: const Tooltip(
@@ -497,18 +632,15 @@ class LockedScrollingStatusItem extends StatelessWidget {
             excludeFromSemantics: true,
             child: SizedBox(
               height: 20,
-              child: ColoredBox(
-                color: Color(0xFF2B435A),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      '滚动已锁定',
-                      style: TextStyle(color: Colors.white, fontSize: 12),
-                      maxLines: 1,
-                      softWrap: false,
-                    ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    '滚动已锁定',
+                    style: TextStyle(fontSize: 12),
+                    maxLines: 1,
+                    softWrap: false,
                   ),
                 ),
               ),

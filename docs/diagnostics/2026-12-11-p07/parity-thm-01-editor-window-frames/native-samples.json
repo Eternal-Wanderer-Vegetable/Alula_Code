@@ -1,0 +1,79 @@
+{
+  "beforeChange": "3d2fb5f2-f20e-4a26-beeb-72eb0cabf2e9",
+  "afterChange": "624c5371-4d40-4058-b4bc-263b374a8af8",
+  "main": "main",
+  "initial": "Dark 2026",
+  "selected": "Light 2026",
+  "frames": {
+    "main-dark": {
+      "window": "main",
+      "theme": "Dark 2026",
+      "backgroundRgb": "121314",
+      "foregroundArgb": "ffbbbebf",
+      "selectionArgb": "dd276782",
+      "width": 1188,
+      "height": 753,
+      "sample": [
+        1063,
+        696
+      ],
+      "sha256": "ebc660236d067973231083e851861eabdc207bf0dbda520e90fc85497ad07079"
+    },
+    "main-light": {
+      "window": "main",
+      "theme": "Light 2026",
+      "backgroundRgb": "ffffff",
+      "foregroundArgb": "ff202020",
+      "selectionArgb": "400069cc",
+      "width": 1188,
+      "height": 753,
+      "sample": [
+        1063,
+        696
+      ],
+      "sha256": "0c3f55ec5c5c52e1e6dab9c9aefbb9cb90dbee0b1eafb894836718a9c1801f9d"
+    },
+    "existing-auxiliary-dark": {
+      "window": "3d2fb5f2-f20e-4a26-beeb-72eb0cabf2e9",
+      "theme": "Dark 2026",
+      "backgroundRgb": "121314",
+      "foregroundArgb": "ffbbbebf",
+      "selectionArgb": "dd276782",
+      "width": 717,
+      "height": 513,
+      "sample": [
+        684,
+        466
+      ],
+      "sha256": "ffd614260c826c87aebf88655f6f785b7c707c0429c83e4fbbbd55411367b1a2"
+    },
+    "existing-auxiliary-light": {
+      "window": "3d2fb5f2-f20e-4a26-beeb-72eb0cabf2e9",
+      "theme": "Light 2026",
+      "backgroundRgb": "ffffff",
+      "foregroundArgb": "ff202020",
+      "selectionArgb": "400069cc",
+      "width": 717,
+      "height": 513,
+      "sample": [
+        684,
+        466
+      ],
+      "sha256": "4d734d8df0787d9bd0e40010745040b6641270246df2ed59ff7d5a4e221125b1"
+    },
+    "new-auxiliary-light": {
+      "window": "624c5371-4d40-4058-b4bc-263b374a8af8",
+      "theme": "Light 2026",
+      "backgroundRgb": "ffffff",
+      "foregroundArgb": "ff202020",
+      "selectionArgb": "400069cc",
+      "width": 717,
+      "height": 513,
+      "sample": [
+        684,
+        466
+      ],
+      "sha256": "5bf24bfd714f7b31ffe0185fc15accb673544c02ebe8023d9dd9401c26b0bb15"
+    }
+  }
+}

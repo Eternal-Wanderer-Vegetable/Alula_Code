@@ -49,6 +49,7 @@ class _SyntaxTextEditingController extends TextEditingController {
   int _windowStartUtf16 = 0;
   String _windowText = '';
   Color Function(String kind)? _colorForKind;
+  TextStyle? Function(Map<String, Object?>)? _styleForToken;
   List<EditorFoldRange> _foldedRanges = const [];
   ({
     _EditorInlineGapLayout layout,
@@ -63,6 +64,7 @@ class _SyntaxTextEditingController extends TextEditingController {
     required int windowStartUtf16,
     required String windowText,
     required Color Function(String kind)? colorForKind,
+    required TextStyle? Function(Map<String, Object?>)? styleForToken,
     required List<EditorFoldRange> foldedRanges,
   }) {
     _tokens = tokens;
@@ -71,12 +73,13 @@ class _SyntaxTextEditingController extends TextEditingController {
     _windowStartUtf16 = windowStartUtf16;
     _windowText = windowText;
     _colorForKind = colorForKind;
+    _styleForToken = styleForToken;
     _foldedRanges = foldedRanges;
   }
 
   List<_ResolvedSyntaxToken> _visibleTokens() {
     final colorForKind = _colorForKind;
-    if (colorForKind == null ||
+    if ((colorForKind == null && _styleForToken == null) ||
         _tokenVersion != _windowVersion ||
         text != _windowText ||
         text.isEmpty ||
@@ -117,7 +120,9 @@ class _SyntaxTextEditingController extends TextEditingController {
         _ResolvedSyntaxToken(
           start: start - _windowStartUtf16,
           end: end - _windowStartUtf16,
-          color: colorForKind((token['kind'] as String?) ?? ''),
+          style: _styleForToken?.call(token) ??
+              TextStyle(
+                  color: colorForKind?.call(token['kind'] as String? ?? '')),
         ),
       );
     }
@@ -228,6 +233,13 @@ class _SyntaxTextEditingController extends TextEditingController {
         spans.add(gap.span);
         continue;
       }
+      final tokenStyle = token?.style;
+      final composingDecoration = isComposing
+          ? TextDecoration.combine([
+              TextDecoration.underline,
+              if (tokenStyle?.decoration case final decoration?) decoration,
+            ])
+          : null;
       final segmentStyle = isFolded
           ? const TextStyle(
               color: Color(0x00000000),
@@ -235,12 +247,10 @@ class _SyntaxTextEditingController extends TextEditingController {
               height: 0,
               letterSpacing: 0,
             )
-          : token == null && !isComposing
-              ? null
-              : TextStyle(
-                  color: token?.color,
-                  decoration: isComposing ? TextDecoration.underline : null,
-                );
+          : isComposing
+              ? (tokenStyle ?? const TextStyle())
+                  .copyWith(decoration: composingDecoration)
+              : tokenStyle;
       if (indent != null && start == indentOffset) {
         final spacing = gap?.tabLetterSpacing;
         spans.add(_EditorInlineIndentSpan(
@@ -354,16 +364,27 @@ class _ResolvedSyntaxToken {
   const _ResolvedSyntaxToken({
     required this.start,
     required this.end,
-    required this.color,
+    required this.style,
   });
 
   final int start;
   final int end;
-  final Color color;
+  final TextStyle style;
 }
 
 /// A multiline Flutter input client whose document mirror is a bounded Rust
 /// text window. Flutter's EditableText owns native IME and candidate geometry.
+typedef EditorInputColors = ({
+  Color cursor,
+  Color secondaryCursor,
+  Color selection,
+  Color inactiveSelection,
+  Color gutter,
+  Color lineNumber,
+  Color indentGuide,
+  Color whitespace,
+});
+
 class RustTextInputField extends StatefulWidget {
   const RustTextInputField({
     super.key,
@@ -375,6 +396,7 @@ class RustTextInputField extends StatefulWidget {
     this.additionalOperations,
     this.autofocus = false,
     this.style,
+    this.colors,
     this.fontFamilyFallback,
     this.decoration,
     this.fitTextViewport = false,
@@ -393,6 +415,7 @@ class RustTextInputField extends StatefulWidget {
     this.syntaxTokens = const [],
     this.syntaxVersion = -1,
     this.syntaxTokenColor,
+    this.syntaxTokenStyle,
     this.whitespaceMode = EditorWhitespaceMode.none,
     this.tabSize = 4,
     this.enableCodeFolding = false,
@@ -421,6 +444,7 @@ class RustTextInputField extends StatefulWidget {
   final List<TextOp> Function()? additionalOperations;
   final bool autofocus;
   final TextStyle? style;
+  final EditorInputColors? colors;
   final List<String>? fontFamilyFallback;
   final InputDecoration? decoration;
 
@@ -455,6 +479,7 @@ class RustTextInputField extends StatefulWidget {
   final List<Map<String, Object?>> syntaxTokens;
   final int syntaxVersion;
   final Color Function(String kind)? syntaxTokenColor;
+  final TextStyle? Function(Map<String, Object?>)? syntaxTokenStyle;
   final EditorWhitespaceMode whitespaceMode;
   final int tabSize;
   final bool enableCodeFolding;
@@ -574,6 +599,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   EditorRangeDecoration? _symbolPreviewRange;
 
   TextEditingValue get editingValue => _controller.value;
+  ValueListenable<TextEditingValue> get editingValues => _controller;
 
   /// The horizontal position of an attached, unwrapped editor viewport.
   ScrollPosition? get horizontalScrollPosition {
@@ -2874,6 +2900,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       windowStartUtf16: widget.inputWindow.startUtf16,
       windowText: widget.inputWindow.text,
       colorForKind: widget.syntaxTokenColor,
+      styleForToken: widget.syntaxTokenStyle,
       foldedRanges: foldLayout.collapsedRanges,
     );
     final requestedStyle =
@@ -2884,6 +2911,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
           editorFontFamilyFallbacks,
     );
     final theme = Theme.of(context);
+    final colors = widget.colors;
     final inputBaseStyle = theme.useMaterial3
         ? theme.textTheme.bodyLarge!
         : theme.textTheme.titleMedium!;
@@ -2902,8 +2930,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       EdgeInsets inputPadding,
     ) {
       final hoverEnabled = widget.canHoverFileLink != null;
-      final input = TextField(
+      final textField = TextField(
         key: const ValueKey<String>('rust-bounded-text-input'),
+        cursorColor: colors?.cursor,
         controller: _controller,
         readOnly: widget.inputWindow.document.readOnly,
         focusNode: _focusNode,
@@ -2929,6 +2958,22 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             : inlineStrut,
         decoration: fieldDecoration,
       );
+      final input = colors == null
+          ? textField
+          : ListenableBuilder(
+              listenable: _focusNode,
+              child: textField,
+              builder: (context, child) => TextSelectionTheme(
+                data: TextSelectionThemeData(
+                  cursorColor: colors.cursor,
+                  selectionColor: _focusNode.hasFocus
+                      ? colors.selection
+                      : colors.inactiveSelection,
+                  selectionHandleColor: colors.cursor,
+                ),
+                child: child!,
+              ),
+            );
       final field = Listener(
         onPointerDown: hoverEnabled
             ? (event) {
@@ -3185,8 +3230,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 showIndentGuides: widget.showIndentGuides,
                                 tabSize: widget.tabSize,
                                 whitespaceMode: widget.whitespaceMode,
-                                guideColor: const Color(0x557A8290),
-                                whitespaceColor: const Color(0xFF727983),
+                                guideColor: colors?.indentGuide ?? const Color(0x557A8290),
+                                whitespaceColor: colors?.whitespace ?? const Color(0xFF727983),
                                 hiddenLineIndices: foldLayout.hiddenLineIndices,
                               ),
                             ),
@@ -3207,7 +3252,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 padding: padding,
                                 scrollController: widget.scrollController,
                                 caretColor:
-                                    Theme.of(context).colorScheme.primary,
+                                    colors?.secondaryCursor ?? theme.colorScheme.primary,
+                                selectionColor:
+                                    colors?.selection ?? const Color(0x665B9BD5),
                               ),
                             ),
                           ),
@@ -3297,9 +3344,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             padding: padding,
                             textWidth: contentWidth,
                             scrollController: widget.scrollController,
-                            backgroundColor: const Color(0xFF191B20),
-                            foregroundColor: const Color(0xFF858585),
-                            dividerColor: const Color(0xFF2A2D33),
+                            backgroundColor: colors?.gutter ?? const Color(0xFF191B20),
+                            foregroundColor: colors?.lineNumber ?? const Color(0xFF858585),
+                            dividerColor: colors == null ? const Color(0xFF2A2D33) : Colors.transparent,
                             hiddenLineIndices: foldLayout.hiddenLineIndices,
                             foldableLineIndices: foldLayout.foldableLineIndices,
                             collapsedLineIndices:
@@ -3475,6 +3522,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                     syntaxTokens: widget.syntaxTokens,
                     syntaxVersion: widget.syntaxVersion,
                     syntaxTokenColor: widget.syntaxTokenColor,
+                    syntaxTokenStyle: widget.syntaxTokenStyle,
                     whitespaceMode: widget.whitespaceMode,
                     tabSize: widget.tabSize,
                   ),
@@ -3580,6 +3628,7 @@ class _AdditionalSelectionsPainter extends CustomPainter {
     required this.padding,
     required this.scrollController,
     required this.caretColor,
+    required this.selectionColor,
   }) : super(repaint: scrollController);
 
   final String text;
@@ -3592,6 +3641,7 @@ class _AdditionalSelectionsPainter extends CustomPainter {
   final EdgeInsets padding;
   final ScrollController? scrollController;
   final Color caretColor;
+  final Color selectionColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -3608,7 +3658,7 @@ class _AdditionalSelectionsPainter extends CustomPainter {
       );
     final scrollY = editorScrollOffset(scrollController);
     final origin = Offset(padding.left, padding.top - scrollY);
-    final selectionPaint = Paint()..color = const Color(0x665B9BD5);
+    final selectionPaint = Paint()..color = selectionColor;
     final caretPaint = Paint()
       ..color = caretColor
       ..strokeWidth = 1.5;
@@ -3652,5 +3702,6 @@ class _AdditionalSelectionsPainter extends CustomPainter {
       oldDelegate.textScaler != textScaler ||
       oldDelegate.padding != padding ||
       oldDelegate.scrollController != scrollController ||
-      oldDelegate.caretColor != caretColor;
+      oldDelegate.caretColor != caretColor ||
+      oldDelegate.selectionColor != selectionColor;
 }

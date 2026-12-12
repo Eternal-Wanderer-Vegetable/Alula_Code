@@ -61,6 +61,7 @@ import '../configuration/configuration_policy.dart';
 import '../editor/editor_rendering.dart';
 import '../editor/editor_scroll_controller.dart';
 import '../editor/editor_highlight_tokens.dart';
+import '../editor/configured_indentation.dart';
 import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/find_replace_history.dart';
@@ -114,6 +115,9 @@ import 'auxiliary_focus_context.dart';
 import 'auxiliary_window_transfer.dart';
 import 'bundled_snippets.dart';
 import 'auxiliary_tab_drop_target.dart';
+import 'bundled_color_themes.dart';
+import 'color_theme_picker.dart';
+import 'color_theme_settings.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
 import 'tree_fuzzy_score.dart';
@@ -127,6 +131,8 @@ import 'open_editors_selection.dart';
 import 'open_editors_sort_order.dart';
 import 'outline_view_state.dart';
 import 'breadcrumb_navigation.dart';
+import 'breadcrumb_settings.dart';
+import 'breadcrumb_symbol_settings.dart';
 import 'call_hierarchy.dart';
 import 'definition_peek.dart';
 import 'diagnostic_navigation_peek.dart';
@@ -135,6 +141,7 @@ import 'commands.dart';
 import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
+import 'editor_token_inspector.dart';
 import 'explorer_copy.dart';
 import 'explorer_drag.dart';
 import 'explorer_file_nesting.dart';
@@ -154,6 +161,7 @@ import 'editor_tab_sizing.dart';
 import 'editor_tab_tear_out_policy.dart';
 import 'find_history_store.dart';
 import 'pinned_builtin_extensions.dart';
+import 'product_icon_theme.dart';
 import 'profile_extension_inventory.dart';
 import 'profile_extension_state.dart';
 import 'profile_settings.dart';
@@ -217,6 +225,9 @@ import 'status_bar.dart';
 import 'timeline_view.dart';
 import 'title_bar.dart';
 import 'window_chrome_configuration.dart';
+import 'zen_mode_settings.dart';
+import 'semantic_token_theme.dart';
+import 'workbench_colors.dart';
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
@@ -460,6 +471,7 @@ const _problemsViewAsTableCommandId =
     'workbench.actions.table.workbench.panel.markers.view.viewAsTable';
 
 final _settingsJsonReturnPositions = Expando<SettingsEditorPosition>();
+final _settingsSearchKeys = Expando<Object>();
 final _keybindingsTablePositions = Expando<KeybindingsTablePosition>();
 
 enum _KeybindingsTableAction { moveToTab, openJson }
@@ -490,8 +502,8 @@ class WorkbenchPage extends StatefulWidget {
     this.documentSymbolRequest,
     this.savedCompareFileStat,
     this.beforeDocumentWrite,
-    this.overtypeOnPaste = true,
-    this.pasteAsConfiguration = const PasteAsConfiguration(),
+    this.overtypeOnPaste,
+    this.pasteAsConfiguration,
     this.findReplaceHistoryConfiguration =
         const FindReplaceHistoryConfiguration(),
     this.findReplaceHistoryStore,
@@ -500,6 +512,7 @@ class WorkbenchPage extends StatefulWidget {
     this.searchProcessStarter = Process.start,
     this.mergeResultSessionFactory,
     this.onCommandServiceReady,
+    this.onWorkbenchColorsChanged,
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
     this.openIntegratedTerminal,
@@ -576,14 +589,11 @@ class WorkbenchPage extends StatefulWidget {
   @visibleForTesting
   final Future<void> Function(String path)? beforeDocumentWrite;
 
-  /// Mirrors VS Code's editor.overtypeOnPaste default. User settings will be
-  /// wired into this editor option when P07 adds the settings store.
-  final bool overtypeOnPaste;
+  /// Overrides the document configuration when supplied by an embedding caller.
+  final bool? overtypeOnPaste;
 
-  /// Editor Paste As behavior. The settings store can hydrate this value when
-  /// the settings surface lands; command and keybinding behavior is available
-  /// independently of that UI.
-  final PasteAsConfiguration pasteAsConfiguration;
+  /// Overrides the document's Paste As options when supplied by a caller.
+  final PasteAsConfiguration? pasteAsConfiguration;
 
   /// Find/replace history options are hydrated by the settings store in P07.
   final FindReplaceHistoryConfiguration findReplaceHistoryConfiguration;
@@ -618,6 +628,8 @@ class WorkbenchPage extends StatefulWidget {
 
   /// Opens an integrated terminal in the directory requested by Explorer.
   final Future<void> Function({required String cwd})? openIntegratedTerminal;
+
+  final ValueChanged<WorkbenchColors>? onWorkbenchColorsChanged;
 
   /// Host integration hook invoked after Workbench commands are registered.
   /// The service remains owned and disposed by this Workbench.
@@ -817,6 +829,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ValueNotifier(EditorTabMode.multiple);
   final ValueNotifier<EditorTabMode> _zenEditorTabMode =
       ValueNotifier(EditorTabMode.multiple);
+  EditorTabMode _zenTabPreference = EditorTabMode.multiple;
 
   ValueNotifier<EditorTabMode> get _visibleEditorTabMode =>
       _zenMode ? _zenEditorTabMode : _editorTabMode;
@@ -1075,6 +1088,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // Open Editors 区段折叠态（上游 openEditorsView 的可见性/展开持久化）。
   bool _openEditorsCollapsed = false;
   OpenEditorsSortOrder _openEditorsSortOrder = OpenEditorsSortOrder.editorOrder;
+  OpenEditorsSortOrder? _legacyOpenEditorsSortOrder;
+  static const _openEditorsSortSetting = 'explorer.openEditors.sortOrder';
   final _openEditorsSelection = OpenEditorsSelection();
   ({int generation, int id})? _openEditorsCompareSource;
   final Map<String, FocusNode> _openEditorsRowFocus = {};
@@ -1088,11 +1103,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final FocusNode _openEditorsDirtyCountFocus =
       FocusNode(debugLabel: 'open-editors-dirty-count');
   final BreadcrumbNavigationController _breadcrumbs = BreadcrumbNavigationController();
-  bool _breadcrumbsEnabled = true;
+  static const _breadcrumbsEnabledSetting = 'breadcrumbs.enabled';
+  var _breadcrumbSettings = (
+    enabled: true,
+    filePath: BreadcrumbPathMode.on,
+    symbolPath: BreadcrumbPathMode.on,
+  );
+  bool? _legacyBreadcrumbsEnabled;
+  bool get _breadcrumbsEnabled => _breadcrumbSettings.enabled;
   bool _breadcrumbPickerOpen = false;
   bool _breadcrumbPickerFocused = false;
   BreadcrumbPickerRoute? _breadcrumbPickerRoute;
   bool Function()? _breadcrumbPickerOwnerCurrent;
+  bool Function()? _breadcrumbPickerConfigurationCurrent;
   // LAY-12a：本进程创建的辅助窗口 id（关闭恢复入口用）。
   final Set<String> _auxiliaryWindowIds = {};
   final AuxiliaryWindowBoundsRegistry _auxiliaryWindowBounds =
@@ -1108,6 +1131,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final Map<String, ({int sequence, List<OpenDoc> documents})>
       _auxiliaryCloseReceipts = {};
   StreamSubscription<void>? _auxiliaryWindowsSubscription;
+  bool _colorThemePickerOpen = false;
+  String? _previewColorThemeId;
+  bool _fileIconThemePickerOpen = false;
+  bool _productIconThemePickerOpen = false;
+  ({String id, String profileId})? _configuredProductIconAddress;
+  int _productIconRequest = 0;
+  ProductIconTheme _configuredProductIcons = ProductIconTheme.defaults;
+  ProductIconTheme? _previewProductIcons;
+  ({String? id})? _previewFileIconTheme;
+  final _quickInputFileIconTheme = ValueNotifier<String?>(defaultFileIconThemeId);
+
+  String? get _effectiveFileIconThemeId => switch (_previewFileIconTheme) {
+    (id: final id) => id,
+    null => _currentExplorerSettings.fileIconTheme,
+  };
+  StreamSubscription<bool>? _macOSContrastSubscription;
+  bool? _macOSHighContrast;
+  WorkbenchColors? _announcedAuxiliaryColors;
+  int _auxiliaryColorRevision = 0;
   final AuxiliaryFocusContextRegistry _auxiliaryFocusRegistry =
       AuxiliaryFocusContextRegistry();
   final Completer<void> _auxiliaryWindowHandlersReady = Completer<void>();
@@ -1175,6 +1217,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _zenLayoutCentered = true;
   bool? _zenOwnsCentering;
   bool _zenMode = false;
+  ZenModeSettings _zenSettings = const ZenModeSettings();
+  bool _zenWantsFullscreen = false;
   bool _zenOwnsNotificationDnd = false;
   final _activityBarKey = GlobalKey();
   final _workbenchGridKey = GlobalKey();
@@ -1233,6 +1277,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   GitCli? _git;
   bool _gitReady = false;
   int _gitRefreshGeneration = 0;
+  String? _gitWorktreeRoot;
   String _gitBranch = '';
   List<GitStatusEntry> _gitEntries = [];
   String? _gitError;
@@ -1404,7 +1449,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   _PendingProblemsOpen? _pendingProblemsOpen;
   Map<int, List<Map<String, Object?>>> _syntaxByDoc = {};
   Map<int, int> _syntaxVersionByDoc = {};
+  String? _requestedSyntaxThemeId;
+  BundledColorTheme? _syntaxTheme;
   Map<int, List<Map<String, Object?>>> _semanticTokensByDoc = {};
+  final _editorHighlightLayers = EditorHighlightLayers();
+  GlobalKey<RustTextInputFieldState>? _tokenInspectorField;
   Map<int, int> _semanticTokensVersionByDoc = {};
   final Map<int, Timer> _syntaxRefreshTimers = {};
   Timer? _pollTimer;
@@ -1469,6 +1518,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _problemsFilterController.addListener(_onProblemsFilterChanged);
     windowManager.addListener(this);
     WidgetsBinding.instance.addObserver(this);
+    if (Platform.isMacOS && widget.windowControls) {
+      _macOSContrastSubscription = const EventChannel('alula/macos_high_contrast')
+          .receiveBroadcastStream()
+          .where((value) => value is bool)
+          .cast<bool>()
+          .listen((highContrast) {
+        if (mounted && !_disposing && _macOSHighContrast != highContrast) {
+          setState(() => _macOSHighContrast = highContrast);
+        }
+      });
+    }
     // LAY-12a：辅助窗口关闭恢复入口（主窗自身窗口通道）。
     unawaited(_setupAuxiliaryWindowHandlers());
     _centeredMargins = widget.layoutStore.loadCenteredMargins();
@@ -1811,6 +1871,46 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       showInPalette: false,
     );
     reg(
+      selectColorThemeCommandId,
+      '首选项',
+      selectColorThemeTitle,
+      _selectColorTheme,
+      runWithArguments: _selectColorTheme,
+      shortcut: _keybindings.shortcutFor(selectColorThemeCommandId),
+    );
+    reg(
+      selectFileIconThemeCommandId,
+      '首选项',
+      selectFileIconThemeTitle,
+      _selectFileIconTheme,
+      runWithArguments: _selectFileIconTheme,
+    );
+    reg(
+      selectProductIconThemeCommandId,
+      '首选项',
+      selectProductIconThemeTitle,
+      _selectProductIconTheme,
+      runWithArguments: _selectProductIconTheme,
+    );
+    reg(
+      inspectEditorTokensCommandId,
+      'Developer',
+      inspectEditorTokensTitle,
+      _toggleTokenInspector,
+    );
+    reg(
+      generateColorThemeCommandId,
+      'Developer',
+      generateColorThemeTitle,
+      _generateColorTheme,
+    );
+    reg(
+      toggleLightDarkThemesCommandId,
+      '首选项',
+      '在浅色和深色主题间切换',
+      _toggleLightDarkThemes,
+    );
+    reg(
       'workbench.action.openSettings2',
       '首选项',
       '打开设置 (UI)',
@@ -1919,7 +2019,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _chooseModalEditorMode,
     );
     reg('breadcrumbs.toggle', '查看', '切换面包屑',
-        () async => _setBreadcrumbsEnabled(!_breadcrumbsEnabled));
+        () => _writeBreadcrumbsEnabled(!_breadcrumbsEnabled));
     reg('breadcrumbs.toggleToOn', '面包屑', '开启并选择面包屑',
         _enableAndSelectBreadcrumbs);
     reg('breadcrumbs.focus', '面包屑', '聚焦面包屑',
@@ -1956,6 +2056,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('breadcrumbs.selectEditor', '面包屑', '返回编辑器',
         () async => _breadcrumbs.selectEditor(),
         enablement: 'breadcrumbsVisible && breadcrumbsActive');
+    reg(
+      'breadcrumbs.copyPath',
+      '查看',
+      '复制面包屑路径',
+      () async {
+        final group = _focused;
+        if (group.active case final doc?) await _copyBreadcrumbPath(group, doc);
+      },
+      when: 'breadcrumbsVisible && breadcrumbsHasSymbols',
+      enablement: 'breadcrumbsVisible && breadcrumbsHasSymbols',
+    );
     reg(
       'workbench.action.files.openFile',
       '文件',
@@ -3873,6 +3984,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () => _convertIndentation(insertSpaces: false),
       enablement: 'editorTextFocus',
     );
+    reg('editor.action.indentUsingSpaces', '编辑器', '使用空格缩进',
+        () => _pickIndentationSize(insertSpaces: true),
+        enablement: 'editorTextFocus');
+    reg('editor.action.indentUsingTabs', '编辑器', '使用制表符缩进',
+        () => _pickIndentationSize(insertSpaces: false),
+        enablement: 'editorTextFocus');
+    reg('editor.action.changeTabDisplaySize', '编辑器', '更改制表符显示宽度',
+        _pickIndentationSize,
+        enablement: 'editorTextFocus');
+    reg('editor.action.detectIndentation', '编辑器', '从内容检测缩进',
+        _detectActiveIndentation,
+        enablement: 'editorTextFocus');
+    reg('workbench.action.editor.changeLanguageMode', '编辑器', '更改语言模式',
+        _pickDocumentLanguage,
+        enablement: 'editorTextFocus');
     reg(
       'editor.action.insertFinalNewLine',
       '编辑器',
@@ -4171,11 +4297,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           doc.diskState == DiskDocumentState.readOnly) {
         return;
       }
-      if (_overtypeMode && widget.overtypeOnPaste) {
-        await _pasteOvertype(doc);
-      } else {
-        await _pasteDefault(doc);
-      }
+      await _pasteDefault(doc);
     }, enablement: 'editorTextFocus');
     reg('editor.action.selectAll', '编辑器', '全选', () async {
       final doc = _active;
@@ -5774,6 +5896,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _layout.restoreEditorGroups();
     }
     final active = _active;
+    if (!identical(active?.inputFieldKey, _tokenInspectorField)) {
+      _tokenInspectorField = null;
+    }
     final locationRequest = _locationRequest;
     if (locationRequest != null &&
         !_isCurrentLocationRequest(locationRequest)) {
@@ -5848,7 +5973,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'settingsFolderScope': _workspaceRoots.isUntitled,
       'config.breadcrumbs.enabled': _breadcrumbsEnabled,
       'breadcrumbsPossible': active?.path != null,
-      'breadcrumbsVisible': _breadcrumbsEnabled && active?.path != null,
+      'breadcrumbsVisible': _breadcrumbsEnabled && active?.path != null &&
+          (_breadcrumbSettings.filePath != BreadcrumbPathMode.off ||
+              _breadcrumbSettings.symbolPath != BreadcrumbPathMode.off),
+      'breadcrumbsHasSymbols':
+          active != null && _hasBreadcrumbSymbols(_focused, active),
       'breadcrumbsActive': _breadcrumbsEnabled && _breadcrumbs.isActive,
       'breadcrumbsPickerOpen': _breadcrumbPickerOpen,
       'breadcrumbsPickerFocused': _breadcrumbPickerFocused,
@@ -5945,7 +6074,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void onWindowEvent(String eventName) {
     if (eventName != 'show' && eventName != 'focus') return;
-    if (_zenMode && !_zenOwnsFullscreen) {
+    if (_zenMode && _zenWantsFullscreen && !_zenOwnsFullscreen) {
       unawaited(_syncZenFullscreen());
     } else {
       unawaited(_refreshNativeFullscreen());
@@ -6255,6 +6384,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               restoreFocus: false),
           TitleMenuItem.submenu('首选项', children: [
             action('设置', openSettingsCommandId, restoreFocus: false),
+            TitleMenuItem.submenu('主题', children: [
+              action(selectColorThemeTitle, selectColorThemeCommandId),
+              action(selectFileIconThemeTitle, selectFileIconThemeCommandId),
+              action(selectProductIconThemeTitle, selectProductIconThemeCommandId),
+            ]),
             action(keybindingsTableName, keybindingsTableCommandId,
                 restoreFocus: false),
             action('配置片段', 'workbench.action.openSnippets',
@@ -6886,7 +7020,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool get _showStatusBar =>
-      _statusBarConfiguredVisible && (!_zenMode || _statusBarVisibleInZen);
+      _statusBarConfiguredVisible &&
+      (!_zenMode || !_zenSettings.hideStatusBar || _statusBarVisibleInZen);
 
   void _toggleStatusBarVisibility() => _setStatusBarVisibility(!_showStatusBar);
 
@@ -7114,7 +7249,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           arguments: switch (command.id) {
             saveAllInGroupCommandId =>
               _groupSaveAllArgumentsForFocus(previousFocus),
-            'workbench.action.moveFocusedView' => (focus: previousFocus),
+            'workbench.action.moveFocusedView' ||
+            selectColorThemeCommandId ||
+            selectFileIconThemeCommandId ||
+            selectProductIconThemeCommandId => (focus: previousFocus),
             focusNextPartCommandId || focusPreviousPartCommandId => sourcePart,
             _increaseViewSizeCommandId || _decreaseViewSizeCommandId => (
                 part: sourcePart
@@ -8730,6 +8868,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               : line;
           results.add(QuickItem(
             label: label.isEmpty ? '空行' : label,
+            resourcePath: path,
             description: '行 ${hit.line}',
             highlights: span == null || span.startUtf16 >= label.length
                 ? null
@@ -8838,6 +8977,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         initialValue: initialValue,
         queryPrefix: '%',
         filePicker: true,
+        fileIconTheme: _quickInputFileIconTheme,
         restoreFocus: previousFocus,
         dismissForKeyEvent: _quickInputFocusTransfer,
         items: const [],
@@ -9000,6 +9140,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: _quickInputPosition,
       hint: '文件名、路径或 path:行:列',
       filePicker: !includeCommandCenterModes,
+      fileIconTheme: _quickInputFileIconTheme,
       quickNavigateKeys: Theme.of(context).platform == TargetPlatform.macOS
           ? const [LogicalKeyboardKey.keyP]
           : const [LogicalKeyboardKey.keyP, LogicalKeyboardKey.keyE],
@@ -9084,6 +9225,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return QuickItem(
             label: label,
             semanticsLabel: dirty ? '$label，有未保存的更改' : null,
+            resourcePath: path,
             description: description,
             highlights: () => highlights,
             onRun: () => openFile(path, location),
@@ -9245,6 +9387,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final preference = _visibleEditorTabMode;
     if (preference.value == mode) return;
     setState(() {
+      if (_zenMode) _zenTabPreference = mode;
       preference.value = mode;
       for (final group in _groups.values) {
         group.lastAutoRevealedTabId = null;
@@ -9480,7 +9623,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _notifications.doNotDisturb && !_zenOwnsNotificationDnd,
         _sourceDndPreference: _notifications.encodeSourceFilters(),
         'editorTabMode': _editorTabMode.value.name,
-        'zenEditorTabMode': _zenEditorTabMode.value.name,
+        'zenEditorTabMode': _zenTabPreference.name,
         'editorTabSizing': _editorTabSizing.value.name,
         'editorTabActionLocation': _editorTabActionLocation.value.name,
         'editorTabCloseActionVisibility': _editorTabCloseActionVisibility.value,
@@ -9509,7 +9652,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           },
         'focused': _focusedRegion,
         'openEditorsCollapsed': _openEditorsCollapsed,
-        'openEditorsSortOrder': _openEditorsSortOrder.name,
+        if (_legacyOpenEditorsSortOrder case final order?)
+          'openEditorsSortOrder': order.name,
         'problemsViewMode': _problemsTableMode ? 'table' : 'tree',
         'problemsDefaultSingleLine': _problemsMessageLines.defaultSingleLine,
         'workbench.editor.useModal': _modalEditorUseMode.value,
@@ -9523,7 +9667,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.startupEditor': _showWelcomeOnStartup ? 'welcomePage' : 'none',
         'lockedScrolling': _lockedScrolling,
         if (_splitInGroupVertical) 'splitInGroupVertical': true,
-        'breadcrumbs.enabled': _breadcrumbsEnabled,
+        if (_legacyBreadcrumbsEnabled case final enabled?)
+          _breadcrumbsEnabledSetting: enabled,
         'gotoLine.useZeroBasedOffset': _gotoZeroBasedOffset,
         if (_workspaceRoot != null) 'workspace': _workspaceRoot,
         if (_workspaceFile case final file?) 'workspaceFile': file.path,
@@ -9619,7 +9764,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _noteActiveDocument(g, g.activeDocId);
       }
       for (final doc in _allDocs) {
-        if (doc.path?.toLowerCase().endsWith('.rs') == true) {
+        if (supportsLocalEditorSyntax(doc.path ?? doc.name)) {
           _scheduleSyntaxRefresh(doc.id);
         }
       }
@@ -9640,6 +9785,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       } else if (_workspaceRoot != null) {
         _reloadTreeRoots();
       }
+      _applyZenConfiguration(initial: true);
+      _applyOpenEditorsSortConfiguration();
+      _applyBreadcrumbConfiguration();
       if (widget.useDesktopStartupEditor &&
           _showWelcomeOnStartup &&
           widget.autoFolder == null &&
@@ -9746,8 +9894,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _notifications.restoreSourceFilters(data[_sourceDndPreference]);
     _editorTabMode.value =
         EditorTabMode.fromSessionValue(data['editorTabMode']);
-    _zenEditorTabMode.value =
-        EditorTabMode.fromSessionValue(data['zenEditorTabMode']);
+    _zenTabPreference = EditorTabMode.fromSessionValue(data['zenEditorTabMode']);
     _editorTabSizing.value =
         EditorTabSizing.fromSessionValue(data['editorTabSizing']);
     _editorTabActionLocation.value = EditorTabActionLocation.fromSessionValue(
@@ -9772,11 +9919,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _problemsTableMode = data['problemsViewMode'] == 'table';
     _problemsMessageLines.defaultSingleLine =
         data['problemsDefaultSingleLine'] == true;
-    _openEditorsSortOrder = OpenEditorsSortOrder.parse(data['openEditorsSortOrder']);
+    if (data.containsKey('openEditorsSortOrder')) {
+      _legacyOpenEditorsSortOrder =
+          OpenEditorsSortOrder.parse(data['openEditorsSortOrder']);
+    }
     _modalEditorUseMode =
         ModalEditorUseModeJson.parse(data['workbench.editor.useModal']);
     _zenMode = data['zenMode'] == true;
-    _syncZenNotificationDnd();
     _zenLayoutCentered = data['zenLayoutCentered'] != false;
     if (data['zenOwnsCentering'] case final bool ownsCentering) {
       _zenOwnsCentering = ownsCentering;
@@ -9797,7 +9946,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final legacyWelcomeVisible = data['welcomeVisible'] == true;
     _lockedScrolling = data['lockedScrolling'] == true;
     _splitInGroupVertical = data['splitInGroupVertical'] == true;
-    _breadcrumbsEnabled = data['breadcrumbs.enabled'] != false;
+    if (data[_breadcrumbsEnabledSetting] case final bool enabled) {
+      _legacyBreadcrumbsEnabled = enabled;
+    }
     _gotoZeroBasedOffset = data['gotoLine.useZeroBasedOffset'] == true;
     try {
       final groupsRaw = data['groups'];
@@ -11095,6 +11246,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return text.toString();
   }
 
+  EditorIndentation _indentationFor(OpenDoc doc) {
+    final shared = doc._shared;
+    final source = (
+      configuration: _currentExplorerSettings.configuration,
+      uri: doc.uri,
+      language: _documentLanguage(doc),
+    );
+    if (shared.indentationSource != source) {
+      final configured = readEditorIndentation(
+        source.configuration.forResource(source.uri),
+        source.language,
+      );
+      if (shared.indentationConfiguration != configured) {
+        shared.indentationConfiguration = configured;
+        shared.indentation = configured.detectIndentation
+            ? _detectDocumentIndentation(doc, configured.options)
+            : configured.options;
+      }
+      shared.indentationSource = source;
+    }
+    return shared.indentation;
+  }
+
+  EditorIndentation _detectDocumentIndentation(
+    OpenDoc doc,
+    EditorIndentation defaults,
+  ) {
+    var sample = '';
+    if (doc.inputWindow.totalUtf16Length > 0) {
+      sample = doc.doc.readRange(0, maxLenUtf16: indentationSampleUtf16).text;
+    }
+    return detectEditorIndentation(sample, defaults);
+  }
+
   Future<void> _applyIndentation({
     bool outdent = false,
     required bool tabOperation,
@@ -11110,6 +11295,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final hadCrossWindowSelection = doc.crossWindowSelection != null;
     _flushInput(doc);
+    final indentation = _indentationFor(doc);
     final selections = normalizeSelectionSet(doc.selectionSet);
     if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) {
       if (mounted) {
@@ -11150,9 +11336,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
             final inserted = indentationTabText(
               prefix,
-              tabSize: doc.tabSize,
-              indentSize: doc.tabSize,
-              insertSpaces: doc.insertSpaces,
+              tabSize: indentation.tabSize,
+              indentSize: indentation.indentSize,
+              insertSpaces: indentation.insertSpaces,
             );
             edits.add((
               start: selection.extentOffset,
@@ -11179,9 +11365,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
             final inserted = indentationTabText(
               prefix,
-              tabSize: doc.tabSize,
-              indentSize: doc.tabSize,
-              insertSpaces: doc.insertSpaces,
+              tabSize: indentation.tabSize,
+              indentSize: indentation.indentSize,
+              insertSpaces: indentation.insertSpaces,
             );
             edits.add((
               start: selection.start,
@@ -11254,9 +11440,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final newIndent = shiftLineIndentation(
               line,
               outdent: outdent,
-              tabSize: doc.tabSize,
-              indentSize: doc.tabSize,
-              insertSpaces: doc.insertSpaces,
+              tabSize: indentation.tabSize,
+              indentSize: indentation.indentSize,
+              insertSpaces: indentation.insertSpaces,
             );
             if (newIndent != null) {
               final oldIndentLength = leadingIndentLength(line);
@@ -13379,6 +13565,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     _flushInput(doc);
+    _indentationFor(doc);
     final expectedVersion = doc.doc.version;
     final selections = normalizeSelectionSet(doc.selectionSet);
     if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) {
@@ -14944,6 +15131,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (doc == null || doc.inputWindow.hasComposition) return;
 
     _flushInput(doc);
+    final documentIndentation = _indentationFor(doc);
     final selections = normalizeSelectionSet(doc.selectionSet);
     if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) {
       if (mounted) {
@@ -15040,7 +15228,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (pair.length == 2 &&
               _rustAutoClosingBracketPairs[pair[0]] == pair[1]) {
             final innerIndentation =
-                '$indentation${indentationString(doc.tabSize, tabSize: doc.tabSize, insertSpaces: doc.insertSpaces)}';
+                '$indentation${documentIndentation.insertSpaces ? ' ' * documentIndentation.indentSize : '\t'}';
             text = '\n$innerIndentation\n$indentation';
             caretOffset = 1 + innerIndentation.length;
           }
@@ -15686,16 +15874,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncCommandContext();
   }
 
+  Object? _pasteSetting(OpenDoc doc, String key) => _currentExplorerSettings
+      .configuration
+      .forResource(doc.uri)
+      .getValue(key, languageId: _documentLanguage(doc));
+
+  PasteAsConfiguration _pasteConfigurationFor(OpenDoc doc) =>
+      widget.pasteAsConfiguration ??
+      PasteAsConfiguration.fromSettings({
+        'editor.pasteAs.enabled': _pasteSetting(doc, 'editor.pasteAs.enabled'),
+        'editor.pasteAs.preferences':
+            _pasteSetting(doc, 'editor.pasteAs.preferences'),
+        'editor.pasteAs.showPasteSelector':
+            _pasteSetting(doc, 'editor.pasteAs.showPasteSelector'),
+      });
+
+  bool _overtypePasteEnabled(OpenDoc doc) =>
+      _overtypeMode &&
+      (widget.overtypeOnPaste ??
+          (_pasteSetting(doc, 'editor.overtypeOnPaste') != false));
+
   List<PasteAsOption> _pasteAsOptions(
+    OpenDoc doc,
     EditorPasteAsPayload payload, {
     bool automatic = false,
+    PasteAsConfiguration? configuration,
   }) {
     final options = buildPasteAsOptions(
       plainText: payload.hasPlainText ? payload.text : null,
       html: payload.html,
       uriList: payload.uriList,
       workspaceRoot: _workspaceRoot,
-      preferences: widget.pasteAsConfiguration.preferences,
+      workspaceRootForResource:
+          _currentExplorerSettings.configuration.rootForResource,
+      preferences: (configuration ?? _pasteConfigurationFor(doc)).preferences,
     );
     return automatic
         ? options.where((option) => option.id != 'html').toList(growable: false)
@@ -15734,7 +15946,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _pasteAs({String? providerId}) async {
-    if (!widget.pasteAsConfiguration.enabled) return;
+    if (widget.pasteAsConfiguration?.enabled == false) return;
     _lastPasteAsSession = null;
     final doc = _active;
     if (doc == null || doc.diskState == DiskDocumentState.readOnly) return;
@@ -15760,7 +15972,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         )) {
       return;
     }
-    final options = _pasteAsOptions(payload);
+    final options = _pasteAsOptions(doc, payload);
     if (providerId case final requested?) {
       final option = options
           .where((item) => item.id == requested || item.kind == requested)
@@ -15792,7 +16004,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _pasteAsText() async {
-    if (!widget.pasteAsConfiguration.enabled) return;
+    if (widget.pasteAsConfiguration?.enabled == false) return;
     _lastPasteAsSession = null;
     final doc = _active;
     if (doc == null || doc.diskState == DiskDocumentState.readOnly) return;
@@ -15837,14 +16049,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     _lastPasteAsSession = null;
+    final configuration = _pasteConfigurationFor(doc);
+    final wasCrossWindow = doc.crossWindowSelection != null;
+    final overtype = !wasCrossWindow && _overtypePasteEnabled(doc);
+    if (!configuration.enabled && wasCrossWindow) {
+      await _pasteCrossWindowSelection(doc);
+      return;
+    }
+    if (!configuration.enabled && overtype) {
+      await _pasteOvertype(doc);
+      return;
+    }
     _flushInput(doc, commitComposition: true);
     final expectedVersion = doc.doc.version;
     final expectedFocus = FocusManager.instance.primaryFocus;
     final selections = List<TextSelection>.unmodifiable(
       _pasteSelectionSnapshot(doc),
     );
-    final wasCrossWindow = doc.crossWindowSelection != null;
-    final payload = widget.pasteAsConfiguration.enabled
+    final payload = configuration.enabled
         ? await EditorClipboard.readForPasteAs()
         : await EditorClipboard.read().then(
             (plainText) => plainText == null
@@ -15863,8 +16085,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         )) {
       return;
     }
-    final options = _pasteAsOptions(payload, automatic: true);
+    final options = _pasteAsOptions(
+      doc,
+      payload,
+      automatic: true,
+      configuration: configuration,
+    );
     if (options.isEmpty) return;
+    if (overtype && options.first.kind == 'text.plain') {
+      await _pasteOvertype(
+        doc,
+        clipboardSnapshot: EditorClipboardPayload(
+          text: payload.text,
+          metadata: payload.metadata,
+        ),
+      );
+      return;
+    }
     await _applyPasteAsOption(
       doc,
       options.first,
@@ -16096,7 +16333,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _changePasteType({String? providerId}) async {
-    if (!widget.pasteAsConfiguration.enabled) return;
+    if (widget.pasteAsConfiguration?.enabled == false) return;
     final session = _lastPasteAsSession;
     final doc = _active;
     if (session == null || doc == null || session.documentId != doc.id) {
@@ -16113,7 +16350,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _pasteAs(providerId: providerId);
       return;
     }
-    final options = _pasteAsOptions(session.payload);
+    final options = _pasteAsOptions(doc, session.payload);
     if (options.isEmpty) return;
     if (providerId case final requested?) {
       final option = options
@@ -16188,19 +16425,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _shouldShowPasteAsWidget(EditorGroup group) {
     final session = _lastPasteAsSession;
     final doc = group.active;
-    return widget.pasteAsConfiguration.enabled &&
-        widget.pasteAsConfiguration.showPasteSelector == 'afterPaste' &&
-        session != null &&
-        doc != null &&
-        identical(_active, doc) &&
-        session.documentId == doc.id &&
-        session.version == doc.doc.version &&
-        _pasteSelectionSnapshotMatches(
+    if (session == null ||
+        doc == null ||
+        !identical(_active, doc) ||
+        session.documentId != doc.id ||
+        session.version != doc.doc.version ||
+        !_pasteSelectionSnapshotMatches(
           doc,
           session.afterSelections,
           crossWindow: false,
-        ) &&
-        _pasteAsOptions(session.payload, automatic: true).length > 1;
+        )) {
+      return false;
+    }
+    final configuration = _pasteConfigurationFor(doc);
+    return configuration.enabled &&
+        configuration.showPasteSelector == 'afterPaste' &&
+        _pasteAsOptions(
+          doc,
+          session.payload,
+          automatic: true,
+          configuration: configuration,
+        ).length > 1;
   }
 
   Future<void> _pasteCrossWindowSelection(OpenDoc doc) async {
@@ -16459,7 +16704,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
-  Future<void> _pasteOvertype(OpenDoc doc) async {
+  Future<void> _pasteOvertype(
+    OpenDoc doc, {
+    EditorClipboardPayload? clipboardSnapshot,
+  }) async {
     if (doc.inputWindow.hasComposition) return;
     _flushInput(doc, commitComposition: true);
     final expectedVersion = doc.doc.version;
@@ -16491,7 +16739,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return true;
     }
 
-    final clipboard = await EditorClipboard.read();
+    final clipboard = clipboardSnapshot ?? await EditorClipboard.read();
     if (!mounted ||
         clipboard == null ||
         _active?.id != doc.id ||
@@ -18165,6 +18413,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         target.activeDocId = id;
         _noteActiveDocument(target, id);
       });
+      if (supportsLocalEditorSyntax(untitled.name)) _scheduleSyntaxRefresh(id);
       _scheduleStateSave();
       _syncCommandContext();
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -18289,10 +18538,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _outlineFindFuzzy = true;
         _clearOutlineFollowSelection();
       }
-      if (centeredWorkspaceChanged && _zenMode) {
-        _zenLayoutCentered = true;
-        _zenOwnsCentering = !centered;
-      }
       _treeRoots
         ..clear()
         ..addAll(tree);
@@ -18305,7 +18550,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _scheduleStateSave();
     });
     _loadFindHistoryForWorkspace(path);
-    _syncCenteredLayoutContext();
+    _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
+    _applyOpenEditorsSortConfiguration();
+    _applyBreadcrumbConfiguration();
     _attachWorkspaceWatcher();
     _updateLanguageServicePolling();
     if (restartPrimary) _startResourceMonitoring();
@@ -21365,6 +21612,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       workspace: workspace,
       folders: folders,
       compact: windowSettings.getValue('explorer.compactFolders') != false,
+      configuration: configuration,
+      fileIconTheme: switch (windowSettings.getValue(fileIconThemeSettingKey)) {
+        final String id => id,
+        null => null,
+        _ => defaultFileIconThemeId,
+      },
+      productIconTheme: switch (windowSettings.getValue(productIconThemeSettingKey)) {
+        final String id => id,
+        _ => defaultProductIconThemeId,
+      },
+      colorThemes: ColorThemeSettings.read(windowSettings),
       sort: ExplorerSort(windowSettings),
       fileProblems: fileProblems,
       autoReveal: switch (windowSettings.getValue('explorer.autoReveal')) {
@@ -21392,6 +21650,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _explorerOrderCache = Expando<List<TreeNode>>();
       _pruneExplorerMultiSelection();
     });
+    _applyZenConfiguration();
+    _applyOpenEditorsSortConfiguration();
+    _applyBreadcrumbConfiguration();
+    if (_breadcrumbPickerConfigurationCurrent?.call() == false) {
+      if (_breadcrumbPickerRoute?.isCurrent == true) {
+        _breadcrumbs.selectEditor();
+      } else {
+        _breadcrumbs.cancelPicker?.call();
+      }
+    }
   }
 
   _ExplorerSiblingNests _explorerSiblingNests(
@@ -22567,7 +22835,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           target.previewDocId = asPreview && !open.isDirty ? id : null;
         }
       });
-      _scheduleSyntaxRefresh(id);
       _syncCommandContext();
       _scheduleStateSave();
       final workspaceRoot = _workspaceRoot;
@@ -22579,6 +22846,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           open.lspAttached = true;
         } catch (_) {}
       }
+      _scheduleSyntaxRefresh(id);
       _updateLanguageServicePolling();
       _recordRecentFile(path);
     } on AlulaException catch (error) {
@@ -22604,12 +22872,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return core.workspace.readFileDocument(path, encoding: encoding);
   }
 
-  String _languageIdOf(String path) {
-    if (path.endsWith('.rs')) return 'rust';
-    if (path.endsWith('.py')) return 'python';
-    if (path.endsWith('.ts') || path.endsWith('.js')) return 'typescript';
-    return 'plaintext';
-  }
+  String _languageIdOf(String path) => editorLanguageIdForPath(path);
 
   String _pathToUri(String path) => localFileUri(File(path).absolute.path);
 
@@ -22814,8 +23077,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final previousSnippets = _userSnippetsDirectory;
       final previousTasks = _userTasksPath;
       final previousUiState = _profileUiStatePath;
+      final nameChanged = profiles.current.name != profile.name;
       _saveProfileUiState();
       profiles.updateCurrent(profile);
+      if (nameChanged) setState(() {});
       widget.keybindingsStore.updateProfile(profile);
       final settingsChanged = !_pathsEqual(previousSettings, _userSettingsPath);
       final keysChanged = !_pathsEqual(previousKeys, _userKeybindingsPath);
@@ -23122,6 +23387,432 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     } finally {
       await staging.delete(recursive: true);
+    }
+  }
+
+  Future<void> _selectColorTheme([Object? origin]) async {
+    if (_colorThemePickerOpen || _core == null) return;
+    _colorThemePickerOpen = true;
+    final restoreFocus = origin is ({FocusNode? focus})
+        ? origin.focus
+        : QuickInput.externalFocus();
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    final settingsPath = _userSettingsPath;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder &&
+        identical(roots, _workspaceRoots) &&
+        workspacePath == _workspaceFile?.path &&
+        settingsPath == _userSettingsPath;
+
+    Timer? previewTimer;
+    try {
+      final catalog = await ColorThemeCatalog.read();
+      if (!mounted || !isCurrent()) return;
+      final currentId = WorkbenchColors.of(context).id;
+      final systemKind = _systemColorKind(_currentExplorerSettings.colorThemes);
+      String? acceptedId;
+      void preview(String id) {
+        previewTimer?.cancel();
+        previewTimer = Timer(const Duration(milliseconds: 200), () {
+          if (isCurrent() && id != (_previewColorThemeId ?? currentId)) {
+            setState(() => _previewColorThemeId = id);
+          }
+        });
+      }
+
+      await QuickInput.show(
+        context,
+        hint: switch (systemKind) {
+          ColorThemeKind.dark => '选择系统深色模式的颜色主题',
+          ColorThemeKind.light => '选择系统浅色模式的颜色主题',
+          ColorThemeKind.highContrastDark => '选择系统深色高对比度主题',
+          ColorThemeKind.highContrastLight => '选择系统浅色高对比度主题',
+          _ => '选择颜色主题',
+        },
+        items: colorThemePickerItems(
+          catalog,
+          currentId: currentId,
+          systemKind: systemKind,
+          onPreview: preview,
+          onAccept: (id) => acceptedId = id,
+        ),
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
+        onValueChanged: (_) => preview(currentId),
+        onClose: () => previewTimer?.cancel(),
+      );
+      if (acceptedId case final id? when isCurrent()) {
+        await _saveSelectedColorTheme(id);
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法选择颜色主题：$error',
+        source: '首选项',
+        sourceId: 'alula.colorTheme',
+      );
+    } finally {
+      previewTimer?.cancel();
+      _colorThemePickerOpen = false;
+      if (mounted && !_disposing && _previewColorThemeId != null) {
+        setState(() => _previewColorThemeId = null);
+      }
+    }
+  }
+
+  Future<void> _selectFileIconTheme([Object? origin]) async {
+    if (_fileIconThemePickerOpen || _core == null) return;
+    _fileIconThemePickerOpen = true;
+    final restoreFocus = origin is ({FocusNode? focus})
+        ? origin.focus
+        : QuickInput.externalFocus();
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    final settingsPath = _userSettingsPath;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder &&
+        identical(roots, _workspaceRoots) &&
+        workspacePath == _workspaceFile?.path &&
+        settingsPath == _userSettingsPath;
+
+    Timer? previewTimer;
+    try {
+      final catalog = await FileIconThemeCatalog.read();
+      if (!mounted || !isCurrent()) return;
+      final configuredId = _currentExplorerSettings.fileIconTheme;
+      final currentId =
+          configuredId == null || catalog.entries.containsKey(configuredId)
+              ? configuredId
+              : defaultFileIconThemeId;
+      ({String? id})? accepted;
+      void preview(String? id) {
+        previewTimer?.cancel();
+        previewTimer = Timer(const Duration(milliseconds: 200), () {
+          if (isCurrent() && id != _effectiveFileIconThemeId) {
+            setState(() => _previewFileIconTheme = (id: id));
+          }
+        });
+      }
+
+      QuickItem item(String label, String? id, {String? description}) =>
+          QuickItem(
+            label: label,
+            description: description,
+            initiallyActive: id == currentId,
+            onPreview: () => preview(id),
+            onRun: () async => accepted = (id: id),
+          );
+      final themes = catalog.entries.values.toList()
+        ..sort((a, b) => a.label.compareTo(b.label));
+      await QuickInput.show(
+        context,
+        hint: '选择文件图标主题（上下键预览）',
+        items: [
+          const QuickItem(label: '文件图标主题', kind: QuickItemKind.separator),
+          item('None', null, description: '禁用文件图标'),
+          for (final theme in themes)
+            item(theme.label, theme.id, description: theme.id),
+        ],
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
+        onValueChanged: (_) => preview(currentId),
+        onClose: () => previewTimer?.cancel(),
+      );
+      if (accepted case (id: final id) when isCurrent()) {
+        await _saveSelectedFileIconTheme(id);
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法切换文件图标主题：$error',
+        source: '首选项',
+        sourceId: 'alula.fileIconTheme',
+      );
+    } finally {
+      previewTimer?.cancel();
+      _fileIconThemePickerOpen = false;
+      if (mounted && !_disposing && _previewFileIconTheme != null) {
+        setState(() => _previewFileIconTheme = null);
+      }
+    }
+  }
+
+  Future<void> _saveSelectedFileIconTheme(String? id) =>
+      _saveSelectedIconTheme(fileIconThemeSettingKey, id, defaultFileIconThemeId);
+
+  Future<void> _saveSelectedIconTheme(String key, String? id, String defaultId) async {
+    final settings = _readExplorerSettings();
+    final currentId = key == fileIconThemeSettingKey
+        ? settings.fileIconTheme
+        : settings.productIconTheme;
+    if (currentId == id) return;
+    final workspace = _workspaceFile == null
+        ? settings.folders[_workspaceRoot]
+        : settings.workspace;
+    final scope = workspace?.containsKey(key) == true
+        ? SettingsJsonScope.workspace
+        : SettingsJsonScope.user;
+    final target = _settingsJsonTarget(
+      scope,
+      key: key,
+      sharedProfileKeys: settings.sharedProfileKeys,
+    );
+    final edit = id == defaultId && scope == SettingsJsonScope.user
+        ? JsoncPropertyEdit.remove([key])
+        : JsoncPropertyEdit.set([key], id);
+    await _updateSettingsJson(SettingsJsonWrite(scope, edit));
+    if (mounted && !_disposing) {
+      _reloadExplorerSettings(paths: {target.path});
+    }
+  }
+
+  Future<List<ProductIconThemeContribution>> _readProductIconThemes(String profileId) async {
+    try {
+      final state = await _profileStore.loadExtensions(profileId);
+      return await readLocalProductIconThemes(_profileStore.localExtensionsDirectory, state);
+    } on Exception {
+      return const [];
+    }
+  }
+
+  void _syncConfiguredProductIcons(String id) {
+    final address = (id: id, profileId: _activeProfileId);
+    if (_configuredProductIconAddress == address) return;
+    _configuredProductIconAddress = address;
+    final request = ++_productIconRequest;
+    _configuredProductIcons = ProductIconTheme.defaults;
+    if (id == defaultProductIconThemeId) return;
+
+    Future<void> load() async {
+      final choices = await _readProductIconThemes(address.profileId);
+      final entry = choices.where((item) => item.id == id).firstOrNull;
+      if (entry == null || !mounted || _disposing ||
+          request != _productIconRequest) {
+        return;
+      }
+      final theme = await ProductIconTheme.load(entry);
+      if (mounted && !_disposing &&
+          request == _productIconRequest &&
+          !identical(theme, _configuredProductIcons)) {
+        setState(() => _configuredProductIcons = theme);
+      }
+    }
+
+    unawaited(load());
+  }
+
+  Future<void> _selectProductIconTheme([Object? origin]) async {
+    if (_productIconThemePickerOpen || _core == null) return;
+    _productIconThemePickerOpen = true;
+    final restoreFocus = origin is ({FocusNode? focus})
+        ? origin.focus
+        : QuickInput.externalFocus();
+    final roots = _workspaceRoots;
+    final workspacePath = _workspaceFile?.path;
+    final settingsPath = _userSettingsPath;
+    final profileId = _activeProfileId;
+    bool isCurrent() =>
+        mounted && !_disposing && !_closingWorkbenchWindow &&
+        !_replacingWorkbenchFolder && identical(roots, _workspaceRoots) &&
+        workspacePath == _workspaceFile?.path && settingsPath == _userSettingsPath &&
+        profileId == _activeProfileId;
+
+    Timer? previewTimer;
+    var previewRevision = 0;
+    void cancelPreview() {
+      previewRevision++;
+      previewTimer?.cancel();
+    }
+
+    try {
+      final catalog = await _readProductIconThemes(profileId);
+      if (!mounted || !isCurrent()) return;
+      final themes = {for (final entry in catalog) entry.id: entry};
+      final configuredId = _currentExplorerSettings.productIconTheme;
+      final currentId = themes.containsKey(configuredId) ? configuredId : defaultProductIconThemeId;
+      String? acceptedId;
+      ({String id, Future<ProductIconTheme> load})? latest;
+      Future<ProductIconTheme> loadChoice(String id) {
+        if (latest case (id: final previous, load: final load) when previous == id) {
+          return load;
+        }
+        final entry = themes[id];
+        final load = entry == null
+            ? Future.value(ProductIconTheme.defaults)
+            : ProductIconTheme.load(entry);
+        latest = (id: id, load: load);
+        return load;
+      }
+
+      void preview(String id) {
+        cancelPreview();
+        final revision = previewRevision;
+        previewTimer = Timer(const Duration(milliseconds: 200), () async {
+          if (!isCurrent()) return;
+          final theme = await loadChoice(id);
+          if (isCurrent() && revision == previewRevision) {
+            setState(() => _previewProductIcons = theme);
+          }
+        });
+      }
+
+      QuickItem item(String id, String label, {String? description}) => QuickItem(
+        label: label,
+        description: description,
+        initiallyActive: id == currentId,
+        onPreview: () => preview(id),
+        onRun: () async => acceptedId = id,
+      );
+      await QuickInput.show(
+        context,
+        hint: '选择产品图标主题（上下键预览）',
+        items: [
+          const QuickItem(label: '产品图标主题', kind: QuickItemKind.separator),
+          item(defaultProductIconThemeId, 'Default'),
+          for (final entry in catalog)
+            item(entry.id, entry.label, description: entry.description ?? entry.id),
+        ],
+        topInset: _quickAccessTopInset,
+        position: _quickInputPosition,
+        restoreFocus: restoreFocus,
+        dismissForKeyEvent: _quickInputFocusTransfer,
+        onValueChanged: (_) => preview(currentId),
+        onClose: cancelPreview,
+      );
+      if (acceptedId case final id? when isCurrent()) {
+        final theme = await loadChoice(id);
+        if (!isCurrent()) return;
+        await _saveSelectedIconTheme(productIconThemeSettingKey, id, defaultProductIconThemeId);
+        if (isCurrent() && _currentExplorerSettings.productIconTheme == id) {
+          setState(() {
+            _configuredProductIconAddress = (id: id, profileId: profileId);
+            _productIconRequest++;
+            _configuredProductIcons = theme;
+          });
+        }
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法切换产品图标主题：$error',
+        source: '首选项',
+        sourceId: 'alula.productIconTheme',
+      );
+    } finally {
+      cancelPreview();
+      _productIconThemePickerOpen = false;
+      if (mounted && !_disposing && _previewProductIcons != null) {
+        setState(() => _previewProductIcons = null);
+      }
+    }
+  }
+
+  ColorThemeKind? _systemColorKind(ColorThemeSettings settings) {
+    final platform = defaultTargetPlatform;
+    final desktop = platform == TargetPlatform.windows ||
+        platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.linux;
+    if (!desktop) return null;
+
+    final linux = platform == TargetPlatform.linux;
+    final observesContrast = settings.followHighContrast ||
+        (linux && settings.followSystem);
+    final hostContrast = observesContrast &&
+        ((platform == TargetPlatform.macOS ? _macOSHighContrast : null) ??
+            MediaQuery.highContrastOf(context));
+    final highContrastTheme = settings.followHighContrast && hostContrast;
+    if (!highContrastTheme && !settings.followSystem) return null;
+
+    // The pinned Linux host reports the high-contrast scheme as dark.
+    final dark = (linux && hostContrast) ||
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    if (highContrastTheme) {
+      return dark ? ColorThemeKind.highContrastDark : ColorThemeKind.highContrastLight;
+    }
+    return dark ? ColorThemeKind.dark : ColorThemeKind.light;
+  }
+
+  Future<void> _toggleLightDarkThemes() async {
+    if (_core == null || _disposing || _closingWorkbenchWindow) return;
+    try {
+      final catalog = await ColorThemeCatalog.read();
+      if (!mounted || _disposing || _closingWorkbenchWindow) return;
+      final settings = _readExplorerSettings();
+      if (settings.colorThemes.followSystem) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.info,
+          message: '启用「$detectColorSchemeSettingKey」时无法手动切换浅色和深色主题。',
+          source: '首选项',
+          sourceId: 'alula.colorTheme',
+          actions: [
+            WorkbenchNotificationAction(
+              label: '打开设置',
+              key: 'color-theme-open-detection-setting',
+              run: () => _openSettingsGui('@id:$detectColorSchemeSettingKey'),
+            ),
+          ],
+        );
+        return;
+      }
+      final active = catalog.themes[WorkbenchColors.of(context).id];
+      final preferred = switch (active?.kind) {
+        ColorThemeKind.dark => ColorThemeKind.light,
+        ColorThemeKind.highContrastDark => ColorThemeKind.highContrastLight,
+        ColorThemeKind.highContrastLight => ColorThemeKind.highContrastDark,
+        _ => ColorThemeKind.dark,
+      };
+      final id = settings.colorThemes.valueFor(preferredThemeSettingKey(preferred));
+      if (id != null && catalog.themes.containsKey(id)) {
+        await _saveSelectedColorTheme(id);
+      }
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法切换颜色主题：$error',
+        source: '首选项',
+        sourceId: 'alula.colorTheme',
+      );
+    }
+  }
+
+  Future<void> _saveSelectedColorTheme(String id) async {
+    final settings = _readExplorerSettings();
+    final kind = _systemColorKind(settings.colorThemes);
+    final key = kind == null ? colorThemeSettingKey : preferredThemeSettingKey(kind);
+    if (settings.colorThemes.valueFor(key) == id) return;
+    final workspace = _workspaceFile == null
+        ? settings.folders[_workspaceRoot]
+        : settings.workspace;
+    final scope = workspace?.containsKey(key) == true
+        ? SettingsJsonScope.workspace
+        : SettingsJsonScope.user;
+    final target = _settingsJsonTarget(
+      scope,
+      key: key,
+      sharedProfileKeys: settings.sharedProfileKeys,
+    );
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(
+        scope,
+        JsoncPropertyEdit.set([key], id),
+      ));
+    } on FormatException catch (error) {
+      _notifyOperationFailure(
+        message: '无法修改 ${error.message}',
+        source: '首选项',
+        sourceId: 'alula.settings',
+      );
+      return;
+    }
+    if (mounted && !_disposing) {
+      _reloadExplorerSettings(paths: {target.path});
     }
   }
 
@@ -23743,12 +24434,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _openSettingsGui() async {
+  Future<void> _openSettingsGui([String? query]) async {
     final core = _core;
     if (core == null || _disposing || _closingWorkbenchWindow) return;
+    void setSearchPosition(OpenDoc input) {
+      if (query == null) return;
+      _settingsJsonReturnPositions[input] = (
+        target: ConfigurationLayer.user,
+        folder: null,
+        category: 'common',
+        setting: '',
+        expanded: const {},
+        scrollOffset: 0,
+        query: query,
+        languageId: null,
+      );
+      _settingsSearchKeys[input] = Object();
+    }
+
     for (final group in {_focused, ..._groups.values}) {
       final input = group.docs.where((doc) => doc.uri == settingsEditorUri).firstOrNull;
       if (input == null) continue;
+      setSearchPosition(input);
       _activateOpenEditorsRow(group, input);
       _focusEditorAfterLayout(group, input);
       return;
@@ -23766,6 +24473,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         diskState: DiskDocumentState.readOnly,
         undoBudget: _undoHistoryBudget,
       );
+      setSearchPosition(input);
       group.docs.add(input);
       _activateOpenEditorsRow(group, input);
       _focusEditorAfterLayout(group, input);
@@ -23777,7 +24485,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildSettingsGui(EditorGroup group, OpenDoc input) {
     final snapshot = _currentExplorerSettings;
     return SettingsEditor(
-      key: ValueKey('settings-editor-${input.id}'),
+      key: switch (_settingsSearchKeys[input]) {
+        final Object request => ObjectKey(request),
+        null => ValueKey('settings-editor-${input.id}'),
+      },
       focusNode: _focusNodeFor(group, input),
       workspaceWritable: !_workspaceRoots.isUntitled || _workspaceFile != null,
       sharedProfileKeys: snapshot.sharedProfileKeys,
@@ -24219,8 +24930,59 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _scheduleStateSave();
   }
 
-  /// Zen 模式隐藏活动栏、主侧栏、次侧栏、面板和状态栏，并限制居中编辑器的宽度。
-  /// 再次切换独立恢复四个区域的折叠态，会话 journal 保留进入前的快照。
+  void _applyZenConfiguration({
+    bool initial = false,
+    bool workspaceChanged = false,
+  }) {
+    final previous = _zenSettings;
+    final settings = ZenModeSettings.read(
+      _currentExplorerSettings.configuration.forResource(),
+    );
+    _zenSettings = settings;
+    if (initial || settings.showTabs != previous.showTabs) {
+      final mode = settings.showTabs ?? _zenTabPreference;
+      if (mode != _zenEditorTabMode.value) {
+        _zenEditorTabMode.value = mode;
+        if (_zenMode) {
+          for (final group in _groups.values) {
+            group.lastAutoRevealedTabId = null;
+          }
+        }
+      }
+    }
+
+    if (_zenMode && initial && !settings.restore) {
+      _zenMode = false;
+      _restoreZenLayoutSnapshot();
+      _commands.context.setValue('inZenMode', false);
+      _scheduleStateSave();
+    }
+    if (_zenMode) {
+      if (initial) _zenWantsFullscreen = settings.fullScreen;
+      if (initial || settings.hideActivityBar != previous.hideActivityBar) {
+        _layout.setRegionCollapsed(
+          'activity',
+          settings.hideActivityBar || _zenPreviousCollapsed['activity'] == true,
+        );
+      }
+      if (settings.hideStatusBar != previous.hideStatusBar) {
+        _statusBarVisibleInZen = false;
+      }
+      if (workspaceChanged || (initial && settings.centerLayoutOverride != null)) {
+        _zenLayoutCentered = settings.centerLayout || _centeredLayout;
+        _zenOwnsCentering = settings.centerLayout && !_centeredLayout;
+      } else if (!initial && settings.centerLayout != previous.centerLayout) {
+        _zenLayoutCentered = settings.centerLayout;
+        if (settings.centerLayout && !_centeredLayout) _zenOwnsCentering = true;
+      }
+      if (initial || settings.silentNotifications != previous.silentNotifications) {
+        _syncZenNotificationDnd();
+      }
+    }
+    _syncCenteredLayoutContext();
+  }
+
+  /// The temporary Zen shell shares the existing layout and saved snapshot.
   void _toggleZenMode() {
     if (_hasPendingZenExitChord) _clearPendingCommandChord();
     _zenModeGeneration++;
@@ -24234,24 +24996,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       _statusBarVisibleInZen = false;
       if (_zenMode) {
-        _zenLayoutCentered = true;
-        _zenOwnsCentering = !_centeredLayout;
+        _zenWantsFullscreen = _zenSettings.fullScreen;
+        _zenLayoutCentered = _zenSettings.centerLayout || _centeredLayout;
+        _zenOwnsCentering = _zenSettings.centerLayout && !_centeredLayout;
         _zenPreviousCollapsed = {
           for (final region in _zenRegions) region: _layout.isCollapsed(region),
         };
         for (final region in _zenRegions) {
-          _layout.setRegionCollapsed(region, true);
+          if (region != 'activity' || _zenSettings.hideActivityBar) {
+            _layout.setRegionCollapsed(region, true);
+          }
         }
       } else {
-        for (final entry in _zenPreviousCollapsed.entries) {
-          _layout.setRegionCollapsed(
-            entry.key,
-            entry.value && !_zenFocusReveals.contains(entry.key),
-          );
-        }
-        _zenPreviousCollapsed = const {};
-        _zenFocusReveals.clear();
-        _zenOwnsCentering = null;
+        _zenWantsFullscreen = false;
+        _restoreZenLayoutSnapshot();
       }
     });
     _syncZenNotificationDnd();
@@ -24261,6 +25019,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncNotificationFocusContext();
     _scheduleStateSave();
     unawaited(_syncZenFullscreen());
+  }
+
+  void _restoreZenLayoutSnapshot() {
+    for (final entry in _zenPreviousCollapsed.entries) {
+      _layout.setRegionCollapsed(
+        entry.key,
+        entry.value && !_zenFocusReveals.contains(entry.key),
+      );
+    }
+    _zenPreviousCollapsed = const {};
+    _zenFocusReveals.clear();
+    _zenOwnsCentering = null;
   }
 
   static Map<String, bool> _decodeZenPreviousCollapsed(Object? value) {
@@ -24334,18 +25104,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       do {
         _zenFullscreenSyncRequested = false;
-        if (_zenMode) {
+        if (_zenMode && _zenWantsFullscreen) {
           final fullscreen = await windowManager.isFullScreen();
           _setNativeFullscreen(fullscreen);
           // Capture the native style only after the startup window is visible.
           // A later show or focus event retries a hidden startup window.
           if (fullscreen || !await windowManager.isVisible()) continue;
           if (!mounted || _disposing || _closingWorkbenchWindow) return;
-          if (_zenMode) {
+          if (_zenMode && _zenWantsFullscreen) {
             await windowManager.setFullScreen(true);
             _zenOwnsFullscreen = true;
           }
-        } else if (_zenOwnsFullscreen) {
+        } else if (!_zenMode && _zenOwnsFullscreen) {
           await windowManager.setFullScreen(false);
           _zenOwnsFullscreen = false;
         }
@@ -25151,6 +25921,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         groupId: _mainGroupIdentity(self.windowId) ?? '${self.windowId}:editor',
       );
       await self.setWindowMethodHandler((call) async {
+        if (call.method == auxiliaryWorkbenchThemeMethod) {
+          final windowId = call.arguments;
+          if (windowId is! String || !_auxiliaryWindowIds.contains(windowId) ||
+              _auxiliaryCloseReceipts.containsKey(windowId)) {
+            return null;
+          }
+          return _auxiliaryWorkbenchThemeSnapshot(
+            _announcedAuxiliaryColors ?? WorkbenchColors.of(context),
+          );
+        }
         if (call.method == auxiliarySystemWideSyncMethod) {
           _syncAuxiliarySystemWide(call.arguments);
           return null;
@@ -25325,6 +26105,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await WindowController.fromWindowId(id).invokeMethod(method, argument);
     } on Exception {
       // The target can close after dispatch chose it.
+    }
+  }
+
+  Map<String, Object?> _auxiliaryWorkbenchThemeSnapshot(WorkbenchColors colors) => {
+        'themeId': colors.id,
+        if (colors.overrides.isNotEmpty) 'themeOverrides': colors.overrides,
+        'fileIconThemeId': _quickInputFileIconTheme.value,
+        'revision': _auxiliaryColorRevision,
+        'ownerId': _mainWindowController?.windowId,
+      };
+
+  Future<void> _broadcastAuxiliaryWorkbenchTheme(
+    WorkbenchColors colors,
+    String? fileIconThemeId,
+  ) async {
+    if (_announcedAuxiliaryColors?.samePalette(colors) == true &&
+        _quickInputFileIconTheme.value == fileIconThemeId) {
+      return;
+    }
+    _announcedAuxiliaryColors = colors;
+    _quickInputFileIconTheme.value = fileIconThemeId;
+    _auxiliaryColorRevision++;
+    final snapshot = _auxiliaryWorkbenchThemeSnapshot(colors);
+    for (final windowId in _auxiliaryWindowIds.toList(growable: false)) {
+      try {
+        await WindowController.fromWindowId(windowId)
+            .invokeMethod(auxiliaryWorkbenchThemeMethod, snapshot)
+            .timeout(const Duration(seconds: 1));
+      } on Object {
+        // Windows registering or closing may not have a receiver yet.
+      }
     }
   }
 
@@ -25695,8 +26506,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var accepted = false;
     try {
       _flushInput(doc, commitComposition: true);
+      final colors = _announcedAuxiliaryColors ?? WorkbenchColors.of(context);
       final payload = AuxiliaryWindowPayload.forDocument(
         mainWindowId: _mainWindowController?.windowId,
+        themeId: colors.id,
+        themeOverrides: colors.overrides,
+        fileIconThemeId: _effectiveFileIconThemeId,
         path: doc.path,
         documentId: doc.id,
         sharedDocument: true,
@@ -28087,18 +28902,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _scheduleSyntaxRefresh(int docId) {
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
-    if (doc == null || doc.path?.toLowerCase().endsWith('.rs') != true) return;
+    if (doc == null ||
+        (!doc.lspAttached && !supportsLocalEditorSyntax(doc.path ?? doc.name))) {
+      return;
+    }
     _syntaxRefreshTimers.remove(docId)?.cancel();
     _syntaxRefreshTimers[docId] = Timer(const Duration(milliseconds: 80), () {
       _syntaxRefreshTimers.remove(docId);
       if (!mounted) return;
       final current = _allDocs.where((item) => item.id == docId).firstOrNull;
-      if (current == null ||
-          current.path?.toLowerCase().endsWith('.rs') != true) {
-        return;
-      }
+      if (current == null) return;
+      if (current.lspAttached) unawaited(_refreshSemanticTokens(docId));
+      if (!supportsLocalEditorSyntax(current.path ?? current.name)) return;
       try {
-        final syntax = _core?.lsp.syntax(docId);
+        final core = _core;
+        if (core == null) return;
+        // An attached provider already owns the URI. Setting it would cancel
+        // its in-flight semantic token and definition requests.
+        if (!current.lspAttached) {
+          final uri = current.uri ??
+              Uri(scheme: 'untitled', path: '/${current.name}').toString();
+          core.lsp.setUri(docId, uri);
+        }
+        final syntax = core.lsp.syntax(docId);
         if (!mounted) return;
         if (syntax != null) {
           setState(() {
@@ -28109,7 +28935,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             };
           });
         }
-        if (current.lspAttached) unawaited(_refreshSemanticTokens(docId));
       } catch (error) {
         debugPrint('语法状态刷新失败（doc=$docId）：$error');
       }
@@ -28456,8 +29281,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  String _documentSnippetLanguage(OpenDoc? doc) =>
-      doc?._shared.snippetLanguageOverride ?? snippetLanguageId(doc?.path);
+  String _documentLanguage(OpenDoc doc) {
+    final override = doc._shared.languageOverride;
+    if (override != null) return override;
+    final source = doc.path ?? doc.name;
+    if (source.toLowerCase().endsWith('.jsonc') ||
+        _settingsDocumentScope(doc) != null) {
+      return 'jsonc';
+    }
+    return snippetLanguageId(source);
+  }
+
+  String _documentSnippetLanguage(OpenDoc? doc) {
+    final language = doc == null ? 'plaintext' : _documentLanguage(doc);
+    return language == 'jsonc' ? 'json' : language;
+  }
 
   Future<ProfileExtensionState> _snippetExtensionState() async {
     try {
@@ -28691,7 +29529,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _clearSnippetSession(clearSecondarySelections: false);
       doc.crossWindowSelection = null;
       doc.columnSelection = null;
-      doc._shared.snippetLanguageOverride = candidate.language;
+      doc._shared.languageOverride = candidate.language;
 
       final session = expansion.tabstopOrder.isEmpty
           ? null
@@ -31485,7 +32323,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<String?> _showSaveAsDialog(OpenDoc doc) {
     final root = _workspaceRoot ?? Directory.current.path;
-    final name = doc.isUntitled && !_isSearchEditor(doc) ? 'untitled.txt' : doc.name;
+    final name = doc.isUntitled &&
+            !_isSearchEditor(doc) &&
+            !doc.name.toLowerCase().endsWith('.jsonc')
+        ? 'untitled.txt'
+        : doc.name;
     final defaultPath = doc.path ?? p.join(root, name);
     return _showSavePathDialog(
       defaultPath,
@@ -31684,6 +32526,133 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
     );
     if (lineEnding != null) _setLineEnding(doc, lineEnding);
+  }
+
+  String _indentationStatusLabel(OpenDoc doc) {
+    final (:tabSize, :indentSize, :insertSpaces) = _indentationFor(doc);
+    if (!insertSpaces) return '制表符宽度: $tabSize';
+    return indentSize == tabSize
+        ? '空格: $indentSize'
+        : '空格: $indentSize（制表符宽度: $tabSize）';
+  }
+
+  Future<void> _showIndentationPicker() async {
+    final doc = _active;
+    if (doc == null || doc.doc.readOnly) return;
+    Future<void> run(Future<void> Function() action) async {
+      if (!mounted || !identical(_active?._shared, doc._shared)) return;
+      await action();
+    }
+
+    await QuickInput.show(
+      context,
+      hint: '选择缩进操作',
+      position: _quickInputPosition,
+      topInset: _quickAccessTopInset,
+      items: [
+        const QuickItem(label: '更改视图', kind: QuickItemKind.separator),
+        QuickItem(label: '使用空格缩进',
+            onRun: () => run(() => _pickIndentationSize(insertSpaces: true))),
+        QuickItem(label: '使用制表符缩进',
+            onRun: () => run(() => _pickIndentationSize(insertSpaces: false))),
+        QuickItem(label: '更改制表符显示宽度',
+            onRun: () => run(_pickIndentationSize)),
+        const QuickItem(label: '转换文件', kind: QuickItemKind.separator),
+        QuickItem(label: '从内容检测缩进',
+            onRun: () => run(_detectActiveIndentation)),
+        QuickItem(label: '将缩进转换为空格',
+            onRun: () => run(() => _convertIndentation(insertSpaces: true))),
+        QuickItem(label: '将缩进转换为制表符',
+            onRun: () => run(() => _convertIndentation(insertSpaces: false))),
+        QuickItem(label: '修剪尾随空格',
+            onRun: () => run(_trimTrailingWhitespace)),
+      ],
+    );
+  }
+
+  Future<void> _pickIndentationSize({bool? insertSpaces}) async {
+    final doc = _active;
+    if (doc == null || doc.doc.readOnly) return;
+    final previous = _indentationFor(doc);
+    final configured = doc._shared.indentationConfiguration!.options;
+    await QuickInput.show(
+      context,
+      hint: '选择当前文件的制表符宽度',
+      position: _quickInputPosition,
+      topInset: _quickAccessTopInset,
+      items: [
+        for (var size = 1; size <= 8; size++)
+          QuickItem(
+            label: '$size',
+            description: switch ((size == configured.tabSize, size == previous.tabSize)) {
+              (true, true) => '配置的制表符宽度',
+              (true, false) => '默认制表符宽度',
+              (false, true) => '当前制表符宽度',
+              _ => null,
+            },
+            initiallyActive: size == math.min(previous.tabSize, 8),
+            onRun: () async {
+              if (!mounted || !identical(_active?._shared, doc._shared)) return;
+              final current = _indentationFor(doc);
+              _setDocumentIndentation(
+                doc,
+                (
+                  tabSize: size,
+                  indentSize: insertSpaces == null ? current.indentSize : size,
+                  insertSpaces: insertSpaces ?? current.insertSpaces,
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  Future<void> _detectActiveIndentation() async {
+    final doc = _active;
+    if (doc == null || doc.doc.readOnly || doc.inputWindow.hasComposition) return;
+    _flushInput(doc);
+    _indentationFor(doc);
+    _setDocumentIndentation(
+      doc,
+      _detectDocumentIndentation(doc, doc._shared.indentationConfiguration!.options),
+    );
+  }
+
+  void _setDocumentIndentation(OpenDoc doc, EditorIndentation value) {
+    setState(() => doc._shared.indentation = value);
+    final group = _ownerOfView(doc);
+    if (group != null) _focusEditorAfterLayout(group, doc);
+  }
+
+  Future<void> _pickDocumentLanguage() async {
+    final doc = _active;
+    if (doc == null) return;
+    final languages = {...UserLanguageSnippets.languages, 'jsonc': 'JSON（带注释）'};
+    final current = _documentLanguage(doc);
+    Future<void> select(String? language) async {
+      if (!mounted || !identical(_active?._shared, doc._shared)) return;
+      setState(() => doc._shared.languageOverride = language);
+      final group = _ownerOfView(doc);
+      if (group != null) _focusEditorAfterLayout(group, doc);
+    }
+
+    await QuickInput.show(
+      context,
+      hint: '选择当前文档的语言',
+      position: _quickInputPosition,
+      topInset: _quickAccessTopInset,
+      items: [
+        QuickItem(label: '根据文件名识别', onRun: () => select(null)),
+        for (final MapEntry(key: id, value: label) in languages.entries)
+          QuickItem(
+            label: label,
+            description: id,
+            initiallyActive: id == current,
+            onRun: () => select(id),
+          ),
+      ],
+    );
   }
 
   void _setLineEnding(OpenDoc doc, TextLineEnding lineEnding) {
@@ -32003,6 +32972,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (plainEscape && _handleNotificationEscape(centerOnly: true)) {
           return KeyEventResult.handled;
         }
+        if (plainEscape && identical(_tokenInspectorField, doc.inputFieldKey)) {
+          _closeTokenInspector();
+          return KeyEventResult.handled;
+        }
         if (doc.doc.readOnly) {
           if (commandModifier && !alt && key == LogicalKeyboardKey.keyF) {
             _runCommand('editor.find');
@@ -32139,9 +33112,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             return KeyEventResult.handled;
           }
           if (commandModifier && !shift && key == LogicalKeyboardKey.keyV) {
-            unawaited(_overtypeMode && widget.overtypeOnPaste
-                ? _pasteOvertype(active!)
-                : _pasteCrossWindowSelection(active!));
+            unawaited(_pasteDefault(active!));
             return KeyEventResult.handled;
           }
           if (key == LogicalKeyboardKey.delete ||
@@ -32239,20 +33210,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !shift &&
             !alt &&
             key == LogicalKeyboardKey.keyV &&
-            _overtypeMode &&
-            widget.overtypeOnPaste &&
-            !activeHasComposition &&
-            active != null) {
-          unawaited(_pasteOvertype(active));
-          return KeyEventResult.handled;
-        }
-        if (commandModifier &&
-            !shift &&
-            !alt &&
-            key == LogicalKeyboardKey.keyV &&
             !activeHasComposition &&
             active != null &&
-            widget.pasteAsConfiguration.enabled) {
+            (_pasteConfigurationFor(active).enabled ||
+                _overtypePasteEnabled(active))) {
           unawaited(_pasteDefault(active));
           return KeyEventResult.handled;
         }
@@ -33774,9 +34735,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final symbols = documentSymbolPathAtLine(roots, line);
       _storeBreadcrumbSymbolPath(group, key, [
         for (final symbol in symbols)
-          (id: symbol.id, name: symbol.name, startUtf16: symbol.startUtf16),
+          (
+            id: symbol.id,
+            name: symbol.name,
+            startUtf16: symbol.startUtf16,
+            kind: symbol.kind,
+          ),
         if (symbols.isEmpty && roots.isNotEmpty)
-          (id: null, name: '…', startUtf16: 0),
+          (id: null, name: '…', startUtf16: 0, kind: null),
       ]);
     } on AlulaException {
       _storeBreadcrumbSymbolPath(group, key, const []);
@@ -33840,6 +34806,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _breadcrumbRebuildPending = false;
       if (!mounted || _disposing) return;
       setState(() {});
+      final active = _active;
+      _commands.context.setValue(
+        'breadcrumbsHasSymbols',
+        active != null && _hasBreadcrumbSymbols(_focused, active),
+      );
     });
     WidgetsBinding.instance.scheduleFrame();
   }
@@ -37293,7 +38264,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         generation == _gitRefreshGeneration;
     final wasReady = _gitReady;
     try {
-      if (!await git.isRepo()) {
+      final worktreeRoot = await git.worktreeRoot();
+      if (worktreeRoot == null) {
         if (!current()) return;
         setState(() {
           _gitReady = false;
@@ -37309,6 +38281,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current()) return;
       setState(() {
         _gitReady = true;
+        _gitWorktreeRoot = worktreeRoot;
         _gitBranch = branch;
         _gitEntries = entries;
         _gitError = null;
@@ -38320,8 +39293,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     FocusManager.instance.removeListener(_syncBreadcrumbPickerFocus);
     for (final cancel in _quickOpenCancellations.toList()) { cancel(); }
     _quickOpenCancellations.clear();
+    _quickInputFileIconTheme.dispose();
     windowManager.removeListener(this);
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_macOSContrastSubscription?.cancel());
     unawaited(_auxiliaryWindowsSubscription?.cancel());
     _auxiliaryWindowsSubscription = null;
     final mainWindowController = _mainWindowController;
@@ -38584,6 +39559,139 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- UI：五大区组装 ----------
 
+  String? _windowTitleOverride(ConfigurationLayers layers, String key) {
+    final setting = layers.inspect(key);
+    final value = setting.value;
+    return setting.source != ConfigurationLayer.defaults && value is String
+        ? value
+        : null;
+  }
+
+  String _workbenchWindowTitle(BuildContext context) {
+    final layers = _currentExplorerSettings.configuration.forResource();
+    final template = _windowTitleOverride(layers, 'window.title');
+    final separator = _windowTitleOverride(layers, 'window.titleSeparator');
+    final active = _focused._activeWelcomeInput == null ? _active : null;
+    final displayName = _focused._activeWelcomeInput?.name ?? active?.name;
+    final profile = widget.windowProfiles?.current;
+    final workspace = _workspaceFile;
+    final roots = _workspaceRoots;
+    final primary = roots.primary;
+    final workspaceName = switch (workspace) {
+      final file? => '${file.label} (Workspace)',
+      null when roots.isUntitled => 'Untitled (Workspace)',
+      null => primary == null ? null : roots.label(primary),
+    };
+    final screenReader = layers.getValue('editor.accessibilitySupport');
+    final optimizeTitle = screenReader == 'on' ||
+        screenReader != 'off' &&
+            (MediaQuery.maybeOf(context)?.accessibleNavigation ?? false);
+    final appendEditorState =
+        optimizeTitle && layers.getValue('accessibility.windowTitleOptimized') != false;
+
+    return WorkbenchWindowTitle.compose(
+      platform: defaultTargetPlatform,
+      activeEditorName: displayName,
+      dirty: active != null && active.isDirty && active._shared.pendingSave == null,
+      workspaceName: workspaceName,
+      profileName: profile == null || profile.isDefault ? '' : profile.name,
+      template: template,
+      separator: separator,
+      appendEditorState: appendEditorState,
+      variables: template == null
+          ? {
+              if (appendEditorState)
+                'activeEditorState': _windowTitleEditorState(active),
+            }
+          : _windowTitleVariables(
+              active,
+              displayName,
+              workspaceName,
+              includeEditorState: appendEditorState ||
+                  template.contains(r'${activeEditorState}'),
+            ),
+    );
+  }
+
+  Map<String, String?> _windowTitleVariables(
+    OpenDoc? active,
+    String? displayName,
+    String? workspaceName, {
+    required bool includeEditorState,
+  }) {
+    final roots = _workspaceRoots;
+    final workspace = _workspaceFile;
+    final editorPath = active?.path;
+    final editorFolder = editorPath == null ? null : p.dirname(editorPath);
+    final editorRoot =
+        editorPath == null ? null : containingWorkspaceRoot(roots, editorPath);
+    final folder = roots.isUntitled ? editorRoot : roots.primary;
+    final focusedView = _commands.context['focusedView'];
+    final gitRoot = _gitReady ? _gitWorktreeRoot : null;
+
+    String? relativeLabel(String? path) {
+      if (path == null || editorRoot == null) return path;
+      final relative = _pathsEqual(editorRoot, path)
+          ? ''
+          : p.relative(path, from: editorRoot);
+      if (roots.paths.length < 2) return relative;
+      final label = roots.label(editorRoot);
+      return relative.isEmpty ? label : '$label • $relative';
+    }
+
+    return {
+      'activeEditorMedium': relativeLabel(editorPath) ?? displayName,
+      'activeEditorLong': editorPath ?? displayName,
+      if (active != null) 'activeEditorLanguageId': _documentLanguage(active),
+      'activeFolderShort':
+          editorFolder == null ? null : p.basename(editorFolder),
+      'activeFolderMedium': relativeLabel(editorFolder),
+      'activeFolderLong': editorFolder,
+      'rootNameShort': workspace?.label ?? workspaceName,
+      'rootPath': workspace?.path ?? (roots.isUntitled ? null : roots.primary),
+      'folderName': folder == null ? null : roots.label(folder),
+      'folderPath': folder,
+      if (focusedView is String && focusedView.isNotEmpty)
+        'focusedView': _sidebarViewLabel(focusedView),
+      if (gitRoot != null) 'activeRepositoryName': p.basename(gitRoot),
+      if (gitRoot != null) 'activeRepositoryBranchName': _gitBranch,
+      if (includeEditorState)
+        'activeEditorState': _windowTitleEditorState(active),
+    };
+  }
+
+  String? _windowTitleEditorState(OpenDoc? active) {
+    final path = active?.path;
+    if (path == null) return null;
+    final diskState = switch (active!.diskState) {
+      DiskDocumentState.current => null,
+      DiskDocumentState.conflict => 'Conflict',
+      DiskDocumentState.missing => 'Deleted',
+      DiskDocumentState.readOnly => 'Read-only',
+      DiskDocumentState.unavailable => 'Unavailable',
+    };
+    if (diskState != null) return diskState;
+    final gitRoot = _gitReady ? _gitWorktreeRoot : null;
+    if (gitRoot == null) return null;
+    for (final entry in _gitEntries) {
+      if (!_pathsEqual(path, p.join(gitRoot, entry.path))) continue;
+      return switch (entry.code) {
+        '??' => 'Untracked',
+        'UU' || 'AA' || 'DD' || 'AU' || 'UA' || 'DU' || 'UD' => 'Conflict',
+        _ => switch (entry.y == ' ' ? entry.x : entry.y) {
+            'M' => entry.y == ' ' ? 'Index Modified' : 'Modified',
+            'A' => 'Added',
+            'D' => 'Deleted',
+            'R' => 'Renamed',
+            'C' => 'Copied',
+            'T' => 'Type Changed',
+            _ => null,
+          },
+      };
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loadError.isNotEmpty) {
@@ -38612,22 +39720,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
-    final activeDocument = _active;
-    final workspaceRoot = _workspaceRoot;
-    final workspaceName = workspaceRoot == null
-        ? null
-        : p.basename(p.normalize(workspaceRoot));
-    final windowTitle = WorkbenchWindowTitle.compose(
-      platform: defaultTargetPlatform,
-      activeEditorName:
-          _focused._activeWelcomeInput?.name ?? activeDocument?.name,
-      dirty: activeDocument?.isDirty ?? false,
-      workspaceName: workspaceName == null || workspaceName.isEmpty
-          ? workspaceRoot
-          : workspaceName,
-    );
+    final fileIconThemeId = _effectiveFileIconThemeId;
+    final previousColors = WorkbenchColors.of(context);
+    final settings = _currentExplorerSettings.colorThemes;
+    final applyColors = widget.onWorkbenchColorsChanged;
+    final colors = applyColors == null
+        ? previousColors
+        : switch (_previewColorThemeId) {
+            final String id => settings.colorsForTheme(id),
+            null => settings.colorsFor(_systemColorKind(settings)),
+          };
+    final colorsChanged = !colors.samePalette(previousColors);
+    if (colorsChanged || fileIconThemeId != _quickInputFileIconTheme.value) {
+      // Update the navigator and auxiliary engines after this build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _disposing) return;
+        if (colorsChanged) applyColors?.call(colors);
+        unawaited(_broadcastAuxiliaryWorkbenchTheme(colors, fileIconThemeId));
+      });
+    }
+
+    final windowTitle = _workbenchWindowTitle(context);
     final chrome = WindowChromeConfigurationScope.maybeOf(context) ??
         WindowChromeConfiguration.forPlatform(defaultTargetPlatform);
+    final supportsMenuSettings =
+        chrome.targetPlatform == TargetPlatform.windows ||
+            chrome.targetPlatform == TargetPlatform.linux;
+    final menuSettings = _currentExplorerSettings.configuration.forUser();
+    final enableMenuBarMnemonics = supportsMenuSettings &&
+        menuSettings.getValue('window.enableMenuBarMnemonics') != false;
+    final customMenuBarAltFocus = supportsMenuSettings &&
+        menuSettings.getValue('window.customMenuBarAltFocus') != false;
     final showTitleBar = !_zenMode || chrome.isCustom;
     final canCustomizeMenuBar = _commands.context['canCustomizeMenuBar'] == true;
     final compactMenuBar = canCustomizeMenuBar && _compactMenuBar;
@@ -38662,7 +39785,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         const SingleActivator(LogicalKeyboardKey.pageDown, shift: true):
             () => _runCommand('editor.cursorPageDownSelect'),
     };
-    return Scaffold(
+    final workbench = Scaffold(
       body: Focus(
         canRequestFocus: false,
         onKeyEvent: (_, event) {
@@ -38755,6 +39878,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ),
                   ],
                   menus: menus,
+                  enableMenuBarMnemonics: enableMenuBarMnemonics,
+                  customMenuBarAltFocus: customMenuBarAltFocus,
                   showMenuBar: !compactMenuBar,
                   hideMenuBarUntilAlt:
                       canCustomizeMenuBar && (_nativeFullscreen || _zenMode),
@@ -38783,6 +39908,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ? AlulaCompactApplicationMenu(
                                       commands: _commands,
                                       menus: menus,
+                                      enableMenuBarMnemonics:
+                                          enableMenuBarMnemonics,
                                       horizontal: _layout.activityBarLocation !=
                                           ActivityBarLocation.side,
                                     )
@@ -38821,11 +39948,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               onSelectView: _selectSidebarView,
                             ),
                           )),
-                      'sidebar': (_) => _buildSidebarBody(
-                            primarySidebarViewLocation,
-                            _sidebarView,
+                      'sidebar': (_) => _buildSidebarSurface(
+                            primary: true,
+                            child: _buildSidebarBody(
+                              primarySidebarViewLocation,
+                              _sidebarView,
+                            ),
                           ),
-                      secondarySidebarRegion: (_) => _buildSecondarySidebar(),
+                      secondarySidebarRegion: (_) => _buildSidebarSurface(
+                            primary: false,
+                            child: _buildSecondarySidebar(),
+                          ),
                       'panel': (_) => _buildPanel(),
                       // 编辑器组通配（W2-2）：'editor'、'editor-2'…各对应一个组
                       for (final g in _groups.values)
@@ -38850,6 +39983,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       }
                     },
                     layoutDensity: _layout.layoutDensity,
+                    hasWorkspace: _workspaceRoots.paths.isNotEmpty ||
+                        _workspaceRoots.isUntitled || _workspaceFile != null,
                     state: _state,
                     detail: _commandChord.value ?? _statusDetail,
                     lspStatus: _lspStatus,
@@ -38868,6 +40003,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     onTogglePanel: _togglePanel,
                     lockedScrolling: _isLockedScrolling,
                     onToggleLockedScrolling: _toggleLockedScrolling,
+                    indentationLabel: switch (_active) {
+                      final doc? => _indentationStatusLabel(doc),
+                      null => null,
+                    },
+                    onIndentationTap: _active?.doc.readOnly == false
+                        ? _showIndentationPicker
+                        : null,
                     encodingLabel: _active?.fileOptions.statusLabel,
                     encodingTooltip: _active?.fileOptions.label,
                     lineEndingLabel: _active?.fileOptions.lineEnding.label,
@@ -38955,6 +40097,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
+    _syncConfiguredProductIcons(_currentExplorerSettings.productIconTheme);
+    return ProductIconThemeScope(
+      theme: _previewProductIcons ?? _configuredProductIcons,
+      child: FileIconThemeScope(themeId: fileIconThemeId, child: workbench),
+    );
   }
 
   // ---------- 通知中心（LAY-18a） ----------
@@ -38982,6 +40129,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _onWorkbenchFocusChanged() {
     if (!mounted || _disposing) return;
     final focus = FocusManager.instance.primaryFocus;
+    final previousView = _commands.context['focusedView'];
+    final currentView = _sidebarViewForFocus(focus) ?? '';
     _commandChord.focusChanged(focus);
     final focusContext = focus?.context;
     final editorTextFocus = focusContext?.mounted == true &&
@@ -38994,7 +40143,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 focusContext.findAncestorWidgetOfExactType<EditableText>() !=
                     null);
     _commands.context.setValues({
-      'focusedView': _sidebarViewForFocus(focus) ?? '',
+      'focusedView': currentView,
       'openEditorsFocus': _openEditorsListFocus.hasFocus,
       'activeEditorTextFocus': editorTextFocus,
       'textInputFocus': editorTextFocus,
@@ -39003,6 +40152,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'filesExplorerFocus': _treeFocusNode.hasFocus && !inputFocus,
     });
     _syncNotificationFocusContext();
+    if (previousView != currentView &&
+        (_windowTitleOverride(
+                  _currentExplorerSettings.configuration.forResource(),
+                  'window.title',
+                )?.contains(r'${focusedView}') ??
+            false)) {
+      setState(() {});
+    }
   }
 
   void _syncNotificationFocusContext() {
@@ -39247,7 +40404,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncZenNotificationDnd() {
-    if (_zenMode) {
+    if (_zenMode && _zenSettings.silentNotifications) {
       if (_notifications.doNotDisturb) return;
       _zenOwnsNotificationDnd = true;
       _notifications.setDoNotDisturb(true);
@@ -39975,8 +41132,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       child: Padding(
         padding: EdgeInsets.only(left: 5, right: label == null ? 0 : 4),
         child: label == null
-            ? Icon(
-                const IconData(0xea71, fontFamily: 'AlulaCodicon'),
+            ? ProductIcon(
+                'circle-filled',
                 size: 14,
                 color: color.withValues(alpha: 0.4),
               )
@@ -40007,8 +41164,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildOutlinePanel() {
     const rowHeight = 22.0;
     const symbolLabelStyle = TextStyle(fontSize: 13);
-    const activeRowColor = Color(0xFF373839);
-    const inactiveSelectionColor = Color(0xFF2C2D2E);
+    final colors = WorkbenchColors.of(context);
+    final activeRowColor = colors['list.focusBackground'];
+    final inactiveSelectionColor = colors['list.inactiveSelectionBackground'];
     final treeHasFocus = _outlineSymbolsFocus.hasPrimaryFocus;
     final active = _active;
     final snapshot = _outlineSymbols;
@@ -40041,7 +41199,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : rows.indexWhere((row) => identical(row.symbol, reveal.symbol));
     return Container(
       key: _outlinePaneKey,
-      color: const Color(0xFF181B20),
       child: Column(
         key: const ValueKey('outline-view'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40058,8 +41215,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 child: IconButton(
                   key: const ValueKey('outline-tree-toggle'),
                   tooltip: allCollapsed ? '展开全部符号' : '折叠全部符号',
-                  icon: Icon(
-                    allCollapsed ? Icons.unfold_more : Icons.unfold_less,
+                  icon: ProductIcon(
+                    allCollapsed ? 'expand-all' : 'collapse-all',
                     size: 16,
                   ),
                   visualDensity: VisualDensity.compact,
@@ -40075,16 +41232,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   iconSize: 16,
                   isSelected: _outlineFollowCursor,
                   onPressed: () => _runCommand(_outlineFollowCursorCommandId),
-                  icon: const Icon(Icons.my_location),
-                  selectedIcon: const Icon(Icons.my_location,
-                      color: Colors.lightBlueAccent),
+                  icon: const ProductIcon('target'),
+                  selectedIcon: const ProductIcon('target', color: Colors.lightBlueAccent),
                 ),
               ),
               TextFieldTapRegion(
                 child: PopupMenuButton<Object>(
                   key: const ValueKey('outline-sort'),
                   tooltip: '大纲更多操作',
-                  icon: const Icon(Icons.more_horiz, size: 16),
+                  icon: const ProductIcon('toolbar-more', size: 16),
                   onSelected: (action) => _runCommand(
                       action is DocumentSymbolSort
                           ? _outlineSortActions[action]!.id
@@ -40224,8 +41380,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               final labelStyle = symbolLabelStyle.copyWith(
                                 color: problemColor ??
                                     (selected
-                                        ? const Color(0xFFEDEDED)
-                                        : const Color(0xFFBFBFBF)),
+                                        ? colors[treeHasFocus
+                                            ? 'list.activeSelectionForeground'
+                                            : 'list.inactiveSelectionForeground']
+                                        : colors['sideBar.foreground']),
                               );
                               final problemBadge = problem == null
                                   ? null
@@ -40323,12 +41481,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     decoration: showFocus
                                         ? BoxDecoration(
                                             borderRadius: _outlineRowRadius,
-                                            border: Border.all(
-                                              color: const Color(0xFF387995),
-                                              width: 1 /
-                                                  MediaQuery.devicePixelRatioOf(
-                                                    context,
-                                                  ),
+                                            border: Border.fromBorderSide(
+                                              colors.listFocusOutline(selected: selected).copyWith(
+                                                width: 1 / MediaQuery.devicePixelRatioOf(context),
+                                              ),
                                             ),
                                           )
                                         : const BoxDecoration(),
@@ -40350,19 +41506,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     const orange = Color(0xFFEE9D28);
     const blue = Color(0xFF75BEFF);
     const purple = Color(0xFFB180D7);
-    const font = 'AlulaCodicon';
-    final (glyph, color) = switch (kind) {
-      'mod' => (const IconData(0xea8b, fontFamily: font), neutral),
-      'function' || 'macro' => (const IconData(0xea8c, fontFamily: font), purple),
-      'struct' => (const IconData(0xea91, fontFamily: font), neutral),
-      'enum' => (const IconData(0xea95, fontFamily: font), orange),
-      'trait' => (const IconData(0xeb61, fontFamily: font), blue),
-      'impl' => (const IconData(0xeb5b, fontFamily: font), orange),
-      'const' => (const IconData(0xeb5d, fontFamily: font), neutral),
-      'static' || 'type' => (const IconData(0xea88, fontFamily: font), blue),
-      _ => (const IconData(0xea88, fontFamily: font), neutral),
+    final (iconId, color) = switch (kind) {
+      'mod' => ('symbol-module', neutral),
+      'function' || 'macro' => ('symbol-function', purple),
+      'struct' => ('symbol-struct', neutral),
+      'enum' => ('symbol-enum', orange),
+      'trait' => ('symbol-interface', blue),
+      'impl' => ('symbol-class', orange),
+      'const' => ('symbol-constant', neutral),
+      'static' || 'type' => ('symbol-variable', blue),
+      _ => ('symbol-variable', neutral),
     };
-    return Icon(glyph, color: color, size: 16);
+    return ProductIcon(iconId, color: color, size: 16);
   }
 
   static String _outlineKindBadge(String kind) => switch (kind) {
@@ -41157,9 +42312,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
       ],
     );
-    return Container(
-      color: const Color(0xFF181B20),
-      child: WorkspaceSearchResults(
+    return WorkspaceSearchResults(
         key: _searchResultViewKey,
         lines: _searchResults,
         roots: {
@@ -41182,7 +42335,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         truncated: _searchMatchCount >= _workspaceSearchMaxHits,
         backend: _searchBackendLabel,
         outcome: _searchNavigationStatus ?? _searchOutcome,
-      ),
     );
   }
 
@@ -41258,7 +42410,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildGitPanel() {
     if (!_gitReady) {
       return Container(
-        color: const Color(0xFF181B20),
         padding: const EdgeInsets.all(12),
         alignment: Alignment.topLeft,
         child: Text(
@@ -41268,9 +42419,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
     final staged = _gitEntries.where((e) => e.hasStagedChanges).toList();
-    return Container(
-      color: const Color(0xFF181B20),
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -41357,7 +42506,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ),
           ),
         ],
-      ),
     );
   }
 
@@ -41609,7 +42757,41 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       .sidebarViews(secondarySidebarViewLocation)
       .where((view) => !_layout.root.sidebarViewPlacements.containsKey(view));
 
+  Widget _buildSidebarSurface({required bool primary, required Widget child}) {
+    final colors = WorkbenchColors.of(context);
+    final border = colors.borderSide('sideBar.border');
+    final insideOnRight = (_layout.sideBarPosition == SideBarPosition.left) == primary;
+    return DecoratedBox(
+      key: ValueKey(primary ? 'primary-sidebar-surface' : 'secondary-sidebar-surface'),
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: insideOnRight ? Border(right: border) : Border(left: border),
+      ),
+      child: _workbenchSurface(
+        background: colors['sideBar.background'],
+        foreground: colors['sideBar.foreground'] ?? colors.foreground,
+        child: child,
+      ),
+    );
+  }
+
+  Widget _workbenchSurface({
+    required Color? background,
+    required Color foreground,
+    required Widget child,
+  }) =>
+      Material(
+        color: background ?? Colors.transparent,
+        textStyle: (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+            .copyWith(color: foreground),
+        child: IconTheme.merge(
+          data: IconThemeData(color: foreground),
+          child: child,
+        ),
+      );
+
   Widget _buildSecondarySidebar() {
+    final colors = WorkbenchColors.of(context);
     return Column(
       children: [
         SizedBox(
@@ -41618,7 +42800,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: _buildSidebarEntryDropTarget(
             secondarySidebarViewLocation,
             ColoredBox(
-              color: const Color(0xFF1B1E24),
+              color: colors['sideBarTitle.background'] ??
+                  colors['sideBar.background'] ?? Colors.transparent,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -41642,7 +42825,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildSecondarySidebarEntry(String view) {
+    final colors = WorkbenchColors.of(context);
     final label = _sidebarViewLabel(view);
+    final foreground = colors['sideBarTitle.foreground'] ??
+        colors['sideBar.foreground'] ?? colors.foreground;
     final entry = Semantics(
       selected: view == _secondarySidebarView,
       child: TextButton(
@@ -41652,8 +42838,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           minimumSize: const Size(0, 32),
           foregroundColor: view == _secondarySidebarView
-              ? Colors.white
-              : const Color(0xFFA5A8B1),
+              ? foreground
+              : colors['descriptionForeground'] ?? foreground,
+          backgroundColor: view == _secondarySidebarView
+              ? colors['activityBarTop.activeBackground']
+              : Colors.transparent,
           textStyle: const TextStyle(fontSize: 12),
         ),
         onPressed: () {
@@ -41926,12 +43115,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
     final timelineResource = _active?.path;
-    return Container(
-      color: const Color(0xFF181818),
-      child: Column(
+    final colors = WorkbenchColors.of(context);
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors['sideBarTitle.background'],
+              border: Border(bottom: colors.borderSide('sideBarTitle.border')),
+            ),
+            child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(13, 1, 2, 0),
             child: ConstrainedBox(
               key: const ValueKey('explorer-header'),
@@ -41947,7 +43140,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ? '资源管理器'
                                   : _nameOf(treeRoot)),
                       style: TextStyle(
-                        color: const Color(0xFFCCCCCC),
+                        color: colors['sideBarTitle.foreground'] ??
+                            colors['sideBar.foreground'] ?? colors.foreground,
                         fontFamily: switch (platform) {
                           TargetPlatform.linux => 'system-ui',
                           TargetPlatform.windows => 'Segoe UI',
@@ -41965,13 +43159,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ),
                   ),
                   if (treeRoot != null)
-                    for (final (command, label, icon) in const [
-                      (_explorerNewFile, '新建文件', Icons.note_add_outlined),
-                      (
-                        _explorerNewFolder,
-                        '新建文件夹',
-                        Icons.create_new_folder_outlined,
-                      ),
+                    for (final (command, label, iconId) in const [
+                      (_explorerNewFile, '新建文件', 'new-file'),
+                      (_explorerNewFolder, '新建文件夹', 'new-folder'),
                     ])
                       SizedBox(
                         width: 28,
@@ -41980,7 +43170,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           tooltip: label,
                           padding: EdgeInsets.zero,
                           onPressed: () => _runCommand(command),
-                          icon: Icon(icon, size: 15),
+                          icon: ProductIcon(iconId, size: 15),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -41992,7 +43182,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         tooltip: '刷新资源管理器',
                         padding: EdgeInsets.zero,
                         onPressed: () => _runCommand(_explorerRefresh),
-                        icon: const Icon(Icons.refresh, size: 15),
+                        icon: const ProductIcon('refresh', size: 15),
                         visualDensity: VisualDensity.compact,
                       ),
                     ),
@@ -42001,17 +43191,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     child: IconButton(
                       tooltip: '打开文件夹',
                       onPressed: () => _runCommand('file.openFolder'),
-                      icon: const Icon(Icons.folder_open, size: 15),
+                      icon: const ProductIcon('folder-opened', size: 15),
                       visualDensity: VisualDensity.compact,
                     ),
                   ),
                 ],
               )),
             ),
+            ),
           ),
-          const Divider(height: 1),
           _buildOpenEditorsSection(),
-          const Divider(height: 1),
+          Divider(height: 1, color: colors['sideBarSectionHeader.border']),
           Expanded(
             child: _workspaceRoot == null
                 ? Center(
@@ -42110,7 +43300,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
           ),
         ],
-      ),
     );
   }
 
@@ -42203,7 +43392,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   BoxDecoration _openEditorsFocusOutline(BuildContext context) {
     return BoxDecoration(
       border: Focus.of(context).hasPrimaryFocus
-          ? Border.all(color: Theme.of(context).colorScheme.primary)
+          ? Border.fromBorderSide(WorkbenchColors.of(context).listFocusOutline(selected: true))
           : null,
     );
   }
@@ -42211,6 +43400,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// 打开文档树，支持点击/键盘激活、每行脏安全关闭、右键复制路径、脏计数
   /// 徽章与折叠态持久化。
   Widget _buildOpenEditorsSection() {
+    final colors = WorkbenchColors.of(context);
+    final selection = _openEditorsListFocus.hasFocus
+        ? 'activeSelection'
+        : 'inactiveSelection';
+    final foreground = colors['sideBar.foreground'] ?? colors.foreground;
     final dirtyCount = _allDocs.where((doc) => doc.isDirty).length;
     final rows = <({String? focusId, Widget child})>[];
     const rowExtent = 22.0;
@@ -42445,7 +43639,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             unawaited(_showOpenEditorsGroupContextMenu(details, group)),
         child: Container(
           color: _openEditorsSelection.contains(groupFocusId)
-              ? const Color(0xFF22262D)
+              ? colors['list.${selection}Background']
               : Colors.transparent,
           padding: const EdgeInsets.only(left: 8, top: 3, bottom: 2),
           child: Row(
@@ -42516,7 +43710,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final input in _sortedOpenEditorInputs(group)) {
         final doc = input is OpenDoc ? input : null;
         final welcome = input is _WelcomeEditorInput ? input : null;
-        final active = group._activeInputId == input.id;
         final focusId = '${group.region}:${input.id}';
 
         void activate() {
@@ -42580,7 +43773,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           rowContext,
                         ),
                         color: selected
-                            ? const Color(0xFF22262D)
+                            ? colors['list.${selection}Background']
                             : Colors.transparent,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -42589,15 +43782,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         child: Row(
                           children: [
                             const SizedBox(width: 12),
-                            Icon(
-                              welcome != null
-                                  ? Icons.rocket_launch_outlined
-                                  : input.path == null
-                                  ? Icons.description_outlined
-                                  : Icons.insert_drive_file_outlined,
-                              size: 12,
-                              color: Colors.grey.shade500,
-                            ),
+                            if (welcome != null)
+                              Icon(
+                                Icons.rocket_launch_outlined,
+                                size: 12,
+                                color: Colors.grey.shade500,
+                              )
+                            else
+                              EditorTabFileIcon(
+                                fileName: input.path ?? input.name,
+                                width: 16,
+                                foreground: selected
+                                    ? colors['list.${selection}Foreground'] ?? foreground
+                                    : foreground,
+                              ),
                             const SizedBox(width: 4),
                             Expanded(
                               // RichText keeps row labels independent of the
@@ -42613,9 +43811,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     fontStyle: group.previewDocId == input.id
                                         ? FontStyle.italic
                                         : FontStyle.normal,
-                                    color: active || selected
-                                        ? Colors.white
-                                        : Colors.grey.shade400,
+                                    color: selected
+                                        ? colors['list.${selection}Foreground'] ?? foreground
+                                        : foreground,
                                   ),
                                 ),
                               ),
@@ -42670,11 +43868,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         children: [
           InkWell(
             key: const ValueKey('open-editors-header'),
+            hoverColor: colors['list.hoverBackground'],
+            focusColor: colors['list.focusBackground'],
             onTap: () => setState(() {
               _openEditorsCollapsed = !_openEditorsCollapsed;
               _scheduleStateSave();
             }),
-            child: Padding(
+            child: Ink(
+              decoration: BoxDecoration(
+                color: colors['sideBarSectionHeader.background'],
+                border: Border(top: colors.borderSide('sideBarSectionHeader.border')),
+              ),
               padding: const EdgeInsets.fromLTRB(8, 4, 2, 4),
               child: Row(
                 children: [
@@ -42686,12 +43890,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     color: Colors.grey.shade500,
                   ),
                   const SizedBox(width: 2),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '打开的编辑器',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
+                        color: colors['sideBarSectionHeader.foreground'],
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -42722,10 +43927,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       size: 14,
                       color: Colors.grey.shade400,
                     ),
-                    onSelected: (order) {
-                      setState(() => _openEditorsSortOrder = order);
-                      _scheduleStateSave();
-                    },
+                    enabled: widget.readConfigurationPolicy(
+                      _openEditorsSortSetting,
+                    ) == null,
+                    onSelected: _writeOpenEditorsSortSetting,
                     itemBuilder: (_) => [
                       for (final order in OpenEditorsSortOrder.values)
                         CheckedPopupMenuItem(
@@ -42797,6 +44002,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ],
       ),
     );
+  }
+
+  void _applyOpenEditorsSortConfiguration() {
+    final configured = _currentExplorerSettings.configuration
+        .forResource()
+        .inspect(_openEditorsSortSetting);
+    final order = OpenEditorsSortOrder.parse(configured.value);
+    if (configured.source == ConfigurationLayer.defaults) {
+      _openEditorsSortOrder = _legacyOpenEditorsSortOrder ?? order;
+      return;
+    }
+    _openEditorsSortOrder = order;
+    if (_legacyOpenEditorsSortOrder != null) {
+      _legacyOpenEditorsSortOrder = null;
+      _scheduleStateSave();
+    }
+  }
+
+  Future<void> _writeOpenEditorsSortSetting(OpenEditorsSortOrder order) async {
+    final configured = _currentExplorerSettings.configuration
+        .forResource()
+        .inspect(_openEditorsSortSetting);
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(
+        configured.source == ConfigurationLayer.workspace
+            ? SettingsJsonScope.workspace
+            : SettingsJsonScope.user,
+        JsoncPropertyEdit.set([_openEditorsSortSetting], order.name),
+      ));
+    } on FormatException {
+      // The settings writer reports errors that can be fixed in Settings JSON.
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法保存打开的编辑器排序：$error',
+        source: '首选项',
+        sourceId: 'alula.settings',
+      );
+    }
   }
 
   List<_EditorTabInput> _sortedOpenEditorInputs(EditorGroup group) =>
@@ -43581,6 +44824,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       node.isWorkspaceRoot ? _workspaceRoots.label(node.path) : node.name;
 
   Widget _buildNode(_ExplorerDisplayRow display) {
+    final colors = WorkbenchColors.of(context);
     final node = display.node;
     final root = display.root;
     final depth = display.depth.clamp(0, TreeFindController.maxDirectoryDepth);
@@ -43613,6 +44857,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     final isKeyboardFocused =
         _treeFocusNode.hasFocus && display.segments.contains(_treeKeyboardNode);
+    final selected = isExplorerMultiSelected || activePaths.contains(node.path) ||
+        isSelectedForCompare;
+    final selection = _treeFocusNode.hasFocus ? 'activeSelection' : 'inactiveSelection';
+    final background = selected
+        ? colors['list.${selection}Background']
+        : (isKeyboardFocused ? colors['list.focusBackground'] : null);
+    final foreground = selected
+        ? colors['list.${selection}Foreground']
+        : (isKeyboardFocused ? colors['list.focusForeground'] : null);
 
     void activate(TreeNode target) {
       if (target.path.isEmpty) return;
@@ -43634,6 +44887,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Widget label(String text, {bool active = false}) {
       final style = TextStyle(
         fontSize: 12,
+        color: foreground,
         decoration: active ? TextDecoration.underline : null,
       );
       if (!_treeFind.isOpen || _treeFind.query.isEmpty) {
@@ -43649,7 +44903,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final contents = Row(
       children: [
-        if (display.nestedFiles.isNotEmpty)
+        if (node.isDir)
+          SizedBox(
+            width: 18,
+            child: Icon(
+              display.expanded ? Icons.expand_more : Icons.chevron_right,
+              key: const ValueKey('explorer-folder-arrow'),
+              size: 15,
+              color: foreground ?? colors.foreground,
+            ),
+          )
+        else if (display.nestedFiles.isNotEmpty)
           Tooltip(
             message: display.expanded ? '折叠嵌套文件' : '展开嵌套文件',
             child: GestureDetector(
@@ -43671,15 +44935,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
             ),
           )
-        else if (display.parent?.isDir == false)
+        else
           const SizedBox(width: 18),
-        Icon(
-          node.isDir
-              ? (display.expanded ? Icons.folder_open : Icons.folder)
-              : Icons.description_outlined,
-          size: 14,
-          color: node.isDir ? Colors.amber.shade200 : Colors.grey,
-        ),
+        if (node.isDir)
+          ExplorerFolderIcon(
+            path: node.path,
+            workspaceRoot: node.isWorkspaceRoot,
+            expanded: display.expanded,
+            foreground: foreground ?? colors.foreground,
+          )
+        else
+          EditorTabFileIcon(
+            fileName: node.path,
+            width: 16,
+            foreground: foreground ?? colors.foreground,
+          ),
         const SizedBox(width: 6),
         Expanded(
           child: compact
@@ -43783,22 +45053,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ),
             ),
       onTap: () => activate(node),
+      hoverColor: selected ? Colors.transparent : colors['list.hoverBackground'],
+      focusColor: Colors.transparent,
       child: Container(
         height: 22,
         alignment: Alignment.centerLeft,
         padding: EdgeInsets.only(left: 8.0 + depth * 14),
-        color: isExplorerMultiSelected
-            ? const Color(0xFF24476D)
-            : activePaths.contains(node.path)
-            ? const Color(0xFF20252E)
-            : isSelectedForCompare
-            ? const Color(0xFF29394F)
-            : null,
+        color: background,
         foregroundDecoration: isKeyboardFocused
-            ? const BoxDecoration(
-                border: Border.fromBorderSide(BorderSide(color: Color(0xFF669EDB))),
+            ? BoxDecoration(
+                border: Border.fromBorderSide(
+                  colors.listFocusOutline(selected: selected),
+                ),
               )
-            : null,
+            : selected && colors['contrastActiveBorder'] != null
+                ? BoxDecoration(border: Border.fromBorderSide(
+                    colors.borderSide('contrastActiveBorder'),
+                  ))
+                : null,
         child: Semantics(
           selected: node.path.isEmpty ? null : isExplorerMultiSelected,
           focused: node.path.isNotEmpty && isKeyboardFocused,
@@ -43897,6 +45169,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 编辑器区：标签条 + 编辑器 ----------
 
   Widget _buildEditorArea(EditorGroup g) {
+    final colors = WorkbenchColors.of(context);
+    final empty = g._activeInput == null;
+    final groupBorder = colors.borderSide('editorGroup.border');
+    final emptyFocusBorder = colors.borderSide('editorGroup.focusedEmptyBorder');
     final activeDoc = g.active;
     final searchEditor = activeDoc != null && _isSearchEditor(activeDoc);
     final mac = Theme.of(context).platform == TargetPlatform.macOS;
@@ -43949,7 +45225,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   _editorGroupDropHover?.draggedId == draggedId &&
                   (_editorGroupDropHover?.copyRequested ?? false),
               child: Container(
-        color: workbenchEditorBackground,
+        key: ValueKey('editor-group-surface-${g.region}'),
+        color: (empty ? colors['editorGroup.emptyBackground'] : null) ??
+            colors['editor.background'],
+        foregroundDecoration: BoxDecoration(
+          border: empty && g.region == _focusedRegion && emptyFocusBorder.style != BorderStyle.none
+              ? Border.fromBorderSide(emptyFocusBorder)
+              : (_groups.length > 1 ? Border(right: groupBorder, bottom: groupBorder) : null),
+        ),
         child: Column(
           children: [
             _buildTabStrip(g),
@@ -44124,23 +45407,75 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return _auxiliaryTabDropTarget(g, body);
   }
 
-  void _setBreadcrumbsEnabled(bool enabled) {
-    if (_breadcrumbsEnabled == enabled) return;
-    if (!enabled && _breadcrumbs.isActive) _breadcrumbs.selectEditor();
-    setState(() => _breadcrumbsEnabled = enabled);
+  void _applyBreadcrumbConfiguration() {
+    final layers = _currentExplorerSettings.configuration.forResource();
+    final enabled = layers.inspect(_breadcrumbsEnabledSetting);
+    final useLegacy = enabled.source == ConfigurationLayer.defaults;
+    final settings = (
+      enabled: (useLegacy ? _legacyBreadcrumbsEnabled : null) ??
+          (enabled.value != false),
+      filePath: BreadcrumbPathMode.parse(layers.getValue('breadcrumbs.filePath')),
+      symbolPath:
+          BreadcrumbPathMode.parse(layers.getValue('breadcrumbs.symbolPath')),
+    );
+    if (!useLegacy && _legacyBreadcrumbsEnabled != null) {
+      _legacyBreadcrumbsEnabled = null;
+      _scheduleStateSave();
+    }
+    if (_breadcrumbSettings == settings) return;
+    _breadcrumbSettings = settings;
+    if (_breadcrumbs.isActive) {
+      final route = _breadcrumbPickerRoute;
+      if (route == null || route.isCurrent) {
+        _breadcrumbs.selectEditor();
+      } else {
+        _breadcrumbs.cancelPicker?.call();
+      }
+    }
     _syncCommandContext();
-    _scheduleStateSave();
+  }
+
+  Future<void> _writeBreadcrumbsEnabled(bool enabled) async {
+    final source = _currentExplorerSettings.configuration
+        .forResource()
+        .inspect(_breadcrumbsEnabledSetting)
+        .source;
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(
+        source == ConfigurationLayer.workspace
+            ? SettingsJsonScope.workspace
+            : SettingsJsonScope.user,
+        JsoncPropertyEdit.set([_breadcrumbsEnabledSetting], enabled),
+      ));
+    } on FormatException {
+      // The settings writer reports errors that can be fixed in Settings JSON.
+      return;
+    } on Exception catch (error) {
+      _notifyOperationFailure(
+        message: '无法保存面包屑可见性：$error',
+        source: '首选项',
+        sourceId: 'alula.settings',
+      );
+      return;
+    }
+    if (mounted && !_disposing) _reloadExplorerSettings();
   }
 
   Future<void> _enableAndSelectBreadcrumbs() async {
-    if (!_breadcrumbsEnabled) {
-      _setBreadcrumbsEnabled(true);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (!mounted || _disposing || !_breadcrumbsEnabled) return;
     final group = _focused;
     final active = group.active;
     if (active == null) return;
+    if (!_breadcrumbsEnabled) {
+      await _writeBreadcrumbsEnabled(true);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (!mounted ||
+        _disposing ||
+        !_breadcrumbsEnabled ||
+        !identical(_groups[_focusedRegion], group) ||
+        !identical(group.active, active)) {
+      return;
+    }
     final documentKey = '${active.id}#${active.doc.version}';
     final staleSymbols = group.breadcrumbSymbolDocumentKey == documentKey &&
         group.breadcrumbSymbolPath.isNotEmpty &&
@@ -44162,11 +45497,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildBreadcrumb(EditorGroup g) {
+    final colors = WorkbenchColors.of(context);
     final active = g.active;
     final filePath = active?.path;
     if (!_breadcrumbsEnabled || active == null || filePath == null) {
       return const SizedBox.shrink();
     }
+    final configuration = _currentExplorerSettings.configuration.forResource();
+    final showIcons = configuration.getValue('breadcrumbs.icons') != false;
+    final singleTab = _visibleEditorTabMode.value == EditorTabMode.single;
+    final showEditorType = !singleTab &&
+        configuration.getValue('breadcrumbs.showEditorType') != false &&
+        isConfigurationEditorPath(filePath);
     final root = _workspaceRoot;
     final normalizedRoot = root == null ? null : p.normalize(root);
     final paths = <String>[];
@@ -44177,15 +45519,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (parent == path) break;
       path = parent;
     }
-    final pathSegments = paths.reversed.toList(growable: false);
+    final pathSegments = _breadcrumbSettings.filePath.visible(
+      paths.reversed.toList(growable: false),
+    );
     final symbolDocumentKey = '${active.id}#${active.doc.version}';
-    if (_focusedRegion != g.region &&
+    if (_breadcrumbSettings.symbolPath != BreadcrumbPathMode.off &&
+        _focusedRegion != g.region &&
         g.breadcrumbSymbolDocumentKey != symbolDocumentKey) {
       _scheduleInactiveBreadcrumbSymbols(g);
     }
-    final symbolPath = g.breadcrumbSymbolDocumentKey == symbolDocumentKey
-        ? g.breadcrumbSymbolPath
-        : const <BreadcrumbSymbolPathEntry>[];
+    final symbolPath = _breadcrumbSettings.symbolPath.visible(
+      _visibleBreadcrumbSymbolPath(g, active),
+    );
     final segments = [
       for (final path in pathSegments)
         p.basename(path).isEmpty
@@ -44193,17 +45538,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             : p.basename(path),
       for (final symbol in symbolPath) symbol.name,
     ];
-    return Container(
-      key: ValueKey('breadcrumb-${g.region}'),
-      height: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.centerLeft,
-      child: BreadcrumbNavigation(
+    final Widget trail;
+    if (segments.isEmpty) {
+      trail = Text(
+        '无可用路径或符号',
+        style: TextStyle(color: colors['breadcrumb.foreground'], fontSize: 12),
+      );
+    } else {
+      trail = BreadcrumbNavigation(
         key: ValueKey('breadcrumb-navigation-${g.region}'),
         region: g.region,
-        resource: (active, filePath, root),
+        resource: (active, filePath, root, _breadcrumbSettings),
         segments: segments,
         editorSegmentIndex: pathSegments.length - 1,
+        leadingIcon: showIcons
+            ? (index) {
+                if (index < pathSegments.length) {
+                  return index == pathSegments.length - 1 && !singleTab
+                      ? EditorTabFileIcon(fileName: filePath, width: 16)
+                      : null;
+                }
+                final kind = symbolPath[index - pathSegments.length].kind;
+                return kind == null ? null : _outlineKindIcon(kind);
+              }
+            : null,
         controller: _breadcrumbs,
         onSelect: (index) {
           if (index < pathSegments.length) {
@@ -44230,19 +45588,119 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
           final directory = pathSegments[index];
           final node = TreeNode(
-              name: p.basename(directory), path: directory, isDir: true);
+            name: p.basename(directory),
+            path: directory,
+            isDir: true,
+          );
           await _showBreadcrumbFolderPicker(g, node);
         },
         onSelectEditor: () {
-          if (!identical(_groups[g.region], g) || !identical(g.active, active)) {
+          if (!identical(_groups[g.region], g) ||
+              !identical(g.active, active)) {
             return;
           }
           setState(() => _focusedRegion = g.region);
           _focusNodeFor(g, active).requestFocus();
           _syncCommandContext();
         },
-      ),
+      );
+    }
+    return Container(
+      key: ValueKey('breadcrumb-${g.region}'),
+      height: 22,
+      color: colors['breadcrumb.background'],
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      alignment: Alignment.centerLeft,
+      child: showEditorType
+          ? Row(
+              children: [
+                Expanded(child: trail),
+                _breadcrumbEditorTypePicker(g, active, filePath),
+              ],
+            )
+          : trail,
     );
+  }
+
+  Widget _breadcrumbEditorTypePicker(
+    EditorGroup group,
+    OpenDoc doc,
+    String path,
+  ) => PopupMenuButton<bool>(
+        key: ValueKey('breadcrumb-editor-type-${group.region}'),
+        tooltip: '选择编辑器类型',
+        padding: EdgeInsets.zero,
+        onSelected: (modal) async {
+          if (!mounted ||
+              !identical(_groups[group.region], group) ||
+              !identical(group.active, doc) ||
+              doc.path != path) {
+            return;
+          }
+          if (!modal) {
+            _focusEditorAfterLayout(group, doc);
+            return;
+          }
+          _activateOpenEditorsRow(group, doc);
+          await _openExplorerFilePath(path, forceModalEditor: true);
+        },
+        itemBuilder: (_) => const [
+          CheckedPopupMenuItem(
+            value: false,
+            checked: true,
+            child: Text('Text Editor'),
+          ),
+          PopupMenuItem(value: true, child: Text('Modal Editor')),
+        ],
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Text Editor', style: TextStyle(fontSize: 11)),
+            Icon(Icons.expand_more, size: 14),
+          ],
+        ),
+      );
+
+  bool _hasBreadcrumbSymbols(EditorGroup group, OpenDoc doc) =>
+      _breadcrumbsEnabled &&
+      doc.path != null &&
+      _breadcrumbSettings.symbolPath != BreadcrumbPathMode.off &&
+      group.breadcrumbSymbolDocumentKey == '${doc.id}#${doc.doc.version}' &&
+      group.breadcrumbSymbolPath.isNotEmpty;
+
+  List<BreadcrumbSymbolPathEntry> _visibleBreadcrumbSymbolPath(
+    EditorGroup group,
+    OpenDoc doc,
+  ) {
+    if (!_hasBreadcrumbSymbols(group, doc)) return const [];
+    final layers = _currentExplorerSettings.configuration.forResource(doc.uri);
+    final language = _documentLanguage(doc);
+    final path = group.breadcrumbSymbolPath
+        .takeWhile((symbol) => breadcrumbSymbolVisible(
+              layers,
+              symbol.kind,
+              language,
+            ))
+        .toList(growable: false);
+    return path.isNotEmpty
+        ? path
+        : const [(id: null, name: '…', startUtf16: 0, kind: null)];
+  }
+
+  Future<void> _copyBreadcrumbPath(EditorGroup group, OpenDoc doc) async {
+    final labels = [
+      for (final symbol in _visibleBreadcrumbSymbolPath(group, doc))
+        if (symbol.id != null && symbol.name.isNotEmpty) symbol.name,
+    ];
+    if (labels.isEmpty) return;
+    final setting = _currentExplorerSettings.configuration
+        .forResource(doc.uri)
+        .getValue(
+          'breadcrumbs.symbolPathSeparator',
+          languageId: _documentLanguage(doc),
+        );
+    final separator = setting is String ? setting : '.';
+    await Clipboard.setData(ClipboardData(text: labels.join(separator)));
   }
 
   Future<void> _selectBreadcrumbSymbol(
@@ -44299,6 +45757,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ValueChanged<String>? onItemFocus,
     Set<String>? expandedSymbols,
     List<PopupMenuItem<String>> Function(String path)? loadFolder,
+    bool Function()? configurationCurrent,
   }) async {
     if (!identical(_groups[group.region], group) ||
         !identical(group.active, doc)) {
@@ -44325,7 +45784,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _focusedRegion == group.region &&
         identical(_groups[group.region], group) &&
         identical(group.active, doc) &&
-        doc.doc.version == version;
+        doc.doc.version == version &&
+        (configurationCurrent?.call() ?? true);
     final typeNavigation = BreadcrumbPickerTypeNavigation();
     void escape() {
       if (!visible || !route.isCurrent) return;
@@ -44437,6 +45897,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _breadcrumbs.cancelPicker = cancel;
     _breadcrumbPickerRoute = route;
     _breadcrumbPickerOwnerCurrent = ownerCurrent;
+    _breadcrumbPickerConfigurationCurrent = configurationCurrent;
     try {
       _setBreadcrumbPickerOpen(true);
       _setBreadcrumbPickerFocused(false);
@@ -44458,6 +45919,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       FocusManager.instance.removeListener(_syncBreadcrumbPickerFocus);
       _breadcrumbPickerRoute = null;
       _breadcrumbPickerOwnerCurrent = null;
+      _breadcrumbPickerConfigurationCurrent = null;
       _setBreadcrumbPickerFocused(false);
       _setBreadcrumbPickerOpen(false);
     }
@@ -44609,12 +46071,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!identical(_groups[group.region], group) ||
         !identical(group.active, doc) ||
         group.breadcrumbSymbolDocumentKey != '${doc.id}#${doc.doc.version}' ||
-        !group.breadcrumbSymbolPath.contains(selectedSymbol)) {
+        !_visibleBreadcrumbSymbolPath(group, doc).contains(selectedSymbol)) {
       return;
     }
     final version = doc.doc.version;
     final roots = _readBreadcrumbSymbolRoots(doc, version);
     if (roots.isEmpty) return;
+    final language = _documentLanguage(doc);
+    var configuration = _currentExplorerSettings.configuration;
+    final settings = readBreadcrumbSymbolSettings(configuration, doc.uri, language);
+    bool configurationCurrent() {
+      final current = _currentExplorerSettings.configuration;
+      if (identical(configuration, current)) return true;
+      final next = readBreadcrumbSymbolSettings(current, doc.uri, language);
+      if (!settings.sameAs(next)) return false;
+      configuration = current;
+      return true;
+    }
     final selectedValue =
         selectedSymbol.id == null ? '' : 'symbol:${selectedSymbol.id}';
     final symbols = <String, DocumentSymbolNode>{};
@@ -44626,7 +46099,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         value: value,
         navigationLabel: node.name,
         child: Text('${_outlineKindBadge(node.kind)} ${node.name}'),
-        children: node.children.map(menuItem).toList(growable: false),
+        children:
+            settings.ordered(node.children).map(menuItem).toList(growable: false),
         initialValue: selectedValue,
       );
       if (item.expandedOnOpen) expandedSymbols.add(value);
@@ -44634,8 +46108,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final items = <PopupMenuItem<String>>[
-      for (final root in roots) menuItem(root),
+      for (final root in settings.ordered(roots)) menuItem(root),
     ];
+    if (items.isEmpty) {
+      items.add(const PopupMenuItem(
+        key: ValueKey('breadcrumb-symbol-picker-empty'),
+        enabled: false,
+        child: Text('无可用符号'),
+      ));
+    }
     final previewField = doc.inputFieldKey.currentState;
     ({String value, bool openAside})? selection;
     try {
@@ -44646,6 +46127,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         initialValue: symbols.containsKey(selectedValue) ? selectedValue : null,
         focusFirst: false,
         expandedSymbols: expandedSymbols,
+        configurationCurrent: configurationCurrent,
         onItemFocus: (value) {
           final symbol = symbols[value];
           if (symbol != null) {
@@ -44836,6 +46318,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (doc.path != null)
           const PopupMenuItem(
               value: 'reopen-with-default', child: Text('用默认编辑器重新打开')),
+        if (identical(group.active, doc) && _hasBreadcrumbSymbols(group, doc))
+          const PopupMenuItem(
+              value: 'copy-breadcrumb-path', child: Text('复制面包屑路径')),
         const PopupMenuItem(value: 'new-window', child: Text('在新窗口打开')),
         const PopupMenuItem(
             value: 'copy-new-window', child: Text('在新窗口打开共享视图')),
@@ -44875,6 +46360,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (doc.path case final path?) {
           await _reopenExplorerFileWithDefault(path);
         }
+        break;
+      case 'copy-breadcrumb-path':
+        if (identical(group.active, doc)) await _copyBreadcrumbPath(group, doc);
         break;
       case 'new-window':
         await _moveEditorToNewWindow(group, doc);
@@ -45134,6 +46622,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildTabStrip(EditorGroup g) {
+    final colors = WorkbenchColors.of(context);
     final inputs = g._tabInputs;
     final groupLabels = EditorTabLabelPolicy.labelsFor([
       for (final doc in inputs)
@@ -45312,7 +46801,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key: ValueKey('unlock-editor-group-${g.region}'),
           tooltip: '解锁编辑器组',
           onPressed: () => _setEditorGroupLocked(g, false),
-          icon: const Icon(Icons.lock_outline, size: 16),
+          icon: const ProductIcon('lock', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (_layout.maximizedEditorRegion == g.region)
@@ -45321,7 +46810,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           tooltip: '还原编辑器组',
           onPressed: () =>
               _runCommand('workbench.action.toggleMaximizeEditorGroup'),
-          icon: const Icon(Icons.close_fullscreen, size: 16),
+          icon: const ProductIcon('screen-normal', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (!defaultTabMode || g.region == _focusedRegion)
@@ -45332,7 +46821,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ? 'workbench.action.splitEditorDown'
                 : 'editor.split',
           ),
-          icon: const Icon(Icons.splitscreen, size: 16),
+          icon: const ProductIcon('split-horizontal', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (!showGroupMenu)
@@ -45341,7 +46830,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           onPressed: _commands.isEnabled('lsp.start')
               ? () => _runCommand('lsp.start')
               : null,
-          icon: Icon(_lspReady ? Icons.check_circle : Icons.play_arrow, size: 16),
+          icon: ProductIcon(_lspReady ? 'pass' : 'run', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       IconButton(
@@ -45349,14 +46838,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         onPressed: _commands.isEnabled('editor.completion')
             ? () => _runCommand('editor.completion')
             : null,
-        icon: const Icon(Icons.autorenew, size: 16),
+        icon: const ProductIcon('lightbulb', size: 16),
         visualDensity: VisualDensity.compact,
       ),
       if (g.docs.length > 1)
         PopupMenuButton<int>(
           key: ValueKey('editor-tab-overflow-${g.region}'),
           tooltip: '显示编辑器（最近使用）与校验一致性',
-          icon: const Icon(Icons.fact_check_outlined, size: 16),
+          icon: const ProductIcon('checklist', size: 16),
           style: IconButton.styleFrom(
             visualDensity: VisualDensity.compact,
           ),
@@ -45438,7 +46927,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 enabled: _commands.isEnabled('editor.verifyIntegrity'),
                 child: const Row(
                   children: [
-                    Icon(Icons.fact_check_outlined, size: 16),
+                    ProductIcon('checklist', size: 16),
                     SizedBox(width: 12),
                     Text('校验一致性'),
                   ],
@@ -45453,14 +46942,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           onPressed: _commands.isEnabled('editor.verifyIntegrity')
               ? () => _runCommand('editor.verifyIntegrity')
               : null,
-          icon: const Icon(Icons.fact_check_outlined, size: 16),
+          icon: const ProductIcon('checklist', size: 16),
           visualDensity: VisualDensity.compact,
         ),
       if (showGroupMenu)
         PopupMenuButton<String>(
           key: ValueKey('editor-group-more-actions-${g.region}'),
           tooltip: '更多操作',
-          icon: const Icon(Icons.more_horiz, size: 16),
+          icon: const ProductIcon('toolbar-more', size: 16),
           style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
           itemBuilder: (_) => [
             const PopupMenuItem(
@@ -45547,7 +47036,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       constraints: defaultSingleRow
           ? BoxConstraints.tightFor(height: linuxStandardRow ? 32 : 31)
           : const BoxConstraints(minHeight: 36),
-      color: workbenchEditorTabBackground,
+      color: colors[_visibleEditorTabMode.value == EditorTabMode.multiple
+          ? 'editorGroupHeader.tabsBackground'
+          : 'editorGroupHeader.noTabsBackground'],
+      foregroundDecoration: BoxDecoration(
+        border: Border(bottom: colors.borderSide('editorGroupHeader.tabsBorder')),
+      ),
       child: LayoutBuilder(
         builder: (context, bounds) {
           final tabReserve = visibleDocs.isEmpty ? 0.0 : 22.0;
@@ -45591,9 +47085,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 constraints: BoxConstraints(maxWidth: actionWidth),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions,
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: colors['icon.foreground'] ?? colors.foreground),
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          foregroundColor: colors['icon.foreground'] ?? colors.foreground,
+                          disabledForegroundColor: colors['disabledForeground'],
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: actions,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -45604,7 +47109,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [strip, if (!linuxStandardRow) const Divider(height: 1)],
+      children: [
+        strip,
+        if (!linuxStandardRow)
+          Divider(
+            height: 1,
+            color: colors['editorGroupHeader.tabsBorder'] ?? colors['tab.border'],
+          ),
+      ],
     );
   }
 
@@ -45687,8 +47199,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           )
         : EditorTabFileIcon(
             key: ValueKey('editor-tab-file-icon-${g.region}-${d.id}'),
-            fileName: d.name,
-            languageId: d.path == null ? null : _languageIdOf(d.path!),
+            fileName: d.path ?? d.name,
           );
     final isSticky = g.stickyDocIds.contains(d.id);
     final pinnedSizing =
@@ -45699,6 +47210,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final shrink = pinnedSizing == EditorPinnedTabSizing.shrink;
     final isActive = d.id == g._activeInputId;
     final isSelected = g._isTabSelected(d.id);
+    final colors = WorkbenchColors.of(context);
+    final tabColors = workbenchTabColors(
+      colors,
+      active: isActive,
+      selected: isSelected,
+      focusedGroup: g.region == _focusedRegion,
+    );
     final label = Tooltip(
       message: isSticky ? '$displayLabel（已固定）' : displayLabel,
       child: Semantics(
@@ -45710,6 +47228,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: workbenchEditorTabLabelStyle(defaultTargetPlatform).copyWith(
+            color: tabColors.foreground,
             fontStyle:
                 g.previewDocId == d.id ? FontStyle.italic : FontStyle.normal,
           ),
@@ -45762,16 +47281,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             right: 12,
                           ),
         decoration: BoxDecoration(
-          color: isActive
-              ? workbenchEditorBackground
-              : isSelected
-                  ? const Color(0xFF283245)
-                  : Colors.transparent,
-          border: isActive
-              ? const Border(
-                  top: BorderSide(color: workbenchEditorTabBorder, width: 2))
-              : const Border(
-                  top: BorderSide(color: Colors.transparent, width: 2)),
+          color: tabColors.background,
+          border: Border(
+            top: BorderSide(color: tabColors.top ?? Colors.transparent, width: 2),
+          ),
+        ),
+        foregroundDecoration: BoxDecoration(
+          border: Border(
+            right: colors.borderSide('tab.border'),
+            bottom: tabColors.bottom == null
+                ? BorderSide.none
+                : BorderSide(color: tabColors.bottom!),
+          ),
         ),
         child: compact
             ? Tooltip(
@@ -47218,7 +48739,57 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Future<void> _generateColorTheme() async {
+    final themeId = WorkbenchColors.of(context).id;
+    final settings = _currentExplorerSettings.colorThemes;
+    try {
+      final cached = _syntaxTheme;
+      final theme = cached != null && cached.entry.id == themeId
+          ? cached
+          : await (await ColorThemeCatalog.read()).loadTheme(themeId);
+      if (!mounted || _disposing) return;
+      await _newUntitledFile(
+        name: 'Color Theme-$_nextDocId.jsonc',
+        initialText: settings.generateDocument(theme),
+      );
+    } catch (error) {
+      if (!mounted || _disposing) return;
+      setState(() => _statusDetail = '生成颜色主题失败：$error');
+    }
+  }
+
+  Future<void> _toggleTokenInspector() async {
+    final field = _active?.inputFieldKey;
+    if (field?.currentState == null) return;
+    setState(() => _tokenInspectorField =
+        identical(_tokenInspectorField, field) ? null : field);
+  }
+
+  void _closeTokenInspector() {
+    if (_tokenInspectorField != null) setState(() => _tokenInspectorField = null);
+  }
+
+  BundledColorTheme? _syntaxThemeFor(String themeId) {
+    if (_requestedSyntaxThemeId == themeId) return _syntaxTheme;
+    _requestedSyntaxThemeId = themeId;
+    _syntaxTheme = null;
+    unawaited(_loadSyntaxTheme(themeId));
+    return null;
+  }
+
+  Future<void> _loadSyntaxTheme(String themeId) async {
+    try {
+      final catalog = await ColorThemeCatalog.read();
+      final theme = await catalog.loadTheme(themeId);
+      if (!mounted || _disposing || _requestedSyntaxThemeId != themeId) return;
+      setState(() => _syntaxTheme = theme);
+    } catch (error) {
+      debugPrint('Could not load syntax colors for $themeId: $error');
+    }
+  }
+
   Widget _buildEditor(EditorGroup g, {OpenDoc? view}) {
+    final colors = WorkbenchColors.of(context);
     // 为当前编辑视图补挂同步监听，回调依据有效锁定状态处理。
     _ensureScrollSyncListeners();
     final active = view ?? g.active;
@@ -47240,27 +48811,62 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       );
     }
+    _indentationFor(active);
     final usesRustSyntax = active.path?.toLowerCase().endsWith('.rs') == true;
-    final treeSyntaxTokens = usesRustSyntax
+    final hasLocalSyntax = supportsLocalEditorSyntax(active.path ?? active.name);
+    final localSyntaxTokens = hasLocalSyntax
         ? _syntaxByDoc[active.id] ?? const <Map<String, Object?>>[]
         : const <Map<String, Object?>>[];
-    final treeSyntaxVersion =
-        usesRustSyntax ? _syntaxVersionByDoc[active.id] ?? -1 : -1;
+    final localSyntaxVersion =
+        hasLocalSyntax ? _syntaxVersionByDoc[active.id] ?? -1 : -1;
     final semanticTokens = _semanticTokensByDoc[active.id] ?? const [];
     final semanticVersion = _semanticTokensVersionByDoc[active.id] ?? -1;
-    final highlight = active.lspAttached
+    final syntaxTheme = localSyntaxTokens.isNotEmpty || semanticTokens.isNotEmpty
+        ? _syntaxThemeFor(colors.id)
+        : null;
+    final settings = _currentExplorerSettings;
+    final textMateTheme = syntaxTheme == null
+        ? null
+        : settings.colorThemes.textMateTokensFor(syntaxTheme);
+    final language = _documentLanguage(active);
+    SemanticTokenTheme? semanticTheme;
+    var semanticEnabled = false;
+    if (active.lspAttached &&
+        semanticTokens.isNotEmpty &&
+        syntaxTheme != null &&
+        textMateTheme != null) {
+      semanticTheme = settings.colorThemes.semanticTokensFor(
+        syntaxTheme,
+        textMateTheme,
+      );
+      final configured = settings.configuration
+          .forResource(active.uri)
+          .getValue(semanticHighlightingEnabledKey, languageId: language);
+      semanticEnabled = configured is bool ? configured : semanticTheme.enabled;
+    }
+    final highlight = semanticEnabled
         ? selectEditorHighlightTokens(
             semanticTokens: semanticTokens,
             semanticVersion: semanticVersion,
             documentVersion: active.doc.version,
             inputWindowVersion: active.inputWindow.version,
             hasPendingInput: active.inputWindow.pendingText != null,
-            fallbackTokens: treeSyntaxTokens,
-            fallbackVersion: treeSyntaxVersion,
+            fallbackTokens: localSyntaxTokens,
+            fallbackVersion: localSyntaxVersion,
           )
-        : (tokens: treeSyntaxTokens, version: treeSyntaxVersion);
-    final syntaxTokens = highlight.tokens;
+        : (tokens: localSyntaxTokens, version: localSyntaxVersion);
+    final usesSemanticTokens =
+        semanticEnabled && identical(highlight.tokens, semanticTokens);
     final syntaxVersion = highlight.version;
+    final syntaxTokens = usesSemanticTokens
+        ? _editorHighlightLayers.combine(
+            semanticTokens,
+            localSyntaxVersion == syntaxVersion ? localSyntaxTokens : const [],
+          )
+        : highlight.tokens;
+    final syntaxTokenStyle = usesSemanticTokens
+        ? semanticTheme?.styleForLanguage(language, layered: true)
+        : textMateTheme?.styleForToken;
     final findDecorations = _findDecorationsFor(active);
     final diagnosticDecorations = _diagnosticDecorationsFor(active);
     final workspaceSearchDecorations = _workspaceSearchDecorationsFor(active);
@@ -47302,7 +48908,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
       }
     }
-    final caretOverlay = _buildDefinitionPeek(active) ??
+    final inspectValues = identical(_tokenInspectorField, active.inputFieldKey) &&
+            identical(_active, active)
+        ? active.inputFieldKey.currentState?.editingValues
+        : null;
+    final inspector = inspectValues == null
+        ? null
+        : EditorTokenInspector(
+            editingValues: inspectValues,
+            window: active.inputWindow,
+            language: language,
+            version: syntaxVersion,
+            lexical: localSyntaxVersion == active.inputWindow.version
+                ? localSyntaxTokens
+                : const [],
+            semantic: usesSemanticTokens ? semanticTokens : const [],
+            painted: syntaxTokens,
+            styleForToken: syntaxTokenStyle,
+            colorForKind: _tokenColor,
+            textMateTheme: textMateTheme,
+            semanticTheme: semanticTheme,
+            onClose: _closeTokenInspector,
+          );
+    final caretOverlay = inspector ??
+        _buildDefinitionPeek(active) ??
         _buildCallHierarchy(active) ??
         choiceOverlay ??
         _buildDiagnosticNavigation(active);
@@ -47365,7 +48994,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 contextMenuBuilder: (_, state) =>
                                     _buildEditorHierarchyContextMenu(active, state),
                                 tabSize: active.tabSize,
-                                showLineNumbers: !_zenMode,
+                                showLineNumbers:
+                                    !_zenMode || !_zenSettings.hideLineNumbers,
                                 syntaxTokens: syntaxTokens,
                                 syntaxVersion: syntaxVersion,
                                 enableCodeFolding: usesRustSyntax,
@@ -47382,6 +49012,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   ranges,
                                 ),
                                 syntaxTokenColor: _tokenColor,
+                                syntaxTokenStyle: syntaxTokenStyle,
                                 rangeDecorations: rangeDecorations,
                                 canHoverFileLink: (link) =>
                                     link.isWeb ||
@@ -47654,7 +49285,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 },
                                 style: workbenchEditorTextStyle(
                                   Theme.of(context).platform,
+                                  colors,
                                 ),
+                                colors: workbenchEditorInputColors(colors),
                                 minimumGutterWidth: workbenchEditorGutterWidth(
                                   Theme.of(context).platform,
                                 ),
@@ -47666,6 +49299,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           if (constraints.maxWidth >= 720) ...[
                             const SizedBox(width: 6),
                             EditorMinimap(
+                              backgroundColor: colors['minimap.background'] ?? colors['editor.background']!,
+                              foregroundColor: (colors['editor.foreground'] ?? colors.foreground)
+                                  .withValues(alpha: colors['minimap.foregroundOpacity']?.a),
+                              viewportColor: colors['minimapSlider.background'] ?? Colors.transparent,
                               inputWindow: active.inputWindow,
                               scrollController: active.editorScrollController,
                               syntaxDocumentId: active.id,
@@ -47677,6 +49314,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                           active.doc.version &&
                                       syntaxVersion == active.doc.version,
                               syntaxTokenColor: _tokenColor,
+                              syntaxTokenStyle: syntaxTokenStyle,
+                              syntaxDefaultColor: colors['editor.foreground'],
                               foldedLineRanges: active.foldedLineRanges,
                               overviewMarkers: buildEditorMinimapMarkers(
                                 documentId: active.id,
@@ -48583,7 +50222,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       child: Builder(
         builder: (context) {
           final focus = Focus.of(context);
+          final colors = WorkbenchColors.of(context);
           return TabBar(
+            labelColor: colors['panelTitle.activeForeground'],
+            unselectedLabelColor: colors['panelTitle.inactiveForeground'],
+            dividerColor: colors['panelTitle.border'] ?? Colors.transparent,
+            indicator: UnderlineTabIndicator(
+              borderSide: colors.borderSide('panelTitle.activeBorder'),
+            ),
+            overlayColor: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.focused)
+                  ? colors['toolbar.activeBackground']
+                  : states.contains(WidgetState.hovered)
+                      ? colors['toolbar.hoverBackground']
+                      : Colors.transparent,
+            ),
             controller: _panelTab,
             onTap: (index) {
               if (!focus.hasFocus) focus.requestFocus();
@@ -48614,9 +50267,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildPanel() {
-    return Container(
-      color: const Color(0xFF181B20),
-      child: Column(
+    final colors = WorkbenchColors.of(context);
+    final divider = colors.borderSide('panel.border');
+    final border = switch (_layout.panelPosition) {
+      PanelPosition.bottom || null => Border(top: divider),
+      PanelPosition.top => Border(bottom: divider),
+      PanelPosition.left => Border(right: divider),
+      PanelPosition.right => Border(left: divider),
+    };
+    return DecoratedBox(
+      key: const ValueKey('workbench-panel-surface'),
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(border: border),
+      child: _workbenchSurface(
+        background: colors['panel.background'],
+        foreground: colors.foreground,
+        child: Column(
         children: [
           SizedBox(
             height: 48,
@@ -48701,6 +50367,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -49908,6 +51575,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ? '显示 $visibleProblems 条，共 $totalProblems 条'
             : null;
         final colors = Theme.of(context).colorScheme;
+        final palette = WorkbenchColors.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -49924,9 +51592,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     focusNode: _problemsFilterFocus,
                     autocorrect: false,
                     enableSuggestions: false,
-                    style: const TextStyle(fontSize: 12),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: palette['input.foreground'],
+                    ),
+                    cursorColor: palette.focusBorder,
                     decoration: InputDecoration(
                       hintText: '筛选诊断',
+                      hintStyle: TextStyle(color: palette['input.placeholderForeground']),
+                      filled: true,
+                      fillColor: palette['input.background'],
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: palette.borderSide('input.border'),
+                      ),
+                      focusedBorder: UnderlineInputBorder(
+                        borderSide: palette.borderSide('focusBorder'),
+                      ),
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -51800,7 +53481,7 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
           visible: !_symbolTooltipDismissed,
           child: ColoredBox(
             color: _hovered && widget.canHighlight
-                ? const Color(0xFF2B2C2D)
+                ? WorkbenchColors.of(context)['list.hoverBackground'] ?? Colors.transparent
                 : Colors.transparent,
             child: widget.child,
           ),
@@ -51809,7 +53490,6 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
 }
 
 const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
-const _outlineListBackground = Color(0xFF191A1B);
 
 /// 打开的文档（有路径的文件，或未命名草稿）。
 typedef _OutlineTarget = ({
@@ -52101,6 +53781,8 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
+    final background = colors['sideBar.background'] ?? colors.background;
     final focused = _guideBranch(widget.focusedSymbolId);
     final selected = _guideBranch(widget.selectedSymbolId);
     final scale = MediaQuery.devicePixelRatioOf(context);
@@ -52148,7 +53830,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
           fit: StackFit.expand,
           children: [
             ColoredBox(
-              color: _outlineListBackground,
+              color: background,
               child: ListView.builder(
                 key: _listKey,
                 controller: _scroll,
@@ -52166,7 +53848,7 @@ class _OutlineSymbolListState extends State<_OutlineSymbolList> {
                   behavior: HitTestBehavior.opaque,
                   onPointerSignal: _scrollOverSticky,
                   child: Material(
-                    color: _outlineListBackground,
+                    color: background,
                     child: row(
                       context,
                       sticky.index,
@@ -52292,7 +53974,7 @@ class _SharedOpenDocState {
   String name;
   final AlulaDoc doc;
   final UndoStack undoStack;
-  String? snippetLanguageOverride;
+  String? languageOverride;
   MergeResultSession? mergeResultSession;
   TextFileOptions fileOptions;
   TextFileOptions savedFileOptions;
@@ -52300,8 +53982,10 @@ class _SharedOpenDocState {
   bool dirtyDisk;
   DiskDocumentState diskState;
   bool conflictBaselineKnown;
-  bool insertSpaces = true;
-  int tabSize = 4;
+  EditorIndentation indentation = defaultEditorIndentation;
+  EditorIndentationConfiguration? indentationConfiguration;
+  ({WorkspaceConfiguration configuration, String? uri, String language})?
+      indentationSource;
   DateTime? lastEditAt;
   Future<void>? pendingSave;
   bool undoRedoBusy = false;
@@ -52657,10 +54341,13 @@ class OpenDoc implements _EditorTabInput {
   bool get conflictBaselineKnown => _shared.conflictBaselineKnown;
   set conflictBaselineKnown(bool value) =>
       _shared.conflictBaselineKnown = value;
-  bool get insertSpaces => _shared.insertSpaces;
-  set insertSpaces(bool value) => _shared.insertSpaces = value;
-  int get tabSize => _shared.tabSize;
-  set tabSize(int value) => _shared.tabSize = value;
+  bool get insertSpaces => _shared.indentation.insertSpaces;
+  set insertSpaces(bool value) => _shared.indentation = (
+        insertSpaces: value,
+        indentSize: _shared.indentation.indentSize,
+        tabSize: _shared.indentation.tabSize,
+      );
+  int get tabSize => _shared.indentation.tabSize;
   DateTime? get lastEditAt => _shared.lastEditAt;
   set lastEditAt(DateTime? value) => _shared.lastEditAt = value;
   bool get undoRedoBusy => _shared.undoRedoBusy;
@@ -52828,7 +54515,12 @@ enum _DirtyEditorCloseDecision { save, discard, cancel }
 typedef _EditorCloseTarget = ({EditorGroup group, OpenDoc doc});
 
 /// A symbol crumb has a UTF-16 start. A null ID represents the outline root.
-typedef BreadcrumbSymbolPathEntry = ({String? id, String name, int startUtf16});
+typedef BreadcrumbSymbolPathEntry = ({
+  String? id,
+  String name,
+  int startUtf16,
+  String? kind,
+});
 
 class _PanelHostedViewDrag {
   const _PanelHostedViewDrag(this.view);
@@ -53001,6 +54693,10 @@ typedef _ExplorerSettings = ({
   Map<String, Map<String, Object?>> folders,
   Map<String, ({String message, bool canOpen})> fileProblems,
   bool compact,
+  WorkspaceConfiguration configuration,
+  String? fileIconTheme,
+  String productIconTheme,
+  ColorThemeSettings colorThemes,
   ExplorerSort sort,
   ExplorerAutoReveal autoReveal,
   ExplorerRevealExcludes revealExcludes,

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
 import 'code_profile_export.dart';
+import 'profile_gist_export.dart';
+import 'profile_gist_export_dialog.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 
@@ -14,12 +16,14 @@ class ProfileExportDialog extends StatefulWidget {
     required this.profile,
     required this.choosePath,
     required this.writeFile,
+    this.createGistExporter = ProfileGistExporter.new,
   });
 
   final UserDataProfileStore store;
   final UserDataProfile profile;
   final Future<String?> Function(String suggestedPath) choosePath;
   final void Function(String path, String contents) writeFile;
+  final ProfileGistExporter Function() createGistExporter;
 
   @override
   State<ProfileExportDialog> createState() => _ProfileExportDialogState();
@@ -84,6 +88,23 @@ class _ProfileExportDialogState extends State<ProfileExportDialog> {
             : '$chose$codeProfileExtension';
         widget.writeFile(path, contents);
         if (mounted) Navigator.of(context).pop(path);
+      });
+
+  Future<void> _exportGist(String contents) => _perform(() async {
+        final exporter = widget.createGistExporter();
+        try {
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => ProfileGistExportDialog(
+              filename: codeProfileFilename(widget.profile.name),
+              contents: contents,
+              exporter: exporter,
+            ),
+          );
+        } finally {
+          exporter.close();
+        }
       });
 
   @override
@@ -173,6 +194,12 @@ class _ProfileExportDialogState extends State<ProfileExportDialog> {
             key: const ValueKey('profile-export-prepare'),
             onPressed: _busy || _selected.isEmpty ? null : _preview,
             child: const Text('预览'),
+          ),
+          FilledButton.tonal(
+            key: const ValueKey('profile-export-gist'),
+            onPressed:
+                _busy || contents == null ? null : () => _exportGist(contents),
+            child: const Text('导出到 GitHub Gist'),
           ),
           FilledButton(
             key: const ValueKey('profile-export-save'),

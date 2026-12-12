@@ -5,15 +5,32 @@ import desktop_multi_window
 class MainFlutterWindow: NSWindow {
   private var systemWideShortcuts: SystemWideMacOSShortcuts?
   private var systemWideChannel: FlutterMethodChannel?
+  private var contrastChannel: FlutterEventChannel?
+  private let contrastEvents = SystemContrastEvents()
 
   override func awakeFromNib() {
-    let flutterViewController = FlutterViewController()
+    let flutterViewController: FlutterViewController
+    #if arch(x86_64)
+    if CommandLine.arguments.dropFirst().first == "--offline-resource-probe",
+       ProcessInfo.processInfo.environment["ALULA_OFFLINE_PROBE_RENDERER"] == "skia" {
+      flutterViewController = FlutterViewController(project: OfflineResourceDartProject())
+    } else {
+      flutterViewController = FlutterViewController()
+    }
+    #else
+    flutterViewController = FlutterViewController()
+    #endif
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     installSystemWideShortcuts(flutterViewController.engine.binaryMessenger)
+    let contrast = FlutterEventChannel(
+      name: "alula/macos_high_contrast",
+      binaryMessenger: flutterViewController.engine.binaryMessenger)
+    contrast.setStreamHandler(contrastEvents)
+    contrastChannel = contrast
     let dragInput = FlutterMethodChannel(
       name: "alula/drag_input",
       binaryMessenger: flutterViewController.engine.binaryMessenger)
@@ -36,6 +53,9 @@ class MainFlutterWindow: NSWindow {
     systemWideShortcuts?.stop()
     systemWideChannel = nil
     systemWideShortcuts = nil
+    contrastEvents.stop()
+    contrastChannel?.setStreamHandler(nil)
+    contrastChannel = nil
     super.close()
   }
 
@@ -60,5 +80,53 @@ class MainFlutterWindow: NSWindow {
     }
     systemWideChannel = channel
     systemWideShortcuts = shortcuts
+  }
+}
+
+#if arch(x86_64)
+private final class OfflineResourceDartProject: FlutterDartProject {
+  // Flutter 3.47.8 consults this Objective-C getter when starting the engine.
+  // Keep the signed bundle intact when retrying an Intel runner's image capture.
+  @objc var enableImpeller: Bool { false }
+}
+#endif
+
+private final class SystemContrastEvents: NSObject, FlutterStreamHandler {
+  private let workspace = NSWorkspace.shared
+  private var observer: NSObjectProtocol?
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
+    -> FlutterError?
+  {
+    stop()
+    observer = workspace.notificationCenter.addObserver(
+      forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+      object: workspace, queue: .main
+    ) { [weak self] _ in
+      self?.send(to: events)
+    }
+    send(to: events)
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    stop()
+    return nil
+  }
+
+  private func send(to events: FlutterEventSink) {
+    events(workspace.accessibilityDisplayShouldIncreaseContrast
+      || workspace.accessibilityDisplayShouldInvertColors)
+  }
+
+  func stop() {
+    if let observer {
+      workspace.notificationCenter.removeObserver(observer)
+      self.observer = nil
+    }
+  }
+
+  deinit {
+    stop()
   }
 }

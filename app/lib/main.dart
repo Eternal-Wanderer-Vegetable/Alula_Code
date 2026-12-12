@@ -18,6 +18,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'bridge/alula_core.dart';
 import 'workbench/auxiliary_window.dart';
+import 'workbench/bundled_grammars.dart';
 import 'editor/find_replace_history.dart';
 import 'editor/paste_as.dart';
 import 'workbench/command_history_store.dart';
@@ -25,6 +26,7 @@ import 'workbench/find_history_store.dart';
 import 'workbench/notifications.dart';
 import 'workbench/layout_store.dart';
 import 'workbench/keybindings.dart';
+import 'workbench/offline_resource_probe.dart';
 import 'workbench/recent_history_store.dart';
 import 'workbench/session_store.dart';
 import 'workbench/user_data_profile.dart';
@@ -33,10 +35,54 @@ import 'workbench/window_user_data_profiles.dart';
 import 'workbench/window_chrome_configuration.dart';
 import 'workbench/window_open_routing.dart';
 import 'workbench/workbench_page.dart';
+import 'workbench/workbench_colors.dart';
 import 'workbench/workspace_file.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (args case ['--bundled-grammar-probe', final scope, final reportPath]) {
+    try {
+      final catalog = await BundledGrammarCatalog.read();
+      final report = await catalog.probe(scope);
+      await File(reportPath).writeAsString(jsonEncode(report), flush: true);
+      exit(0);
+    } on Object catch (error) {
+      stderr.writeln('Bundled grammar probe failed: $error');
+      exit(1);
+    }
+  }
+  if (args case ['--offline-resource-probe', final home, final evidence]) {
+    try {
+      await windowManager.ensureInitialized();
+      await windowManager.waitUntilReadyToShow(
+        const WindowOptions(size: Size(1160, 780), title: 'Alula Code'),
+        () async {
+          await windowManager.show();
+          await windowManager.focus();
+        },
+      );
+      await runOfflineResourceProbe(
+        Directory(home),
+        Directory(evidence),
+        (sample, profiles) {
+          final state = '${profiles.current.location}/${sample.uri.pathSegments.last}';
+          return AlulaApp(
+            autoFolder: sample.parent.path,
+            startupFile: sample.path,
+            sessionStore: SessionStore(path: '$state.session.json'),
+            layoutStore: LayoutStore(path: '$state.layout.json'),
+            keybindingsStore: KeybindingsStore(profile: profiles.current),
+            windowProfiles: profiles,
+            recentHistoryPath: '$state.recent.json',
+          );
+        },
+      );
+      exit(0);
+    } on Object catch (error, stack) {
+      stderr.writeln('Offline resource probe failed: $error\n$stack');
+      exit(1);
+    }
+  }
   // desktop_multi_window 新引擎重跑 main：按载荷分流到辅助编辑器窗口
   // （LAY-12a）。主引擎定义不可用时按主窗继续。
   try {
@@ -248,7 +294,7 @@ String? _demoFolder() {
   return null;
 }
 
-class AlulaApp extends StatelessWidget {
+class AlulaApp extends StatefulWidget {
   const AlulaApp({
     super.key,
     this.autoLsp = false,
@@ -270,7 +316,7 @@ class AlulaApp extends StatelessWidget {
     this.definitionRequest,
     this.referencesRequest,
     this.savedCompareFileStat,
-    this.pasteAsConfiguration = const PasteAsConfiguration(),
+    this.pasteAsConfiguration,
     this.findReplaceHistoryConfiguration =
         const FindReplaceHistoryConfiguration(),
     this.findReplaceHistoryStore,
@@ -323,7 +369,7 @@ class AlulaApp extends StatelessWidget {
   final Future<FileStat> Function(String path)? savedCompareFileStat;
 
   /// Editor Paste As settings forwarded to the workbench.
-  final PasteAsConfiguration pasteAsConfiguration;
+  final PasteAsConfiguration? pasteAsConfiguration;
 
   /// Find/replace history options are hydrated by the settings store in P07.
   final FindReplaceHistoryConfiguration findReplaceHistoryConfiguration;
@@ -338,42 +384,71 @@ class AlulaApp extends StatelessWidget {
   final NotificationCenter? notificationCenter;
 
   @override
+  State<AlulaApp> createState() => _AlulaAppState();
+}
+
+class _AlulaAppState extends State<AlulaApp> {
+  var _colors = WorkbenchColors.forTheme(null);
+
+  void _updateWorkbenchColors(WorkbenchColors colors) {
+    if (colors.samePalette(_colors)) return;
+    setState(() => _colors = colors);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final windowChrome = windowChromeConfiguration ??
+    final windowChrome = widget.windowChromeConfiguration ??
         WindowChromeConfiguration.forPlatform(defaultTargetPlatform);
     return MaterialApp(
       title: 'Alula Code',
+      themeAnimationDuration: Duration.zero,
       theme: ThemeData(
         brightness: Brightness.dark,
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFF14161A),
+        extensions: [_colors],
+        menuTheme: MenuThemeData(style: _colors.popupStyle(const MenuStyle())),
+        menuButtonTheme: MenuButtonThemeData(
+          style: _colors.popupItemStyle(const ButtonStyle()),
+        ),
+        popupMenuTheme: PopupMenuThemeData(
+          color: _colors['menu.background'],
+          textStyle: TextStyle(color: _colors['menu.foreground']),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
+            side: _colors.borderSide('menu.border'),
+          ),
+        ),
       ),
       home: WindowChromeConfigurationScope(
         configuration: windowChrome,
         child: WorkbenchPage(
-          autoLsp: autoLsp,
-          autoFolder: autoFolder,
-          startupFile: startupFile,
-          additionalStartupFiles: additionalStartupFiles,
-          recentHistoryPath: recentHistoryPath,
-          workspaceWindowLauncher: workspaceWindowLauncher,
-          profileWindowLauncher: profileWindowLauncher,
-          temporaryProfileWindowLauncher: temporaryProfileWindowLauncher,
-          restartWorkbenchWindow: restartWorkbenchWindow,
-          useDesktopStartupEditor: useDesktopStartupEditor,
-          layoutStore: layoutStore,
-          sessionStore: sessionStore,
-          keybindingsStore: keybindingsStore,
-          windowProfiles: windowProfiles,
-          windowControls: windowControls,
-          definitionRequest: definitionRequest,
-          referencesRequest: referencesRequest,
-          savedCompareFileStat: savedCompareFileStat,
-          pasteAsConfiguration: pasteAsConfiguration,
-          findReplaceHistoryConfiguration: findReplaceHistoryConfiguration,
-          findReplaceHistoryStore: findReplaceHistoryStore,
-          commandHistoryStore: commandHistoryStore,
-          notifications: notificationCenter,
+          autoLsp: widget.autoLsp,
+          autoFolder: widget.autoFolder,
+          startupFile: widget.startupFile,
+          additionalStartupFiles: widget.additionalStartupFiles,
+          recentHistoryPath: widget.recentHistoryPath,
+          workspaceWindowLauncher: widget.workspaceWindowLauncher,
+          profileWindowLauncher: widget.profileWindowLauncher,
+          temporaryProfileWindowLauncher: widget.temporaryProfileWindowLauncher,
+          restartWorkbenchWindow: widget.restartWorkbenchWindow,
+          useDesktopStartupEditor: widget.useDesktopStartupEditor,
+          layoutStore: widget.layoutStore,
+          sessionStore: widget.sessionStore,
+          keybindingsStore: widget.keybindingsStore,
+          windowProfiles: widget.windowProfiles,
+          windowControls: widget.windowControls,
+          definitionRequest: widget.definitionRequest,
+          referencesRequest: widget.referencesRequest,
+          savedCompareFileStat: widget.savedCompareFileStat,
+          pasteAsConfiguration: widget.pasteAsConfiguration,
+          findReplaceHistoryConfiguration:
+              widget.findReplaceHistoryConfiguration,
+          findReplaceHistoryStore: widget.findReplaceHistoryStore,
+          commandHistoryStore: widget.commandHistoryStore,
+          notifications: widget.notificationCenter,
+          onWorkbenchColorsChanged: _updateWorkbenchColors,
         ),
       ),
     );

@@ -1,0 +1,272 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:alula_app/bridge/alula_core.dart';
+import 'package:alula_app/editor/editor_highlight_tokens.dart';
+import 'package:alula_app/editor/rust_text_input_field.dart';
+import 'package:alula_app/main.dart';
+import 'package:alula_app/workbench/commands.dart';
+import 'package:alula_app/workbench/keybindings.dart';
+import 'package:alula_app/workbench/layout_store.dart';
+import 'package:alula_app/workbench/session_store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import 'helpers/native_drag_drop.dart';
+
+void main() => tokenScopeInspectorTests();
+
+typedef _Json = Map<String, Object?>;
+
+const _fixtureRoot = String.fromEnvironment(
+  'TOKEN_INSPECTOR_FIXTURES',
+  defaultValue: 'test/fixtures',
+);
+
+_Json _fixture(String name) =>
+    jsonDecode(File(p.join(_fixtureRoot, name)).readAsStringSync()) as _Json;
+
+Future<void> _waitFor(WidgetTester tester, bool Function() ready) async {
+  for (var attempt = 0; attempt < 100 && !ready(); attempt++) {
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+    await tester.pump(const Duration(milliseconds: 55));
+  }
+  expect(ready(), isTrue);
+}
+
+final _panel = find.byKey(const ValueKey('editor-token-inspector'));
+final _input = find.byType(RustTextInputField).first;
+final _editable =
+    find.descendant(of: _input, matching: find.byType(EditableText)).first;
+final _title = find.byKey(const ValueKey('editor-token-inspector-token'));
+
+Future<void> _runInspector(WidgetTester tester) async {
+  await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+  final picker = find.byKey(const ValueKey('quick-input'));
+  await _waitFor(tester, () => picker.evaluate().isNotEmpty);
+  final query = find.descendant(of: picker, matching: find.byType(TextField));
+  await tester.enterText(query, inspectEditorTokensTitle);
+  final command = find.byKey(
+    const ValueKey('qi-Developer: $inspectEditorTokensTitle'),
+  );
+  await _waitFor(tester, () => command.evaluate().isNotEmpty);
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await _waitFor(tester, () => _panel.evaluate().isNotEmpty);
+}
+
+String _normalizeRule(String value) {
+  final newline = value.indexOf('\n{');
+  if (newline < 0) return value;
+  final rule = jsonDecode(value.substring(newline + 1));
+  return '${value.substring(0, newline)}\n${jsonEncode(rule)}';
+}
+
+Future<void> _compare(WidgetTester tester, _Json expected) async {
+  final rows = (expected['rows']! as List)
+      .map((row) => (row as List).cast<String>())
+      .toList();
+  String? field(int index, String column) {
+    final item = find.byKey(ValueKey('token-inspector-$column-$index'));
+    return item.evaluate().isEmpty ? null : tester.widget<Text>(item).data;
+  }
+
+  await _waitFor(tester, () {
+    return _title.evaluate().isNotEmpty &&
+        tester.widget<Text>(_title).data == expected['token'] &&
+        field(2, 'value') == rows[2][1] &&
+        field(3, 'value') == rows[3][1];
+  });
+  expect(
+      tester
+          .widget<Text>(find.byKey(
+            const ValueKey('editor-token-inspector-length'),
+          ))
+          .data,
+      expected['length']);
+  expect(
+    [
+      for (var i = 0; i < rows.length; i++)
+        [field(i, 'label'), _normalizeRule(field(i, 'value') ?? '')],
+    ],
+    [
+      for (final row in rows) [row.first, _normalizeRule(row.last)],
+    ],
+  );
+  expect(field(rows.length, 'label'), isNull);
+}
+
+void _move(WidgetTester tester, int offset) =>
+    tester.widget<EditableText>(_editable).controller.selection =
+        TextSelection.collapsed(offset: offset);
+
+Widget _workbench(Directory root, File startup, {bool lsp = false}) => AlulaApp(
+      startupFile: startup.path,
+      autoFolder: root.path,
+      autoLsp: lsp,
+      recentHistoryPath: p.join(root.path, 'recent.json'),
+      keybindingsStore:
+          KeybindingsStore(path: p.join(root.path, 'keybindings.json')),
+      sessionStore: SessionStore(path: p.join(root.path, 'session.json')),
+      layoutStore: LayoutStore(path: p.join(root.path, 'layout.json')),
+    );
+
+void _configureView(WidgetTester tester, Directory root,
+    {VoidCallback? beforeDelete}) {
+  tester.view.physicalSize = const Size(1280, 860);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 550));
+    beforeDelete?.call();
+    await tester.runAsync(() => root.delete(recursive: true));
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
+void tokenScopeInspectorTests({bool native = false}) {
+  if (!native) setUpAll(mockNativeDragDrop);
+  final cases = _fixture('token_scope_inspector.json')['cases']! as _Json;
+  _Json scenario(String name) => cases[name]! as _Json;
+
+  testWidgets(
+      'parity-thm-09 inspects JSONC, whitespace and a live theme switch',
+      (tester) async {
+    final root = Directory.systemTemp.createTempSync('thm09-jsonc-');
+    _configureView(tester, root);
+    final text =
+        _fixture('editor_textmate_customizations.json')['text']! as String;
+    final nested = File(p.join(root.path, 'nested.jsonc'))
+      ..writeAsStringSync(text);
+    final second = File(p.join(root.path, 'other.jsonc'))
+      ..writeAsStringSync('{"other": true}\n');
+    final settings = File(p.join(root.path, 'settings.json'));
+    void theme(String id) =>
+        settings.writeAsStringSync(jsonEncode({'workbench.colorTheme': id}),
+            flush: true);
+
+    theme('Dark+');
+    await tester.pumpWidget(_workbench(root, nested));
+    await _waitFor(
+        tester,
+        () =>
+            _input.evaluate().isNotEmpty &&
+            tester.widget<RustTextInputField>(_input).syntaxTokenStyle != null);
+    await tester.tap(_editable);
+    await tester.pump();
+    _move(tester, text.indexOf('label') + 1);
+    await _runInspector(tester);
+    await _compare(tester, scenario('nested'));
+
+    _move(tester, text.indexOf('    "label"') + 1);
+    await _compare(tester, scenario('whitespace'));
+    _move(tester, text.indexOf('label') + 1);
+    theme('Monokai');
+    await _compare(tester, scenario('nestedMonokai'));
+
+    await tester.tap(find.text('other.jsonc').first);
+    await _waitFor(
+        tester,
+        () =>
+            _editable.evaluate().isNotEmpty &&
+            tester
+                .widget<EditableText>(_editable)
+                .controller
+                .text
+                .contains('"other"'));
+    expect(_panel, findsNothing);
+    await tester.tap(find.text('nested.jsonc').first);
+    await _waitFor(
+        tester,
+        () =>
+            _editable.evaluate().isNotEmpty &&
+            tester.widget<EditableText>(_editable).controller.text == text);
+    expect(_panel, findsNothing);
+
+    await tester.tap(_editable);
+    await tester.pump();
+    _move(tester, text.indexOf('label') + 1);
+    await _runInspector(tester);
+    await _compare(tester, scenario('nestedMonokai'));
+    await tester.tap(find.byTooltip('Close token inspector'));
+    await tester.pump();
+    _move(tester, text.indexOf('outer') + 1);
+    await tester.pump();
+    expect(_panel, findsNothing);
+    expect(second.existsSync(), isTrue);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
+  testWidgets('parity-thm-09 exposes the live semantic type and modifier order',
+      (tester) async {
+    final root = Directory.systemTemp.createTempSync('thm09-rust-');
+    String path(String name) => p.join(root.path, name);
+    const text = '// 🍎\nfn demo() {}\n';
+    final source = File(path('scope-semantic.rs'))..writeAsStringSync(text);
+    File(path('settings.json')).writeAsStringSync(jsonEncode({
+      'workbench.colorTheme': 'Dark+',
+      'editor.semanticHighlighting.enabled': true,
+      'editor.semanticTokenColorCustomizations': {
+        'rules': {
+          'function.readonly.static:rust': {
+            'foreground': '#fd6040',
+            'fontStyle': 'bold italic',
+          },
+        },
+      },
+    }));
+    File(path('fake-server.semantic-1.json'))
+        .writeAsStringSync(jsonEncode([1, 3, 4, 1, 3]));
+    final core = AlulaCore.load();
+    final probe = core.openDoc(9182550, '');
+    final binary = const String.fromEnvironment('SEMANTIC_TEST_LSP');
+    core.lsp.start(probe.id, root.path, [
+      binary.isNotEmpty
+          ? binary
+          : p.join(
+              Directory.current.parent.path,
+              'target',
+              'debug',
+              Platform.isWindows
+                  ? 'async_completion_fake_lsp.exe'
+                  : 'async_completion_fake_lsp'),
+      path('fake-server.log'),
+      '0',
+      'semantic-overlay',
+    ]);
+    _configureView(tester, root, beforeDelete: () {
+      core.lsp.shutdownWorkspace(root.path);
+      probe.close();
+    });
+    await tester.pumpWidget(_workbench(root, source, lsp: true));
+    await _waitFor(
+        tester,
+        () =>
+            _input.evaluate().isNotEmpty &&
+            tester.widget<RustTextInputField>(_input).syntaxTokens.any(
+                  (token) => token.containsKey(semanticSyntaxFallbackKey),
+                ));
+    await tester.tap(_editable);
+    await tester.pump();
+    _move(tester, text.indexOf('demo') + 1);
+    await _runInspector(tester);
+    await _compare(tester, scenario('semantic'));
+    final state = tester.state<EditableTextState>(_editable);
+    final span = state.renderEditable.text! as TextSpan;
+    final displayed = span.children!.whereType<TextSpan>().singleWhere(
+          (span) => span.text == 'demo',
+        );
+    expect(displayed.style?.color, const Color(0xfffd6040));
+    expect(displayed.style?.fontWeight, FontWeight.bold);
+    expect(displayed.style?.fontStyle, FontStyle.italic);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(_panel, findsNothing);
+    _move(tester, 1);
+    await tester.pump();
+    expect(_panel, findsNothing);
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+}

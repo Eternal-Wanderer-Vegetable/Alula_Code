@@ -12,6 +12,9 @@ import 'package:flutter/services.dart';
 import 'activity_bar_badges.dart';
 import 'commands.dart';
 import 'layout_model.dart';
+import 'product_icon_theme.dart';
+import 'product_icons.dart';
+import 'workbench_colors.dart';
 
 /// A built-in view dragged from an Activity Bar item.
 class ActivityBarViewDrag {
@@ -118,24 +121,21 @@ class _ActivityBarState extends State<ActivityBar> {
     'outline': 'Outline',
     'git': 'Source Control',
   };
-  static const _viewIcons = {
-    'explorer': Icons.explore_outlined,
-    'search': Icons.search,
-    'outline': Icons.format_list_bulleted,
-    'git': Icons.account_tree_outlined,
-  };
-  static const _menuStyle = MenuStyle(
-    backgroundColor: WidgetStatePropertyAll(Color(0xFF252932)),
-    surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 4)),
-    minimumSize: WidgetStatePropertyAll(Size(190, 0)),
-  );
-  static const _menuItemStyle = ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size(190, 34)),
-    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
-    visualDensity: VisualDensity.compact,
-    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
-  );
+  MenuStyle get _menuStyle => WorkbenchColors.of(context).popupStyle(
+        const MenuStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 4)),
+          minimumSize: WidgetStatePropertyAll(Size(190, 0)),
+        ),
+      );
+
+  ButtonStyle get _menuItemStyle => WorkbenchColors.of(context).popupItemStyle(
+        const ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(190, 34)),
+          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+          visualDensity: VisualDensity.compact,
+          textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12)),
+        ),
+      );
 
   final MenuController _menuController = MenuController();
   final MenuController _accountsMenuController = MenuController();
@@ -176,7 +176,7 @@ class _ActivityBarState extends State<ActivityBar> {
 
   Widget _viewItem({required String id}) {
     final focusIndex = activityBarViewOrder.indexOf(id);
-    final icon = _viewIcons[id]!;
+    final icon = ProductIcons.workbenchViewIds[id]!;
     final badge =
         _visibleBadgesDisabled.contains(id) ? null : widget.badges[id];
     final label = _viewLabels[id]!;
@@ -241,12 +241,15 @@ class _ActivityBarState extends State<ActivityBar> {
         data: ActivityBarViewDrag(id),
         dragAnchorStrategy: pointerDragAnchorStrategy,
         maxSimultaneousDrags: widget.onOrderChanged == null ? 0 : 1,
-        feedback: Material(
-          color: Colors.transparent,
-          child: Icon(
-            icon,
-            size: widget.axis == Axis.vertical ? widget.size.iconSize : 20,
-            color: Colors.white,
+        feedback: ProductIconThemeScope(
+          theme: ProductIconThemeScope.of(context),
+          child: Material(
+            color: Colors.transparent,
+            child: ProductIcon(
+              icon,
+              size: widget.axis == Axis.vertical ? widget.size.iconSize : 20,
+              color: Colors.white,
+            ),
           ),
         ),
         childWhenDragging: Opacity(opacity: 0.35, child: item),
@@ -538,12 +541,12 @@ class _ActivityBarState extends State<ActivityBar> {
             ),
           ]
         : [
-            const MenuItemButton(
-              key: ValueKey('activity-bar-accounts-no-provider'),
+            MenuItemButton(
+              key: const ValueKey('activity-bar-accounts-no-provider'),
               style: _menuItemStyle,
               onPressed: null,
-              leadingIcon: Icon(Icons.info_outline, size: 16),
-              child: Text('暂无可用帐户提供程序'),
+              leadingIcon: const Icon(Icons.info_outline, size: 16),
+              child: const Text('暂无可用帐户提供程序'),
             ),
           ];
 
@@ -557,7 +560,7 @@ class _ActivityBarState extends State<ActivityBar> {
       menuChildren: menuChildren,
       child: _Item(
         key: _accountsItemKey,
-        icon: Icons.account_circle_outlined,
+        icon: 'accounts-view-bar-icon',
         tooltip: 'Accounts',
         active: _accountsMenuController.isOpen,
         expanded: _accountsMenuController.isOpen,
@@ -601,6 +604,37 @@ class _ActivityBarState extends State<ActivityBar> {
               : () => widget.onManageCommand!(openSettingsCommandId),
           child: const Text('设置'),
         ),
+        SubmenuButton(
+          menuStyle: _menuStyle,
+          style: _menuItemStyle,
+          menuChildren: [
+            MenuItemButton(
+              key: const ValueKey('activity-bar-manage-color-theme'),
+              style: _menuItemStyle,
+              onPressed: widget.onManageCommand == null
+                  ? null
+                  : () => widget.onManageCommand!(selectColorThemeCommandId),
+              child: const Text(selectColorThemeTitle),
+            ),
+            MenuItemButton(
+              key: const ValueKey('activity-bar-manage-file-icon-theme'),
+              style: _menuItemStyle,
+              onPressed: widget.onManageCommand == null
+                  ? null
+                  : () => widget.onManageCommand!(selectFileIconThemeCommandId),
+              child: const Text(selectFileIconThemeTitle),
+            ),
+            MenuItemButton(
+              key: const ValueKey('activity-bar-manage-product-icon-theme'),
+              style: _menuItemStyle,
+              onPressed: widget.onManageCommand == null
+                  ? null
+                  : () => widget.onManageCommand!(selectProductIconThemeCommandId),
+              child: const Text(selectProductIconThemeTitle),
+            ),
+          ],
+          child: const Text('主题'),
+        ),
         const Divider(height: 8),
         MenuItemButton(
           key: const ValueKey('activity-bar-manage-toggle-sidebar'),
@@ -629,7 +663,7 @@ class _ActivityBarState extends State<ActivityBar> {
         ),
       ],
       child: _Item(
-        icon: Icons.settings_outlined,
+        icon: 'settings-view-bar-icon',
         tooltip: 'Manage',
         active: _manageMenuController.isOpen,
         expanded: _manageMenuController.isOpen,
@@ -647,6 +681,11 @@ class _ActivityBarState extends State<ActivityBar> {
   @override
   Widget build(BuildContext context) {
     final horizontal = widget.axis == Axis.horizontal;
+    final colors = WorkbenchColors.of(context);
+    final background = horizontal
+        ? colors['activityBarTop.background'] ?? colors['sideBar.background']
+        : colors['activityBar.background'];
+    final border = colors['activityBar.border'] ?? colors['contrastBorder'];
     final viewOrder = _visibleViewOrder;
     final pinnedViews = _pinnedViewOrder.toSet();
     final viewItems = [
@@ -655,27 +694,36 @@ class _ActivityBarState extends State<ActivityBar> {
     final activityBar = FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(),
       child: Container(
-        decoration: const BoxDecoration(color: Color(0xFF181818)),
-        child: Flex(
-          direction: widget.axis,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.applicationMenu case final menu?) menu,
-            if (horizontal)
-              for (final item in viewItems) Expanded(child: item)
-            else
-              ...viewItems,
-            if (!horizontal) const Spacer(),
-            if (widget.accountsVisible)
+        key: const ValueKey('workbench-activity-surface'),
+        decoration: BoxDecoration(color: background),
+        foregroundDecoration: BoxDecoration(
+          border: horizontal || border == null
+              ? null
+              : BorderDirectional(end: BorderSide(color: border)),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Flex(
+            direction: widget.axis,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.applicationMenu case final menu?) menu,
               if (horizontal)
-                SizedBox(width: 40, child: _accountsAction(horizontal: true))
+                for (final item in viewItems) Expanded(child: item)
               else
-                _accountsAction(horizontal: false),
-            if (horizontal)
-              SizedBox(width: 40, child: _manageAction(horizontal: true))
-            else
-              _manageAction(horizontal: false),
-          ],
+                ...viewItems,
+              if (!horizontal) const Spacer(),
+              if (widget.accountsVisible)
+                if (horizontal)
+                  SizedBox(width: 40, child: _accountsAction(horizontal: true))
+                else
+                  _accountsAction(horizontal: false),
+              if (horizontal)
+                SizedBox(width: 40, child: _manageAction(horizontal: true))
+              else
+                _manageAction(horizontal: false),
+            ],
+          ),
         ),
       ),
     );
@@ -773,7 +821,7 @@ class _ActivityBarState extends State<ActivityBar> {
   }
 }
 
-class _Item extends StatelessWidget {
+class _Item extends StatefulWidget {
   const _Item({
     super.key,
     required this.icon,
@@ -790,7 +838,7 @@ class _Item extends StatelessWidget {
     this.onTap,
   });
 
-  final IconData icon;
+  final String icon;
   final String tooltip;
   final bool active;
   final ActivityBarBadge? badge;
@@ -804,10 +852,40 @@ class _Item extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<_Item> createState() => _ItemState();
+}
+
+class _ItemState extends State<_Item> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final _Item(
+      :icon,
+      :tooltip,
+      :active,
+      :badge,
+      :expanded,
+      :focusNode,
+      :horizontal,
+      :itemExtent,
+      :iconSize,
+      :onFocusChange,
+      :onKeyEvent,
+      :onTap,
+    ) = widget;
     final visibleBadge = badge;
     final focused = focusNode?.hasFocus ?? false;
-    final color = active || focused ? Colors.white : Colors.grey.shade500;
+    final colors = WorkbenchColors.of(context);
+    final prefix = horizontal ? 'activityBarTop' : 'activityBar';
+    final foreground = colors['$prefix.foreground'] ?? colors.foreground;
+    final color = active || focused || _hovered
+        ? foreground
+        : colors['$prefix.inactiveForeground'] ?? foreground;
+    final focus = (active && !horizontal
+            ? colors['activityBar.activeFocusBorder']
+            : null) ??
+        colors.focusBorder;
     return Focus(
       canRequestFocus: false,
       onKeyEvent: onKeyEvent,
@@ -829,11 +907,14 @@ class _Item extends StatelessWidget {
               focusNode: focusNode,
               canRequestFocus: focusNode != null,
               onFocusChange: onFocusChange,
+              onHover: (hovered) => setState(() => _hovered = hovered),
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
               onTap: onTap,
               child: Container(
                 decoration: BoxDecoration(
-                  border: focused
-                      ? Border.all(color: Colors.white70, width: 1)
+                  color: active ? colors['$prefix.activeBackground'] : null,
+                  border: focused && focus != null
+                      ? Border.all(color: focus)
                       : null,
                   borderRadius: BorderRadius.circular(3),
                 ),
@@ -850,14 +931,14 @@ class _Item extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(icon, size: iconSize, color: color),
+                              ProductIcon(icon, size: iconSize, color: color),
                               if (active)
                                 Container(
                                   margin: const EdgeInsets.only(top: 3),
                                   width: 14,
                                   height: 2,
                                   decoration: BoxDecoration(
-                                    color: Colors.blueAccent,
+                                    color: colors['$prefix.activeBorder'],
                                     borderRadius: BorderRadius.circular(1),
                                   ),
                                 ),
@@ -893,12 +974,15 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
+    final foreground =
+        colors['activityBarBadge.foreground'] ?? colors.foreground;
     final content = switch (badge.type) {
       ActivityBarBadgeType.number => Text(
           badge.numberText!,
           maxLines: 1,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: foreground,
             fontSize: 9,
             height: 1,
             fontWeight: FontWeight.w600,
@@ -907,15 +991,15 @@ class _Badge extends StatelessWidget {
       ActivityBarBadgeType.icon => Icon(
           badge.icon,
           size: 11,
-          color: Colors.white,
+          color: foreground,
         ),
-      ActivityBarBadgeType.progress => const SizedBox.square(
+      ActivityBarBadgeType.progress => SizedBox.square(
           dimension: 10,
           child: CircularProgressIndicator(
             value: 0.25,
             strokeWidth: 1.7,
-            color: Colors.white,
-            backgroundColor: Color(0x66FFFFFF),
+            color: foreground,
+            backgroundColor: foreground.withValues(alpha: 0.4),
           ),
         ),
     };
@@ -925,8 +1009,8 @@ class _Badge extends StatelessWidget {
       padding: badge.type == ActivityBarBadgeType.number
           ? const EdgeInsets.symmetric(horizontal: 4, vertical: 2)
           : const EdgeInsets.all(3),
-      decoration: const BoxDecoration(
-        color: Color(0xFFC74E39),
+      decoration: BoxDecoration(
+        color: colors['activityBarBadge.background'],
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,

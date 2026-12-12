@@ -5,6 +5,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_controller.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
+import 'package:alula_app/workbench/product_icons.dart';
 import 'package:alula_app/workbench/secondary_sidebar_layout.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/sidebar_view_locations.dart';
@@ -50,7 +51,7 @@ void main() {
       final button =
           find.descendant(of: header, matching: find.byType(IconButton));
       final icon =
-          find.descendant(of: button, matching: find.byIcon(Icons.folder_open));
+          find.descendant(of: button, matching: find.byIcon(ProductIcons.resolve('folder-opened')));
       final wide = tester.getRect(header);
       tester.view.physicalSize = const Size(680, 600);
       await tester.pumpAndSettle();

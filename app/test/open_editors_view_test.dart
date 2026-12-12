@@ -249,7 +249,11 @@ void main() {
     expect(after.inputWindow.document, same(document));
     expect(document.resync().content, text);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(sessionStore.tryLoad()?['openEditorsSortOrder'], 'alphabetical');
+    final settings = jsonDecode(
+      File('${baseOf()}/settings.json').readAsStringSync(),
+    ) as Map;
+    expect(settings['explorer.openEditors.sortOrder'], 'alphabetical');
+    expect(sessionStore.tryLoad(), isNot(contains('openEditorsSortOrder')));
     final saved = sessionStore.tryLoad()!;
     final groups = saved['groups'] as List;
     expect((groups.first as Map)['active'], 10);
@@ -508,7 +512,7 @@ void main() {
                 )
                 .first)
             .color,
-        const Color(0xFF22262D),
+        const Color(0x22FFFFFF),
         reason: 'the active row is highlighted',
       );
 

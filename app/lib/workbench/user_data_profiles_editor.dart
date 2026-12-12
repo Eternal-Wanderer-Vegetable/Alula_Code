@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'profile_export_dialog.dart';
 import 'profile_extensions_editor.dart';
 import 'profile_import_dialog.dart';
+import 'profile_import_payload.dart';
+import 'profile_url_import_picker.dart';
 import 'user_data_profile.dart';
 import 'user_data_profile_store.dart';
 
@@ -74,6 +76,7 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
   String? _readError;
   String? _actionError;
   bool _busy = true;
+  bool _showUrlImport = false;
 
   @override
   void initState() {
@@ -160,14 +163,20 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
     );
   }
 
-  Future<void> _import() async {
+  Future<void> _import({ProfileImportDraft? draft}) async {
     final saved = await showDialog<UserDataProfile>(
       context: context,
-      builder: (_) =>
-          ProfileImportDialog(store: widget.store, profiles: _profiles),
+      builder: (_) => ProfileImportDialog(
+        store: widget.store,
+        profiles: _profiles,
+        draft: draft,
+      ),
     );
     if (!mounted || saved == null) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      if (draft != null) _showUrlImport = false;
+    });
     await widget.onProfileSaved?.call(saved);
     if (mounted) await _reload(select: saved.id);
   }
@@ -242,6 +251,14 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                     onPressed: _busy || _readError != null ? null : _import,
                     child: const Text('导入配置档案'),
                   ),
+                  if (!_showUrlImport)
+                    TextButton(
+                      key: const ValueKey('profile-import-url-open'),
+                      onPressed: _busy || _readError != null
+                          ? null
+                          : () => setState(() => _showUrlImport = true),
+                      child: const Text('从 URL 导入'),
+                    ),
                   TextButton(
                     key: const ValueKey('profile-copy-open'),
                     onPressed: _busy || _readError != null
@@ -257,6 +274,12 @@ class _UserDataProfilesEditorState extends State<UserDataProfilesEditor> {
                 ],
               ),
             ),
+            if (_showUrlImport)
+              ProfileUrlImportPicker(
+                enabled: !_busy && _readError == null,
+                onPreview: (draft) => _import(draft: draft),
+                onClose: () => setState(() => _showUrlImport = false),
+              ),
             const Divider(height: 1),
             Expanded(
                 child: Row(

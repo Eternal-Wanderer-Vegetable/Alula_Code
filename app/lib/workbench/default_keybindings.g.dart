@@ -7,6 +7,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
   'windows': {
     "workbench.action.showCommands": "ctrl+shift+p,f1",
     "workbench.action.openSettings": "ctrl+comma",
+    "workbench.action.selectTheme": "ctrl+k ctrl+t",
     "workbench.action.quickOpen": "ctrl+p,ctrl+e",
     "workbench.action.quickOpenView": "ctrl+q",
     "workbench.action.showAllEditors": "ctrl+k ctrl+p",
@@ -29,6 +30,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
   'macOS': {
     "workbench.action.showCommands": "cmd+shift+p,f1",
     "workbench.action.openSettings": "cmd+comma",
+    "workbench.action.selectTheme": "cmd+k cmd+t",
     "workbench.action.quickOpen": "cmd+p",
     "workbench.action.quickOpenView": "ctrl+q",
     "workbench.action.showAllEditors": "cmd+alt+tab",
@@ -51,6 +53,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
   'linux': {
     "workbench.action.showCommands": "ctrl+shift+p,f1",
     "workbench.action.openSettings": "ctrl+comma",
+    "workbench.action.selectTheme": "ctrl+k ctrl+t",
     "workbench.action.quickOpen": "ctrl+p,ctrl+e",
     "workbench.action.showAllEditors": "ctrl+k ctrl+p",
     "workbench.action.gotoLine": "ctrl+g",

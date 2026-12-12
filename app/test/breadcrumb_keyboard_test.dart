@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
+import 'package:alula_app/workbench/jsonc.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
@@ -637,7 +638,9 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));
     final sessionStore = SessionStore(path: '${temp.path}/session.json');
-    expect(sessionStore.tryLoad()?['breadcrumbs.enabled'], isFalse);
+    final settings = File('${temp.path}/settings.json');
+    expect(decodeJsonc(settings.readAsStringSync()), {'breadcrumbs.enabled': false});
+    expect(sessionStore.tryLoad(), isNot(contains('breadcrumbs.enabled')));
     await tester.pumpWidget(MaterialApp(
       home: WorkbenchPage(
         autoFolder: workspace.path,
@@ -673,7 +676,7 @@ void main() {
     expect(_pickerRows(), findsNothing);
     expect(_field(tester, 10).focusNode!.hasFocus, isTrue);
     expect(_field(tester, 10).inputWindow.document.isDirty, isFalse);
-    expect(sessionStore.tryLoad()?['breadcrumbs.enabled'], isTrue);
+    expect(decodeJsonc(settings.readAsStringSync()), {'breadcrumbs.enabled': true});
     expect(mainFile.readAsStringSync(), 'fn main() {\r\n    // 😀\r\n}\r\n');
     expect(otherFile.readAsStringSync(), 'fn other() {}\n');
   });

@@ -1,0 +1,106 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "grammarPath": "extensions/rust/syntaxes/rust.tmLanguage.json",
+  "source": "﻿// 🦀 theme\r\nfn demo() {\r\n    let s = \"😀\";\r\n    if true { return; }\r\n}\r\n",
+  "themes": [
+    "Dark+",
+    "Monokai"
+  ],
+  "probeRules": [
+    {
+      "scope": "entity.name",
+      "settings": {
+        "foreground": "#110000"
+      }
+    },
+    {
+      "scope": "entity.name.function.rust",
+      "settings": {
+        "foreground": "#220000",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": "meta.function.definition.rust entity.name.function.rust",
+      "settings": {
+        "foreground": "#330000",
+        "fontStyle": "bold underline strikethrough"
+      }
+    },
+    {
+      "scope": "entity.name.function.rust",
+      "settings": {
+        "foreground": "#440000"
+      }
+    },
+    {
+      "scope": [
+        "comment.block",
+        "meta.function.definition.rust entity.name.function.rust"
+      ],
+      "settings": {
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": "source.rust (constant.language.bool | string.quoted) -punctuation.definition",
+      "settings": {
+        "foreground": "#005500",
+        "fontStyle": "italic underline"
+      }
+    },
+    {
+      "scope": "Rust source.never",
+      "settings": {
+        "foreground": "#660000"
+      }
+    },
+    {
+      "scope": "keyword.other.rust storage.type.rust, keyword.control.rust",
+      "settings": {
+        "foreground": "#770000"
+      }
+    },
+    {
+      "scope": "R:keyword.control.rust, L:constant.numeric.rust",
+      "settings": {
+        "fontStyle": "strikethrough"
+      }
+    }
+  ],
+  "tokens": [
+    [0,1,"﻿",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [1,3,"//",["source.rust","comment.line.double-slash.rust","punctuation.definition.comment.rust"],["#6a9955",null,null,null,null,4,null],["#88846f",null,null,null,null,2,null],[null,null,null,null,null,null,null]],
+    [3,12," 🦀 theme",["source.rust","comment.line.double-slash.rust"],["#6a9955",null,null,null,null,4,null],["#88846f",null,null,null,null,2,null],[null,null,null,null,null,null,null]],
+    [14,16,"fn",["source.rust","meta.function.definition.rust","keyword.other.fn.rust"],["#569cd6",null,null,null,null,40,null],["#f92672",null,null,null,null,10,null],[null,null,null,null,null,null,null]],
+    [16,17," ",["source.rust","meta.function.definition.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [17,21,"demo",["source.rust","meta.function.definition.rust","entity.name.function.rust"],["#dcdcaa",null,null,null,null,50,null],["#a6e22e",false,false,false,false,15,15],["#440000",false,false,false,false,3,4]],
+    [21,22,"(",["source.rust","meta.function.definition.rust","punctuation.brackets.round.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [22,23,")",["source.rust","meta.function.definition.rust","punctuation.brackets.round.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [23,24," ",["source.rust","meta.function.definition.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [24,25,"{",["source.rust","meta.function.definition.rust","punctuation.brackets.curly.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [27,31,"    ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [31,34,"let",["source.rust","keyword.other.rust","storage.type.rust"],["#569cd6",null,null,null,null,31,null],["#66d9ef",false,true,false,false,12,12],["#770000",null,null,null,null,7,null]],
+    [34,35," ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [35,36,"s",["source.rust","variable.other.rust"],["#9cdcfe",null,null,null,null,54,null],["#f8f8f2",false,false,false,false,9,9],[null,null,null,null,null,null,null]],
+    [36,37," ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [37,38,"=",["source.rust","keyword.operator.assignment.equal.rust"],["#d4d4d4",null,null,null,null,42,null],["#f92672",null,null,null,null,10,null],[null,null,null,null,null,null,null]],
+    [38,39," ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [39,40,"\"",["source.rust","string.quoted.double.rust","punctuation.definition.string.rust"],["#ce9178",null,null,null,null,33,null],["#e6db74",null,null,null,null,3,null],[null,null,null,null,null,null,null]],
+    [40,42,"😀",["source.rust","string.quoted.double.rust"],["#ce9178",null,null,null,null,33,null],["#e6db74",null,null,null,null,3,null],["#005500",false,true,true,false,5,5]],
+    [42,43,"\"",["source.rust","string.quoted.double.rust","punctuation.definition.string.rust"],["#ce9178",null,null,null,null,33,null],["#e6db74",null,null,null,null,3,null],[null,null,null,null,null,null,null]],
+    [43,44,";",["source.rust","punctuation.semi.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [46,50,"    ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [50,52,"if",["source.rust","keyword.control.rust"],["#c586c0",null,null,null,null,53,null],["#f92672",null,null,null,null,10,null],["#770000",false,false,false,true,7,8]],
+    [52,53," ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [53,57,"true",["source.rust","constant.language.bool.rust"],["#569cd6",null,null,null,null,5,null],["#ae81ff",null,null,null,null,7,null],["#005500",false,true,true,false,5,5]],
+    [57,58," ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [58,59,"{",["source.rust","punctuation.brackets.curly.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [59,60," ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [60,66,"return",["source.rust","keyword.control.rust"],["#c586c0",null,null,null,null,53,null],["#f92672",null,null,null,null,10,null],["#770000",false,false,false,true,7,8]],
+    [66,67,";",["source.rust","punctuation.semi.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [67,68," ",["source.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [68,69,"}",["source.rust","punctuation.brackets.curly.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],
+    [71,72,"}",["source.rust","punctuation.brackets.curly.rust"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]]
+  ]
+}

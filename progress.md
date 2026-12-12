@@ -3,7 +3,141 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-10 更新）
+## Current State（当前状态，2026-12-11 更新）
+
+### P07 CFG-07 / feat-029 面包屑符号选择器（Issue #266）
+
+- 符号选择器应用位置、名称和种类排序，在两根资源中独立应用 26 种显示开关。复验嵌套、同名、空状态、配置清除、UTF-16 跳转和键盘回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md)
+
+### P07 CFG-07 / feat-029 面包屑呈现（Issue #265）
+
+- 面包屑应用文件、符号图标及可用的编辑器类型；复制命令读取资源和语言分隔符。复验宽窗、窄窗溢出和键盘焦点。[验收与截图](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-presentation.md)
+
+### P07 CFG-07 / feat-029 路径与符号面包屑设置（Issue #264）
+
+- 文件路径与符号路径分别应用三种配置。设置界面和命令写入可见性，复验选择器初选、跨组回焦和无符号文档的文件选择。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-settings.md)
+
+### P07 CFG-07 / feat-029 Open Editors 排序设置（Issue #263）
+
+- 配置文件、Settings 和列表菜单使用同一排序设置。固定版运行三种排序，工作台复验同名文件、草稿、多组、选中项与重置后的标签顺序。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-open-editors-sort-setting.md)
+
+### P07 CFG-07 / feat-029 Zen 模式设置（Issue #262）
+
+- 配置接通 Zen 的全屏、居中、标签、活动栏、状态栏、行号、通知和启动恢复。Windows 集成读回原生全屏，重建工作台后逐项复验退出和布局恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-zen-mode-settings.md)
+
+- 下一步的相邻问题。Windows 的 TEMP 使用 8.3 路径时，本地图标字体的路径校验会比较短目录与已解析的长路径。独立复现确认 `p.isWithin` 返回 false，测试进程使用规范目录后通过。
+
+### P07 CFG-07 / feat-029 菜单助记键与 Alt 聚焦（Issue #261）
+
+- 标题栏使用当前用户设置决定菜单访问键与单按 Alt。四种选项组合、Alt+F 的命令归属、Escape 回焦和 macOS 启动设置按固定参考复验。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-menu-keyboard-settings.md)
+
+### P07 CFG-07 / feat-029 窗口标题模板（Issue #260）
+
+- 标题接入窗口配置、活动文档、工作区、Git 与命名档案。在 Windows 比对可见标题与系统窗口读回，固定参考核对三平台默认值。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-window-title-templates.md)
+- 下一步的相邻问题。Windows 受监听的档案目录在一次测试中拒绝将 `profiles.json.tmp` 改名为 `profiles.json`，复测覆盖外部更新名称后的标题监听。
+
+### P07 CFG-07 / feat-029 当前文档的粘贴配置（Issue #259）
+
+- 普通粘贴、覆写及格式选择读取当前根和语言的设置。实际桌面用例复用同一多格式样本，核对根路径、设置监听、一次撤销、分屏和保存字节。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-resource-paste-settings.md)
+- 下一步的相邻问题。分屏切换后，部分粘贴的格式提示因视图恢复了旧选区而消失。候选的两视图内容及活动视图光标仍已校验。
+
+### P07 CFG-07 / feat-029 当前文档的缩进配置（Issue #258）
+
+- 有效设置按当前资源和语言加载，分屏共用宽度和模式。状态栏操作复用 Tab、转换、撤销及原子保存事务。Windows 原生双根用例核对选择器和 BOM／CRLF 回读。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-document-indentation.md)
+
+- 下一步的相邻问题。#257 的 macOS x64 Skia 探针截图中正文行距压缩，macOS ARM64 的 Impeller 截图行距正常。证据保留在 [PR #357](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/357) 和 [Intel 截图归档](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/48765060536/artifacts/16513559275)。
+
+### P07 THM-10 / feat-029 发布包资源与离线渲染（Issue #257）
+
+- 对照固定版的发布包资源目录，逐项验证归属和随包声明。解包后的可执行文件使用清洁档案和受限网络执行主题切换、字体加载及语法渲染。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-release-resources.md)
+
+### P07 THM-09 / feat-029 生成当前颜色主题（Issue #256）
+
+- 开发者命令生成可编辑 JSONC，逐行对照显式颜色、继承注释和 TextMate 规则。设置入口复验三类定制错误的范围、修复及源文件读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-generate-color-theme.md)
+
+### P07 THM-09 / feat-029 光标词元与作用域检查器（Issue #255）
+
+- 固定开发者命令检查当前版本的语法和语义词元。原生对照覆盖嵌套键、空白、主题切换、带修饰符的 Rust 词元以及关闭行为。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-09-token-scope-inspector.md)
+
+### P07 THM-06 / feat-029 语义开关与语法回退（Issue #254）
+
+- 当前语义和语法范围按属性叠加。固定版逐位置对照覆盖启用、禁用、部分样式、无匹配及旧响应到达后的绘制。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-syntax-fallback.md)
+
+### P07 THM-05 / feat-029 编辑视图的 TextMate 语法与定制（Issue #253）
+
+- JSONC 编辑视图使用固定版 grammar 的 scope。全局、主题限定、编辑和清除规则的颜色与字形对拍，核对 BOM、CRLF 及保存读回。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-editor-textmate-customizations.md)
+
+### P07 THM-10 / feat-029 随包离线语法资产（Issue #252）
+
+- 固定版 89 条声明及 84 个原始语法文件，附随包 scope 目录、引用、缺失项和许可声明。Release Linux 作业以空用户目录和隔离网络复验解包产物。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-10-offline-grammar-assets.md)
+
+### P07 THM-08 / feat-029 产品图标主题选择器（Issue #251）
+
+- 清洁环境列出 Default，本地已启用主题参与预览、保存和启动回读。原生复验 Explorer 局部替换、Search 像素一致及缺字回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-product-icon-theme-picker.md)
+
+### P07 THM-08 / feat-029 默认产品图标注册表（Issue #250）
+
+- 从固定版桌面工作台注册表和随包 Codicon 字体生成默认图标与别名，接入活动栏、工作台工具栏和 Outline。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-08-default-product-icons.md)
+
+### P07 THM-07 / feat-029 文件图标主题切换（Issue #249）
+
+- 文件图标主题命令预览、取消、写入和恢复 None。Explorer、标签、Open Editors、Quick Open 和辅助窗口共享主题配置。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-theme-picker.md)
+
+### P07 THM-07 / feat-029 Explorer 目录与根目录图标（Issue #248）
+
+- 各 Explorer 行按根目录与展开状态解析随附图标。原生复测重叠根、嵌套行、Seti 空槽位、缩进、箭头及方向键。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-explorer-folder-icons.md)
+
+### P07 THM-07 / feat-029 随附文件图标与文件关联（Issue #247）
+
+- 读取三个实际随附文件图标主题，按固定版匹配文件名、复合后缀、语言和默认项。热更新验证 Seti 字形、Modern 单色 SVG 及 Minimal 明暗图像。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-07-file-icon-catalog.md)
+
+### P07 THM-06 / feat-029 语义词元主题规则（Issue #246）
+
+- 沿现有 legend 接入颜色主题、用户规则、语言与 modifier。两套 provider legend、固定版属性叠加及同文档的 Windows 切换、清除与禁用已复测。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-06-semantic-token-themes.md)
+
+### P07 THM-05 / feat-029 TextMate scope 主题规则（Issue #245）
+
+- Rust 语法捕获随 ABI 63 提供 scope 栈，按固定版定出前景及字体规则。Windows 原生选择器验证同一文档在 Dark+ 和 Monokai 下的逐词样式及焦点恢复。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-05-textmate-scope-themes.md)
+
+### P07 THM-04 / feat-029 工作台颜色定制（Issue #244）
+
+- 接入全局、精确及通配规则，按固定版解析 alpha、无效值和注册表缺省。Windows 同窗口热更新和实际像素对照验证半透明叠加、删除覆盖及活动栏颜色。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-04-workbench-color-customizations.md)
+
+### P07 THM-03 / feat-029 系统高对比与主题恢复（Issue #243）
+
+- 高对比优先读取对应首选值，退出后恢复手动或当前普通明暗主题。Windows、macOS、Linux 的四组开关与多次状态按固定版对照。验证 Windows 桌面 runner 中正文、焦点和 Quick Input 边框。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-high-contrast.md)
+
+### P07 THM-03 / feat-029 跟随系统明暗主题（Issue #242）
+
+- 使用已有窗口配置和 Flutter 桌面亮度事件选择首选主题。验证原生 Windows 两种启动模式、往返切换，验证禁用检测时手动切换，以及启用时的信息提示和用户设置定位。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-03-system-color-theme.md)
+
+### P07 THM-02 / feat-029 颜色主题选择器（Issue #241）
+
+- 从命令面板、默认和弦和主题菜单打开已安装颜色主题。按活动项预览，Esc 撤销预览并回焦，Enter 按固定版目标写入用户值或已有工作区覆盖。Windows 验证重建工作台读盘、JSONC 字节及失败回退。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-02-color-theme-picker.md)
+
+### P07 THM-01 / feat-029 编辑区和辅助窗口主题颜色（Issue #240）
+
+- 接入正文、选区、标签组和小地图配色。辅窗随载荷首帧应用主题，登记后收取属主当前版本及变更。Windows 复测脏文档的焦点、撤销、重做、CRLF 保存与切换前后打开辅窗。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-editor-window-colors.md)
+
+### P07 THM-01 / feat-029 主工作台主题颜色（Issue #239）
+
+- 已交付区域从当前配置解析主题颜色，覆盖主窗自绘外框、活动栏、侧栏、面板、状态栏、菜单与 Quick Input。Windows 原生 runner 按暗、亮、高对比导出固定布局的渲染帧，验证焦点、选中文件和尺寸保持。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-workbench-colors.md)
+
+### P07 THM-01 / feat-029 随附颜色主题目录（Issue #238）
+
+- 从固定版清单生成 19 项颜色主题目录。目录可按设置 ID 读取主题以及相对 include 合成的规则。扩展宿主与内容加载器逐项对照，检查缺失或错误资源仍可读取其他主题。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-thm-01-bundled-color-themes.md)
+
+### P07 CFG-16 / feat-029 将所选档案资源导出到 GitHub Gist（Issue #237）
+
+- 档案导出复用已有预览，通过 GitHub CLI 登录会话验证权限并显示账号。确认后创建非公开列出的 Gist 并返回分享链接。受控服务复测精确导出和匿名读回，实际授权条件单独登记。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-export-gist.md)
+
+### P07 CFG-16 / feat-029 从 GitHub Gist 导入档案（Issue #236）
+
+- Profiles 支持 Gist 链接和分享标识的匿名读取，按固定版顺序处理首文件。真实 GitHub 复测同一公开档案的两种入口和设置部分导入，受控 HTTPS 复测缺失、空列表、二进制、截断、限流与取消。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-gist.md)
+
+### P07 CFG-16 / feat-029 从 URL 导入配置档案（Issue #235）
+
+- Profiles 可在页内读取通用 HTTP 或 HTTPS URL，返回后使用既有资源预览及部分导入。固定版和 Alula 都复测了受控 HTTPS 成功、错误状态及无效正文。Alula 验证工作台继续编辑、取消、超时、旧响应与同文件结果。[验收与复测](docs/diagnostics/2026-12-10-p07/parity-cfg-16-profile-import-url.md)
 
 ### P07 CFG-16 / feat-029 恢复中断的档案导入（Issue #234）
 
@@ -3151,6 +3285,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- SRC-06 搜索上限测试将 `session.json` 放在搜索根目录。若会话写入先于 ripgrep 枚举，搜索词会出现在额外文件中。#255 的复验将该测试单独运行，后续维护测试时可把会话状态放到搜索根外。
 
 - 大纲标签提示短时间再次悬停的固定版延迟差异，见 P05.466 的位置补充记录。
 

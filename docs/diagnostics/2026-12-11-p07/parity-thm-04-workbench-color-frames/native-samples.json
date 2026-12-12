@@ -1,0 +1,82 @@
+[
+  {
+    "stage": "transparent-dark",
+    "theme": "Dark 2026",
+    "width": 1200,
+    "height": 760,
+    "configuredTitleArgb": 0,
+    "samples": {
+      "title": {
+        "x": 4,
+        "y": 10,
+        "argb": 4279506458
+      },
+      "activity": {
+        "x": 13,
+        "y": 578,
+        "argb": 4279835163
+      }
+    },
+    "sha256": "f4689f50e3531d8664f243789b175fc6006e8c78c6a5ffb5d74b9b161c9a4ef3"
+  },
+  {
+    "stage": "scoped-dark",
+    "theme": "Dark 2026",
+    "width": 1200,
+    "height": 760,
+    "configuredTitleArgb": 3140703607,
+    "samples": {
+      "title": {
+        "x": 4,
+        "y": 10,
+        "argb": 4280960094
+      },
+      "activity": {
+        "x": 13,
+        "y": 578,
+        "argb": 4279835163
+      }
+    },
+    "sha256": "64812abaed6c7e8f98c5bdf710c528642326b3645eba2a98888570292ee39e9c"
+  },
+  {
+    "stage": "unmatched-light",
+    "theme": "Quiet Light",
+    "width": 1200,
+    "height": 760,
+    "configuredTitleArgb": 2148606515,
+    "samples": {
+      "title": {
+        "x": 4,
+        "y": 10,
+        "argb": 4279442471
+      },
+      "activity": {
+        "x": 13,
+        "y": 578,
+        "argb": 4293783029
+      }
+    },
+    "sha256": "0c830f0dacf47ec2ad9a98a8952c0fa1f3d08e280fdfb8877b98f84a75817d57"
+  },
+  {
+    "stage": "reset-light",
+    "theme": "Quiet Light",
+    "width": 1200,
+    "height": 760,
+    "configuredTitleArgb": 4291082199,
+    "samples": {
+      "title": {
+        "x": 4,
+        "y": 10,
+        "argb": 4291082199
+      },
+      "activity": {
+        "x": 13,
+        "y": 578,
+        "argb": 4293783029
+      }
+    },
+    "sha256": "15daad683e5dd5727ac20d4b7b23e6b60692903a707aca307e369acfca33da72"
+  }
+]

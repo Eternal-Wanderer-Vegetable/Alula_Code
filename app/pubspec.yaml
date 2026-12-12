@@ -25,6 +25,7 @@ dependencies:
   irondash_engine_context: ^0.5.5
   desktop_multi_window: ^0.3.1
   intl4x: 1.0.1
+  flutter_svg: 2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -46,10 +47,21 @@ flutter:
   assets:
     - assets/seti/vs-seti-icon-theme.json
     - assets/seti/LICENSE-SETI.md
+    - assets/seti/ThirdPartyNotices.txt
+    - assets/editor/NOTICE.md
+    - assets/editor/LICENSE-MaterialIcons.txt
     - assets/outline_symbols/LICENSE-CC-BY-4.0.txt
     - assets/outline_symbols/NOTICE.md
     - assets/default_keybindings/
     - assets/bundled_snippets/
+    - assets/bundled_color_themes/
+    - assets/bundled_grammars/
+    - assets/bundled_file_icons/
+    - assets/bundled_file_icons/vs-minimal/
+    - assets/bundled_file_icons/vs-minimal/images/
+    - assets/bundled_file_icons/vscode-modern-icons/
+    - assets/bundled_file_icons/vscode-modern-icons/images/
+    - assets/release_resources/catalog.json
   fonts:
     - family: AlulaSeti
       fonts:
@@ -59,4 +71,4 @@ flutter:
         - asset: assets/editor/line_gap.ttf
     - family: AlulaCodicon
       fonts:
-        - asset: assets/outline_symbols/outline-symbols.ttf
+        - asset: assets/outline_symbols/codicon.ttf

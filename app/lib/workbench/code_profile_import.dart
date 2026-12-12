@@ -9,7 +9,7 @@ import 'profile_import_payload.dart';
 import 'profile_ui_state.dart';
 import 'user_data_profile.dart';
 
-const _maxProfileBytes = 4 * 1024 * 1024;
+const codeProfileMaxBytes = 4 * 1024 * 1024;
 final _snippetFilename = RegExp(
   r'^[^<>:"/\\|?*\x00-\x1f]+[.](?:json|code-snippets)$',
   caseSensitive: false,
@@ -26,18 +26,21 @@ Future<ProfileImportPayload> readCodeProfile(String path) async {
   }
   final input = await file.open();
   try {
-    final bytes = await input.read(_maxProfileBytes + 1);
-    if (bytes.length > _maxProfileBytes) {
-      throw const FormatException('档案文件超过 4 MiB。');
-    }
-    return parseCodeProfile(utf8.decode(bytes));
+    return parseCodeProfileBytes(await input.read(codeProfileMaxBytes + 1));
   } finally {
     await input.close();
   }
 }
 
+ProfileImportPayload parseCodeProfileBytes(List<int> bytes) {
+  if (bytes.length > codeProfileMaxBytes) {
+    throw const FormatException('档案文件超过 4 MiB。');
+  }
+  return parseCodeProfile(utf8.decode(bytes));
+}
+
 ProfileImportPayload parseCodeProfile(String contents) {
-  if (contents.length > _maxProfileBytes) {
+  if (contents.length > codeProfileMaxBytes) {
     throw const FormatException('档案文件超过 4 MiB。');
   }
   final source = _object(jsonDecode(contents), '档案');

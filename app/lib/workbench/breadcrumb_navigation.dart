@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'workbench_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:intl4x/collation.dart';
@@ -625,6 +627,7 @@ class BreadcrumbNavigation extends StatefulWidget {
     required this.resource,
     required this.segments,
     this.editorSegmentIndex,
+    this.leadingIcon,
     required this.controller,
     required this.onSelect,
     required this.onRevealDirectory,
@@ -638,6 +641,7 @@ class BreadcrumbNavigation extends StatefulWidget {
   /// A terminal path segment that returns focus to its owning editor even
   /// when symbol ancestry segments follow it.
   final int? editorSegmentIndex;
+  final Widget? Function(int index)? leadingIcon;
   final BreadcrumbNavigationController controller;
   final Future<void> Function(int index) onSelect;
   final Future<void> Function(int index) onRevealDirectory;
@@ -747,6 +751,9 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
       _index = _index == null || widget.segments.isEmpty
           ? null
           : _index!.clamp(0, widget.segments.length - 1);
+      _scheduleReveal();
+    }
+    if ((oldWidget.leadingIcon == null) != (widget.leadingIcon == null)) {
       _scheduleReveal();
     }
   }
@@ -875,6 +882,8 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
           if (mounted) setState(() {});
         },
         child: LayoutBuilder(builder: (context, constraints) {
+          final colors = WorkbenchColors.of(context);
+          final foreground = colors['breadcrumb.foreground'] ?? colors.foreground;
           final length = widget.segments.length;
           if (_segmentKeys.length > length) {
             _segmentKeys.removeRange(length, _segmentKeys.length);
@@ -895,8 +904,7 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                 for (var i = 0; i < widget.segments.length; i++) ...[
                   if (i > 0)
                     Text(' › ',
-                        style: TextStyle(
-                            color: Colors.grey.shade600, fontSize: 11)),
+                        style: TextStyle(color: foreground, fontSize: 11)),
                   Semantics(
                     key: ValueKey('breadcrumbs-segment-${widget.region}-$i'),
                     selected: _index == i && (_focus.hasFocus || _opening),
@@ -920,13 +928,30 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                           border: Border(
                               bottom: BorderSide(
                             color: _index == i && (_focus.hasFocus || _opening)
-                                ? Colors.lightBlue
+                                ? colors.focusBorder ?? Colors.transparent
                                 : Colors.transparent,
                           )),
                         ),
-                        child: Text(widget.segments[i],
-                            style: const TextStyle(fontSize: 11),
-                            overflow: TextOverflow.ellipsis),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (widget.leadingIcon?.call(i)
+                                case final Widget icon)
+                              icon,
+                            Text(widget.segments[i],
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: _index == i &&
+                                          (_focus.hasFocus || _opening)
+                                      ? colors[_opening
+                                              ? 'breadcrumb.activeSelectionForeground'
+                                              : 'breadcrumb.focusForeground'] ??
+                                          foreground
+                                      : foreground,
+                                ),
+                                overflow: TextOverflow.ellipsis),
+                          ],
+                        ),
                       ),
                     ),
                   ),

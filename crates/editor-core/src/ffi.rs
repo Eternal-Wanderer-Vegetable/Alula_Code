@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 62;
+pub const ALULA_ABI_VERSION: u32 = 63;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3748,6 +3748,7 @@ pub extern "C" fn alula_symbols(id: u64) -> *mut c_char {
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_symbols")))
 }
 
+/// Syntax tokens with document-absolute UTF-16 offsets and ordered theme scopes.
 #[no_mangle]
 pub extern "C" fn alula_syntax(id: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| match crate::syntax_tokens(id) {
@@ -4301,7 +4302,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 62);
+        assert_eq!(alula_abi_version(), 63);
     }
 
     #[test]
@@ -5258,8 +5259,12 @@ mod tests {
             take(alula_doc_convert_indentation(id, 2, 4))["error"]["code"],
             "InvalidArgument"
         );
+        let wide = take(alula_doc_convert_indentation(id, 1, 100));
+        assert_eq!(wide["ok"], true);
+        assert_eq!(wide["plan"]["tabSize"], 100);
+        assert_eq!(wide["plan"]["edits"], json!([]));
         assert_eq!(
-            take(alula_doc_convert_indentation(id, 1, 33))["error"]["code"],
+            take(alula_doc_convert_indentation(id, 1, 101))["error"]["code"],
             "InvalidArgument"
         );
 
@@ -5507,14 +5512,44 @@ mod tests {
     #[test]
     fn syntax_tokens_over_ffi() {
         let id = 203;
-        take(unsafe { alula_doc_open(id, c("fn main() {}\n").as_ptr()) });
+        let source = "\u{feff}// 🦀\r\nfn main() { let s = \"😀\"; }\r\n";
+        take(unsafe { alula_doc_open(id, c(source).as_ptr()) });
         take(unsafe { alula_doc_set_uri(id, c("file:///m.rs").as_ptr()) });
-        let r = take(alula_syntax(id));
-        assert_eq!(r["ok"], true);
-        assert!(
-            !r["tokens"].as_array().unwrap().is_empty(),
-            "应提取到 token"
-        );
+        let result = take(alula_syntax(id));
+        assert_eq!(result["ok"], true);
+        let snapshot = take(alula_doc_resync(id));
+        assert_eq!(result["version"], snapshot["version"]);
+        assert_eq!(snapshot["content"], source);
+        let tokens = result["tokens"].as_array().unwrap();
+        for (term, scopes) in [
+            (
+                "main",
+                json!([
+                    "source.rust",
+                    "meta.function.definition.rust",
+                    "entity.name.function.rust"
+                ]),
+            ),
+            (
+                "let",
+                json!(["source.rust", "keyword.other.rust", "storage.type.rust"]),
+            ),
+            (
+                "\"😀\"",
+                json!(["source.rust", "string.quoted.double.rust"]),
+            ),
+        ] {
+            let byte = source.find(term).unwrap();
+            let start = source[..byte].encode_utf16().count();
+            let end = start + term.encode_utf16().count();
+            let token = tokens
+                .iter()
+                .find(|token| token["start_utf16"] == start)
+                .unwrap();
+            assert_eq!(token["end_utf16"], end);
+            assert_eq!(token["scopes"], scopes);
+        }
+        take(alula_doc_close(id));
     }
 
     #[test]

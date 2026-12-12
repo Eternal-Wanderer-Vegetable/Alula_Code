@@ -170,7 +170,7 @@ void main() {
     void expectSelected(Finder row) {
       final decoration =
           tester.widget<Container>(row).decoration! as BoxDecoration;
-      expect(decoration.color, const Color(0xFF04395E));
+      expect(decoration.color, const Color(0xFF297AA0));
     }
 
     await tester.sendKeyDownEvent(primary);

@@ -1,0 +1,24 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "defaultId": "vs-seti",
+  "themes": [
+    {
+      "id": "vs-minimal",
+      "label": "Minimal (Visual Studio Code)",
+      "asset": "assets/bundled_file_icons/vs-minimal/vs_minimal-icon-theme.json",
+      "source": "extensions/theme-defaults/fileicons/vs_minimal-icon-theme.json"
+    },
+    {
+      "id": "vs-seti",
+      "label": "Seti (Visual Studio Code)",
+      "asset": "assets/seti/vs-seti-icon-theme.json",
+      "source": "extensions/theme-seti/icons/vs-seti-icon-theme.json"
+    },
+    {
+      "id": "vscode-modern-icons",
+      "label": "VS Code Modern Icons",
+      "asset": "assets/bundled_file_icons/vscode-modern-icons/vscode-modern-icons-icon-theme.json",
+      "source": "extensions/theme-modern-icons/fileicons/vscode-modern-icons-icon-theme.json"
+    }
+  ]
+}

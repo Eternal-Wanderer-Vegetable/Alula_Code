@@ -16,10 +16,12 @@ class ProfileImportDialog extends StatefulWidget {
     super.key,
     required this.store,
     required this.profiles,
+    this.draft,
   });
 
   final UserDataProfileStore store;
   final List<UserDataProfile> profiles;
+  final ProfileImportDraft? draft;
 
   @override
   State<ProfileImportDialog> createState() => _ProfileImportDialogState();
@@ -28,10 +30,10 @@ class ProfileImportDialog extends StatefulWidget {
 class _ProfileImportDialogState extends State<ProfileImportDialog> {
   late final _home = p.dirname(widget.store.defaultProfile.location);
   late final _path = TextEditingController(text: _home);
-  final _name = TextEditingController();
-  final _selected = <ProfileResource>{};
+  late final _name = TextEditingController(text: widget.draft?.payload.name);
+  late final _selected = <ProfileResource>{...?widget.draft?.payload.resources};
   late Future<List<FileSystemEntity>> _files = _list(_home);
-  ProfileImportPayload? _payload;
+  late ProfileImportPayload? _payload = widget.draft?.payload;
   String? _error;
   ProfileImportProgress? _progress;
   bool _busy = false;
@@ -257,7 +259,7 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
                   ),
                 ),
               ] else ...[
-                Text(p.basename(_path.text)),
+                Text(widget.draft?.source ?? p.basename(_path.text)),
                 TextField(
                   key: const ValueKey('profile-import-name'),
                   controller: _name,
@@ -319,7 +321,7 @@ class _ProfileImportDialogState extends State<ProfileImportDialog> {
             onPressed: _busy ? null : () => Navigator.of(context).pop(),
             child: const Text('取消'),
           ),
-          if (payload != null)
+          if (payload != null && widget.draft == null)
             TextButton(
               onPressed: _busy
                   ? null
