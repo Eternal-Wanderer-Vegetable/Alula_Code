@@ -1,17 +1,15 @@
-//! Tree-sitter 语法引擎：UTF-16 高亮区间、捕获类别及语法 scope 栈。
+//! UTF-16 syntax ranges and structural analysis for the editor core.
 //!
-//! MVP 为整篇重解析（小文件毫秒级）；增量解析（edit + parse(old_tree)）
-//! 列入 Phase 1（docs/02 §1 editor-lang 职责）。捕获类别直接透传
-//! tree-sitter-rust 的 highlights query 捕获名（keyword/function/string/
-//! comment/type/…），并将 Rust 语法节点映射到主题可识别的 scope。
+//! TextMate supplies line-based scopes for supported editor documents.
+//! Tree-sitter supplies Rust structural queries and legacy lexical captures.
 
 use std::borrow::Cow;
 
 use tree_sitter::{Node, Parser, Query, QueryCursor, StreamingIterator};
 
-mod jsonc;
+mod textmate;
 
-pub use jsonc::{jsonc_tokens, MAX_JSONC_UTF16};
+pub use textmate::{TextMateDocument, TextMateStop, MAX_TEXTMATE_UTF16};
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Token {

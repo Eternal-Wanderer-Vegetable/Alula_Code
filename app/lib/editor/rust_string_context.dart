@@ -1,7 +1,7 @@
 /// Whether a UTF-16 caret position is inside a Rust string token.
 enum RustStringContext { outside, inside, unknown }
 
-/// Checks a current Tree-sitter snapshot without scanning its token list.
+/// Checks a current syntax snapshot without scanning its token list.
 ///
 /// Tokens are sorted and non-overlapping. A missing or stale snapshot returns
 /// [RustStringContext.unknown], so callers can avoid applying token-sensitive
@@ -37,8 +37,29 @@ RustStringContext rustStringContextAt({
   if (start is! int || end is! int || kind is! String) {
     return RustStringContext.unknown;
   }
+  if (kind == 'textmate') {
+    if (offsetUtf16 < start) return RustStringContext.outside;
+    final scopes = token['scopes'];
+    if (scopes is! List) return RustStringContext.unknown;
+    if (!_hasStringScope(scopes)) return RustStringContext.outside;
+    // String contents and escape captures begin inside the string. At
+    // delimiter boundaries, the preceding fragment identifies an opener.
+    final delimiter = scopes.whereType<String>().any(
+          (scope) => scope.startsWith('punctuation.definition.string.'),
+        );
+    if (delimiter && offsetUtf16 == start) {
+      final previous = low == 0 ? null : tokens[low - 1]['scopes'];
+      if (previous is! List || !_hasStringScope(previous)) {
+        return RustStringContext.outside;
+      }
+    }
+    return RustStringContext.inside;
+  }
   if (start < offsetUtf16 && offsetUtf16 < end && kind.startsWith('string')) {
     return RustStringContext.inside;
   }
   return RustStringContext.outside;
 }
+
+bool _hasStringScope(List<Object?> scopes) =>
+    scopes.whereType<String>().any((scope) => scope.startsWith('string.'));

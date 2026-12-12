@@ -268,8 +268,8 @@ void semanticTokenThemeTests({bool native = false}) {
     await compare(defaults);
     write(defaults, disabled: true);
     await _waitFor(
-        tester, () => field().syntaxTokens.firstOrNull?['kind'] == 'keyword');
-    expect(field().syntaxTokens.first['scopes'], isNotEmpty);
+        tester, () => field().syntaxTokens.firstOrNull?['kind'] == 'textmate');
+    expect(field().syntaxTokens.first['scopes'], contains('source.rust'));
     expect(field().inputWindow.document.id, initialId);
     expect(source.readAsStringSync(), _source);
     debugPrint(

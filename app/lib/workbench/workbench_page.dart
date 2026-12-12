@@ -16434,12 +16434,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc == null ||
         !identical(_active, doc) ||
         session.documentId != doc.id ||
-        session.version != doc.doc.version ||
-        !_pasteSelectionSnapshotMatches(
-          doc,
-          session.afterSelections,
-          crossWindow: false,
-        )) {
+        session.version != doc.doc.version) {
+      return false;
+    }
+
+    final field = doc.inputFieldKey.currentState;
+    final window = doc.inputWindow;
+    if (field != null && !identical(field.widget.inputWindow, window)) {
+      // The paste widget can rebuild before its editor binds the new window.
+      final local = window.initialValue.selection;
+      final selection = local.copyWith(
+        baseOffset: window.startUtf16 + local.baseOffset,
+        extentOffset: window.startUtf16 + local.extentOffset,
+      );
+      if (doc.crossWindowSelection != null ||
+          !listEquals(
+            normalizeSelectionSet([selection, ...doc.additionalSelections]),
+            session.afterSelections,
+          )) {
+        return false;
+      }
+    } else if (!_pasteSelectionSnapshotMatches(
+      doc,
+      session.afterSelections,
+      crossWindow: false,
+    )) {
       return false;
     }
     final configuration = _pasteConfigurationFor(doc);

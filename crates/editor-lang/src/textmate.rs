@@ -1,0 +1,198 @@
+//! Bounded TextMate tokenization for a document snapshot.
+
+use std::borrow::Cow;
+use std::sync::{Arc, OnceLock};
+
+use syntactic::{Grammar, LineState, Registry, Tokenizer};
+
+use crate::Token;
+
+pub const MAX_TEXTMATE_UTF16: usize = 64 * 1024;
+const MAX_LINES: usize = 4096;
+const MAX_LINE_BYTES: usize = 20_000;
+const MAX_DEPTH: usize = 64;
+const MAX_STATE_FRAMES: usize = 16_384;
+const MAX_TOKENS: usize = 8192;
+const MAX_TOKEN_SCOPES: usize = 65_536;
+
+const JSONC: &str =
+    include_str!("../../../app/assets/bundled_grammars/json--syntaxes--JSONC.tmLanguage.json");
+const RUST: &str =
+    include_str!("../../../app/assets/bundled_grammars/rust--syntaxes--rust.tmLanguage.json");
+
+static JSONC_GRAMMAR: OnceLock<Result<Arc<Grammar>, syntactic::Error>> = OnceLock::new();
+static RUST_GRAMMAR: OnceLock<Result<Arc<Grammar>, syntactic::Error>> = OnceLock::new();
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum TextMateStop {
+    Cancelled,
+    BudgetExceeded,
+}
+
+struct CachedLine {
+    raw: Box<str>,
+    tokens: Vec<syntactic::Token>,
+    end: LineState,
+}
+
+pub struct TextMateDocument {
+    grammar: Arc<Grammar>,
+    lines: Vec<Arc<CachedLine>>,
+}
+
+impl TextMateDocument {
+    /// Start a cache for a compiled root. The registry can supply external
+    /// includes when compiling this root.
+    pub fn new(grammar: Arc<Grammar>) -> Self {
+        Self {
+            grammar,
+            lines: Vec::new(),
+        }
+    }
+
+    /// Load one of the two scopes enabled for editor highlighting.
+    pub fn bundled(scope: &str) -> Option<Self> {
+        let (cache, source) = match scope {
+            "source.json.comments" => (&JSONC_GRAMMAR, JSONC),
+            "source.rust" => (&RUST_GRAMMAR, RUST),
+            _ => return None,
+        };
+        let grammar = cache
+            .get_or_init(|| {
+                let mut registry = Registry::new();
+                registry.add_json(source)?;
+                registry.grammar(scope)
+            })
+            .as_ref()
+            .ok()?;
+        Some(Self::new(Arc::clone(grammar)))
+    }
+
+    /// Refresh a UTF-16 token snapshot. Reuse the unchanged prefix and resume
+    /// at the first changed line. An unchanged suffix becomes reusable once
+    /// its incoming rule stack matches the one cached for that suffix.
+    ///
+    /// The returned count is the number of lines actually sent to the grammar.
+    /// An interrupted refresh leaves the previous complete snapshot reusable.
+    pub fn update(
+        &mut self,
+        text: &str,
+        mut cancelled: impl FnMut() -> bool,
+    ) -> Result<(Vec<Token>, usize), TextMateStop> {
+        if cancelled() {
+            return Err(TextMateStop::Cancelled);
+        }
+        if text.encode_utf16().count() > MAX_TEXTMATE_UTF16 {
+            return Err(TextMateStop::BudgetExceeded);
+        }
+        let raw_lines: Vec<&str> = text.split_inclusive('\n').take(MAX_LINES + 1).collect();
+        if raw_lines.len() > MAX_LINES {
+            return Err(TextMateStop::BudgetExceeded);
+        }
+
+        let prefix = raw_lines
+            .iter()
+            .zip(&self.lines)
+            .take_while(|(raw, old)| **raw == old.raw.as_ref())
+            .count();
+        let suffix = raw_lines[prefix..]
+            .iter()
+            .rev()
+            .zip(self.lines[prefix..].iter().rev())
+            .take_while(|(raw, old)| **raw == old.raw.as_ref())
+            .count();
+        let suffix_start = raw_lines.len() - suffix;
+        let old_suffix_start = self.lines.len() - suffix;
+
+        let mut tokenizer =
+            Tokenizer::new(Arc::clone(&self.grammar)).with_max_line_length(MAX_LINE_BYTES);
+        let mut lines = self.lines[..prefix].to_vec();
+        let mut parsed = 0;
+        for (index, raw) in raw_lines.iter().enumerate().skip(prefix) {
+            if cancelled() {
+                return Err(TextMateStop::Cancelled);
+            }
+            let previous = lines.last().map(|line| &line.end);
+            if index >= suffix_start {
+                let old_index = old_suffix_start + (index - suffix_start);
+                let old_previous = old_index.checked_sub(1).map(|i| &self.lines[i].end);
+                if previous == old_previous {
+                    lines.extend_from_slice(&self.lines[old_index..]);
+                    break;
+                }
+            }
+
+            let text = raw
+                .strip_suffix('\n')
+                .map_or(*raw, |line| line.strip_suffix('\r').unwrap_or(line));
+            // The engine carries the incoming stack across overlong lines.
+            // Suppress its synthetic token so the skipped line uses plain text.
+            let (tokens, end) = if text.len() > MAX_LINE_BYTES {
+                (Vec::new(), tokenizer.advance_line(text, previous))
+            } else {
+                let line = tokenizer.tokenize_line(text, previous);
+                (line.tokens, line.state)
+            };
+            if end.depth() > MAX_DEPTH || tokens.iter().any(|token| token.scopes.len() > MAX_DEPTH)
+            {
+                return Err(TextMateStop::BudgetExceeded);
+            }
+            lines.push(Arc::new(CachedLine {
+                raw: (*raw).into(),
+                tokens,
+                end,
+            }));
+            parsed += 1;
+        }
+
+        let tokens = flatten(&lines, &mut cancelled)?;
+        self.lines = lines;
+        Ok((tokens, parsed))
+    }
+}
+
+fn flatten(
+    lines: &[Arc<CachedLine>],
+    cancelled: &mut impl FnMut() -> bool,
+) -> Result<Vec<Token>, TextMateStop> {
+    let mut tokens = Vec::new();
+    let mut utf16 = 0;
+    let mut frames = 0;
+    let mut scopes = 0;
+    for line in lines {
+        if cancelled() {
+            return Err(TextMateStop::Cancelled);
+        }
+        frames += line.end.depth();
+        if frames > MAX_STATE_FRAMES || tokens.len() + line.tokens.len() > MAX_TOKENS {
+            return Err(TextMateStop::BudgetExceeded);
+        }
+        let mut byte = 0;
+        for token in &line.tokens {
+            if token.start == token.end {
+                continue;
+            }
+            scopes += token.scopes.len();
+            if scopes > MAX_TOKEN_SCOPES {
+                return Err(TextMateStop::BudgetExceeded);
+            }
+            utf16 += line.raw[byte..token.start].encode_utf16().count();
+            let start = utf16;
+            utf16 += line.raw[token.start..token.end].encode_utf16().count();
+            byte = token.end;
+            tokens.push(Token {
+                start_utf16: start,
+                end_utf16: utf16,
+                kind: "textmate".to_owned(),
+                scopes: token
+                    .scopes
+                    .to_vec()
+                    .into_iter()
+                    .map(|scope| Cow::Owned(scope.to_owned()))
+                    .collect(),
+            });
+        }
+        utf16 += line.raw[byte..].encode_utf16().count();
+    }
+    Ok(tokens)
+}
