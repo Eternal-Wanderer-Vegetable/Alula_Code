@@ -4,6 +4,10 @@ Last Updated: 2026-12-12
 
 ## Current Objective
 
+P08 / LNG-02 的 #384 已接入 Rust 与 JSONC 逐行 TextMate 高亮。文档缓存和取消在 editor-core，完整栈对拍和增量验证在 editor-lang。[验收与复跑](docs/diagnostics/2026-12-12-p08/parity-lng-02-token.md)。
+
+- 下一步核对 #384 关联 PR 与各平台证据，按 #380 和 docs/03 的前置推进 #385。
+
 P08 / LNG-02 的 #383 已注册51 个包、89 条声明、84 份离线语法，逐项对账 #252 的 90 条引用并验证缺文件和循环回退。[验收与复跑](docs/diagnostics/2026-12-12-p08/parity-lng-02-grammar.md)。
 
 - 入口为 `app/lib/workbench/bundled_grammars.dart`，随包索引、同源生成器和 `tools/vscode-parity/parity-lng-02-grammar.mjs` 提供逐条来源及回退证据。

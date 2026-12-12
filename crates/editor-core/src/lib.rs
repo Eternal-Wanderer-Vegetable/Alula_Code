@@ -14,7 +14,7 @@ use editor_buffer::{
     TextMinimapSample, TextOp, TextRangeRead, TextTransposePlan, TextTrimTrailingWhitespacePlan,
     WordDeleteDirection, WordPartDirection,
 };
-use editor_lang::SyntaxEngine;
+use editor_lang::{SyntaxEngine, TextMateDocument, TextMateStop};
 use editor_lsp::LspServer;
 
 pub mod ffi;
@@ -85,6 +85,7 @@ impl From<BufferError> for ApplyError {
 pub struct DocRegistry {
     docs: HashMap<u64, TextBuffer>,
     additional_views: HashMap<u64, usize>,
+    textmate: TextMateCache,
     uris: HashMap<u64, String>,
     lsp: HashMap<u64, Arc<LspServer>>,
 }
@@ -94,12 +95,14 @@ impl DocRegistry {
         DocRegistry {
             docs: HashMap::new(),
             additional_views: HashMap::new(),
+            textmate: TextMateCache::default(),
             uris: HashMap::new(),
             lsp: HashMap::new(),
         }
     }
 
     pub fn open(&mut self, id: u64, content: &str) -> u64 {
+        self.textmate.release(id);
         let buf = TextBuffer::open(content);
         let version = buf.version();
         self.docs.insert(id, buf);
@@ -478,6 +481,7 @@ impl DocRegistry {
 
     pub fn close(&mut self, id: u64) -> bool {
         self.additional_views.remove(&id);
+        self.textmate.release(id);
         self.uris.remove(&id);
         self.lsp.remove(&id);
         self.docs.remove(&id).is_some()
@@ -507,26 +511,96 @@ pub fn syntax_engine() -> &'static Mutex<SyntaxEngine> {
         .get_or_init(|| Mutex::new(SyntaxEngine::rust().expect("初始化 tree-sitter rust 引擎失败")))
 }
 
-/// 解析文档当前全文，返回 (版本, tokens)。未挂语法引擎的文档也可调用。
-pub fn syntax_tokens(id: u64) -> Option<(u64, Vec<editor_lang::Token>)> {
-    let (text, version, is_jsonc) = {
-        let reg = registry_shared().lock().ok()?;
-        let buffer = reg.docs.get(&id)?;
-        let is_jsonc = reg.uris.get(&id).is_some_and(|uri| {
-            uri.rsplit_once('.')
-                .is_some_and(|(_, extension)| extension.eq_ignore_ascii_case("jsonc"))
-        });
-        if is_jsonc && buffer.len_utf16() > editor_lang::MAX_JSONC_UTF16 {
-            return Some((buffer.version(), Vec::new()));
+#[derive(Default)]
+struct TextMateCache {
+    active: Option<u64>,
+    generation: u64,
+    document: Option<(&'static str, TextMateDocument)>,
+}
+
+impl TextMateCache {
+    fn select(&mut self, id: u64) -> u64 {
+        if self.active != Some(id) {
+            self.document = None;
+            self.active = Some(id);
         }
-        (buffer.text(), buffer.version(), is_jsonc)
-    };
-    let tokens = if is_jsonc {
-        editor_lang::jsonc_tokens(&text).ok()?
+        self.generation = self.generation.wrapping_add(1);
+        self.generation
+    }
+
+    fn release(&mut self, id: u64) {
+        if self.active == Some(id) {
+            self.active = None;
+            self.document = None;
+            self.generation = self.generation.wrapping_add(1);
+        }
+    }
+}
+
+fn textmate_scope(uri: Option<&String>) -> Option<&'static str> {
+    let uri = uri?;
+    let (_, extension) = uri.rsplit_once('.')?;
+    if extension.eq_ignore_ascii_case("jsonc") {
+        Some("source.json.comments")
+    } else if extension.eq_ignore_ascii_case("rs") {
+        Some("source.rust")
     } else {
-        syntax_engine().lock().ok()?.parse(&text).ok()?
+        None
+    }
+}
+
+/// Read versioned highlighting tokens. TextMate work runs outside the
+/// document registry lock so an edit, save, or close can proceed.
+pub fn syntax_tokens(id: u64) -> Option<(u64, Vec<editor_lang::Token>)> {
+    let (text, version, scope, generation, cached) = {
+        let mut reg = registry_shared().lock().ok()?;
+        let buffer = reg.docs.get(&id)?;
+        let scope = textmate_scope(reg.uris.get(&id));
+        let version = buffer.version();
+        if scope.is_some() && buffer.len_utf16() > editor_lang::MAX_TEXTMATE_UTF16 {
+            reg.textmate.select(id);
+            reg.textmate.document = None;
+            return Some((version, Vec::new()));
+        }
+        let text = buffer.text();
+        let generation = reg.textmate.select(id);
+        (
+            text,
+            version,
+            scope,
+            generation,
+            reg.textmate.document.take(),
+        )
     };
-    Some((version, tokens))
+
+    let Some(scope) = scope else {
+        let tokens = syntax_engine().lock().ok()?.parse(&text).ok()?;
+        return Some((version, tokens));
+    };
+    let mut document = match cached {
+        Some((previous_scope, document)) if previous_scope == scope => document,
+        _ => TextMateDocument::bundled(scope)?,
+    };
+    let current = |reg: &DocRegistry| {
+        reg.version_of(id) == Some(version) && textmate_scope(reg.uris.get(&id)) == Some(scope)
+    };
+    let result = document.update(&text, || {
+        registry_shared().lock().map_or(true, |reg| !current(&reg))
+    });
+    let mut reg = registry_shared().lock().ok()?;
+    if !current(&reg) || (reg.textmate.generation != generation && reg.text_of(id)? != text) {
+        return None;
+    }
+    match result {
+        Ok((tokens, _)) => {
+            if reg.textmate.generation == generation {
+                reg.textmate.document = Some((scope, document));
+            }
+            Some((version, tokens))
+        }
+        Err(TextMateStop::BudgetExceeded) => Some((version, Vec::new())),
+        Err(TextMateStop::Cancelled) => None,
+    }
 }
 
 /// 提取文档符号定义（大纲视图）。未挂语法引擎的文档也可调用。

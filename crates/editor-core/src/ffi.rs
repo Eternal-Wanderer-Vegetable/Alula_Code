@@ -5516,7 +5516,6 @@ mod tests {
         take(unsafe { alula_doc_open(id, c(source).as_ptr()) });
         take(unsafe { alula_doc_set_uri(id, c("file:///m.rs").as_ptr()) });
         let result = take(alula_syntax(id));
-        assert_eq!(result["ok"], true);
         let snapshot = take(alula_doc_resync(id));
         assert_eq!(result["version"], snapshot["version"]);
         assert_eq!(snapshot["content"], source);
@@ -5534,10 +5533,7 @@ mod tests {
                 "let",
                 json!(["source.rust", "keyword.other.rust", "storage.type.rust"]),
             ),
-            (
-                "\"😀\"",
-                json!(["source.rust", "string.quoted.double.rust"]),
-            ),
+            ("😀", json!(["source.rust", "string.quoted.double.rust"])),
         ] {
             let byte = source.find(term).unwrap();
             let start = source[..byte].encode_utf16().count();
@@ -5547,9 +5543,64 @@ mod tests {
                 .find(|token| token["start_utf16"] == start)
                 .unwrap();
             assert_eq!(token["end_utf16"], end);
+            assert_eq!(token["kind"], "textmate");
             assert_eq!(token["scopes"], scopes);
         }
+        assert_eq!(take(alula_symbols(id))["symbols"][0]["name"], "main");
         take(alula_doc_close(id));
+    }
+
+    #[test]
+    fn textmate_degradation_allows_edit_save_and_switching_documents() {
+        let jsonc = 92045;
+        let rust = 92046;
+        let long_line = "x".repeat(20_001);
+        let source = format!("\u{feff}/*\r\n{long_line}\r\n*/\r\n{{\"key\":true}}\r\n");
+        take(unsafe { alula_doc_open(jsonc, c(&source).as_ptr()) });
+        take(unsafe { alula_doc_set_uri(jsonc, c("file:///m.jsonc").as_ptr()) });
+        let first = take(alula_syntax(jsonc));
+        let tokens = first["tokens"].as_array().unwrap();
+        assert!(!tokens.is_empty());
+        assert!(tokens.iter().all(|token| {
+            let start = token["start_utf16"].as_u64().unwrap() as usize;
+            !(5..5 + long_line.len()).contains(&start)
+        }));
+
+        take(unsafe { alula_doc_open(rust, c("fn sibling() {}").as_ptr()) });
+        take(unsafe { alula_doc_set_uri(rust, c("file:///n.rs").as_ptr()) });
+        assert_eq!(
+            take(alula_syntax(rust))["tokens"][0]["scopes"][0],
+            "source.rust"
+        );
+        assert_eq!(take(alula_syntax(jsonc)), first);
+
+        let edit = c(r#"[{"type":"insert","offset_utf16":1,"text":"// 🦀\r\n"}]"#);
+        assert_eq!(
+            take(unsafe { alula_doc_apply(jsonc, 1, edit.as_ptr()) })["version"],
+            2
+        );
+        let document = take(alula_syntax(jsonc));
+        assert_eq!(document["version"], 2);
+        assert_eq!(document["tokens"][0]["scopes"][0], "source.json.comments");
+
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("m.jsonc");
+        let ffi_path = c(path.to_str().unwrap());
+        assert_eq!(
+            take(unsafe { alula_doc_save_file(jsonc, ffi_path.as_ptr(), 2) })["ok"],
+            true
+        );
+        let expected = source.replacen('\u{feff}', "\u{feff}// 🦀\r\n", 1);
+        assert_eq!(std::fs::read(path).unwrap(), expected.as_bytes());
+        take(alula_doc_close(jsonc));
+        take(alula_doc_close(rust));
+
+        take(unsafe { alula_doc_open(jsonc, c("false").as_ptr()) });
+        take(unsafe { alula_doc_set_uri(jsonc, c("file:///m.jsonc").as_ptr()) });
+        let reopened = take(alula_syntax(jsonc));
+        assert_eq!(reopened["version"], 1);
+        assert_eq!(reopened["tokens"][0]["end_utf16"], 5);
+        take(alula_doc_close(jsonc));
     }
 
     #[test]

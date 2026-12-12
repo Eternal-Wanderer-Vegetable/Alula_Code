@@ -1,0 +1,154 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "vscodeTextmate": "9.3.2",
+  "vscodeOniguruma": "1.7.0",
+  "external": {
+    "source.fixture": {
+      "scopeName": "source.fixture",
+      "patterns": [
+        {
+          "begin": "<",
+          "end": ">",
+          "name": "meta.block.fixture",
+          "patterns": [
+            {
+              "include": "source.fixture.external#word"
+            }
+          ]
+        }
+      ]
+    },
+    "source.fixture.external": {
+      "scopeName": "source.fixture.external",
+      "patterns": [],
+      "repository": {
+        "word": {
+          "match": "(tag)(:)",
+          "name": "meta.tag.fixture",
+          "captures": {
+            "1": {
+              "name": "entity.name.tag.fixture"
+            },
+            "2": {
+              "name": "punctuation.separator.fixture"
+            }
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "scope": "source.rust",
+      "source": "﻿/* 🦀\r\n  /* nested */\r\n*/\r\nfn demo() {\r\n    let s = r##\"👩‍💻\r\nsecond \"# line\"##;\r\n    let t = \"é\\n\";\r\n}\r\n",
+      "tokens": [
+        [0,1,["source.rust"]],
+        [1,3,["source.rust","comment.block.rust"]],
+        [3,6,["source.rust","comment.block.rust"]],
+        [8,10,["source.rust","comment.block.rust"]],
+        [10,12,["source.rust","comment.block.rust","comment.block.rust"]],
+        [12,20,["source.rust","comment.block.rust","comment.block.rust"]],
+        [20,22,["source.rust","comment.block.rust","comment.block.rust"]],
+        [24,26,["source.rust","comment.block.rust"]],
+        [28,30,["source.rust","meta.function.definition.rust","keyword.other.fn.rust"]],
+        [30,31,["source.rust","meta.function.definition.rust"]],
+        [31,35,["source.rust","meta.function.definition.rust","entity.name.function.rust"]],
+        [35,36,["source.rust","meta.function.definition.rust","punctuation.brackets.round.rust"]],
+        [36,37,["source.rust","meta.function.definition.rust","punctuation.brackets.round.rust"]],
+        [37,38,["source.rust","meta.function.definition.rust"]],
+        [38,39,["source.rust","meta.function.definition.rust","punctuation.brackets.curly.rust"]],
+        [41,45,["source.rust"]],
+        [45,48,["source.rust","keyword.other.rust","storage.type.rust"]],
+        [48,49,["source.rust"]],
+        [49,50,["source.rust","variable.other.rust"]],
+        [50,51,["source.rust"]],
+        [51,52,["source.rust","keyword.operator.assignment.equal.rust"]],
+        [52,53,["source.rust"]],
+        [53,54,["source.rust","string.quoted.double.rust","string.quoted.byte.raw.rust"]],
+        [54,56,["source.rust","string.quoted.double.rust","punctuation.definition.string.raw.rust"]],
+        [56,57,["source.rust","string.quoted.double.rust","punctuation.definition.string.rust"]],
+        [57,62,["source.rust","string.quoted.double.rust"]],
+        [64,78,["source.rust","string.quoted.double.rust"]],
+        [78,79,["source.rust","string.quoted.double.rust","punctuation.definition.string.rust"]],
+        [79,81,["source.rust","string.quoted.double.rust","punctuation.definition.string.raw.rust"]],
+        [81,82,["source.rust","punctuation.semi.rust"]],
+        [84,88,["source.rust"]],
+        [88,91,["source.rust","keyword.other.rust","storage.type.rust"]],
+        [91,92,["source.rust"]],
+        [92,93,["source.rust","variable.other.rust"]],
+        [93,94,["source.rust"]],
+        [94,95,["source.rust","keyword.operator.assignment.equal.rust"]],
+        [95,96,["source.rust"]],
+        [96,97,["source.rust","string.quoted.double.rust","punctuation.definition.string.rust"]],
+        [97,99,["source.rust","string.quoted.double.rust"]],
+        [99,100,["source.rust","string.quoted.double.rust","constant.character.escape.rust","constant.character.escape.backslash.rust"]],
+        [100,101,["source.rust","string.quoted.double.rust","constant.character.escape.rust"]],
+        [101,102,["source.rust","string.quoted.double.rust","punctuation.definition.string.rust"]],
+        [102,103,["source.rust","punctuation.semi.rust"]],
+        [105,106,["source.rust","punctuation.brackets.curly.rust"]]
+      ]
+    },
+    {
+      "scope": "source.json.comments",
+      "source": "﻿{\r\n  /* 🦀\r\n     comment */\r\n  \"nested\": [true, {\"key\": \"👩‍💻é\\n\"}],\r\n  // tail\r\n  \"n\": -12.5e2\r\n}\r\n",
+      "tokens": [
+        [0,1,["source.json.comments"]],
+        [1,2,["source.json.comments","meta.structure.dictionary.json.comments","punctuation.definition.dictionary.begin.json.comments"]],
+        [4,6,["source.json.comments","meta.structure.dictionary.json.comments"]],
+        [6,8,["source.json.comments","meta.structure.dictionary.json.comments","comment.block.json.comments","punctuation.definition.comment.json.comments"]],
+        [8,11,["source.json.comments","meta.structure.dictionary.json.comments","comment.block.json.comments"]],
+        [13,26,["source.json.comments","meta.structure.dictionary.json.comments","comment.block.json.comments"]],
+        [26,28,["source.json.comments","meta.structure.dictionary.json.comments","comment.block.json.comments","punctuation.definition.comment.json.comments"]],
+        [30,32,["source.json.comments","meta.structure.dictionary.json.comments"]],
+        [32,33,["source.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments","punctuation.support.type.property-name.begin.json.comments"]],
+        [33,39,["source.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments"]],
+        [39,40,["source.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments","punctuation.support.type.property-name.end.json.comments"]],
+        [40,41,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","punctuation.separator.dictionary.key-value.json.comments"]],
+        [41,42,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments"]],
+        [42,43,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","punctuation.definition.array.begin.json.comments"]],
+        [43,47,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","constant.language.json.comments"]],
+        [47,48,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","punctuation.separator.array.json.comments"]],
+        [48,49,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments"]],
+        [49,50,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","punctuation.definition.dictionary.begin.json.comments"]],
+        [50,51,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments","punctuation.support.type.property-name.begin.json.comments"]],
+        [51,54,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments"]],
+        [54,55,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments","punctuation.support.type.property-name.end.json.comments"]],
+        [55,56,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","punctuation.separator.dictionary.key-value.json.comments"]],
+        [56,57,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments"]],
+        [57,58,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","string.quoted.double.json.comments","punctuation.definition.string.begin.json.comments"]],
+        [58,65,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","string.quoted.double.json.comments"]],
+        [65,67,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","string.quoted.double.json.comments","constant.character.escape.json.comments"]],
+        [67,68,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","string.quoted.double.json.comments","punctuation.definition.string.end.json.comments"]],
+        [68,69,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","meta.structure.dictionary.json.comments","punctuation.definition.dictionary.end.json.comments"]],
+        [69,70,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","meta.structure.array.json.comments","punctuation.definition.array.end.json.comments"]],
+        [70,71,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","punctuation.separator.dictionary.pair.json.comments"]],
+        [73,75,["source.json.comments","meta.structure.dictionary.json.comments"]],
+        [75,77,["source.json.comments","meta.structure.dictionary.json.comments","comment.line.double-slash.js","punctuation.definition.comment.json.comments"]],
+        [77,82,["source.json.comments","meta.structure.dictionary.json.comments","comment.line.double-slash.js"]],
+        [84,86,["source.json.comments","meta.structure.dictionary.json.comments"]],
+        [86,87,["source.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments","punctuation.support.type.property-name.begin.json.comments"]],
+        [87,88,["source.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments"]],
+        [88,89,["source.json.comments","meta.structure.dictionary.json.comments","string.json.comments","support.type.property-name.json.comments","punctuation.support.type.property-name.end.json.comments"]],
+        [89,90,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","punctuation.separator.dictionary.key-value.json.comments"]],
+        [90,91,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments"]],
+        [91,98,["source.json.comments","meta.structure.dictionary.json.comments","meta.structure.dictionary.value.json.comments","constant.numeric.json.comments"]],
+        [100,101,["source.json.comments","meta.structure.dictionary.json.comments","punctuation.definition.dictionary.end.json.comments"]]
+      ]
+    },
+    {
+      "scope": "source.fixture",
+      "source": "😀 <tag:\r\n  tag:>\r\nend\n",
+      "tokens": [
+        [0,3,["source.fixture"]],
+        [3,4,["source.fixture","meta.block.fixture"]],
+        [4,7,["source.fixture","meta.block.fixture","meta.tag.fixture","entity.name.tag.fixture"]],
+        [7,8,["source.fixture","meta.block.fixture","meta.tag.fixture","punctuation.separator.fixture"]],
+        [10,12,["source.fixture","meta.block.fixture"]],
+        [12,15,["source.fixture","meta.block.fixture","meta.tag.fixture","entity.name.tag.fixture"]],
+        [15,16,["source.fixture","meta.block.fixture","meta.tag.fixture","punctuation.separator.fixture"]],
+        [16,17,["source.fixture","meta.block.fixture"]],
+        [19,22,["source.fixture"]]
+      ]
+    }
+  ]
+}

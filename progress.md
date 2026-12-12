@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-12 更新）
 
+### P08 LNG-02 / feat-030 TextMate 逐行增量分词（Issue #384）
+
+- Rust 与 JSONC 接入 Rust 端按 scope 分词，逐词元核对 UTF-16 与完整 scope 栈。多行编辑、取消、降级、切换文档及保存见[验收与复跑](docs/diagnostics/2026-12-12-p08/parity-lng-02-token.md)。
+
+- 下一步的相邻问题。Windows 全量并行时，SRC-06 搜索上限用例曾保留上一次 500 条的结果；基线单独复跑通过。同一轮的局部语法、粘贴与保存验证按 #384 记录。
+
 ### P08 LNG-02 / feat-030 TextMate 声明与引用（Issue #383）
 
 - 按来源和声明序号注册51 个包、89 条声明、84 份离线语法，逐项对账 #252 的 90 条引用并验证缺文件和循环回退。Windows Flutter 资产包复测和固定引擎对拍见[验收记录](docs/diagnostics/2026-12-12-p08/parity-lng-02-grammar.md)。
