@@ -5,10 +5,15 @@
 
 ## Current State（当前状态，2026-12-12 更新）
 
+### P08 LNG-01 / feat-030 文件语言关联（Issue #382）
+
+- 工作台按固定清单识别文件名、路径模式、复合后缀和首行。另存为、重命名、手选别名和重开复测覆盖同一 Rust 文档、正文、撤销及原始编码。[识别与复测](docs/diagnostics/2026-12-12-p08/parity-lng-01-assoc.md)
+- 固定版注册器 74 个 ID、21 个优先级案例及 zsh 别名通过。Windows 工作台专项与既有保存、重命名、窗口标题回归 106 项通过。
+
 ### P08 LNG-01 / feat-030 语言清单（Issue #381）
 
 - 固定 Git 源码的 90 个 manifest 中有 81 条声明、74 个 ID。复跑 74 个上游识别夹具，并对账 4 组重复声明、5 个无配置 ID、P00 运行时独有项和未解析登记。[清单与复测](docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md)
-- P08 主项继续等待阶段前置。清单供 #382 接入打开文件和另存为流程时使用。
+- P08 主项继续等待阶段前置。#382 已使用此清单接入打开文件和另存为流程。
 
 ### P07 / feat-029 矩阵与阶段出口复核（Issue #267）
 
@@ -835,7 +840,7 @@ Issue #13 (LAY-16) verified native Problems resizing, restart, and context-menu 
 - P05.456 / feat-508 完成。单击大纲普通行会选择该行并定位源符号，大纲继续接收键盘输入，退出筛选恢复此前列表选择和焦点。固定版 9 个状态，Windows 发布构建 13 个状态，Linux 发布构建 13 个状态通过。专题 502/502，Flutter 2,108 项通过、2 项跳过。产品 e6321ad 的 CI 46403844389 四项及 Platform Availability 46405829892 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.456-outline-pointer-reveal.md。
 - P05.455 / feat-507 完成。滚动大纲时固定当前展开分支的祖先行，支持分支末端推离、点击揭示原行和 PageUp 可见边界。固定版 12 个状态，Windows 发布构建 27 个状态，Linux 发布构建 24 个状态通过。专题 501/501，Flutter 2,107 项通过、2 项跳过。产品 7d7ff5d 的 CI 46398306629 四项及 Platform Availability 46398299161 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.455-outline-sticky-scroll.md。
 - P05.454 / feat-506 完成。大纲树按 800 ms 键入前缀定位可见符号，支持大小写、超时、回绕和查找结果，保持源光标和选中状态。固定版 31 个状态，Windows/Linux 发布构建各 27 个状态通过。专题 500/500，Flutter 2,106 项通过、2 项跳过。产品 879e899 的 CI 46391848534 四项及 Platform Availability 46391839268 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.454-outline-type-navigation.md。
-- P05.453 / feat-505 完成。大纲 PageUp/PageDown 先聚焦当前视口边缘，到达边缘后按实际视口高度翻页，首尾停住。筛选结果可分页，源光标和选中状态保持。固定版 20 个状态，Windows/Linux 发布构建各 18 个状态通过。专题 499/499，Flutter 2,105 项通过、2 项跳过。产品 ba14451 的 CI 46386661482 四项及 Platform Availability 46386653042 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.453-outline-page-navigation.md。
+- P05.453 / feat-505 完成。大纲 PageUp/PageDown 先聚焦当前视口边缘，到达边缘后按实际视口高度翻页，首尾停住。筛选结果可分页，源光标和选中状态保持。固定版 20 个状态，Windows/Linux 发布构建各 18 个状态通过。专题 499/499，Flutter 2,106 项通过、2 项跳过。产品 ba14451 的 CI 46386661482 四项及 Platform Availability 46386653042 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.453-outline-page-navigation.md。
 - P05.452 / feat-504 完成。大纲查找支持 Up/Down 浏览、恢复草稿、F3 重选并提升当前查询，Enter 或最新项处 Down 交接结果树。复用 100 条有界去重历史。固定版 30 个状态，Windows/Linux 发布构建各 34 个状态通过。专题 494/494，Flutter 2,104 项通过、2 项跳过。产品 3d85097 的 CI 46381213634 四项及 Platform Availability 46381206433 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.452-outline-find-history.md。
 - P05.451 / feat-503 完成。大纲查找定位匹配行。输入框用 Down 或 Enter 交接结果树焦点，查找继续打开，空结果同样可接收焦点。筛选关闭恢复原行，高亮关闭保留当前行，运行中切换模式的焦点恢复已验证。固定版 32 个适用状态，Windows/Linux 发布构建各 39 个状态通过。专题 478/478，Flutter 2,103 项通过、2 项跳过。产品 2e116b3 的 CI 46375995489 四项及 Platform Availability 46375989736 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.451-outline-find-focus.md。
 - P05.450 / feat-502 完成。大纲方向键和 Home/End 移动行焦点，左右方向遵循树层级和折叠状态。Space 定位并保留树焦点，Enter 定位并聚焦编辑器。长列表可揭示此前未构建的行。固定版 24 个适用状态，Windows/Linux 发布构建各 28 个状态通过。专题 476/476，Flutter 2,101 项通过、2 项跳过。产品 dbca9e5 的 CI 46371182768 四项及 Platform Availability 46371177795 Windows/Linux 通过。macOS 实机暂缓。 详见 docs/diagnostics/2026-11-30-p05/p05.450-outline-keyboard.md。

@@ -1,0 +1,23 @@
+[
+  {"path":"project/Dockerfile","firstLine":"#!/usr/bin/env python3","expected":"dockerfile"},
+  {"path":"project/.github/hooks/setup.json","expected":"jsonc"},
+  {"path":"project/elsewhere/setup.json","expected":"json"},
+  {"path":"project/.CLAUDE/RULES/STYLE.MD","expected":"instructions"},
+  {"path":"project/.claude/rules/nested/style.md","expected":"instructions"},
+  {"path":"project/elsewhere/style.md","expected":"markdown"},
+  {"path":"project/.git/config","expected":"properties"},
+  {"path":"project/config","expected":"plaintext"},
+  {"path":"project/brief.AGENT.MD","firstLine":"#!/bin/bash","expected":"chatagent"},
+  {"path":"project/copilot-instructions.md","expected":"instructions"},
+  {"path":"project/COMPOSE.PROD.YAML","expected":"dockercompose"},
+  {"path":"project/README.R","expected":"r"},
+  {"path":"project/sample.h","expected":"cpp"},
+  {"path":"project/Jenkinsfile.qa","expected":"groovy"},
+  {"path":"project/tool","firstLine":"﻿#!/usr/bin/env python3","expected":"python"},
+  {"path":"project/script.txt","firstLine":"#!/bin/bash","expected":"plaintext"},
+  {"path":"project/style.md","firstLine":"#!/bin/bash","expected":"markdown"},
+  {"path":"project/notes.unknown","firstLine":"😀 text","expected":"plaintext"},
+  {"path":"project/sample.js","expected":"javascript"},
+  {"path":"project/sample.JSX","expected":"javascriptreact"},
+  {"path":"project/sample.TSX","expected":"typescriptreact"}
+]

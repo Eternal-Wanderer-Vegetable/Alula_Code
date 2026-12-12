@@ -4,7 +4,10 @@ Last Updated: 2026-12-12
 
 ## Current Objective
 
-P08 / LNG-01 的 Issue #381 已交付语言清单、74 个固定版识别夹具和 P00 差异。下一切片 #382 从文档的复跑命令和夹具起步。P08 阶段前置及桌面验收见 docs/03。[验收证据](docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md)
+P08 / LNG-01 的 #382 已交付文件和首行到语言模式的映射，复跑了 #381 的 74 个夹具。打开、另存为、Explorer 重命名和重开使用同一份随附清单。[识别与复测](docs/diagnostics/2026-12-12-p08/parity-lng-01-assoc.md)
+
+- 涉及 `app/lib/editor/bundled_language_associations.dart`、`app/lib/workbench/workbench_page.dart` 和 `app/test/parity_lng_01_assoc_test.dart`。
+- P08 父项仍等待阶段前置，桌面实机对照待补。下一步先核对 #382 的 PR 检查和合入状态，再按 P08 总览和 docs/03 选择下一项。
 
 
 P07 阶段验收（Issue #267）已完成 27 行、91 个切片的基线复核。[P07 验收账本](docs/diagnostics/2026-12-12-p07/p07-stage-exit.md) 保留原始覆盖、复测和 N.2 记录。P05 前置及跨平台实测缺口仍在，feat-029 保持 in-progress。

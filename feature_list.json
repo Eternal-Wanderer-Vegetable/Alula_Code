@@ -404,7 +404,7 @@
         "feat-029"
       ],
       "status": "not-started",
-      "evidence": "#381 / parity-lng-01-catalog：固定版 90 个 manifest、81 条声明、74 个语言 ID 及同 ID 原值合并。固定版 74 个识别夹具通过，P00 运行时和未知项逐项登记。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md。",
+      "evidence": "#381 / parity-lng-01-catalog：固定版 90 个 manifest、81 条声明、74 个语言 ID 及同 ID 原值合并。固定版 74 个识别夹具通过，P00 运行时和未知项逐项登记。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-catalog.md。#382 / parity-lng-01-assoc 接入打开、另存为、重命名和重开，固定版 21 个优先级夹具及 zsh 别名通过，Windows 工作台及既有回归专项 106 项通过。证据见 docs/diagnostics/2026-12-12-p08/parity-lng-01-assoc.md。",
       "track": "vscode-builtin-parity",
       "phase": "P08"
     },
@@ -6510,7 +6510,7 @@
       "status": "done",
       "track": "vscode-builtin-parity",
       "phase": "P05",
-      "evidence": "大纲 PageUp/PageDown 先聚焦当前视口边缘，到达边缘后按实际视口高度翻页，首尾停住。筛选结果可分页，源光标和选中状态保持。固定版 20 个状态，Windows/Linux 发布构建各 18 个状态通过。专题 499/499，Flutter 2,105 项通过、2 项跳过。产品 ba14451 的 CI 46386661482 四项及 Platform Availability 46386653042 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.453-outline-page-navigation.md"
+      "evidence": "大纲 PageUp/PageDown 先聚焦当前视口边缘，到达边缘后按实际视口高度翻页，首尾停住。筛选结果可分页，源光标和选中状态保持。固定版 20 个状态，Windows/Linux 发布构建各 18 个状态通过。专题 499/499，Flutter 2,106 项通过、2 项跳过。产品 ba14451 的 CI 46386661482 四项及 Platform Availability 46386653042 Windows/Linux 通过。macOS 实机暂缓。 docs/diagnostics/2026-11-30-p05/p05.453-outline-page-navigation.md"
     },
     {
       "id": "feat-506",
