@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../editor/rust_text_input_field.dart';
 import 'workbench_colors.dart';
+import '../theme/workbench_typography.dart';
 
 EditorInputColors workbenchEditorInputColors(WorkbenchColors colors) => (
       cursor: colors['editorCursor.foreground'] ?? colors.foreground,
@@ -40,24 +41,19 @@ EditorInputColors workbenchEditorInputColors(WorkbenchColors colors) => (
   );
 }
 
+/// Editor tab label: workbench UI font at 13 px on every desktop platform
+/// (`editortabscontrol.css`, measured; see docs/12-字体规范.md).
 TextStyle workbenchEditorTabLabelStyle(
   TargetPlatform platform, {
   bool auxiliary = false,
 }) =>
-    switch (platform) {
-      TargetPlatform.windows => const TextStyle(
-          fontSize: 13,
-          fontStyle: FontStyle.normal,
-          letterSpacing: 0,
-        ),
-      TargetPlatform.linux => const TextStyle(
-          fontFamily: 'sans-serif',
-          fontSize: 13,
-          fontStyle: FontStyle.normal,
-          letterSpacing: 0,
-        ),
-      _ => TextStyle(fontSize: auxiliary ? 13 : 12),
-    };
+    TextStyle(
+      fontFamily: WorkbenchFonts.uiFamily(platform),
+      fontFamilyFallback: WorkbenchFonts.uiFallback(platform),
+      fontSize: WorkbenchFontSizes.base,
+      fontStyle: FontStyle.normal,
+      letterSpacing: 0,
+    );
 
 const workbenchEditorDecoration = InputDecoration(
   border: InputBorder.none,
@@ -65,25 +61,11 @@ const workbenchEditorDecoration = InputDecoration(
   contentPadding: EdgeInsets.only(right: 8),
 );
 
+/// Default editor body style (`EDITOR_FONT_DEFAULTS`, docs/12-字体规范.md).
 TextStyle workbenchEditorTextStyle(
         TargetPlatform platform, WorkbenchColors colors) =>
-    TextStyle(
-      fontFamily: switch (platform) {
-        TargetPlatform.windows => 'Consolas',
-        TargetPlatform.macOS => 'Menlo',
-        _ => 'monospace',
-      },
-      fontSize: 14,
-      height: platform == TargetPlatform.macOS ? 1.5 : 19 / 14,
-      // The same editor line box is used under both Material themes.
-      leadingDistribution: switch (platform) {
-        TargetPlatform.windows ||
-        TargetPlatform.linux =>
-          TextLeadingDistribution.even,
-        _ => null,
-      },
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0,
+    WorkbenchFonts.editorText(
+      platform: platform,
       color: colors['editor.foreground'] ?? colors.foreground,
     );
 

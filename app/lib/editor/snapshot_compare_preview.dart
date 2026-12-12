@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'diff_view_model.dart';
 import 'diff_revert_plan.dart';
+import '../theme/workbench_typography.dart';
 
 class SnapshotComparePresentation {
   const SnapshotComparePresentation({
@@ -205,8 +206,9 @@ class SnapshotComparePreview extends StatelessWidget {
                             child: SelectableText(
                               original,
                               key: ValueKey('$keyPrefix-original-text'),
-                              style: const TextStyle(
-                                fontFamily: 'monospace',
+                              style: TextStyle(
+                                fontFamily: WorkbenchFonts.editorFamily(),
+                                fontFamilyFallback: WorkbenchFonts.editorFallback(),
                                 fontSize: 12,
                               ),
                             ),
@@ -257,9 +259,10 @@ class SnapshotComparePreview extends StatelessWidget {
                       row.originalLineNumber?.toString() ?? '',
                       key: ValueKey('$keyPrefix-original-line-${row.rowIndex}'),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Color(0xFF9299A5),
-                        fontFamily: 'monospace',
+                        fontFamily: WorkbenchFonts.editorFamily(),
+                        fontFamilyFallback: WorkbenchFonts.editorFallback(),
                         fontSize: 12,
                       ),
                     ),
@@ -292,9 +295,10 @@ class SnapshotComparePreview extends StatelessWidget {
                   row.originalText ?? '',
                   key: ValueKey('$keyPrefix-original-text-${row.rowIndex}'),
                   maxLines: 1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Color(0xFFD4D8DE),
-                    fontFamily: 'monospace',
+                    fontFamily: WorkbenchFonts.editorFamily(),
+                    fontFamilyFallback: WorkbenchFonts.editorFallback(),
                     fontSize: 12,
                   ),
                 ),
@@ -379,9 +383,10 @@ class SnapshotComparePreview extends StatelessWidget {
                 lineNumber?.toString() ?? '',
                 key: ValueKey('$keyPrefix-$side-line-$rowIndex'),
                 textAlign: TextAlign.right,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Color(0xFF9299A5),
-                  fontFamily: 'monospace',
+                  fontFamily: WorkbenchFonts.editorFamily(),
+                  fontFamilyFallback: WorkbenchFonts.editorFallback(),
                   fontSize: 12,
                 ),
               ),
@@ -394,9 +399,10 @@ class SnapshotComparePreview extends StatelessWidget {
                   text ?? '',
                   key: ValueKey('$keyPrefix-$side-text-$rowIndex'),
                   maxLines: 1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Color(0xFFD4D8DE),
-                    fontFamily: 'monospace',
+                    fontFamily: WorkbenchFonts.editorFamily(),
+                    fontFamilyFallback: WorkbenchFonts.editorFallback(),
                     fontSize: 12,
                   ),
                 ),

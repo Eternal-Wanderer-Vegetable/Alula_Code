@@ -3811,3 +3811,11 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 - 精确 SHA hosted PR CI 44458105550 四 job 全成功。Platform Availability 44458098337 的 Linux/Windows 全部通过 clipboard、DnD、启动/生命周期；app artifacts Linux 14499066375、Windows 14499032569，DnD diagnostics Linux 14498902887、Windows 14498649717。macOS hosted job 记录时仍运行且未等待；macOS 实机验证按政策暂留，不计通过。
 - GitNexus 产品扫描为 18 files/18 symbols、MEDIUM、1 条映射流程；CLI 省略 3 项，editorSegmentIndex 的 context 有错配。Closeout 文档 latest fresh-index 扫描为 6 files/1 symbol、MEDIUM/1 flow；重复增量重建曾为 LOW/0。累积 compare-main 最后 fresh-index 是 740 files/1755 symbols/76 flows、CRITICAL 且 LISTING CAPPED；重复 fresh reindex 的符号数在 1465–1755 间变化。风险保留，详见 p05.93-breadcrumb-symbol-path.md 与 p05.93-hosted-verification.json。
 - P05.93 / feat-145 已 done；LAY-11/CMD-06 与 P05 父阶段仍 open。feature_list 当前没有其他 P05 子项，P06 依赖 P05；下一步先从 docs/03 的剩余差异定义一个有验收标准的 P05 子切片，再开工。
+
+## P05.514 / feat-614 工作台字体族与字号对齐（2026-12-12）
+
+- 问题：Alula 只有中文界面，而此前对照只核对了拉丁文本；中文字形落到操作系统回退（本机为 Noto Sans SC），并且 30 处 `fontFamily: 'monospace'` 在 Windows/macOS 上不被 Flutter 解析，静默回落为比例字体。
+- 参考实测：固定 Code-OSS 4bda7217，中文包 MS-CEINTL.vscode-language-pack-zh-hans 1.131.0 只含翻译、不含字体；字体由核心 `style.css` 的 `:lang(zh-Hans)` 决定。CDP 实测 UI 中文为 Microsoft YaHei、编辑器中文为 NSimSun；各部位字号（基准 13、状态栏 12、视图标题 12/600、键帽 11、菜单 13）见 `docs/12-字体规范.md`。
+- 实现：`app/lib/theme/workbench_typography.dart` 为唯一字体来源，主窗与辅助窗主题套用；编辑器、差异/合并/预览、比较与模态编辑器、Explorer 标题、标签、状态栏、菜单与窗口标题改用 token；菜单栏按钮内边距按参考改为 8。守护测试 `app/test/workbench_typography_test.dart` 禁止在 `app/lib` 写字面字体族名。
+- 验证（Windows，`bash init.sh`）：cargo fmt --check、cargo test、clippy -D warnings、build_core 全部通过；flutter analyze 0 issues；flutter test 2,896 通过、56 跳过、2 失败（parity_cfg_07 窗口标题模板与 parity_thm_08 产品图标字体源顺序；未修改的 main 在本机同样 3/3 失败，main CI 通过，属本机环境问题）。未改 Rust/ABI。
+- 待验证：macOS/Linux 参考实测、预览类界面字号、Release 像素复拍；菜单栏缺少溢出折叠；`editor.fontFamily` 设置尚未接入渲染（见 docs/12 §5）。

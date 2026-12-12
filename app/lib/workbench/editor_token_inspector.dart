@@ -9,6 +9,7 @@ import 'editor_presentation.dart';
 import 'semantic_token_theme.dart';
 import 'textmate_theme.dart';
 import 'workbench_colors.dart';
+import '../theme/workbench_typography.dart';
 
 typedef _Token = Map<String, Object?>;
 typedef _Field = ({String label, String value});
@@ -79,7 +80,9 @@ class EditorTokenInspector extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: bodyColor,
-                            fontFamily: 'monospace',
+                            fontFamily: WorkbenchFonts.monospaceFamily(),
+                            fontFamilyFallback:
+                                WorkbenchFonts.monospaceFallback(),
                             fontWeight: FontWeight.w600,
                           ),
                         ),

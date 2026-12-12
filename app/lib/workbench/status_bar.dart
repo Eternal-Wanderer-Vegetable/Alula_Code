@@ -7,6 +7,7 @@ import 'workbench_colors.dart';
 import 'package:flutter/services.dart';
 
 import 'layout_model.dart';
+import '../theme/workbench_typography.dart';
 
 enum WbSyncState { idle, synced, mismatch, error }
 
@@ -278,7 +279,7 @@ class AlulaStatusBar extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11),
+                    style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
                   ),
                 ),
                 Expanded(
@@ -289,7 +290,7 @@ class AlulaStatusBar extends StatelessWidget {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.right,
-                    style: const TextStyle(fontSize: 11),
+                    style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
                   ),
                 ),
                 if (onToggleProblems case final toggleProblems?) ...[
@@ -344,7 +345,7 @@ class AlulaStatusBar extends StatelessWidget {
                       message: '选择缩进',
                       child: Text(
                         indentationLabel!,
-                        style: const TextStyle(fontSize: 11),
+                        style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
                       ),
                     ),
                   ),
@@ -359,7 +360,7 @@ class AlulaStatusBar extends StatelessWidget {
                       message: encodingTooltip ?? '文件编码',
                       child: Text(
                         encodingLabel!,
-                        style: const TextStyle(fontSize: 11),
+                        style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
                       ),
                     ),
                   ),
@@ -374,7 +375,7 @@ class AlulaStatusBar extends StatelessWidget {
                       message: '行尾格式',
                       child: Text(
                         lineEndingLabel!,
-                        style: const TextStyle(fontSize: 11),
+                        style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
                       ),
                     ),
                   ),
@@ -389,7 +390,7 @@ class AlulaStatusBar extends StatelessWidget {
                       message: '启用插入模式',
                       child: Text(
                         'OVR',
-                        style: TextStyle(fontSize: 11),
+                        style: TextStyle(fontSize: WorkbenchFontSizes.statusBar),
                       ),
                     ),
                   ),
@@ -405,7 +406,7 @@ class AlulaStatusBar extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(_resourceLabel,
                             style:
-                                TextStyle(color: _resourceColor, fontSize: 11)),
+                                TextStyle(color: _resourceColor, fontSize: WorkbenchFontSizes.statusBar)),
                       ],
                     ),
                   ),
@@ -468,7 +469,7 @@ class AlulaStatusBar extends StatelessWidget {
         const SizedBox(width: 3),
         Text(
           _packProblemCount(count),
-          style: const TextStyle(fontSize: 11),
+          style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
         ),
       ],
     );

@@ -4,6 +4,8 @@ Last Updated: 2026-12-12
 
 ## Current Objective
 
+字体对齐对应 P05.514 / feat-614，分支 `codex/workbench-fonts`。字体规范 [docs/12-字体规范.md](docs/12-字体规范.md) 是唯一依据，实现位于 `app/lib/theme/workbench_typography.dart`，守护测试 `app/test/workbench_typography_test.dart`。参考实测脚本与数据在 `docs/diagnostics/2026-12-12-fonts/`。后续：macOS/Linux 参考实测、预览类界面（Git 补丁、快照比较、批量编辑、合并、大文件视口、Peek）字号与布局对照、Release 像素复拍、菜单栏溢出折叠、`editor.fontFamily` 设置接入。
+
 - Issue #266 交付面包屑符号排序、种类筛选和配置变化时的回焦。[验收与复测](docs/diagnostics/2026-12-11-p07/parity-cfg-07-breadcrumb-symbol-picker.md)
 - 核对 #266 独立 PR 的最终 CI、合并和 issue 关闭，并核对 #200–#266 的 PR 独立性与合并顺序。
 

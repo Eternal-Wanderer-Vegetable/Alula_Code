@@ -27,18 +27,11 @@ import 'multi_selection.dart';
 import 'occurrence_search.dart' show defaultMultiCursorLimit;
 import 'text_drag_drop.dart';
 import 'rust_text_input_window.dart';
+import '../theme/workbench_typography.dart';
 
-/// Cross-platform monospace choices for code points absent from the primary
-/// editor font. Flutter continues through this list to its platform fallback.
-const List<String> editorFontFamilyFallbacks = [
-  'Cascadia Code',
-  'Consolas',
-  'Menlo',
-  'SF Mono',
-  'Noto Sans Mono',
-  'DejaVu Sans Mono',
-  'monospace',
-];
+/// Editor fallbacks for the current platform: the rest of VS Code's default
+/// `editor.fontFamily` plus the zh-Hans CJK face (docs/12-字体规范.md).
+List<String> get editorFontFamilyFallbacks => WorkbenchFonts.editorFallback();
 
 class _SyntaxTextEditingController extends TextEditingController {
   _SyntaxTextEditingController.fromValue(super.value) : super.fromValue();
@@ -2904,7 +2897,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       foldedRanges: foldLayout.collapsedRanges,
     );
     final requestedStyle =
-        widget.style ?? const TextStyle(fontFamily: 'monospace');
+        widget.style ?? TextStyle(fontFamily: WorkbenchFonts.editorFamily());
     final editorStyle = requestedStyle.copyWith(
       fontFamilyFallback: widget.fontFamilyFallback ??
           requestedStyle.fontFamilyFallback ??

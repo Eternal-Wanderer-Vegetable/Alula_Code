@@ -10,6 +10,7 @@ import 'git_diff_patch.dart';
 import 'git_diff_unchanged_regions_projection.dart';
 import 'git_diff_whitespace_projection.dart';
 import 'git_diff_word_highlights.dart';
+import '../theme/workbench_typography.dart';
 
 enum GitDiffPatchPresentation { inline, sideBySide }
 
@@ -439,8 +440,9 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
         child: SelectableText(
           widget.patch,
           key: const ValueKey('git-diff-raw-fallback'),
-          style: const TextStyle(
-            fontFamily: 'monospace',
+          style: TextStyle(
+            fontFamily: WorkbenchFonts.editorFamily(),
+            fontFamilyFallback: WorkbenchFonts.editorFallback(),
             fontSize: 11,
             height: 1.4,
           ),
@@ -536,9 +538,10 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
             child: Text(
               '… 展开剩余 ${row.hiddenLineCount} 行未变更内容',
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Color(0xFF9CDCFE),
-                fontFamily: 'monospace',
+                fontFamily: WorkbenchFonts.editorFamily(),
+                fontFamilyFallback: WorkbenchFonts.editorFallback(),
                 fontSize: 10,
               ),
             ),
@@ -621,7 +624,8 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
           maxLines: 1,
           style: TextStyle(
             color: color,
-            fontFamily: 'monospace',
+            fontFamily: WorkbenchFonts.editorFamily(),
+            fontFamilyFallback: WorkbenchFonts.editorFallback(),
             fontSize: 11,
             height: 1.4,
           ),
@@ -733,7 +737,8 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: textColor,
-                fontFamily: 'monospace',
+                fontFamily: WorkbenchFonts.editorFamily(),
+                fontFamilyFallback: WorkbenchFonts.editorFallback(),
                 fontSize: 10,
               ),
             ),
@@ -760,9 +765,10 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
           number?.toString() ?? '',
           textAlign: TextAlign.right,
           maxLines: 1,
-          style: const TextStyle(
+          style: TextStyle(
             color: Color(0xFF858B95),
-            fontFamily: 'monospace',
+            fontFamily: WorkbenchFonts.editorFamily(),
+            fontFamilyFallback: WorkbenchFonts.editorFallback(),
             fontSize: 10,
             height: 1.4,
           ),
@@ -780,7 +786,8 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
   }) {
     final textStyle = TextStyle(
       color: color,
-      fontFamily: 'monospace',
+      fontFamily: WorkbenchFonts.editorFamily(),
+      fontFamilyFallback: WorkbenchFonts.editorFallback(),
       fontSize: 11,
       height: 1.4,
     );
@@ -987,7 +994,8 @@ class _GitDiffPatchRow extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: textColor,
-              fontFamily: 'monospace',
+              fontFamily: WorkbenchFonts.editorFamily(),
+              fontFamilyFallback: WorkbenchFonts.editorFallback(),
               fontSize: 11,
               height: 1.4,
             ),
@@ -1019,7 +1027,8 @@ class _GitDiffPatchRow extends StatelessWidget {
           maxLines: 1,
           style: TextStyle(
             color: color,
-            fontFamily: 'monospace',
+            fontFamily: WorkbenchFonts.editorFamily(),
+            fontFamilyFallback: WorkbenchFonts.editorFallback(),
             fontSize: 10,
             height: 1.4,
           ),
@@ -1037,7 +1046,8 @@ class _GitDiffPatchRow extends StatelessWidget {
   }) {
     final textStyle = TextStyle(
       color: color,
-      fontFamily: 'monospace',
+      fontFamily: WorkbenchFonts.editorFamily(),
+      fontFamilyFallback: WorkbenchFonts.editorFallback(),
       fontSize: 11,
       height: 1.4,
     );

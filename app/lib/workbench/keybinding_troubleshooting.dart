@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 
 import 'keybindings.dart';
+import '../theme/workbench_typography.dart';
 
 const toggleKeybindingsLogCommandId = 'workbench.action.toggleKeybindingsLog';
 
@@ -183,7 +184,7 @@ class KeybindingTroubleshootingPanel extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(14, 5, 14, 8),
                           child: SelectableText(
                             entries[entries.length - index - 1],
-                            style: const TextStyle(fontFamily: 'monospace'),
+                            style: WorkbenchFonts.monospaceText(),
                           ),
                         ),
                       ),
