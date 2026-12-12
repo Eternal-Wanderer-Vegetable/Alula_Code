@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/explorer_preview.dart';
+import 'helpers/file_paths.dart';
 import 'helpers/save_chord.dart';
 
 Future<void> _pressAddCursorVertical(
@@ -761,7 +762,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-multicursor-range');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     const prefix = 'foo';
@@ -1031,7 +1032,7 @@ void main() {
     final temp = Directory.systemTemp.createTempSync('alula-box-selection');
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(temp));
     });
     final workspace = Directory('${temp.path}/workspace')..createSync();
     final file = File('${workspace.path}/sample.txt')

@@ -1,0 +1,707 @@
+﻿{
+    "processId":  2348,
+    "osCaption":  "Microsoft Windows Server 2025 Datacenter",
+    "osVersion":  "10.0.26100",
+    "osBuildNumber":  "26100",
+    "clientWidth":  1028,
+    "clientHeight":  711,
+    "dpi":  96,
+    "windowVisible":  true,
+    "screenshot":  "D:\\a\\_temp\\alula-windows-client.png",
+    "sha256":  "ae3d4387125f5bb554d004d030e74adce4f21f019ef5697ac11766fea68e50d8",
+    "systemUsesLightTheme":  true,
+    "appsUseLightTheme":  true,
+    "uiAutomationAvailable":  true,
+    "uiAutomationSkipped":  false,
+    "uiAutomationElementCount":  3,
+    "accessibleNameCount":  2,
+    "accessibleNames":  [
+                            "alula-msaa-editor.txt - Alula Code",
+                            "FLUTTERVIEW"
+                        ],
+    "uiAutomationRoots":  [
+                              {
+                                  "target":  "topLevelWindow",
+                                  "elementCount":  2,
+                                  "accessibleNameCount":  2,
+                                  "accessibleNames":  [
+                                                          "alula-msaa-editor.txt - Alula Code",
+                                                          "FLUTTERVIEW"
+                                                      ],
+                                  "elements":  [
+                                                   {
+                                                       "name":  "alula-msaa-editor.txt - Alula Code",
+                                                       "automationId":  "",
+                                                       "className":  "FLUTTER_RUNNER_WIN32_WINDOW",
+                                                       "frameworkId":  "Win32",
+                                                       "controlType":  "ControlType.Window",
+                                                       "localizedControlType":  "window",
+                                                       "isControlElement":  true,
+                                                       "isContentElement":  true
+                                                   },
+                                                   {
+                                                       "name":  "FLUTTERVIEW",
+                                                       "automationId":  "",
+                                                       "className":  "FLUTTERVIEW",
+                                                       "frameworkId":  "Win32",
+                                                       "controlType":  "ControlType.Pane",
+                                                       "localizedControlType":  "pane",
+                                                       "isControlElement":  true,
+                                                       "isContentElement":  true
+                                                   }
+                                               ],
+                                  "error":  null
+                              },
+                              {
+                                  "target":  "flutterChildWindow",
+                                  "elementCount":  1,
+                                  "accessibleNameCount":  1,
+                                  "accessibleNames":  [
+                                                          "FLUTTERVIEW"
+                                                      ],
+                                  "elements":  [
+                                                   {
+                                                       "name":  "FLUTTERVIEW",
+                                                       "automationId":  "",
+                                                       "className":  "FLUTTERVIEW",
+                                                       "frameworkId":  "Win32",
+                                                       "controlType":  "ControlType.Pane",
+                                                       "localizedControlType":  "pane",
+                                                       "isControlElement":  true,
+                                                       "isContentElement":  true
+                                                   }
+                                               ],
+                                  "error":  null
+                              }
+                          ],
+    "uiAutomationError":  null,
+    "msaaAvailable":  true,
+    "msaaEditorFocusRequested":  true,
+    "msaaRoots":  [
+                      {
+                          "target":  "topLevelWindow",
+                          "hresult":  "0x00000000",
+                          "rootName":  "alula-msaa-editor.txt - Alula Code",
+                          "rootNameError":  null,
+                          "childCount":  1,
+                          "children":  [
+                                           {
+                                               "Path":  "1",
+                                               "ChildId":  1,
+                                               "Name":  null,
+                                               "Role":  null,
+                                               "Value":  null,
+                                               "State":  0,
+                                               "ChildCount":  0,
+                                               "Error":  "Value does not fall within the expected range."
+                                           }
+                                       ],
+                          "error":  null
+                      },
+                      {
+                          "target":  "flutterChildWindow",
+                          "hresult":  "0x00000000",
+                          "rootName":  null,
+                          "rootNameError":  null,
+                          "childCount":  1,
+                          "children":  [
+                                           {
+                                               "Path":  "1.1.1.1.1.1.1.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  6,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.1.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.2",
+                                               "ChildId":  2,
+                                               "Name":  "",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.3",
+                                               "ChildId":  3,
+                                               "Name":  "后退. 后退 (Alt+Arrow Left)",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.4",
+                                               "ChildId":  4,
+                                               "Name":  "前进. 前进 (Alt+Arrow Right)",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.5.1",
+                                               "ChildId":  1,
+                                               "Name":  "alula-msaa-editor.txt - Alula Code",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.5",
+                                               "ChildId":  5,
+                                               "Name":  "命令中心，当前窗口：alula-msaa-editor.txt - Alula Code. alula-msaa-editor.txt - Alula Code",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.6",
+                                               "ChildId":  6,
+                                               "Name":  "",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.7",
+                                               "ChildId":  7,
+                                               "Name":  "自定义布局…",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.8",
+                                               "ChildId":  8,
+                                               "Name":  "切换主侧栏",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.9",
+                                               "ChildId":  9,
+                                               "Name":  "切换面板",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.10",
+                                               "ChildId":  10,
+                                               "Name":  "切换次侧栏",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.11",
+                                               "ChildId":  11,
+                                               "Name":  "资源管理器",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145730,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.12",
+                                               "ChildId":  12,
+                                               "Name":  "搜索",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.13",
+                                               "ChildId":  13,
+                                               "Name":  "大纲",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.14",
+                                               "ChildId":  14,
+                                               "Name":  "源代码管理",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.15",
+                                               "ChildId":  15,
+                                               "Name":  "Accounts",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3146752,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.16",
+                                               "ChildId":  16,
+                                               "Name":  "Manage",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3146752,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17.1",
+                                               "ChildId":  1,
+                                               "Name":  "打开文件夹",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17.2.1",
+                                               "ChildId":  1,
+                                               "Name":  "全部保存    Ctrl+K S",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17.2.2",
+                                               "ChildId":  2,
+                                               "Name":  "打开的编辑器排序",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3146752,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17.2",
+                                               "ChildId":  2,
+                                               "Name":  "打开的编辑器",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  2,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17.3.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17.3",
+                                               "ChildId":  3,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17.4",
+                                               "ChildId":  4,
+                                               "Name":  "时间线",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.17",
+                                               "ChildId":  17,
+                                               "Name":  "资源管理器\n点击右上角图标打开文件夹",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  4,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.18",
+                                               "ChildId":  18,
+                                               "Name":  "",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.1.1",
+                                               "ChildId":  1,
+                                               "Name":  "alula-msaa-editor.txt. alula-msaa-editor.txt",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145730,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.2.1",
+                                               "ChildId":  1,
+                                               "Name":  "拆分编辑器",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.2.2",
+                                               "ChildId":  2,
+                                               "Name":  "补全    Ctrl+Space",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.2.3",
+                                               "ChildId":  3,
+                                               "Name":  "校验一致性",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.2.4",
+                                               "ChildId":  4,
+                                               "Name":  "更多操作",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3146752,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.2",
+                                               "ChildId":  2,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  4,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3.1",
+                                               "ChildId":  1,
+                                               "Name":  "D:\\",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3.2",
+                                               "ChildId":  2,
+                                               "Name":  " › ",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3.3",
+                                               "ChildId":  3,
+                                               "Name":  "a",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3.4",
+                                               "ChildId":  4,
+                                               "Name":  " › ",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3.5",
+                                               "ChildId":  5,
+                                               "Name":  "_temp",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3.6",
+                                               "ChildId":  6,
+                                               "Name":  " › ",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3.7",
+                                               "ChildId":  7,
+                                               "Name":  "alula-msaa-editor.txt",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.3",
+                                               "ChildId":  3,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  7,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.4.1",
+                                               "ChildId":  1,
+                                               "Name":  "alula-msaa-editor.txt 主编辑器",
+                                               "Role":  "42",
+                                               "Value":  "Alula MSAA editor smoke.\n",
+                                               "State":  3145732,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19.4",
+                                               "ChildId":  4,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.19",
+                                               "ChildId":  19,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  4,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.20",
+                                               "ChildId":  20,
+                                               "Name":  "",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.21",
+                                               "ChildId":  21,
+                                               "Name":  "",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.22.1",
+                                               "ChildId":  1,
+                                               "Name":  "没有问题",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.22.2",
+                                               "ChildId":  2,
+                                               "Name":  "空格: 4. 选择缩进",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.22.3",
+                                               "ChildId":  3,
+                                               "Name":  "UTF-8. UTF-8",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.22.4",
+                                               "ChildId":  4,
+                                               "Name":  "LF. 行尾格式",
+                                               "Role":  "41",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.22.5",
+                                               "ChildId":  5,
+                                               "Name":  "通知",
+                                               "Role":  "43",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  0,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1.22",
+                                               "ChildId":  22,
+                                               "Name":  "已连接 Rust 核心 v63\nLSP 未启动 · 标签 1 · ABI v63 · 同步 0 次",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  5,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  22,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1.1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           },
+                                           {
+                                               "Path":  "1",
+                                               "ChildId":  1,
+                                               "Name":  "",
+                                               "Role":  "20",
+                                               "Value":  "",
+                                               "State":  3145728,
+                                               "ChildCount":  1,
+                                               "Error":  null
+                                           }
+                                       ],
+                          "error":  null
+                      }
+                  ],
+    "msaaError":  null,
+    "wmClosePosted":  true,
+    "closeTimedOut":  false,
+    "gracefulClose":  true,
+    "exitCode":  0
+}

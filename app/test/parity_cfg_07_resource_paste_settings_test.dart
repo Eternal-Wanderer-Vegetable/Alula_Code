@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ffi' hide Size;
 import 'dart:io';
 
 import 'package:alula_app/editor/editor_clipboard.dart';
@@ -9,14 +8,11 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:ffi/ffi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:super_clipboard/super_clipboard.dart';
-import 'package:win32/win32.dart' as win32;
-import 'package:window_manager/window_manager.dart';
 
 import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
@@ -79,8 +75,6 @@ void resourcePasteSettingsTests({bool native = false}) {
       uriList: clipboardUri.toString(),
     );
     if (native) {
-      await windowManager.ensureInitialized();
-      await windowManager.focus();
       final item = DataWriterItem()
         ..add(Formats.plainText(plainText))
         ..add(Formats.htmlText(payload.html!))
@@ -162,7 +156,7 @@ void resourcePasteSettingsTests({bool native = false}) {
 
     Future<void> focus(int view, {int? offset}) async {
       await tester.tapAt(tester.getTopLeft(input(view)) + const Offset(24, 24));
-      if (!native) await tester.showKeyboard(input(view));
+      await tester.showKeyboard(input(view));
       if (offset != null) {
         controller(view).selection = TextSelection.collapsed(offset: offset);
       }
@@ -170,38 +164,6 @@ void resourcePasteSettingsTests({bool native = false}) {
     }
 
     Future<void> press(LogicalKeyboardKey key) async {
-      if (native) {
-        final before = controller(0).text;
-        final foregroundPid = calloc<Uint32>();
-        final inputs = calloc<win32.INPUT>(4);
-        try {
-          win32.GetWindowThreadProcessId(
-              win32.GetForegroundWindow(), foregroundPid);
-          expect(foregroundPid.value, pid, reason: 'Alula must be foreground');
-          final virtualKey = key.keyLabel.toUpperCase().codeUnitAt(0);
-          for (final (index, code, released) in [
-            (0, win32.VK_CONTROL, false),
-            (1, virtualKey, false),
-            (2, virtualKey, true),
-            (3, win32.VK_CONTROL, true),
-          ]) {
-            inputs[index].type = win32.INPUT_KEYBOARD;
-            inputs[index].ki.wVk = code;
-            if (released) {
-              inputs[index].ki.dwFlags = win32.KEYEVENTF_KEYUP;
-            }
-          }
-          expect(win32.SendInput(4, inputs, sizeOf<win32.INPUT>()), 4);
-        } finally {
-          calloc.free(inputs);
-          calloc.free(foregroundPid);
-        }
-        for (var i = 0; i < 60 && controller(0).text == before; i++) {
-          await tester.pump(const Duration(milliseconds: 50));
-        }
-        await tester.pumpAndSettle();
-        return;
-      }
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(key);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);

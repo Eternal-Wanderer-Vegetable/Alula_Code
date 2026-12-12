@@ -19,6 +19,8 @@ Windows `bash init.sh` 通过。Flutter 2,783 项通过、8 项跳过。Rust 格
 
 Windows Release 使用独立用户目录和所属窗口的键消息。在 1320×840 的实际工作台验证空结果、清除回焦、F4 文本查询、菜单键打开系统行菜单、确认相同键位和切换优先级排序。搜索 `"F4"` 最终显示两条互斥用户规则及两条系统规则。截图为 `native-search-empty.png`、`native-search-cleared.png`、`native-search-row-menu.png`、`native-search-similar.png` 和 `native-search-precedence.png`。进程退出码为 0，`app.so` SHA-256 为 `2c970bb87e8553d15f7c129dc51db8141fc54e3ae91ad5975bc322aeede6e25c`。Windows 构建带有 Cargokit 访问 AppData 的既有警告。
 
+原始 Windows 截图随 #370 归档。[空结果](../2026-12-12-p07/windows-native-evidence/native-search-empty.png) · [清除回焦](../2026-12-12-p07/windows-native-evidence/native-search-cleared.png) · [行菜单](../2026-12-12-p07/windows-native-evidence/native-search-row-menu.png) · [相同键位](../2026-12-12-p07/windows-native-evidence/native-search-similar.png) · [优先级排序](../2026-12-12-p07/windows-native-evidence/native-search-precedence.png)
+
 在独立配置目录启动空工作台，用 `mem-probe` 每秒采集进程树 Private Bytes，共 30 秒。每条样本含一个应用进程，稳态为尾部 40% 的中位数。键位表打开后保留当前行集合，搜索时只更新可见结果及已选行。
 
 | 构建 | 峰值 MiB | 稳态 MiB |
