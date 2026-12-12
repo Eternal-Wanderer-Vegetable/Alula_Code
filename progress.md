@@ -3,7 +3,12 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-12 更新）
+## Current State（当前状态，2026-12-13 更新）
+
+### P08 LNG-02 / feat-030 嵌入语言与注入语法（Issue #385）
+
+- HTML 的脚本和样式、Markdown 的围栏及数学注入进入逐行 TextMate 分词，保留外层 scope、内层语言 ID 和标准词元类型。起止标记编辑、缺失目标和主题选择器复测见[验收记录](docs/diagnostics/2026-12-12-p08/parity-lng-02-inject.md)。
+- Windows 基线全量并发出现 Git 通知、快捷键等失败，相关六个测试文件串行复跑 33 项通过、1 项跳过。候选完整门禁通过，Flutter 3,047 项通过、9 项跳过。P08 父项仍按 docs/03 的前置与阶段出口管理。
 
 ### P08 LNG-02 / feat-030 TextMate 逐行增量分词（Issue #384）
 

@@ -1,12 +1,17 @@
 # Session Handoff
 
-Last Updated: 2026-12-12
+Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-02 的 #385 接入 HTML 与 Markdown 嵌入注入。Rust 入口为 `crates/editor-lang/src/bundled_textmate.rs`，工作台检查器通过 ABI 64 读取子语言和标准词元类型。[验收及复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-inject.md)。
+
+- 下一会话首步核对 #385 的关联 PR 和平台验证，再按 #380 的前置继续下一切片。
+- 阶段出口待补原生桌面和完整矩阵证据。父项状态见 docs/03。
+
 P08 / LNG-02 的 #384 已接入 Rust 与 JSONC 逐行 TextMate 高亮。文档缓存和取消在 editor-core，完整栈对拍和增量验证在 editor-lang。[验收与复跑](docs/diagnostics/2026-12-12-p08/parity-lng-02-token.md)。
 
-- 下一步核对 #384 关联 PR 与各平台证据，按 #380 和 docs/03 的前置推进 #385。
+- #384 已由 [PR #474](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/474) 合入。
 
 P08 / LNG-02 的 #383 已注册51 个包、89 条声明、84 份离线语法，逐项对账 #252 的 90 条引用并验证缺文件和循环回退。[验收与复跑](docs/diagnostics/2026-12-12-p08/parity-lng-02-grammar.md)。
 

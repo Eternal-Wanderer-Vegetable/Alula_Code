@@ -199,6 +199,70 @@ void tokenScopeInspectorTests({bool native = false}) {
     expect(second.existsSync(), isTrue);
   }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
 
+
+  testWidgets('parity-lng-02 inspects and styles embedded HTML tokens',
+      (tester) async {
+    final root = Directory.systemTemp.createTempSync('lng02-html-');
+    _configureView(tester, root);
+    const text = '<div data-x="🦀">\n'
+        '<script>const x = "ok";</script>\n'
+        '<style>p { color: red; }</style>\n'
+        '<p>after</p>\n';
+    final source = File(p.join(root.path, 'embedded.HTM'))
+      ..writeAsStringSync(text);
+    File(p.join(root.path, 'settings.json')).writeAsStringSync(jsonEncode({
+      'workbench.colorTheme': 'Dark+',
+      'editor.tokenColorCustomizations': {
+        'textMateRules': [
+          {
+            'scope': 'text.html.derivative source.js storage.type.js',
+            'settings': {'foreground': '#fd6040'},
+          },
+        ],
+      },
+    }));
+    await tester.pumpWidget(_workbench(root, source));
+    await _waitFor(tester, () {
+      if (_input.evaluate().isEmpty) return false;
+      final input = tester.widget<RustTextInputField>(_input);
+      return input.syntaxTokens.any((token) =>
+          token['language_id'] == 'javascript' &&
+          input.syntaxTokenStyle?.call(token)?.color ==
+              const Color(0xfffd6040));
+    });
+    await tester.tap(_editable);
+    await tester.pump();
+    _move(tester, text.indexOf('const'));
+    await _runInspector(tester);
+
+    String value(int row) => tester
+        .widget<Text>(find.byKey(ValueKey('token-inspector-value-$row')))
+        .data!;
+    expect(value(0), 'javascript');
+    expect(value(2), '#FD6040');
+    _move(tester, text.indexOf('🦀'));
+    await tester.pump();
+    expect(value(0), 'html');
+    expect(value(1), 'Other');
+    _move(tester, text.indexOf('color'));
+    await tester.pump();
+    expect(value(0), 'css');
+    _move(tester, text.indexOf('after'));
+    await tester.pump();
+    expect(value(0), 'html');
+
+    final edited = text.replaceFirst('<script>', '<span>');
+    await tester.enterText(_editable, edited);
+    await _waitFor(tester, () {
+      final input = tester.widget<RustTextInputField>(_input);
+      final start = edited.indexOf('const');
+      return input.syntaxTokens.any((token) =>
+          token['language_id'] == 'html' &&
+          (token['start_utf16'] as int) <= start &&
+          (token['end_utf16'] as int) > start);
+    });
+  }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
+
   testWidgets('parity-thm-09 exposes the live semantic type and modifier order',
       (tester) async {
     final root = Directory.systemTemp.createTempSync('thm09-rust-');

@@ -205,10 +205,13 @@ class EditorTokenInspector extends StatelessWidget {
       fields: [
         (
           label: 'language',
-          value:
-              scopes.firstOrNull == 'source.json.comments' ? 'jsonc' : language,
+          value: syntax?['language_id'] as String? ??
+              (scopes.firstOrNull == 'source.json.comments' ? 'jsonc' : language),
         ),
-        (label: 'standard token type', value: _standardType(scopes)),
+        (
+          label: 'standard token type',
+          value: syntax?['token_type'] as String? ?? _standardType(scopes),
+        ),
         (label: 'foreground', value: formatThemeTokenColor(foreground)),
         (label: 'background', value: formatThemeTokenColor(background)),
         if (background.a == 1)

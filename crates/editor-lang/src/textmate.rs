@@ -5,6 +5,7 @@ use std::sync::{Arc, OnceLock};
 
 use syntactic::{Grammar, LineState, Registry, Tokenizer};
 
+use crate::bundled_textmate::{self, Bundle, Metadata};
 use crate::Token;
 
 pub const MAX_TEXTMATE_UTF16: usize = 64 * 1024;
@@ -37,6 +38,7 @@ struct CachedLine {
 
 pub struct TextMateDocument {
     grammar: Arc<Grammar>,
+    metadata: Option<Arc<Metadata>>,
     lines: Vec<Arc<CachedLine>>,
 }
 
@@ -46,16 +48,23 @@ impl TextMateDocument {
     pub fn new(grammar: Arc<Grammar>) -> Self {
         Self {
             grammar,
+            metadata: None,
             lines: Vec::new(),
         }
     }
 
-    /// Load one of the two scopes enabled for editor highlighting.
+    pub(super) fn with_bundle(bundle: &Bundle) -> Self {
+        let mut document = Self::new(Arc::clone(&bundle.grammar));
+        document.metadata = Some(Arc::clone(&bundle.metadata));
+        document
+    }
+
+    /// Load a pinned root enabled for editor highlighting.
     pub fn bundled(scope: &str) -> Option<Self> {
         let (cache, source) = match scope {
             "source.json.comments" => (&JSONC_GRAMMAR, JSONC),
             "source.rust" => (&RUST_GRAMMAR, RUST),
-            _ => return None,
+            _ => return bundled_textmate::bundled(scope).map(Self::with_bundle),
         };
         let grammar = cache
             .get_or_init(|| {
@@ -145,7 +154,7 @@ impl TextMateDocument {
             parsed += 1;
         }
 
-        let tokens = flatten(&lines, &mut cancelled)?;
+        let tokens = flatten(&lines, self.metadata.as_deref(), &mut cancelled)?;
         self.lines = lines;
         Ok((tokens, parsed))
     }
@@ -153,6 +162,7 @@ impl TextMateDocument {
 
 fn flatten(
     lines: &[Arc<CachedLine>],
+    metadata: Option<&Metadata>,
     cancelled: &mut impl FnMut() -> bool,
 ) -> Result<Vec<Token>, TextMateStop> {
     let mut tokens = Vec::new();
@@ -180,13 +190,20 @@ fn flatten(
             let start = utf16;
             utf16 += line.raw[token.start..token.end].encode_utf16().count();
             byte = token.end;
+            let stack = token.scopes.to_vec();
+            let (language_id, token_type) = metadata
+                .map(|metadata| {
+                    let (language, kind) = metadata.for_scopes(&stack);
+                    (Some(language), Some(kind))
+                })
+                .unwrap_or_default();
             tokens.push(Token {
+                language_id,
+                token_type,
                 start_utf16: start,
                 end_utf16: utf16,
                 kind: "textmate".to_owned(),
-                scopes: token
-                    .scopes
-                    .to_vec()
+                scopes: stack
                     .into_iter()
                     .map(|scope| Cow::Owned(scope.to_owned()))
                     .collect(),
