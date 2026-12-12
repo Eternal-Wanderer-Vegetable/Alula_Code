@@ -551,9 +551,14 @@ fn textmate_scope(uri: Option<&String>) -> Option<&'static str> {
     }
 }
 
+// Serialize reads of the single native cache across worker isolates and
+// legacy callers. Edits and saves only take the separate registry lock.
+static SYNTAX_REQUEST: Mutex<()> = Mutex::new(());
+
 /// Read versioned highlighting tokens. TextMate work runs outside the
 /// document registry lock so an edit, save, or close can proceed.
 pub fn syntax_tokens(id: u64) -> Option<(u64, Vec<editor_lang::Token>)> {
+    let _request = SYNTAX_REQUEST.lock().ok()?;
     let (text, version, scope, generation, cached) = {
         let mut reg = registry_shared().lock().ok()?;
         let buffer = reg.docs.get(&id)?;
@@ -603,6 +608,119 @@ pub fn syntax_tokens(id: u64) -> Option<(u64, Vec<editor_lang::Token>)> {
         Err(TextMateStop::BudgetExceeded) => Some((version, Vec::new())),
         Err(TextMateStop::Cancelled) => None,
     }
+}
+
+/// Read tokens for the language selected in a committed editor view. A
+/// concurrent edit or close/reopen invalidates the read.
+pub fn syntax_tokens_for_view(
+    id: u64,
+    version: u64,
+    language: &str,
+    view: std::ops::Range<usize>,
+) -> Option<Vec<editor_lang::Token>> {
+    let _request = SYNTAX_REQUEST.lock().ok()?;
+    let scope = match language {
+        "rust" => "source.rust",
+        "jsonc" => "source.json.comments",
+        "html" => "text.html.derivative",
+        "markdown" => "text.html.markdown",
+        _ => return Some(Vec::new()),
+    };
+    let (buffer, generation, cached) = {
+        let mut reg = registry_shared().lock().ok()?;
+        let buffer = reg.docs.get(&id)?;
+        if buffer.version() != version || view.start > view.end || view.end > buffer.len_utf16() {
+            return None;
+        }
+        let buffer = buffer.clone();
+        let generation = reg.textmate.select(id);
+        (buffer, generation, reg.textmate.document.take())
+    };
+    if view.is_empty() || view.start >= editor_lang::MAX_TEXTMATE_VIEW_PREFIX_UTF16 {
+        return Some(Vec::new());
+    }
+    let current = |reg: &DocRegistry| {
+        reg.version_of(id) == Some(version) && reg.textmate.generation == generation
+    };
+    let cancelled = || registry_shared().lock().map_or(true, |reg| !current(&reg));
+    let mut document = match cached {
+        Some((previous_scope, document)) if previous_scope == scope => document,
+        _ => TextMateDocument::bundled(scope)?,
+    };
+    let mut retain_cache = false;
+    let result = if buffer.len_utf16() <= editor_lang::MAX_TEXTMATE_UTF16 {
+        let text = buffer.text();
+        match document.update(&text, cancelled) {
+            Ok((mut tokens, _)) => {
+                retain_cache = true;
+                tokens.retain(|token| token.start_utf16 < view.end && token.end_utf16 > view.start);
+                Ok(tokens)
+            }
+            Err(TextMateStop::BudgetExceeded) => document.tokenize_view(&text, view, cancelled),
+            Err(error) => Err(error),
+        }
+    } else {
+        let prefix = syntax_prefix(&buffer, view.end, cancelled)?;
+        document.tokenize_view(&prefix, view, cancelled)
+    };
+    let mut reg = registry_shared().lock().ok()?;
+    if !current(&reg) {
+        return None;
+    }
+    match result {
+        Ok(tokens) => {
+            if retain_cache {
+                reg.textmate.document = Some((scope, document));
+            }
+            Some(tokens)
+        }
+        Err(TextMateStop::BudgetExceeded) => Some(Vec::new()),
+        Err(TextMateStop::Cancelled) => None,
+    }
+}
+
+/// Read through at least the last intersecting line, up to a capped prefix.
+fn syntax_prefix(
+    buffer: &TextBuffer,
+    view_end: usize,
+    cancelled: impl Fn() -> bool,
+) -> Option<String> {
+    let limit = editor_lang::MAX_TEXTMATE_VIEW_PREFIX_UTF16.min(buffer.len_utf16());
+    let mut prefix = String::new();
+    let mut offset = 0;
+    while offset < limit {
+        if cancelled() {
+            return None;
+        }
+        let page = buffer
+            .read_range_utf16(
+                offset,
+                (limit - offset).min(editor_buffer::MAX_READ_RANGE_UTF16),
+            )
+            .ok()?;
+        // A 1-unit read can return a whole surrogate pair.
+        if page.end_utf16 > limit {
+            break;
+        }
+        prefix.push_str(&page.text);
+        if page.end_utf16 == buffer.len_utf16() {
+            return Some(prefix);
+        }
+        if page.end_utf16 >= view_end {
+            let relative_end = view_end.saturating_sub(offset);
+            let mut position = 0;
+            for (index, ch) in page.text.char_indices() {
+                position += ch.len_utf16();
+                if position >= relative_end && ch == '\n' {
+                    prefix.truncate(prefix.len() - page.text.len() + index + 1);
+                    return Some(prefix);
+                }
+            }
+        }
+        offset = page.end_utf16;
+    }
+    prefix.truncate(prefix.rfind('\n').map_or(0, |index| index + 1));
+    Some(prefix)
 }
 
 /// 提取文档符号定义（大纲视图）。未挂语法引擎的文档也可调用。

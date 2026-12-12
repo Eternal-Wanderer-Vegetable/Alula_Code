@@ -1,20 +1,94 @@
+import 'dart:async';
 import 'dart:math' as math;
 
-/// Whether the file has a built-in local syntax provider for its editor view.
-bool supportsLocalEditorSyntax(String? path) {
-  final name = path?.toLowerCase() ?? '';
-  final dot = name.lastIndexOf('.');
-  return dot >= 0 && _localSyntaxExtensions.contains(name.substring(dot + 1));
-}
+import 'package:flutter/foundation.dart';
 
-// Pinned HTML and Markdown filename extensions plus the existing local roots.
-const _localSyntaxExtensions = {
-  'rs', 'jsonc',
-  'html', 'htm', 'shtml', 'xhtml', 'xht', 'mdoc', 'jsp', 'asp', 'aspx',
-  'jshtm', 'volt', 'ejs', 'rhtml',
-  'md', 'mkd', 'mkdn', 'mdwn', 'mdown', 'markdown', 'markdn', 'mdtxt', 'mdtext',
-  'litcoffee', 'ron', 'ronn', 'workbook',
-};
+import '../bridge/alula_core.dart';
+
+/// The roots already enabled by the native TextMate engine.
+bool supportsLocalEditorSyntax(String language) =>
+    const {'rust', 'jsonc', 'html', 'markdown'}.contains(language);
+
+/// One completed range per live view and one native read at a time.
+class EditorSyntaxRequests {
+  static const _maxQueuedViews = 8;
+
+  final _pending = <Object, SyntaxViewRequest>{};
+  var _snapshots = Expando<({SyntaxViewRequest request, _Tokens tokens})>();
+  SyntaxViewRequest? _running;
+  Timer? _timer;
+
+  List<Map<String, Object?>>? tokensFor(
+      Object view, SyntaxViewRequest request) {
+    if (request.startUtf16 == request.endUtf16) return const [];
+    final snapshot = _snapshots[view];
+    return snapshot?.request == request ? snapshot!.tokens : null;
+  }
+
+  void request(
+    Object view,
+    SyntaxViewRequest request, {
+    required bool Function(Object, SyntaxViewRequest) isCurrent,
+    required VoidCallback onChange,
+  }) {
+    if (tokensFor(view, request) != null || _pending[view] == request) return;
+    _pending.remove(view);
+    if (_pending.length == _maxQueuedViews) {
+      _pending.remove(_pending.keys.first);
+    }
+    _pending[view] = request;
+    if (_running == null) {
+      _timer ??= Timer(Duration.zero, () => _drain(isCurrent, onChange));
+    }
+  }
+
+  void release(Object view) {
+    _pending.remove(view);
+    _snapshots[view] = null;
+  }
+
+  void clear() {
+    _timer?.cancel();
+    _timer = null;
+    _pending.clear();
+    _snapshots = Expando();
+  }
+
+  Future<void> _drain(
+    bool Function(Object, SyntaxViewRequest) isCurrent,
+    VoidCallback onChange,
+  ) async {
+    _timer = null;
+    while (_pending.isNotEmpty) {
+      final request = _pending.values.first;
+      final views = _pending.keys.where((view) => _pending[view] == request);
+      if (!views.any((view) => isCurrent(view, request))) {
+        _pending.removeWhere((_, value) => value == request);
+        continue;
+      }
+
+      _running = request;
+      _Tokens? tokens;
+      try {
+        tokens = await readSyntaxView(request);
+      } catch (error) {
+        debugPrint(
+            'Could not read syntax for document ${request.docId}: $error');
+      } finally {
+        _running = null;
+      }
+      var changed = false;
+      for (final view in views.toList()) {
+        _pending.remove(view);
+        if (isCurrent(view, request)) {
+          _snapshots[view] = (request: request, tokens: tokens ?? const []);
+          changed = true;
+        }
+      }
+      if (changed) onChange();
+    }
+  }
+}
 
 /// Picks current LSP semantic tokens when their snapshot matches the Rust
 /// document and bounded input window, otherwise retaining the local parser's

@@ -1045,6 +1045,27 @@ class AlulaFfi {
 
   String syntaxJson(int id) => _takeJson(_syntax(id));
 
+  late final _syntaxForView = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint64, Pointer<Utf8>, Uint32, Uint32),
+      Pointer<Utf8> Function(int, int, Pointer<Utf8>, int, int)>(
+    'alula_syntax_for_view',
+  );
+
+  String syntaxForViewJson(
+    int id,
+    int version,
+    String language,
+    int start,
+    int end,
+  ) {
+    final pointer = language.toNativeUtf8();
+    try {
+      return _takeJson(_syntaxForView(id, version, pointer, start, end));
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
   String symbolsJson(int id) => _takeJson(_symbols(id));
 
   String wsStatJson(String path) {

@@ -43,7 +43,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 64;
+pub const ALULA_ABI_VERSION: u32 = 65;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3760,6 +3760,38 @@ pub extern "C" fn alula_syntax(id: u64) -> *mut c_char {
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_syntax")))
 }
 
+/// Syntax tokens for a committed UTF-16 range and explicit editor language.
+///
+/// # Safety
+/// The language must be a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_syntax_for_view(
+    id: u64,
+    version: u64,
+    language: *const c_char,
+    start_utf16: u32,
+    end_utf16: u32,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let language = match read_c_str(language) {
+            Ok(language) => language,
+            Err(error) => return error,
+        };
+        match crate::syntax_tokens_for_view(
+            id,
+            version,
+            language,
+            start_utf16 as usize..end_utf16 as usize,
+        ) {
+            Some(tokens) => {
+                to_c_ptr(json!({ "ok": true, "version": version, "tokens": tokens }).to_string())
+            }
+            None => err_json("StaleSyntaxView", json!({ "id": id, "version": version })),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_syntax_for_view")))
+}
+
 // ---------- 导出函数：工作区文件系统 / 原子保存 ----------
 
 /// 读取本地文件或目录的元数据。
@@ -4302,7 +4334,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 64);
+        assert_eq!(alula_abi_version(), 65);
     }
 
     #[test]
@@ -5507,6 +5539,63 @@ mod tests {
 
         take(alula_doc_close(first));
         take(alula_doc_close(second));
+    }
+
+    #[test]
+    fn syntax_view_matches_the_same_scopes_past_the_full_document_budget() {
+        let small_id = 3986;
+        let large_id = 3987;
+        let comment = "/* 🦀👩‍💻 e\u{301}\r\n";
+        let body = "comment body\r\n*/\r\n{\"answer\": true}\r\n";
+        let small = format!("\u{feff}{comment}{body}");
+        let padding = "long comment continuation line\r\n".repeat(2_500);
+        let large = format!("\u{feff}{comment}{padding}{body}{padding}");
+        take(unsafe { alula_doc_open(small_id, c(&small).as_ptr()) });
+        take(unsafe { alula_doc_open(large_id, c(&large).as_ptr()) });
+        let start = "\u{feff}".encode_utf16().count() + comment.encode_utf16().count();
+        let len = body.encode_utf16().count();
+        let request = |id, version, language: &str, start: usize, end: usize| {
+            take(unsafe {
+                alula_syntax_for_view(id, version, c(language).as_ptr(), start as u32, end as u32)
+            })
+        };
+        let expected = request(small_id, 1, "jsonc", start, start + len);
+        let delta = padding.encode_utf16().count();
+        assert!(delta > editor_lang::MAX_TEXTMATE_UTF16);
+        let offset = start + delta;
+        let mut actual = request(large_id, 1, "jsonc", offset, offset + len);
+        let reference: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/fixtures/parity-lng-02-paint.json"))
+                .unwrap();
+        assert_eq!(reference["start"], offset);
+        assert_eq!(reference["end"], offset + len);
+        let tokens = actual["tokens"].as_array_mut().unwrap();
+        let full_scopes: Vec<_> = tokens
+            .iter()
+            .map(|token| json!([token["start_utf16"], token["end_utf16"], token["scopes"]]))
+            .collect();
+        assert_eq!(json!(full_scopes), reference["tokens"]);
+        assert!(tokens.len() > 5);
+        for token in tokens {
+            for key in ["start_utf16", "end_utf16"] {
+                token[key] = json!(token[key].as_u64().unwrap() - delta as u64);
+            }
+        }
+        assert_eq!(actual, expected);
+        assert_eq!(
+            expected["tokens"][0]["scopes"][1],
+            "comment.block.json.comments"
+        );
+        assert_eq!(
+            request(large_id, 1, "plaintext", offset, offset + len)["tokens"],
+            json!([])
+        );
+        assert_eq!(
+            request(large_id, 0, "jsonc", offset, offset + len)["error"]["code"],
+            "StaleSyntaxView"
+        );
+        take(alula_doc_close(large_id));
+        take(alula_doc_close(small_id));
     }
 
     #[test]

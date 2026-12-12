@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-02 / feat-030 真实语法词元着色与检查（Issue #386）
+
+- 有效语言、版本和视图范围驱动 Rust TextMate。编辑视图和检查器使用同一份词元，保留语义覆盖。分屏主题、用户规则、换窗与编辑、大文件对拍和采样见[验收记录](diagnostics/2026-12-12-p08/parity-lng-02-paint.md)。
+- ABI 65 增加显式视图请求，后台分词串行使用单文档缓存。Windows x64 专项 83 项、原生桌面 2 项通过，覆盖同文档两个视图。阶段前置与设备验收见 docs/03。
+
 ### P08 LNG-02 / feat-030 嵌入语言与注入语法（Issue #385）
 
 - HTML 的脚本和样式、Markdown 的围栏及数学注入进入逐行 TextMate 分词，保留外层 scope、内层语言 ID 和标准词元类型。起止标记编辑、缺失目标和主题选择器复测见[验收记录](docs/diagnostics/2026-12-12-p08/parity-lng-02-inject.md)。
