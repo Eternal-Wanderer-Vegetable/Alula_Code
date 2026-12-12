@@ -21,6 +21,8 @@ Platform Availability 复用 Release 工作流采用的 Windows `tar.exe` ZIP �
 - #206 在配置更新前用 Ctrl+J 打开、关闭面板。移除规则期间 Ctrl+J 保持关闭，删除移除规则后无需重启即可再次打开和关闭。[结果 JSON](windows-native-evidence/native-ctrl-j.json)
 - #222 独立 Rust 和 Python 文档插入同前缀片段，分别核对文本和第一个占位符，再用 Ctrl+Z 撤回一次。两个初始空文件的磁盘字节保持为空。[探针日志](windows-native-evidence/native-snippet-undo.log)
 
+同一产品 Release 又运行七个独立 Windows 进程，用系统快捷键保存文件并核对 #227 的本地历史。测试覆盖两个命名档案与默认档案的独立设置、共享设置、热更新、重开和解除共享，同时确认命名档案设置文件字节未变。[探针日志](windows-native-evidence/native-shared-profile-setting.log)
+
 采用上述修正后，Windows 本机的 #259 常驻入口 1 项通过，P03.7 整个桌面套件 25 项通过。[#259 测试输出](windows-native-evidence/native-resource-paste.log) · [P03.7 测试输出](windows-native-evidence/native-p03-7.log)
 
 以下采集仍在 #370 跟踪。本机当前仅加载一套键盘布局。GitHub CLI 会话有 `gist` 权限，但缺少 #237 所需的 `user:email`。
@@ -30,6 +32,6 @@ Platform Availability 复用 Release 工作流采用的 Windows `tar.exe` ZIP �
 +| #190、#193 | 系统键鼠、像素对照和独立桌面交互 |
 | #198、#200 | 真实文件对话框/最近项目/拖放，运行中切换两个系统键盘布局 |
 | #210 | 系统键盘录制与配置写盘 |
-| #213、#220、#227 | 冲突通知内容与去重、另存和关联回滚与启动载荷、档案设置共享的真实系统输入 |
+| #213、#220 | 冲突通知内容与去重、另存和关联回滚与启动载荷 |
 | #237、#239、#243 | 真实 Gist 创建和返回链接、可见客户区采样、系统高对比开关 |
 | #257、#261 | 独立断网复测、工作区信任菜单的 Alt+F 平台验证 |

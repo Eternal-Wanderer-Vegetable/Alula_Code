@@ -1,0 +1,8 @@
+OWN-ALPHA-0 PID 16840
+SHARED-ALPHA-1 PID 28460
+SHARED-BETA-1 PID 19488
+RESTART-BETA-2 PID 27456
+DEFAULT-2 PID 25468
+RESTORED-ALPHA-3 PID 13376
+RESTORED-BETA-3 PID 24772
+Native save snapshots verified independent, shared, hot-updated, restarted and detached settings across A, B and default; named settings bytes preserved.
