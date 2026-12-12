@@ -540,12 +540,14 @@ impl TextMateCache {
 fn textmate_scope(uri: Option<&String>) -> Option<&'static str> {
     let uri = uri?;
     let (_, extension) = uri.rsplit_once('.')?;
-    if extension.eq_ignore_ascii_case("jsonc") {
-        Some("source.json.comments")
-    } else if extension.eq_ignore_ascii_case("rs") {
-        Some("source.rust")
-    } else {
-        None
+    match extension.to_ascii_lowercase().as_str() {
+        "jsonc" => Some("source.json.comments"),
+        "rs" => Some("source.rust"),
+        "html" | "htm" | "shtml" | "xhtml" | "xht" | "mdoc" | "jsp" | "asp" | "aspx" | "jshtm"
+        | "volt" | "ejs" | "rhtml" => Some("text.html.derivative"),
+        "md" | "mkd" | "mkdn" | "mdwn" | "mdown" | "markdown" | "markdn" | "mdtxt" | "mdtext"
+        | "litcoffee" | "ron" | "ronn" | "workbook" => Some("text.html.markdown"),
+        _ => None,
     }
 }
 

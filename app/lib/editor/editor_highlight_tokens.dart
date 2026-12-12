@@ -3,8 +3,18 @@ import 'dart:math' as math;
 /// Whether the file has a built-in local syntax provider for its editor view.
 bool supportsLocalEditorSyntax(String? path) {
   final name = path?.toLowerCase() ?? '';
-  return name.endsWith('.rs') || name.endsWith('.jsonc');
+  final dot = name.lastIndexOf('.');
+  return dot >= 0 && _localSyntaxExtensions.contains(name.substring(dot + 1));
 }
+
+// Pinned HTML and Markdown filename extensions plus the existing local roots.
+const _localSyntaxExtensions = {
+  'rs', 'jsonc',
+  'html', 'htm', 'shtml', 'xhtml', 'xht', 'mdoc', 'jsp', 'asp', 'aspx',
+  'jshtm', 'volt', 'ejs', 'rhtml',
+  'md', 'mkd', 'mkdn', 'mdwn', 'mdown', 'markdown', 'markdn', 'mdtxt', 'mdtext',
+  'litcoffee', 'ron', 'ronn', 'workbook',
+};
 
 /// Picks current LSP semantic tokens when their snapshot matches the Rust
 /// document and bounded input window, otherwise retaining the local parser's
