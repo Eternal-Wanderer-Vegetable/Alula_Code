@@ -4,6 +4,10 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-03 的 #388 接通状态栏、共享语言选择与窗口作用域的文件关联。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-lang.md)
+
+- 下一会话先核对 #388 的关联 PR、CI、合并和 issue 关闭，再进入 #389 的语言配置规则。#387 已由 PR #477 合入，issue 已关闭。阶段审查由 #470 承接。
+
 P08 / LNG-02 的 #387 增加逐声明 colorize 参考、Rust 和 Flutter 采集及差异报告。入口 `tools/vscode-parity/generate-textmate-scope-fixture.mjs --colorize`，证据及平台状态见[验收与复测](diagnostics/2026-12-12-p08/parity-lng-02-colors.md)。
 
 - 下一会话先核对 #387 关联 PR 与检查，再按 #380 的直接前置进入 #388。#394–#401 使用共享工具补采尚未采集的语法。阶段前置及设备缺口见 docs/03。

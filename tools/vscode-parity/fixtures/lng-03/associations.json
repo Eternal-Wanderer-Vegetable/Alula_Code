@@ -1,0 +1,14 @@
+{
+  "associations": {
+    "*.json": "python",
+    "**/left/*.json": "jsonc"
+  },
+  "registered": {
+    ".json": "json"
+  },
+  "cases": [
+    { "path": "/work/left/same.json", "configured": "jsonc", "cleared": "json" },
+    { "path": "/work/right/same.json", "configured": "python", "cleared": "json" },
+    { "path": "/work/left/SAME.JSON", "configured": "jsonc", "cleared": "json" }
+  ]
+}
