@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-02 / feat-030 网页模板和样式语法（Issue #394）
+
+- 11 条声明对拍通过，覆盖捕获组依赖、跨行编辑和撤销。HTML 工作台另验证脚本区域恢复和磁盘字节。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-web.md)
+
 ### P08 LNG-04 / feat-030 语言检测反馈（Issue #393）
 
 - 显式重检、语言模式和未命名状态提示共享当前文档检查。复测剪贴板、键盘接受、两根设置、关联与模型缺失。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-04-detectui.md)

@@ -16,6 +16,13 @@ struct Case {
     root: String,
     source: String,
     tokens: Vec<Value>,
+    edited: Option<EditedCase>,
+}
+
+#[derive(Deserialize)]
+struct EditedCase {
+    source: String,
+    tokens: Vec<Value>,
 }
 
 #[test]
@@ -53,9 +60,47 @@ fn collect_colorize_tokens() {
         let actual = match compile_declaration(root.scope_name, None, Some(root.registration_index))
         {
             Some(bundle) => {
-                match TextMateDocument::with_bundle(&bundle).update(&case.source, || false) {
+                let mut incremental = TextMateDocument::with_bundle(&bundle);
+                match incremental.update(&case.source, || false) {
                     Ok((tokens, _)) => {
-                        json!({ "tokens": tokens.into_iter().map(colorize_token).collect::<Vec<_>>() })
+                        let original = colorize_tokens(tokens);
+                        if let Some(edited) = &case.edited {
+                            let (changed, changed_lines) =
+                                incremental.update(&edited.source, || false).unwrap();
+                            let (fresh, full_lines) = TextMateDocument::with_bundle(&bundle)
+                                .update(&edited.source, || false)
+                                .unwrap();
+                            assert!(
+                                changed_lines > 0 && changed_lines < full_lines,
+                                "{id}: editing should reuse unchanged lines ({changed_lines}/{full_lines})"
+                            );
+                            let changed = colorize_tokens(changed);
+                            assert_eq!(changed, colorize_tokens(fresh), "{id}: fresh after edit");
+                            assert_eq!(
+                                changed,
+                                expected_scopes(&edited.tokens),
+                                "{id}: pinned after edit"
+                            );
+
+                            let (restored, restored_lines) =
+                                incremental.update(&case.source, || false).unwrap();
+                            let (fresh_original, full_lines) =
+                                TextMateDocument::with_bundle(&bundle)
+                                    .update(&case.source, || false)
+                                    .unwrap();
+                            assert!(
+                                restored_lines < full_lines,
+                                "{id}: undo should reuse unchanged lines ({restored_lines}/{full_lines})"
+                            );
+                            let restored = colorize_tokens(restored);
+                            assert_eq!(
+                                restored,
+                                colorize_tokens(fresh_original),
+                                "{id}: fresh after undo"
+                            );
+                            assert_eq!(restored, original, "{id}: undo");
+                        }
+                        json!({ "tokens": original })
                     }
                     Err(error) => json!({ "error": format!("{error:?}") }),
                 }
@@ -63,15 +108,11 @@ fn collect_colorize_tokens() {
             None => json!({ "error": "Grammar did not compile" }),
         };
         if output.is_none() {
-            let expected: Vec<_> = case
-                .tokens
-                .into_iter()
-                .map(|mut token| {
-                    token.as_object_mut().unwrap().remove("themes");
-                    token
-                })
-                .collect();
-            assert_eq!(actual["tokens"], json!(expected), "{id}");
+            assert_eq!(
+                actual["tokens"],
+                json!(expected_scopes(&case.tokens)),
+                "{id}"
+            );
         }
         results.insert(id, actual);
     }
@@ -89,11 +130,27 @@ fn collect_colorize_tokens() {
     }
 }
 
-fn colorize_token(token: Token) -> Value {
-    json!({
-        "start": token.start_utf16,
-        "end": token.end_utf16,
-        "scopes": token.scopes,
-        "language": token.language_id,
-    })
+fn colorize_tokens(tokens: Vec<Token>) -> Vec<Value> {
+    tokens
+        .into_iter()
+        .map(|token| {
+            json!({
+                "start": token.start_utf16,
+                "end": token.end_utf16,
+                "scopes": token.scopes,
+                "language": token.language_id,
+            })
+        })
+        .collect()
+}
+
+fn expected_scopes(tokens: &[Value]) -> Vec<Value> {
+    tokens
+        .iter()
+        .cloned()
+        .map(|mut token| {
+            token.as_object_mut().unwrap().remove("themes");
+            token
+        })
+        .collect()
 }

@@ -74,8 +74,10 @@ async function extensionNotices(extension, folder) {
 
 function collectIncludes(grammar) {
   const includes = new Set();
+  const outsideCaptures = new Set();
   const unresolvedLocal = new Set();
-  function visit(node, parents) {
+  const captureKeys = new Set(['captures', 'beginCaptures', 'endCaptures', 'whileCaptures']);
+  function visit(node, parents, inCapture) {
     if (!node || typeof node !== 'object') return;
     const local = node.repository;
     const rules = local && typeof local === 'object'
@@ -90,13 +92,18 @@ function collectIncludes(grammar) {
         }
       } else if (include !== '$self' && include !== '$base') {
         includes.add(include);
+        if (!inCapture) outsideCaptures.add(include);
       }
     }
-    for (const value of Object.values(node)) visit(value, rules);
+    const capturesPatterns = typeof node.match === 'string' || typeof node.begin === 'string';
+    for (const [key, value] of Object.entries(node)) {
+      visit(value, rules, inCapture || (capturesPatterns && captureKeys.has(key)));
+    }
   }
-  visit(grammar, []);
+  visit(grammar, [], false);
   return {
     includes: [...includes].sort(byId),
+    captureOnlyIncludes: [...includes].filter((scope) => !outsideCaptures.has(scope)).sort(byId),
     unresolvedLocal: [...unresolvedLocal].sort(byId),
   };
 }
@@ -132,7 +139,7 @@ for (const manifest of inventory.manifests) {
     parsedByScope.set(scope, { sourcePath, grammar });
     const fileName = `${extension}--${relative.replaceAll('/', '--')}`;
     addOutput(fileName, bytes);
-    const { includes, unresolvedLocal } = collectIncludes(grammar);
+    const { includes, captureOnlyIncludes, unresolvedLocal } = collectIncludes(grammar);
     grammars.push({
       scopeName: scope,
       language: declaration.language ?? null,
@@ -150,6 +157,7 @@ for (const manifest of inventory.manifests) {
       balancedBracketSelectors: declaration.balancedBracketSelectors ?? null,
       unbalancedBracketSelectors: declaration.unbalancedBracketSelectors ?? null,
       includes,
+      ...(captureOnlyIncludes.length && { captureOnlyIncludes }),
       unresolvedLocal,
       notices: [...new Set([
         ...commonNotices,

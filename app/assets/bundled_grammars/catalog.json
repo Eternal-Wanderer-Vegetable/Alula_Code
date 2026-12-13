@@ -289,6 +289,9 @@
         "source.js",
         "source.js.regexp"
       ],
+      "captureOnlyIncludes": [
+        "source.js"
+      ],
       "unresolvedLocal": [],
       "notices": [
         "assets/bundled_grammars/VSCode-LICENSE.txt",
@@ -444,6 +447,13 @@
         "source.regexp.python",
         "source.x86",
         "source.x86_64"
+      ],
+      "captureOnlyIncludes": [
+        "source.cpp#inline_comment",
+        "source.cpp#scope_resolution_function_call_inner_generated",
+        "source.cpp#scope_resolution_function_definition_inner_generated",
+        "source.cpp#scope_resolution_namespace_block_inner_generated",
+        "source.cpp#scope_resolution_namespace_using_inner_generated"
       ],
       "unresolvedLocal": [],
       "notices": [
@@ -1034,6 +1044,9 @@
       "includes": [
         "source.syntax.regexp.tmLanguage"
       ],
+      "captureOnlyIncludes": [
+        "source.syntax.regexp.tmLanguage"
+      ],
       "unresolvedLocal": [
         "#body_string_key_content"
       ],
@@ -1503,6 +1516,11 @@
         "source.html",
         "source.js"
       ],
+      "captureOnlyIncludes": [
+        "source.css.scss",
+        "source.html",
+        "source.js"
+      ],
       "unresolvedLocal": [],
       "notices": [
         "assets/bundled_grammars/VSCode-LICENSE.txt",
@@ -1967,6 +1985,9 @@
       "includes": [
         "source.shell"
       ],
+      "captureOnlyIncludes": [
+        "source.shell"
+      ],
       "unresolvedLocal": [],
       "notices": [
         "assets/bundled_grammars/VSCode-LICENSE.txt",
@@ -2043,6 +2064,11 @@
         "source.cs#type",
         "source.cs#when-clause",
         "text.html.derivative"
+      ],
+      "captureOnlyIncludes": [
+        "source.cs#boolean-literal",
+        "source.cs#tuple-declaration-deconstruction-element-list",
+        "source.cs#type"
       ],
       "unresolvedLocal": [
         "#implicit-expression-extension"
