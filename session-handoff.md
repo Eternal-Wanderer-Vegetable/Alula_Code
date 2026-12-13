@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-04 的 #393 接入重检命令、快捷键、语言选择及状态提示。入口位于 app/lib/workbench/workbench_page.dart、app/lib/workbench/status_bar.dart 和固定版键位投影。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-04-detectui.md)
+
+- 下一步先核对 #393 的关联 PR、CI、合并和关闭，再处理 #394。阶段审查由 #470 承接。
+
 P08 / LNG-04 的 #392 接入固定版离线模型、按需加载和取消。主要入口为 app/lib/editor/local_language_detection.dart、crates/editor-lang/src/language_detection.rs 和 ABI 69。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-04-detect.md)
 
-- 下一步先核对 #392 的关联 PR、CI、合并和关闭，再处理 #393 的状态与命令交付。阶段审查由 #470 承接。
+- #392 已由 [PR #482](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/482) 合入并关闭。
 
 P08 / LNG-03 的 #391 完成文件模板语言、嵌入光标片段及 Profile 来源复测。工作台入口 app/lib/workbench/workbench_page.dart，Rust ABI 68 点查询位于 crates/editor-core/src/ffi.rs。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-snip.md)
 

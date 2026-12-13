@@ -26,6 +26,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.files.saveAs": "ctrl+shift+s",
     "workbench.action.closeActiveEditor": "ctrl+f4,ctrl+w",
     "workbench.action.navigateToLastEditLocation": "ctrl+k ctrl+q",
+    "editor.detectLanguage": "alt+shift+d",
   },
   'macOS': {
     "workbench.action.showCommands": "cmd+shift+p,f1",
@@ -49,6 +50,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.files.saveAs": "cmd+shift+s",
     "workbench.action.closeActiveEditor": "cmd+w",
     "workbench.action.navigateToLastEditLocation": "cmd+k cmd+q",
+    "editor.detectLanguage": "alt+shift+d",
   },
   'linux': {
     "workbench.action.showCommands": "ctrl+shift+p,f1",
@@ -71,6 +73,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.files.saveAs": "ctrl+shift+s",
     "workbench.action.closeActiveEditor": "ctrl+w",
     "workbench.action.navigateToLastEditLocation": "ctrl+k ctrl+q",
+    "editor.detectLanguage": "alt+shift+d",
   },
 };
 
@@ -81,4 +84,6 @@ const pinnedDefaultWhen = <String, String>{
         "!isIOS",
     "workbench.action.toggleZenMode":
         "!isAuxiliaryWindowFocusedContext",
+    "editor.detectLanguage":
+        "editorTextFocus && !notebookEditable",
 };

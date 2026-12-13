@@ -454,7 +454,7 @@
     {"key":"shift+cmd+v","command":"editor.action.pasteAsText","when":"chatInputHasFocus","weight":200,"secondaryWeight":0,"source":"core"},
     {"key":"alt+cmd+o","command":"editor.action.toggleOvertypeInsertMode","weight":200,"secondaryWeight":0,"source":"core","platformOverride":true},
     {"key":"shift+f9","command":"editor.debug.action.toggleInlineBreakpoint","when":"editorTextFocus","weight":200,"secondaryWeight":0,"source":"core"},
-    {"key":"shift+alt+d","command":"editor.detectLanguage","when":"editorTextFocus && !notebookEditable","weight":200,"secondaryWeight":0,"source":"core"},
+    {"key":"shift+alt+d","command":"editor.detectLanguage","when":"editorTextFocus && !notebookEditable","weight":200,"secondaryWeight":0,"source":"core","dispatched":true},
     {"key":"shift+enter","command":"editor.refocusCallHierarchy","when":"callHierarchyVisible","weight":200,"secondaryWeight":0,"source":"core"},
     {"key":"shift+enter","command":"editor.refocusTypeHierarchy","when":"typeHierarchyVisible","weight":200,"secondaryWeight":0,"source":"core"},
     {"key":"shift+alt+h","command":"editor.showCallHierarchy","when":"editorHasCallHierarchyProvider && editorTextFocus && !inReferenceSearchEditor","weight":200,"secondaryWeight":0,"source":"core"},
