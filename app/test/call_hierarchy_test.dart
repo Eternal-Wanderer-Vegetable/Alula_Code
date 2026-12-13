@@ -445,6 +445,9 @@ void main() {
         final originalBytes = childFile.readAsBytesSync();
         final trace = File.fromUri(temp.uri.resolve('wire.log'));
         final release = File.fromUri(temp.uri.resolve('wire.release'));
+        File.fromUri(temp.uri.resolve('settings.json')).writeAsStringSync(
+          '{"security.workspace.trust.enabled":false}',
+        );
         File.fromUri(temp.uri.resolve('keybindings.json')).writeAsStringSync(
           '[{"key":"ctrl+shift+f9","command":"editor.show'
           '${isType ? 'Type' : 'Call'}Hierarchy"}]',

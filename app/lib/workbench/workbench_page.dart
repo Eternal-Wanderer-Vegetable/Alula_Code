@@ -69,6 +69,7 @@ import '../editor/configured_indentation.dart';
 import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
+import '../editor/language_provider_registry.dart';
 import '../editor/find_replace_history.dart';
 import '../editor/merge_result_session.dart';
 import '../editor/merge_editor_surface.dart';
@@ -1366,6 +1367,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   _CallHierarchySession? _callHierarchy;
   int _hierarchyNavigationRevision = 0;
   final _unsavedHierarchyDirections = <HierarchyKind, HierarchyDirection>{};
+  static const _callHierarchyCapability =
+      LanguageCapability<_LspHierarchyProvider>('callHierarchy');
+  static const _typeHierarchyCapability =
+      LanguageCapability<_LspHierarchyProvider>('typeHierarchy');
+  late final _hierarchyProviders = _registerHierarchyProviders();
+  ({
+    OpenDoc document,
+    String? uri,
+    String language,
+    WorkspaceConfiguration configuration,
+  })? _lastHierarchyProviderContext;
   bool _steppingPeekReference = false;
   _LocationRequest? _locationRequest;
   final Map<int, ({OpenDoc view, List<TextSelection> selections})>
@@ -5917,6 +5929,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _layout.restoreEditorGroups();
     }
     final active = _active;
+    _refreshHierarchyProviderContext();
     if (!identical(active?.inputFieldKey, _tokenInspectorField)) {
       _tokenInspectorField = null;
     }
@@ -19365,7 +19378,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             .remove(_untrustedFileWorkspaceIdentity)) {
       _scheduleStateSave();
     }
-    if (wasTrusted != trusted) _reloadExplorerSettings(paths: const {});
+    if (wasTrusted != trusted) {
+      _reloadExplorerSettings(paths: const {});
+      _refreshHierarchyProviderContext();
+      final hierarchy = _callHierarchy;
+      if (hierarchy != null && !_hasCurrentHierarchyProvider(hierarchy)) {
+        _closeCallHierarchy(restoreFocus: false);
+      }
+    }
     return snapshot;
   }
 
@@ -28875,6 +28895,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       _resolvePendingDiagnosticNavigation();
       _resolvePendingProblemsOpen();
+      _refreshHierarchyProviderContext(capabilitiesChanged: true);
     } catch (_) {
     } finally {
       _polling = false;
@@ -35920,7 +35941,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final provider = session.provider;
     return provider.doc.version == session.providerVersion &&
         (identical(_active, provider) ||
-            _allDocViews.any(provider.sameDocumentAs));
+            _allDocViews.any(provider.sameDocumentAs)) &&
+        (session.languageProvider == null ||
+            _hierarchyProviderFor(provider, session.kind) ==
+                session.languageProvider);
   }
 
   void _discardCallHierarchy() {
@@ -35956,6 +35980,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) async {
     final source = _active;
     if (source == null) return;
+    final implementation = _hierarchyProviderFor(source, kind);
     _hierarchyNavigationRevision++;
     if (_definitionPeek != null) _setDefinitionPeek(null);
     _flushInput(source, commitComposition: true);
@@ -35963,6 +35988,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       source: source,
       provider: source,
       providerVersion: source.doc.version,
+      languageProvider: implementation,
       workspace: _workspaceRoot,
       version: source.doc.version,
       offset: math.max(0, source.selection.baseOffset),
@@ -35974,19 +36000,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               : HierarchyDirection.subtypes),
       stablePeek: _readStablePeekSetting(),
     );
+    if (implementation == null) {
+      session.loading = false;
+      session.message = '没有可用的${session.title}提供程序';
+    }
     setState(() {
       _discardCallHierarchy();
       _callHierarchy = session;
     });
     _syncCommandContext();
+    if (implementation == null) return;
 
     HierarchyResult? result;
     try {
-      result = await source.doc.core.lsp.prepareHierarchy(
-        source.id,
+      result = await implementation.prepare(
+        source,
         session.offset,
-        session.kind,
-        cancelSignal: session.closed.future,
+        session.closed.future,
       );
     } catch (error) {
       if (_isCurrentCallHierarchy(session)) {
@@ -36231,6 +36261,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         source: target,
         provider: session.provider,
         providerVersion: session.providerVersion,
+        languageProvider: session.languageProvider,
         workspace: session.workspace,
         version: target.doc.version,
         offset: target.selection.baseOffset,
@@ -40073,6 +40104,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _auxiliaryDocumentUpdates.clear();
     _auxiliaryHistoryVersions.clear();
     _discardCallHierarchy();
+    _lastHierarchyProviderContext = null;
+    _hierarchyProviders.dispose();
     _definitionPeekFocus.dispose();
     for (final n in _editorFocusNodes.values) {
       n.dispose();
@@ -49376,10 +49409,81 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
+  LanguageProviderRegistry<_HierarchyProviderContext>
+      _registerHierarchyProviders() {
+    final registry = LanguageProviderRegistry<_HierarchyProviderContext>();
+    for (final kind in HierarchyKind.values) {
+      final provider = _LspHierarchyProvider(kind);
+      registry.register(
+        capability: _hierarchyCapability(kind),
+        implementation: provider,
+        selector: [LanguageDocumentSelector(languageId: 'rust', scheme: 'file')],
+        origin: LanguageProviderOrigin.additional,
+        requiresTrust: true,
+        isEnabled: (context) => provider.isAvailable(context.document),
+      );
+    }
+    return registry;
+  }
+
+  LanguageCapability<_LspHierarchyProvider> _hierarchyCapability(
+    HierarchyKind kind,
+  ) =>
+      kind == HierarchyKind.call
+          ? _callHierarchyCapability
+          : _typeHierarchyCapability;
+
+  _HierarchyProviderContext _hierarchyProviderContext(OpenDoc doc) {
+    final language = _documentLanguage(doc);
+    final resource = doc.uri == null
+        ? Uri(scheme: 'untitled', path: doc.name)
+        : Uri.parse(doc.uri!);
+    final settings = _currentExplorerSettings;
+    return _HierarchyProviderContext(
+      document: doc,
+      resource: resource,
+      languageId: language,
+      workspaceTrusted: _isWorkspaceTrusted(
+        settings.user,
+        snapshot: _workspaceTrust,
+      ),
+      readSetting: (key) => settings.configuration
+          .forResource(doc.uri)
+          .getValue(key, languageId: language),
+    );
+  }
+
+  void _refreshHierarchyProviderContext({bool capabilitiesChanged = false}) {
+    if (_disposing) return;
+    final doc = _active;
+    final next = doc == null
+        ? null
+        : (
+            document: doc,
+            uri: doc.uri,
+            language: _documentLanguage(doc),
+            configuration: _currentExplorerSettings.configuration,
+          );
+    if (!capabilitiesChanged && next == _lastHierarchyProviderContext) return;
+    _lastHierarchyProviderContext = next;
+    _hierarchyProviders.updateContext(
+      doc == null ? null : _hierarchyProviderContext(doc),
+    );
+  }
+
+  _LspHierarchyProvider? _hierarchyProviderFor(
+    OpenDoc doc,
+    HierarchyKind kind,
+  ) =>
+      _hierarchyProviders
+          .ordered(_hierarchyCapability(kind), _hierarchyProviderContext(doc))
+          .firstOrNull
+          ?.implementation;
+
   bool _hasActiveHierarchyProvider(HierarchyKind kind) {
     if (!mounted || _disposing) return false;
     final doc = _active;
-    return doc != null && doc.doc.core.lsp.hasHierarchyProvider(doc.id, kind);
+    return doc != null && _hierarchyProviderFor(doc, kind) != null;
   }
 
   Widget _buildEditorHierarchyContextMenu(
@@ -49388,17 +49492,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ) {
     final buttons = [...editableText.contextMenuButtonItems];
     if (identical(_active, doc) && _callHierarchy == null) {
-      final lsp = doc.doc.core.lsp;
       for (final (kind, command, title) in const [
         (HierarchyKind.call, 'editor.showCallHierarchy', '速览调用层级'),
         (HierarchyKind.type, 'editor.showTypeHierarchy', '速览类型层级'),
       ]) {
-        if (!lsp.hasHierarchyProvider(doc.id, kind)) continue;
+        if (_hierarchyProviderFor(doc, kind) == null) continue;
         buttons.add(ContextMenuButtonItem(
           label: title,
           onPressed: () {
             editableText.hideToolbar();
-            if (identical(_active, doc) && lsp.hasHierarchyProvider(doc.id, kind)) {
+            if (identical(_active, doc) &&
+                _hierarchyProviderFor(doc, kind) != null) {
               _runCommand(command);
             }
           },
@@ -55662,11 +55766,45 @@ class _CallHierarchyNode {
   String? error;
 }
 
+class _HierarchyProviderContext extends LanguageProviderContext {
+  const _HierarchyProviderContext({
+    required this.document,
+    required super.resource,
+    required super.languageId,
+    required super.workspaceTrusted,
+    required super.readSetting,
+  });
+
+  final OpenDoc document;
+}
+
+class _LspHierarchyProvider {
+  const _LspHierarchyProvider(this.kind);
+
+  final HierarchyKind kind;
+
+  bool isAvailable(OpenDoc document) =>
+      document.doc.core.lsp.hasHierarchyProvider(document.id, kind);
+
+  Future<HierarchyResult?> prepare(
+    OpenDoc document,
+    int offset,
+    Future<void> cancelSignal,
+  ) =>
+      document.doc.core.lsp.prepareHierarchy(
+        document.id,
+        offset,
+        kind,
+        cancelSignal: cancelSignal,
+      );
+}
+
 class _CallHierarchySession {
   _CallHierarchySession({
     required this.source,
     required this.provider,
     required this.providerVersion,
+    required this.languageProvider,
     required this.workspace,
     required this.version,
     required this.offset,
@@ -55681,6 +55819,7 @@ class _CallHierarchySession {
   final OpenDoc source;
   final OpenDoc provider;
   final int providerVersion;
+  final _LspHierarchyProvider? languageProvider;
   final String? workspace;
   final int version;
   final int offset;

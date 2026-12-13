@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-05 的 #402 接入按能力、资源、语言和信任选择 provider 的注册表，并在工作台接入实际层级能力。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-registry.md)
+
+- 下一步核对 #402 的关联 PR、CI、合并与关闭，再处理 #403。阶段审查由 #470 承接。
+
 P08 / LNG-02 的 #401 完成构建、版本控制和搜索结果的 8 条语法对拍，累计覆盖 89 条声明。Git 提交消息末尾内嵌 diff 跨行着色已修复。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-tools.md)
 
-- 下一步核对 #401 的关联 PR、CI、合并与关闭，再处理 #402。阶段审查由 #470 承接。
+- #401 已由 [PR #491](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/491) 合入并关闭。
 
 P08 / LNG-02 的 #400 完成托管语言与函数式语言 7 条声明对拍。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-vm.md)
 

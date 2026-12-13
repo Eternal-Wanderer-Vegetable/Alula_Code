@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-05 / feat-030 语言能力注册与选择（Issue #402）
+
+- 固定版 14 条评分和 7 组排序通过。验证双根、未命名文档、动态注销、信任与设置，工作台菜单读取挂接 LSP 的实际层级能力。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-registry.md)
+
 ### P08 LNG-02 / feat-030 构建、版本控制及搜索结果语法（Issue #401）
 
 - 8 条声明对拍通过，累计 89 条语法声明均已采集。修复 Git 提交消息的内嵌 diff 结束锚点，跨行编辑与撤销均对照全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-tools.md)
