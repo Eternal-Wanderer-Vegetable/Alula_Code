@@ -192,6 +192,7 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let hover_list = option.as_deref() == Some(std::ffi::OsStr::new("hover-list"));
     let resolve_list = option.as_deref() == Some(std::ffi::OsStr::new("resolve-list"));
     let apply_utf8 = option.as_deref() == Some(std::ffi::OsStr::new("apply-list-utf8"));
     let apply_list = apply_utf8 || option.as_deref() == Some(std::ffi::OsStr::new("apply-list"));
@@ -246,7 +247,8 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list {"utf-8"} else {"utf-16"},
+                        "hoverProvider": hover_list,
                         "executeCommandProvider": if apply_list {
                             json!({"commands":["alula.fixture.acceptCompletion"]})
                         } else {
@@ -266,6 +268,19 @@ fn main() {
                         }
                     }},
                 }));
+            }
+            "textDocument/didOpen" if hover_list => {
+                trace(&trace_path, method);
+                let document = &message["params"]["textDocument"];
+                send(
+                    json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{
+                        "uri":document["uri"],"version":document["version"],
+                        "diagnostics":[{
+                            "range":{"start":{"line":0,"character":4},"end":{"line":0,"character":9}},
+                            "severity":2,"message":"Alpha diagnostic"
+                        }]
+                    }}),
+                );
             }
             "textDocument/didOpen" if provide_unopened_diagnostics => {
                 trace(&trace_path, method);
@@ -310,6 +325,40 @@ fn main() {
             "workspace/executeCommand" if apply_list => {
                 trace(&trace_path, &format!("{method} {}", message["params"]));
                 send(json!({"jsonrpc":"2.0","id":message["id"],"result":null}));
+            }
+            "textDocument/hover" if hover_list => {
+                let params = &message["params"];
+                let line = params["position"]["line"].as_u64().unwrap();
+                let character = params["position"]["character"].as_u64().unwrap();
+                trace(&trace_path, &format!("{method} {params}"));
+                let id = message["id"].clone();
+                let slow = line == 0 && (4..=9).contains(&character);
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    let result = if slow {
+                        let release = trace_path.with_extension("hover-release");
+                        let deadline = Instant::now() + Duration::from_secs(5);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "hover alpha sent");
+                        json!({
+                            "range":{"start":{"line":0,"character":4},"end":{"line":0,"character":9}},
+                            "contents":[
+                                {"kind":"markdown","value":"## Alpha documentation\n\n[Open target](./target.rs#L2) · [Unsafe command](command:workbench.action.files.save) · [External site](https://example.com/docs)"},
+                                {"language":"rust","value":format!("let sample = {};", "long_token".repeat(25))}
+                            ]
+                        })
+                    } else if line == 0 && (10..=14).contains(&character) {
+                        json!({
+                            "range":{"start":{"line":0,"character":10},"end":{"line":0,"character":14}},
+                            "contents":{"kind":"plaintext","value":"Beta documentation"}
+                        })
+                    } else {
+                        Value::Null
+                    };
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
+                });
             }
             "textDocument/completion" if resolve_list => {
                 let pos = &message["params"]["position"];

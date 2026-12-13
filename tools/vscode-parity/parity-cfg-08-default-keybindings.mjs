@@ -178,6 +178,7 @@ const dispatchCommands = [
   'workbench.action.closeActiveEditor',
   'workbench.action.navigateToLastEditLocation',
   'editor.detectLanguage',
+  'editor.action.showHover',
 ];
 
 // Use names that fit the existing comma-separated defaultsFor API.

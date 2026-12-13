@@ -207,7 +207,7 @@
     {"key":"up","command":"editor.action.selectPreviousStickyScrollLine","when":"stickyScrollFocused","weight":100,"secondaryWeight":0,"source":"core"},
     {"key":"cmd+k cmd+b","command":"editor.action.setSelectionAnchor","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core"},
     {"key":"shift+f10","command":"editor.action.showContextMenu","when":"textInputFocus","weight":100,"secondaryWeight":0,"source":"core"},
-    {"key":"cmd+k cmd+i","command":"editor.action.showHover","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core"},
+    {"key":"cmd+k cmd+i","command":"editor.action.showHover","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core","dispatched":true},
     {"key":"ctrl+shift+right","command":"editor.action.smartSelect.expand","when":"editorTextFocus","weight":100,"secondaryWeight":-1,"source":"core","platformOverride":true},
     {"key":"ctrl+shift+cmd+right","command":"editor.action.smartSelect.expand","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core","platformOverride":true},
     {"key":"ctrl+shift+left","command":"editor.action.smartSelect.shrink","when":"editorTextFocus","weight":100,"secondaryWeight":-1,"source":"core","platformOverride":true},

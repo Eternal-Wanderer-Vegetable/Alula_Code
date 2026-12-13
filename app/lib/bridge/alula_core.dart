@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 73;
+const int expectedAbiVersion = 74;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -694,6 +694,24 @@ class CompletionDetails {
   final String? detail;
   final String? documentation;
   final bool markdown;
+}
+
+enum HoverFormat { plaintext, markdown, code }
+
+class HoverContent {
+  const HoverContent(this.format, this.text, {this.language});
+
+  final HoverFormat format;
+  final String text;
+  final String? language;
+}
+
+class HoverResult {
+  const HoverResult(this.version, this.contents, this.range);
+
+  final int version;
+  final List<HoverContent> contents;
+  final ({int start, int end})? range;
 }
 
 /// The identifier range returned for one semantic definition target.
@@ -1478,6 +1496,64 @@ class AlulaLsp {
         as Map<String, Object?>;
     if (r['ok'] != true) return const [];
     return (r['items'] as List).cast<String>();
+  }
+
+  /// Read Hover content for the requested position while the editor still
+  /// owns it. A null result also covers an empty provider response.
+  Future<HoverResult?> hover(
+    int id,
+    int offsetUtf16, {
+    int timeoutMs = 4000,
+    required bool Function() isCurrent,
+  }) async {
+    if (!isCurrent()) return null;
+    final raw = _core._ffi.hoverStartJson(id, offsetUtf16, timeoutMs);
+    _check(raw);
+    final start = jsonDecode(raw) as Map<String, Object?>;
+    final requestId = start['requestId'];
+    if (requestId is! int) return null;
+    try {
+      while (true) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (!isCurrent()) return null;
+        final raw = _core._ffi.hoverPollJson(requestId);
+        _check(raw);
+        final poll = jsonDecode(raw) as Map<String, Object?>;
+        switch (poll['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            final result = poll['hover'] as Map<String, Object?>?;
+            if (result == null) return null;
+            final range = result['range'];
+            return HoverResult(
+              poll['version'] as int,
+              List.unmodifiable([
+                for (final item
+                    in (result['contents'] as List).cast<Map<String, Object?>>())
+                  HoverContent(
+                    HoverFormat.values.byName(item['format'] as String),
+                    item['text'] as String,
+                    language: item['language'] as String?,
+                  ),
+              ]),
+              switch (range) {
+                {'startUtf16': final int start, 'endUtf16': final int end} =>
+                  (start: start, end: end),
+                _ => null,
+              },
+            );
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return null;
+          default:
+            throw StateError('未知 Hover 状态：${poll['status']}');
+        }
+      }
+    } finally {
+      _core._ffi.hoverCancelJson(requestId);
+    }
   }
 
   /// Empty snapshots are definitive provider results. A null snapshot means
