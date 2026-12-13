@@ -4,6 +4,9 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, ExitStatus};
 use std::sync::{Arc, Mutex, OnceLock};
 use sysinfo::{MemoryRefreshKind, ProcessRefreshKind, ProcessesToUpdate, System};
 
+mod process_scope;
+use process_scope::ProcessScope;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ProcessKind {
     LanguageServer,
@@ -91,14 +94,33 @@ impl ProcessSupervisor {
         command: &mut Command,
         metadata: ProcessMetadata,
     ) -> io::Result<SupervisedChild> {
-        let child = command.spawn()?;
+        let isolated = metadata.kind == ProcessKind::LanguageServer;
+        if isolated {
+            ProcessScope::prepare(command);
+        }
+        let mut child = command.spawn()?;
         let pid = child.id();
+        let scope = if isolated {
+            match ProcessScope::attach(&child) {
+                Ok(scope) => Some(scope),
+                Err(error) => {
+                    let _ = self.kill_descendants(pid);
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(error);
+                }
+            }
+        } else {
+            None
+        };
         match self.roots.lock() {
             Ok(mut roots) => {
                 roots.insert(pid, metadata.clone());
             }
             Err(_) => {
-                let mut child = child;
+                if let Some(scope) = scope {
+                    let _ = scope.terminate();
+                }
                 let _ = child.kill();
                 let _ = child.wait();
                 return Err(io::Error::other("process supervisor lock poisoned"));
@@ -106,6 +128,7 @@ impl ProcessSupervisor {
         }
         Ok(SupervisedChild {
             child,
+            scope,
             supervisor: Arc::clone(self),
             metadata,
             registered: true,
@@ -296,6 +319,7 @@ fn collect_descendants(
 
 pub struct SupervisedChild {
     child: Child,
+    scope: Option<ProcessScope>,
     supervisor: Arc<ProcessSupervisor>,
     metadata: ProcessMetadata,
     registered: bool,
@@ -322,13 +346,19 @@ impl SupervisedChild {
         let status = self.child.try_wait()?;
         if status.is_some() {
             self.unregister();
+            if let Some(scope) = self.scope.take() {
+                scope.terminate()?;
+            }
         }
         Ok(status)
     }
 
     /// Force-stop descendants from leaves upward, then wait for the owned root process.
     pub fn kill_tree_and_wait(&mut self) -> io::Result<ExitStatus> {
-        let descendants_result = self.supervisor.kill_descendants(self.child.id());
+        let descendants_result = match self.scope.take() {
+            Some(scope) => scope.terminate(),
+            None => self.supervisor.kill_descendants(self.child.id()),
+        };
         if self.child.try_wait()?.is_none() {
             if let Err(error) = self.child.kill() {
                 if self.child.try_wait()?.is_none() {
@@ -352,10 +382,8 @@ impl SupervisedChild {
 
 impl Drop for SupervisedChild {
     fn drop(&mut self) {
-        if self.child.try_wait().ok().flatten().is_none() {
+        if self.try_wait().ok().flatten().is_none() {
             let _ = self.kill_tree_and_wait();
-        } else {
-            self.unregister();
         }
     }
 }

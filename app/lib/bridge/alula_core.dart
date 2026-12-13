@@ -25,7 +25,26 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 69;
+const int expectedAbiVersion = 70;
+
+Future<bool> startWorkspaceLanguageService(
+  int documentId,
+  String root,
+  List<String> command,
+) =>
+    Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      final result = ffi.lspStartJson(documentId, root, jsonEncode(command));
+      _check(result);
+      return (jsonDecode(result) as Map<String, Object?>)['attached'] == true;
+    });
+
+Future<void> stopWorkspaceLanguageService(String root) => Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      _check(ffi.lspShutdownWorkspaceJson(root));
+    });
 
 typedef SyntaxViewRequest = ({
   int docId,
@@ -848,9 +867,29 @@ class AlulaLsp {
     _check(_core._ffi.lspStartJson(id, workspaceRoot, jsonEncode(cmd)));
   }
 
+  /// Detach one document and keep the workspace process available to peers.
+  void stop(int id) => _check(_core._ffi.lspStopJson(id));
+
   /// 关闭工作区服务及其所有关联文档。
   void shutdownWorkspace(String workspaceRoot) {
     _check(_core._ffi.lspShutdownWorkspaceJson(workspaceRoot));
+  }
+
+  bool attachRunning(int id, String root) {
+    final result = _core._ffi.lspAttachRunningJson(id, root);
+    _check(result);
+    return (jsonDecode(result) as Map<String, Object?>)['attached'] == true;
+  }
+
+  ({String state, int retryAfterMs}) workspaceStatus(String root) {
+    final result = _core._ffi.lspWorkspaceStatusJson(root);
+    _check(result);
+    final service = (jsonDecode(result) as Map<String, Object?>)['service']!
+        as Map<String, Object?>;
+    return (
+      state: service['state']! as String,
+      retryAfterMs: service['retryAfterMs']! as int,
+    );
   }
 
   /// 声明文档 URI（file:/// 形式）。

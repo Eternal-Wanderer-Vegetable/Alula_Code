@@ -11,6 +11,7 @@ import 'package:alula_app/workbench/document_symbols.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,7 @@ Future<CommandService> _open(
   Directory root,
   List<Map<String, Object>> groups, {
   Future<DocumentSymbolSnapshot?> Function(int, int, Future<void>)? request,
+  WorkspaceTrustStore? trust,
 }) async {
   late CommandService commands;
   final session = SessionStore(path: '${root.path}/session.json')
@@ -67,6 +69,7 @@ Future<CommandService> _open(
       keybindingsStore: KeybindingsStore(path: '${root.path}/keys.json'),
       onCommandServiceReady: (value) => commands = value,
       documentSymbolRequest: request,
+      workspaceTrustStore: trust,
     ),
   ));
   await tester.pump(const Duration(milliseconds: 600));
@@ -263,14 +266,14 @@ void main() {
     final file = File('${root.path}/src/lib.rs')
       ..writeAsBytesSync([0xef, 0xbb, 0xbf, ...utf8.encode(source)]);
     final originalBytes = file.readAsBytesSync();
+    final trust = WorkspaceTrustStore(applicationDataDirectory: root.path);
+    await tester.runAsync(() => trust.setTrust(root.path, trusted: true));
     final commands = await _open(tester, root, [
       _group('editor', 2, {2: file}),
-    ]);
+    ], trust: trust);
     expect(_symbol('field'), findsNothing);
 
     final start = commands.execute('lsp.start');
-    await tester.pump(const Duration(milliseconds: 100));
-    await start;
     Future<void> waitFor(Finder finder) async {
       for (var tries = 0; finder.evaluate().isEmpty && tries < 160; tries++) {
         await tester.runAsync(
@@ -281,6 +284,7 @@ void main() {
     }
 
     await waitFor(_symbol('field'));
+    await start;
     final editor = tester.widget<RustTextInputField>(_editor('editor'));
     final document = editor.inputWindow.document;
     final buffer = document.resync().content;

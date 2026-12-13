@@ -11,6 +11,7 @@ import 'package:alula_app/workbench/semantic_token_theme.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/textmate_theme.dart';
 import 'package:alula_app/workbench/workbench_colors.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -176,6 +177,8 @@ void semanticTokenThemeTests({bool native = false}) {
     String file(String name) => p.join(temp.path, name);
     final source = File(file('sample.rs'))..writeAsStringSync(_source);
     final configuration = File(file('settings.json'));
+    final trust = WorkspaceTrustStore(applicationDataDirectory: temp.path);
+    await tester.runAsync(() => trust.setTrust(temp.path, trusted: true));
     final core = AlulaCore.load();
     final probe = core.openDoc(9182477, '');
     core.lsp.start(probe.id, temp.path, _server('semantic-legend-a', temp));
@@ -218,6 +221,7 @@ void semanticTokenThemeTests({bool native = false}) {
       startupFile: source.path,
       autoFolder: temp.path,
       autoLsp: true,
+      workspaceTrustStore: trust,
       recentHistoryPath: file('recent.json'),
       keybindingsStore: KeybindingsStore(path: file('keybindings.json')),
       sessionStore: SessionStore(path: file('session.json')),

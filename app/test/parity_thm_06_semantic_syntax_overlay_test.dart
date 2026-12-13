@@ -10,6 +10,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/semantic_token_theme.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -57,6 +58,8 @@ void semanticSyntaxOverlayTests({bool native = false}) {
     final trace = File(path('fake-server.log'));
     final scenarios = fixture['cases']! as _Json;
     final workspace = profile.path;
+    final trust = WorkspaceTrustStore(applicationDataDirectory: profile.path);
+    await tester.runAsync(() => trust.setTrust(workspace, trusted: true));
     final core = AlulaCore.load();
     final probe = core.openDoc(9182540, '');
     final server = const String.fromEnvironment('SEMANTIC_TEST_LSP');
@@ -123,6 +126,7 @@ void semanticSyntaxOverlayTests({bool native = false}) {
       startupFile: source.path,
       autoFolder: workspace,
       autoLsp: true,
+      workspaceTrustStore: trust,
       recentHistoryPath: path('recent.json'),
       keybindingsStore: KeybindingsStore(path: path('keybindings.json')),
       sessionStore: SessionStore(path: path('session.json')),

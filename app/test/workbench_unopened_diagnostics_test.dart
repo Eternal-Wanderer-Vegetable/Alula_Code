@@ -10,6 +10,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/status_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,8 @@ void main() {
     const newBytes = '\ufefffirst\r\n😀 abcdefghi\r\n';
     final target = File(p.join(workspace.path, 'z_unopened.rs'))
       ..writeAsStringSync(newBytes);
+    final trust = WorkspaceTrustStore(applicationDataDirectory: temp.path);
+    await tester.runAsync(() => trust.setTrust(workspace.path, trusted: true));
     final core = AlulaCore.load();
     final probe = core.openDoc(984642, '');
     addTearDown(() async {
@@ -81,6 +84,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: WorkbenchPage(
         autoFolder: workspace.path,
+        workspaceTrustStore: trust,
         onCommandServiceReady: (value) => commands = value,
         layoutStore: LayoutStore(path: p.join(temp.path, 'layout.json')),
         sessionStore: session,
@@ -89,10 +93,19 @@ void main() {
       ),
     ));
     await tester.pump(const Duration(milliseconds: 600));
-    final starting = commands.execute('lsp.start');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    await starting;
+    var startupCompleted = false;
+    final startup = commands.execute('lsp.start').whenComplete(() {
+      startupCompleted = true;
+    });
+    for (var attempt = 0; attempt < 200 && !startupCompleted; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 15)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(startupCompleted, true);
+    expect(await startup, CommandExecutionStatus.executed);
+    expect(commands.context['lspReady'], true);
     final cached = await tester.runAsync(() async {
       final timeout = Stopwatch()..start();
       do {
