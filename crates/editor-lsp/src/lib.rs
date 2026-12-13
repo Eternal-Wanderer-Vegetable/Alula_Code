@@ -644,7 +644,10 @@ impl LspServer {
                             "deprecatedSupport": true,
                             "snippetSupport": true,
                             "commitCharactersSupport": true,
-                            "insertReplaceSupport": true
+                            "insertReplaceSupport": true,
+                            "documentationFormat": ["markdown", "plaintext"],
+                            "tagSupport": {"valueSet": [1]},
+                            "resolveSupport": {"properties": ["detail", "documentation"]}
                         },
                         "completionList": {
                             "itemDefaults": ["commitCharacters", "editRange", "insertTextFormat", "data"]
@@ -1039,6 +1042,32 @@ impl LspServer {
             "workspace/executeCommand",
             serde_json::json!({"command": command, "arguments": arguments}),
         )
+    }
+
+    pub fn can_resolve_completion(&self) -> bool {
+        self.shared
+            .server_capabilities
+            .lock()
+            .ok()
+            .and_then(|caps| {
+                caps.as_ref()?
+                    .pointer("/capabilities/completionProvider/resolveProvider")?
+                    .as_bool()
+            })
+            == Some(true)
+    }
+
+    pub fn resolve_completion_item(
+        &self,
+        item: serde_json::Value,
+        document: &editor_buffer::TextBuffer,
+    ) -> Result<LspPendingRequest, String> {
+        if !self.can_resolve_completion() {
+            return Err("Completion resolve was not advertised by the server".to_owned());
+        }
+        let item = completion::completion_resolve_item(item, document, self.position_encoding())
+            .ok_or("Invalid completion resolve range")?;
+        self.request_async("completionItem/resolve", item)
     }
 
     pub fn completion_provider(&self) -> Option<Vec<String>> {

@@ -15,6 +15,7 @@ class SuggestCandidate {
     this.sortText,
     this.kind = 1,
     this.preselect = false,
+    this.isLsp = false,
     this.deprecated = false,
     this.isSnippet = false,
     this.metadata = const {},
@@ -30,6 +31,7 @@ class SuggestCandidate {
       label: candidate.label,
       insertText: candidate.insertText,
       source: 'LSP',
+      isLsp: true,
       detail: string('detail'),
       filterText: string('filterText'),
       sortText: string('sortText'),
@@ -50,6 +52,7 @@ class SuggestCandidate {
   final String? sortText;
   final int kind;
   final bool preselect;
+  final bool isLsp;
   final bool deprecated;
   final bool isSnippet;
   final Map<String, Object?> metadata;

@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 72;
+const int expectedAbiVersion = 73;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -673,6 +673,7 @@ class CompletionResult {
     this.candidates = const [],
     this.isIncomplete = false,
     this.languageGeneration,
+    this.canResolve = false,
   });
 
   final int version;
@@ -680,6 +681,19 @@ class CompletionResult {
   final List<LspCompletionCandidate> candidates;
   final bool isIncomplete;
   final int? languageGeneration;
+  final bool canResolve;
+}
+
+class CompletionDetails {
+  const CompletionDetails({
+    this.detail,
+    this.documentation,
+    this.markdown = false,
+  });
+
+  final String? detail;
+  final String? documentation;
+  final bool markdown;
 }
 
 /// The identifier range returned for one semantic definition target.
@@ -1350,6 +1364,7 @@ class AlulaLsp {
               ],
               isIncomplete: poll['isIncomplete'] == true,
               languageGeneration: poll['languageGeneration'] as int?,
+              canResolve: poll['canResolve'] == true,
             );
           case 'stale':
           case 'timeout':
@@ -1361,6 +1376,49 @@ class AlulaLsp {
       }
     } finally {
       _core._ffi.completionCancelJson(requestId);
+    }
+  }
+
+  Future<CompletionDetails?> resolveCompletion(
+    int id,
+    int version,
+    int languageGeneration,
+    Map<String, Object?> item, {
+    required bool Function() isCurrent,
+  }) async {
+    if (!isCurrent()) return null;
+    final start = _core._ffi.completionResolveStartJson(
+      id, version, languageGeneration, jsonEncode(item),
+    );
+    _check(start);
+    final request = (jsonDecode(start) as Map<String, Object?>)['requestId'];
+    if (request is! int) return null;
+    try {
+      while (true) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (!isCurrent()) return null;
+        final raw = _core._ffi.completionPollJson(request);
+        _check(raw);
+        final poll = jsonDecode(raw) as Map<String, Object?>;
+        switch (poll['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            return CompletionDetails(
+              detail: poll['detail'] as String?,
+              documentation: poll['documentation'] as String?,
+              markdown: poll['markdown'] == true,
+            );
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return null;
+          default:
+            throw StateError('未知补全详情请求状态：${poll['status']}');
+        }
+      }
+    } finally {
+      _core._ffi.completionCancelJson(request);
     }
   }
 

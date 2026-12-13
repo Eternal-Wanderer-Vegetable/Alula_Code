@@ -26,6 +26,7 @@ dependencies:
   desktop_multi_window: ^0.3.1
   intl4x: 1.0.1
   flutter_svg: 2.5.1
+  markdown: ^7.3.1
 
 dev_dependencies:
   flutter_test:

@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 72;
+pub const ALULA_ABI_VERSION: u32 = 73;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -261,6 +261,12 @@ struct CompletionCommand {
     arguments: Vec<serde_json::Value>,
 }
 
+enum CompletionRequestKind {
+    Candidates,
+    Command,
+    Resolve(String),
+}
+
 struct PendingCompletion {
     document_id: u64,
     document_version: u64,
@@ -268,7 +274,7 @@ struct PendingCompletion {
     server: Arc<LspServer>,
     request: LspPendingRequest,
     deadline: Instant,
-    command: bool,
+    kind: CompletionRequestKind,
 }
 
 struct PendingSemanticTokens {
@@ -3278,7 +3284,7 @@ fn start_completion(
             server,
             request,
             deadline,
-            command: false,
+            kind: CompletionRequestKind::Candidates,
         },
     );
     to_c_ptr(json!({ "ok": true, "requestId": request_id, "version": version }).to_string())
@@ -3306,41 +3312,145 @@ pub unsafe extern "C" fn alula_completion_command_start(
         let Ok(command) = serde_json::from_str::<CompletionCommand>(raw) else {
             return err_json("InvalidArgument", json!("invalid completion command"));
         };
-        let mut pending = pending_completions_lock();
-        let now = Instant::now();
-        pending.retain(|_, request| request.deadline > now);
-        if pending.len() >= MAX_PENDING_COMPLETIONS {
-            return lsp_backpressure(MAX_PENDING_COMPLETIONS);
-        }
-        let registry = registry_lock();
-        if !language_request_is_current(&registry, id, version, language_generation) {
-            return to_c_ptr(json!({"ok": true, "status": "stale"}).to_string());
-        }
-        let Some(server) = registry.lsp_of(id) else {
-            return err_json("NoLsp", json!({ "id": id }));
-        };
-        let request = match server.execute_completion_command(&command.command, command.arguments) {
-            Ok(request) => request,
-            Err(error) => return lsp_issue_error("CompletionCommandFailed", error),
-        };
-        let deadline = language_deadline(8000);
-        request.set_deadline(deadline);
-        let request_id = NEXT_COMPLETION_ID.fetch_add(1, Ordering::Relaxed);
-        pending.insert(
-            request_id,
-            PendingCompletion {
-                document_id: id,
-                document_version: version,
-                language_generation,
-                server,
-                request,
-                deadline,
-                command: true,
-            },
-        );
-        to_c_ptr(json!({"ok": true, "requestId": request_id}).to_string())
+        start_completion_followup(
+            id,
+            version,
+            language_generation,
+            CompletionRequestKind::Command,
+            "CompletionCommandFailed",
+            |server, _| server.execute_completion_command(&command.command, command.arguments),
+        )
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_completion_command_start")))
+}
+
+/// Resolve details of a candidate returned by the current language session.
+///
+/// # Safety
+/// `item_json` must point to a valid null-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_completion_resolve_start(
+    id: u64,
+    version: u64,
+    language_generation: u64,
+    item_json: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let raw = match read_c_str(item_json) {
+            Ok(raw) => raw,
+            Err(error) => return error,
+        };
+        if raw.len() > 16 * 1024 {
+            return err_json(
+                "InvalidArgument",
+                json!("completion resolve item is too large"),
+            );
+        }
+        let Ok(item) = serde_json::from_str::<serde_json::Value>(raw) else {
+            return err_json("InvalidArgument", json!("invalid completion resolve item"));
+        };
+        let Some(label) = item.get("label").and_then(serde_json::Value::as_str) else {
+            return err_json(
+                "InvalidArgument",
+                json!("completion resolve item needs a label"),
+            );
+        };
+        start_completion_followup(
+            id,
+            version,
+            language_generation,
+            CompletionRequestKind::Resolve(label.to_owned()),
+            "CompletionResolveFailed",
+            |server, document| server.resolve_completion_item(item, document),
+        )
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_completion_resolve_start")))
+}
+
+fn start_completion_followup(
+    id: u64,
+    version: u64,
+    language_generation: u64,
+    kind: CompletionRequestKind,
+    error_code: &str,
+    request: impl FnOnce(&LspServer, &editor_buffer::TextBuffer) -> Result<LspPendingRequest, String>,
+) -> *mut c_char {
+    let mut pending = pending_completions_lock();
+    let now = Instant::now();
+    pending.retain(|_, request| request.deadline > now);
+    if pending.len() >= MAX_PENDING_COMPLETIONS {
+        return lsp_backpressure(MAX_PENDING_COMPLETIONS);
+    }
+    let registry = registry_lock();
+    if !language_request_is_current(&registry, id, version, language_generation) {
+        return to_c_ptr(json!({"ok": true, "status": "stale"}).to_string());
+    }
+    let Some(server) = registry.lsp_of(id) else {
+        return err_json("NoLsp", json!({ "id": id }));
+    };
+    let Some(document) = registry.text_buffer(id) else {
+        return err_json("UnknownDoc", json!({ "id": id }));
+    };
+    let request = match request(&server, document) {
+        Ok(request) => request,
+        Err(error) => return lsp_issue_error(error_code, error),
+    };
+    let deadline = language_deadline(8000);
+    request.set_deadline(deadline);
+    let request_id = NEXT_COMPLETION_ID.fetch_add(1, Ordering::Relaxed);
+    pending.insert(
+        request_id,
+        PendingCompletion {
+            document_id: id,
+            document_version: version,
+            language_generation,
+            server,
+            request,
+            deadline,
+            kind,
+        },
+    );
+    to_c_ptr(json!({"ok": true, "requestId": request_id}).to_string())
+}
+
+fn resolved_completion_text(value: &serde_json::Value, maximum: usize) -> Option<&str> {
+    let text = value.as_str()?;
+    if text.len() <= maximum {
+        return Some(text);
+    }
+    let mut end = maximum;
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    Some(&text[..end])
+}
+
+fn resolved_completion_details(
+    response: &serde_json::Value,
+    expected_label: &str,
+    request_id: u64,
+) -> *mut c_char {
+    if response["label"].as_str() != Some(expected_label) {
+        return err_json(
+            "CompletionResolveFailed",
+            json!("completion resolve label changed"),
+        );
+    }
+    let doc = &response["documentation"];
+    let markdown = doc["kind"].as_str() == Some("markdown");
+    let doc_text = resolved_completion_text(doc, 32 * 1024)
+        .or_else(|| resolved_completion_text(&doc["value"], 32 * 1024));
+    to_c_ptr(
+        json!({
+            "ok": true,
+            "status": "completed",
+            "requestId": request_id,
+            "detail": resolved_completion_text(&response["detail"], 8 * 1024),
+            "documentation": doc_text,
+            "markdown": markdown,
+        })
+        .to_string(),
+    )
 }
 
 /// 立即查询请求；状态为 pending/completed/stale/timeout/cancelled。
@@ -3403,15 +3513,21 @@ pub extern "C" fn alula_completion_poll(request_id: u64) -> *mut c_char {
                     ) {
                         return status_stale();
                     }
-                    if pending.command {
-                        return to_c_ptr(
-                            json!({
-                                "ok": true,
-                                "status": "completed",
-                                "requestId": request_id,
-                            })
-                            .to_string(),
-                        );
+                    match &pending.kind {
+                        CompletionRequestKind::Command => {
+                            return to_c_ptr(
+                                json!({
+                                    "ok": true,
+                                    "status": "completed",
+                                    "requestId": request_id,
+                                })
+                                .to_string(),
+                            );
+                        }
+                        CompletionRequestKind::Resolve(label) => {
+                            return resolved_completion_details(&response, label, request_id);
+                        }
+                        CompletionRequestKind::Candidates => {}
                     }
                     registry.text_buffer(pending.document_id).cloned()
                 };
@@ -3438,6 +3554,7 @@ pub extern "C" fn alula_completion_poll(request_id: u64) -> *mut c_char {
                         "items": extract_completion_labels(&response),
                         "candidates": completion.candidates,
                         "isIncomplete": completion.is_incomplete,
+                        "canResolve": pending.server.can_resolve_completion(),
                     })
                     .to_string(),
                 )
@@ -4850,7 +4967,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 72);
+        assert_eq!(alula_abi_version(), 73);
     }
 
     #[test]
