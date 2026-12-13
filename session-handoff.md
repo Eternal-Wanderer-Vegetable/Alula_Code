@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-02 的 #397 完成 Markdown、数学与文档语法 15 条声明对拍。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-docs.md)
+
+- 下一步核对 #397 的关联 PR、CI、合并与关闭，再处理 #398。阶段审查由 #470 承接。
+
 P08 / LNG-02 的 #396 完成配置与结构化数据 17 条声明对拍。样本与参考生成器覆盖直接引用和注入两类宿主关系。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-data.md)
 
-- 下一步先核对 #396 的关联 PR、CI、合并与关闭，再处理 #397。阶段审查由 #470 承接。
+- #396 已由 [PR #486](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/486) 合入并关闭。
 
 P08 / LNG-02 的 #395 完成 JavaScript、TypeScript 和 CoffeeScript 八条声明对拍。原文、编辑和撤销的样本入口为 tools/vscode-parity/parity-lng-02-colors.samples.json。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-js.md)
 
