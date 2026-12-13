@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-02 / feat-030 脚本与数据分析语法（Issue #399）
+
+- 11 条声明对拍通过，覆盖 heredoc、插值、三引号、正则、嵌套变量与 Julia 内嵌 Python。跨行编辑与撤销均对照全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-scripts.md)
+
 ### P08 LNG-02 / feat-030 系统语言与着色器语法（Issue #398）
 
 - 12 条声明通过，覆盖预处理、泛型、宏、原始字符串和 ShaderLab 内嵌 HLSL。跨行编辑与撤销均对照全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-native.md)

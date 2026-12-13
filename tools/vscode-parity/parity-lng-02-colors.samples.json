@@ -123,7 +123,29 @@
     "hlsl-semantics": "#define CHANNELS 4\r\nTexture2D<float4> Diffuse : register(t0);\r\nSamplerState InputSampler : register(s0);\r\n/* Color sample\r\n * after setup */\r\nfloat4 main(float2 uv : TEXCOORD0) : SV_Target {\r\n  return Diffuse.Sample(InputSampler, uv);\r\n}\r\n",
     "hlsl-semantics-edited": "#define CHANNELS 4\r\nTexture2D<float4> Diffuse : register(t0);\r\nSamplerState InputSampler : register(s0);\r\n/* Color sample\r\n * after setup\r\nfloat4 main(float2 uv : TEXCOORD0) : SV_Target {\r\n  return Diffuse.Sample(InputSampler, uv); */\r\n}\r\n",
     "shaderlab-hlsl-cg": "Shader \"Example/Color\" {\r\n  SubShader {\r\n    Pass {\r\n      HLSLPROGRAM\r\n      float4 paint(float2 uv : TEXCOORD0) : SV_Target {\r\n        return float4(uv, 0.0, 1.0);\r\n      }\r\n      ENDHLSL\r\n      CGPROGRAM\r\n      fixed4 color() : SV_Target { return fixed4(1, 0, 0, 1); }\r\n      ENDCG\r\n    }\r\n  }\r\n}\r\n",
-    "shaderlab-hlsl-cg-edited": "Shader \"Example/Color\" {\r\n  SubShader {\r\n    Pass {\r\n      HLSLPROGRAM\r\n      float4 paint(float2 uv : TEXCOORD0) : SV_Target {\r\n        return float4(uv, 0.0, 1.0);\r\n      }\r\n      CGPROGRAM\r\n      fixed4 color() : SV_Target { return fixed4(1, 0, 0, 1); }\r\n      ENDCG\r\n      ENDHLSL\r\n    }\r\n  }\r\n}\r\n"
+    "shaderlab-hlsl-cg-edited": "Shader \"Example/Color\" {\r\n  SubShader {\r\n    Pass {\r\n      HLSLPROGRAM\r\n      float4 paint(float2 uv : TEXCOORD0) : SV_Target {\r\n        return float4(uv, 0.0, 1.0);\r\n      }\r\n      CGPROGRAM\r\n      fixed4 color() : SV_Target { return fixed4(1, 0, 0, 1); }\r\n      ENDCG\r\n      ENDHLSL\r\n    }\r\n  }\r\n}\r\n",
+    "batch-delayed": "@echo off\r\nsetlocal EnableDelayedExpansion\r\nset \"label=%~1\"\r\nif defined label (\r\n  echo !label:~0,3! ^\r\n    %CD%\r\n)\r\nendlocal\r\n",
+    "batch-delayed-edited": "@echo off\r\nsetlocal EnableDelayedExpansion\r\nset \"label=%~1\"\r\nif defined label (\r\n  echo !label:~0,3!\r\n  echo ^\r\n    %CD%\r\n)\r\nendlocal\r\n",
+    "lua-long-brackets": "local label = \"🦀\"\r\nlocal content = [==[\r\nfirst paragraph\r\n]==]\r\nreturn content .. label\r\n",
+    "lua-long-brackets-edited": "local label = \"🦀\"\r\nlocal content = [==[\r\nfirst paragraph\r\nreturn content .. label\r\n]==]\r\n",
+    "perl-heredoc-regexp": "use strict;\r\nmy $who = \"World\";\r\nmy $doc = <<END_TEXT;\r\nhello $who\r\nEND_TEXT\r\nmy $pattern = qr/(?:[A-Z]+)\\d{2}/;\r\n",
+    "perl-heredoc-regexp-edited": "use strict;\r\nmy $who = \"World\";\r\nmy $doc = <<END_TEXT;\r\nhello $who\r\nanother $doc line\r\nEND_TEXT\r\nmy $pattern = qr/(?:[A-Z]+)\\d{2}/;\r\n",
+    "raku-heredoc": "use v6;\r\nmy $name = \"Raku\";\r\nmy $doc = qq:to/END_TEXT/;\r\nhello $name\r\nEND_TEXT\r\nsay $doc;\r\n",
+    "raku-heredoc-edited": "use v6;\r\nmy $name = \"Raku\";\r\nmy $doc = qq:to/END_TEXT/;\r\nhello $name\r\nsay $doc;\r\nEND_TEXT\r\n",
+    "powershell-here-string": "$items = @{ Name = \"🦀\" }\r\n$label = @\"\r\nHello $($items.Name)\r\n\"@\r\nif ($label -match '^(Hello|Bye)') { $label }\r\n",
+    "powershell-here-string-edited": "$items = @{ Name = \"🦀\" }\r\n$label = @\"\r\nHello $($items.Name)\r\nif ($label -match '^(Hello|Bye)') { $label }\r\n\"@\r\n",
+    "shell-heredoc-nested": "#!/usr/bin/env bash\r\nname=\"🦀\"\r\ncat <<EOF\r\nvalue: ${name:-${fallback:-guest}}\r\nEOF\r\nprintf \"%s\\n\" \"$name\"\r\n",
+    "shell-heredoc-nested-edited": "#!/usr/bin/env bash\r\nname=\"🦀\"\r\ncat <<EOF\r\nvalue: ${name:-${fallback:-guest}}\r\nnext: $(printf \"%s\" \"${name}\")\r\nEOF\r\nprintf \"%s\\n\" \"$name\"\r\n",
+    "python-triple-fstring": "import re\r\nname = \"🦀\"\r\nmessage = f\"\"\"Hello {name!r}\r\nvalue {len(name):03d}\r\n\"\"\"\r\npattern = re.compile(r\"(?P<id>[A-Z]+)\\d{2}\")\r\n",
+    "python-triple-fstring-edited": "import re\r\nname = \"🦀\"\r\nmessage = f\"\"\"Hello {name!r}\r\nvalue {len(name):03d}\r\npattern = still text\r\n\"\"\"\r\npattern = re.compile(r\"(?P<id>[A-Z]+)\\d{2}\")\r\n",
+    "python-regexp-groups": "(?x)\r\n^(?P<label>[A-Z][a-z]+)\r\n(?:(?:\\s+|\\#)[0-9]{2})?$\r\n(?P=label)\r\n",
+    "python-regexp-groups-edited": "(?x)\r\n^(?P<label>[A-Z][a-z]+)\r\n(?:(?:\\s+|\\#)\r\n[0-9]{2})?$\r\n(?P=label)\r\n",
+    "r-raw-regexp": "values <- c(\"🦀\", \"blue\")\r\npattern <- r\"(\r\n[[:alpha:]]+\r\n)\"\r\nresult <- grepl(pattern, values)\r\n",
+    "r-raw-regexp-edited": "values <- c(\"🦀\", \"blue\")\r\npattern <- r\"(\r\n[[:alpha:]]+\r\n# still inside the string\r\n)\"\r\nresult <- grepl(pattern, values)\r\n",
+    "ruby-heredoc-regexp": "name = \"🦀\"\r\nmessage = <<~TEXT\r\n  Hello #{name.upcase}\r\nTEXT\r\nformat = %r{\\A(?<part>[A-Z]+)\\d{2}\\z}\r\n",
+    "ruby-heredoc-regexp-edited": "name = \"🦀\"\r\nmessage = <<~TEXT\r\n  Hello #{name.upcase}\r\n  Size #{name.length}\r\nTEXT\r\nformat = %r{\\A(?<part>[A-Z]+)\\d{2}\\z}\r\n",
+    "julia-interpolation-python": "name = \"🦀\"\r\nmessage = \"\"\"Hello $(uppercase(name))\r\nagain $name\r\n\"\"\"\r\npy\"\"\"\r\ndef label(value):\r\n    return f\"item:{value}\"\r\n\"\"\"\r\nprintln(message)\r\n",
+    "julia-interpolation-python-edited": "name = \"🦀\"\r\nmessage = \"\"\"Hello $(uppercase(name))\r\nagain $name\r\n\"\"\"\r\npy\"\"\"\r\ndef label(value):\r\n    return f\"item:{value}\"\r\n    # still Python\r\n\"\"\"\r\nprintln(message)\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
@@ -736,6 +758,113 @@
         "meta.cgblock",
         "support.variable.semantic.sm4.hlsl",
         "storage.type.basic.shaderlab"
+      ]
+    },
+    "extensions/bat/package.json#/contributes/grammars/0": {
+      "file": "batch-delayed",
+      "editedFile": "batch-delayed-edited",
+      "requiredLanguage": "bat",
+      "requiredScopes": [
+        "keyword.control.conditional.batchfile",
+        "constant.character.escape.batchfile",
+        "variable.parameter.batchfile"
+      ]
+    },
+    "extensions/lua/package.json#/contributes/grammars/0": {
+      "file": "lua-long-brackets",
+      "editedFile": "lua-long-brackets-edited",
+      "requiredLanguage": "lua",
+      "requiredScopes": [
+        "string.quoted.other.multiline.lua",
+        "keyword.control.lua"
+      ]
+    },
+    "extensions/perl/package.json#/contributes/grammars/0": {
+      "file": "perl-heredoc-regexp",
+      "editedFile": "perl-heredoc-regexp-edited",
+      "requiredLanguage": "perl",
+      "requiredScopes": [
+        "string.unquoted.heredoc.interpolated.perl",
+        "string.regexp.compile.simple-delimiter.perl"
+      ]
+    },
+    "extensions/perl/package.json#/contributes/grammars/1": {
+      "file": "raku-heredoc",
+      "editedFile": "raku-heredoc-edited",
+      "requiredLanguage": "raku",
+      "requiredScopes": [
+        "string.quoted.single.heredoc.perl",
+        "variable.other.identifier.perl.6"
+      ]
+    },
+    "extensions/powershell/package.json#/contributes/grammars/0": {
+      "file": "powershell-here-string",
+      "editedFile": "powershell-here-string-edited",
+      "requiredLanguage": "powershell",
+      "requiredScopes": [
+        "string.quoted.double.heredoc.powershell",
+        "meta.group.simple.subexpression.powershell",
+        "variable.other.member.powershell"
+      ]
+    },
+    "extensions/shellscript/package.json#/contributes/grammars/0": {
+      "file": "shell-heredoc-nested",
+      "editedFile": "shell-heredoc-nested-edited",
+      "requiredLanguage": "shellscript",
+      "requiredScopes": [
+        "string.unquoted.heredoc.no-indent.EOF",
+        "punctuation.definition.string.heredoc.delimiter.shell",
+        "keyword.operator.expansion.shell"
+      ]
+    },
+    "extensions/python/package.json#/contributes/grammars/0": {
+      "file": "python-triple-fstring",
+      "editedFile": "python-triple-fstring-edited",
+      "requiredLanguage": "python",
+      "requiredScopes": [
+        "meta.fstring.python",
+        "string.quoted.multi.python",
+        "entity.name.tag.named.group.regexp"
+      ]
+    },
+    "extensions/python/package.json#/contributes/grammars/1": {
+      "file": "python-regexp-groups",
+      "editedFile": "python-regexp-groups-edited",
+      "requiredScopes": [
+        "entity.name.tag.named.group.regexp",
+        "entity.name.tag.named.backreference.regexp",
+        "keyword.operator.quantifier.regexp"
+      ]
+    },
+    "extensions/r/package.json#/contributes/grammars/0": {
+      "file": "r-raw-regexp",
+      "editedFile": "r-raw-regexp-edited",
+      "requiredLanguage": "r",
+      "requiredScopes": [
+        "string.quoted.double.raw.r",
+        "punctuation.definition.string.raw.end.r",
+        "support.function.r"
+      ]
+    },
+    "extensions/ruby/package.json#/contributes/grammars/0": {
+      "file": "ruby-heredoc-regexp",
+      "editedFile": "ruby-heredoc-regexp-edited",
+      "requiredLanguage": "ruby",
+      "requiredScopes": [
+        "string.unquoted.heredoc.ruby",
+        "punctuation.section.embedded.begin.ruby",
+        "string.regexp.group.ruby"
+      ]
+    },
+    "extensions/julia/package.json#/contributes/grammars/0": {
+      "file": "julia-interpolation-python",
+      "editedFile": "julia-interpolation-python-edited",
+      "requiredLanguage": "python",
+      "requiredScopes": [
+        "variable.interpolation.julia",
+        "string.quoted.triple.double.julia",
+        "meta.embedded.inline.python",
+        "entity.name.function.python"
       ]
     }
   }
