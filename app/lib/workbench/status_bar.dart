@@ -62,6 +62,7 @@ enum StatusBarEntry {
   encoding,
   lineEnding,
   language,
+  detectedLanguage,
   overtype,
   panel,
 }
@@ -140,6 +141,7 @@ class StatusBarKeyboardFocus {
       StatusBarEntry.encoding,
       StatusBarEntry.lineEnding,
       StatusBarEntry.language,
+      StatusBarEntry.detectedLanguage,
       StatusBarEntry.overtype,
       if (!notificationAtStart) StatusBarEntry.notification,
       StatusBarEntry.panel,
@@ -193,6 +195,8 @@ class AlulaStatusBar extends StatelessWidget {
     this.onLineEndingTap,
     this.languageLabel,
     this.onLanguageTap,
+    this.detectedLanguageTooltip,
+    this.onDetectedLanguageTap,
     this.overtypeMode = false,
     this.onToggleOvertype,
     this.notificationButton,
@@ -228,6 +232,8 @@ class AlulaStatusBar extends StatelessWidget {
   final VoidCallback? onLineEndingTap;
   final String? languageLabel;
   final VoidCallback? onLanguageTap;
+  final String? detectedLanguageTooltip;
+  final VoidCallback? onDetectedLanguageTap;
   final bool overtypeMode;
   final VoidCallback? onToggleOvertype;
 
@@ -413,6 +419,17 @@ class AlulaStatusBar extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
+                  ),
+                if (detectedLanguageTooltip != null &&
+                    onDetectedLanguageTap != null)
+                  _StatusBarItem(
+                    itemKey: const ValueKey('status-detected-language'),
+                    focusNode: focus?.entry(StatusBarEntry.detectedLanguage),
+                    onTap: onDetectedLanguageTap!,
+                    child: Tooltip(
+                      message: detectedLanguageTooltip!,
+                      child: const Icon(Icons.lightbulb_outline, size: 14),
                     ),
                   ),
                 if (overtypeMode && onToggleOvertype != null) ...[

@@ -3995,6 +3995,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('editor.action.reindentselectedlines', '编辑器', '重新缩进所选行',
         () async => _reindentLanguageLines(selectedOnly: true),
         enablement: 'editorTextFocus');
+    reg(_detectLanguageCommandId, '编辑器', '从内容检测语言',
+        _detectActiveEditorLanguage,
+        enablement: 'editorTextFocus && !notebookEditable');
     reg('workbench.action.editor.changeLanguageMode', '编辑器', '更改语言模式',
         _pickDocumentLanguage,
         runWithArguments: _changeLanguageFromCommand,
@@ -29583,70 +29586,222 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       doc._shared.languageOverride ??
       (doc._shared.detectedLanguage ??= _detectDocumentLanguage(doc));
 
-  final _languageDetection = LocalLanguageDetection();
+  static const _detectLanguageCommandId = 'editor.detectLanguage';
+  static const _languageDetectionHintDelay = Duration(seconds: 1);
+  late final _languageDetection = LocalLanguageDetection(
+    detector: (sample, isCurrent) => detectEditorLanguage(
+      sample,
+      isCurrent,
+      assets: DefaultAssetBundle.of(context),
+    ),
+  );
+  ({LanguageDetectionTarget target, String language})? _languageDetectionHint;
+  ({LanguageDetectionTarget target, Completer<void> completion})?
+      _requestedLanguageDetection;
 
   LanguageDetectionTarget? _languageDetectionTarget(OpenDoc? doc) {
-    if (_disposing || doc == null || doc._shared.closed ||
-        doc._shared.languageOverride != null || doc.inputWindow.pendingText != null) {
+    if (_disposing ||
+        doc == null ||
+        doc._shared.closed ||
+        doc.inputWindow.pendingText != null) {
       return null;
     }
+    return (document: doc._shared, version: doc.doc.version, path: doc.path);
+  }
+
+  bool _shouldAutomaticallyDetectLanguage(OpenDoc doc) {
+    if (doc._shared.languageOverride != null) return false;
     final path = doc.path;
-    if (path != null && p.extension(path).isNotEmpty) return null;
+    if (path != null && p.extension(path).isNotEmpty) return false;
     final language = _documentLanguage(doc);
     if (path != null &&
         (language != 'plaintext' || _configuredDocumentLanguage(doc) != null)) {
-      return null;
+      return false;
     }
-    if (_currentExplorerSettings.configuration
+    return _currentExplorerSettings.configuration
             .forResource(doc.uri)
-            .getValue('workbench.editor.languageDetection', languageId: language) !=
-        true) {
+            .getValue('workbench.editor.languageDetection', languageId: language) ==
+        true;
+  }
+
+  bool _shouldShowLanguageDetectionHint(OpenDoc doc) {
+    if (!doc.isUntitled) return false;
+    final value = _currentExplorerSettings.configuration
+        .forResource(doc.uri)
+        .getValue('workbench.editor.languageDetectionHints');
+    return value is Map && value['untitledEditors'] == true;
+  }
+
+  String? _readLanguageDetectionSample(LanguageDetectionTarget? target) {
+    final active = _active;
+    if (active == null || _languageDetectionTarget(active) != target) {
       return null;
     }
-    return (document: doc._shared, version: doc.doc.version, path: path);
+    final range = active.doc.readRange(
+      0,
+      maxLenUtf16: languageDetectionSampleUtf16,
+    );
+    if (range.endUtf16 < languageDetectionSampleUtf16 &&
+        range.endUtf16 < range.totalUtf16Length) {
+      // Match the JS worker when its prefix ends inside a surrogate pair.
+      return '${range.text}�';
+    }
+    return range.text;
+  }
+
+  void _cancelRequestedLanguageDetection() {
+    final request = _requestedLanguageDetection;
+    if (request == null) return;
+    _requestedLanguageDetection = null;
+    request.completion.complete();
+    _languageDetection.cancel();
   }
 
   void _scheduleLanguageDetection(OpenDoc? doc) {
     final target = _languageDetectionTarget(doc);
+    if (target != null && _requestedLanguageDetection?.target == target) return;
+    _cancelRequestedLanguageDetection();
+    final automatic =
+        doc != null && target != null && _shouldAutomaticallyDetectLanguage(doc);
+    final hint =
+        doc != null && target != null && _shouldShowLanguageDetectionHint(doc);
+    if (!hint || _languageDetectionHint?.target != target) {
+      _languageDetectionHint = null;
+    }
     _languageDetection.update(
-      target,
-      readSample: () {
-        final active = _active;
-        if (active == null || _languageDetectionTarget(active) != target) {
-          return null;
-        }
-        final range = active.doc.readRange(
-          0,
-          maxLenUtf16: languageDetectionSampleUtf16,
-        );
-        if (range.endUtf16 < languageDetectionSampleUtf16 &&
-            range.endUtf16 < range.totalUtf16Length) {
-          // Match the JS worker when its prefix ends inside a surrogate pair.
-          return '${range.text}�';
-        }
-        return range.text;
-      },
+      automatic || hint ? target : null,
+      debounce:
+          automatic ? LocalLanguageDetection.delay : _languageDetectionHintDelay,
+      readSample: () => _readLanguageDetectionSample(target),
       apply: (language) {
         final active = _active;
-        if (!mounted || active == null ||
+        if (!mounted ||
+            active == null ||
             _languageDetectionTarget(active) != target ||
             _documentLanguage(active) == language) {
           return;
         }
-        setState(() => active._shared.detectedLanguage = language);
-        _refreshLanguageConsumers(active);
+        if (automatic && _shouldAutomaticallyDetectLanguage(active)) {
+          setState(() => active._shared.detectedLanguage = language);
+          _refreshLanguageConsumers(active);
+        } else if (hint && _shouldShowLanguageDetectionHint(active)) {
+          if (_documentLanguage(active) == 'jsonc' && language == 'json') return;
+          setState(() =>
+              _languageDetectionHint = (target: target, language: language));
+        }
       },
     );
   }
 
-  String _detectDocumentLanguage(OpenDoc doc) {
+  String? get _visibleLanguageDetectionHint {
+    final active = _active;
+    final hint = _languageDetectionHint;
+    if (active == null ||
+        hint == null ||
+        hint.target != _languageDetectionTarget(active) ||
+        !_shouldShowLanguageDetectionHint(active) ||
+        hint.language == _documentLanguage(active)) {
+      return null;
+    }
+    return hint.language;
+  }
+
+  void _acceptLanguageDetectionHint() {
+    final doc = _active;
+    final language = _visibleLanguageDetectionHint;
+    if (doc == null || language == null) return;
+    _cancelRequestedLanguageDetection();
+    _applyExplicitDetection(doc, language);
+  }
+
+  void _applyExplicitDetection(
+    OpenDoc doc,
+    String language, {
+    bool lockMode = false,
+  }) {
+    if (lockMode || doc._shared.languageOverride != null) {
+      _selectDocumentLanguage(doc, language);
+      return;
+    }
+    if (_documentLanguage(doc) != language) {
+      setState(() {
+        _languageDetectionHint = null;
+        doc._shared.detectedLanguage = language;
+      });
+      _refreshLanguageConsumers(doc);
+    }
+    final group = _ownerOfView(doc);
+    if (group != null) _focusEditorAfterLayout(group, doc);
+  }
+
+  Future<void> _detectActiveEditorLanguage({OpenDoc? fromPicker}) async {
+    final doc = _active;
+    if (doc == null || (fromPicker != null && !doc.sameDocumentAs(fromPicker))) {
+      return;
+    }
+    _flushInput(doc);
+    final target = _languageDetectionTarget(doc);
+    if (target == null) return;
+    _cancelRequestedLanguageDetection();
+    final checkFirstLine = fromPicker != null;
+    if (_associatedDocumentLanguage(doc, checkFirstLine: checkFirstLine) !=
+        null) {
+      // Keep tracking configuration for a path or first-line association.
+      _selectDocumentLanguage(doc, null);
+      return;
+    }
+    _languageDetection.cancel();
+    final completion = Completer<void>();
+    _requestedLanguageDetection = (target: target, completion: completion);
+
+    void finish(String? language) {
+      final active = _active;
+      if (_requestedLanguageDetection?.completion != completion) return;
+      _cancelRequestedLanguageDetection();
+      if (!mounted ||
+          active == null ||
+          _languageDetectionTarget(active) != target) {
+        return;
+      }
+      if (_associatedDocumentLanguage(active, checkFirstLine: checkFirstLine) !=
+          null) {
+        _selectDocumentLanguage(active, null);
+      } else if (language != null) {
+        _applyExplicitDetection(active, language, lockMode: checkFirstLine);
+      } else {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.warning,
+          message: '无法检测当前编辑器的语言',
+          source: '语言检测',
+          sourceId: 'alula.editor.languageDetection',
+        );
+        final group = _ownerOfView(active);
+        if (group != null) _focusEditorAfterLayout(group, active);
+      }
+      _scheduleLanguageDetection(active);
+    }
+
+    _languageDetection.update(
+      target,
+      debounce: Duration.zero,
+      readSample: () => _readLanguageDetectionSample(target),
+      apply: finish,
+      onNoResult: () => finish(null),
+    );
+    await completion.future;
+  }
+
+  String _detectDocumentLanguage(OpenDoc doc) =>
+      _associatedDocumentLanguage(doc) ?? 'plaintext';
+
+  String? _associatedDocumentLanguage(OpenDoc doc, {bool checkFirstLine = true}) {
     final catalog = BundledLanguageAssociations.instance;
-    return _configuredDocumentLanguage(doc) ??
-        catalog.byPath(doc.path ?? doc.name) ??
-        catalog.byFirstLine(
-          doc.doc.readRange(0, maxLenUtf16: editorLanguageFirstLineLimit).text,
-        ) ??
-        'plaintext';
+    final association =
+        _configuredDocumentLanguage(doc) ?? catalog.byPath(doc.path ?? doc.name);
+    if (association != null || !checkFirstLine) return association;
+    return catalog.byFirstLine(
+      doc.doc.readRange(0, maxLenUtf16: editorLanguageFirstLineLimit).text,
+    );
   }
 
   String _documentSnippetLanguage(OpenDoc? doc) =>
@@ -33096,7 +33251,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final previous = _documentLanguage(doc);
+    _cancelRequestedLanguageDetection();
+    _languageDetection.cancel();
     setState(() {
+      _languageDetectionHint = null;
       if (language == null) doc._shared.detectedLanguage = null;
       doc._shared.languageOverride = language;
     });
@@ -33121,10 +33279,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: _quickInputPosition,
       topInset: _quickAccessTopInset,
       items: [
-        QuickItem(
-          label: '自动识别语言',
-          onRun: () async => _selectDocumentLanguage(doc, null),
-        ),
+        if (doc.inputWindow.totalUtf16Length > 0)
+          QuickItem(
+            label: '自动识别语言',
+            onRun: () => _detectActiveEditorLanguage(fromPicker: doc),
+          ),
         if (path != null)
           QuickItem(
             label: '配置 $fileLabel 的文件关联…',
@@ -33198,13 +33357,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  String _languageStatusLabel(OpenDoc doc) {
-    final id = _documentLanguage(doc);
-    return BundledLanguageAssociations.instance.modes
-        .where((mode) => mode.id == id)
-        .firstOrNull
-        ?.label ?? id;
-  }
+  String _languageStatusLabel(OpenDoc doc) =>
+      _languageLabelFor(_documentLanguage(doc));
+
+  String _languageLabelFor(String id) =>
+      BundledLanguageAssociations.instance.modes
+          .where((mode) => mode.id == id)
+          .firstOrNull
+          ?.label ?? id;
 
   void _setLineEnding(OpenDoc doc, TextLineEnding lineEnding) {
     if (doc.doc.readOnly || doc.fileOptions.lineEnding == lineEnding) {
@@ -39834,6 +39994,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _cancelRequestedLanguageDetection();
     _languageDetection.cancel();
     _stopKeybindingTroubleshooting();
     _keybindingLog.dispose();
@@ -40586,6 +40747,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       null => null,
                     },
                     onLanguageTap: _active == null ? null : _pickDocumentLanguage,
+                    detectedLanguageTooltip: switch (_visibleLanguageDetectionHint) {
+                      final id? => '接受检测到的语言（${_languageLabelFor(id)}）${_sc(_detectLanguageCommandId)}',
+                      null => null,
+                    },
+                    onDetectedLanguageTap: _acceptLanguageDetectionHint,
                     overtypeMode: _overtypeMode && _active != null,
                     onToggleOvertype: _toggleOvertypeInsertMode,
                     onEncodingTap: _active == null

@@ -61,7 +61,7 @@ class LocalLanguageDetection {
 
   static const delay = Duration(milliseconds: 600);
   final LanguageDetector _detector;
-  LanguageDetectionTarget? _target;
+  (LanguageDetectionTarget, Duration)? _request;
   Timer? _timer;
   Future<void> Function()? _ready;
   int _generation = 0;
@@ -71,25 +71,40 @@ class LocalLanguageDetection {
     LanguageDetectionTarget? target, {
     required String? Function() readSample,
     required void Function(String) apply,
+    Duration debounce = delay,
+    void Function()? onNoResult,
   }) {
-    if (_target == target) return;
-    _target = target;
+    final request = target == null ? null : (target, debounce);
+    if (_request == request) return;
+    _request = request;
     final generation = ++_generation;
     _timer?.cancel();
     _timer = null;
     _ready = null;
     if (target == null) return;
-    _timer = Timer(delay, () {
+    void enqueue() {
       _timer = null;
       _ready = () async {
         bool isCurrent() => _generation == generation;
+        if (!isCurrent()) return;
         final sample = readSample();
-        if (sample == null || !isCurrent()) return;
-        final language = await _detector(sample, isCurrent);
-        if (language != null && isCurrent()) apply(language);
+        final language =
+            sample == null ? null : await _detector(sample, isCurrent);
+        if (!isCurrent()) return;
+        if (language == null) {
+          onNoResult?.call();
+        } else {
+          apply(language);
+        }
       };
       _startReadyRequest();
-    });
+    }
+
+    if (debounce == Duration.zero) {
+      enqueue();
+    } else {
+      _timer = Timer(debounce, enqueue);
+    }
   }
 
   void _startReadyRequest() {
@@ -107,7 +122,7 @@ class LocalLanguageDetection {
 
   void cancel() {
     _generation++;
-    _target = null;
+    _request = null;
     _ready = null;
     _timer?.cancel();
     _timer = null;

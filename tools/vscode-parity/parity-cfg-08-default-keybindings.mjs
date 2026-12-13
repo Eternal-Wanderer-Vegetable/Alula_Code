@@ -177,6 +177,7 @@ const dispatchCommands = [
   'workbench.action.files.saveAs',
   'workbench.action.closeActiveEditor',
   'workbench.action.navigateToLastEditLocation',
+  'editor.detectLanguage',
 ];
 
 // Use names that fit the existing comma-separated defaultsFor API.
