@@ -178,7 +178,7 @@
     {"key":"up","command":"editor.action.selectPreviousStickyScrollLine","when":"stickyScrollFocused","weight":100,"secondaryWeight":0,"source":"core"},
     {"key":"ctrl+k ctrl+b","command":"editor.action.setSelectionAnchor","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core"},
     {"key":"shift+f10","command":"editor.action.showContextMenu","when":"textInputFocus","weight":100,"secondaryWeight":0,"source":"core"},
-    {"key":"ctrl+k ctrl+i","command":"editor.action.showHover","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core"},
+    {"key":"ctrl+k ctrl+i","command":"editor.action.showHover","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core","dispatched":true},
     {"key":"shift+alt+right","command":"editor.action.smartSelect.expand","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core"},
     {"key":"shift+alt+left","command":"editor.action.smartSelect.shrink","when":"editorTextFocus","weight":100,"secondaryWeight":0,"source":"core"},
     {"key":"ctrl+h","command":"editor.action.startFindReplaceAction","when":"editorFocus || editorIsOpen","weight":100,"secondaryWeight":0,"source":"core"},

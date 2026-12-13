@@ -4,6 +4,11 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-07 的 #410 合并诊断与语言 Hover，接入键盘、固定、Markdown、位置与可信链接，ABI 74。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-hover.md)
+
+- 首步核对 #410 关联 PR、精确提交 CI、合并和关闭，再进入 #411 的签名帮助。阶段审查见 #470。
+- 关键入口为 app/lib/workbench/editor_hover.dart、app/lib/workbench/workbench_page.dart、crates/editor-lsp/src/hover.rs 及 crates/editor-core/src/ffi.rs。外部链接仍由 P14 实现实际打开。
+
 P08 / LNG-06 的 #409 为选中候选按需读取详情和补全文档，ABI 73 保留服务使用的范围编码及候选数据。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-resolve.md)
 
 - 核对 #409 关联 PR、CI、合并和关闭，再开始 #410。阶段审查由 #470 承接。

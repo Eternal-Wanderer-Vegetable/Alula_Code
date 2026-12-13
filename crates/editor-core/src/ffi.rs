@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 73;
+pub const ALULA_ABI_VERSION: u32 = 74;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -329,6 +329,7 @@ static PENDING_SEMANTIC_TOKENS: OnceLock<Mutex<HashMap<u64, PendingSemanticToken
 static PENDING_DEFINITIONS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_REFERENCES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_DOCUMENT_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_HOVERS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_HIERARCHY: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_WORKSPACE_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
     OnceLock::new();
@@ -466,6 +467,7 @@ enum LocationQuery {
     References,
     Hierarchy,
     DocumentSymbols,
+    Hover,
 }
 
 #[derive(Clone, Copy)]
@@ -474,6 +476,7 @@ enum LocationRequest {
     Symbol(SymbolLocationKind),
     References { include_declaration: bool },
     Hierarchy(HierarchyKind),
+    Hover,
 }
 
 impl LocationQuery {
@@ -485,6 +488,10 @@ impl LocationQuery {
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
             Self::DocumentSymbols => PENDING_DOCUMENT_SYMBOLS
+                .get_or_init(|| Mutex::new(HashMap::new()))
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            Self::Hover => PENDING_HOVERS
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
@@ -501,6 +508,7 @@ impl LocationQuery {
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
+            Self::Hover => "HoverFailed",
         }
     }
 
@@ -528,6 +536,7 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::References.cancel_matching(matches);
     LocationQuery::Hierarchy.cancel_matching(matches);
     LocationQuery::DocumentSymbols.cancel_matching(matches);
+    LocationQuery::Hover.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -537,6 +546,7 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::References.cancel_matching(matches);
     LocationQuery::Hierarchy.cancel_matching(matches);
     LocationQuery::DocumentSymbols.cancel_matching(matches);
+    LocationQuery::Hover.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -545,6 +555,7 @@ fn cancel_all_definitions() {
     LocationQuery::References.cancel_matching(|_| true);
     LocationQuery::Hierarchy.cancel_matching(|_| true);
     LocationQuery::DocumentSymbols.cancel_matching(|_| true);
+    LocationQuery::Hover.cancel_matching(|_| true);
 }
 
 fn strict_encoded_offset(
@@ -3589,6 +3600,7 @@ fn start_location_query(
     let query = match kind {
         LocationRequest::References { .. } => LocationQuery::References,
         LocationRequest::Hierarchy(_) => LocationQuery::Hierarchy,
+        LocationRequest::Hover => LocationQuery::Hover,
         LocationRequest::Definition | LocationRequest::Symbol(_) => LocationQuery::Definition,
     };
     let supports_unavailable = !matches!(kind, LocationRequest::Definition);
@@ -3648,6 +3660,7 @@ fn start_location_query(
             LocationRequest::Hierarchy(kind) => {
                 server.prepare_hierarchy_async(kind, &uri, line, character)
             }
+            LocationRequest::Hover => server.hover_async(&uri, line, character),
         },
     ) {
         Ok(id) => id,
@@ -3827,6 +3840,25 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                         Err(error) => return err_json(query.error_code(), json!(error)),
                     };
                 }
+                LocationQuery::Hover => {
+                    let registry = registry_lock();
+                    if !language_request_is_current(
+                        &registry,
+                        pending.document_id,
+                        pending.document_version,
+                        pending.language_generation,
+                    ) {
+                        return status("stale");
+                    }
+                    let Some(buffer) = registry.text_buffer(pending.document_id) else {
+                        return status("stale");
+                    };
+                    let encoding = pending.server.position_encoding();
+                    reply["hover"] =
+                        json!(editor_lsp::extract_hover(&response, |line, character| {
+                            strict_encoded_offset(buffer, line, character, encoding)
+                        },));
+                }
                 LocationQuery::Hierarchy => {
                     let mut entries =
                         match extract_hierarchy_entries(response, pending.hierarchy_direction) {
@@ -3972,6 +4004,31 @@ pub extern "C" fn alula_definition_cancel(request_id: u64) -> *mut c_char {
         cancel_location_query(request_id, LocationQuery::Definition)
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_definition_cancel")))
+}
+
+/// Start a bounded Hover request at a UTF-16 position if the server supports it.
+#[no_mangle]
+pub extern "C" fn alula_hover_start(id: u64, offset_utf16: u64, timeout_ms: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        start_location_query(id, offset_utf16, timeout_ms, LocationRequest::Hover)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_hover_start")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_hover_poll(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        poll_location_query(request_id, LocationQuery::Hover)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_hover_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_hover_cancel(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        cancel_location_query(request_id, LocationQuery::Hover)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_hover_cancel")))
 }
 
 /// Start a versioned reference query. `include_declaration` is 0 or 1.
@@ -4967,7 +5024,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 73);
+        assert_eq!(alula_abi_version(), 74);
     }
 
     #[test]

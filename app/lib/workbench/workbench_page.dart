@@ -27,6 +27,7 @@ import 'package:flutter/gestures.dart'
         GestureBinding,
         PointerCancelEvent,
         PointerDownEvent,
+        PointerHoverEvent,
         PointerDeviceKind,
         PointerScrollEvent,
         PointerSignalEvent,
@@ -127,6 +128,7 @@ import 'color_theme_settings.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
 import 'editor_completion_edit.dart';
+import 'editor_hover.dart';
 import 'editor_suggest.dart';
 import 'editor_suggest_details.dart';
 import 'editor_suggest_words.dart';
@@ -1494,6 +1496,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _suggestOpenedPanel = false;
   bool _suggestDetailsVisible = false;
   bool _applyingSuggestion = false;
+  _EditorHoverSession? _editorHover;
+  Timer? _editorHoverDelay;
+  Timer? _editorHoverExitDelay;
+  OverlayEntry? _editorHoverEntry;
+  final _editorHoverFocus = FocusNode(debugLabel: 'editor hover');
 
   static int get _standardPanelTabCount => PanelViewTab.values.length;
   late TabController _panelTab;
@@ -3561,6 +3568,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? 'Ctrl+K, Cmd+Delete'
           : null,
       enablement: 'editorTextFocus',
+    );
+    reg(
+      'editor.action.showHover',
+      '编辑器',
+      '显示悬停',
+      _showEditorHoverAtCaret,
+      enablement: 'editorActive',
+    );
+    reg(
+      'editor.action.hideHover',
+      '编辑器',
+      '关闭悬停',
+      () async {
+        _dismissEditorHover(restoreFocus: true);
+      },
+      enablement: 'editorActive',
     );
     reg(
       'toggleSuggestionDetails',
@@ -5967,6 +5990,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _layout.restoreEditorGroups();
     }
     final active = _active;
+    final hover = _editorHover;
+    if (hover != null && !_editorHoverIsCurrent(hover)) _dismissEditorHover();
     _refreshHierarchyProviderContext();
     if (!identical(active?.inputFieldKey, _tokenInspectorField)) {
       _tokenInspectorField = null;
@@ -18368,6 +18393,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final isActiveOfFocused =
         owner.region == _focusedRegion && identical(owner.active, doc);
     final ops = delta.operations;
+    final hover = _editorHover;
+    if (hover != null &&
+        doc.sameDocumentAs(hover.editor) &&
+        (ops.isNotEmpty || delta.composingWindow != null)) {
+      _dismissEditorHover();
+    }
     if (ops.isNotEmpty) doc.crossWindowSelection = null;
     if (ops.isNotEmpty && !doc.undoRedoBusy) {
       final now = DateTime.now();
@@ -34868,6 +34899,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _closeTokenInspector();
           return KeyEventResult.handled;
         }
+        if (plainEscape && identical(_editorHover?.editor, doc)) {
+          _dismissEditorHover(restoreFocus: true);
+          return KeyEventResult.handled;
+        }
         if (plainEscape && identical(_activeSuggestSession?.editor, doc) &&
             (_suggestTimer?.isActive == true ||
                 _activeSuggestSession?.pendingRequest != null ||
@@ -38171,6 +38206,382 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
+  bool _editorHoverIsCurrent(_EditorHoverSession hover) =>
+      mounted &&
+      !_disposing &&
+      identical(_editorHover, hover) &&
+      identical(_active, hover.editor) &&
+      hover.editor.uri == hover.uri &&
+      hover.editor.doc.version == hover.version &&
+      _quickOpenWorkspaceGeneration == hover.workspaceGeneration &&
+      !hover.editor.inputWindow.hasComposition;
+
+  int _editorHoverMilliseconds(OpenDoc doc, String setting) {
+    final value = _languageEditingSetting(doc, setting);
+    return value is num && value.isFinite ? value.clamp(0, 3000).round() : 300;
+  }
+
+  void _onEditorHover(OpenDoc doc, PointerHoverEvent event) {
+    final hover = _editorHover;
+    if (!identical(_active, doc) ||
+        doc.inputWindow.hasComposition ||
+        doc.inputWindow.pendingText != null ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    if (hover != null && _editorHoverIsCurrent(hover) && hover.pinned) return;
+    final mode = _languageEditingSetting(doc, 'editor.hover.enabled');
+    final modifier = defaultTargetPlatform == TargetPlatform.macOS
+        ? HardwareKeyboard.instance.isMetaPressed
+        : HardwareKeyboard.instance.isControlPressed;
+    if (mode == 'off' ||
+        mode == false ||
+        mode == 'onKeyboardModifier' && !modifier) {
+      _dismissEditorHover();
+      return;
+    }
+    final fieldContext = doc.inputFieldKey.currentState?.context;
+    final editable = fieldContext == null
+        ? null
+        : _findRenderEditable(fieldContext);
+    if (editable == null ||
+        !editable.hasSize ||
+        !(Offset.zero & editable.size).contains(
+          editable.globalToLocal(event.position),
+        )) {
+      _leaveEditorHover(doc);
+      return;
+    }
+    final position = editable.getPositionForPoint(event.position);
+    final caret = editable.getLocalRectForCaret(position);
+    final local = editable.globalToLocal(event.position);
+    if (local.dy < caret.top ||
+        local.dy > caret.bottom ||
+        (local.dx - caret.left).abs() > 30 ||
+        position.offset < 0 ||
+        position.offset > doc.editingValue.text.length) {
+      _leaveEditorHover(doc);
+      return;
+    }
+    final offset = doc.inputWindow.startUtf16 + position.offset;
+    _editorHoverExitDelay?.cancel();
+    if (hover != null &&
+        _editorHoverIsCurrent(hover) &&
+        (hover.offset == offset ||
+            (hover.parts.isNotEmpty &&
+                hover.parts.every((part) => part.contains(offset))))) {
+      return;
+    }
+    _beginEditorHover(
+      doc,
+      offset,
+      Rect.fromPoints(
+        editable.localToGlobal(caret.topLeft),
+        editable.localToGlobal(caret.bottomRight),
+      ),
+      pinned: false,
+    );
+  }
+
+  Future<void> _showEditorHoverAtCaret() async {
+    final doc = _active;
+    if (doc == null || doc.inputWindow.hasComposition) return;
+    _flushInput(doc);
+    final selection = doc.editingValue.selection;
+    if (!selection.isValid) return;
+    final offset = doc.inputWindow.startUtf16 + selection.extentOffset;
+    final hover = _editorHover;
+    if (hover != null &&
+        _editorHoverIsCurrent(hover) &&
+        hover.offset == offset) {
+      hover.pinned = true;
+      _editorHoverExitDelay?.cancel();
+      _editorHoverEntry?.markNeedsBuild();
+      if (_editorHoverDelay?.isActive == true) {
+        _editorHoverDelay?.cancel();
+        _editorHoverDelay = null;
+        unawaited(_readEditorHover(hover));
+      } else if (_editorHoverEntry != null) {
+        _editorHoverFocus.requestFocus();
+      }
+      return;
+    }
+    final fieldContext = doc.inputFieldKey.currentState?.context;
+    final editable = fieldContext == null
+        ? null
+        : _findRenderEditable(fieldContext);
+    if (editable == null || !editable.hasSize) return;
+    final caret = editable.getLocalRectForCaret(selection.extent);
+    _beginEditorHover(
+      doc,
+      offset,
+      Rect.fromPoints(
+        editable.localToGlobal(caret.topLeft),
+        editable.localToGlobal(caret.bottomRight),
+      ),
+      pinned: true,
+    );
+  }
+
+  void _beginEditorHover(
+    OpenDoc doc,
+    int offset,
+    Rect anchor, {
+    required bool pinned,
+  }) {
+    _dismissEditorHover();
+    final hover = _EditorHoverSession(
+      doc,
+      doc.doc.version,
+      doc.uri,
+      _quickOpenWorkspaceGeneration,
+      offset,
+      anchor,
+      preferAbove: _languageEditingSetting(doc, 'editor.hover.above') != false,
+      sticky: _languageEditingSetting(doc, 'editor.hover.sticky') != false,
+      pinned: pinned,
+    );
+    _editorHover = hover;
+    doc.editorScrollController.addListener(_dismissEditorHover);
+    if (pinned) {
+      unawaited(_readEditorHover(hover));
+    } else {
+      _editorHoverDelay = Timer(
+        Duration(
+          milliseconds: _editorHoverMilliseconds(doc, 'editor.hover.delay'),
+        ),
+        () {
+          _editorHoverDelay = null;
+          unawaited(_readEditorHover(hover));
+        },
+      );
+    }
+  }
+
+  void _leaveEditorHover(OpenDoc doc) {
+    final hover = _editorHover;
+    if (hover == null || !identical(hover.editor, doc) || hover.pinned) return;
+    _editorHoverDelay?.cancel();
+    _editorHoverExitDelay?.cancel();
+    if (_editorHoverEntry == null || !hover.sticky) {
+      _dismissEditorHover();
+      return;
+    }
+    _editorHoverExitDelay = Timer(
+      Duration(
+        milliseconds: _editorHoverMilliseconds(doc, 'editor.hover.hidingDelay'),
+      ),
+      () {
+        if (identical(_editorHover, hover) && !hover.pinned) {
+          _dismissEditorHover();
+        }
+      },
+    );
+  }
+
+  void _dismissEditorHover({bool restoreFocus = false}) {
+    _editorHoverDelay?.cancel();
+    _editorHoverExitDelay?.cancel();
+    _editorHoverDelay = null;
+    _editorHoverExitDelay = null;
+    final hover = _editorHover;
+    _editorHover = null;
+    hover?.editor.editorScrollController.removeListener(_dismissEditorHover);
+    final entry = _editorHoverEntry;
+    _editorHoverEntry = null;
+    entry?.remove();
+    entry?.dispose();
+    if (restoreFocus &&
+        mounted &&
+        !_disposing &&
+        identical(_active, hover?.editor)) {
+      hover?.editor.inputFieldKey.currentState?.requestFocus();
+    }
+  }
+
+  List<EditorHoverPart> _diagnosticHoverParts(_EditorHoverSession hover) {
+    final doc = hover.editor;
+    final position = doc.doc.positionAt(hover.offset);
+    if (position.version != hover.version) return const [];
+    final parts = <EditorHoverPart>[];
+    final diagnostics = [
+      ..._settingsDiagnosticsFor(doc),
+      if (doc.lspAttached) ...doc.doc.core.lsp.diagnostics(doc.id),
+    ];
+    for (final entry in diagnostics) {
+      if (entry['documentVersion'] != hover.version) continue;
+      if (entry
+          case {
+            'line': final int line,
+            'character': final int column,
+            'endLine': final int endLine,
+            'endCharacter': final int endColumn,
+            'message': final String message,
+          }
+          when line >= 0 &&
+              column >= 0 &&
+              endLine >= line &&
+              endColumn >= 0 &&
+              message.trim().isNotEmpty) {
+        if (position.line < line ||
+            position.line > endLine ||
+            position.line == line && position.character < column ||
+            position.line == endLine && position.character > endColumn) {
+          continue;
+        }
+        try {
+          final from = doc.doc.positionOffset(line, column);
+          final to = doc.doc.positionOffset(endLine, endColumn);
+          if (from.version != hover.version ||
+              to.version != hover.version ||
+              from.character != column ||
+              to.character != endColumn ||
+              from.offsetUtf16 > to.offsetUtf16) {
+            continue;
+          }
+          final severity = switch (entry['severity']) {
+            1 => '错误',
+            2 => '警告',
+            4 => '提示',
+            _ => '信息',
+          };
+          parts.add(
+            EditorHoverPart(
+              (start: from.offsetUtf16, end: to.offsetUtf16),
+              [
+              HoverContent(HoverFormat.plaintext,
+                  String.fromCharCodes(message.runes.take(2048))),
+            ],
+              label: severity,
+            ),
+          );
+          if (parts.length == 12) break;
+        } on AlulaException {
+          continue;
+        }
+      }
+    }
+    return parts;
+  }
+
+  Future<void> _readEditorHover(_EditorHoverSession hover) async {
+    bool current() => _editorHoverIsCurrent(hover);
+    if (!current()) return;
+    try {
+      hover.parts = _diagnosticHoverParts(hover);
+    } on AlulaException {
+      if (!current()) return;
+    }
+    final doc = hover.editor;
+    if (hover.parts.isNotEmpty && current()) _publishEditorHover(hover);
+    HoverResult? result;
+    if (doc.lspAttached && current()) {
+      try {
+        result = await doc.doc.core.lsp.hover(
+          doc.id,
+          hover.offset,
+          isCurrent: current,
+        );
+      } on AlulaException {
+        // Local diagnostics stay available when the language process fails.
+      }
+    }
+    if (!current()) return;
+    hover.loading = false;
+    if (result != null &&
+        result.version == hover.version &&
+        result.contents.isNotEmpty) {
+      final range = result.range;
+      EditorHoverRange fallback() {
+        try {
+          final match = configuredDocumentWord(
+            doc.doc,
+            _languageEditingRules(doc),
+            hover.offset,
+          );
+          if (match != null) return (start: match.start, end: match.end);
+        } on AlulaException {
+          // Fall back to the exact requested text position.
+        }
+        return (start: hover.offset, end: hover.offset);
+      }
+
+      hover.parts = [
+        ...hover.parts,
+        EditorHoverPart(
+          range != null &&
+                  range.start <= hover.offset &&
+                  hover.offset <= range.end
+              ? range
+              : fallback(),
+          result.contents,
+        ),
+      ];
+    }
+    if (!current()) return;
+    if (hover.parts.isEmpty) {
+      _dismissEditorHover();
+    } else {
+      _publishEditorHover(hover);
+    }
+  }
+
+  void _publishEditorHover(_EditorHoverSession hover) {
+    if (!_editorHoverIsCurrent(hover)) return;
+    if (_editorHoverEntry case final existing?) {
+      existing.markNeedsBuild();
+      return;
+    }
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final box = overlay?.context.findRenderObject();
+    if (overlay == null || box is! RenderBox || !box.hasSize) return;
+    final anchor = Rect.fromPoints(
+      box.globalToLocal(hover.anchor.topLeft),
+      box.globalToLocal(hover.anchor.bottomRight),
+    );
+    final entry = OverlayEntry(
+      builder: (_) => EditorHoverPopup(
+        anchor: anchor,
+        preferAbove: hover.preferAbove,
+        pinned: hover.pinned,
+        loading: hover.loading,
+        parts: hover.parts,
+        focusNode: _editorHoverFocus,
+        onEnter: () => _editorHoverExitDelay?.cancel(),
+        onExit: () => _leaveEditorHover(hover.editor),
+        onPin: () {
+          if (!_editorHoverIsCurrent(hover)) return;
+          hover.pinned = !hover.pinned;
+          _editorHoverExitDelay?.cancel();
+          _editorHoverEntry?.markNeedsBuild();
+        },
+        onClose: () => _dismissEditorHover(restoreFocus: true),
+        openLink: (value) {
+          final target = editorHoverLink(value, hover.uri);
+          if (target == null) return null;
+          return () {
+            if (!_editorHoverIsCurrent(hover)) return;
+            _dismissEditorHover();
+            unawaited(
+              _followEditorLink(
+                hover.editor,
+                DocumentLink(
+                  version: hover.version,
+                  uri: target.toString(),
+                  isWeb: target.scheme == 'https' || target.scheme == 'http',
+                  startUtf16: hover.offset,
+                  endUtf16: hover.offset,
+                ),
+              ),
+            );
+          };
+        },
+      ),
+    );
+    _editorHoverEntry = entry;
+    overlay.insert(entry);
+  }
+
   Future<void> _openLinkAtCaret() async {
     final source = _active;
     if (source == null) return;
@@ -41228,6 +41639,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void dispose() {
     _disposing = true;
     _dismissSuggestions();
+    _dismissEditorHover();
+    _editorHoverFocus.dispose();
     _suggestScrollController.dispose();
     _cancelRequestedLanguageDetection();
     _languageDetection.cancel();
@@ -42104,6 +42517,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !identical(_active, _activeSuggestSession?.editor)) {
       _dismissSuggestions();
     }
+    final hover = _editorHover;
+    if (hover != null && !_editorHoverIsCurrent(hover)) _dismissEditorHover();
     final focus = FocusManager.instance.primaryFocus;
     final previousView = _commands.context['focusedView'];
     final currentView = _sidebarViewForFocus(focus) ?? '';
@@ -51041,7 +51456,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   TextSelection.collapsed(offset: offset),
                                 );
                               },
-                              child: RustTextInputField(
+                              child: EditorHoverInputRegion(
+                                onHover: (event) => _onEditorHover(active, event),
+                                onExit: () => _leaveEditorHover(active),
+                                onPress: () {
+                                  if (_editorHover?.pinned == false) _dismissEditorHover();
+                                },
+                                onScroll: () {
+                                  if (identical(_editorHover?.editor, active)) _dismissEditorHover();
+                                },
+                                child: RustTextInputField(
                                 key: active.inputFieldKey,
                                 inputWindow: active.inputWindow,
                                 contextMenuBuilder: (_, state) =>
@@ -51353,6 +51777,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 ),
                                 fitTextViewport: true,
                                 decoration: workbenchEditorDecoration,
+                              ),
                               ),
                             ),
                           ),
@@ -56368,6 +56793,32 @@ typedef _SuggestPosition = ({
   int anchor,
   String prefix,
 });
+
+class _EditorHoverSession {
+  _EditorHoverSession(
+    this.editor,
+    this.version,
+    this.uri,
+    this.workspaceGeneration,
+    this.offset,
+    this.anchor, {
+    required this.preferAbove,
+    required this.sticky,
+    required this.pinned,
+  });
+
+  final OpenDoc editor;
+  final int version;
+  final String? uri;
+  final int workspaceGeneration;
+  final int offset;
+  final Rect anchor;
+  final bool preferAbove;
+  final bool sticky;
+  bool pinned;
+  bool loading = true;
+  List<EditorHoverPart> parts = const [];
+}
 
 class _EditorSuggestSession {
   _EditorSuggestSession(this.editor, this.generation, this.uri, this.language, this.anchor);

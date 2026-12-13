@@ -405,6 +405,20 @@ class AlulaFfi {
     'alula_completion_cancel',
   );
 
+  late final Pointer<Utf8> Function(int, int, int) _hoverStart =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64, Uint64),
+          Pointer<Utf8> Function(int, int, int)>('alula_hover_start');
+
+  late final Pointer<Utf8> Function(int) _hoverPoll = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64), Pointer<Utf8> Function(int)>(
+    'alula_hover_poll',
+  );
+
+  late final Pointer<Utf8> Function(int) _hoverCancel = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64), Pointer<Utf8> Function(int)>(
+    'alula_hover_cancel',
+  );
+
   late final Pointer<Utf8> Function(int, int, int) _definitionStart =
       lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64, Uint64),
           Pointer<Utf8> Function(int, int, int)>('alula_definition_start');
@@ -1082,6 +1096,13 @@ class AlulaFfi {
 
   String completionCancelJson(int requestId) =>
       _takeJson(_completionCancel(requestId));
+
+  String hoverStartJson(int id, int offsetUtf16, int timeoutMs) =>
+      _takeJson(_hoverStart(id, offsetUtf16, timeoutMs));
+
+  String hoverPollJson(int requestId) => _takeJson(_hoverPoll(requestId));
+
+  String hoverCancelJson(int requestId) => _takeJson(_hoverCancel(requestId));
 
   String definitionStartJson(int id, int offsetUtf16, int timeoutMs) =>
       _takeJson(_definitionStart(id, offsetUtf16, timeoutMs));

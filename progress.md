@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-07 / feat-030 可取消的 Hover 与安全链接（Issue #410）
+
+- Windows 工作台与真实子进程验证诊断和语言内容合并、禁用与焦点、边缘浮窗和长代码、失效请求和本地文件行定位。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-hover.md)
+
 ### P08 LNG-06 / feat-030 按需解析补全详情（Issue #409）
 
 - Windows 真实子进程与工作台验证同名候选独立解析、关闭后复用、Markdown 代码块、保持焦点、失序取消与原始编辑回退。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-resolve.md)
@@ -3427,6 +3431,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- Release 预览的 packaged grammar catalog 校验失败已在 #394 和 #409 复现。#409 保持语法目录和校验脚本原样，主 CI 通过。[#394 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49083048246/job/150982222008) · [#409 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49149074133/job/151191626732)
 
 - SRC-06 搜索上限测试将 `session.json` 放在搜索根目录。若会话写入先于 ripgrep 枚举，搜索词会出现在额外文件中。#255 的复验将该测试单独运行，后续维护测试时可把会话状态放到搜索根外。
 

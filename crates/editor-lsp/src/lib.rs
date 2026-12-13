@@ -27,7 +27,9 @@ pub use connection::{MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE};
 mod diagnostic_navigation;
 mod document_symbols;
 mod document_sync;
+mod hover;
 pub use document_symbols::extract_document_symbols;
+pub use hover::extract_hover;
 mod positions;
 use document_sync::{DocumentProtocol, Documents};
 mod hierarchy;
@@ -653,6 +655,7 @@ impl LspServer {
                             "itemDefaults": ["commitCharacters", "editRange", "insertTextFormat", "data"]
                         }
                     },
+                    "hover": {"contentFormat": ["markdown", "plaintext"]},
                     "definition": {"linkSupport": true},
                     "declaration": {"linkSupport": true},
                     "implementation": {"linkSupport": true},
@@ -912,6 +915,33 @@ impl LspServer {
                 "position": {"line": line, "character": character},
             }),
         )
+    }
+
+    pub fn hover_async(
+        &self,
+        uri: &str,
+        line: u64,
+        character: u64,
+    ) -> Result<Option<LspPendingRequest>, String> {
+        let supported = self
+            .shared
+            .server_capabilities
+            .lock()
+            .map_err(|_| "capabilities lock poisoned")?
+            .as_ref()
+            .and_then(|result| result.pointer("/capabilities/hoverProvider"))
+            .is_some_and(|provider| provider == true || provider.is_object());
+        if !supported {
+            return Ok(None);
+        }
+        self.request_async(
+            "textDocument/hover",
+            serde_json::json!({
+                "textDocument": {"uri": normalize_uri(uri)},
+                "position": {"line": line, "character": character},
+            }),
+        )
+        .map(Some)
     }
 
     /// Request a semantic location only from its advertised provider.

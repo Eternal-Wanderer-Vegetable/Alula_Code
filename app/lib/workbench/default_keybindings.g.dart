@@ -27,6 +27,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.closeActiveEditor": "ctrl+f4,ctrl+w",
     "workbench.action.navigateToLastEditLocation": "ctrl+k ctrl+q",
     "editor.detectLanguage": "alt+shift+d",
+    "editor.action.showHover": "ctrl+k ctrl+i",
   },
   'macOS': {
     "workbench.action.showCommands": "cmd+shift+p,f1",
@@ -51,6 +52,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.closeActiveEditor": "cmd+w",
     "workbench.action.navigateToLastEditLocation": "cmd+k cmd+q",
     "editor.detectLanguage": "alt+shift+d",
+    "editor.action.showHover": "cmd+k cmd+i",
   },
   'linux': {
     "workbench.action.showCommands": "ctrl+shift+p,f1",
@@ -74,6 +76,7 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.closeActiveEditor": "ctrl+w",
     "workbench.action.navigateToLastEditLocation": "ctrl+k ctrl+q",
     "editor.detectLanguage": "alt+shift+d",
+    "editor.action.showHover": "ctrl+k ctrl+i",
   },
 };
 
@@ -86,4 +89,6 @@ const pinnedDefaultWhen = <String, String>{
         "!isAuxiliaryWindowFocusedContext",
     "editor.detectLanguage":
         "editorTextFocus && !notebookEditable",
+    "editor.action.showHover":
+        "editorTextFocus",
 };
