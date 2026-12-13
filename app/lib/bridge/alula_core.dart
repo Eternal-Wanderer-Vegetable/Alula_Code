@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 75;
+const int expectedAbiVersion = 76;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -782,6 +782,27 @@ class HoverResult {
   final ({int start, int end})? range;
 }
 
+/// The enclosing UTF-16 range returned alongside a LocationLink selection.
+class DefinitionTargetRange {
+  const DefinitionTargetRange(
+    this.line,
+    this.character,
+    this.endLine,
+    this.endCharacter,
+  );
+
+  final int line;
+  final int character;
+  final int endLine;
+  final int endCharacter;
+
+  DefinitionTargetRange._fromJson(Map<String, Object?> json)
+    : line = json['line'] as int,
+      character = json['character'] as int,
+      endLine = json['endLine'] as int,
+      endCharacter = json['endCharacter'] as int;
+}
+
 /// The identifier range returned for one semantic definition target.
 class DefinitionTarget {
   final String uri;
@@ -789,6 +810,7 @@ class DefinitionTarget {
   final int character;
   final int? endLine;
   final int? endCharacter;
+  final DefinitionTargetRange? targetRange;
 
   const DefinitionTarget({
     required this.uri,
@@ -796,14 +818,21 @@ class DefinitionTarget {
     required this.character,
     this.endLine,
     this.endCharacter,
+    this.targetRange,
   });
 
   DefinitionTarget._fromJson(Map<String, Object?> json)
-      : uri = json['uri'] as String,
-        line = json['line'] as int,
-        character = json['character'] as int,
-        endLine = json['endLine'] as int,
-        endCharacter = json['endCharacter'] as int;
+    : uri = json['uri'] as String,
+      line = json['line'] as int,
+      character = json['character'] as int,
+      endLine = json['endLine'] as int,
+      endCharacter = json['endCharacter'] as int,
+      targetRange = switch (json['targetRange']) {
+        final Map<String, Object?> range => DefinitionTargetRange._fromJson(
+          range,
+        ),
+        _ => null,
+      };
 }
 
 class DefinitionResult extends DefinitionTarget {
@@ -817,6 +846,7 @@ class DefinitionResult extends DefinitionTarget {
     required super.character,
     super.endLine,
     super.endCharacter,
+    super.targetRange,
     this.alternatives = const [],
   });
 
@@ -1079,6 +1109,7 @@ class AlulaLsp {
               character: primary.character,
               endLine: primary.endLine,
               endCharacter: primary.endCharacter,
+              targetRange: primary.targetRange,
               alternatives: List.unmodifiable(
                 targets.skip(1).map(DefinitionTarget._fromJson),
               ),

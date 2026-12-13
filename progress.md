@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-08 / feat-030 四类符号导航（Issue #412）
+
+- Windows 工作台和真实协议夹具验证定义、声明、实现、类型定义、只读打开、滚动与回退。保留完整链接范围并拒绝目标修改前的结果。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-nav.md)
+
 ### P08 LNG-07 / feat-030 参数提示和重载（Issue #411）
 
 - Windows 工作台与真实子进程验证触发、重触发选择、UTF-16 参数标签、嵌套、取消、撤销、关闭括号和禁用。 [验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-signature.md)

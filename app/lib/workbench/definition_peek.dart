@@ -98,8 +98,15 @@ const _lineWidth = 512;
 const maxReferenceSymbolUtf16 = _lineWidth - 2;
 const _maxPreviewFileBytes = 4 * 1024 * 1024;
 
-int _firstPreviewLine(DefinitionTarget target) =>
-    math.max(0, target.line - _contextBefore);
+int _firstPreviewLine(DefinitionTarget target) {
+  final first = math.max(0, target.line - _contextBefore);
+  final extent = target.targetRange;
+  if (extent == null || extent.endLine - extent.line >= _previewLines) {
+    return first;
+  }
+  // Keep the enclosing declaration in view when it fits without hiding the selection.
+  return first.clamp(math.max(0, extent.endLine - _previewLines + 1), extent.line);
+}
 
 int _firstPreviewColumn(DefinitionTarget target) =>
     target.character < _lineWidth ? 0 : target.character - _lineWidth ~/ 3;

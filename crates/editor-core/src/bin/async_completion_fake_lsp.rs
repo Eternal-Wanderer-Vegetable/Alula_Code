@@ -244,6 +244,47 @@ fn signature_fixture_result(text: &str, params: &Value) -> (bool, Value) {
     )
 }
 
+fn navigator_target(method: &str, params: &Value) -> Value {
+    let Some(uri) = params["textDocument"]["uri"].as_str() else {
+        return Value::Null;
+    };
+    let Some((parent, _)) = uri.rsplit_once('/') else {
+        return Value::Null;
+    };
+    if params["position"]["character"] == 0 {
+        return Value::Null;
+    }
+    // "// 😀 same ..." starts the name at byte eight, but UTF-16 column six.
+    let position = |line, character| json!({"line":line,"character":character});
+    let selection = |line| json!({"start":position(line,8),"end":position(line,12)});
+    let link = |file, line, start, end| {
+        json!({
+            "targetUri":format!("{parent}/{file}"),
+            "targetRange":{"start":position(start,0),"end":position(end,0)},
+            "targetSelectionRange":selection(line)
+        })
+    };
+    let location = |file, line| {
+        json!({
+            "uri":format!("{parent}/{file}"),"range":selection(line)
+        })
+    };
+    match method {
+        "textDocument/definition" => json!([link("definition.rs", 43, 42, 45)]),
+        "textDocument/declaration" => location("declaration.rs", 2),
+        "textDocument/implementation" => json!([
+            link("first_impl.rs", 6, 0, 8),
+            location("second_impl.rs", 3),
+        ]),
+        "textDocument/typeDefinition" => {
+            let mut target = link("type.rs", 3, 1, 3);
+            target["targetRange"]["end"]["character"] = json!(17);
+            json!([target])
+        }
+        _ => Value::Null,
+    }
+}
+
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let trace_path = PathBuf::from(args.next().expect("trace path argument"));
@@ -276,6 +317,7 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let navigation_list = option.as_deref() == Some(std::ffi::OsStr::new("navigation-list"));
     let signature_list = option.as_deref() == Some(std::ffi::OsStr::new("signature-list"));
     let mut signature_text = String::new();
     let hover_list = option.as_deref() == Some(std::ffi::OsStr::new("hover-list"));
@@ -333,7 +375,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -711,6 +753,30 @@ fn main() {
                             "end": {"line": 1, "character": 9}
                         }}
                     }]}));
+                });
+            }
+            "textDocument/definition"
+            | "textDocument/declaration"
+            | "textDocument/implementation"
+            | "textDocument/typeDefinition"
+                if navigation_list =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let slow = params["position"]["line"] == 1 && method == "textDocument/definition";
+                let result = navigator_target(method, params);
+                let id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if slow {
+                        let release = trace_path.with_extension("navigation-release");
+                        let deadline = Instant::now() + Duration::from_secs(5);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "navigation delayed reply");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
                 });
             }
             "textDocument/definition" => {

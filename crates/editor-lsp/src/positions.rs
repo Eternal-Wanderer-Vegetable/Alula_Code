@@ -10,7 +10,10 @@ use percent_encoding::percent_decode_str;
 use serde_json::Value;
 
 use crate::document_sync::{Position, Range};
-use crate::{normalize_uri, DefinitionTarget, LspServer, Shared, WorkspaceSymbolLocation};
+use crate::{
+    normalize_uri, DefinitionTarget, DefinitionTargetRange, LspServer, Shared,
+    WorkspaceSymbolLocation,
+};
 
 const MAX_FILE_BYTES: usize = 2 * 1024 * 1024;
 const MAX_FILES_PER_RESPONSE: usize = 16;
@@ -192,6 +195,27 @@ impl LspServer {
             };
             (target.line, target.character) = (range.start.line, range.start.character);
             (target.end_line, target.end_character) = (range.end.line, range.end.character);
+            target.target_range = target.target_range.and_then(|extent| {
+                let converted = resolver.utf16_range(
+                    &target.uri,
+                    Range {
+                        start: Position {
+                            line: extent.line,
+                            character: extent.character,
+                        },
+                        end: Position {
+                            line: extent.end_line,
+                            character: extent.end_character,
+                        },
+                    },
+                )?;
+                Some(DefinitionTargetRange {
+                    line: converted.start.line,
+                    character: converted.start.character,
+                    end_line: converted.end.line,
+                    end_character: converted.end.character,
+                })
+            });
             true
         });
     }

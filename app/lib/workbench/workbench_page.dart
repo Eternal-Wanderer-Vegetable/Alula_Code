@@ -36947,6 +36947,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _flushInput(source, commitComposition: true);
     final request = (
       source: source,
+      sourceUri: source.uri,
       version: source.doc.version,
       selection: source.selection,
       workspaceGeneration: _quickOpenWorkspaceGeneration,
@@ -36962,6 +36963,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       identical(_locationRequest?.cancellation, request.cancellation) &&
       identical(_active, request.source) &&
       _quickOpenWorkspaceGeneration == request.workspaceGeneration &&
+      request.source.uri == request.sourceUri &&
       request.source.doc.version == request.version &&
       request.source.selection == request.selection;
 
@@ -36980,7 +36982,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final active = _active;
     if (active == null) return;
     final request = _beginLocationRequest(active);
-    final offset = math.max(0, request.selection.baseOffset);
+    final offset = math.max(0, request.selection.extentOffset);
+    final targetVersions = _locationTargetVersions();
     final symbolKind = kind.symbolKind;
     final provider = symbolKind == null ? widget.definitionRequest : null;
     final cancelSignal = request.cancellation.future;
@@ -37023,18 +37026,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           (definition != null && definition.version != request.version)) {
         return;
       }
-      final entries = distinctPeekReferences([
+      final candidates = [
         for (final target in definition?.targets ?? const <DefinitionTarget>[])
           if (_pathFromFileUri(target.uri) case final path?)
             (path: path, target: target, referenceSymbol: null),
-      ]);
+      ];
+      final entries = distinctPeekReferences(
+        candidates.where(
+          (entry) => _locationTargetIsCurrent(entry.path, targetVersions),
+        ),
+      );
+      if (entries.isEmpty && candidates.isNotEmpty) {
+        setState(() => _statusDetail = '目标文档已更改，请重新请求${kind.label}位置');
+        return;
+      }
       if (entries.isEmpty) {
         if (peek) {
           setState(() => _statusDetail = '没有可预览的${kind.label}');
         } else if (symbolKind == null) {
           final word = _wordAt(active.text, offset);
           setState(
-              () => _statusDetail = word.isEmpty ? '未找到定义' : '未找到「$word」的定义');
+            () => _statusDetail = word.isEmpty ? '未找到定义' : '未找到「$word」的定义',
+          );
         } else {
           setState(() => _statusDetail = '没有${kind.label}位置');
         }
@@ -37049,6 +37062,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           entries: entries,
           kind: kind,
           explicitPeek: peek,
+          targetVersions: {
+            for (final entry in entries)
+              if (targetVersions[_canonicalPath(entry.path)]
+                  case final version?)
+                _canonicalPath(entry.path): version,
+          },
         );
         return;
       }
@@ -37059,6 +37078,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         kind: kind,
         asPreview: sideBySide,
         sideBySide: sideBySide,
+        targetVersions: targetVersions,
       );
       if (!mounted) return;
       if (!navigated) {
@@ -37646,6 +37666,43 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  _LocationVersions _locationTargetVersions() => {
+    for (final doc in _allDocs)
+      if (doc.path case final path?)
+        _canonicalPath(path): (id: doc.id, version: doc.doc.version),
+  };
+
+  bool _locationTargetIsCurrent(String path, _LocationVersions? versions) {
+    final expected = versions?[_canonicalPath(path)];
+    if (expected == null) return true;
+    final current = _findOpenDocumentByPath(path);
+    return current != null &&
+        current.id == expected.id &&
+        current.doc.version == expected.version &&
+        current.inputWindow.pendingText == null;
+  }
+
+  ({int start, int end})? _exactLocationOffsets(
+    AlulaDoc document,
+    DefinitionTarget target,
+  ) {
+    try {
+      final endLine = target.endLine ?? target.line;
+      final endCharacter = target.endCharacter ?? target.character;
+      final start = document.positionOffset(target.line, target.character);
+      final end = document.positionOffset(endLine, endCharacter);
+      if (start.version == end.version &&
+          start.character == target.character &&
+          end.character == endCharacter &&
+          end.offsetUtf16 >= start.offsetUtf16) {
+        return (start: start.offsetUtf16, end: end.offsetUtf16);
+      }
+    } on AlulaException {
+      return null;
+    }
+    return null;
+  }
+
   Future<bool> _navigateToDefinition(
     OpenDoc source,
     int sourceOffset,
@@ -37656,16 +37713,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool sideBySide = false,
     bool selectRange = false,
     String? navigationLabel,
+    _LocationVersions? targetVersions,
   }) async {
     final path = _pathFromFileUri(definition.uri);
-    if (path == null) return false;
+    if (path == null || !_locationTargetIsCurrent(path, targetVersions)) {
+      return false;
+    }
+    final versionedLocation = targetVersions != null;
+    final open = versionedLocation ? _findOpenDocumentByPath(path) : null;
+    if (open != null && _exactLocationOffsets(open.doc, definition) == null) {
+      return false;
+    }
+    final sourceVersion = source.doc.version;
+    final sourceUri = source.uri;
+    final workspaceGeneration = _quickOpenWorkspaceGeneration;
     final sourceGroup = _ownerOfView(source);
     if (sourceGroup == null) return false;
     setState(() => _focusedRegion = sourceGroup.region);
     _syncCommandContext();
 
     // Opening another preview may close the source view.
-    final from = _navigationLocation(source, sourceOffset, sourceGroup.region);
+    final selection = source.selection;
+    final from = _navigationLocation(
+      source,
+      sourceOffset,
+      sourceGroup.region,
+      anchorUtf16: versionedLocation && !selection.isCollapsed
+          ? selection.baseOffset
+          : null,
+    );
     final reuseSource =
         !sideBySide && source.path != null && _pathsEqual(source.path!, path);
     if (!reuseSource) {
@@ -37677,7 +37753,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             : null,
       );
     }
-    if (!mounted || (reuseSource && !identical(_active, source))) return false;
+    if (!mounted ||
+        _quickOpenWorkspaceGeneration != workspaceGeneration ||
+        reuseSource && !identical(_active, source) ||
+        versionedLocation &&
+            (source.doc.version != sourceVersion ||
+                source.uri != sourceUri ||
+                !_locationTargetIsCurrent(path, targetVersions))) {
+      return false;
+    }
     final target = reuseSource ? source : _active;
     if (target == null ||
         target.path == null ||
@@ -37690,23 +37774,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       referenceSymbol,
       hasBom: target.fileOptions.bom,
     );
-    final targetPosition = target.doc.positionOffset(
-      location.line,
-      location.character,
-    );
+    final exact = versionedLocation
+        ? _exactLocationOffsets(target.doc, location)
+        : null;
+    if (versionedLocation && exact == null) return false;
     final targetGroup = _ownerOfView(target);
     if (targetGroup == null ||
         (sideBySide && identical(targetGroup, sourceGroup))) {
       return false;
     }
-    final start = targetPosition.offsetUtf16;
+    final start =
+        exact?.start ??
+        target.doc
+            .positionOffset(location.line, location.character)
+            .offsetUtf16;
     final end = selectRange && location.endCharacter != null
-        ? target.doc
-            .positionOffset(
-              location.endLine ?? location.line,
-              location.endCharacter!,
-            )
-            .offsetUtf16
+        ? exact?.end ??
+              target.doc
+                  .positionOffset(
+                    location.endLine ?? location.line,
+                    location.endCharacter!,
+                  )
+                  .offsetUtf16
         : start;
     final to = _navigationLocation(
       target,
@@ -37719,8 +37808,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       target,
       TextSelection(baseOffset: start, extentOffset: end),
     );
-    setState(() => _statusDetail =
-        '跳转到 ${target.name}（${navigationLabel ?? kind.label}）');
+    setState(
+      () => _statusDetail =
+          '跳转到 ${target.name}（${navigationLabel ?? kind.label}）',
+    );
     return true;
   }
 
@@ -37754,24 +37845,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required List<DefinitionPeekEntry> entries,
     required bool explicitPeek,
     LocationPeekKind kind = LocationPeekKind.definition,
+    _LocationVersions? targetVersions,
   }) {
     final groups = groupPeekReferences(entries);
-    _setDefinitionPeek(_DefinitionPeekSession(
-      source: source,
-      sourceVersion: sourceVersion,
-      sourceOffset: sourceOffset,
-      workspace: workspace,
-      entries: entries,
-      kind: kind,
-      explicitPeek: explicitPeek,
-      referenceGroups: groups,
-      initialReference: _nearestPeekReference(
-        source,
-        sourceOffset,
-        entries,
-        groups.values.expand((indices) => indices),
+    _setDefinitionPeek(
+      _DefinitionPeekSession(
+        source: source,
+        sourceVersion: sourceVersion,
+        sourceOffset: sourceOffset,
+        workspace: workspace,
+        entries: entries,
+        kind: kind,
+        explicitPeek: explicitPeek,
+        targetVersions: targetVersions,
+        referenceGroups: groups,
+        initialReference: _nearestPeekReference(
+          source,
+          sourceOffset,
+          entries,
+          groups.values.expand((indices) => indices),
+        ),
       ),
-    ));
+    );
   }
 
   int _nearestPeekReference(
@@ -37845,6 +37940,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         reference.target,
         kind: session.kind,
         referenceSymbol: reference.referenceSymbol,
+        targetVersions: session.targetVersions,
         asPreview: !pin,
       );
       if (!mounted || !identical(_definitionPeek, session)) return;
@@ -37865,6 +37961,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         sourceOffset: target.selection.extentOffset,
         workspace: session.workspace,
         entries: session.entries,
+        targetVersions: session.targetVersions,
         kind: session.kind,
         explicitPeek: session.explicitPeek,
         referenceGroups: session.referenceGroups,
@@ -37935,7 +38032,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
         },
         focusTarget: peek.focusTarget,
-        loadPreview: _loadDefinitionPeek,
+        loadPreview: (entry) => _loadDefinitionPeek(entry, targetVersions: peek.targetVersions),
         onOpen: (entry) {
           if (peek.explicitPeek) {
             unawaited(_gotoPeekReference(
@@ -37977,8 +38074,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<List<DefinitionPeekLine>> _loadDefinitionPeek(
-    DefinitionPeekEntry entry,
-  ) async {
+    DefinitionPeekEntry entry, {
+    _LocationVersions? targetVersions,
+  }) async {
+    if (!_locationTargetIsCurrent(entry.path, targetVersions)) return const [];
     final existing = _findOpenDocumentByPath(entry.path);
     if (existing != null) {
       final target = referenceTargetInDocument(
@@ -37987,6 +38086,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         entry.referenceSymbol,
         hasBom: existing.fileOptions.bom,
       );
+      if (targetVersions != null &&
+          _exactLocationOffsets(existing.doc, target) == null) {
+        return const [];
+      }
       return definitionPeekOpenDocument(existing.doc, target);
     }
     return compute(definitionPeekFile, entry);
@@ -38001,6 +38104,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? identical(_active, session.source)
           : _ownerOfView(session.source) != null) &&
       _workspaceRoot == session.workspace &&
+      session.source.uri == session.sourceUri &&
       session.source.doc.version == session.sourceVersion;
 
   void _focusDefinitionPeekSource(_DefinitionPeekSession session) {
@@ -38072,6 +38176,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       entry.target,
       kind: session.kind,
       referenceSymbol: entry.referenceSymbol,
+      targetVersions: session.targetVersions,
       asPreview: asPreview,
       sideBySide: true,
       selectRange: true,
@@ -38111,6 +38216,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       entry.target,
       kind: session.kind,
       referenceSymbol: entry.referenceSymbol,
+      targetVersions: session.targetVersions,
       asPreview: asPreview,
       selectRange: !asPreview,
     );
@@ -58170,8 +58276,11 @@ typedef _DiagnosticNavigationDetail = ({
   bool currentFileOnly,
 });
 
+typedef _LocationVersions = Map<String, ({int id, int version})>;
+
 typedef _LocationRequest = ({
   OpenDoc source,
+  String? sourceUri,
   int version,
   TextSelection selection,
   int workspaceGeneration,
@@ -58185,6 +58294,7 @@ class _DefinitionPeekSession {
     required this.sourceOffset,
     required this.workspace,
     required this.entries,
+    this.targetVersions,
     this.kind = LocationPeekKind.definition,
     required this.explicitPeek,
     required this.referenceGroups,
@@ -58192,13 +58302,16 @@ class _DefinitionPeekSession {
     required this.initialReference,
     this.navigatedReference,
     this.focusTarget = LocationPeekFocusTarget.results,
-  }) : expandedReferenceFiles = expandedReferenceFiles ?? <String>{};
+  }) : sourceUri = source.uri,
+       expandedReferenceFiles = expandedReferenceFiles ?? <String>{};
 
   final OpenDoc source;
   final int sourceVersion;
+  final String? sourceUri;
   final int sourceOffset;
   final String? workspace;
   final List<DefinitionPeekEntry> entries;
+  final _LocationVersions? targetVersions;
   final LocationPeekKind kind;
   final bool explicitPeek;
   final Map<String, List<int>> referenceGroups;
