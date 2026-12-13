@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 66;
+const int expectedAbiVersion = 67;
 
 typedef SyntaxViewRequest = ({
   int docId,
@@ -2452,6 +2452,33 @@ class AlulaCore {
 
   /// 核心 ABI 版本（加载时已校验）。
   int get abiVersion => _ffi.abiVersion();
+
+  /// A null [indentSize] requests folding. Otherwise the result contains
+  /// relative line indexes and new indent columns.
+  List<(int, int)> configuredLinePlan(
+    List<(int, int)> lines, {
+    int? indentSize,
+    bool offSide = false,
+  }) {
+    final response = _ffi.configuredLinePlanJson({
+      'lines': [for (final (column, flags) in lines) [column, flags]],
+      'operation': indentSize == null
+          ? {'kind': 'folding', 'offSide': offSide}
+          : {'kind': 'reindent', 'indentSize': indentSize},
+    });
+    final result = jsonDecode(response) as Map<String, Object?>;
+    if (result['ok'] != true) {
+      final error = result['error'] as Map<String, Object?>?;
+      throw AlulaException(
+        error?['code'] as String? ?? 'InvalidArgument',
+        jsonEncode(error),
+      );
+    }
+    return [
+      for (final row in result['plan'] as List)
+        (row[0] as int, row[1] as int),
+    ];
+  }
 
   /// Apply a Rust-backed Unicode full case mapping to a bounded text fragment.
   String transformCaseText(String text, {required bool uppercase}) {

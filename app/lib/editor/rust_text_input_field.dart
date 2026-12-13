@@ -19,10 +19,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../bridge/alula_core.dart';
+import 'bundled_language_editing.dart';
 import 'editor_native_text_drag_drop.dart';
 import 'editor_folding.dart';
 import 'editor_rendering.dart';
 import 'editor_scroll_controller.dart';
+import 'language_document_rules.dart';
 import 'multi_selection.dart';
 import 'occurrence_search.dart' show defaultMultiCursorLimit;
 import 'text_drag_drop.dart';
@@ -412,6 +414,8 @@ class RustTextInputField extends StatefulWidget {
     this.whitespaceMode = EditorWhitespaceMode.none,
     this.tabSize = 4,
     this.enableCodeFolding = false,
+    this.languageId,
+    this.preferStructuralFolds = true,
     this.semanticsLabel,
     this.contextMenuBuilder,
     this.onTap,
@@ -476,6 +480,8 @@ class RustTextInputField extends StatefulWidget {
   final EditorWhitespaceMode whitespaceMode;
   final int tabSize;
   final bool enableCodeFolding;
+  final String? languageId;
+  final bool preferStructuralFolds;
   final String? semanticsLabel;
   final EditableTextContextMenuBuilder? contextMenuBuilder;
   final VoidCallback? onTap;
@@ -1192,7 +1198,12 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     _lastMouseClickPosition = event.position;
     _lastMouseClickDevice = event.device;
 
-    if (_mouseClickCount == 3) {
+    if (_mouseClickCount == 2 && widget.languageId != null) {
+      final offset = _textOffsetAtGlobalPosition(event.position);
+      if (offset != null) {
+        _selectConfiguredWordAt(widget.inputWindow.startUtf16 + offset);
+      }
+    } else if (_mouseClickCount == 3) {
       _resetMouseClickSequence();
       final localOffset = _textOffsetAtGlobalPosition(event.position);
       if (localOffset != null) {
@@ -1683,6 +1694,44 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     });
   }
 
+  void _selectConfiguredWordAt(int offset) {
+    final original = widget.inputWindow;
+    final language = widget.languageId;
+    if (language == null) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.languageId != language) return;
+      final window = widget.inputWindow;
+      if (!identical(original, window) ||
+          window.pendingText != null ||
+          window.hasComposition ||
+          window.version != window.document.version) {
+        return;
+      }
+      try {
+        final match = configuredDocumentWord(
+          window.document,
+          LanguageEditingRules.forLanguage(language),
+          offset,
+        );
+        if (match == null) return;
+        if (match.start >= window.startUtf16 && match.end <= window.endUtf16) {
+          setSelection(TextSelection(
+            baseOffset: match.start - window.startUtf16,
+            extentOffset: match.end - window.startUtf16,
+          ));
+        } else {
+          widget.onCrossWindowLineSelection?.call(TextSelection(
+            baseOffset: match.start,
+            extentOffset: match.end,
+          ));
+        }
+      } on AlulaException {
+        // A stale window or an offset outside the authoritative document
+        // leaves the default pointer selection in place.
+      }
+    });
+  }
+
   EditableTextState? _findEditableTextState(BuildContext subtree) {
     if (subtree is StatefulElement && subtree.state is EditableTextState) {
       return subtree.state as EditableTextState;
@@ -1757,6 +1806,18 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   @override
   void didUpdateWidget(covariant RustTextInputField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.languageId != widget.languageId ||
+        oldWidget.preferStructuralFolds != widget.preferStructuralFolds ||
+        oldWidget.tabSize != widget.tabSize) {
+      _foldSymbolsTimer?.cancel();
+      _foldSymbolsTimer = null;
+      _foldSymbolsDocId = -1;
+      _foldSymbolsVersion = -1;
+      _scheduledFoldDocId = -1;
+      _scheduledFoldVersion = -1;
+      _foldSymbols = const [];
+      _collapsedFoldKeys.clear();
+    }
     final hint = _fileLinkHint;
     if (oldWidget.inputWindow != widget.inputWindow ||
         (hint != null && hint.version != widget.inputWindow.document.version) ||
@@ -1851,32 +1912,41 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     _foldSymbolsTimer?.cancel();
     _scheduledFoldDocId = document.id;
     _scheduledFoldVersion = version;
+    final language = widget.languageId;
+    final structural = widget.preferStructuralFolds;
+    final tabSize = widget.tabSize;
     _foldSymbolsTimer = Timer(const Duration(milliseconds: 350), () {
       _foldSymbolsTimer = null;
       _scheduledFoldDocId = -1;
       _scheduledFoldVersion = -1;
       if (!mounted ||
           !widget.enableCodeFolding ||
+          widget.languageId != language ||
+          widget.preferStructuralFolds != structural ||
+          widget.tabSize != tabSize ||
           widget.inputWindow.document.id != document.id ||
           widget.inputWindow.version != version ||
           widget.inputWindow.pendingText != null ||
           document.version != version) {
         return;
       }
-      final result = document.core.lsp.symbols(document.id);
+      final result = structural ? document.core.lsp.symbols(document.id) : null;
       if (!mounted ||
-          result == null ||
-          result.version != version ||
+          (result != null && result.version != version) ||
           widget.inputWindow.document.id != document.id ||
           widget.inputWindow.version != version ||
           widget.inputWindow.pendingText != null ||
           document.version != version) {
         return;
       }
-      final symbols = <EditorFoldSymbol>[
-        for (final value in result.symbols)
-          if (EditorFoldSymbol.fromMap(value) case final symbol?) symbol,
-      ];
+      final symbols = result != null
+          ? <EditorFoldSymbol>[
+              for (final value in result.symbols)
+                if (EditorFoldSymbol.fromMap(value) case final symbol?) symbol,
+            ]
+          : language == null
+              ? const <EditorFoldSymbol>[]
+              : _configuredFoldSymbols(document, version, language, tabSize);
       final validKeys = symbols.map((symbol) => symbol.key).toSet();
       setState(() {
         _foldSymbols = List.unmodifiable(symbols);
@@ -1885,6 +1955,46 @@ class RustTextInputFieldState extends State<RustTextInputField> {
         _collapsedFoldKeys.removeWhere((key) => !validKeys.contains(key));
       });
     });
+  }
+
+  List<EditorFoldSymbol> _configuredFoldSymbols(
+    AlulaDoc document,
+    int version,
+    String language,
+    int tabSize,
+  ) {
+    try {
+      final rules = LanguageEditingRules.forLanguage(language).folding;
+      final first = _documentLineCount > maxConfiguredLanguageLines
+          ? (_firstLineNumber - 129).clamp(0, _documentLineCount - 1)
+          : 0;
+      final end =
+          (first + maxConfiguredLanguageLines).clamp(first, _documentLineCount);
+      final lines = readConfiguredLanguageLines(
+        document,
+        version,
+        first,
+        end,
+        allowClipped: true,
+      );
+      if (lines == null) return const [];
+      final plan = document.core.configuredLinePlan(
+        [for (final line in lines) classifyFolding(line.text, rules, tabSize)],
+        offSide: rules.offSide,
+      );
+      return [
+        for (final (start, end) in plan)
+          EditorFoldSymbol(
+            kind: 'indentation:$language',
+            name: lines[start].text.trim(),
+            startUtf16: lines[start].startUtf16,
+            line: first + start + 1,
+            endLine: first + end + 1,
+          ),
+      ];
+    } on AlulaException {
+      return const [];
+    }
   }
 
   EditorFoldLayout _buildFoldLayout(String text) {

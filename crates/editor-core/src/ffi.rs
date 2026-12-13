@@ -26,7 +26,9 @@ use editor_buffer::{
     LineDeleteDirection, NumberAdjustmentError, TextOp, WordDeleteDirection, WordPartDirection,
 };
 use editor_doc::{LineEnding, TextEncoding, TextFileOptions};
-use editor_lang::{inspect_editing, EditingRules, MAX_EDITING_UTF16};
+use editor_lang::{
+    inspect_editing, plan_configured_lines, ConfiguredLinePlan, EditingRules, MAX_EDITING_UTF16,
+};
 use editor_lsp::{
     decode_semantic_tokens, extract_completion_labels, extract_definition_targets,
     extract_document_symbols, extract_hierarchy_entries, extract_reference_targets,
@@ -44,7 +46,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 66;
+pub const ALULA_ABI_VERSION: u32 = 67;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -1938,6 +1940,39 @@ pub unsafe extern "C" fn alula_doc_inspect_editing(request_json: *const c_char) 
         to_c_ptr(json!({ "ok": true, "inspection": inspection }).to_string())
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_inspect_editing")))
+}
+
+/// Plan indentation changes or folding ranges from bounded line classifications.
+///
+/// # Safety
+/// request_json must point to a valid NUL-terminated UTF-8 C string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_plan_configured_lines(request_json: *const c_char) -> *mut c_char {
+    #[derive(Deserialize)]
+    struct Request {
+        operation: ConfiguredLinePlan,
+        lines: Vec<(usize, u8)>,
+    }
+
+    catch_unwind(AssertUnwindSafe(|| {
+        let request = match read_c_str(request_json) {
+            Ok(request) if request.len() <= 128 * 1024 => request,
+            Ok(_) => return err_json("InvalidArgument", json!("Line classification is too large")),
+            Err(error) => return error,
+        };
+        let request: Request = match serde_json::from_str(request) {
+            Ok(request) => request,
+            Err(error) => return err_json("InvalidArgument", json!(error.to_string())),
+        };
+        match plan_configured_lines(&request.lines, request.operation) {
+            Some(plan) => to_c_ptr(json!({ "ok": true, "plan": plan }).to_string()),
+            None => err_json(
+                "InvalidArgument",
+                json!("Line plan exceeds supported limits"),
+            ),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_plan_configured_lines")))
 }
 
 /// Resolve a bounded Code-OSS toggle-block-comment edit plan for absolute UTF-16
@@ -4440,7 +4475,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 66);
+        assert_eq!(alula_abi_version(), 67);
     }
 
     #[test]

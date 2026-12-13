@@ -204,6 +204,11 @@ class AlulaFfi {
           Pointer<Utf8> Function(Pointer<Utf8>)>(
     'alula_doc_inspect_editing',
   );
+  late final Pointer<Utf8> Function(Pointer<Utf8>) _planConfiguredLines =
+      lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
+          Pointer<Utf8> Function(Pointer<Utf8>)>(
+    'alula_plan_configured_lines',
+  );
   late final Pointer<Utf8> Function(Pointer<Utf8>) _docToggleBlockComment =
       lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>)>(
@@ -789,6 +794,15 @@ class AlulaFfi {
     final request = jsonEncode(arguments).toNativeUtf8();
     try {
       return _takeJson(_inspectEditing(request));
+    } finally {
+      malloc.free(request);
+    }
+  }
+
+  String configuredLinePlanJson(Map<String, Object?> arguments) {
+    final request = jsonEncode(arguments).toNativeUtf8();
+    try {
+      return _takeJson(_planConfiguredLines(request));
     } finally {
       malloc.free(request);
     }

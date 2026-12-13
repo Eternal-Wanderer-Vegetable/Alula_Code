@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-03 的 #390 完成随附词边界、回车、重缩进与折叠入口。主要路径是 app/lib/editor/language_document_rules.dart、工作台编辑命令和 Rust ABI 67。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-indent.md)
+
+- 下一会话先核对 #390 的关联 PR、CI、合并和关闭，再进入 #391。PR #479 已合并并关闭 #389。阶段审查由 #470 承接。
+
 P08 / LNG-03 的 #389 将固定版 75 条语言规则接入注释和括号编辑。主要入口为 app/lib/editor/bundled_language_editing.dart、app/lib/workbench/workbench_page.dart 和 ABI 66。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-comments.md)
 
-- 下一会话先核对 #389 的关联 PR、CI、合并和 issue 关闭，再进入 #390。#387 与 #388 分别由 PR #477 与 #478 合入并自动关闭。阶段审查由 #470 承接。原生设备及有界分词差异见验收记录。
+- #389 已由 PR #479 合入并关闭。原生设备及有界分词差异见验收记录。
 
 P08 / LNG-03 的 #388 接通状态栏、共享语言选择与窗口作用域的文件关联。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-lang.md)
 
