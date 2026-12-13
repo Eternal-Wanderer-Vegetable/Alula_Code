@@ -43,6 +43,8 @@ final RegExp _defaultFindWordPattern = RegExp(
   r'''(-?\d*\.\d\w*)|([^`~!@#\$%^&*()\-=+\[\]{}\\|;:'",.<>/?\s]+)''',
 );
 
+RegExp get defaultFindWordPattern => _defaultFindWordPattern;
+
 /// Returns the Code-OSS default word containing [positionUtf16], including
 /// positions exactly at either edge of a word. Offsets use Dart's UTF-16
 /// indexing, matching the editor and FFI contract.

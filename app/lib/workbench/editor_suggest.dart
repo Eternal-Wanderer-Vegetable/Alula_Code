@@ -3,6 +3,8 @@ import 'tree_fuzzy_score.dart';
 
 enum SuggestTextContext { other, comments, strings }
 
+enum SuggestWordScope { off, current, matching, all }
+
 class SuggestCandidate {
   const SuggestCandidate({
     required this.label,
@@ -16,6 +18,7 @@ class SuggestCandidate {
     this.deprecated = false,
     this.isSnippet = false,
     this.metadata = const {},
+    this.wordStart,
   });
 
   factory SuggestCandidate.lsp(LspCompletionCandidate candidate) {
@@ -50,6 +53,7 @@ class SuggestCandidate {
   final bool deprecated;
   final bool isSnippet;
   final Map<String, Object?> metadata;
+  final int? wordStart;
 }
 
 class SuggestOptions {
@@ -58,6 +62,12 @@ class SuggestOptions {
         quickSuggestions = read('editor.quickSuggestions'),
         quickDelay = _milliseconds(read('editor.quickSuggestionsDelay')),
         snippets = read('editor.snippetSuggestions') as String? ?? 'inline',
+        words = switch (read('editor.wordBasedSuggestions')) {
+          'off' => SuggestWordScope.off,
+          'currentDocument' => SuggestWordScope.current,
+          'allDocuments' => SuggestWordScope.all,
+          _ => SuggestWordScope.matching,
+        },
         hideDeprecated = read('editor.suggest.showDeprecated') == false,
         showDetails = read('editor.suggest.showInlineDetails') != false,
         matchOnWordStartOnly =
@@ -77,6 +87,7 @@ class SuggestOptions {
   final Object? quickSuggestions;
   final Duration quickDelay;
   final String snippets;
+  final SuggestWordScope words;
   final bool hideDeprecated;
   final bool showDetails;
   final bool matchOnWordStartOnly;
@@ -85,6 +96,9 @@ class SuggestOptions {
   final Set<int> hiddenKinds;
 
   bool get allowsSnippets => snippets != 'none' && !hiddenKinds.contains(15);
+
+  bool get allowsDocumentWords =>
+      words != SuggestWordScope.off && !hiddenKinds.contains(1);
 
   bool quickFor(SuggestTextContext context) {
     final value = quickSuggestions is Map
@@ -205,11 +219,13 @@ SuggestRows rankSuggestions(
   String query,
   SuggestOptions options, {
   required bool selectInitial,
+  String? wordQuery,
 }) {
   final ranked = <({int sequence, int score, SuggestCandidate item})>[];
   for (final (index, item) in candidates.indexed) {
     if (!options.allows(item)) continue;
-    final score = _score(query, item.filterText ?? item.label, options);
+    final term = item.wordStart == null ? query : wordQuery ?? query;
+    final score = _score(term, item.filterText ?? item.label, options);
     if (score != null) ranked.add((sequence: index, score: score, item: item));
   }
   ranked.sort((left, right) {
