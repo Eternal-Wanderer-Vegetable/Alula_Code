@@ -384,6 +384,13 @@ class AlulaFfi {
     'alula_completion_command_start',
   );
 
+  late final Pointer<Utf8> Function(int, int, int, Pointer<Utf8>)
+      _completionResolveStart = lib.lookupFunction<
+          Pointer<Utf8> Function(Uint64, Uint64, Uint64, Pointer<Utf8>),
+          Pointer<Utf8> Function(int, int, int, Pointer<Utf8>)>(
+    'alula_completion_resolve_start',
+  );
+
   late final Pointer<Utf8> Function(int) _completionTriggers = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64),
       Pointer<Utf8> Function(int)>('alula_completion_triggers');
@@ -1049,6 +1056,22 @@ class AlulaFfi {
       );
     } finally {
       malloc.free(command);
+    }
+  }
+
+  String completionResolveStartJson(
+    int id,
+    int version,
+    int languageGeneration,
+    String itemJson,
+  ) {
+    final item = itemJson.toNativeUtf8();
+    try {
+      return _takeJson(
+        _completionResolveStart(id, version, languageGeneration, item),
+      );
+    } finally {
+      malloc.free(item);
     }
   }
 

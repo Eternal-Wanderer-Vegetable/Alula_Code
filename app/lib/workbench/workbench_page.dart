@@ -128,6 +128,7 @@ import 'command_history.dart';
 import 'tree_find.dart';
 import 'editor_completion_edit.dart';
 import 'editor_suggest.dart';
+import 'editor_suggest_details.dart';
 import 'editor_suggest_words.dart';
 import 'tree_fuzzy_score.dart';
 import 'goto_position.dart';
@@ -1491,6 +1492,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _suggestRowExtent = 62.0;
   Timer? _suggestTimer;
   bool _suggestOpenedPanel = false;
+  bool _suggestDetailsVisible = false;
   bool _applyingSuggestion = false;
 
   static int get _standardPanelTabCount => PanelViewTab.values.length;
@@ -3559,6 +3561,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? 'Ctrl+K, Cmd+Delete'
           : null,
       enablement: 'editorTextFocus',
+    );
+    reg(
+      'toggleSuggestionDetails',
+      '编辑器',
+      '切换补全文档',
+      () async {
+        _toggleSuggestionDetails();
+      },
+      enablement: 'editorActive && !editorReadonly',
     );
     reg('editor.completion', '编辑器', '触发补全', _requestCompletion,
         shortcut: 'Ctrl+Space',
@@ -29649,6 +29660,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _requestCompletion() async {
     final active = _active;
     if (active == null || active.inputWindow.hasComposition) return;
+    if (_toggleSuggestionDetails()) return;
     final settingsScope = _settingsDocumentScope(active);
     if (settingsScope != null) {
       _dismissSuggestions();
@@ -29917,6 +29929,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ..incomplete = lsp?.isIncomplete ?? false
       ..lspVersion = lsp?.version
       ..lspGeneration = lsp?.languageGeneration
+      ..canResolve = lsp?.canResolve ?? false
       ..items = [...?lsp?.candidates.map(SuggestCandidate.lsp), ...snippets];
     _showSuggestionRows(session, position, options, trigger);
   }
@@ -30113,6 +30126,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } else {
       _scrollToSelectedSuggestion();
     }
+    _resolveFocusedSuggestion();
   }
 
   void _scrollToSelectedSuggestion() {
@@ -30182,7 +30196,82 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     });
     _scrollToSelectedSuggestion();
+    _resolveFocusedSuggestion();
     return true;
+  }
+
+  SuggestCandidate? _focusedSuggestion() {
+    final snapshot = _completionSnapshot;
+    if (snapshot == null ||
+        !snapshot.isCurrent() ||
+        _panelTab.index != 1 ||
+        _layout.leafOf('panel')?.collapsed != false) {
+      return null;
+    }
+    final selected = snapshot.rows.selected;
+    return selected < 0 || selected >= snapshot.rows.items.length
+        ? null
+        : snapshot.rows.items[selected];
+  }
+
+  bool _canShowSuggestionDetails(SuggestCandidate item) =>
+      item.detail?.isNotEmpty == true ||
+      item.metadata['documentation'] != null ||
+      (item.isLsp && _activeSuggestSession?.canResolve == true);
+
+  bool _toggleSuggestionDetails() {
+    final item = _focusedSuggestion();
+    if (item == null || !_canShowSuggestionDetails(item)) return false;
+    setState(() => _suggestDetailsVisible = !_suggestDetailsVisible);
+    _resolveFocusedSuggestion();
+    return true;
+  }
+
+  void _resolveFocusedSuggestion() {
+    final session = _activeSuggestSession;
+    if (session == null) return;
+    final item = _focusedSuggestion();
+    final version = session.lspVersion;
+    final generation = session.lspGeneration;
+    final canResolve =
+        item != null &&
+        item.isLsp &&
+        session.canResolve &&
+        version != null &&
+        generation != null &&
+        session.editor.doc.version == version;
+    if (canResolve && identical(session.resolving, item)) return;
+    final serial = ++session.resolveSerial;
+    session.resolving = null;
+    if (!canResolve || session.resolved.containsKey(item)) return;
+    session.resolving = item;
+    bool current() =>
+        _isCurrentSuggestSession(session) &&
+        session.resolveSerial == serial &&
+        identical(_focusedSuggestion(), item) &&
+        session.editor.doc.version == version &&
+        session.lspGeneration == generation;
+    unawaited(() async {
+      CompletionDetails? details;
+      try {
+        details = await session.editor.doc.core.lsp.resolveCompletion(
+          session.editor.id,
+          version,
+          generation,
+          item.metadata,
+          isCurrent: current,
+        );
+      } on AlulaException {
+        // The original item stays available when the provider cannot resolve it.
+      }
+      if (!current()) return;
+      setState(() {
+        session.resolving = null;
+        final cache = session.resolved;
+        if (cache.length == 24) cache.remove(cache.keys.first);
+        cache[item] = details;
+      });
+    }());
   }
 
   bool _acceptSelectedSuggestion(
@@ -34808,6 +34897,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               )) {
             return KeyEventResult.handled;
           }
+        }
+        if (!activeHasComposition && !alt && !shift &&
+            ((commandModifier && !(ctrl && meta) &&
+                   key == LogicalKeyboardKey.keyI) ||
+                (ctrl && !meta && key == LogicalKeyboardKey.space)) &&
+            _toggleSuggestionDetails()) {
+          return KeyEventResult.handled;
         }
         if (!activeHasComposition &&
             !ctrl && !meta && !alt &&
@@ -55210,15 +55306,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildCompletionPanel() {
     final snapshot = _completionSnapshot;
-    if (snapshot == null || !snapshot.isCurrent() || snapshot.rows.items.isEmpty) {
+    if (snapshot == null ||
+        !snapshot.isCurrent() ||
+        snapshot.rows.items.isEmpty) {
       return const Center(child: Text('无补全结果'));
     }
-    return ListView.builder(
+    final session = _activeSuggestSession;
+    final focused = _focusedSuggestion();
+    final canShow = focused != null && _canShowSuggestionDetails(focused);
+    final list = ListView.builder(
       controller: _suggestScrollController,
       itemExtent: _suggestRowExtent,
       itemCount: snapshot.rows.items.length,
       itemBuilder: (context, i) {
         final item = snapshot.rows.items[i];
+        final details = suggestionDetails(item, session?.resolved[item]);
         return ListTile(
           dense: true,
           selected: i == snapshot.rows.selected,
@@ -55226,14 +55328,74 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             item.isSnippet ? Icons.text_snippet : Icons.lightbulb_outline,
             size: 14,
           ),
-          title: Text(item.label, style: const TextStyle(fontSize: 12)),
-          subtitle: snapshot.showDetails && item.detail != null
-              ? Text(item.detail!, maxLines: 1, overflow: TextOverflow.ellipsis)
+          title: Text(
+            item.label,
+            style: TextStyle(
+              fontSize: 12,
+              decoration: item.deprecated ? TextDecoration.lineThrough : null,
+            ),
+          ),
+          subtitle: snapshot.showDetails && details.detail != null
+              ? Text(
+                  details.detail!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                )
               : null,
           trailing: Text(item.source, style: const TextStyle(fontSize: 11)),
-          onTap: () => _insertCompletion(item, snapshot.position, snapshot.isCurrent),
+          onTap: () =>
+              _insertCompletion(item, snapshot.position, snapshot.isCurrent),
         );
       },
+    );
+    return Column(
+      children: [
+        if (canShow)
+          Align(
+            alignment: Alignment.centerRight,
+            child: ExcludeFocus(
+              child: IconButton(
+                key: const ValueKey('suggest-documentation-toggle'),
+                tooltip: _suggestDetailsVisible ? '隐藏补全文档' : '显示补全文档',
+                onPressed: _toggleSuggestionDetails,
+                padding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                iconSize: 16,
+                icon: const Icon(Icons.description_outlined),
+              ),
+            ),
+          ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (!canShow || !_suggestDetailsVisible) return list;
+              final details = SuggestDocumentationPane(
+                key: const ValueKey('suggest-documentation-pane'),
+                item: focused,
+                details: suggestionDetails(focused, session?.resolved[focused]),
+                loading: identical(session?.resolving, focused),
+                onClose: _toggleSuggestionDetails,
+              );
+              if (constraints.maxWidth < 560) {
+                return Column(
+                  children: [
+                    Expanded(child: list),
+                    const Divider(height: 1),
+                    Expanded(child: details),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(flex: 3, child: list),
+                  const VerticalDivider(width: 8),
+                  Expanded(flex: 2, child: details),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -56221,6 +56383,10 @@ class _EditorSuggestSession {
   bool wordRefreshScheduled = false;
   int? lspVersion;
   int? lspGeneration;
+  bool canResolve = false;
+  int resolveSerial = 0;
+  SuggestCandidate? resolving;
+  final resolved = <SuggestCandidate, CompletionDetails?>{};
   bool manual = false;
   bool loaded = false;
   bool incomplete = false;

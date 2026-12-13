@@ -148,30 +148,56 @@ fn completion_metadata<'a>(
             });
         }
     }
-    if encoding != PositionEncoding::Utf16 {
-        if item
-            .get_mut("textEdit")
-            .is_some_and(|edit| !convert_edit_ranges(edit, document, encoding))
+    convert_item_ranges(item, document, encoding, PositionEncoding::Utf16)?;
+    Some(Cow::Owned(metadata))
+}
+
+pub(crate) fn completion_resolve_item(
+    mut item: Value,
+    document: &TextBuffer,
+    encoding: PositionEncoding,
+) -> Option<Value> {
+    convert_item_ranges(
+        item.as_object_mut()?,
+        document,
+        PositionEncoding::Utf16,
+        encoding,
+    )?;
+    Some(item)
+}
+
+fn convert_item_ranges(
+    item: &mut serde_json::Map<String, Value>,
+    document: &TextBuffer,
+    from: PositionEncoding,
+    to: PositionEncoding,
+) -> Option<()> {
+    if from == to {
+        return Some(());
+    }
+    if item
+        .get_mut("textEdit")
+        .is_some_and(|edit| !convert_edit_ranges(edit, document, from, to))
+    {
+        return None;
+    }
+    if let Some(edits) = item.get_mut("additionalTextEdits") {
+        let edits = edits.as_array_mut()?;
+        if !edits
+            .iter_mut()
+            .all(|edit| convert_edit_ranges(edit, document, from, to))
         {
             return None;
         }
-        if let Some(edits) = item.get_mut("additionalTextEdits") {
-            let edits = edits.as_array_mut()?;
-            if !edits
-                .iter_mut()
-                .all(|edit| convert_edit_ranges(edit, document, encoding))
-            {
-                return None;
-            }
-        }
     }
-    Some(Cow::Owned(metadata))
+    Some(())
 }
 
 fn convert_edit_ranges(
     edit: &mut Value,
     document: &TextBuffer,
-    encoding: PositionEncoding,
+    from: PositionEncoding,
+    to: PositionEncoding,
 ) -> bool {
     let fields: &[&str] = if edit.get("range").is_some() {
         &["range"]
@@ -185,12 +211,10 @@ fn convert_edit_ranges(
         let Ok(wire) = serde_json::from_value::<Range>(range.clone()) else {
             return false;
         };
-        let Some(start) = convert_position(document, wire.start, encoding, PositionEncoding::Utf16)
-        else {
+        let Some(start) = convert_position(document, wire.start, from, to) else {
             return false;
         };
-        let Some(end) = convert_position(document, wire.end, encoding, PositionEncoding::Utf16)
-        else {
+        let Some(end) = convert_position(document, wire.end, from, to) else {
             return false;
         };
         if (start.line, start.character) > (end.line, end.character) {

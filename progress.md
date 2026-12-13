@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-06 / feat-030 按需解析补全详情（Issue #409）
+
+- Windows 真实子进程与工作台验证同名候选独立解析、关闭后复用、Markdown 代码块、保持焦点、失序取消与原始编辑回退。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-resolve.md)
+
 ### P08 LNG-06 / feat-030 应用补全和附加编辑（Issue #408）
 
 - Windows 工作台和原生协议夹具验证范围、自动导入、字符去重、嵌套占位符、单步撤销和 BOM/CRLF 保存。接受后命令按 ABI 72 交回同一语言服务。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-apply.md)

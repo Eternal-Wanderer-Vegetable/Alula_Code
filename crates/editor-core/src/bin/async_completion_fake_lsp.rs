@@ -192,6 +192,7 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let resolve_list = option.as_deref() == Some(std::ffi::OsStr::new("resolve-list"));
     let apply_utf8 = option.as_deref() == Some(std::ffi::OsStr::new("apply-list-utf8"));
     let apply_list = apply_utf8 || option.as_deref() == Some(std::ffi::OsStr::new("apply-list"));
     let suggest_utf8 = option.as_deref() == Some(std::ffi::OsStr::new("suggest-list-utf8"));
@@ -245,13 +246,13 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list {"utf-8"} else {"utf-16"},
                         "executeCommandProvider": if apply_list {
                             json!({"commands":["alula.fixture.acceptCompletion"]})
                         } else {
                             Value::Null
                         },
-                        "completionProvider": if suggest_list || apply_list {
+                        "completionProvider": if suggest_list || apply_list || resolve_list {
                             json!({"triggerCharacters":["."], "resolveProvider":true})
                         } else {
                             Value::Null
@@ -309,6 +310,64 @@ fn main() {
             "workspace/executeCommand" if apply_list => {
                 trace(&trace_path, &format!("{method} {}", message["params"]));
                 send(json!({"jsonrpc":"2.0","id":message["id"],"result":null}));
+            }
+            "textDocument/completion" if resolve_list => {
+                let pos = &message["params"]["position"];
+                let line = pos["line"].as_u64().unwrap();
+                let character = pos["character"].as_u64().unwrap();
+                let range = json!({
+                    "start":{"line":line,"character":character.saturating_sub(2)},
+                    "end":{"line":line,"character":character}
+                });
+                send(json!({
+                    "jsonrpc":"2.0","id":message["id"],"result":[
+                        {"label":"apple","sortText":"01","preselect":true,
+                         "detail":"Original first signature", "data":{"key":"first"},
+                         "textEdit":{"range":range,"newText":"appleOne"}},
+                        {"label":"apple","sortText":"02","tags":[1],
+                         "detail":"Original second signature","data":{"key":"second"},
+                         "documentation":"Original second documentation",
+                         "textEdit":{"range":range,"newText":"appleTwo"}},
+                        {"label":"apFailure","sortText":"03",
+                         "detail":"Original fallback signature","data":{"key":"failure"},
+                         "documentation":"Original fallback stays usable",
+                         "insertText":"apApplied"}
+                    ]
+                }));
+            }
+            "completionItem/resolve" if resolve_list => {
+                let mut item = message["params"].clone();
+                let request_id = message["id"].clone();
+                trace(&trace_path, &format!("{method} {item}"));
+                let key = item["data"]["key"].as_str().unwrap_or("").to_owned();
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if key == "failure" {
+                        send(json!({
+                            "jsonrpc":"2.0","id":request_id,
+                            "error":{"code":-32603,"message":"fixture resolve failed"}
+                        }));
+                        return;
+                    }
+                    if key == "first" {
+                        let release = trace_path.with_extension("resolve-release");
+                        let deadline = Instant::now() + Duration::from_secs(4);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        item["detail"] = json!("Resolved first signature");
+                        item["documentation"] = json!("Deferred first documentation");
+                    } else {
+                        item["detail"] = json!("Resolved second signature");
+                        item["documentation"] = json!({
+                            "kind":"markdown",
+                            "value":"## Second documentation\n\n**Bold** and `inline`.\n\n```rust\nlet x = apple();\n```"
+                        });
+                        item["textEdit"]["newText"] = json!("must not replace the original edit");
+                    }
+                    trace(&trace_path, &format!("completionItem/resolve sent {key}"));
+                    send(json!({"jsonrpc":"2.0","id":request_id,"result":item}));
+                });
             }
             "textDocument/completion" if apply_list => {
                 let params = &message["params"];
