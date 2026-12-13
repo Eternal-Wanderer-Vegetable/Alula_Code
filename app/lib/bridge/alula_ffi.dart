@@ -1096,6 +1096,21 @@ class AlulaFfi {
     }
   }
 
+  late final _syntaxLanguageAt = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint64, Pointer<Utf8>, Uint64),
+      Pointer<Utf8> Function(int, int, Pointer<Utf8>, int)>(
+    'alula_syntax_language_at',
+  );
+
+  String syntaxLanguageAtJson(int id, int version, String language, int caret) {
+    final pointer = language.toNativeUtf8();
+    try {
+      return _takeJson(_syntaxLanguageAt(id, version, pointer, caret));
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
   String symbolsJson(int id) => _takeJson(_symbols(id));
 
   String wsStatJson(String path) {

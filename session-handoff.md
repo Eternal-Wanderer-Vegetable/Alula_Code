@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-03 的 #391 完成文件模板语言、嵌入光标片段及 Profile 来源复测。工作台入口 app/lib/workbench/workbench_page.dart，Rust ABI 68 点查询位于 crates/editor-core/src/ffi.rs。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-snip.md)
+
+- 下一会话先核对 #391 的关联 PR、CI、合并和关闭，再进入 #392。PR #480 已合并并关闭 #390。阶段审查由 #470 承接。
+
 P08 / LNG-03 的 #390 完成随附词边界、回车、重缩进与折叠入口。主要路径是 app/lib/editor/language_document_rules.dart、工作台编辑命令和 Rust ABI 67。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-indent.md)
 
-- 下一会话先核对 #390 的关联 PR、CI、合并和关闭，再进入 #391。PR #479 已合并并关闭 #389。阶段审查由 #470 承接。
+- #390 已由 PR #480 合入并关闭。
 
 P08 / LNG-03 的 #389 将固定版 75 条语言规则接入注释和括号编辑。主要入口为 app/lib/editor/bundled_language_editing.dart、app/lib/workbench/workbench_page.dart 和 ABI 66。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-comments.md)
 

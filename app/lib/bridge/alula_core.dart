@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 67;
+const int expectedAbiVersion = 68;
 
 typedef SyntaxViewRequest = ({
   int docId,
@@ -51,6 +51,22 @@ Future<List<Map<String, Object?>>?> readSyntaxView(SyntaxViewRequest request) =>
         return null;
       }
       return (result['tokens'] as List).cast<Map<String, Object?>>();
+    });
+
+Future<String?> readSyntaxLanguageAt({
+  required int docId,
+  required int version,
+  required String language,
+  required int caret,
+}) =>
+    Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      final result = jsonDecode(
+        ffi.syntaxLanguageAtJson(docId, version, language, caret),
+      ) as Map<String, Object?>;
+      if (result['ok'] != true || result['version'] != version) return null;
+      return result['language'] as String?;
     });
 
 const int maxDocMinimapSampleLines = 512;

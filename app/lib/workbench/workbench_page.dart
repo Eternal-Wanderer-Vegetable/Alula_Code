@@ -29588,9 +29588,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'plaintext';
   }
 
-  String _documentSnippetLanguage(OpenDoc? doc) {
-    final language = doc == null ? 'plaintext' : _documentLanguage(doc);
-    return language == 'jsonc' ? 'json' : language;
+  String _documentSnippetLanguage(OpenDoc? doc) =>
+      doc == null ? 'plaintext' : _documentLanguage(doc);
+
+  Future<String> _snippetLanguageAt(
+    OpenDoc doc,
+    String outer,
+    int version,
+    int caret,
+  ) async {
+    if (outer != 'html' && outer != 'markdown') return outer;
+    final language = await readSyntaxLanguageAt(
+      docId: doc.id,
+      version: version,
+      language: outer,
+      caret: caret,
+    );
+    if (language == null) return outer;
+    return BundledLanguageAssociations.instance.modes
+            .any((mode) => mode.id == language)
+        ? language
+        : outer;
+  }
+
+  Map<String, String> _snippetCommentVariables(String language) {
+    final rules = LanguageEditingRules.forLanguage(language);
+    return {
+      if (rules.lineComment case final token?) 'LINE_COMMENT': token,
+      if (rules.blockComment case (:final open, :final close)) ...{
+          'BLOCK_COMMENT_START': open,
+          'BLOCK_COMMENT_END': close,
+        },
+    };
   }
 
   Future<ProfileExtensionState> _snippetExtensionState() async {
@@ -29616,8 +29645,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !mounted) {
       return;
     }
-    if (fileTemplate && doc.inputWindow.hasComposition) return;
-    if (fileTemplate) _flushInput(doc);
+    if (doc.inputWindow.hasComposition) return;
+    _flushInput(doc);
     final snippets = _userLanguageSnippets;
     final revision = _profileSnippetRevision;
     final profileId = _activeProfileId;
@@ -29626,7 +29655,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         (fileTemplate || revision == _profileSnippetRevision);
     final assets = BundledSnippets(DefaultAssetBundle.of(context));
     final roots = _workspaceRoots;
-    final language = _documentSnippetLanguage(doc);
+    final outerLanguage = _documentSnippetLanguage(doc);
     final version = doc.doc.version;
     final selections = doc.selectionSet;
     final path = doc.path;
@@ -29638,10 +29667,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(_workspaceRoots, roots) &&
         isSourceCurrent() &&
         doc.path == path &&
+        _documentSnippetLanguage(doc) == outerLanguage &&
         !doc.doc.readOnly &&
         doc.doc.version == version &&
         listEquals(doc.selectionSet, selections);
 
+    final language = fileTemplate
+        ? outerLanguage
+        : await _snippetLanguageAt(
+            doc,
+            outerLanguage,
+            version,
+            doc.selection.extentOffset,
+          );
+    if (!isCurrent()) return;
     final resourcePath = path ?? doc.name;
     final extensionState = await _snippetExtensionState();
     if (!isCurrent()) return;
@@ -29704,8 +29743,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (fileTemplate) {
         await _applyFileSnippet(doc, candidate, isCurrent);
       } else {
-        await _insertSnippetTemplate(candidate.snippet.body,
-            isSourceCurrent: isSourceCurrent);
+        await _insertSnippetTemplate(
+          candidate.snippet.body,
+          language: language,
+          isSourceCurrent: isSourceCurrent,
+        );
       }
     }
 
@@ -29727,8 +29769,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             detail: candidate.snippet.description ?? candidate.snippet.body,
             onRun: () async {
               if (!isCurrent()) return;
-              await _insertSnippetTemplate(candidate.snippet.body,
-                  isSourceCurrent: isSourceCurrent);
+              await _insertSnippetTemplate(
+                candidate.snippet.body,
+                language: language,
+                isSourceCurrent: isSourceCurrent,
+              );
               if (mounted &&
                   !_disposing &&
                   !_closingWorkbenchWindow &&
@@ -29785,6 +29830,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final length = doc.inputWindow.totalUtf16Length;
     final path = doc.uri == null ? null : doc.path;
     final homeVariable = Platform.isWindows ? 'USERPROFILE' : 'HOME';
+    final language =
+        BundledLanguageAssociations.instance.ids.contains(candidate.language)
+            ? candidate.language
+            : 'plaintext';
 
     try {
       final expansion = await expandSnippetTemplate(
@@ -29797,6 +29846,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             userHome: Platform.environment[homeVariable],
           ),
           ...snippetLineVariables(0),
+          ..._snippetCommentVariables(language),
         },
       );
       if (!isCurrent() || doc.inputWindow.hasComposition) return;
@@ -29825,7 +29875,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _clearSnippetSession(clearSecondarySelections: false);
       doc.crossWindowSelection = null;
       doc.columnSelection = null;
-      doc._shared.languageOverride = candidate.language;
 
       final session = expansion.tabstopOrder.isEmpty
           ? null
@@ -29861,6 +29910,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _refreshSiblingViews(doc, forward);
         _onFindTextChanged();
       }
+      _selectDocumentLanguage(doc, language);
       _syncCommandContext();
       field?.requestFocus();
       setState(() => _statusDetail = '已使用片段填充文件');
@@ -29942,6 +29992,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _insertSnippetTemplate(
     String template, {
+    String? language,
     bool Function()? isSourceCurrent,
   }) async {
     final doc = _active;
@@ -29952,8 +30003,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     if (doc.additionalSelections.isNotEmpty) {
-      await _insertSnippetTemplateAtSelections(doc, template,
-          isSourceCurrent: isSourceCurrent);
+      await _insertSnippetTemplateAtSelections(
+        doc,
+        template,
+        language: language,
+        isSourceCurrent: isSourceCurrent,
+      );
       return;
     }
     _flushInput(doc);
@@ -30185,6 +30240,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ...lineVariables,
           ...currentLineVariables,
           ...currentWordVariables,
+          ..._snippetCommentVariables(language ?? _documentLanguage(doc)),
         },
       );
     } on SnippetTemplateException catch (error) {
@@ -30269,6 +30325,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _insertSnippetTemplateAtSelections(
     OpenDoc doc,
     String template, {
+    String? language,
     bool Function()? isSourceCurrent,
   }) async {
     _flushInput(doc);
@@ -30509,6 +30566,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final variables = {
           ...commonVariables,
           ...variablesForSelection(selection),
+          ..._snippetCommentVariables(language ?? _documentLanguage(doc)),
         };
         final expansion = await expandSnippetTemplate(
           template,

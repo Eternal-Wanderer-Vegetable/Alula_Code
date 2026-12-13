@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-03 / feat-030 文件模板与嵌入语言片段（Issue #391）
+
+- 模板将选择的语言应用到共享文档；片段候选跟随光标内层语言与 Profile。复测 HTML、Markdown、TSX、无标题文档及 17 条随附贡献。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-snip.md)
+
 ### P08 LNG-03 / feat-030 词边界、缩进与折叠（Issue #390）
 
 - 生效语言配置驱动选词、Enter、重缩进及回退折叠。Rust 行计划复测空行、嵌套、区域标记、结构优先级及跨视图状态。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-indent.md)
