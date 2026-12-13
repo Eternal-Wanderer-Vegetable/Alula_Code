@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-02 / feat-030 配置与结构化数据语法（Issue #396）
+
+- 17 条声明通过，含不同 YAML 版本宿主、独立的 INI 与 Properties、XML 属性等。增量编辑与撤销均和全文分词一致。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-data.md)
+
 ### P08 LNG-02 / feat-030 JavaScript 与 TypeScript 语法（Issue #395）
 
 - 八条声明全部对拍通过，含 CoffeeScript、独立正则及两条 JSDoc。跨行编辑和撤销对照新建全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-js.md)

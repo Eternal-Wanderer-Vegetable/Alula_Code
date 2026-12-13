@@ -43,9 +43,11 @@ export async function generateColorize({
     const root = byId.get(host ?? id);
     assert.ok(declaration && root, `Unknown declaration or host: ${id}`);
     if (host) {
-      assert.ok(declaration.injectTo.some(scope =>
-        root.scopeName === scope || root.scopeName.startsWith(scope + '.')),
-      `${host} is not an injection host for ${id}`);
+      const injects = declaration.injectTo.some(scope =>
+        root.scopeName === scope || root.scopeName.startsWith(scope + '.'));
+      const includes = root.includes.some(include => include.split('#')[0] === declaration.scopeName);
+      assert.ok(root !== declaration && (injects || includes),
+        `${host} does not include or receive an injection from ${id}`);
 
     } else {
       assert.deepEqual(declaration.injectTo, [], `Select an injection host for ${id}`);
@@ -56,8 +58,8 @@ export async function generateColorize({
     const tokens = await tokenize(root, text);
     assert.ok(tokens.length, `Empty token stream for ${id}`);
     if (host) {
-      const withoutInjection = await tokenize(root, text, declaration);
-      assert.notDeepEqual(tokens, withoutInjection, `The sample did not exercise ${id}`);
+      const withoutContribution = await tokenize(root, text, declaration);
+      assert.notDeepEqual(tokens, withoutContribution, `The sample did not exercise ${id}`);
     }
     if (requiredLanguage) {
       assert.ok(tokens.some(token => token.language === requiredLanguage),
@@ -108,7 +110,8 @@ export async function generateColorize({
     for (const entry of declarations.filter(entry => entry !== excluded && entry.injectTo.includes(scope))) {
       Object.assign(embedded, entry.embeddedLanguages);
     }
-    const byScope = new Map(declarations.map(entry => [entry.scopeName, entry]));
+    const byScope = new Map(declarations.filter(entry => entry !== excluded)
+      .map(entry => [entry.scopeName, entry]));
     byScope.set(scope, root);
     const registry = new Registry({
       onigLib,
