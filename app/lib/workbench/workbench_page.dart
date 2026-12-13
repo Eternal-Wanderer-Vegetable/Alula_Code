@@ -51,6 +51,7 @@ import '../editor/bulk_edit_preview_surface.dart';
 import '../editor/bundled_language_associations.dart';
 import '../editor/bundled_language_editing.dart';
 import '../editor/configured_language_associations.dart';
+import '../editor/local_language_detection.dart';
 import '../editor/editor_minimap.dart';
 import '../editor/snapshot_compare_preview.dart';
 import '../editor/diff_view_model.dart';
@@ -5898,6 +5899,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncCommandContext() {
+    _scheduleLanguageDetection(_active);
     final pickerOwnerCurrent = _breadcrumbPickerOwnerCurrent;
     if (pickerOwnerCurrent != null && !pickerOwnerCurrent()) {
       final cancel = _breadcrumbs.cancelPicker;
@@ -21895,6 +21897,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != null) {
       _refreshFileAssociations(previous.configuration, settings.configuration);
     }
+    _scheduleLanguageDetection(_active);
     _applyZenConfiguration();
     _applyOpenEditorsSortConfiguration();
     _applyBreadcrumbConfiguration();
@@ -29145,6 +29148,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _scheduleSyntaxRefresh(int docId) {
+    final active = _active;
+    if (active?.id == docId) _scheduleLanguageDetection(active);
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
     if (doc == null || !doc.lspAttached) return;
     _syntaxRefreshTimers.remove(docId)?.cancel();
@@ -29577,6 +29582,62 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _documentLanguage(OpenDoc doc) =>
       doc._shared.languageOverride ??
       (doc._shared.detectedLanguage ??= _detectDocumentLanguage(doc));
+
+  final _languageDetection = LocalLanguageDetection();
+
+  LanguageDetectionTarget? _languageDetectionTarget(OpenDoc? doc) {
+    if (_disposing || doc == null || doc._shared.closed ||
+        doc._shared.languageOverride != null || doc.inputWindow.pendingText != null) {
+      return null;
+    }
+    final path = doc.path;
+    if (path != null && p.extension(path).isNotEmpty) return null;
+    final language = _documentLanguage(doc);
+    if (path != null &&
+        (language != 'plaintext' || _configuredDocumentLanguage(doc) != null)) {
+      return null;
+    }
+    if (_currentExplorerSettings.configuration
+            .forResource(doc.uri)
+            .getValue('workbench.editor.languageDetection', languageId: language) !=
+        true) {
+      return null;
+    }
+    return (document: doc._shared, version: doc.doc.version, path: path);
+  }
+
+  void _scheduleLanguageDetection(OpenDoc? doc) {
+    final target = _languageDetectionTarget(doc);
+    _languageDetection.update(
+      target,
+      readSample: () {
+        final active = _active;
+        if (active == null || _languageDetectionTarget(active) != target) {
+          return null;
+        }
+        final range = active.doc.readRange(
+          0,
+          maxLenUtf16: languageDetectionSampleUtf16,
+        );
+        if (range.endUtf16 < languageDetectionSampleUtf16 &&
+            range.endUtf16 < range.totalUtf16Length) {
+          // Match the JS worker when its prefix ends inside a surrogate pair.
+          return '${range.text}�';
+        }
+        return range.text;
+      },
+      apply: (language) {
+        final active = _active;
+        if (!mounted || active == null ||
+            _languageDetectionTarget(active) != target ||
+            _documentLanguage(active) == language) {
+          return;
+        }
+        setState(() => active._shared.detectedLanguage = language);
+        _refreshLanguageConsumers(active);
+      },
+    );
+  }
 
   String _detectDocumentLanguage(OpenDoc doc) {
     final catalog = BundledLanguageAssociations.instance;
@@ -33039,6 +33100,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (language == null) doc._shared.detectedLanguage = null;
       doc._shared.languageOverride = language;
     });
+    _scheduleLanguageDetection(active);
     if (previous != _documentLanguage(doc)) _refreshLanguageConsumers(doc);
     final group = _ownerOfView(active);
     if (group != null) _focusEditorAfterLayout(group, active);
@@ -39772,6 +39834,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _languageDetection.cancel();
     _stopKeybindingTroubleshooting();
     _keybindingLog.dispose();
     _systemWideKeybindings?.dispose();

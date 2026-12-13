@@ -46,7 +46,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 68;
+pub const ALULA_ABI_VERSION: u32 = 69;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3963,6 +3963,36 @@ pub unsafe extern "C" fn alula_syntax_language_at(
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_syntax_language_at")))
 }
 
+/// Classify a bounded UTF-8 sample with the pinned offline weights.
+///
+/// # Safety
+/// The pointers must each refer to a readable buffer of the specified size.
+#[no_mangle]
+pub unsafe extern "C" fn alula_detect_local_languages(
+    sample: *const u8,
+    sample_bytes: usize,
+    weights: *const u8,
+    weights_bytes: usize,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        if sample.is_null()
+            || sample_bytes > editor_lang::DETECTION_SAMPLE_UTF16 * 3
+            || weights.is_null()
+            || weights_bytes != editor_lang::DETECTION_WEIGHTS_BYTES
+        {
+            return err_json("InvalidArgument", json!("Invalid detection buffer"));
+        }
+        let sample = unsafe { std::slice::from_raw_parts(sample, sample_bytes) };
+        let Ok(sample) = std::str::from_utf8(sample) else {
+            return err_json("InvalidArgument", json!("Invalid UTF-8 detection sample"));
+        };
+        let weights = unsafe { std::slice::from_raw_parts(weights, weights_bytes) };
+        let candidates = editor_lang::detect_local_languages(sample, weights);
+        to_c_ptr(json!({ "ok": true, "candidates": candidates }).to_string())
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_detect_local_languages")))
+}
+
 // ---------- 导出函数：工作区文件系统 / 原子保存 ----------
 
 /// 读取本地文件或目录的元数据。
@@ -4505,7 +4535,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 68);
+        assert_eq!(alula_abi_version(), 69);
     }
 
     #[test]
