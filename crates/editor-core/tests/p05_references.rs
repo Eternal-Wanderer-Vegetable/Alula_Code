@@ -135,14 +135,31 @@ fn references_are_versioned_cancellable_and_drained() {
     assert_eq!(wait(start(doc_id, 16, 1, 5000))["status"], "cancelled");
     assert_eq!(wait(start(doc_id, 17, 1, 5000))["status"], "cancelled");
 
-    let cancelled = start(doc_id, at_target, 1, 5000);
-    let next = start(doc_id, at_target, 0, 5000);
+    let start_received = |offset, include| {
+        let received = || {
+            std::fs::read_to_string(&trace)
+                .unwrap_or_default()
+                .lines()
+                .filter(|line| line.starts_with("textDocument/references "))
+                .count()
+        };
+        let before = received();
+        let request = start(doc_id, offset, include, 5000);
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while received() == before {
+            assert!(Instant::now() < deadline, "fixture did not see the request");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        request
+    };
+    let cancelled = start_received(at_target, 1);
+    let next = start_received(at_target, 0);
     assert_eq!(wait(cancelled)["status"], "cancelled");
     assert_eq!(take_json(ffi::alula_references_cancel(next))["ok"], true);
     assert_eq!(wait(next)["status"], "cancelled");
     assert_eq!(wait(start(doc_id, at_target, 1, 0))["status"], "timeout");
 
-    let stale = start(doc_id, at_target, 1, 5000);
+    let stale = start_received(at_target, 1);
     let change =
         CString::new(json!([{"type":"insert","offset_utf16":0,"text":"x"}]).to_string()).unwrap();
     assert_eq!(
@@ -151,7 +168,7 @@ fn references_are_versioned_cancellable_and_drained() {
     );
     assert_eq!(wait(stale)["status"], "stale");
     let current_target = at_target + 1;
-    let before_close = start(doc_id, current_target, 1, 5000);
+    let before_close = start_received(current_target, 1);
     assert_eq!(take_json(ffi::alula_lsp_did_close(doc_id))["closed"], true);
     assert_eq!(wait(before_close)["status"], "cancelled");
     assert_eq!(
@@ -159,7 +176,7 @@ fn references_are_versioned_cancellable_and_drained() {
         true
     );
 
-    let before_shutdown = start(doc_id, current_target, 1, 5000);
+    let before_shutdown = start_received(current_target, 1);
     assert_eq!(
         take_json(unsafe { ffi::alula_lsp_shutdown_workspace(root_arg.as_ptr()) })["stopped"],
         true
@@ -197,7 +214,8 @@ fn references_are_versioned_cancellable_and_drained() {
                 == Some(&request)
         }));
     }
-    assert!(wire.matches("$/cancelRequest").count() >= 6);
+    // The zero-deadline request may be discarded before it reaches the pipe.
+    assert!(wire.matches("$/cancelRequest").count() >= 5);
     assert!(wire.ends_with("textDocument/didClose\nshutdown\nexit\n"));
     assert!(!std::fs::read_to_string(no_provider_trace)
         .unwrap()

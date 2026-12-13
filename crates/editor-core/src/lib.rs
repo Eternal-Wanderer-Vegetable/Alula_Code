@@ -88,6 +88,8 @@ pub struct DocRegistry {
     textmate: TextMateCache,
     uris: HashMap<u64, String>,
     lsp: HashMap<u64, Arc<LspServer>>,
+    language_generations: HashMap<u64, u64>,
+    next_language_generation: u64,
 }
 
 impl DocRegistry {
@@ -98,6 +100,8 @@ impl DocRegistry {
             textmate: TextMateCache::default(),
             uris: HashMap::new(),
             lsp: HashMap::new(),
+            language_generations: HashMap::new(),
+            next_language_generation: 1,
         }
     }
 
@@ -106,6 +110,7 @@ impl DocRegistry {
         let buf = TextBuffer::open(content);
         let version = buf.version();
         self.docs.insert(id, buf);
+        self.advance_language_generation(id);
         version
     }
 
@@ -431,10 +436,15 @@ impl DocRegistry {
         if !self.docs.contains_key(&id) {
             return false;
         }
-        if let (Some(previous), Some(server)) = (self.uris.get(&id), self.lsp.get(&id)) {
-            if normalize_uri(previous) != normalize_uri(&uri) {
+        if self
+            .uris
+            .get(&id)
+            .is_none_or(|previous| normalize_uri(previous) != normalize_uri(&uri))
+        {
+            if let (Some(previous), Some(server)) = (self.uris.get(&id), self.lsp.get(&id)) {
                 let _ = server.did_close(previous);
             }
+            self.advance_language_generation(id);
         }
         self.uris.insert(id, uri);
         true
@@ -451,18 +461,33 @@ impl DocRegistry {
         if self
             .lsp
             .get(&id)
-            .is_some_and(|old| !Arc::ptr_eq(old, &server))
+            .is_some_and(|old| Arc::ptr_eq(old, &server))
         {
-            self.detach_lsp(id);
+            return true;
         }
+        self.detach_lsp(id);
         self.lsp.insert(id, server);
+        self.advance_language_generation(id);
         true
+    }
+
+    pub(crate) fn language_generation(&self, id: u64) -> Option<u64> {
+        self.language_generations.get(&id).copied()
+    }
+
+    pub(crate) fn advance_language_generation(&mut self, id: u64) {
+        if self.lsp.contains_key(&id) {
+            self.language_generations
+                .insert(id, self.next_language_generation);
+            self.next_language_generation += 1;
+        }
     }
 
     pub fn detach_lsp(&mut self, id: u64) -> bool {
         let Some(server) = self.lsp.remove(&id) else {
             return false;
         };
+        self.language_generations.remove(&id);
         if let Some(uri) = self.uris.get(&id) {
             let _ = server.did_close(uri);
         }
@@ -487,6 +512,7 @@ impl DocRegistry {
             .collect();
         for id in &ids {
             self.lsp.remove(id);
+            self.language_generations.remove(id);
         }
         ids.into_iter()
             .filter_map(|id| self.uris.get(&id).cloned())
@@ -828,7 +854,9 @@ pub fn lsp_start_for_workspace(root: &str, cmd: &[String]) -> Result<Arc<LspServ
         if existing.is_alive() {
             return Ok(Arc::clone(existing));
         }
-        servers.remove(root);
+        if let Some(disconnected) = servers.remove(root) {
+            let _ = disconnected.shutdown();
+        }
     }
     let server = Arc::new(LspServer::spawn(root, cmd)?);
     servers.insert(root.to_string(), Arc::clone(&server));

@@ -63,6 +63,20 @@ fn workspace_symbols_are_async_bounded_versioned_and_cancel_on_shutdown() {
         let pending = take(ffi::alula_workspace_symbols_start(id, slow.as_ptr(), 2000));
         assert!(before.elapsed() < Duration::from_millis(500));
         let pending_id = pending["requestId"].as_u64().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while std::fs::read_to_string(&trace)
+            .unwrap_or_default()
+            .lines()
+            .filter(|line| *line == "workspace/symbol")
+            .count()
+            < 2
+        {
+            assert!(
+                Instant::now() < deadline,
+                "fixture did not see the slow request"
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
         assert_eq!(
             take(ffi::alula_workspace_symbols_cancel(pending_id))["ok"],
             true

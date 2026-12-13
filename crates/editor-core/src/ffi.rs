@@ -34,6 +34,7 @@ use editor_lsp::{
     extract_document_symbols, extract_hierarchy_entries, extract_reference_targets,
     extract_workspace_symbols, HierarchyDirection, HierarchyKind, LspPendingRequest,
     LspRequestOutcome, LspServer, SemanticToken, SemanticTokenLegend, SymbolLocationKind,
+    MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE,
 };
 use editor_merge::{
     combine_conflict, CombinationError, CombinationLimits, InputSide, MergeError, MergeProjection,
@@ -256,6 +257,7 @@ struct BlockCommentInput {
 struct PendingCompletion {
     document_id: u64,
     document_version: u64,
+    language_generation: u64,
     server: Arc<LspServer>,
     request: LspPendingRequest,
     deadline: Instant,
@@ -264,6 +266,7 @@ struct PendingCompletion {
 struct PendingSemanticTokens {
     document_id: u64,
     document_version: u64,
+    language_generation: u64,
     server: Arc<LspServer>,
     legend: SemanticTokenLegend,
     request: LspPendingRequest,
@@ -273,11 +276,37 @@ struct PendingSemanticTokens {
 struct PendingDefinition {
     document_id: u64,
     document_version: u64,
+    language_generation: u64,
     server: Arc<LspServer>,
     request: LspPendingRequest,
     deadline: Instant,
     hierarchy_direction: Option<HierarchyDirection>,
     hierarchy_parent_uri: Option<String>,
+}
+
+fn language_request_is_current(
+    registry: &DocRegistry,
+    id: u64,
+    version: u64,
+    generation: u64,
+) -> bool {
+    registry.version_of(id) == Some(version) && registry.language_generation(id) == Some(generation)
+}
+
+fn lsp_backpressure(limit: usize) -> *mut c_char {
+    err_json("Backpressure", json!({"limit": limit}))
+}
+
+fn lsp_issue_error(code: &str, error: String) -> *mut c_char {
+    if error == REQUEST_BACKPRESSURE {
+        lsp_backpressure(MAX_PENDING_REQUESTS)
+    } else {
+        err_json(code, json!(error))
+    }
+}
+
+fn language_deadline(timeout_ms: u64) -> Instant {
+    Instant::now() + Duration::from_millis(timeout_ms.min(60_000))
 }
 
 static PENDING_COMPLETIONS: OnceLock<Mutex<HashMap<u64, PendingCompletion>>> = OnceLock::new();
@@ -459,10 +488,6 @@ impl LocationQuery {
             Self::Hierarchy => "HierarchyFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
         }
-    }
-
-    fn checks_server_identity(self) -> bool {
-        matches!(self, Self::Hierarchy | Self::DocumentSymbols)
     }
 
     fn cancel_matching(self, matches: impl Fn(&PendingDefinition) -> bool) {
@@ -2582,6 +2607,7 @@ pub unsafe extern "C" fn alula_doc_set_uri(id: u64, uri: *const c_char) -> *mut 
             Ok(s) => s.to_string(),
             Err(e) => return e,
         };
+        cancel_completions_for_doc(id);
         cancel_semantic_tokens_for_doc(id);
         cancel_definitions_for_doc(id);
         let known = registry_lock().set_uri(id, uri);
@@ -2674,7 +2700,7 @@ pub unsafe extern "C" fn alula_lsp_did_open(id: u64, language_id: *const c_char)
             Ok(s) => s.to_string(),
             Err(e) => return e,
         };
-        let reg = registry_lock();
+        let mut reg = registry_lock();
         let Some(uri) = reg.uri_of(id) else {
             return err_json("UnknownDoc", json!("doc 未设置 uri"));
         };
@@ -2685,7 +2711,10 @@ pub unsafe extern "C" fn alula_lsp_did_open(id: u64, language_id: *const c_char)
             return err_json("UnknownDoc", json!({ "id": id }));
         };
         match server.did_open_buffer(&uri, &lang, buffer) {
-            Ok(()) => to_c_ptr(json!({ "ok": true }).to_string()),
+            Ok(()) => {
+                reg.advance_language_generation(id);
+                to_c_ptr(json!({ "ok": true }).to_string())
+            }
             Err(e) => err_json("SendFailed", json!(e)),
         }
     }))
@@ -2696,9 +2725,10 @@ pub unsafe extern "C" fn alula_lsp_did_open(id: u64, language_id: *const c_char)
 #[no_mangle]
 pub extern "C" fn alula_lsp_did_close(id: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
+        cancel_completions_for_doc(id);
         cancel_semantic_tokens_for_doc(id);
         cancel_definitions_for_doc(id);
-        let reg = registry_lock();
+        let mut reg = registry_lock();
         if reg.version_of(id).is_none() {
             return err_json("UnknownDoc", json!({ "id": id }));
         }
@@ -2708,6 +2738,7 @@ pub extern "C" fn alula_lsp_did_close(id: u64) -> *mut c_char {
         let Some(server) = reg.lsp_of(id) else {
             return to_c_ptr(json!({ "ok": true, "closed": false }).to_string());
         };
+        reg.advance_language_generation(id);
         match server.did_close(&uri) {
             Ok(()) => to_c_ptr(json!({ "ok": true, "closed": true }).to_string()),
             Err(e) => err_json("SendFailed", json!(e)),
@@ -2875,7 +2906,7 @@ pub unsafe extern "C" fn alula_lsp_diagnostics_unsubscribe(handle: *mut std::ffi
 #[no_mangle]
 pub extern "C" fn alula_semantic_tokens_start(id: u64, timeout_ms: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
-        let (uri, server, version) = {
+        let (uri, server, version, language_generation) = {
             let reg = registry_lock();
             let Some(uri) = reg.uri_of(id) else {
                 return err_json("UnknownDoc", json!({ "id": id }));
@@ -2886,38 +2917,41 @@ pub extern "C" fn alula_semantic_tokens_start(id: u64, timeout_ms: u64) -> *mut 
             let Some(version) = reg.version_of(id) else {
                 return err_json("UnknownDoc", json!({ "id": id }));
             };
-            (uri, server, version)
+            (
+                uri,
+                server,
+                version,
+                reg.language_generation(id).unwrap_or_default(),
+            )
         };
         let Some(legend) = server.semantic_token_legend() else {
             return to_c_ptr(json!({ "ok": true, "supported": false }).to_string());
         };
 
-        cancel_semantic_tokens_for_doc(id);
+        let deadline = language_deadline(timeout_ms);
+        let mut pending = pending_semantic_tokens_lock();
+        let now = Instant::now();
+        pending.retain(|_, request| request.deadline > now && request.document_id != id);
+        if pending.len() >= MAX_PENDING_SEMANTIC_TOKENS {
+            return lsp_backpressure(MAX_PENDING_SEMANTIC_TOKENS);
+        }
+        let registry = registry_lock();
+        if !language_request_is_current(&registry, id, version, language_generation) {
+            return to_c_ptr(json!({"ok": true, "status": "stale"}).to_string());
+        }
         let request = match server.semantic_tokens_async(&uri) {
             Ok(Some(request)) => request,
             Ok(None) => return to_c_ptr(json!({ "ok": true, "supported": false }).to_string()),
-            Err(error) => return err_json("SemanticTokensFailed", json!(error)),
+            Err(error) => return lsp_issue_error("SemanticTokensFailed", error),
         };
-        let mut pending = pending_semantic_tokens_lock();
-        if pending.len() >= MAX_PENDING_SEMANTIC_TOKENS {
-            drop(pending);
-            let mut request = request;
-            let _ = request.cancel();
-            return err_json(
-                "Backpressure",
-                json!({ "limit": MAX_PENDING_SEMANTIC_TOKENS }),
-            );
-        }
+        request.set_deadline(deadline);
         let request_id = NEXT_SEMANTIC_TOKENS_ID.fetch_add(1, Ordering::Relaxed);
-        let now = Instant::now();
-        let deadline = now
-            .checked_add(Duration::from_millis(timeout_ms))
-            .unwrap_or_else(|| now + Duration::from_secs(86_400));
         pending.insert(
             request_id,
             PendingSemanticTokens {
                 document_id: id,
                 document_version: version,
+                language_generation,
                 server,
                 legend,
                 request,
@@ -2986,7 +3020,12 @@ pub extern "C" fn alula_semantic_tokens_poll(request_id: u64) -> *mut c_char {
                                 .to_string(),
                         );
                     };
-                    if version != pending.document_version {
+                    if !language_request_is_current(
+                        &reg,
+                        pending.document_id,
+                        pending.document_version,
+                        pending.language_generation,
+                    ) {
                         return to_c_ptr(
                             json!({ "ok": true, "status": "stale", "requestId": request_id })
                                 .to_string(),
@@ -3097,27 +3136,39 @@ pub extern "C" fn alula_completion_start(
             let Some(version) = reg.version_of(id) else {
                 return err_json("UnknownDoc", json!({ "id": id }));
             };
-            (uri, server, line, character, version)
+            (
+                uri,
+                server,
+                line,
+                character,
+                version,
+                reg.language_generation(id).unwrap_or_default(),
+            )
         };
-        let (uri, server, line, character, version) = position;
+        let (uri, server, line, character, version, language_generation) = position;
+        let deadline = language_deadline(timeout_ms);
         let mut pending = pending_completions_lock();
+        let now = Instant::now();
+        pending.retain(|_, request| request.deadline > now);
         if pending.len() >= MAX_PENDING_COMPLETIONS {
-            return err_json("Backpressure", json!({ "limit": MAX_PENDING_COMPLETIONS }));
+            return lsp_backpressure(MAX_PENDING_COMPLETIONS);
+        }
+        let registry = registry_lock();
+        if !language_request_is_current(&registry, id, version, language_generation) {
+            return to_c_ptr(json!({"ok": true, "status": "stale"}).to_string());
         }
         let request = match server.completion_async(&uri, line, character) {
             Ok(request) => request,
-            Err(error) => return err_json("CompletionFailed", json!(error)),
+            Err(error) => return lsp_issue_error("CompletionFailed", error),
         };
+        request.set_deadline(deadline);
         let request_id = NEXT_COMPLETION_ID.fetch_add(1, Ordering::Relaxed);
-        let now = Instant::now();
-        let deadline = now
-            .checked_add(Duration::from_millis(timeout_ms))
-            .unwrap_or_else(|| now + Duration::from_secs(86_400));
         pending.insert(
             request_id,
             PendingCompletion {
                 document_id: id,
                 document_version: version,
+                language_generation,
                 server,
                 request,
                 deadline,
@@ -3172,8 +3223,12 @@ pub extern "C" fn alula_completion_poll(request_id: u64) -> *mut c_char {
                 )
             }
             PollResult::Complete(pending, response) => {
-                let current_version = registry_lock().version_of(pending.document_id);
-                if current_version != Some(pending.document_version) {
+                if !language_request_is_current(
+                    &registry_lock(),
+                    pending.document_id,
+                    pending.document_version,
+                    pending.language_generation,
+                ) {
                     return to_c_ptr(
                         json!({ "ok": true, "status": "stale", "requestId": request_id })
                             .to_string(),
@@ -3223,7 +3278,7 @@ fn start_location_query(
         LocationRequest::Definition | LocationRequest::Symbol(_) => LocationQuery::Definition,
     };
     let supports_unavailable = !matches!(kind, LocationRequest::Definition);
-    let (uri, server, line, character, version) = {
+    let (uri, server, line, character, version, language_generation) = {
         let reg = registry_lock();
         let Ok(offset_utf16) = usize::try_from(offset_utf16) else {
             return err_json("InvalidArgument", json!("offset is not representable"));
@@ -3248,45 +3303,37 @@ fn start_location_query(
                 json!({ "id": id, "offsetUtf16": offset_utf16 }),
             );
         };
-        (uri, server, line, character, version)
+        (
+            uri,
+            server,
+            line,
+            character,
+            version,
+            reg.language_generation(id).unwrap_or_default(),
+        )
     };
 
     // Definitions already supersede a workspace symbol request on this doc.
     if query == LocationQuery::Definition {
         cancel_workspace_symbols(|request| request.document_id == id);
     }
-    if query != LocationQuery::Hierarchy {
-        query.cancel_matching(|request| request.document_id == id);
-    }
-    let issued = match kind {
-        LocationRequest::Definition => server.definition_async(&uri, line, character).map(Some),
-        LocationRequest::Symbol(kind) => server.symbol_location_async(kind, &uri, line, character),
-        LocationRequest::References {
-            include_declaration,
-        } => server.references_async(&uri, line, character, include_declaration),
-        LocationRequest::Hierarchy(kind) => {
-            server.prepare_hierarchy_async(kind, &uri, line, character)
-        }
-    };
-    let request = match issued {
-        Ok(Some(request)) => request,
-        Ok(None) => return to_c_ptr(json!({ "ok": true, "supported": false }).to_string()),
-        Err(error) => return err_json(query.error_code(), json!(error)),
-    };
-    let now = Instant::now();
-    let deadline = now
-        .checked_add(Duration::from_millis(timeout_ms))
-        .unwrap_or_else(|| now + Duration::from_secs(86_400));
     let request_id = match queue_location_request(
         query,
-        PendingDefinition {
-            document_id: id,
-            document_version: version,
-            server,
-            request,
-            deadline,
-            hierarchy_direction: None,
-            hierarchy_parent_uri: None,
+        (id, version, language_generation),
+        timeout_ms,
+        None,
+        &server,
+        || match kind {
+            LocationRequest::Definition => server.definition_async(&uri, line, character).map(Some),
+            LocationRequest::Symbol(kind) => {
+                server.symbol_location_async(kind, &uri, line, character)
+            }
+            LocationRequest::References {
+                include_declaration,
+            } => server.references_async(&uri, line, character, include_declaration),
+            LocationRequest::Hierarchy(kind) => {
+                server.prepare_hierarchy_async(kind, &uri, line, character)
+            }
         },
     ) {
         Ok(id) => id,
@@ -3299,37 +3346,68 @@ fn start_location_query(
     to_c_ptr(response.to_string())
 }
 
-fn location_request_is_current(query: LocationQuery, pending: &PendingDefinition) -> bool {
-    let reg = registry_lock();
-    reg.version_of(pending.document_id) == Some(pending.document_version)
-        && (!query.checks_server_identity()
-            || reg
-                .lsp_of(pending.document_id)
-                .is_some_and(|server| Arc::ptr_eq(&server, &pending.server)))
+fn location_request_is_current(pending: &PendingDefinition) -> bool {
+    language_request_is_current(
+        &registry_lock(),
+        pending.document_id,
+        pending.document_version,
+        pending.language_generation,
+    )
 }
 
 fn queue_location_request(
     query: LocationQuery,
-    mut pending: PendingDefinition,
+    scope: (u64, u64, u64),
+    timeout_ms: u64,
+    hierarchy: Option<(HierarchyDirection, Option<String>)>,
+    server: &Arc<LspServer>,
+    issue: impl FnOnce() -> Result<Option<LspPendingRequest>, String>,
 ) -> Result<u64, *mut c_char> {
+    let (id, version, language_generation) = scope;
+    let deadline = language_deadline(timeout_ms);
     let mut requests = query.pending();
-    if query.checks_server_identity() && !location_request_is_current(query, &pending) {
-        drop(requests);
-        let _ = pending.request.cancel();
+    let now = Instant::now();
+    requests.retain(|_, request| {
+        let superseded = request.document_id == id && query != LocationQuery::Hierarchy;
+        request.deadline > now && !superseded
+    });
+    if requests.len() >= MAX_PENDING_DEFINITIONS {
+        return Err(lsp_backpressure(MAX_PENDING_DEFINITIONS));
+    }
+    let registry = registry_lock();
+    if !language_request_is_current(&registry, id, version, language_generation) {
         return Err(to_c_ptr(
             json!({"ok": true, "supported": true, "status": "stale"}).to_string(),
         ));
     }
-    if requests.len() >= MAX_PENDING_DEFINITIONS {
-        drop(requests);
-        let _ = pending.request.cancel();
-        return Err(err_json(
-            "Backpressure",
-            json!({"limit": MAX_PENDING_DEFINITIONS}),
-        ));
-    }
+    let request = match issue() {
+        Ok(Some(request)) => request,
+        Ok(None) => {
+            return Err(to_c_ptr(
+                json!({"ok": true, "supported": false}).to_string(),
+            ))
+        }
+        Err(error) => return Err(lsp_issue_error(query.error_code(), error)),
+    };
+    request.set_deadline(deadline);
+    let (hierarchy_direction, hierarchy_parent_uri) = hierarchy
+        .map_or((None, None), |(direction, parent_uri)| {
+            (Some(direction), parent_uri)
+        });
     let request_id = NEXT_DEFINITION_ID.fetch_add(1, Ordering::Relaxed);
-    requests.insert(request_id, pending);
+    requests.insert(
+        request_id,
+        PendingDefinition {
+            document_id: id,
+            document_version: version,
+            language_generation,
+            server: Arc::clone(server),
+            request,
+            deadline,
+            hierarchy_direction,
+            hierarchy_parent_uri,
+        },
+    );
     Ok(request_id)
 }
 
@@ -3352,9 +3430,7 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
         };
         if Instant::now() >= pending.deadline {
             PollResult::Timeout(pending)
-        } else if query != LocationQuery::Definition
-            && !location_request_is_current(query, &pending)
-        {
+        } else if !location_request_is_current(&pending) {
             PollResult::Stale(pending)
         } else {
             match pending.request.try_recv_outcome() {
@@ -3383,7 +3459,7 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
             status("stale")
         }
         PollResult::Complete(pending, response) => {
-            if !location_request_is_current(query, &pending) {
+            if !location_request_is_current(&pending) {
                 return status("stale");
             }
             let mut reply = json!({
@@ -3414,11 +3490,12 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                 }
                 LocationQuery::DocumentSymbols => {
                     let reg = registry_lock();
-                    if reg.version_of(pending.document_id) != Some(pending.document_version)
-                        || !reg
-                            .lsp_of(pending.document_id)
-                            .is_some_and(|server| Arc::ptr_eq(&server, &pending.server))
-                    {
+                    if !language_request_is_current(
+                        &reg,
+                        pending.document_id,
+                        pending.document_version,
+                        pending.language_generation,
+                    ) {
                         return status("stale");
                     }
                     let Some(uri) = reg.uri_of(pending.document_id) else {
@@ -3450,6 +3527,9 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     reply["entries"] = json!(entries);
                 }
             }
+            if !location_request_is_current(&pending) {
+                return status("stale");
+            }
             to_c_ptr(reply.to_string())
         }
         PollResult::Failed(mut pending, error) => {
@@ -3471,31 +3551,29 @@ fn cancel_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
 #[no_mangle]
 pub extern "C" fn alula_document_symbols_start(id: u64, timeout_ms: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
-        let (uri, server, version) = {
+        let (uri, server, version, language_generation) = {
             let reg = registry_lock();
             let (Some(uri), Some(server), Some(version)) =
                 (reg.uri_of(id), reg.lsp_of(id), reg.version_of(id))
             else {
                 return to_c_ptr(json!({"ok": true, "supported": false}).to_string());
             };
-            (uri, server, version)
+            (
+                uri,
+                server,
+                version,
+                reg.language_generation(id).unwrap_or_default(),
+            )
         };
         let query = LocationQuery::DocumentSymbols;
-        let request = match server.document_symbols_async(&uri) {
-            Ok(Some(request)) => request,
-            Ok(None) => return to_c_ptr(json!({"ok": true, "supported": false}).to_string()),
-            Err(error) => return err_json(query.error_code(), json!(error)),
-        };
-        let pending = PendingDefinition {
-            document_id: id,
-            document_version: version,
-            server,
-            request,
-            deadline: Instant::now() + Duration::from_millis(timeout_ms.min(60_000)),
-            hierarchy_direction: None,
-            hierarchy_parent_uri: None,
-        };
-        match queue_location_request(query, pending) {
+        match queue_location_request(
+            query,
+            (id, version, language_generation),
+            timeout_ms,
+            None,
+            &server,
+            || server.document_symbols_async(&uri),
+        ) {
             Ok(request_id) => to_c_ptr(
                 json!({
                     "ok": true, "supported": true, "requestId": request_id, "version": version
@@ -3695,7 +3773,7 @@ pub unsafe extern "C" fn alula_hierarchy_expand_start(
             4 => HierarchyDirection::Subtypes,
             _ => return err_json("InvalidArgument", json!("unknown hierarchy direction")),
         };
-        let server = {
+        let (server, language_generation) = {
             let reg = registry_lock();
             let Some(version) = reg.version_of(id) else {
                 return err_json("UnknownDoc", json!({"id": id}));
@@ -3706,7 +3784,7 @@ pub unsafe extern "C" fn alula_hierarchy_expand_start(
             let Some(server) = reg.lsp_of(id) else {
                 return to_c_ptr(json!({"ok": true, "supported": false}).to_string());
             };
-            server
+            (server, reg.language_generation(id).unwrap_or_default())
         };
         let item_text = match unsafe { read_c_str(item_json) } {
             Ok(item) => item,
@@ -3721,20 +3799,11 @@ pub unsafe extern "C" fn alula_hierarchy_expand_start(
         };
         let parent_uri = item.get("uri").and_then(|uri| uri.as_str()).map(str::to_owned);
         let query = LocationQuery::Hierarchy;
-        let request = match server.hierarchy_children_async(direction, item) {
-            Ok(Some(request)) => request,
-            Ok(None) => return to_c_ptr(json!({"ok": true, "supported": false}).to_string()),
-            Err(error) => return err_json(query.error_code(), json!(error)),
-        };
-        let request_id = match queue_location_request(query, PendingDefinition {
-            document_id: id,
-            document_version: expected_version,
-            server,
-            request,
-            deadline: Instant::now() + Duration::from_millis(timeout_ms.min(60_000)),
-            hierarchy_direction: Some(direction),
-            hierarchy_parent_uri: parent_uri,
-        }) {
+        let request_id = match queue_location_request(
+            query, (id, expected_version, language_generation), timeout_ms,
+            Some((direction, parent_uri)), &server,
+            || server.hierarchy_children_async(direction, item),
+        ) {
             Ok(id) => id,
             Err(reply) => return reply,
         };
@@ -3778,7 +3847,7 @@ pub unsafe extern "C" fn alula_workspace_symbols_start(
         if query.len() > 1024 {
             return err_json("InvalidArgument", json!({"maxQueryBytes": 1024}));
         }
-        let (server, version) = {
+        let (server, version, language_generation) = {
             let reg = registry_lock();
             let Some(server) = reg.lsp_of(id) else {
                 return err_json("NoLsp", json!({"id": id}));
@@ -3786,27 +3855,36 @@ pub unsafe extern "C" fn alula_workspace_symbols_start(
             let Some(version) = reg.version_of(id) else {
                 return err_json("UnknownDoc", json!({"id": id}));
             };
-            (server, version)
+            (
+                server,
+                version,
+                reg.language_generation(id).unwrap_or_default(),
+            )
         };
-        cancel_workspace_symbols(|request| request.document_id == id);
+        let deadline = language_deadline(timeout_ms);
+        let mut requests = pending_workspace_symbols_lock();
+        let now = Instant::now();
+        requests.retain(|_, request| request.deadline > now && request.document_id != id);
+        if requests.len() >= MAX_PENDING_DEFINITIONS {
+            return lsp_backpressure(MAX_PENDING_DEFINITIONS);
+        }
+        let registry = registry_lock();
+        if !language_request_is_current(&registry, id, version, language_generation) {
+            return to_c_ptr(json!({"ok": true, "supported": true, "status": "stale"}).to_string());
+        }
         let request = match server.workspace_symbols_async(query) {
             Ok(Some(request)) => request,
             Ok(None) => return to_c_ptr(json!({"ok": true, "supported": false}).to_string()),
-            Err(error) => return err_json("WorkspaceSymbolsFailed", json!(error)),
+            Err(error) => return lsp_issue_error("WorkspaceSymbolsFailed", error),
         };
-        let mut requests = pending_workspace_symbols_lock();
-        if requests.len() >= MAX_PENDING_DEFINITIONS {
-            let mut request = request;
-            let _ = request.cancel();
-            return err_json("Backpressure", json!({"limit": MAX_PENDING_DEFINITIONS}));
-        }
+        request.set_deadline(deadline);
         let request_id = NEXT_WORKSPACE_SYMBOL_ID.fetch_add(1, Ordering::Relaxed);
-        let deadline = Instant::now() + Duration::from_millis(timeout_ms.min(60_000));
         requests.insert(
             request_id,
             PendingDefinition {
                 document_id: id,
                 document_version: version,
+                language_generation,
                 server,
                 request,
                 deadline,
@@ -3833,7 +3911,7 @@ pub extern "C" fn alula_workspace_symbols_poll(request_id: u64) -> *mut c_char {
             };
             if Instant::now() >= pending.deadline {
                 Poll::Timeout(requests.remove(&request_id).unwrap())
-            } else if registry_lock().version_of(pending.document_id) != Some(pending.document_version) {
+            } else if !location_request_is_current(pending) {
                 Poll::Stale(requests.remove(&request_id).unwrap())
             } else {
                 match pending.request.try_recv() {
@@ -3862,6 +3940,9 @@ pub extern "C" fn alula_workspace_symbols_poll(request_id: u64) -> *mut c_char {
                         "endLine": symbol.end_line, "endCharacter": symbol.end_character,
                         "containerName": symbol.container_name,
                     })).collect();
+                    if !location_request_is_current(&pending) {
+                        return to_c_ptr(json!({"ok": true, "status": "stale", "requestId": request_id}).to_string());
+                    }
                     to_c_ptr(json!({"ok": true, "status": "completed", "version": pending.document_version, "symbols": items}).to_string())
                 }
                 Err(error) => err_json("WorkspaceSymbolsFailed", json!(error)),

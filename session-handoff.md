@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-05 的 #404 隔离过期语义响应并限制在途和发送队列。Windows 协议与工作台夹具验证旧结果、主动超时、背压和停读时保存。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-cancel.md)
+
+- 下一步核对 #404 的关联 PR、CI、合并与关闭，再处理 #405。阶段审查由 #470 承接。
+
 P08 / LNG-05 的 #403 支持 LSP 位置编码协商、逐项增量与全文同步。FFI 坐标继续使用 UTF-16。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-sync.md)
 
-- 下一步核对 #403 的关联 PR、CI、合并与关闭，再处理 #404。阶段审查由 #470 承接。
+- #403 已由 [PR #493](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/493) 合入并关闭。
 
 P08 / LNG-05 的 #402 接入按能力、资源、语言和信任选择 provider 的注册表，并在工作台接入实际层级能力。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-registry.md)
 

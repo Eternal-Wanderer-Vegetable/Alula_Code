@@ -1246,15 +1246,19 @@ class AlulaLsp {
     int id,
     int offsetUtf16, {
     int timeoutMs = 8000,
+    bool Function()? isCurrent,
   }) async {
+    if (isCurrent?.call() == false) return null;
     final startJson =
         _core._ffi.completionStartJson(id, offsetUtf16, timeoutMs);
     _check(startJson);
     final start = jsonDecode(startJson) as Map<String, Object?>;
-    final requestId = start['requestId'] as int;
+    final requestId = start['requestId'] as int?;
+    if (requestId == null) return null;
     try {
       while (true) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (isCurrent?.call() == false) return null;
         final pollJson = _core._ffi.completionPollJson(requestId);
         _check(pollJson);
         final poll = jsonDecode(pollJson) as Map<String, Object?>;
