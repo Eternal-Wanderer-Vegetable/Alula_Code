@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-03 / feat-030 语言模式与配置关联（Issue #388）
+
+- 状态栏、命令和选择器切换共享文档语言。两根同名文件、无标题、扩展名关联写入、设置热改及清除回退已验证，切换保持未保存文本、选区和历史。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-lang.md)
+
 ### P08 LNG-02 / feat-030 逐声明 colorize 对拍（Issue #387）
 
 - 建立 89 条声明的独立 case ID、采集和差异报告。HTML、Markdown 数学注入、INI 和 Properties 共 4 个独立样本，覆盖 77 个词元。报告单独记录其余 85 条的采集状态和桌面设备状态。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-02-colors.md)

@@ -49,6 +49,7 @@ import 'package:window_manager/window_manager.dart';
 import '../bridge/alula_core.dart';
 import '../editor/bulk_edit_preview_surface.dart';
 import '../editor/bundled_language_associations.dart';
+import '../editor/configured_language_associations.dart';
 import '../editor/editor_minimap.dart';
 import '../editor/snapshot_compare_preview.dart';
 import '../editor/diff_view_model.dart';
@@ -3999,6 +4000,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         enablement: 'editorTextFocus');
     reg('workbench.action.editor.changeLanguageMode', '编辑器', '更改语言模式',
         _pickDocumentLanguage,
+        runWithArguments: _changeLanguageFromCommand,
         enablement: 'editorTextFocus');
     reg(
       'editor.action.insertFinalNewLine',
@@ -21653,8 +21655,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _reloadExplorerSettings({Set<String>? paths}) {
+    final previous = _explorerSettings;
     final settings = _readExplorerSettings(paths: paths);
-    if (identical(settings, _explorerSettings)) return;
+    if (identical(settings, previous)) return;
     setState(() {
       _explorerSettings = settings;
       _localHistoryRevision++;
@@ -21662,6 +21665,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _explorerOrderCache = Expando<List<TreeNode>>();
       _pruneExplorerMultiSelection();
     });
+    if (previous != null) {
+      _refreshFileAssociations(previous.configuration, settings.configuration);
+    }
     _applyZenConfiguration();
     _applyOpenEditorsSortConfiguration();
     _applyBreadcrumbConfiguration();
@@ -29296,13 +29302,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  final _fileAssociations = Expando<ConfiguredLanguageAssociations>();
+
+  ConfiguredLanguageAssociations _fileAssociationsFor(
+    WorkspaceConfiguration configuration,
+  ) =>
+      _fileAssociations[configuration] ??= ConfiguredLanguageAssociations(
+        configuration.forResource().getValue(fileAssociationsSetting),
+      );
+
+  String? _configuredDocumentLanguage(OpenDoc doc) {
+    final path = doc.path;
+    if (path == null) return null;
+    return _fileAssociationsFor(_currentExplorerSettings.configuration)
+        .byPath(path);
+  }
+
+  void _refreshFileAssociations(
+    WorkspaceConfiguration previous,
+    WorkspaceConfiguration current,
+  ) {
+    final before = _fileAssociationsFor(previous);
+    final after = _fileAssociationsFor(current);
+    for (final doc in _allDocs) {
+      final path = doc.path;
+      if (path == null ||
+          doc._shared.languageOverride != null ||
+          before.byPath(path) == after.byPath(path)) {
+        continue;
+      }
+      final old = doc._shared.detectedLanguage;
+      doc._shared.detectedLanguage = null;
+      if (old != null && old != _documentLanguage(doc)) {
+        _refreshLanguageConsumers(doc);
+      }
+    }
+  }
+
   String _documentLanguage(OpenDoc doc) =>
       doc._shared.languageOverride ??
       (doc._shared.detectedLanguage ??= _detectDocumentLanguage(doc));
 
   String _detectDocumentLanguage(OpenDoc doc) {
     final catalog = BundledLanguageAssociations.instance;
-    return catalog.byPath(doc.path ?? doc.name) ??
+    return _configuredDocumentLanguage(doc) ??
+        catalog.byPath(doc.path ?? doc.name) ??
         catalog.byFirstLine(
           doc.doc.readRange(0, maxLenUtf16: editorLanguageFirstLineLimit).text,
         ) ??
@@ -31086,6 +31130,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // and may carry a specific source mode to an unrecognized target.
     if (saveAs) doc._shared.languageOverride = null;
     doc._shared.detectedLanguage = detected == 'plaintext' &&
+            _configuredDocumentLanguage(doc) == null &&
             (saveAs || p.extension(path).toLowerCase() != '.txt')
         ? sourceLanguage
         : detected;
@@ -32659,20 +32704,61 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (group != null) _focusEditorAfterLayout(group, doc);
   }
 
+  Future<void> _changeLanguageFromCommand(Object? arguments) async {
+    if (arguments == null) return _pickDocumentLanguage();
+    final doc = _active;
+    if (doc == null || arguments is! String) return;
+    final catalog = BundledLanguageAssociations.instance;
+    final id = catalog.ids.contains(arguments)
+        ? arguments
+        : catalog.modes
+            .where((mode) => mode.label.toLowerCase() == arguments.toLowerCase())
+            .firstOrNull
+            ?.id;
+    if (id != null) _selectDocumentLanguage(doc, id);
+  }
+
+  void _refreshLanguageConsumers(OpenDoc doc) {
+    _syntaxRefreshTimers.remove(doc.id)?.cancel();
+    _editorSyntaxRequests.release(doc);
+    _semanticTokensByDoc.remove(doc.id);
+    _semanticTokensVersionByDoc.remove(doc.id);
+    if (doc.lspAttached && _lspReady) {
+      try {
+        doc.doc.core.lsp.didClose(doc.id);
+        doc.doc.core.lsp.didOpen(doc.id, languageId: _documentLanguage(doc));
+      } catch (_) {
+        doc.lspAttached = false;
+      }
+    }
+    _scheduleSyntaxRefresh(doc.id);
+    if (identical(_active?._shared, doc._shared)) _scheduleOutlineRefresh();
+    _syncCommandContext();
+  }
+
+  void _selectDocumentLanguage(OpenDoc doc, String? language) {
+    final active = _active;
+    if (!mounted || active == null || !identical(active._shared, doc._shared)) {
+      return;
+    }
+    final previous = _documentLanguage(doc);
+    setState(() {
+      if (language == null) doc._shared.detectedLanguage = null;
+      doc._shared.languageOverride = language;
+    });
+    if (previous != _documentLanguage(doc)) _refreshLanguageConsumers(doc);
+    final group = _ownerOfView(active);
+    if (group != null) _focusEditorAfterLayout(group, active);
+  }
+
   Future<void> _pickDocumentLanguage() async {
     final doc = _active;
     if (doc == null) return;
     final modes = BundledLanguageAssociations.instance.modes;
     final current = _documentLanguage(doc);
-    Future<void> select(String? language) async {
-      if (!mounted || !identical(_active?._shared, doc._shared)) return;
-      setState(() {
-        if (language == null) doc._shared.detectedLanguage = null;
-        doc._shared.languageOverride = language;
-      });
-      final group = _ownerOfView(doc);
-      if (group != null) _focusEditorAfterLayout(group, doc);
-    }
+    final path = doc.path;
+    final suffix = path == null ? '' : p.extension(path);
+    final fileLabel = suffix.isEmpty ? doc.name : suffix;
 
     await QuickInput.show(
       context,
@@ -32680,16 +32766,89 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: _quickInputPosition,
       topInset: _quickAccessTopInset,
       items: [
-        QuickItem(label: '自动识别语言', onRun: () => select(null)),
+        QuickItem(
+          label: '自动识别语言',
+          onRun: () async => _selectDocumentLanguage(doc, null),
+        ),
+        if (path != null)
+          QuickItem(
+            label: '配置 $fileLabel 的文件关联…',
+            onRun: () => _pickDocumentFileAssociation(doc, path),
+          ),
         for (final (:id, :label, :aliases) in modes)
           QuickItem(
             label: label,
             description: [id, ...aliases].join(' · '),
             initiallyActive: id == current,
-            onRun: () => select(id),
+            onRun: () async => _selectDocumentLanguage(doc, id),
           ),
       ],
     );
+  }
+
+  Future<void> _pickDocumentFileAssociation(OpenDoc doc, String path) async {
+    bool isCurrent() =>
+        mounted && identical(_active?._shared, doc._shared) && doc.path == path;
+
+    if (!isCurrent()) return;
+    final name = p.basename(path);
+    final extension = p.extension(path);
+    final pattern =
+        extension.isEmpty || name.startsWith('.') ? name : '*$extension';
+    final modes = BundledLanguageAssociations.instance.modes;
+    final previous = _detectDocumentLanguage(doc);
+
+    await QuickInput.show(
+      context,
+      hint: '选择与 $pattern 关联的语言',
+      position: _quickInputPosition,
+      topInset: _quickAccessTopInset,
+      items: [
+        for (final (:id, :label, :aliases) in modes)
+          QuickItem(
+            label: label,
+            description: [id, ...aliases].join(' · '),
+            initiallyActive: previous == id,
+            onRun: () async {
+              if (!isCurrent()) return;
+              final layers = _currentExplorerSettings.configuration
+                  .forResource(doc.uri);
+              final existing = layers.workspace[fileAssociationsSetting];
+              final oldLanguage =
+                  existing is Map<String, Object?> ? existing[pattern] : null;
+              final workspace = oldLanguage is String && oldLanguage.isNotEmpty;
+              try {
+                await _updateSettingsJson(SettingsJsonWrite(
+                  workspace
+                      ? SettingsJsonScope.workspace
+                      : SettingsJsonScope.user,
+                  JsoncPropertyEdit.set([fileAssociationsSetting, pattern], id),
+                ));
+              } on FormatException {
+                // The settings writer reports malformed JSON at its source.
+              } on Exception catch (error) {
+                _notifyOperationFailure(
+                  message: '无法保存文件关联：$error',
+                  source: '首选项',
+                  sourceId: 'alula.settings',
+                );
+              }
+              if (!isCurrent()) return;
+              final active = _active!;
+              final group = _ownerOfView(active);
+              if (group != null) _focusEditorAfterLayout(group, active);
+            },
+          ),
+      ],
+    );
+  }
+
+  String _languageStatusLabel(OpenDoc doc) {
+    final id = _documentLanguage(doc);
+    return BundledLanguageAssociations.instance.modes
+        .where((mode) => mode.id == id)
+        .firstOrNull
+        ?.label ?? id;
   }
 
   void _setLineEnding(OpenDoc doc, TextLineEnding lineEnding) {
@@ -40065,6 +40224,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     encodingLabel: _active?.fileOptions.statusLabel,
                     encodingTooltip: _active?.fileOptions.label,
                     lineEndingLabel: _active?.fileOptions.lineEnding.label,
+                    languageLabel: switch (_active) {
+                      final doc? => _languageStatusLabel(doc),
+                      null => null,
+                    },
+                    onLanguageTap: _active == null ? null : _pickDocumentLanguage,
                     overtypeMode: _overtypeMode && _active != null,
                     onToggleOvertype: _toggleOvertypeInsertMode,
                     onEncodingTap: _active == null

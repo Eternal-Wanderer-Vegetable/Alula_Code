@@ -61,6 +61,7 @@ enum StatusBarEntry {
   indentation,
   encoding,
   lineEnding,
+  language,
   overtype,
   panel,
 }
@@ -138,6 +139,7 @@ class StatusBarKeyboardFocus {
       StatusBarEntry.indentation,
       StatusBarEntry.encoding,
       StatusBarEntry.lineEnding,
+      StatusBarEntry.language,
       StatusBarEntry.overtype,
       if (!notificationAtStart) StatusBarEntry.notification,
       StatusBarEntry.panel,
@@ -189,6 +191,8 @@ class AlulaStatusBar extends StatelessWidget {
     this.lineEndingLabel,
     this.onEncodingTap,
     this.onLineEndingTap,
+    this.languageLabel,
+    this.onLanguageTap,
     this.overtypeMode = false,
     this.onToggleOvertype,
     this.notificationButton,
@@ -222,6 +226,8 @@ class AlulaStatusBar extends StatelessWidget {
   final String? lineEndingLabel;
   final VoidCallback? onEncodingTap;
   final VoidCallback? onLineEndingTap;
+  final String? languageLabel;
+  final VoidCallback? onLanguageTap;
   final bool overtypeMode;
   final VoidCallback? onToggleOvertype;
 
@@ -274,6 +280,7 @@ class AlulaStatusBar extends StatelessWidget {
                 _stateIcon(),
                 const SizedBox(width: 8),
                 Expanded(
+                  flex: 7,
                   child: Text(
                     detail,
                     maxLines: 1,
@@ -283,6 +290,7 @@ class AlulaStatusBar extends StatelessWidget {
                   ),
                 ),
                 Expanded(
+                  flex: 7,
                   child: Text(
                     '$lspStatus$combinedCount · 标签 $tabCount · '
                     'ABI v$abiVersion · 同步 $syncCount 次',
@@ -380,6 +388,33 @@ class AlulaStatusBar extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (languageLabel != null && onLanguageTap != null)
+                  Expanded(
+                    flex: 2,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: _StatusBarItem(
+                          itemKey: const ValueKey('status-language'),
+                          focusNode: focus?.entry(StatusBarEntry.language),
+                          onTap: onLanguageTap!,
+                          child: Tooltip(
+                            message: '更改语言模式（$languageLabel）',
+                            child: Text(
+                              languageLabel!,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: WorkbenchFontSizes.statusBar,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (overtypeMode && onToggleOvertype != null) ...[
                   const SizedBox(width: 8),
                   _StatusBarItem(
