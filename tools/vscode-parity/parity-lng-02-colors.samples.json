@@ -23,7 +23,23 @@
     "phpSource": "function pick(string $name): string {\r\n  /* Replace whitespace\r\n   * before returning */\r\n  return trim($name);\r\n}\r\n",
     "phpSource-edited": "function pick(string $name): string {\r\n  /* Replace whitespace\r\n   * before returning\r\n  return trim($name);\r\n  */\r\n}\r\n",
     "phpHtml": "<section><?php if ($ready) { ?>\r\n  <p><?= htmlspecialchars($name) ?></p>\r\n<?php } ?></section>\r\n",
-    "phpHtml-edited": "<section><?php if ($ready) {\r\n?>\r\n  <p><?= htmlspecialchars($name)\r\n?></p>\r\n<?php } ?></section>\r\n"
+    "phpHtml-edited": "<section><?php if ($ready) {\r\n?>\r\n  <p><?= htmlspecialchars($name)\r\n?></p>\r\n<?php } ?></section>\r\n",
+    "jsx": "const count = 4;\r\nconst element = <Summary title={`score: ${count}`}>\r\n  <span>{count / 2}</span>\r\n</Summary>;\r\n",
+    "jsx-edited": "const count = 4;\r\nconst element = <Summary title={`score: ${count}`}>\r\n  {/* hidden\r\n  <span>{count / 2}</span>\r\n  */}\r\n</Summary>;\r\n",
+    "javascript": "﻿const sample = \"🦊\";\r\nconst matcher = /item(?:\\/\\d+)?/giu;\r\nconst ratio = total / divisor;\r\nconst description = `sample: ${sample}`;\r\n",
+    "javascript-edited": "﻿const sample = \"🦊\";\r\nconst matcher = /item(?:\\/\\d+)?/giu;\r\nconst ratio = total / divisor;\r\nconst description = `sample: ${\r\n  sample.toUpperCase()\r\n}`;\r\n",
+    "js-regexp": "(?<code>[A-Z]\\w{1,3})\r\n(?=:\\d{2})(?:\\s|[._-])+\r\n",
+    "js-regexp-edited": "(?<code>[A-Z]\\w{1,3})\r\n(?=:\\d{2})\r\n(?:\\s|[._-])+\r\n",
+    "typescript": "interface Named { label: string; }\r\nfunction keep<T extends Named>(value: T): T {\r\n  return value;\r\n}\r\nconst answer = keep<{ label: string }>({ label: \"one\" });\r\n",
+    "typescript-edited": "interface Named { label: string; }\r\nfunction keep<T extends\r\n  Named>(value: T): T {\r\n  return value;\r\n}\r\nconst answer = keep<{ label: string }>({ label: \"one\" });\r\n",
+    "tsx": "type Box<T> = { value: T };\r\nconst show = <T,>(box: Box<T>) => (\r\n  <Card data-label={`value: ${box.value}`}>\r\n    <span>{String(box.value)}</span>\r\n  </Card>\r\n);\r\n",
+    "tsx-edited": "type Box<T> = { value: T };\r\nconst show = <T,>(box: Box<T>) => (\r\n  <Card data-label={`value: ${box.value}`}>\r\n    <span>{\r\n      String(box.value)\r\n    }</span>\r\n  </Card>\r\n);\r\n",
+    "ts-doc": "type Named = { label: string };\r\n/**\r\n * Choose a label.\r\n * @param {Array<Named>} items - Available choices.\r\n * @returns {Named | undefined}\r\n */\r\nexport function first(items: Named[]) { return items[0]; }\r\n",
+    "ts-doc-edited": "type Named = { label: string };\r\n/**\r\n * Choose a label.\r\n * @param {Array<Named>} items - Available choices.\r\n */\r\n/** @returns {Named | undefined} */\r\nexport function first(items: Named[]) { return items[0]; }\r\n",
+    "js-doc": "const limit = 4;\r\n/**\r\n * Format results.\r\n * @param {{ size: number }} options - Values.\r\n * @return {string}\r\n */\r\nexport function label(options) { return String(options.size); }\r\n",
+    "js-doc-edited": "const limit = 4;\r\n/**\r\n * Format results.\r\n * @param {{ size: number }} options - Values.\r\n */\r\n/** @return {string} */\r\nexport function label(options) { return String(options.size); }\r\n",
+    "coffeescript": "label = (value) -> \"result: #{value}\"\r\npattern = ///\r\n  ^ [a-z]+ \\d+ $\r\n///gi\r\nstatus = `Number.isFinite(4)`\r\nanswer = label 42\r\n",
+    "coffeescript-edited": "label = (value) -> \"result: #{value}\"\r\npattern = ///\r\n  ^ [a-z]+\r\n    \\d+ $\r\n///gi\r\nstatus = `Number.isFinite(4)`\r\nanswer = label 42\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
@@ -141,6 +157,83 @@
         "punctuation.section.embedded.end.php"
       ],
       "editedFile": "phpHtml-edited"
+    },
+    "extensions/javascript/package.json#/contributes/grammars/0": {
+      "file": "jsx",
+      "editedFile": "jsx-edited",
+      "requiredScopes": [
+        "entity.name.tag.js.jsx",
+        "meta.tag.attributes.js.jsx",
+        "meta.template.expression.js.jsx"
+      ]
+    },
+    "extensions/javascript/package.json#/contributes/grammars/1": {
+      "file": "javascript",
+      "editedFile": "javascript-edited",
+      "requiredScopes": [
+        "string.regexp.js",
+        "keyword.operator.arithmetic.js",
+        "meta.template.expression.js"
+      ]
+    },
+    "extensions/javascript/package.json#/contributes/grammars/2": {
+      "file": "js-regexp",
+      "editedFile": "js-regexp-edited",
+      "requiredScopes": [
+        "meta.assertion.look-ahead.regexp",
+        "constant.other.character-class.range.regexp",
+        "keyword.operator.quantifier.regexp"
+      ]
+    },
+    "extensions/typescript-basics/package.json#/contributes/grammars/0": {
+      "file": "typescript",
+      "editedFile": "typescript-edited",
+      "requiredScopes": [
+        "entity.name.type.interface.ts",
+        "meta.type.parameters.ts",
+        "meta.return.type.ts"
+      ]
+    },
+    "extensions/typescript-basics/package.json#/contributes/grammars/1": {
+      "file": "tsx",
+      "editedFile": "tsx-edited",
+      "requiredScopes": [
+        "meta.type.parameters.tsx",
+        "entity.name.tag.tsx",
+        "meta.template.expression.tsx"
+      ]
+    },
+    "extensions/typescript-basics/package.json#/contributes/grammars/2": {
+      "file": "ts-doc",
+      "editedFile": "ts-doc-edited",
+      "host": "extensions/typescript-basics/package.json#/contributes/grammars/0",
+      "requiredScopes": [
+        "comment.block.documentation.ts",
+        "storage.type.class.jsdoc",
+        "entity.name.type.instance.jsdoc",
+        "variable.other.jsdoc"
+      ]
+    },
+    "extensions/typescript-basics/package.json#/contributes/grammars/3": {
+      "file": "js-doc",
+      "editedFile": "js-doc-edited",
+      "host": "extensions/javascript/package.json#/contributes/grammars/1",
+      "requiredScopes": [
+        "comment.block.documentation.js",
+        "storage.type.class.jsdoc",
+        "entity.name.type.instance.jsdoc",
+        "variable.other.jsdoc"
+      ]
+    },
+    "extensions/coffeescript/package.json#/contributes/grammars/0": {
+      "file": "coffeescript",
+      "editedFile": "coffeescript-edited",
+      "requiredScopes": [
+        "storage.type.function.coffee",
+        "source.coffee.embedded.source",
+        "string.regexp.multiline.coffee",
+        "source.js.embedded.coffee"
+      ]
     }
   }
 }

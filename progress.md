@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-02 / feat-030 JavaScript 与 TypeScript 语法（Issue #395）
+
+- 八条声明全部对拍通过，含 CoffeeScript、独立正则及两条 JSDoc。跨行编辑和撤销对照新建全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-js.md)
+
 ### P08 LNG-02 / feat-030 网页模板和样式语法（Issue #394）
 
 - 11 条声明对拍通过，覆盖捕获组依赖、跨行编辑和撤销。HTML 工作台另验证脚本区域恢复和磁盘字节。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-web.md)

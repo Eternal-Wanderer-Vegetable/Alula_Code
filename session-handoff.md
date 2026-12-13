@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-02 的 #395 完成 JavaScript、TypeScript 和 CoffeeScript 八条声明对拍。原文、编辑和撤销的样本入口为 tools/vscode-parity/parity-lng-02-colors.samples.json。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-js.md)
+
+- 下一步先核对 #395 的关联 PR、CI、合并与关闭，再处理 #396。阶段审查由 #470 承接。
+
 P08 / LNG-02 的 #394 逐项对拍 11 条网页模板和样式语法。入口是 tools/vscode-parity/parity-lng-02-colors.samples.json、Rust TextMate 目录与 HTML 工作台撤销测试。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-web.md)
 
-- 下一步先核对 #394 的关联 PR、CI、合并与关闭，再处理 #395。阶段审查由 #470 承接。
+- #394 已由 [PR #484](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/484) 合入并关闭。
 
 P08 / LNG-04 的 #393 接入重检命令、快捷键、语言选择及状态提示。入口位于 app/lib/workbench/workbench_page.dart、app/lib/workbench/status_bar.dart 和固定版键位投影。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-04-detectui.md)
 
