@@ -192,6 +192,9 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let suggest_utf8 = option.as_deref() == Some(std::ffi::OsStr::new("suggest-list-utf8"));
+    let suggest_list =
+        suggest_utf8 || option.as_deref() == Some(std::ffi::OsStr::new("suggest-list"));
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     let pending_completions = Arc::new((Mutex::new(HashSet::<i64>::new()), Condvar::new()));
@@ -240,6 +243,12 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
+                        "positionEncoding": if suggest_utf8 {"utf-8"} else {"utf-16"},
+                        "completionProvider": if suggest_list {
+                            json!({"triggerCharacters":["."], "resolveProvider":true})
+                        } else {
+                            Value::Null
+                        },
                         "referencesProvider": provide_references,
                         "callHierarchyProvider": provide_hierarchy,
                         "typeHierarchyProvider": if provide_hierarchy {
@@ -289,6 +298,47 @@ fn main() {
                     "id": message["id"],
                     "result": {"data": [0, 3, 4, index, 3, 1, 3, 4, index, 1]},
                 }));
+            }
+            "textDocument/completion" if suggest_list => {
+                let params = message["params"].clone();
+                let line = params["position"]["line"].as_u64().unwrap();
+                let character = params["position"]["character"].as_u64().unwrap();
+                let range = json!({
+                    "start":{"line":line,"character":character.saturating_sub(1)},
+                    "end":{"line":line,"character":character}
+                });
+                trace(&trace_path, &format!("{method} {params}"));
+                let id = message["id"].clone();
+                let result = match params["context"]["triggerKind"].as_u64() {
+                    Some(2) => json!({
+                        "isIncomplete": false,
+                        "items": [{"label":"fieldWork", "kind":5, "sortText":"01"}],
+                    }),
+                    Some(3) => json!({
+                        "isIncomplete": false,
+                        "items": [
+                            {"label":"apply", "kind":3, "sortText":"02"},
+                            {"label":"applet", "kind":3, "sortText":"01"},
+                        ],
+                    }),
+                    _ => json!({
+                        "isIncomplete": true,
+                        "items": [
+                            {"label":"apple", "kind":3, "sortText":"02", "detail":"server fruit",
+                             "preselect":true, "insertText":"apple()", "data":{"origin":"test"},
+                             "textEdit":{"range":range,"newText":"apple()"},
+                             "additionalTextEdits":[{"range":range,"newText":"same range"}]},
+                            {"label":"apricot", "kind":3, "sortText":"01", "filterText":"apricot"},
+                            {"label":"apHidden", "kind":2, "sortText":"00"},
+                        ],
+                    }),
+                };
+                thread::spawn(move || {
+                    if delay_ms > 0 {
+                        thread::sleep(Duration::from_millis(delay_ms));
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
+                });
             }
             "textDocument/completion" if hold_first_completion => {
                 completion_sequence += 1;

@@ -1,12 +1,16 @@
 # Session Handoff
 
-Last Updated: 2026-12-13
+Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-06 的 #406 统一建议触发、候选聚合、筛选和排序。ABI 71 保留 LSP 候选元数据，工作台夹具验证输入和取消边界。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-suggest.md)
+
+- 下一步核对 #406 的关联 PR、CI、合并与关闭，再处理 #407。阶段审查由 #470 承接。
+
 P08 / LNG-05 的 #405 按文档所属可信根启动、复用和回收语言进程，ABI 70 提供现有进程的挂接及状态读取。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-process.md)
 
-- 下一步核对 #405 的关联 PR、CI、合并与关闭，再处理 #406。阶段审查由 #470 承接。
+- #405 已由 [PR #495](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/495) 合入并关闭。
 
 P08 / LNG-05 的 #404 隔离过期语义响应并限制在途和发送队列。Windows 协议与工作台夹具验证旧结果、主动超时、背压和停读时保存。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-cancel.md)
 

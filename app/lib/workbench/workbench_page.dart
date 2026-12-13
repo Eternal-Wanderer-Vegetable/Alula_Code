@@ -126,6 +126,7 @@ import 'color_theme_picker.dart';
 import 'color_theme_settings.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
+import 'editor_suggest.dart';
 import 'tree_fuzzy_score.dart';
 import 'goto_position.dart';
 import 'problems_path_filter.dart';
@@ -1477,7 +1478,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _polling = false;
   bool _problemsWorkspaceVisible = false;
   int _completionRequestSerial = 0;
-  ({List<String> items, bool Function() isCurrent})? _completionSnapshot;
+  ({
+    SuggestRows rows,
+    _SuggestPosition position,
+    bool Function() isCurrent,
+    bool showDetails,
+  })? _completionSnapshot;
+  _EditorSuggestSession? _activeSuggestSession;
+  final _suggestScrollController = ScrollController();
+  static const _suggestRowExtent = 62.0;
+  Timer? _suggestTimer;
+  bool _suggestOpenedPanel = false;
+  bool _applyingSuggestion = false;
 
   static int get _standardPanelTabCount => PanelViewTab.values.length;
   late TabController _panelTab;
@@ -18394,6 +18406,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       doc.replaceInputWindow(selection.extentOffset);
       if (mounted) setState(() {});
     }
+    if (isActiveOfFocused && mounted && !_disposing) _suggestAfterInput(doc, delta);
   }
 
   int _refreshSiblingViews(OpenDoc source, List<TextOp> operations) {
@@ -18844,7 +18857,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
     if (stopLanguageServices) _shutdownLspWorkspace();
-    _completionSnapshot = null;
+    _dismissSuggestions();
     _replaceDiagnostics(const [], resetNavigation: true);
     _problemsMessageLines.overrides.clear();
     _editorSyntaxRequests.clear();
@@ -29602,91 +29615,506 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 补全 / 保存 ----------
 
-  Future<void> _requestCompletion() async {
-    final serial = ++_completionRequestSerial;
-    final active = _active;
-    final settingsScope = active == null ? null : _settingsDocumentScope(active);
-    if (active != null && settingsScope != null) {
-      await _requestSettingsCompletion(active, settingsScope, context,
-          () => identical(_active, active) && ModalRoute.of(context)?.isCurrent == true);
-      return;
+  _SuggestPosition? _suggestPosition(OpenDoc doc) {
+    final value = doc.editingValue;
+    final selection = value.selection;
+    if (doc.doc.readOnly ||
+        doc.inputWindow.hasComposition ||
+        doc.additionalSelections.isNotEmpty ||
+        doc.crossWindowSelection != null ||
+        !selection.isValid ||
+        !selection.isCollapsed ||
+        selection.baseOffset > value.text.length) {
+      return null;
     }
-    if (active == null || !active.lspAttached) {
-      setState(() => _statusDetail = '补全需要先打开文件夹并启动 LSP');
-      return;
-    }
-    _flushInput(active, commitComposition: true);
-    final offset = active.selection.baseOffset >= 0
-        ? active.selection.baseOffset
-        : active.inputWindow.startUtf16 + active.editingValue.text.length;
-    final generation = _quickOpenWorkspaceGeneration;
-    final version = active.doc.version;
-    final uri = active.uri;
-    final selection = active.selection;
-    final editingValue = active.editingValue;
-    bool isCurrent() =>
-        mounted &&
-        !_disposing &&
-        active.lspAttached &&
-        serial == _completionRequestSerial &&
-        generation == _quickOpenWorkspaceGeneration &&
-        identical(_active, active) &&
-        active.uri == uri &&
-        active.doc.version == version &&
-        active.selection == selection &&
-        active.editingValue == editingValue;
+    final local = selection.baseOffset;
+    final word = suggestionPrefix(value.text, local);
+    final start = doc.inputWindow.startUtf16;
+    return (
+      value: value,
+      caret: start + local,
+      anchor: start + word.start,
+      prefix: word.prefix,
+    );
+  }
 
-    setState(() {
-      _completionSnapshot = null;
-      _statusDetail = '补全请求中…';
-    });
-    try {
-      final completed = await active.doc.core.lsp.completion(
-        active.id,
-        offset,
-        timeoutMs: 10000,
-        isCurrent: isCurrent,
+  Future<void> _requestCompletion() async {
+    final active = _active;
+    if (active == null || active.inputWindow.hasComposition) return;
+    final settingsScope = _settingsDocumentScope(active);
+    if (settingsScope != null) {
+      _dismissSuggestions();
+      await _requestSettingsCompletion(
+        active,
+        settingsScope,
+        context,
+        () =>
+            identical(_active, active) &&
+            ModalRoute.of(context)?.isCurrent == true,
       );
-      if (!isCurrent()) return;
-      if (completed == null) {
-        setState(() => _statusDetail = '补全已取消或结果已过期');
-        return;
-      }
-      if (completed.version != version) return;
-      final items = completed.items;
-      setState(() {
-        _completionSnapshot = (items: items.take(50).toList(), isCurrent: isCurrent);
-        _panelTab.index = 1;
-        _statusDetail = '补全返回 ${items.length} 项';
+      return;
+    }
+    _flushInput(active);
+    final position = _suggestPosition(active);
+    if (position == null) return;
+    final options = SuggestOptions.fromConfiguration(
+      (key) => _languageEditingSetting(active, key),
+    );
+    final session = _suggestSessionFor(active, position)..manual = true;
+    _suggestTimer?.cancel();
+    await _fetchSuggestions(
+      session,
+      position,
+      options,
+      CompletionTriggerKind.invoked,
+    );
+  }
+
+  _EditorSuggestSession _suggestSessionFor(
+    OpenDoc doc,
+    _SuggestPosition position,
+  ) {
+    final current = _activeSuggestSession;
+    final generation = _quickOpenWorkspaceGeneration;
+    final language = _documentLanguage(doc);
+    if (current != null &&
+        identical(current.editor, doc) &&
+        current.generation == generation &&
+        current.uri == doc.uri &&
+        current.language == language &&
+        current.anchor == position.anchor) {
+      return current;
+    }
+    final next = _EditorSuggestSession(
+      doc,
+      generation,
+      doc.uri,
+      language,
+      position.anchor,
+    );
+    _activeSuggestSession = next;
+    return next;
+  }
+
+  bool _isCurrentSuggestSession(_EditorSuggestSession session) =>
+      mounted &&
+      !_disposing &&
+      identical(_activeSuggestSession, session) &&
+      identical(_active, session.editor) &&
+      session.generation == _quickOpenWorkspaceGeneration &&
+      session.uri == session.editor.uri &&
+      session.language == _documentLanguage(session.editor);
+
+  void _suggestAfterInput(OpenDoc doc, RustTextInputDelta delta) {
+    if (delta.composingWindow != null || doc.inputWindow.hasComposition) {
+      _dismissSuggestions();
+      return;
+    }
+    if (delta.operations.isEmpty ||
+        (!doc.lspAttached && _activeSuggestSession == null)) {
+      return;
+    }
+    if (_settingsDocumentScope(doc) != null || _applyingSuggestion) return;
+    final position = _suggestPosition(doc);
+    if (position == null) {
+      _dismissSuggestions();
+      return;
+    }
+    final previous = _activeSuggestSession;
+    final options = SuggestOptions.fromConfiguration(
+      (key) => _languageEditingSetting(doc, key),
+    );
+    final insert = delta.operations.length == 1
+        ? delta.operations.single
+        : null;
+    final text = insert?.text;
+    final typedCharacter = text != null && text.runes.length == 1;
+    final provider = doc.lspAttached && typedCharacter
+        ? doc.doc.core.lsp.completionProvider(doc.id)
+        : null;
+    final triggers =
+        options.triggerCharacters &&
+        typedCharacter &&
+        insert!.offsetUtf16 + text.length == position.caret &&
+        provider?.characters.contains(text) == true;
+    final session = _suggestSessionFor(doc, position);
+    final continuing = identical(previous, session);
+    _suggestTimer?.cancel();
+    ++_completionRequestSerial;
+
+    if (continuing && !triggers && position.prefix.isEmpty) {
+      _dismissSuggestions();
+      return;
+    }
+    final requestCaret = session.requestCaret ?? position.caret;
+    final movedBeforeRequest = continuing && position.caret < requestCaret;
+    if (continuing &&
+        session.loaded &&
+        !session.incomplete &&
+        !triggers &&
+        !movedBeforeRequest) {
+      _showSuggestionRows(
+        session,
+        position,
+        options,
+        CompletionTriggerKind.invoked,
+      );
+      return;
+    }
+    final refreshIncomplete =
+        continuing && session.incomplete && position.caret > requestCaret;
+    if (triggers || refreshIncomplete || movedBeforeRequest) {
+      unawaited(
+        _fetchSuggestions(
+          session,
+          position,
+          options,
+          triggers
+              ? CompletionTriggerKind.character
+              : refreshIncomplete
+              ? CompletionTriggerKind.incomplete
+              : CompletionTriggerKind.invoked,
+          triggerCharacter: triggers ? text : null,
+        ),
+      );
+      return;
+    }
+    if ((continuing && session.manual) ||
+        (provider?.supported == true &&
+            position.prefix.isNotEmpty &&
+            options.quickFor(_suggestTextContext(doc, position)))) {
+      _suggestTimer = Timer(options.quickDelay, () {
+        _suggestTimer = null;
+        if (_isCurrentSuggestSession(session) &&
+            _suggestPosition(doc) == position) {
+          unawaited(
+            _fetchSuggestions(
+              session,
+              position,
+              options,
+              CompletionTriggerKind.invoked,
+            ),
+          );
+        }
       });
-    } catch (e) {
-      if (!isCurrent()) return;
-      setState(() => _statusDetail = '补全失败：$e');
+      return;
+    }
+    _dismissSuggestions();
+  }
+
+  SuggestTextContext _suggestTextContext(
+    OpenDoc doc,
+    _SuggestPosition position,
+  ) {
+    final editorTokens = _currentEditorSyntax(doc);
+    if (editorTokens != null) {
+      for (final token in editorTokens) {
+        final start = token['start_utf16'];
+        final end = token['end_utf16'];
+        final kind = token['kind'];
+        if (start is int &&
+            end is int &&
+            kind is String &&
+            start < position.caret &&
+            end >= position.caret) {
+          if (kind.startsWith('comment')) return SuggestTextContext.comments;
+          if (kind.startsWith('string')) return SuggestTextContext.strings;
+        }
+      }
+    }
+    final local = position.caret - doc.inputWindow.startUtf16;
+    final leading = position.value.text.substring(0, local);
+    final line = leading.substring(leading.lastIndexOf('\n') + 1);
+    final rules = _languageEditingRules(doc);
+    String? quote;
+    for (var index = 0; index < line.length; index++) {
+      final letter = line[index];
+      if (quote != null) {
+        if (letter == r'\') {
+          index++;
+        } else if (letter == quote) {
+          quote = null;
+        }
+      } else if (rules.lineComment case final marker?
+          when line.startsWith(marker, index)) {
+        return SuggestTextContext.comments;
+      } else if (rules.autoClosing.any(
+        (pair) =>
+            pair.open == letter &&
+            pair.close == letter &&
+            isEditingQuote(letter),
+      )) {
+        quote = letter;
+      }
+    }
+    return quote == null
+        ? SuggestTextContext.other
+        : SuggestTextContext.strings;
+  }
+
+  Future<void> _fetchSuggestions(
+    _EditorSuggestSession session,
+    _SuggestPosition position,
+    SuggestOptions options,
+    CompletionTriggerKind trigger, {
+    String? triggerCharacter,
+  }) async {
+    if (!_isCurrentSuggestSession(session)) return;
+    final serial = ++_completionRequestSerial;
+    session.pendingRequest = serial;
+    session.requestCaret = position.caret;
+    final doc = session.editor;
+    final version = doc.doc.version;
+    bool current() =>
+        _isCurrentSuggestSession(session) &&
+        serial == _completionRequestSerial &&
+        doc.doc.version == version &&
+        _suggestPosition(doc) == position;
+    final local = options.allowsSnippets
+        ? session.localRequest ??= _readSuggestSnippets(doc, session.language)
+        : Future.value(const <SuggestCandidate>[]);
+    Future<CompletionResult?> requestLsp() async {
+      if (!doc.lspAttached) return null;
+      try {
+        return await doc.doc.core.lsp.completion(
+          doc.id,
+          position.caret,
+          isCurrent: current,
+          trigger: trigger,
+          triggerCharacter: triggerCharacter,
+        );
+      } on AlulaException {
+        return null;
+      }
+    }
+
+    final pending = requestLsp();
+    final snippets = await local;
+    final lsp = await pending;
+    if (session.pendingRequest == serial) session.pendingRequest = null;
+    if (!current()) return;
+    if (lsp != null && lsp.version != version) return;
+    session
+      ..loaded = true
+      ..incomplete = lsp?.isIncomplete ?? false
+      ..items = [...?lsp?.candidates.map(SuggestCandidate.lsp), ...snippets];
+    _showSuggestionRows(session, position, options, trigger);
+  }
+
+  Future<List<SuggestCandidate>> _readSuggestSnippets(
+    OpenDoc doc,
+    String language,
+  ) async {
+    final assets = BundledSnippets(DefaultAssetBundle.of(context));
+    final snippets = _userLanguageSnippets;
+    final resource = doc.path ?? doc.name;
+    final roots = _workspaceRoots.paths;
+    try {
+      final extensionState = await _snippetExtensionState();
+      final builtIn = assets.read(
+        language: language,
+        resourcePath: resource,
+        disabledExtensions: {
+          for (final id in pinnedBuiltinExtensionVersions.keys)
+            if (!_builtinSnippetEnabled(extensionState, id)) id,
+        },
+      );
+      final contributed = readLocalExtensionSnippets(
+        _profileStore.localExtensionsDirectory,
+        extensionState,
+        language: language,
+        documentLanguage: language,
+        resourcePath: resource,
+        fileTemplatesOnly: false,
+      );
+      final user = await snippets.read(
+        language: language,
+        resourcePath: resource,
+        workspaceRoots: roots,
+      );
+      final bundled = await builtIn;
+      final extension = await contributed;
+      SuggestCandidate fromSnippet(
+        UserLanguageSnippet snippet,
+        String source,
+      ) => SuggestCandidate(
+        label: snippet.prefix,
+        insertText: snippet.body,
+        source: source,
+        detail: snippet.description ?? snippet.name,
+        filterText: snippet.prefix,
+        sortText: snippet.prefix,
+        kind: 15,
+        isSnippet: true,
+      );
+      return [
+        for (final candidate in user.candidates.take(180))
+          if (!candidate.snippet.isFileTemplate &&
+              candidate.snippet.prefix.isNotEmpty)
+            fromSnippet(
+              candidate.snippet,
+              candidate.workspaceRoot == null ? '用户片段' : '工作区片段',
+            ),
+        for (final candidate in [...bundled.candidates, ...extension].take(180))
+          if (!candidate.snippet.isFileTemplate &&
+              candidate.snippet.prefix.isNotEmpty)
+            fromSnippet(candidate.snippet, '语言片段'),
+      ];
+    } on Object catch (error) {
+      debugPrint('读取建议片段失败：$error');
+      return const [];
     }
   }
 
-  void _insertCompletion(String text, bool Function() isCurrent) {
+  void _showSuggestionRows(
+    _EditorSuggestSession session,
+    _SuggestPosition position,
+    SuggestOptions options,
+    CompletionTriggerKind trigger,
+  ) {
+    final rows = rankSuggestions(
+      session.items,
+      position.prefix,
+      options,
+      selectInitial: options.selectsOn(trigger, manual: session.manual),
+    );
+    final version = session.editor.doc.version;
+    final serial = _completionRequestSerial;
+    bool current() =>
+        _isCurrentSuggestSession(session) &&
+        serial == _completionRequestSerial &&
+        session.editor.doc.version == version &&
+        _suggestPosition(session.editor) == position;
+    if (rows.items.isNotEmpty && _layout.leafOf('panel')?.collapsed == true) {
+      _suggestOpenedPanel = true;
+      _layout.showRegion('panel');
+    }
+    setState(() {
+      _completionSnapshot = (
+        rows: rows,
+        position: position,
+        isCurrent: current,
+        showDetails: options.showDetails,
+      );
+      if (rows.items.isNotEmpty) _panelTab.index = 1;
+    });
+    if (rows.items.isEmpty) {
+      _restoreSuggestPanel();
+    } else {
+      _scrollToSelectedSuggestion();
+    }
+  }
+
+  void _scrollToSelectedSuggestion() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposing || !_suggestScrollController.hasClients) {
+        return;
+      }
+      final selected = _completionSnapshot?.rows.selected ?? -1;
+      if (selected < 0) return;
+      final scroll = _suggestScrollController.position;
+      final rowStart = selected * _suggestRowExtent;
+      final rowEnd = rowStart + _suggestRowExtent;
+      if (rowStart < scroll.pixels) {
+        scroll.jumpTo(
+          rowStart
+              .clamp(scroll.minScrollExtent, scroll.maxScrollExtent)
+              .toDouble(),
+        );
+      } else if (rowEnd > scroll.pixels + scroll.viewportDimension) {
+        scroll.jumpTo(
+          (rowEnd - scroll.viewportDimension)
+              .clamp(scroll.minScrollExtent, scroll.maxScrollExtent)
+              .toDouble(),
+        );
+      }
+    });
+  }
+
+  void _restoreSuggestPanel() {
+    if (_suggestOpenedPanel && _panelTab.index == 1 && !_disposing) {
+      _layout.setRegionCollapsed('panel', true);
+    }
+    _suggestOpenedPanel = false;
+  }
+
+  void _dismissSuggestions() {
+    ++_completionRequestSerial;
+    _suggestTimer?.cancel();
+    _suggestTimer = null;
+    _activeSuggestSession = null;
+    final hadSnapshot = _completionSnapshot != null;
+    _completionSnapshot = null;
+    _restoreSuggestPanel();
+    if (hadSnapshot && mounted && !_disposing) setState(() {});
+  }
+
+  bool _moveSuggestion(int change) {
+    final snapshot = _completionSnapshot;
+    if (snapshot == null ||
+        !snapshot.isCurrent() ||
+        snapshot.rows.items.isEmpty ||
+        _panelTab.index != 1 ||
+        _layout.leafOf('panel')?.collapsed != false) {
+      return false;
+    }
+    final length = snapshot.rows.items.length;
+    final current = snapshot.rows.selected;
+    final next = current < 0
+        ? (change < 0 ? length - 1 : 0)
+        : (current + change) % length;
+    setState(() {
+      _completionSnapshot = (
+        rows: (items: snapshot.rows.items, selected: next),
+        position: snapshot.position,
+        isCurrent: snapshot.isCurrent,
+        showDetails: snapshot.showDetails,
+      );
+    });
+    _scrollToSelectedSuggestion();
+    return true;
+  }
+
+  Future<void> _insertCompletion(
+    SuggestCandidate item,
+    _SuggestPosition position,
+    bool Function() isCurrent,
+  ) async {
     if (!isCurrent()) return;
     final active = _active;
-    if (active == null) return;
-    final value = active.editingValue;
-    final sel = value.selection;
-    final pos = sel.baseOffset >= 0 ? sel.baseOffset : value.text.length;
-    final t = value.text;
-    var start = pos;
-    while (start > 0) {
-      final cu = t.codeUnitAt(start - 1);
-      final isIdent = (cu >= 0x61 && cu <= 0x7A) ||
-          (cu >= 0x41 && cu <= 0x5A) ||
-          (cu >= 0x30 && cu <= 0x39) ||
-          cu == 0x5F;
-      if (!isIdent) break;
-      start--;
+    final field = active?.inputFieldKey.currentState;
+    if (active == null || field == null) return;
+    final version = active.doc.version;
+    final generation = _quickOpenWorkspaceGeneration;
+    final start = position.anchor - active.inputWindow.startUtf16;
+    final end = position.caret - active.inputWindow.startUtf16;
+    _dismissSuggestions();
+    _applyingSuggestion = true;
+    try {
+      if (item.isSnippet) {
+        field.setSelection(TextSelection(baseOffset: start, extentOffset: end));
+        await _insertSnippetTemplate(
+          item.insertText,
+          language: _documentLanguage(active),
+          isSourceCurrent: () =>
+              mounted &&
+              identical(_active, active) &&
+              active.doc.version == version &&
+              generation == _quickOpenWorkspaceGeneration,
+        );
+      } else {
+        field.setEditingValue(
+          TextEditingValue(
+            text: position.value.text.replaceRange(start, end, item.insertText),
+            selection: TextSelection.collapsed(
+              offset: start + item.insertText.length,
+            ),
+          ),
+        );
+      }
+    } finally {
+      _applyingSuggestion = false;
     }
-    active.inputFieldKey.currentState?.setEditingValue(TextEditingValue(
-      text: t.replaceRange(start, pos, text),
-      selection: TextSelection.collapsed(offset: start + text.length),
-    ));
   }
 
   String get _userSnippetsDirectory =>
@@ -33896,6 +34324,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (plainEscape && identical(_tokenInspectorField, doc.inputFieldKey)) {
           _closeTokenInspector();
           return KeyEventResult.handled;
+        }
+        if (plainEscape && identical(_activeSuggestSession?.editor, doc) &&
+            (_suggestTimer?.isActive == true ||
+                _activeSuggestSession?.pendingRequest != null ||
+                (_completionSnapshot?.rows.items.isNotEmpty == true &&
+                    _completionSnapshot?.isCurrent() == true))) {
+          _dismissSuggestions();
+          return KeyEventResult.handled;
+        }
+        if (!activeHasComposition && !ctrl && !meta && !alt && !shift &&
+            identical(_activeSuggestSession?.editor, doc)) {
+          if (key == LogicalKeyboardKey.arrowDown && _moveSuggestion(1)) {
+            return KeyEventResult.handled;
+          }
+          if (key == LogicalKeyboardKey.arrowUp && _moveSuggestion(-1)) {
+            return KeyEventResult.handled;
+          }
         }
         if (doc.doc.readOnly) {
           if (commandModifier && !alt && key == LogicalKeyboardKey.keyF) {
@@ -40213,6 +40658,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _dismissSuggestions();
+    _suggestScrollController.dispose();
     _cancelRequestedLanguageDetection();
     _languageDetection.cancel();
     _stopKeybindingTroubleshooting();
@@ -40484,7 +40931,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _retireLanguageService(root);
     }
     _lspStatus = 'LSP 未启动';
-    _completionSnapshot = null;
+    _dismissSuggestions();
     _closeIdleDiagnosticSubscription();
     _pollTimer?.cancel();
     _pollTimer = null;
@@ -41084,6 +41531,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _onWorkbenchFocusChanged() {
     if (!mounted || _disposing) return;
+    if (_activeSuggestSession != null &&
+        !identical(_active, _activeSuggestSession?.editor)) {
+      _dismissSuggestions();
+    }
     final focus = FocusManager.instance.primaryFocus;
     final previousView = _commands.context['focusedView'];
     final currentView = _sidebarViewForFocus(focus) ?? '';
@@ -54285,22 +54736,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Widget _buildCompletionPanel() {
     final snapshot = _completionSnapshot;
-    if (snapshot == null || !snapshot.isCurrent() || snapshot.items.isEmpty) {
-      return Center(
-        child: Text('无补全结果\n点击编辑器右上角「补全」或 Ctrl+Space',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
-      );
+    if (snapshot == null || !snapshot.isCurrent() || snapshot.rows.items.isEmpty) {
+      return const Center(child: Text('无补全结果'));
     }
     return ListView.builder(
-      itemCount: snapshot.items.length,
+      controller: _suggestScrollController,
+      itemExtent: _suggestRowExtent,
+      itemCount: snapshot.rows.items.length,
       itemBuilder: (context, i) {
-        final item = snapshot.items[i];
+        final item = snapshot.rows.items[i];
         return ListTile(
           dense: true,
-          leading: const Icon(Icons.text_snippet, size: 14),
-          title: Text(item, style: const TextStyle(fontSize: 12)),
-          onTap: () => _insertCompletion(item, snapshot.isCurrent),
+          selected: i == snapshot.rows.selected,
+          leading: Icon(
+            item.isSnippet ? Icons.text_snippet : Icons.lightbulb_outline,
+            size: 14,
+          ),
+          title: Text(item.label, style: const TextStyle(fontSize: 12)),
+          subtitle: snapshot.showDetails && item.detail != null
+              ? Text(item.detail!, maxLines: 1, overflow: TextOverflow.ellipsis)
+              : null,
+          trailing: Text(item.source, style: const TextStyle(fontSize: 11)),
+          onTap: () => _insertCompletion(item, snapshot.position, snapshot.isCurrent),
         );
       },
     );
@@ -55267,6 +55724,30 @@ final class _WelcomeEditorInput implements _EditorTabInput {
 
   @override
   DiskDocumentState get diskState => DiskDocumentState.current;
+}
+
+typedef _SuggestPosition = ({
+  TextEditingValue value,
+  int caret,
+  int anchor,
+  String prefix,
+});
+
+class _EditorSuggestSession {
+  _EditorSuggestSession(this.editor, this.generation, this.uri, this.language, this.anchor);
+
+  final OpenDoc editor;
+  final int generation;
+  final String? uri;
+  final String language;
+  final int anchor;
+  bool manual = false;
+  bool loaded = false;
+  bool incomplete = false;
+  int? pendingRequest;
+  int? requestCaret;
+  List<SuggestCandidate> items = const [];
+  Future<List<SuggestCandidate>>? localRequest;
 }
 
 class _WorkspaceLanguageSession {

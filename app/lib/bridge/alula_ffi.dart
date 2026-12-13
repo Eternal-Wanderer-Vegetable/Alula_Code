@@ -371,6 +371,16 @@ class AlulaFfi {
       lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64, Uint64),
           Pointer<Utf8> Function(int, int, int)>('alula_completion_start');
 
+  late final Pointer<Utf8> Function(int, int, int, int, Pointer<Utf8>)
+      _completionStartContext = lib.lookupFunction<
+          Pointer<Utf8> Function(Uint64, Uint64, Uint64, Uint8, Pointer<Utf8>),
+          Pointer<Utf8> Function(
+              int, int, int, int, Pointer<Utf8>)>('alula_completion_start_context');
+
+  late final Pointer<Utf8> Function(int) _completionTriggers = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64),
+      Pointer<Utf8> Function(int)>('alula_completion_triggers');
+
   late final Pointer<Utf8> Function(int) _completionPoll = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64), Pointer<Utf8> Function(int)>(
     'alula_completion_poll',
@@ -1002,6 +1012,24 @@ class AlulaFfi {
 
   String completionStartJson(int id, int offsetUtf16, int timeoutMs) =>
       _takeJson(_completionStart(id, offsetUtf16, timeoutMs));
+
+  String completionStartContextJson(
+    int id,
+    int offsetUtf16,
+    int timeoutMs,
+    int triggerKind,
+    String? triggerCharacter,
+  ) {
+    final pointer = triggerCharacter?.toNativeUtf8() ?? nullptr;
+    try {
+      return _takeJson(_completionStartContext(
+          id, offsetUtf16, timeoutMs, triggerKind, pointer));
+    } finally {
+      if (pointer != nullptr) malloc.free(pointer);
+    }
+  }
+
+  String completionTriggersJson(int id) => _takeJson(_completionTriggers(id));
 
   String completionPollJson(int requestId) =>
       _takeJson(_completionPoll(requestId));
