@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-02 / feat-030 系统语言与着色器语法（Issue #398）
+
+- 12 条声明通过，覆盖预处理、泛型、宏、原始字符串和 ShaderLab 内嵌 HLSL。跨行编辑与撤销均对照全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-native.md)
+
 ### P08 LNG-02 / feat-030 Markdown、数学与文档语法（Issue #397）
 
 - 15 条声明通过，含三条 Markdown 数学注入、LaTeX 内嵌 C++、reStructuredText 指令和四个提示文档语言。跨行编辑与撤销均对照全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-docs.md)

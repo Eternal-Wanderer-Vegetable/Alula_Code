@@ -99,7 +99,31 @@
     "chatagent-header": "---\r\nname: Reader\r\ndescription: \"Reads notes\"\r\ntools: [read]\r\n---\r\n\r\n# Reader\r\n\r\n> Read the selected file.\r\n",
     "chatagent-header-edited": "---\r\nname: Reader\r\ndescription: \"Reads notes\"\r\ntools: [read]\r\ndescription-note: |\r\n  Read from the workspace.\r\n  Include the source.\r\n---\r\n\r\n# Reader\r\n\r\n> Read the selected file.\r\n",
     "skill-header": "---\r\nname: field-notes\r\ndescription: \"Summarize data\"\r\n---\r\n\r\n# Field notes\r\n\r\n- Keep one item per line.\r\n",
-    "skill-header-edited": "---\r\nname: field-notes\r\ndescription: \"Summarize data\"\r\ndescription-note: |\r\n  Read from the workspace.\r\n  Include the source.\r\n---\r\n\r\n# Field notes\r\n\r\n- Keep one item per line.\r\n"
+    "skill-header-edited": "---\r\nname: field-notes\r\ndescription: \"Summarize data\"\r\ndescription-note: |\r\n  Read from the workspace.\r\n  Include the source.\r\n---\r\n\r\n# Field notes\r\n\r\n- Keep one item per line.\r\n",
+    "c-preprocessor": "#include <stdint.h>\r\n#if defined(DEMO)\r\n#define MASK(x) ((x) & 0x0f)\r\nstatic uint8_t mask = MASK(7);\r\n#endif\r\n",
+    "c-preprocessor-edited": "#include <stdint.h>\r\n#if defined(DEMO)\r\n#define MASK(x) \\\r\n  ((x) & 0x0f)\r\nstatic uint8_t mask = MASK(7);\r\n#endif\r\n",
+    "cpp-macro-context": "// Expression macro\r\n#define PRINT(x) ([] { return sizeof(x) + 17u; }())\r\nauto size = PRINT(int);\r\n",
+    "cpp-macro-context-edited": "// Expression macro\r\n#define PRINT(x) ([] { \\\r\n  return sizeof(x) + 17u; }())\r\nauto size = PRINT(int);\r\n",
+    "cpp-generic-raw": "#include <array>\r\ntemplate<class T>\r\nconstexpr auto demo(T value) {\r\n  auto text = R\"label(🦀 first\r\nsecond)label\";\r\n  return std::array<T, 1>{value};\r\n}\r\n",
+    "cpp-generic-raw-edited": "#include <array>\r\ntemplate<class T>\r\nconstexpr auto demo(T value) {\r\n  auto text = R\"label(🦀 first\r\nsecond\r\n  return std::array<T, 1>{value};\r\n)label\";\r\n}\r\n",
+    "c-platform-symbols": "kAudioUnitSubType_3DMixer\r\nCFGregorianDate OSSpinLock\r\nLSApplicationParameters\r\n",
+    "c-platform-symbols-edited": "kAudioUnitSubType_3DMixer\r\nCFGregorianDate\r\nOSSpinLock LSApplicationParameters\r\n",
+    "cuda-kernel": "#include <cuda_runtime.h>\r\n__global__ void mark(int *out) {\r\n  const int i = threadIdx.x;\r\n  out[i] = 7;\r\n}\r\nvoid launch(int *out) { mark<<<1, 32>>>(out); }\r\n",
+    "cuda-kernel-edited": "#include <cuda_runtime.h>\r\n__global__ void mark(int *out) {\r\n  const int i = threadIdx.x;\r\n  out[i] = 7;\r\n}\r\nvoid launch(int *out) {\r\n  mark<<<1,\r\n         32>>>(out);\r\n}\r\n",
+    "objective-c-message": "#import <Foundation/Foundation.h>\r\n@interface Record : NSObject\r\n@end\r\n@implementation Record\r\n- (NSString *)label {\r\n    return [NSString stringWithFormat:@\"entry: %@\", @\"🦀\"];\r\n}\r\n@end\r\n",
+    "objective-c-message-edited": "#import <Foundation/Foundation.h>\r\n@interface Record : NSObject\r\n@end\r\n@implementation Record\r\n- (NSString *)label {\r\n    return [NSString stringWithFormat:\r\n        @\"entry: %@\", @\"🦀\"];\r\n}\r\n@end\r\n",
+    "objective-cpp-generic": "#import <Foundation/Foundation.h>\r\n#include <array>\r\n@implementation Record\r\n- (NSNumber *)value {\r\n    std::array<int, 1> item{7};\r\n    return @(item[0]);\r\n}\r\n@end\r\n",
+    "objective-cpp-generic-edited": "#import <Foundation/Foundation.h>\r\n#include <array>\r\n@implementation Record\r\n- (NSNumber *)value {\r\n    std::array<int, 1> item{\r\n        7};\r\n    return @(item[0]);\r\n}\r\n@end\r\n",
+    "rust-macro-raw": "macro_rules! keep {\r\n    ($value:expr) => { $value };\r\n}\r\nfn keep_vec<T: Copy>(value: T) -> Vec<T> {\r\n    let label = r#\"🦀 example\r\nwith \"\"quotes\"\"\"#;\r\n    vec![keep!(value)]\r\n}\r\n",
+    "rust-macro-raw-edited": "macro_rules! keep {\r\n    ($value:expr) => { $value };\r\n}\r\nfn keep_vec<T: Copy>(value: T) -> Vec<T> {\r\n    let label = r#\"🦀 example\r\nwith \"\"quotes\"\"\r\n    vec![keep!(value)]\r\n\"#;\r\n}\r\n",
+    "swift-multiline-generic": "// Swift generics\r\nfunc keep<T: Equatable>(_ value: T) -> T {\r\n    let note = #\"\"\"\r\n    🦀 sample \\#(value)\r\n    \"\"\"#\r\n    return value\r\n}\r\n",
+    "swift-multiline-generic-edited": "// Swift generics\r\nfunc keep<T: Equatable>(_ value: T) -> T {\r\n    let note = #\"\"\"\r\n    🦀 sample \\#(value)\r\n    return value\r\n    \"\"\"#\r\n    return value\r\n}\r\n",
+    "go-generic-raw": "package demo\r\nfunc keep[T comparable](value T) T {\r\n    label := `🦀 raw\r\n    second`\r\n    _ = label\r\n    return value\r\n}\r\n",
+    "go-generic-raw-edited": "package demo\r\nfunc keep[T comparable](value T) T {\r\n    label := `🦀 raw\r\n    second\r\n    _ = label`\r\n    return value\r\n}\r\n",
+    "hlsl-semantics": "#define CHANNELS 4\r\nTexture2D<float4> Diffuse : register(t0);\r\nSamplerState InputSampler : register(s0);\r\n/* Color sample\r\n * after setup */\r\nfloat4 main(float2 uv : TEXCOORD0) : SV_Target {\r\n  return Diffuse.Sample(InputSampler, uv);\r\n}\r\n",
+    "hlsl-semantics-edited": "#define CHANNELS 4\r\nTexture2D<float4> Diffuse : register(t0);\r\nSamplerState InputSampler : register(s0);\r\n/* Color sample\r\n * after setup\r\nfloat4 main(float2 uv : TEXCOORD0) : SV_Target {\r\n  return Diffuse.Sample(InputSampler, uv); */\r\n}\r\n",
+    "shaderlab-hlsl-cg": "Shader \"Example/Color\" {\r\n  SubShader {\r\n    Pass {\r\n      HLSLPROGRAM\r\n      float4 paint(float2 uv : TEXCOORD0) : SV_Target {\r\n        return float4(uv, 0.0, 1.0);\r\n      }\r\n      ENDHLSL\r\n      CGPROGRAM\r\n      fixed4 color() : SV_Target { return fixed4(1, 0, 0, 1); }\r\n      ENDCG\r\n    }\r\n  }\r\n}\r\n",
+    "shaderlab-hlsl-cg-edited": "Shader \"Example/Color\" {\r\n  SubShader {\r\n    Pass {\r\n      HLSLPROGRAM\r\n      float4 paint(float2 uv : TEXCOORD0) : SV_Target {\r\n        return float4(uv, 0.0, 1.0);\r\n      }\r\n      CGPROGRAM\r\n      fixed4 color() : SV_Target { return fixed4(1, 0, 0, 1); }\r\n      ENDCG\r\n      ENDHLSL\r\n    }\r\n  }\r\n}\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
@@ -591,6 +615,127 @@
         "punctuation.definition.begin.frontmatter",
         "entity.name.tag.yaml",
         "markup.list.unnumbered.markdown"
+      ]
+    },
+    "extensions/cpp/package.json#/contributes/grammars/0": {
+      "file": "c-preprocessor",
+      "editedFile": "c-preprocessor-edited",
+      "requiredLanguage": "c",
+      "requiredScopes": [
+        "keyword.control.directive.conditional.c",
+        "keyword.control.directive.define.c",
+        "constant.numeric.hexadecimal.c"
+      ]
+    },
+    "extensions/cpp/package.json#/contributes/grammars/1": {
+      "file": "cpp-macro-context",
+      "editedFile": "cpp-macro-context-edited",
+      "requiredLanguage": "cpp",
+      "host": "extensions/cpp/package.json#/contributes/grammars/2",
+      "requiredScopes": [
+        "meta.preprocessor.macro.cpp",
+        "keyword.operator.sizeof.cpp",
+        "meta.function.definition.body.lambda.cpp"
+      ]
+    },
+    "extensions/cpp/package.json#/contributes/grammars/2": {
+      "file": "cpp-generic-raw",
+      "editedFile": "cpp-generic-raw-edited",
+      "requiredLanguage": "cpp",
+      "requiredScopes": [
+        "meta.template.definition.cpp",
+        "string.quoted.double.raw.label"
+      ]
+    },
+    "extensions/cpp/package.json#/contributes/grammars/3": {
+      "file": "c-platform-symbols",
+      "editedFile": "c-platform-symbols-edited",
+      "requiredScopes": [
+        "invalid.deprecated.10.10.support.constant.c",
+        "invalid.deprecated.10.10.support.type.cf.c",
+        "invalid.deprecated.10.12.support.type.c"
+      ]
+    },
+    "extensions/cpp/package.json#/contributes/grammars/4": {
+      "file": "cuda-kernel",
+      "editedFile": "cuda-kernel-edited",
+      "requiredLanguage": "cuda-cpp",
+      "requiredScopes": [
+        "storage.modifier.__global__.cuda-cpp",
+        "keyword.operator.bitwise.shift.cuda-cpp",
+        "entity.name.function.definition.cuda-cpp"
+      ]
+    },
+    "extensions/objective-c/package.json#/contributes/grammars/0": {
+      "file": "objective-c-message",
+      "editedFile": "objective-c-message-edited",
+      "requiredLanguage": "objective-c",
+      "requiredScopes": [
+        "support.function.any-method.objc",
+        "meta.interface-or-protocol.objc",
+        "constant.other.placeholder.objc"
+      ]
+    },
+    "extensions/objective-c/package.json#/contributes/grammars/1": {
+      "file": "objective-cpp-generic",
+      "editedFile": "objective-cpp-generic-edited",
+      "requiredLanguage": "objective-cpp",
+      "requiredScopes": [
+        "meta.implementation.objcpp",
+        "punctuation.separator.namespace.access.objcpp",
+        "storage.type.built-in.primitive.objcpp"
+      ]
+    },
+    "extensions/rust/package.json#/contributes/grammars/0": {
+      "file": "rust-macro-raw",
+      "editedFile": "rust-macro-raw-edited",
+      "requiredLanguage": "rust",
+      "requiredScopes": [
+        "meta.macro.rules.rust",
+        "variable.other.metavariable.name.rust",
+        "punctuation.definition.string.raw.rust",
+        "punctuation.brackets.angle.rust"
+      ]
+    },
+    "extensions/swift/package.json#/contributes/grammars/0": {
+      "file": "swift-multiline-generic",
+      "editedFile": "swift-multiline-generic-edited",
+      "requiredLanguage": "swift",
+      "requiredScopes": [
+        "meta.generic-parameter-constraint.swift",
+        "string.quoted.double.block.raw.swift",
+        "punctuation.section.embedded.begin.swift"
+      ]
+    },
+    "extensions/go/package.json#/contributes/grammars/0": {
+      "file": "go-generic-raw",
+      "editedFile": "go-generic-raw-edited",
+      "requiredLanguage": "go",
+      "requiredScopes": [
+        "entity.name.type.comparable.go",
+        "string.quoted.raw.go"
+      ]
+    },
+    "extensions/hlsl/package.json#/contributes/grammars/0": {
+      "file": "hlsl-semantics",
+      "editedFile": "hlsl-semantics-edited",
+      "requiredLanguage": "hlsl",
+      "requiredScopes": [
+        "keyword.preprocessor.hlsl",
+        "support.type.texture.hlsl",
+        "support.variable.semantic.sm4.hlsl",
+        "support.function.hlsl"
+      ]
+    },
+    "extensions/shaderlab/package.json#/contributes/grammars/0": {
+      "file": "shaderlab-hlsl-cg",
+      "editedFile": "shaderlab-hlsl-cg-edited",
+      "requiredLanguage": "shaderlab",
+      "requiredScopes": [
+        "meta.hlslblock",
+        "meta.cgblock",
+        "support.variable.semantic.sm4.hlsl",
+        "storage.type.basic.shaderlab"
       ]
     }
   }
