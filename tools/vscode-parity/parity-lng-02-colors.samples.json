@@ -39,7 +39,38 @@
     "js-doc": "const limit = 4;\r\n/**\r\n * Format results.\r\n * @param {{ size: number }} options - Values.\r\n * @return {string}\r\n */\r\nexport function label(options) { return String(options.size); }\r\n",
     "js-doc-edited": "const limit = 4;\r\n/**\r\n * Format results.\r\n * @param {{ size: number }} options - Values.\r\n */\r\n/** @return {string} */\r\nexport function label(options) { return String(options.size); }\r\n",
     "coffeescript": "label = (value) -> \"result: #{value}\"\r\npattern = ///\r\n  ^ [a-z]+ \\d+ $\r\n///gi\r\nstatus = `Number.isFinite(4)`\r\nanswer = label 42\r\n",
-    "coffeescript-edited": "label = (value) -> \"result: #{value}\"\r\npattern = ///\r\n  ^ [a-z]+\r\n    \\d+ $\r\n///gi\r\nstatus = `Number.isFinite(4)`\r\nanswer = label 42\r\n"
+    "coffeescript-edited": "label = (value) -> \"result: #{value}\"\r\npattern = ///\r\n  ^ [a-z]+\r\n    \\d+ $\r\n///gi\r\nstatus = `Number.isFinite(4)`\r\nanswer = label 42\r\n",
+    "json-structured": "﻿{\r\n  \"label\": \"🦊 \\u0041\\t\\\"\",\r\n  \"data\": [true, null, 2.75],\r\n  \"inner\": {\"active\": false}\r\n}\r\n",
+    "json-structured-edited": "﻿{\r\n  \"label\": \"🦊 \\u0041\\t\\\"\",\r\n  \"data\": [\r\n    true,\r\n    null, 2.75\r\n  ],\r\n  \"inner\": {\"active\": false}\r\n}\r\n",
+    "json-with-comments": "{\r\n  /* about\r\n     this value */\r\n  \"key\": \"line\\n\\u0043\",\r\n  // leave trailing comma\r\n}\r\n",
+    "json-with-comments-edited": "{\r\n  /* about\r\n     this value\r\n  \"key\": \"line\\n\\u0043\",\r\n  */\r\n  // leave trailing comma\r\n}\r\n",
+    "json-lines": "{\"id\":1,\"values\":[true,null]}\r\n{\"id\":2,\"label\":\"escaped \\\"quote\\\"\"}\r\n{\"id\":3,\"nested\":{\"value\":1}}\r\n",
+    "json-lines-edited": "{\"id\":1,\"values\":[true,null]}\r\n{\"id\":2,\"label\":\"escaped \\\"quote\\\"\"}\r\n{\"id\":25,\"only\":null}\r\n{\"id\":3,\"nested\":{\"value\":1}}\r\n",
+    "snippet-config": "{\r\n  // Example expansion\r\n  \"Insert\": {\r\n    \"prefix\": \"insert\",\r\n    \"body\": [\"let ${1:name} = ${2|one,two|};\", \"${TM_FILENAME} $0\"]\r\n  }\r\n}\r\n",
+    "snippet-config-edited": "{\r\n  // Example expansion\r\n  \"Insert\": {\r\n    \"prefix\": \"insert\",\r\n    \"body\": [\r\n      \"let ${1:name} = ${2|one,two|};\",\r\n      \"${TM_FILENAME} $0\"\r\n    ]\r\n  }\r\n}\r\n",
+    "compose": "services:\r\n  web:\r\n    image: registry/example:latest\r\n    ports: [\"8080:80\"]\r\n    environment:\r\n      LABEL: \"demo\\tpath\"\r\n",
+    "compose-edited": "services:\r\n  web:\r\n    image: registry/example:latest\r\n    ports:\r\n      - \"8080:80\"\r\n    environment:\r\n      LABEL: |-\r\n        demo\r\n        path\r\n",
+    "yaml-v13": "%YAML 1.3\r\n---\r\nstream: [1.25, true, null]\r\nencoded: \"\\u00E9\"\r\ncontent: |\r\n  first\r\n  second\r\n...\r\n",
+    "yaml-v13-edited": "%YAML 1.3\r\n---\r\nstream: [1.25, true, null]\r\nencoded: \"\\u00E9\"\r\ncontent: >-\r\n  first\r\n  # still scalar\r\n  second\r\n...\r\n",
+    "yaml-v12": "%YAML 1.2\r\n---\r\nflag: false\r\ncount: 0x2a\r\nword: 'it''s safe'\r\nfolded: >\r\n  one\r\n  two\r\n",
+    "yaml-v12-edited": "%YAML 1.2\r\n---\r\nflag: false\r\ncount: 0x2a\r\nword: 'it''s safe'\r\nfolded: >\r\n  one\r\n\r\n  two\r\n...\r\n",
+    "yaml-v11": "%YAML 1.1\r\n---\r\ndefaults: &base\r\n  enabled: YES\r\n  count: 0755\r\ncopy: *base\r\n",
+    "yaml-v11-edited": "%YAML 1.1\r\n---\r\ndefaults: &base\r\n  enabled: YES\r\n  count: 0755\r\n  description: |\r\n    new\r\n    value\r\ncopy: *base\r\n",
+    "yaml-v10": "%YAML:1.0\r\n---\r\nconfig:\r\n  enable: true\r\n  choice: \"text\"\r\n  items: [1, 2]\r\n...\r\n",
+    "yaml-v10-edited": "%YAML:1.0\r\n---\r\nconfig:\r\n  enable: true\r\n  choice: \"text\"\r\n  items:\r\n    - 1\r\n    - 2\r\n...\r\n",
+    "yaml-embedded": "---\r\ntitle: Embedded\r\ncontent: |-\r\n  first\r\n  second\r\n...\r\n",
+    "yaml-embedded-edited": "---\r\ntitle: Embedded\r\ncontent: |+\r\n  first\r\n\r\n  second\r\n...\r\n",
+    "yaml-stream": "%YAML 1.2\r\n--- # first\r\ntitle: \"🦊\"\r\nmemo: |-\r\n  one\r\n  two\r\n...\r\n---\r\nflag: false\r\n...\r\n",
+    "yaml-stream-edited": "%YAML 1.2\r\n--- # first\r\ntitle: \"🦊\"\r\nmemo: >\r\n  one\r\n  two\r\n  three\r\n...\r\n---\r\nflag: false\r\n...\r\n",
+    "xml": "<?xml version=\"1.0\"?>\r\n<root opt=\"left &amp; right\">\r\n  <![CDATA[\r\n    <echo>value</echo>\r\n  ]]>\r\n  <row enabled=\"yes\"/>\r\n</root>\r\n",
+    "xml-edited": "<?xml version=\"1.0\"?>\r\n<root opt=\"left &amp; right\">\r\n  <![CDATA[\r\n    <echo>value</echo>\r\n    <row enabled=\"yes\"/>\r\n  ]]>\r\n</root>\r\n",
+    "xsl": "<?xml version=\"1.0\"?>\r\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\">\r\n  <xsl:template match=\"/\">\r\n    <xsl:value-of select=\"concat('item ', position())\"/>\r\n  </xsl:template>\r\n</xsl:stylesheet>\r\n",
+    "xsl-edited": "<?xml version=\"1.0\"?>\r\n<xsl:stylesheet xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" version=\"1.0\">\r\n  <xsl:template match=\"/\">\r\n    <xsl:value-of\r\n      select=\"concat('item ', position())\"/>\r\n  </xsl:template>\r\n</xsl:stylesheet>\r\n",
+    "settings-edited": "﻿; 🦀 and é\r\n[section]\r\nkey=value\r\n; second section\r\n[other]\r\nflag : on\r\n",
+    "dotenv": "# demo configuration\r\nREGION=test\r\nLABEL=\"demo\\t${REGION}\"\r\nLITERAL='one two'\r\nACTIVE=true\r\n",
+    "dotenv-edited": "# demo configuration\r\nREGION=test\r\nLABEL=\"demo\\t${REGION}\r\nnext row\"\r\nLITERAL='one two'\r\nACTIVE=true\r\n",
+    "sql": "-- demo catalog\r\nSELECT \"label\",\r\n       dummy,\r\n       'it''s safe' AS message\r\nFROM items\r\n/* filter\r\n   sanity */\r\nWHERE active = 1;\r\n",
+    "sql-edited": "-- demo catalog\r\nSELECT \"label\",\r\n       'it''s safe' AS message\r\nFROM items\r\n/* filter\r\n   sanity\r\nWHERE active = 1;\r\n*/\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
@@ -59,10 +90,24 @@
       "requiredLanguage": "latex"
     },
     "extensions/ini/package.json#/contributes/grammars/0": {
-      "file": "settings"
+      "file": "settings",
+      "editedFile": "settings-edited",
+      "requiredLanguage": "ini",
+      "requiredScopes": [
+        "comment.line.semicolon.ini",
+        "entity.name.section.group-title.ini",
+        "keyword.other.definition.ini"
+      ]
     },
     "extensions/ini/package.json#/contributes/grammars/1": {
-      "file": "settings"
+      "file": "settings",
+      "editedFile": "settings-edited",
+      "requiredLanguage": "properties",
+      "requiredScopes": [
+        "comment.line.semicolon.ini",
+        "entity.name.section.group-title.ini",
+        "keyword.other.definition.ini"
+      ]
     },
     "extensions/html/package.json#/contributes/grammars/0": {
       "file": "htmlBasic",
@@ -233,6 +278,144 @@
         "source.coffee.embedded.source",
         "string.regexp.multiline.coffee",
         "source.js.embedded.coffee"
+      ]
+    },
+    "extensions/json/package.json#/contributes/grammars/0": {
+      "file": "json-structured",
+      "editedFile": "json-structured-edited",
+      "requiredScopes": [
+        "constant.character.escape.json",
+        "meta.structure.array.json"
+      ]
+    },
+    "extensions/json/package.json#/contributes/grammars/1": {
+      "file": "json-with-comments",
+      "editedFile": "json-with-comments-edited",
+      "requiredScopes": [
+        "comment.block.json.comments",
+        "constant.character.escape.json.comments"
+      ]
+    },
+    "extensions/json/package.json#/contributes/grammars/2": {
+      "file": "json-lines",
+      "editedFile": "json-lines-edited",
+      "requiredScopes": [
+        "constant.character.escape.json.lines",
+        "meta.structure.dictionary.json.lines"
+      ]
+    },
+    "extensions/json/package.json#/contributes/grammars/3": {
+      "file": "snippet-config",
+      "editedFile": "snippet-config-edited",
+      "requiredScopes": [
+        "meta.insertion.placeholder.json.comments.snippets",
+        "meta.insertion.choice.json.comments.snippets",
+        "meta.insertion.variable.bracket.json.comments.snippets"
+      ]
+    },
+    "extensions/yaml/package.json#/contributes/grammars/0": {
+      "file": "compose",
+      "editedFile": "compose-edited",
+      "requiredLanguage": "dockercompose",
+      "requiredScopes": [
+        "source.yaml",
+        "meta.flow.sequence.yaml",
+        "constant.character.escape.yaml"
+      ]
+    },
+    "extensions/yaml/package.json#/contributes/grammars/1": {
+      "file": "yaml-v13",
+      "editedFile": "yaml-v13-edited",
+      "requiredScopes": [
+        "meta.1.3.yaml",
+        "constant.character.escape.unicode.16-bit.yaml",
+        "keyword.control.flow.block-scalar.literal.yaml"
+      ]
+    },
+    "extensions/yaml/package.json#/contributes/grammars/2": {
+      "file": "yaml-v12",
+      "editedFile": "yaml-v12-edited",
+      "requiredScopes": [
+        "meta.1.2.yaml",
+        "constant.character.escape.single-quote.yaml",
+        "keyword.control.flow.block-scalar.folded.yaml"
+      ]
+    },
+    "extensions/yaml/package.json#/contributes/grammars/3": {
+      "file": "yaml-v11",
+      "editedFile": "yaml-v11-edited",
+      "host": "extensions/yaml/package.json#/contributes/grammars/2",
+      "requiredScopes": [
+        "meta.1.1.yaml",
+        "constant.numeric.integer.octal.yaml",
+        "keyword.control.flow.anchor.yaml",
+        "keyword.control.flow.alias.yaml"
+      ]
+    },
+    "extensions/yaml/package.json#/contributes/grammars/4": {
+      "file": "yaml-v10",
+      "editedFile": "yaml-v10-edited",
+      "host": "extensions/yaml/package.json#/contributes/grammars/2",
+      "requiredScopes": [
+        "meta.1.0.yaml",
+        "entity.other.document.begin.yaml",
+        "entity.other.document.end.yaml"
+      ]
+    },
+    "extensions/yaml/package.json#/contributes/grammars/5": {
+      "file": "yaml-embedded",
+      "editedFile": "yaml-embedded-edited",
+      "requiredScopes": [
+        "source.yaml.embedded",
+        "keyword.control.flow.block-scalar.literal.yaml"
+      ]
+    },
+    "extensions/yaml/package.json#/contributes/grammars/6": {
+      "file": "yaml-stream",
+      "editedFile": "yaml-stream-edited",
+      "requiredLanguage": "yaml",
+      "requiredScopes": [
+        "source.yaml",
+        "entity.other.document.begin.yaml",
+        "entity.other.document.end.yaml",
+        "string.unquoted.block.yaml"
+      ]
+    },
+    "extensions/xml/package.json#/contributes/grammars/0": {
+      "file": "xml",
+      "editedFile": "xml-edited",
+      "requiredScopes": [
+        "entity.other.attribute-name.localname.xml",
+        "constant.character.entity.xml",
+        "string.unquoted.cdata.xml"
+      ]
+    },
+    "extensions/xml/package.json#/contributes/grammars/1": {
+      "file": "xsl",
+      "editedFile": "xsl-edited",
+      "requiredScopes": [
+        "meta.tag.xml.template",
+        "entity.name.tag.namespace.xml",
+        "entity.other.attribute-name.localname.xml"
+      ]
+    },
+    "extensions/dotenv/package.json#/contributes/grammars/0": {
+      "file": "dotenv",
+      "editedFile": "dotenv-edited",
+      "requiredScopes": [
+        "constant.character.escape.dotenv",
+        "variable.interpolation.dotenv",
+        "comment.line.dotenv"
+      ]
+    },
+    "extensions/sql/package.json#/contributes/grammars/0": {
+      "file": "sql",
+      "editedFile": "sql-edited",
+      "requiredScopes": [
+        "keyword.other.DML.sql",
+        "string.quoted.single.sql",
+        "comment.block",
+        "string.quoted.double.sql"
       ]
     }
   }
