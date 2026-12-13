@@ -70,7 +70,36 @@
     "dotenv": "# demo configuration\r\nREGION=test\r\nLABEL=\"demo\\t${REGION}\"\r\nLITERAL='one two'\r\nACTIVE=true\r\n",
     "dotenv-edited": "# demo configuration\r\nREGION=test\r\nLABEL=\"demo\\t${REGION}\r\nnext row\"\r\nLITERAL='one two'\r\nACTIVE=true\r\n",
     "sql": "-- demo catalog\r\nSELECT \"label\",\r\n       dummy,\r\n       'it''s safe' AS message\r\nFROM items\r\n/* filter\r\n   sanity */\r\nWHERE active = 1;\r\n",
-    "sql-edited": "-- demo catalog\r\nSELECT \"label\",\r\n       'it''s safe' AS message\r\nFROM items\r\n/* filter\r\n   sanity\r\nWHERE active = 1;\r\n*/\r\n"
+    "sql-edited": "-- demo catalog\r\nSELECT \"label\",\r\n       'it''s safe' AS message\r\nFROM items\r\n/* filter\r\n   sanity\r\nWHERE active = 1;\r\n*/\r\n",
+    "markdown-frontmatter-fence": "---\r\ntitle: \"Field guide 🦉\"\r\n---\r\n\r\n# Heading\r\n\r\n~~~js\r\nconst value = 7;\r\n~~~\r\n\r\n**Summary**.\r\n",
+    "markdown-frontmatter-fence-edited": "---\r\ntitle: \"Field guide 🦉\"\r\n---\r\n\r\n# Heading\r\n\r\n~~~js\r\nconst value = 7;\r\n\r\n**Summary**.\r\n~~~\r\n",
+    "markdown-math-root": "% moving the closing brace\r\n\\frac{\r\n  12\r\n}{2}\r\n\\alpha\r\n",
+    "markdown-math-root-edited": "% moving the closing brace\r\n\\frac{\r\n  12\r\n  \\alpha\r\n}{2}\r\n",
+    "markdown-block-math": "# Equation\r\n\r\n$$\r\n\\frac{4}{2}\r\n\\alpha + \\beta $$\r\n\r\nAfter **math**.\r\n",
+    "markdown-block-math-edited": "# Equation\r\n\r\n$$\r\n\\frac{4}{2}\r\n\\alpha + \\beta\r\n\r\n$$\r\n\r\nAfter **math**.\r\n",
+    "markdown-inline-math-edited": "# Example 🦀\r\n\r\nMath and `$literal$`.\r\nNow $x^3$ is inline.\r\n",
+    "markdown-math-fence": "# Formula\r\n\r\n~~~math\r\n\\frac{8}{4}\r\n\\gamma\r\n~~~\r\n\r\nAfter formula.\r\n",
+    "markdown-math-fence-edited": "# Formula\r\n\r\n~~~math\r\n\\frac{8}{4}\r\n\\gamma\r\n\r\nAfter formula.\r\n~~~\r\n",
+    "tex-definition": "% Definitions\r\n\\def\\example{\r\n   one\r\n}\r\n\\example\r\n",
+    "tex-definition-edited": "% Definitions\r\n\\def\\example{\r\n   one\r\n   \\example\r\n}\r\n",
+    "latex-math-env": "\\section{Sample}\r\n\\begin{equation}\r\n  \\frac{7}{3}\r\n\\end{equation}\r\nAfter equation.\r\n",
+    "latex-math-env-edited": "\\section{Sample}\r\n\\begin{equation}\r\n  \\frac{7}{3}\r\nAfter equation.\r\n\\end{equation}\r\n",
+    "bibtex-entry": "% References\r\n@book{fieldGuide,\r\n  title = {Notes on owls},\r\n  year = 2026,\r\n}\r\n",
+    "bibtex-entry-edited": "% References\r\n@book{fieldGuide,\r\n  title = {Notes\r\n     on owls},\r\n  year = 2026,\r\n}\r\n",
+    "markdown-latex": "# Notes\r\n\r\n\\begin{equation}\r\n\\frac{6}{3}\r\n\\end{equation}\r\n\r\n**Notes** continue.\r\n",
+    "markdown-latex-edited": "# Notes\r\n\r\n\\begin{equation}\r\n\\frac{6}{3}\r\n\r\n**Notes** continue.\r\n\\end{equation}\r\n",
+    "latex-embedded-cpp": "\\section{Source}\r\n\\begin{minted}{cpp}\r\nint main() {\r\n    return 7;\r\n}\r\n\\end{minted}\r\nEnd.\r\n",
+    "latex-embedded-cpp-edited": "\\section{Source}\r\n\\begin{minted}{cpp}\r\nint main() {\r\n    return\r\n        7;\r\n}\r\n\\end{minted}\r\nEnd.\r\n",
+    "rst-directive": "Field guide\r\n===========\r\n\r\n.. code-block:: python\r\n\r\n   print(\"owl\")\r\n\r\nLiteral text.\r\n",
+    "rst-directive-edited": "Field guide\r\n===========\r\n\r\n.. code-block:: python\r\n\r\n   print(\"owl\")\r\n\r\n   Literal text.\r\n",
+    "prompt-header": "---\r\ndescription: \"Explain examples\"\r\nagent: ask\r\n---\r\n\r\n# Explain\r\n\r\nUse **short** examples.\r\n",
+    "prompt-header-edited": "---\r\ndescription: \"Explain examples\"\r\nagent: ask\r\ndescription-note: |\r\n  Read from the workspace.\r\n  Include the source.\r\n---\r\n\r\n# Explain\r\n\r\nUse **short** examples.\r\n",
+    "instructions-header": "---\r\ndescription: \"Repository conventions\"\r\napplyTo: \"**/*.dart\"\r\n---\r\n\r\n# Instructions\r\n\r\nUse the shared [guide](guide.md).\r\n",
+    "instructions-header-edited": "---\r\ndescription: \"Repository conventions\"\r\napplyTo: \"**/*.dart\"\r\ndescription-note: |\r\n  Read from the workspace.\r\n  Include the source.\r\n---\r\n\r\n# Instructions\r\n\r\nUse the shared [guide](guide.md).\r\n",
+    "chatagent-header": "---\r\nname: Reader\r\ndescription: \"Reads notes\"\r\ntools: [read]\r\n---\r\n\r\n# Reader\r\n\r\n> Read the selected file.\r\n",
+    "chatagent-header-edited": "---\r\nname: Reader\r\ndescription: \"Reads notes\"\r\ntools: [read]\r\ndescription-note: |\r\n  Read from the workspace.\r\n  Include the source.\r\n---\r\n\r\n# Reader\r\n\r\n> Read the selected file.\r\n",
+    "skill-header": "---\r\nname: field-notes\r\ndescription: \"Summarize data\"\r\n---\r\n\r\n# Field notes\r\n\r\n- Keep one item per line.\r\n",
+    "skill-header-edited": "---\r\nname: field-notes\r\ndescription: \"Summarize data\"\r\ndescription-note: |\r\n  Read from the workspace.\r\n  Include the source.\r\n---\r\n\r\n# Field notes\r\n\r\n- Keep one item per line.\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
@@ -86,7 +115,13 @@
     },
     "extensions/markdown-math/package.json#/contributes/grammars/2": {
       "file": "bibliography",
+      "editedFile": "markdown-inline-math-edited",
       "host": "extensions/markdown-basics/package.json#/contributes/grammars/0",
+      "requiredScopes": [
+        "markup.math.inline.markdown",
+        "markup.inline.raw.string.markdown",
+        "punctuation.definition.math.end.markdown"
+      ],
       "requiredLanguage": "latex"
     },
     "extensions/ini/package.json#/contributes/grammars/0": {
@@ -416,6 +451,146 @@
         "string.quoted.single.sql",
         "comment.block",
         "string.quoted.double.sql"
+      ]
+    },
+    "extensions/markdown-basics/package.json#/contributes/grammars/0": {
+      "file": "markdown-frontmatter-fence",
+      "editedFile": "markdown-frontmatter-fence-edited",
+      "requiredLanguage": "markdown",
+      "requiredScopes": [
+        "punctuation.definition.begin.frontmatter",
+        "entity.name.tag.yaml",
+        "markup.fenced_code.block.markdown",
+        "storage.type.js"
+      ]
+    },
+    "extensions/markdown-math/package.json#/contributes/grammars/0": {
+      "file": "markdown-math-root",
+      "editedFile": "markdown-math-root-edited",
+      "requiredLanguage": "markdown-math",
+      "requiredScopes": [
+        "comment.line.math.tex",
+        "entity.name.function.math.tex"
+      ]
+    },
+    "extensions/markdown-math/package.json#/contributes/grammars/1": {
+      "file": "markdown-block-math",
+      "editedFile": "markdown-block-math-edited",
+      "host": "extensions/markdown-basics/package.json#/contributes/grammars/0",
+      "requiredScopes": [
+        "markup.math.block.markdown",
+        "punctuation.definition.math.end.markdown",
+        "entity.name.function.math.tex"
+      ],
+      "requiredLanguage": "latex"
+    },
+    "extensions/markdown-math/package.json#/contributes/grammars/3": {
+      "file": "markdown-math-fence",
+      "editedFile": "markdown-math-fence-edited",
+      "host": "extensions/markdown-basics/package.json#/contributes/grammars/0",
+      "requiredScopes": [
+        "markup.fenced_code.block.markdown",
+        "meta.embedded.math.markdown",
+        "entity.name.function.math.tex"
+      ],
+      "requiredLanguage": "latex"
+    },
+    "extensions/latex/package.json#/contributes/grammars/0": {
+      "file": "tex-definition",
+      "editedFile": "tex-definition-edited",
+      "requiredLanguage": "tex",
+      "requiredScopes": [
+        "comment.line.percentage.tex",
+        "support.function.general.tex"
+      ]
+    },
+    "extensions/latex/package.json#/contributes/grammars/1": {
+      "file": "latex-math-env",
+      "editedFile": "latex-math-env-edited",
+      "requiredLanguage": "latex",
+      "requiredScopes": [
+        "support.class.math.block.environment.latex",
+        "constant.numeric.math.tex"
+      ]
+    },
+    "extensions/latex/package.json#/contributes/grammars/2": {
+      "file": "bibtex-entry",
+      "editedFile": "bibtex-entry-edited",
+      "requiredLanguage": "bibtex",
+      "requiredScopes": [
+        "entity.name.type.entry-key.bibtex",
+        "keyword.other.entry-type.bibtex",
+        "constant.numeric.bibtex"
+      ]
+    },
+    "extensions/latex/package.json#/contributes/grammars/3": {
+      "file": "markdown-latex",
+      "editedFile": "markdown-latex-edited",
+      "requiredLanguage": "markdown_latex_combined",
+      "requiredScopes": [
+        "heading.1.markdown",
+        "markup.bold.markdown",
+        "constant.numeric.math.tex"
+      ]
+    },
+    "extensions/latex/package.json#/contributes/grammars/4": {
+      "file": "latex-embedded-cpp",
+      "editedFile": "latex-embedded-cpp-edited",
+      "host": "extensions/latex/package.json#/contributes/grammars/1",
+      "requiredScopes": [
+        "source.cpp.embedded.latex",
+        "keyword.control.return.cpp"
+      ],
+      "requiredLanguage": "cpp_embedded_latex"
+    },
+    "extensions/restructuredtext/package.json#/contributes/grammars/0": {
+      "file": "rst-directive",
+      "editedFile": "rst-directive-edited",
+      "requiredLanguage": "restructuredtext",
+      "requiredScopes": [
+        "markup.heading",
+        "variable.parameter.codeblock.py",
+        "support.function.builtin.python"
+      ]
+    },
+    "extensions/prompt-basics/package.json#/contributes/grammars/0": {
+      "file": "prompt-header",
+      "editedFile": "prompt-header-edited",
+      "requiredLanguage": "prompt",
+      "requiredScopes": [
+        "punctuation.definition.begin.frontmatter",
+        "entity.name.tag.yaml",
+        "markup.bold.markdown"
+      ]
+    },
+    "extensions/prompt-basics/package.json#/contributes/grammars/1": {
+      "file": "instructions-header",
+      "editedFile": "instructions-header-edited",
+      "requiredLanguage": "instructions",
+      "requiredScopes": [
+        "punctuation.definition.begin.frontmatter",
+        "entity.name.tag.yaml",
+        "markup.underline.link.markdown"
+      ]
+    },
+    "extensions/prompt-basics/package.json#/contributes/grammars/2": {
+      "file": "chatagent-header",
+      "editedFile": "chatagent-header-edited",
+      "requiredLanguage": "chatagent",
+      "requiredScopes": [
+        "punctuation.definition.begin.frontmatter",
+        "entity.name.tag.yaml",
+        "markup.quote.markdown"
+      ]
+    },
+    "extensions/prompt-basics/package.json#/contributes/grammars/3": {
+      "file": "skill-header",
+      "editedFile": "skill-header-edited",
+      "requiredLanguage": "skill",
+      "requiredScopes": [
+        "punctuation.definition.begin.frontmatter",
+        "entity.name.tag.yaml",
+        "markup.list.unnumbered.markdown"
       ]
     }
   }
