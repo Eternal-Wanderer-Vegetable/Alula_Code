@@ -7,7 +7,10 @@ use std::{
     path::PathBuf,
 };
 
-fn read_message(reader: &mut impl BufRead) -> Option<Value> {
+#[path = "workspace_lifecycle_fake_lsp/sync.rs"]
+mod sync;
+
+fn read_message(reader: &mut (impl BufRead + ?Sized)) -> Option<Value> {
     let mut content_length = None;
     loop {
         let mut line = String::new();
@@ -53,6 +56,18 @@ fn main() {
         .expect("trace path argument");
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
+    if let Some(encoding) = std::env::args().nth(2) {
+        let sync = std::env::args().nth(3).unwrap().parse().unwrap();
+        sync::run(
+            &mut reader,
+            &encoding,
+            sync,
+            &trace_path,
+            |reader| read_message(reader),
+            send,
+        );
+        return;
+    }
     while let Some(message) = read_message(&mut reader) {
         let method = message.get("method").and_then(Value::as_str).unwrap_or("");
         match method {

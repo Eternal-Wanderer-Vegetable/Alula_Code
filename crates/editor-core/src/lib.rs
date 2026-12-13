@@ -15,7 +15,7 @@ use editor_buffer::{
     WordDeleteDirection, WordPartDirection,
 };
 use editor_lang::{SyntaxEngine, TextMateDocument, TextMateStop};
-use editor_lsp::LspServer;
+use editor_lsp::{normalize_uri, LspServer};
 
 pub mod ffi;
 mod file_links;
@@ -109,19 +109,21 @@ impl DocRegistry {
         version
     }
 
-    /// 校验 base_version 后按序应用 ops，返回应用后的新版本号。
-    /// 若文档挂接了 LSP，自动随发全量 didChange（docs/02 §3：MVP 用全量同步）。
+    /// Validate the entire batch before replacing authoritative text, then
+    /// send the same ordered operations to an attached language service.
     pub fn apply(&mut self, id: u64, base_version: u64, ops: &[TextOp]) -> Result<u64, ApplyError> {
         let buf = self.docs.get_mut(&id).ok_or(ApplyError::UnknownDoc)?;
         let current = buf.version();
         if current != base_version {
             return Err(ApplyError::VersionMismatch { current });
         }
-        buf.apply_ops(ops)?;
-        let version = buf.version();
+        let mut candidate = buf.clone();
+        candidate.apply_ops(ops)?;
+        let version = candidate.version();
+        *buf = candidate;
         if let (Some(uri), Some(lsp)) = (self.uris.get(&id), self.lsp.get(&id)) {
-            // 尽力而为：LSP 同步失败不影响编辑主链路
-            let _ = lsp.did_change_full(uri, version as i64, &buf.text());
+            // Language service failures must leave committed editor text intact.
+            let _ = lsp.did_change_document(uri, base_version, buf, ops);
         }
         Ok(version)
     }
@@ -165,12 +167,11 @@ impl DocRegistry {
             self.docs.insert(id, candidate);
         }
 
-        for (id, version) in &versions {
+        for (id, before, ops) in edits {
             if let (Some(uri), Some(lsp), Some(buffer)) =
                 (self.uris.get(id), self.lsp.get(id), self.docs.get(id))
             {
-                // LSP sync is best-effort, matching the existing single-document apply path.
-                let _ = lsp.did_change_full(uri, *version as i64, &buffer.text());
+                let _ = lsp.did_change_document(uri, *before, buffer, ops);
             }
         }
 
@@ -427,12 +428,16 @@ impl DocRegistry {
     }
 
     pub fn set_uri(&mut self, id: u64, uri: String) -> bool {
-        if self.docs.contains_key(&id) {
-            self.uris.insert(id, uri);
-            true
-        } else {
-            false
+        if !self.docs.contains_key(&id) {
+            return false;
         }
+        if let (Some(previous), Some(server)) = (self.uris.get(&id), self.lsp.get(&id)) {
+            if normalize_uri(previous) != normalize_uri(&uri) {
+                let _ = server.did_close(previous);
+            }
+        }
+        self.uris.insert(id, uri);
+        true
     }
 
     pub fn uri_of(&self, id: u64) -> Option<String> {
@@ -440,16 +445,32 @@ impl DocRegistry {
     }
 
     pub fn attach_lsp(&mut self, id: u64, server: Arc<LspServer>) -> bool {
-        if self.docs.contains_key(&id) {
-            self.lsp.insert(id, server);
-            true
-        } else {
-            false
+        if !self.docs.contains_key(&id) {
+            return false;
         }
+        if self
+            .lsp
+            .get(&id)
+            .is_some_and(|old| !Arc::ptr_eq(old, &server))
+        {
+            self.detach_lsp(id);
+        }
+        self.lsp.insert(id, server);
+        true
     }
 
     pub fn detach_lsp(&mut self, id: u64) -> bool {
-        self.lsp.remove(&id).is_some()
+        let Some(server) = self.lsp.remove(&id) else {
+            return false;
+        };
+        if let Some(uri) = self.uris.get(&id) {
+            let _ = server.did_close(uri);
+        }
+        true
+    }
+
+    pub(crate) fn text_buffer(&self, id: u64) -> Option<&TextBuffer> {
+        self.docs.get(&id)
     }
 
     pub fn lsp_of(&self, id: u64) -> Option<Arc<LspServer>> {
@@ -494,8 +515,8 @@ impl DocRegistry {
     pub fn close(&mut self, id: u64) -> bool {
         self.additional_views.remove(&id);
         self.textmate.release(id);
+        self.detach_lsp(id);
         self.uris.remove(&id);
-        self.lsp.remove(&id);
         self.docs.remove(&id).is_some()
     }
 

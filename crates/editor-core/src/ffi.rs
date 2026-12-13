@@ -277,6 +277,7 @@ struct PendingDefinition {
     request: LspPendingRequest,
     deadline: Instant,
     hierarchy_direction: Option<HierarchyDirection>,
+    hierarchy_parent_uri: Option<String>,
 }
 
 static PENDING_COMPLETIONS: OnceLock<Mutex<HashMap<u64, PendingCompletion>>> = OnceLock::new();
@@ -505,6 +506,33 @@ fn cancel_all_definitions() {
     LocationQuery::References.cancel_matching(|_| true);
     LocationQuery::Hierarchy.cancel_matching(|_| true);
     LocationQuery::DocumentSymbols.cancel_matching(|_| true);
+}
+
+fn strict_encoded_offset(
+    buffer: &editor_buffer::TextBuffer,
+    line: u64,
+    character: u64,
+    encoding: editor_buffer::PositionEncoding,
+) -> Option<usize> {
+    let offset = buffer.offset_at_encoded_position(line, character, encoding)?;
+    (buffer.encoded_position(offset, encoding) == Some((line, character))).then_some(offset)
+}
+
+fn normalize_semantic_token(
+    token: &mut SemanticToken,
+    buffer: &editor_buffer::TextBuffer,
+    encoding: editor_buffer::PositionEncoding,
+) -> Option<()> {
+    let line = u64::from(token.line);
+    let start = u64::from(token.start_character);
+    let end = start + u64::from(token.length);
+    let start_offset = strict_encoded_offset(buffer, line, start, encoding)?;
+    let end_offset = strict_encoded_offset(buffer, line, end, encoding)?;
+    let utf16 = editor_buffer::PositionEncoding::Utf16;
+    let (_, utf16_start) = buffer.encoded_position(start_offset, utf16)?;
+    token.start_character = u32::try_from(utf16_start).ok()?;
+    token.length = u32::try_from(end_offset.checked_sub(start_offset)?).ok()?;
+    Some(())
 }
 
 fn semantic_token_ranges(
@@ -2528,19 +2556,16 @@ pub extern "C" fn alula_doc_retain_view(id: u64) -> *mut c_char {
 #[no_mangle]
 pub extern "C" fn alula_doc_close(id: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
-        let (server, uri, removed) = {
+        let removed = {
             let mut reg = registry_lock();
             if reg.release_additional_view(id) {
                 return to_c_ptr(json!({ "ok": true, "removed": false }).to_string());
             }
-            (reg.lsp_of(id), reg.uri_of(id), reg.close(id))
+            reg.close(id)
         };
         cancel_completions_for_doc(id);
         cancel_semantic_tokens_for_doc(id);
         cancel_definitions_for_doc(id);
-        if let (Some(server), Some(uri)) = (server, uri) {
-            let _ = server.did_close(&uri);
-        }
         to_c_ptr(json!({ "ok": true, "removed": removed }).to_string())
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_close")))
@@ -2610,9 +2635,8 @@ pub extern "C" fn alula_lsp_stop(id: u64) -> *mut c_char {
         cancel_semantic_tokens_for_doc(id);
         cancel_definitions_for_doc(id);
         let server = registry_lock().detach_lsp(id);
-        // detach 只移除映射；进程由调用方通过返回值决定是否显式 shutdown。
-        // MVP 简化：registry 不再持有 Arc 后，shutdown 在此无引用可用——
-        // 因此 lsp_stop 的语义是「解除挂接」，进程随文档关闭/应用退出由 OS 回收。
+        // A detached document closes its server-side mirror. Other
+        // documents may still use the workspace process.
         to_c_ptr(json!({ "ok": true, "detached": server }).to_string())
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_stop")))
@@ -2657,11 +2681,10 @@ pub unsafe extern "C" fn alula_lsp_did_open(id: u64, language_id: *const c_char)
         let Some(server) = reg.lsp_of(id) else {
             return err_json("NoLsp", json!({ "id": id }));
         };
-        let Some((version, text)) = reg.content(id) else {
+        let Some(buffer) = reg.text_buffer(id) else {
             return err_json("UnknownDoc", json!({ "id": id }));
         };
-        drop(reg);
-        match server.did_open(&uri, &lang, version as i64, &text) {
+        match server.did_open_buffer(&uri, &lang, buffer) {
             Ok(()) => to_c_ptr(json!({ "ok": true }).to_string()),
             Err(e) => err_json("SendFailed", json!(e)),
         }
@@ -2685,7 +2708,6 @@ pub extern "C" fn alula_lsp_did_close(id: u64) -> *mut c_char {
         let Some(server) = reg.lsp_of(id) else {
             return to_c_ptr(json!({ "ok": true, "closed": false }).to_string());
         };
-        drop(reg);
         match server.did_close(&uri) {
             Ok(()) => to_c_ptr(json!({ "ok": true, "closed": true }).to_string()),
             Err(e) => err_json("SendFailed", json!(e)),
@@ -2983,7 +3005,7 @@ pub extern "C" fn alula_semantic_tokens_poll(request_id: u64) -> *mut c_char {
                             }),
                         );
                     }
-                    let decoded = match decode_semantic_tokens(&response, &pending.legend) {
+                    let mut decoded = match decode_semantic_tokens(&response, &pending.legend) {
                         Ok(decoded) => decoded,
                         Err(error) => return err_json("InvalidSemanticTokens", json!(error)),
                     };
@@ -2995,6 +3017,20 @@ pub extern "C" fn alula_semantic_tokens_poll(request_id: u64) -> *mut c_char {
                                 "limit": MAX_SEMANTIC_TOKENS_PER_DOCUMENT,
                             }),
                         );
+                    }
+                    let encoding = pending.server.position_encoding();
+                    if encoding != editor_buffer::PositionEncoding::Utf16 {
+                        let Some(buffer) = reg.text_buffer(pending.document_id) else {
+                            return err_json("UnknownDoc", json!(pending.document_id));
+                        };
+                        for token in &mut decoded {
+                            if normalize_semantic_token(token, buffer, encoding).is_none() {
+                                return err_json(
+                                    "InvalidSemanticTokens",
+                                    json!("invalid encoded token position"),
+                                );
+                            }
+                        }
                     }
                     let absolute = match semantic_token_ranges(&decoded, version, |line| {
                         reg.line_offset_utf16(pending.document_id, line)
@@ -3250,6 +3286,7 @@ fn start_location_query(
             request,
             deadline,
             hierarchy_direction: None,
+            hierarchy_parent_uri: None,
         },
     ) {
         Ok(id) => id,
@@ -3357,20 +3394,22 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
             });
             match query {
                 LocationQuery::Definition => {
-                    let targets = match extract_definition_targets(&response) {
+                    let mut targets = match extract_definition_targets(&response) {
                         Ok(targets) => targets,
                         Err(error) => return err_json(query.error_code(), json!(error)),
                     };
+                    pending.server.definition_targets_utf16(&mut targets);
                     reply["definition"] = json!(targets.first().map(|target| {
                         json!({ "uri": target.uri, "line": target.line, "character": target.character })
                     }));
                     reply["definitions"] = json!(targets);
                 }
                 LocationQuery::References => {
-                    let targets = match extract_reference_targets(&response) {
+                    let mut targets = match extract_reference_targets(&response) {
                         Ok(targets) => targets,
                         Err(error) => return err_json(query.error_code(), json!(error)),
                     };
+                    pending.server.definition_targets_utf16(&mut targets);
                     reply["references"] = json!(targets);
                 }
                 LocationQuery::DocumentSymbols => {
@@ -3385,24 +3424,12 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     let Some(uri) = reg.uri_of(pending.document_id) else {
                         return status("stale");
                     };
-                    let mut lines = HashMap::new();
+                    let Some(buffer) = reg.text_buffer(pending.document_id) else {
+                        return status("stale");
+                    };
+                    let encoding = pending.server.position_encoding();
                     let symbols = extract_document_symbols(&response, &uri, |line, character| {
-                        let id = pending.document_id;
-                        let boundary = match lines.entry(line) {
-                            std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
-                            std::collections::hash_map::Entry::Vacant(entry) => {
-                                let start = reg
-                                    .line_offset_utf16(id, usize::try_from(line).ok()?)?
-                                    .ok()?;
-                                entry.insert(reg.line_boundary_utf16(id, start.offset_utf16)?.ok()?)
-                            }
-                        };
-                        let offset = boundary
-                            .start_utf16
-                            .checked_add(usize::try_from(character).ok()?)?;
-                        (offset <= boundary.end_utf16
-                            && reg.line_col(id, offset) == Some((line, character)))
-                        .then_some(offset)
+                        strict_encoded_offset(buffer, line, character, encoding)
                     });
                     reply["symbols"] = match symbols {
                         Ok(symbols) => json!(symbols),
@@ -3410,11 +3437,16 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     };
                 }
                 LocationQuery::Hierarchy => {
-                    let entries =
+                    let mut entries =
                         match extract_hierarchy_entries(response, pending.hierarchy_direction) {
                             Ok(entries) => entries,
                             Err(error) => return err_json(query.error_code(), json!(error)),
                         };
+                    pending.server.hierarchy_entries_utf16(
+                        &mut entries,
+                        pending.hierarchy_direction,
+                        pending.hierarchy_parent_uri.as_deref(),
+                    );
                     reply["entries"] = json!(entries);
                 }
             }
@@ -3461,6 +3493,7 @@ pub extern "C" fn alula_document_symbols_start(id: u64, timeout_ms: u64) -> *mut
             request,
             deadline: Instant::now() + Duration::from_millis(timeout_ms.min(60_000)),
             hierarchy_direction: None,
+            hierarchy_parent_uri: None,
         };
         match queue_location_request(query, pending) {
             Ok(request_id) => to_c_ptr(
@@ -3682,10 +3715,11 @@ pub unsafe extern "C" fn alula_hierarchy_expand_start(
         if item_text.len() > MAX_HIERARCHY_ITEM_JSON_BYTES {
             return err_json("InvalidArgument", json!({"maxItemBytes": MAX_HIERARCHY_ITEM_JSON_BYTES}));
         }
-        let item = match serde_json::from_str(item_text) {
+        let item: serde_json::Value = match serde_json::from_str(item_text) {
             Ok(item) => item,
             Err(error) => return err_json("ParseError", json!(error.to_string())),
         };
+        let parent_uri = item.get("uri").and_then(|uri| uri.as_str()).map(str::to_owned);
         let query = LocationQuery::Hierarchy;
         let request = match server.hierarchy_children_async(direction, item) {
             Ok(Some(request)) => request,
@@ -3699,6 +3733,7 @@ pub unsafe extern "C" fn alula_hierarchy_expand_start(
             request,
             deadline: Instant::now() + Duration::from_millis(timeout_ms.min(60_000)),
             hierarchy_direction: Some(direction),
+            hierarchy_parent_uri: parent_uri,
         }) {
             Ok(id) => id,
             Err(reply) => return reply,
@@ -3776,6 +3811,7 @@ pub unsafe extern "C" fn alula_workspace_symbols_start(
                 request,
                 deadline,
                 hierarchy_direction: None,
+                hierarchy_parent_uri: None,
             },
         );
         to_c_ptr(
@@ -3818,7 +3854,8 @@ pub extern "C" fn alula_workspace_symbols_poll(request_id: u64) -> *mut c_char {
                 to_c_ptr(json!({"ok": true, "status": "stale"}).to_string())
             }
             Poll::Complete(pending, response) => match extract_workspace_symbols(&response) {
-                Ok(symbols) => {
+                Ok(mut symbols) => {
+                    pending.server.workspace_symbols_utf16(&mut symbols);
                     let items: Vec<_> = symbols.into_iter().map(|symbol| json!({
                         "name": symbol.name, "kind": symbol.kind, "uri": symbol.uri,
                         "line": symbol.line, "character": symbol.character,

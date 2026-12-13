@@ -1,0 +1,222 @@
+//! Convert positions at the server boundary. Backend and FFI callers use UTF-16.
+
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::Read;
+use std::path::PathBuf;
+
+use editor_buffer::{PositionEncoding, TextBuffer};
+use percent_encoding::percent_decode_str;
+use serde_json::Value;
+
+use crate::document_sync::{Position, Range};
+use crate::{normalize_uri, DefinitionTarget, LspServer, Shared, WorkspaceSymbolLocation};
+
+const MAX_FILE_BYTES: usize = 2 * 1024 * 1024;
+const MAX_FILES_PER_RESPONSE: usize = 16;
+
+fn file_path(uri: &str) -> Option<PathBuf> {
+    let file_uri = uri.strip_prefix("file://")?;
+    let (host, path) = file_uri.split_once('/')?;
+    if !host.is_empty() && !host.eq_ignore_ascii_case("localhost") {
+        return None;
+    }
+    let path = path.split(['?', '#']).next()?;
+    let path = format!("/{}", percent_decode_str(path).decode_utf8().ok()?);
+    #[cfg(windows)]
+    let path = {
+        // Remote UNC authorities are never fetched just to decode a range.
+        let bytes = path.as_bytes();
+        if !matches!(bytes, [b'/', drive, b':', b'/', ..] if drive.is_ascii_alphabetic()) {
+            return None;
+        }
+        path[1..].replace('/', "\\")
+    };
+    #[cfg(not(windows))]
+    if path.starts_with("//") {
+        return None;
+    }
+    let path = PathBuf::from(path);
+    path.is_absolute().then_some(path)
+}
+
+fn read_target(uri: &str) -> Option<TextBuffer> {
+    let path = file_path(uri)?;
+    let metadata = path.metadata().ok()?;
+    if !metadata.is_file() || metadata.len() > MAX_FILE_BYTES as u64 {
+        return None;
+    }
+    let mut data = Vec::new();
+    File::open(path)
+        .ok()?
+        .take(MAX_FILE_BYTES as u64 + 1)
+        .read_to_end(&mut data)
+        .ok()?;
+    if data.len() > MAX_FILE_BYTES {
+        return None;
+    }
+    Some(TextBuffer::open(
+        &editor_doc::decode_file(&data, None).ok()?.text,
+    ))
+}
+
+pub(crate) fn convert_position(
+    document: &TextBuffer,
+    position: Position,
+    from: PositionEncoding,
+    to: PositionEncoding,
+) -> Option<Position> {
+    let offset = document.offset_at_encoded_position(position.line, position.character, from)?;
+    let (line, character) = document.encoded_position(offset, to)?;
+    Some(Position { line, character })
+}
+
+pub(crate) struct PositionResolver<'a> {
+    shared: &'a Shared,
+    encoding: PositionEncoding,
+    files: HashMap<String, Option<TextBuffer>>,
+}
+
+impl<'a> PositionResolver<'a> {
+    pub(crate) fn new(shared: &'a Shared) -> Self {
+        Self {
+            shared,
+            encoding: shared.protocol.get().copied().unwrap_or_default().encoding,
+            files: HashMap::new(),
+        }
+    }
+
+    fn document(&mut self, uri: &str) -> Option<TextBuffer> {
+        let uri = normalize_uri(uri);
+        if let Some(open) = self.shared.documents.lock().ok()?.get(&uri) {
+            return Some(open.buffer.clone());
+        }
+        if let Some(cached) = self.files.get(&uri) {
+            return cached.clone();
+        }
+        if self.files.len() >= MAX_FILES_PER_RESPONSE {
+            return None;
+        }
+        let document = read_target(&uri);
+        self.files.insert(uri, document.clone());
+        document
+    }
+
+    fn range(
+        &mut self,
+        uri: &str,
+        range: Range,
+        from: PositionEncoding,
+        to: PositionEncoding,
+    ) -> Option<Range> {
+        if from == to {
+            return Some(range);
+        }
+        let document = self.document(uri)?;
+        let start = convert_position(&document, range.start, from, to)?;
+        let end = convert_position(&document, range.end, from, to)?;
+        ((start.line, start.character) <= (end.line, end.character)).then_some(Range { start, end })
+    }
+
+    pub(crate) fn utf16_range(&mut self, uri: &str, range: Range) -> Option<Range> {
+        self.range(uri, range, self.encoding, PositionEncoding::Utf16)
+    }
+
+    pub(crate) fn item(&mut self, item: &mut Value, to_utf16: bool) -> Option<()> {
+        if self.encoding == PositionEncoding::Utf16 {
+            return Some(());
+        }
+        let uri = item["uri"].as_str()?.to_owned();
+        let (from, to) = if to_utf16 {
+            (self.encoding, PositionEncoding::Utf16)
+        } else {
+            (PositionEncoding::Utf16, self.encoding)
+        };
+        let range = self.range(
+            &uri,
+            serde_json::from_value(item["range"].clone()).ok()?,
+            from,
+            to,
+        )?;
+        let selection = self.range(
+            &uri,
+            serde_json::from_value(item["selectionRange"].clone()).ok()?,
+            from,
+            to,
+        )?;
+        item["range"] = serde_json::to_value(range).ok()?;
+        item["selectionRange"] = serde_json::to_value(selection).ok()?;
+        Some(())
+    }
+}
+
+impl LspServer {
+    pub(crate) fn encode_request_position(&self, params: &mut Value) -> Result<(), String> {
+        let encoding = self.position_encoding();
+        let (Some(uri), Some(position)) = (
+            params.pointer("/textDocument/uri").and_then(Value::as_str),
+            params.get("position"),
+        ) else {
+            return Ok(());
+        };
+        if encoding == PositionEncoding::Utf16 {
+            return Ok(());
+        }
+        let document = self
+            .document_snapshot(uri)
+            .ok_or("document is not synchronized")?;
+        let position = serde_json::from_value(position.clone()).map_err(|e| e.to_string())?;
+        let position = convert_position(&document, position, PositionEncoding::Utf16, encoding)
+            .ok_or("request position does not land on a character boundary")?;
+        params["position"] = serde_json::to_value(position).map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    pub fn definition_targets_utf16(&self, targets: &mut Vec<DefinitionTarget>) {
+        let mut resolver = PositionResolver::new(&self.shared);
+        targets.retain_mut(|target| {
+            let Some(range) = resolver.utf16_range(
+                &target.uri,
+                Range {
+                    start: Position {
+                        line: target.line,
+                        character: target.character,
+                    },
+                    end: Position {
+                        line: target.end_line,
+                        character: target.end_character,
+                    },
+                },
+            ) else {
+                return false;
+            };
+            (target.line, target.character) = (range.start.line, range.start.character);
+            (target.end_line, target.end_character) = (range.end.line, range.end.character);
+            true
+        });
+    }
+
+    pub fn workspace_symbols_utf16(&self, symbols: &mut Vec<WorkspaceSymbolLocation>) {
+        let mut resolver = PositionResolver::new(&self.shared);
+        symbols.retain_mut(|symbol| {
+            let Some(range) = resolver.utf16_range(
+                &symbol.uri,
+                Range {
+                    start: Position {
+                        line: symbol.line,
+                        character: symbol.character,
+                    },
+                    end: Position {
+                        line: symbol.end_line,
+                        character: symbol.end_character,
+                    },
+                },
+            ) else {
+                return false;
+            };
+            (symbol.line, symbol.character) = (range.start.line, range.start.character);
+            (symbol.end_line, symbol.end_character) = (range.end.line, range.end.character);
+            true
+        });
+    }
+}
