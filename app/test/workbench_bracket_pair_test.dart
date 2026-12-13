@@ -326,7 +326,7 @@ void main() {
     expect(file.readAsStringSync(), edited);
   });
 
-  platformTest('Rust bracket input leaves plaintext files unchanged',
+  platformTest('Plaintext uses its bundled default bracket pairs',
       (tester) async {
     await _openFixture(
       tester,
@@ -335,7 +335,9 @@ void main() {
       extension: 'txt',
     );
     await _typeCharacter(tester, '(');
-    expect(_controller(tester).text, '');
+    expect(_controller(tester).text, '()');
+    expect(_controller(tester).selection,
+        const TextSelection.collapsed(offset: 1));
   });
 
   for (final platform in [

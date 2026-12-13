@@ -31,6 +31,57 @@ void main() {
     expect(_bootstrap.core!.abiVersion, expectedAbiVersion);
   }, skip: skip);
 
+  test('editing inspection preserves UTF-16 through the FFI', () {
+    const text = '\uFEFF😀{{"}} " // }}\r\n<!-- }} --> real }}';
+    final doc = _bootstrap.core!.openDoc(9239, text);
+    addTearDown(doc.close);
+    final result = doc.inspectEditing(
+      rules: {
+        'lineComment': '//',
+        'blockComment': {'open': '<!--', 'close': '-->'},
+        'quotes': [
+          {'open': '"', 'close': '"'},
+        ],
+        'brackets': [
+          {'open': '{{', 'close': '}}'},
+        ],
+      },
+      contextOffsets: [2, 7, 13, 23, text.length],
+      bracketOffset: 3,
+    );
+    expect(result?['contexts'], [null, 'string', 'comment', 'comment', 'code']);
+    expect(result?['matchingBrackets'], {
+      'open': [3, 5],
+      'close': [text.length - 2, text.length],
+    });
+    expect(doc.version, 1);
+  }, skip: skip);
+
+  test('editing inspection uses absolute offsets after a large prefix', () {
+    final text = '${'🦊' * 40000}\r\n(["x"])';
+    final start = text.length - 7;
+    final doc = _bootstrap.core!.openDoc(9240, text);
+    addTearDown(doc.close);
+    final result = doc.inspectEditing(
+      rules: {
+        'quotes': [
+          {'open': '"', 'close': '"'},
+        ],
+        'brackets': [
+          {'open': '(', 'close': ')'},
+          {'open': '[', 'close': ']'},
+        ],
+      },
+      contextOffsets: [start + 3, start + 5],
+      bracketOffset: start,
+    );
+    expect(result?['contexts'], ['string', 'code']);
+    expect(result?['matchingBrackets'], {
+      'open': [start, start + 1],
+      'close': [text.length - 1, text.length],
+    });
+  }, skip: skip);
+
   test('Rust FFI case conversion preserves full Unicode mappings and NUL', () {
     final core = _bootstrap.core!;
     expect(

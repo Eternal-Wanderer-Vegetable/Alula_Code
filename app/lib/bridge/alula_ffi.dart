@@ -199,6 +199,11 @@ class AlulaFfi {
           Pointer<Utf8> Function(Pointer<Utf8>)>(
     'alula_doc_toggle_line_comment',
   );
+  late final Pointer<Utf8> Function(Pointer<Utf8>) _inspectEditing =
+      lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
+          Pointer<Utf8> Function(Pointer<Utf8>)>(
+    'alula_doc_inspect_editing',
+  );
   late final Pointer<Utf8> Function(Pointer<Utf8>) _docToggleBlockComment =
       lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>)>(
@@ -764,15 +769,26 @@ class AlulaFfi {
   String docToggleLineCommentJson(
     int id,
     List<List<int>> selectionsUtf16,
-    String lineComment,
-  ) {
+    String lineComment, {
+    bool? noIndent,
+  }) {
     final request = jsonEncode({
       'id': id,
       'selections': selectionsUtf16,
       'lineComment': lineComment,
+      if (noIndent != null) 'noIndent': noIndent,
     }).toNativeUtf8();
     try {
       return _takeJson(_docToggleLineComment(request));
+    } finally {
+      malloc.free(request);
+    }
+  }
+
+  String docInspectEditingJson(Map<String, Object?> arguments) {
+    final request = jsonEncode(arguments).toNativeUtf8();
+    try {
+      return _takeJson(_inspectEditing(request));
     } finally {
       malloc.free(request);
     }
