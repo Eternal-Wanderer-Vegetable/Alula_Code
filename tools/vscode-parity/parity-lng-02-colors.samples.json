@@ -159,7 +159,23 @@
     "java-nested-type": "package example;\r\nclass Outer<T> {\r\n  static class Inner<U> {\r\n    /* note\r\n       close */\r\n    java.util.Map<String, java.util.List<U>> values;\r\n    int classy = 7;\r\n  }\r\n}\r\n",
     "java-nested-type-edited": "package example;\r\nclass Outer<T> {\r\n  static class Inner<U> {\r\n    /* note\r\n       close\r\n    java.util.Map<String, java.util.List<U>> values; */\r\n    int classy = 7;\r\n  }\r\n}\r\n",
     "vb-nested-type": "Namespace Demo\r\n  Class Outer(Of T)\r\n    Class Inner(Of U)\r\n      Dim result As Dictionary(Of String, List(Of U))\r\n      Function [Class](value As U) As String\r\n        Return $\"🦉 value {value}\"\r\n      End Function\r\n    End Class\r\n  End Class\r\nEnd Namespace\r\n",
-    "vb-nested-type-edited": "Namespace Demo\r\n  Class Outer(Of T)\r\n    Class Inner(Of U)\r\n      Dim result As Dictionary(Of String, _\r\n          List(Of U))\r\n      Function [Class](value As U) As String\r\n        Return $\"🦉 value {value}\"\r\n      End Function\r\n    End Class\r\n  End Class\r\nEnd Namespace\r\n"
+    "vb-nested-type-edited": "Namespace Demo\r\n  Class Outer(Of T)\r\n    Class Inner(Of U)\r\n      Dim result As Dictionary(Of String, _\r\n          List(Of U))\r\n      Function [Class](value As U) As String\r\n        Return $\"🦉 value {value}\"\r\n      End Function\r\n    End Class\r\n  End Class\r\nEnd Namespace\r\n",
+    "dockerfile-continuation": "# syntax=docker/dockerfile:1\r\nFROM alpine AS demo\r\nARG NAME=sample\r\nRUN printf \"%s\\n\" \"${NAME}\" \\\r\n    && printf \"%s\\n\" \"🦉\"\r\nCMD [\"printf\", \"%s\", \"done\"]\r\n",
+    "dockerfile-continuation-edited": "# syntax=docker/dockerfile:1\r\nFROM alpine AS demo\r\nARG NAME=sample\r\nRUN printf \"%s\\n\" \"${NAME}\" \\\r\n    && printf \"%s\\n\" \"🦉\" \\\r\n    && printf \"%s\\n\" \"continued\"\r\nCMD [\"printf\", \"%s\", \"done\"]\r\n",
+    "makefile-recipe-continuation": "SHELL := /bin/sh\r\nSOURCES = input.txt \\\r\n          owls.txt\r\n.PHONY: all\r\nall: $(SOURCES)\r\n\t@printf \"%s\\n\" \"$(word 1,$^)\" \\\r\n\t  \"$(word 2,$^)\"\r\n",
+    "makefile-recipe-continuation-edited": "SHELL := /bin/sh\r\nSOURCES = input.txt \\\r\n          owls.txt \\\r\n          field.txt\r\n.PHONY: all\r\nall: $(SOURCES)\r\n\t@printf \"%s\\n\" \"$(word 1,$^)\"\r\n\t@printf \"%s\\n\" \"$(word 2,$^)\"\r\n",
+    "diff-conflict-markers": "diff --git a/note.txt b/note.txt\r\n--- a/note.txt\r\n+++ b/note.txt\r\n@@ -1 +1,5 @@\r\n-old\r\n+<<<<<<< HEAD\r\n+local 🦉\r\n+=======\r\n+incoming\r\n+>>>>>>> branch\r\n<<<<<<< unprefixed\r\n",
+    "diff-conflict-markers-edited": "diff --git a/note.txt b/note.txt\r\n--- a/note.txt\r\n+++ b/note.txt\r\n@@ -1 +1 @@\r\n-old\r\n+resolved 🦉\r\n@@ -7,3 +7,0 @@\r\n-<<<<<<< HEAD\r\n-=======\r\n->>>>>>> branch\r\n<<<<<<< unprefixed\r\n",
+    "git-commit-message-diff": "Summarize the illustrated record 🦉\r\n\r\nKeep the original field labels.\r\n# Changes to be committed:\r\n#\tmodified:   note.txt\r\n#\tnew file:   source.txt\r\ndiff --git a/note.txt b/note.txt\r\n@@ -1 +1 @@\r\n-old\r\n+new\r\n",
+    "git-commit-message-diff-edited": "Summarize the illustrated record 🦉\r\n\r\nKeep the original field labels.\r\n# Changes to be committed:\r\n#\tmodified:   note.txt\r\n#\tnew file:   source.txt\r\n#\tdeleted:    draft.txt\r\ndiff --git a/note.txt b/note.txt\r\n@@ -1 +1,2 @@\r\n-old\r\n+new\r\n+extra\r\n",
+    "git-rebase-commands": "pick 0a1b2c3 Add example\r\nreword 1b2c3d4 Describe owl 🦉\r\nexec printf \"%s\\n\" done\r\nbreak\r\n# Marked commands\r\n",
+    "git-rebase-commands-edited": "pick 0a1b2c3 Add example\r\nexec printf \"%s\\n\" done\r\nfixup 1b2c3d4 Describe owl 🦉\r\nbreak\r\n# Marked commands\r\n",
+    "git-ignore-patterns": "# Local artifacts\r\n/build/**\r\n!/build/README.md\r\n\\#literal.txt\r\n*.log\r\n# Keep fixtures\r\n!test/*.log\r\n",
+    "git-ignore-patterns-edited": "# Local artifacts\r\n/build/**\r\n!/build/README.md\r\n# Keep fixtures\r\n\\#literal.txt\r\n*.log\r\n!test/*.log\r\n",
+    "log-levels": "2026-12-13 10:11:12.012 [INFO] Start 🦉\r\n2026-12-13 10:11:13.012 [DEBUG] attempt=1\r\n2026-12-13 10:11:14.012 [WARN] Item delayed\r\n2026-12-13 10:11:15.012 [ERROR] Missing field\r\nTrace: ended\r\n",
+    "log-levels-edited": "2026-12-13 10:11:12.012 [INFO] Start 🦉\r\n2026-12-13 10:11:13.012 [DEBUG] attempt=1\r\n2026-12-13 10:11:14.012 [WARN] Item delayed\r\n2026-12-13 10:11:15.012\r\n[ERROR] Missing field\r\nTrace: ended\r\n",
+    "search-result-path-lines": "# Query: start\\nfinish\r\n# Flags: RegExp CaseSensitive\r\n# ContextLines: 1\r\n# Including: src/**\r\n\r\nsrc/demo.ts:\r\n  10: /* start 🦉\r\n  11    finish */\r\n  12: const finished = true;\r\nlogs/output.txt:\r\n  24: finish\r\n",
+    "search-result-path-lines-edited": "# Query: start\\nfinish\r\n# Flags: RegExp CaseSensitive\r\n# ContextLines: 1\r\n# Including: src/**\r\n\r\nsrc/demo.ts:\r\n  10: /* start 🦉\r\n  11    finish\r\n  12: const finished = true; */\r\nlogs/output.txt:\r\n  24: finish\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
@@ -956,6 +972,92 @@
         "entity.name.function.asp",
         "meta.round-brackets",
         "string.quoted.double.asp"
+      ]
+    },
+    "extensions/docker/package.json#/contributes/grammars/0": {
+      "file": "dockerfile-continuation",
+      "editedFile": "dockerfile-continuation-edited",
+      "requiredLanguage": "dockerfile",
+      "requiredScopes": [
+        "keyword.other.special-method.dockerfile",
+        "constant.character.escaped.dockerfile",
+        "string.quoted.double.dockerfile"
+      ]
+    },
+    "extensions/make/package.json#/contributes/grammars/0": {
+      "file": "makefile-recipe-continuation",
+      "editedFile": "makefile-recipe-continuation-edited",
+      "requiredLanguage": "makefile",
+      "requiredScopes": [
+        "constant.character.escape.continuation.makefile",
+        "meta.scope.recipe.makefile",
+        "entity.name.function.target.makefile"
+      ]
+    },
+    "extensions/diff/package.json#/contributes/grammars/0": {
+      "file": "diff-conflict-markers",
+      "editedFile": "diff-conflict-markers-edited",
+      "requiredLanguage": "diff",
+      "requiredScopes": [
+        "meta.diff.range.unified",
+        "markup.inserted.diff",
+        "markup.deleted.diff"
+      ]
+    },
+    "extensions/git-base/package.json#/contributes/grammars/0": {
+      "file": "git-commit-message-diff",
+      "editedFile": "git-commit-message-diff-edited",
+      "requiredLanguage": "git-commit",
+      "requiredScopes": [
+        "meta.scope.subject.git-commit",
+        "markup.changed.git-commit",
+        "meta.embedded.diff.git-commit",
+        "markup.inserted.diff",
+        "markup.deleted.diff"
+      ]
+    },
+    "extensions/git-base/package.json#/contributes/grammars/1": {
+      "file": "git-rebase-commands",
+      "editedFile": "git-rebase-commands-edited",
+      "requiredLanguage": "git-rebase",
+      "requiredScopes": [
+        "support.function.git-rebase",
+        "constant.sha.git-rebase",
+        "meta.commit-message.git-rebase"
+      ]
+    },
+    "extensions/git-base/package.json#/contributes/grammars/2": {
+      "file": "git-ignore-patterns",
+      "editedFile": "git-ignore-patterns-edited",
+      "requiredLanguage": "ignore",
+      "requiredScopes": [
+        "comment.line.number-sign.ignore",
+        "source.ignore"
+      ]
+    },
+    "extensions/log/package.json#/contributes/grammars/0": {
+      "file": "log-levels",
+      "editedFile": "log-levels-edited",
+      "requiredLanguage": "log",
+      "requiredScopes": [
+        "log.date",
+        "log.info",
+        "log.debug",
+        "log.warning",
+        "log.error",
+        "log.verbose"
+      ]
+    },
+    "extensions/search-result/package.json#/contributes/grammars/0": {
+      "file": "search-result-path-lines",
+      "editedFile": "search-result-path-lines-edited",
+      "requiredLanguage": "search-result",
+      "requiredScopes": [
+        "meta.path.dirname.search",
+        "meta.path.basename.search",
+        "meta.resultLinePrefix.lineNumber.search",
+        "meta.resultLinePrefix.contextLinePrefix.search",
+        "comment.block.ts"
       ]
     }
   }

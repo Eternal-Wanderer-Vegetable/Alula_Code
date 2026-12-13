@@ -140,7 +140,15 @@ fn compile_declaration(
         let Some((_, source)) = ASSETS.iter().find(|(asset, _)| *asset == name) else {
             continue;
         };
-        let loaded = if name.ends_with(".json") {
+        let loaded = if scope == "text.git-commit" {
+            // Match vscode-textmate's end-of-input anchor on synthetic line
+            // breaks so the verbose commit diff stays open across lines.
+            registry.add_json(&source.replacen(
+                r#""end": "\\z""#,
+                r#""end": "$(?!\\n)(?<!\\n)""#,
+                1,
+            ))
+        } else if name.ends_with(".json") {
             registry.add_json(source)
         } else {
             registry.add_plist(source)
