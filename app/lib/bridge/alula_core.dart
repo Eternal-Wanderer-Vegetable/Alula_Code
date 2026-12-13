@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 65;
+const int expectedAbiVersion = 66;
 
 typedef SyntaxViewRequest = ({
   int docId,
@@ -1971,8 +1971,9 @@ class AlulaDoc {
   /// Resolve Code-OSS line-comment edits from the Rust-authoritative snapshot.
   DocumentLineCommentPlan toggleLineComment(
     List<DocumentDeleteRange> selectionsUtf16,
-    String lineComment,
-  ) {
+    String lineComment, {
+    bool? noIndent,
+  }) {
     if (selectionsUtf16.length > maxDocLineCommentSelections) {
       throw RangeError.range(
         selectionsUtf16.length,
@@ -1991,6 +1992,7 @@ class AlulaDoc {
           .map((selection) => [selection.startUtf16, selection.endUtf16])
           .toList(growable: false),
       lineComment,
+      noIndent: noIndent,
     );
     final result = jsonDecode(json) as Map<String, Object?>;
     if (result['ok'] != true) {
@@ -2011,6 +2013,22 @@ class AlulaDoc {
     }).toList(growable: false);
     version = result['version'] as int;
     return DocumentLineCommentPlan(version: version, edits: edits);
+  }
+
+  Map<String, Object?>? inspectEditing({
+    required Map<String, Object?> rules,
+    List<int> contextOffsets = const [],
+    int? bracketOffset,
+  }) {
+    final response = core._ffi.docInspectEditingJson({
+      'id': id,
+      'rules': rules,
+      'contextOffsets': contextOffsets,
+      if (bracketOffset != null) 'bracketOffset': bracketOffset,
+    });
+    final result = jsonDecode(response) as Map<String, Object?>;
+    if (result['ok'] != true) return null;
+    return result['inspection'] as Map<String, Object?>?;
   }
 
   /// Resolve Code-OSS block-comment edits from the Rust-authoritative snapshot.

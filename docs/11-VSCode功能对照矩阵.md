@@ -303,7 +303,7 @@
 |---|---|---|
 | LNG-01 / parity-lng-01 | 全部随附语言配置 | 90个源manifest中的74个language ID逐一映射；别名/扩展名/filename/firstLine正确。[清单复测](diagnostics/2026-12-12-p08/parity-lng-01-catalog.md) · [关联与文件生命周期复测](diagnostics/2026-12-12-p08/parity-lng-01-assoc.md) |
 | LNG-02 / parity-lng-02 | TextMate语法与嵌入注入 | 89个grammar条目全部有colorize fixture，HTML内JS/CSS/Markdown fence等不漏。[#383 语法注册与引用复测](diagnostics/2026-12-12-p08/parity-lng-02-grammar.md) [#384 逐行分词与增量复测](diagnostics/2026-12-12-p08/parity-lng-02-token.md) [#385 嵌入语言与注入语法复测](diagnostics/2026-12-12-p08/parity-lng-02-inject.md) [#386 词元着色与检查复测](diagnostics/2026-12-12-p08/parity-lng-02-paint.md) [#387 逐声明 colorize 对拍](diagnostics/2026-12-12-p08/parity-lng-02-colors.md) |
-| LNG-03 / parity-lng-03 | 语言配置与基础高亮 | 注释/括号/wordPattern/indent/fold/snippets及语言切换/文件关联正确 [#388 语言模式与配置关联](diagnostics/2026-12-12-p08/parity-lng-03-lang.md) |
+| LNG-03 / parity-lng-03 | 语言配置与基础高亮 | 注释/括号/wordPattern/indent/fold/snippets及语言切换/文件关联正确 [#388 语言模式与配置关联](diagnostics/2026-12-12-p08/parity-lng-03-lang.md) [#389 注释、括号与包围](diagnostics/2026-12-12-p08/parity-lng-03-comments.md) |
 | LNG-04 / parity-lng-04 | 自动语言检测和状态 | 本地识别/状态项/相关命令、错误与禁用设置，普通能力不按AI误排 |
 | LNG-05 / parity-lng-05 | provider注册与能力协商 | 按资源/语言/trust按需启动，位置编码/取消/版本/失序完整 |
 | LNG-06 / parity-lng-06 | Suggest和传统补全 | 排序/过滤/触发/commit chars/snippets/textEdit/additionalEdit/resolve和文档正确 |

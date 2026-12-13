@@ -315,6 +315,18 @@ impl DocRegistry {
             .map(|buffer| buffer.toggle_line_comment_utf16(selections_utf16, line_comment))
     }
 
+    pub fn toggle_configured_line_comment_utf16(
+        &self,
+        id: u64,
+        selections_utf16: &[(usize, usize)],
+        line_comment: &str,
+        no_indent: bool,
+    ) -> Option<Result<TextLineCommentPlan, BufferError>> {
+        self.docs.get(&id).map(|buffer| {
+            buffer.toggle_configured_line_comment_utf16(selections_utf16, line_comment, no_indent)
+        })
+    }
+
     /// Resolve a bounded Code-OSS toggle-block-comment plan against one document snapshot.
     pub fn toggle_block_comment_utf16(
         &self,

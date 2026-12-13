@@ -49,6 +49,7 @@ import 'package:window_manager/window_manager.dart';
 import '../bridge/alula_core.dart';
 import '../editor/bulk_edit_preview_surface.dart';
 import '../editor/bundled_language_associations.dart';
+import '../editor/bundled_language_editing.dart';
 import '../editor/configured_language_associations.dart';
 import '../editor/editor_minimap.dart';
 import '../editor/snapshot_compare_preview.dart';
@@ -335,27 +336,22 @@ const Map<String, String> _rustAutoClosingBracketPairs = {
   '[': ']',
   '{': '}',
 };
-const Map<String, String> _rustAutoClosingQuotePairs = {'"': '"'};
-const Map<String, String> _rustAutoClosingPairs = {
-  ..._rustAutoClosingBracketPairs,
-  ..._rustAutoClosingQuotePairs,
-};
-const Map<String, String> _rustSelectionSurroundingPairs = {'<': '>'};
 final RegExp _rustOnEnterCommentBefore = RegExp(r'^\s*//\s*\S|\s//\s+\S');
 final RegExp _rustOnEnterCommentAfter = RegExp(r'^(?!\s*$)');
-const String _rustAutoCloseBefore = ';:.,=}])> \t\n\r';
 const int _maxAutoClosedBracketMarkers = 10000;
 
 class _AutoClosedBracketMarker {
   _AutoClosedBracketMarker({
     required this.openOffsetUtf16,
     required this.closeOffsetUtf16,
+    required this.open,
     required this.close,
   });
 
   int openOffsetUtf16;
   int closeOffsetUtf16;
-  final String close;
+  final String open;
+  String close;
 }
 
 typedef _RustBracketDeletePlan = ({
@@ -4237,6 +4233,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _transposeLetters,
       shortcut: defaultTargetPlatform == TargetPlatform.macOS ? 'Ctrl+T' : null,
       enablement: 'editorTextFocus',
+    );
+    reg(
+      'editor.action.jumpToBracket',
+      '编辑器',
+      '转到匹配的括号',
+      () async => _goToConfiguredBracket(),
+      when: 'editorTextFocus',
+    );
+    reg(
+      'editor.action.selectToBracket',
+      '编辑器',
+      '选择到匹配的括号',
+      () async => _goToConfiguredBracket(select: true),
+      when: 'editorTextFocus',
     );
     reg(
       'editor.action.commentLine',
@@ -13797,6 +13807,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (mounted) setState(() => _statusDetail = '已在文档末尾插入换行');
   }
 
+  void _goToConfiguredBracket({bool select = false}) {
+    final doc = _active;
+    if (doc == null || doc.inputWindow.hasComposition) return;
+    final rules = _languageEditingRules(doc);
+    if (rules.brackets.isEmpty) return;
+    _flushInput(doc);
+    final caret = doc.selection.start;
+    final inspection = doc.doc.inspectEditing(
+      rules: rules.inspectionRules(matchBrackets: true),
+      bracketOffset: caret,
+    );
+    final match = inspection?['matchingBrackets'];
+    if (match is! Map<String, Object?>) return;
+    final open = (match['open'] as List).cast<int>();
+    final close = (match['close'] as List).cast<int>();
+    final onClose = caret >= close.first && caret <= close.last;
+    final selection = select
+        ? TextSelection(
+            baseOffset: onClose ? close.last : open.first,
+            extentOffset: onClose ? open.first : close.last,
+          )
+        : TextSelection.collapsed(offset: onClose ? open.first : close.first);
+    _setDocSelections(doc, [selection]);
+  }
+
   Future<void> _toggleLineComment() async {
     final doc = _active;
     if (doc == null) return;
@@ -13805,13 +13840,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
-    final languageId =
-        doc.path == null ? 'plaintext' : _languageIdOf(doc.path!);
-    final lineComment = switch (languageId) {
-      'rust' || 'typescript' => '//',
-      'python' => '#',
-      _ => null,
-    };
+    final rules = _languageEditingRules(doc);
+    final lineComment = rules.lineComment;
+    if (lineComment == null && rules.blockComment != null) {
+      return _toggleBlockComment(wholeLines: true);
+    }
     if (lineComment == null) {
       if (mounted) setState(() => _statusDetail = '当前语言没有配置行注释符');
       return;
@@ -13839,6 +13872,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
         ],
         lineComment,
+        noIndent: rules.lineCommentNoIndent,
       );
     } on AlulaException catch (error) {
       if (mounted) {
@@ -13966,7 +14000,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (mounted) setState(() => _statusDetail = '已切换行注释');
   }
 
-  Future<void> _toggleBlockComment() async {
+  DocumentDeleteRange _wholeLinesForBlockComment(
+    OpenDoc doc,
+    TextSelection selection,
+  ) {
+    final first = doc.doc.lineBoundary(selection.start);
+    final last = doc.doc.lineBoundary(selection.end);
+    final startText = _readDocumentRange(doc, first.startUtf16, first.endUtf16);
+    return DocumentDeleteRange(
+      startUtf16: first.startUtf16 + leadingIndentLength(startText),
+      endUtf16: last.endUtf16,
+    );
+  }
+
+  Future<void> _toggleBlockComment({bool wholeLines = false}) async {
     final doc = _active;
     if (doc == null) return;
     if (doc.inputWindow.hasComposition) {
@@ -13974,17 +14021,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
-    final languageId =
-        doc.path == null ? 'plaintext' : _languageIdOf(doc.path!);
-    final tokens = switch (languageId) {
-      'rust' ||
-      'typescript' ||
-      'typescriptreact' ||
-      'javascript' ||
-      'javascriptreact' =>
-        ('/*', '*/'),
-      _ => null,
-    };
+    final tokens = _languageEditingRules(doc).blockComment;
     if (tokens == null) {
       if (mounted) setState(() => _statusDetail = '当前语言没有配置块注释符');
       return;
@@ -14006,14 +14043,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       queried = doc.doc.toggleBlockComment(
         [
           for (final selection in selections)
-            DocumentDeleteRange(
-              startUtf16: selection.start,
-              endUtf16: selection.end,
-            ),
+            if (wholeLines)
+              _wholeLinesForBlockComment(doc, selection)
+            else
+              DocumentDeleteRange(
+                startUtf16: selection.start,
+                endUtf16: selection.end,
+              ),
         ],
-        tokens.$1,
-        tokens.$2,
-        insertSpace: true,
+        tokens.open,
+        tokens.close,
+        insertSpace: _languageEditingSetting(doc, 'editor.comments.insertSpace') != false,
       );
     } on AlulaException catch (error) {
       if (mounted) {
@@ -14083,8 +14123,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         extentOffset: mapped.endUtf16,
       ));
     }
-    final normalizedSelections = normalizeSelectionSet(mappedSelections);
-
     final forward = <TextOp>[];
     final inverse = <TextOp>[];
     for (final edit in queried.edits.reversed) {
@@ -14114,6 +14152,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       return;
     }
+    final normalizedSelections = normalizeSelectionSet(
+      wholeLines
+          ? [
+              for (final selection in selections)
+                selection.copyWith(
+                  baseOffset: mapWorkspaceEditOffset(selection.baseOffset, forward),
+                  extentOffset: mapWorkspaceEditOffset(selection.extentOffset, forward),
+                ),
+            ]
+          : mappedSelections,
+    );
     _recordDocumentOperations(
       doc,
       forward: forward,
@@ -15347,20 +15396,45 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _isLanguagePairInput(OpenDoc doc, String character) {
+    final rules = _languageEditingRules(doc);
+    return rules.surrounding.any((pair) => pair.open == character) ||
+        rules.autoClosing.any((pair) =>
+            pair.open.endsWith(character) || pair.close == character) ||
+        doc.selectionSet.any((selection) =>
+            selection.isCollapsed &&
+            doc._autoClosedBracketAt(selection.start, character) != null);
+  }
+
+  String _editingPrefix(OpenDoc doc, int caret, {int limit = 4096}) {
+    final line = doc.doc.lineBoundary(caret);
+    final start = math.max(line.startUtf16, caret - limit);
+    try {
+      return _readDocumentRange(doc, start, caret);
+    } on AlulaException catch (error) {
+      if (error.code != 'InvalidUtf16Offset' || start == caret) rethrow;
+      return _readDocumentRange(doc, start + 1, caret);
+    }
+  }
+
   Future<void> _applyRustBracketInput(String character) async {
     final doc = _active;
-    if (doc == null ||
-        doc.inputWindow.hasComposition ||
-        doc.path?.toLowerCase().endsWith('.rs') != true) {
-      return;
-    }
-
-    final autoCloser = _rustAutoClosingPairs[character];
-    final closer = autoCloser ?? _rustSelectionSurroundingPairs[character];
-    final isOpening = closer != null;
-    if (!isOpening && !_rustAutoClosingPairs.values.contains(character)) {
-      return;
-    }
+    if (doc == null || doc.inputWindow.hasComposition) return;
+    final rules = _languageEditingRules(doc);
+    final autoOpeners = rules.autoClosing
+        .where((pair) => pair.open.endsWith(character))
+        .toList()
+      ..sort((left, right) => right.open.length.compareTo(left.open.length));
+    final surroundMode = _languageEditingSetting(doc, 'editor.autoSurround');
+    final surrounding = rules.surrounding.where((pair) =>
+        pair.open == character &&
+        surroundMode != 'never' &&
+        (surroundMode != 'quotes' || isEditingQuote(character)) &&
+        (surroundMode != 'brackets' || !isEditingQuote(character))).firstOrNull;
+    final overtype = _languageEditingSetting(doc, 'editor.autoClosingOvertype');
+    final bracketClosing = _languageEditingSetting(doc, 'editor.autoClosingBrackets');
+    final quoteClosing = _languageEditingSetting(doc, 'editor.autoClosingQuotes');
+    final commentClosing = _languageEditingSetting(doc, 'editor.autoClosingComments');
 
     _flushInput(doc);
     final selections = normalizeSelectionSet(doc.selectionSet);
@@ -15384,103 +15458,121 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       int extentInReplacement,
       TextSelection original,
       bool skipExistingCloser,
-      bool addAutoClosedMarker,
-      int closeInReplacement,
+      EditorDelimiterPair? addedPair,
     })>[];
     var inspectedUtf16 = 0;
     try {
+      final contexts = autoOpeners.any((pair) => pair.notIn.isNotEmpty)
+          ? (doc.doc.inspectEditing(
+                rules: rules.inspectionRules(),
+                contextOffsets: selections.map((selection) => selection.start).toList(),
+              )?['contexts'] as List?)?.cast<String?>()
+          : null;
       for (var index = 0; index < selections.length; index++) {
         final selection = selections[index];
         final selectedLength = selection.end - selection.start;
-        if (selectedLength >
-            _undoHistoryBudget.maxTotalChars - inspectedUtf16) {
+        if (selectedLength > _undoHistoryBudget.maxTotalChars - inspectedUtf16) {
           throw StateError('选区超过单次操作上限');
         }
         inspectedUtf16 += selectedLength;
-
-        final removed = selection.isCollapsed
+        var end = selection.end;
+        var removed = selection.isCollapsed
             ? ''
             : _readDocumentRange(doc, selection.start, selection.end);
-        final nextCharacter = selection.end < totalUtf16
-            ? _readDocumentRange(doc, selection.end, selection.end + 1)
+        final next = selection.end < totalUtf16
+            ? doc.doc.readRange(selection.end, maxLenUtf16: 64).text
             : '';
-        if (character == '"' &&
-            selection.isCollapsed &&
-            nextCharacter == character &&
-            doc.hasAutoClosedBracketAt(selection.start, character)) {
-          plans.add((
-            start: selection.start,
-            end: selection.end,
-            replacement: '',
-            removed: '',
-            selectionIndex: index,
-            baseInReplacement: 1,
-            extentInReplacement: 1,
-            original: selection,
-            skipExistingCloser: true,
-            addAutoClosedMarker: false,
-            closeInReplacement: -1,
-          ));
-          continue;
-        }
-        if (isOpening) {
-          final wrapSelection = !selection.isCollapsed;
-          final mayAutoCloseInContext = autoCloser != null &&
-              (character != '"' ||
-                  _rustStringContextAt(doc, selection.start) ==
-                      RustStringContext.outside);
-          final canCloseBefore = nextCharacter.isEmpty ||
-              _rustAutoCloseBefore.contains(nextCharacter);
-          final alreadyHasCloser =
-              selection.isCollapsed && nextCharacter == closer;
-          final appendCloser = wrapSelection ||
-              (autoCloser != null &&
-                  mayAutoCloseInContext &&
-                  canCloseBefore &&
-                  !alreadyHasCloser);
-          final replacement = wrapSelection
-              ? '$character$removed$closer'
-              : appendCloser
-                  ? '$character$closer'
-                  : character;
-          plans.add((
-            start: selection.start,
-            end: selection.end,
-            replacement: replacement,
-            removed: removed,
-            selectionIndex: index,
-            baseInReplacement: wrapSelection
-                ? 1 + selection.baseOffset - selection.start
-                : character.length,
-            extentInReplacement: wrapSelection
-                ? 1 + selection.extentOffset - selection.start
-                : character.length,
-            original: selection,
-            skipExistingCloser: false,
-            addAutoClosedMarker: autoCloser != null && appendCloser,
-            closeInReplacement: autoCloser != null && appendCloser
-                ? replacement.length - 1
-                : -1,
-          ));
-          continue;
-        }
-
+        final trackedCloser = doc._autoClosedBracketAt(selection.start, character);
         final skipExistingCloser = selection.isCollapsed &&
-            nextCharacter == character &&
-            nextCharacter.isNotEmpty &&
-            doc.hasAutoClosedBracketAt(selection.start, character);
+            overtype != 'never' &&
+            next.startsWith(character) &&
+            ((trackedCloser != null && next.startsWith(trackedCloser.close)) ||
+                (overtype == 'always' &&
+                    rules.autoClosing.any((pair) => pair.close == character)));
+
+        EditorDelimiterPair? addedPair;
+        var replacement = character;
+        var baseInReplacement = character.length;
+        var extentInReplacement = character.length;
+        if (skipExistingCloser) {
+          replacement = '';
+        } else if (!selection.isCollapsed && surrounding != null) {
+          replacement = '${surrounding.open}$removed${surrounding.close}';
+          baseInReplacement = surrounding.open.length + selection.baseOffset - selection.start;
+          extentInReplacement = surrounding.open.length + selection.extentOffset - selection.start;
+          if (rules.autoClosing.any((pair) =>
+              pair.open == surrounding.open && pair.close == surrounding.close)) {
+            addedPair = surrounding;
+          }
+        } else if (selection.isCollapsed && autoOpeners.isNotEmpty) {
+          final before = _editingPrefix(doc, selection.start);
+          final opener = autoOpeners
+              .where((pair) =>
+                  before.endsWith(pair.open.substring(0, pair.open.length - character.length)))
+              .firstOrNull;
+          if (opener != null) {
+            final quote = isEditingQuote(character);
+            final comment = rules.blockComment?.open;
+            final strategy = quote
+                ? quoteClosing
+                : comment != null && opener.open.contains(comment)
+                    ? commentClosing
+                    : bracketClosing;
+            final context = contexts?[index];
+            final allowedContext = opener.notIn.isEmpty ||
+                (context != null &&
+                    !opener.notIn.any((kind) => kind.name == context) &&
+                    !(_documentLanguage(doc) == 'rust' &&
+                        opener.notIn.contains(EditingTokenKind.string) &&
+                        _rustStringContextAt(doc, selection.start) == RustStringContext.inside));
+            final afterSet = strategy == 'beforeWhitespace'
+                ? LanguageEditingRules.closingBeforeWhitespace
+                : rules.autoCloseBefore ??
+                    (quote
+                        ? LanguageEditingRules.closingBeforeQuotes
+                        : LanguageEditingRules.closingBeforeBrackets);
+            final consumesContainedCloser = trackedCloser == null
+                ? rules.autoClosing.where((pair) =>
+                      pair.open != opener.open &&
+                      opener.open.startsWith(pair.open) &&
+                      opener.close.endsWith(pair.close) &&
+                      next.startsWith(pair.close) &&
+                      doc.hasAutoClosedBracketAt(selection.start, pair.close)).firstOrNull
+                : null;
+            final beforePattern = opener.beforeText;
+            final allowedPrefix = beforePattern == null ||
+                RegExp(beforePattern, caseSensitive: !opener.ignoreCase, unicode: true)
+                    .hasMatch(before);
+            final afterWord = opener.open.length == 1 &&
+                (character == '"' || character == "'") &&
+                RegExp(r'[\p{L}\p{N}_]$', unicode: true).hasMatch(before);
+            if (strategy != 'never' &&
+                allowedContext &&
+                allowedPrefix &&
+                (strategy == 'always' || !afterWord) &&
+                (strategy == 'always' ||
+                    next.isEmpty ||
+                    (afterSet.contains(next[0]) && !next.startsWith(opener.close)))) {
+              addedPair = (open: opener.open, close: opener.close);
+              if (consumesContainedCloser != null) {
+                removed = consumesContainedCloser.close;
+                end += removed.length;
+              }
+              replacement = '$character${opener.close}';
+            }
+          }
+        }
         plans.add((
           start: selection.start,
-          end: selection.end,
-          replacement: skipExistingCloser ? '' : character,
+          end: end,
+          replacement: replacement,
           removed: removed,
           selectionIndex: index,
-          baseInReplacement: skipExistingCloser ? 1 : character.length,
-          extentInReplacement: skipExistingCloser ? 1 : character.length,
+          baseInReplacement: baseInReplacement,
+          extentInReplacement: extentInReplacement,
           original: selection,
           skipExistingCloser: skipExistingCloser,
-          addAutoClosedMarker: false,
-          closeInReplacement: -1,
+          addedPair: addedPair,
         ));
       }
     } on Object catch (error) {
@@ -15597,11 +15689,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final plan = plans[index];
       if (plan.skipExistingCloser) {
         doc.consumeAutoClosedBracketAt(mappedStarts[index], character);
-      } else if (plan.addAutoClosedMarker) {
+      } else if (plan.addedPair case (:final open, :final close)) {
         doc.addAutoClosedBracketMarker(
-          openOffsetUtf16: mappedStarts[index],
-          closeOffsetUtf16: mappedStarts[index] + plan.closeInReplacement,
-          close: _rustAutoClosingPairs[character]!,
+          openOffsetUtf16: mappedStarts[index] + character.length - open.length,
+          closeOffsetUtf16: mappedStarts[index] + plan.replacement.length - close.length,
+          open: open,
+          close: close,
         );
       }
     }
@@ -15616,15 +15709,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _setDocSelections(doc, orderedSelections, recordHistory: false);
     _onFindTextChanged();
     _syncCommandContext();
-    if (mounted) setState(() => _statusDetail = '已输入 Rust 括号');
+    if (mounted) setState(() => _statusDetail = '已输入配对字符');
   }
 
   _RustBracketBackspace? _rustBracketBackspacePlan(OpenDoc doc) {
-    if (doc.path?.toLowerCase().endsWith('.rs') != true ||
-        doc.inputWindow.hasComposition ||
-        doc.crossWindowSelection != null) {
+    if (doc.inputWindow.hasComposition || doc.crossWindowSelection != null) {
       return null;
     }
+    final rules = _languageEditingRules(doc);
+    final deleteMode = _languageEditingSetting(doc, 'editor.autoClosingDelete');
+    if (rules.autoClosing.isEmpty || deleteMode == 'never') return null;
 
     try {
       _flushInput(doc);
@@ -15643,17 +15737,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final caret = selection.extentOffset;
         if (caret <= 0 || caret >= totalUtf16) return null;
 
-        final pair = _readDocumentRange(doc, caret - 1, caret + 1);
-        if (pair.length != 2) return null;
-        final open = pair[0];
-        final close = pair[1];
-        if (_rustAutoClosingPairs[open] != close ||
-            !doc.hasAutoClosedBracketAt(caret, close)) {
-          return null;
-        }
+        final prefix = _editingPrefix(doc, caret, limit: 64);
+        final suffix = doc.doc.readRange(caret, maxLenUtf16: 64).text;
+        final tracked = doc._autoClosedBracketAt(caret, '');
+        final pair = rules.autoClosing.where((candidate) =>
+            prefix.endsWith(candidate.open) &&
+            suffix.startsWith(candidate.close) &&
+            (deleteMode == 'always' ||
+                (tracked != null &&
+                    tracked.open == candidate.open &&
+                    tracked.openOffsetUtf16 == caret - candidate.open.length &&
+                    tracked.close == candidate.close))).firstOrNull;
+        if (pair == null) return null;
         plans.add((
-          start: caret - 1,
-          removed: '$open$close',
+          start: caret - pair.open.length,
+          removed: '${pair.open}${pair.close}',
           selectionIndex: index,
           selection: selection,
         ));
@@ -15746,7 +15844,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _refreshSiblingViews(doc, forward);
     _onFindTextChanged();
     _syncCommandContext();
-    if (mounted) setState(() => _statusDetail = '已删除 Rust 自动配对括号');
+    if (mounted) setState(() => _statusDetail = '已删除自动配对字符');
   }
 
   Future<void> _cutCrossWindowSelection(OpenDoc doc) async {
@@ -29339,6 +29437,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  LanguageEditingRules _languageEditingRules(OpenDoc doc) =>
+      LanguageEditingRules.forLanguage(_documentLanguage(doc));
+
+  Object? _languageEditingSetting(OpenDoc doc, String key) =>
+      _currentExplorerSettings.configuration
+          .forResource(doc.uri)
+          .getValue(key, languageId: _documentLanguage(doc));
+
   String _documentLanguage(OpenDoc doc) =>
       doc._shared.languageOverride ??
       (doc._shared.detectedLanguage ??= _detectDocumentLanguage(doc));
@@ -33270,11 +33376,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !meta &&
             !alt &&
             !_overtypeMode &&
-            active.path?.toLowerCase().endsWith('.rs') == true &&
-            (_rustAutoClosingPairs.containsKey(character) ||
-                _rustAutoClosingPairs.values.contains(character) ||
-                character == '<')) {
-          unawaited(_applyRustBracketInput(character!));
+            character != null &&
+            _isLanguagePairInput(active, character)) {
+          unawaited(_applyRustBracketInput(character));
           return KeyEventResult.handled;
         }
         if (active != null &&
@@ -54326,6 +54430,12 @@ class _SharedOpenDocState {
       final open = mapOffset(marker.openOffsetUtf16);
       final close = mapOffset(marker.closeOffsetUtf16);
       if (open == null || close == null) return true;
+      if (mapOffset(marker.openOffsetUtf16 + marker.open.length - 1) !=
+              open + marker.open.length - 1 ||
+          mapOffset(marker.closeOffsetUtf16 + marker.close.length - 1) !=
+              close + marker.close.length - 1) {
+        return true;
+      }
       marker.openOffsetUtf16 = open;
       marker.closeOffsetUtf16 = close;
       return false;
@@ -54333,19 +54443,24 @@ class _SharedOpenDocState {
     autoClosedBracketMarkerVersion = doc.version;
   }
 
-  bool hasAutoClosedBracketAt(int offsetUtf16, String close) {
+  bool hasAutoClosedBracketAt(int offsetUtf16, String close) =>
+      _autoClosedBracketAt(offsetUtf16, close)?.close == close;
+
+  _AutoClosedBracketMarker? _autoClosedBracketAt(int offsetUtf16, String prefix) {
     if (autoClosedBracketMarkerVersion != doc.version) {
       autoClosedBracketMarkers.clear();
       autoClosedBracketMarkerVersion = doc.version;
-      return false;
+      return null;
     }
-    return autoClosedBracketMarkers.any((marker) =>
-        marker.closeOffsetUtf16 == offsetUtf16 && marker.close == close);
+    return autoClosedBracketMarkers.reversed.where((marker) =>
+        marker.closeOffsetUtf16 == offsetUtf16 &&
+        marker.close.startsWith(prefix)).firstOrNull;
   }
 
   void addAutoClosedBracketMarker({
     required int openOffsetUtf16,
     required int closeOffsetUtf16,
+    required String open,
     required String close,
   }) {
     if (autoClosedBracketMarkerVersion != doc.version) {
@@ -54358,13 +54473,20 @@ class _SharedOpenDocState {
     autoClosedBracketMarkers.add(_AutoClosedBracketMarker(
       openOffsetUtf16: openOffsetUtf16,
       closeOffsetUtf16: closeOffsetUtf16,
+      open: open,
       close: close,
     ));
   }
 
-  void consumeAutoClosedBracketAt(int offsetUtf16, String close) {
-    autoClosedBracketMarkers.removeWhere((marker) =>
-        marker.closeOffsetUtf16 == offsetUtf16 && marker.close == close);
+  void consumeAutoClosedBracketAt(int offsetUtf16, String typed) {
+    final marker = _autoClosedBracketAt(offsetUtf16, typed);
+    if (marker == null) return;
+    if (marker.close == typed) {
+      autoClosedBracketMarkers.remove(marker);
+    } else {
+      marker.closeOffsetUtf16 += typed.length;
+      marker.close = marker.close.substring(typed.length);
+    }
   }
 
   void retainView() {
@@ -54588,14 +54710,19 @@ class OpenDoc implements _EditorTabInput {
   bool hasAutoClosedBracketAt(int offsetUtf16, String close) =>
       _shared.hasAutoClosedBracketAt(offsetUtf16, close);
 
+  _AutoClosedBracketMarker? _autoClosedBracketAt(int offsetUtf16, String prefix) =>
+      _shared._autoClosedBracketAt(offsetUtf16, prefix);
+
   void addAutoClosedBracketMarker({
     required int openOffsetUtf16,
     required int closeOffsetUtf16,
+    required String open,
     required String close,
   }) =>
       _shared.addAutoClosedBracketMarker(
         openOffsetUtf16: openOffsetUtf16,
         closeOffsetUtf16: closeOffsetUtf16,
+        open: open,
         close: close,
       );
 

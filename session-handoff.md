@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-03 的 #389 将固定版 75 条语言规则接入注释和括号编辑。主要入口为 app/lib/editor/bundled_language_editing.dart、app/lib/workbench/workbench_page.dart 和 ABI 66。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-comments.md)
+
+- 下一会话先核对 #389 的关联 PR、CI、合并和 issue 关闭，再进入 #390。#387 与 #388 分别由 PR #477 与 #478 合入并自动关闭。阶段审查由 #470 承接。原生设备及有界分词差异见验收记录。
+
 P08 / LNG-03 的 #388 接通状态栏、共享语言选择与窗口作用域的文件关联。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-lang.md)
 
-- 下一会话先核对 #388 的关联 PR、CI、合并和 issue 关闭，再进入 #389 的语言配置规则。#387 已由 PR #477 合入，issue 已关闭。阶段审查由 #470 承接。
+- #388 已由 PR #478 合入并关闭。
 
 P08 / LNG-02 的 #387 增加逐声明 colorize 参考、Rust 和 Flutter 采集及差异报告。入口 `tools/vscode-parity/generate-textmate-scope-fixture.mjs --colorize`，证据及平台状态见[验收与复测](diagnostics/2026-12-12-p08/parity-lng-02-colors.md)。
 

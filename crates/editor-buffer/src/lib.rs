@@ -1771,15 +1771,28 @@ impl TextBuffer {
         selections_utf16: &[(usize, usize)],
         line_comment: &str,
     ) -> Result<TextLineCommentPlan, BufferError> {
+        if line_comment.ends_with(' ') {
+            return Err(BufferError::InvalidLineCommentToken);
+        }
+        self.toggle_configured_line_comment_utf16(selections_utf16, line_comment, false)
+    }
+
+    pub fn toggle_configured_line_comment_utf16(
+        &self,
+        selections_utf16: &[(usize, usize)],
+        line_comment: &str,
+        no_indent: bool,
+    ) -> Result<TextLineCommentPlan, BufferError> {
         if selections_utf16.len() > MAX_LINE_COMMENT_SELECTIONS {
             return Err(BufferError::LineCommentCountTooLarge {
                 requested: selections_utf16.len(),
                 max: MAX_LINE_COMMENT_SELECTIONS,
             });
         }
-        if line_comment.is_empty()
+        let visible_token = line_comment.trim_end_matches(' ');
+        if visible_token.is_empty()
             || line_comment.encode_utf16().count() > MAX_LINE_COMMENT_TOKEN_UTF16
-            || !line_comment
+            || !visible_token
                 .bytes()
                 .all(|byte| (0x21..=0x7e).contains(&byte))
         {
@@ -1869,6 +1882,9 @@ impl TextBuffer {
                 if !blank {
                     only_whitespace_lines = false;
                 }
+                if no_indent {
+                    comment_offset_char = 0;
+                }
                 let marker_end_char = comment_offset_char + line_comment_chars;
                 let commented = marker_end_char <= content.len_chars()
                     && content
@@ -1957,7 +1973,7 @@ impl TextBuffer {
                 && token.encode_utf16().count() <= MAX_BLOCK_COMMENT_TOKEN_UTF16
                 && token.bytes().all(|byte| (0x21..=0x7e).contains(&byte))
         };
-        if !valid_token(start_token) || !valid_token(end_token) {
+        if !valid_token(start_token) || !(end_token == " " || valid_token(end_token)) {
             return Err(BufferError::InvalidBlockCommentToken);
         }
 

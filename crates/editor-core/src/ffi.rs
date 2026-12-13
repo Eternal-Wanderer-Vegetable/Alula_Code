@@ -26,6 +26,7 @@ use editor_buffer::{
     LineDeleteDirection, NumberAdjustmentError, TextOp, WordDeleteDirection, WordPartDirection,
 };
 use editor_doc::{LineEnding, TextEncoding, TextFileOptions};
+use editor_lang::{inspect_editing, EditingRules, MAX_EDITING_UTF16};
 use editor_lsp::{
     decode_semantic_tokens, extract_completion_labels, extract_definition_targets,
     extract_document_symbols, extract_hierarchy_entries, extract_reference_targets,
@@ -43,7 +44,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 65;
+pub const ALULA_ABI_VERSION: u32 = 66;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -226,6 +227,18 @@ struct LineCommentInput {
     id: u64,
     selections: Vec<[u64; 2]>,
     line_comment: String,
+    #[serde(default)]
+    no_indent: Option<bool>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct EditingInspectionInput {
+    id: u64,
+    #[serde(default)]
+    context_offsets: Vec<usize>,
+    bracket_offset: Option<usize>,
+    rules: EditingRules,
 }
 
 #[derive(Deserialize)]
@@ -1793,7 +1806,17 @@ pub unsafe extern "C" fn alula_doc_toggle_line_comment(request_json: *const c_ch
         };
 
         let registry = registry_lock();
-        match registry.toggle_line_comment_utf16(input.id, &selections, &input.line_comment) {
+        let plan = if let Some(no_indent) = input.no_indent {
+            registry.toggle_configured_line_comment_utf16(
+                input.id,
+                &selections,
+                &input.line_comment,
+                no_indent,
+            )
+        } else {
+            registry.toggle_line_comment_utf16(input.id, &selections, &input.line_comment)
+        };
+        match plan {
             None => err_json("UnknownDoc", json!({ "id": input.id })),
             Some(Ok(plan)) => to_c_ptr(
                 json!({
@@ -1832,6 +1855,89 @@ pub unsafe extern "C" fn alula_doc_toggle_line_comment(request_json: *const c_ch
         }
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_toggle_line_comment")))
+}
+
+/// Inspect a bounded Rust document prefix for editor token context and a matching bracket pair.
+///
+/// # Safety
+/// request_json must point to a valid NUL-terminated UTF-8 C string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_doc_inspect_editing(request_json: *const c_char) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let request = match read_c_str(request_json) {
+            Ok(request) if request.len() <= 512 * 1024 => request,
+            Ok(_) => {
+                return err_json(
+                    "InvalidArgument",
+                    json!("Editing inspection request is too large"),
+                )
+            }
+            Err(error) => return error,
+        };
+        let input: EditingInspectionInput = match serde_json::from_str(request) {
+            Ok(input) => input,
+            Err(error) => return err_json("InvalidArgument", json!(error.to_string())),
+        };
+        if input.context_offsets.len() > editor_buffer::MAX_LINE_COMMENT_SELECTIONS
+            || !input.rules.is_bounded()
+        {
+            return err_json(
+                "InvalidArgument",
+                json!("Editing inspection rules or offsets exceed limits"),
+            );
+        }
+        let registry = registry_lock();
+        let length = match registry.read_range(input.id, 0, 0) {
+            Some(Ok(snapshot)) => snapshot.total_utf16_length,
+            Some(Err(error)) => return err_json("InvalidRange", json!(error.to_string())),
+            None => return err_json("UnknownDoc", json!({ "id": input.id })),
+        };
+        let origin = input
+            .context_offsets
+            .iter()
+            .copied()
+            .chain(input.bracket_offset)
+            .filter(|&offset| offset <= length)
+            .min()
+            .unwrap_or(0)
+            .saturating_sub(MAX_EDITING_UTF16 / 2);
+        let (origin, snapshot) = match registry.read_range(input.id, origin, MAX_EDITING_UTF16) {
+            Some(Err(BufferError::InvalidUtf16Offset { .. })) if origin > 0 => (
+                origin - 1,
+                registry.read_range(input.id, origin - 1, MAX_EDITING_UTF16),
+            ),
+            result => (origin, result),
+        };
+        let snapshot = match snapshot {
+            Some(Ok(snapshot)) => snapshot,
+            Some(Err(error)) => return err_json("InvalidRange", json!(error.to_string())),
+            None => return err_json("UnknownDoc", json!({ "id": input.id })),
+        };
+        drop(registry);
+        let local_offsets = input
+            .context_offsets
+            .iter()
+            .map(|&offset| offset.checked_sub(origin).unwrap_or(usize::MAX))
+            .collect::<Vec<_>>();
+        let inspection = inspect_editing(
+            &snapshot.text,
+            &input.rules,
+            &local_offsets,
+            input
+                .bracket_offset
+                .and_then(|offset| offset.checked_sub(origin)),
+        )
+        .map(|mut inspection| {
+            if let Some(pair) = &mut inspection.matching_brackets {
+                for offset in pair.open.iter_mut().chain(&mut pair.close) {
+                    *offset += origin;
+                }
+            }
+            inspection
+        });
+        to_c_ptr(json!({ "ok": true, "inspection": inspection }).to_string())
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_inspect_editing")))
 }
 
 /// Resolve a bounded Code-OSS toggle-block-comment edit plan for absolute UTF-16
@@ -4334,7 +4440,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 65);
+        assert_eq!(alula_abi_version(), 66);
     }
 
     #[test]
