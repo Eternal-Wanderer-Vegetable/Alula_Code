@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-04 的 #392 接入固定版离线模型、按需加载和取消。主要入口为 app/lib/editor/local_language_detection.dart、crates/editor-lang/src/language_detection.rs 和 ABI 69。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-04-detect.md)
+
+- 下一步先核对 #392 的关联 PR、CI、合并和关闭，再处理 #393 的状态与命令交付。阶段审查由 #470 承接。
+
 P08 / LNG-03 的 #391 完成文件模板语言、嵌入光标片段及 Profile 来源复测。工作台入口 app/lib/workbench/workbench_page.dart，Rust ABI 68 点查询位于 crates/editor-core/src/ffi.rs。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-snip.md)
 
-- 下一会话先核对 #391 的关联 PR、CI、合并和关闭，再进入 #392。PR #480 已合并并关闭 #390。阶段审查由 #470 承接。
+- #391 已由 [PR #481](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/481) 合入并关闭。
 
 P08 / LNG-03 的 #390 完成随附词边界、回车、重缩进与折叠入口。主要路径是 app/lib/editor/language_document_rules.dart、工作台编辑命令和 Rust ABI 67。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-indent.md)
 

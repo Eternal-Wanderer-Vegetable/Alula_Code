@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-04 / feat-030 本地自动语言检测（Issue #392）
+
+- 固定版量化模型按编辑器前缀离线判断，识别结果遵循语言设置及文档版本。覆盖 13 个固定版输入、快速切换、手动模式、资源缺失和禁用。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-04-detect.md)
+
 ### P08 LNG-03 / feat-030 文件模板与嵌入语言片段（Issue #391）
 
 - 模板将选择的语言应用到共享文档；片段候选跟随光标内层语言与 Profile。复测 HTML、Markdown、TSX、无标题文档及 17 条随附贡献。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-03-snip.md)

@@ -1111,6 +1111,28 @@ class AlulaFfi {
     }
   }
 
+  late final _detectLocalLanguages = lib.lookupFunction<
+      Pointer<Utf8> Function(Pointer<Uint8>, Size, Pointer<Uint8>, Size),
+      Pointer<Utf8> Function(Pointer<Uint8>, int, Pointer<Uint8>, int)>(
+    'alula_detect_local_languages',
+  );
+
+  String detectLocalLanguagesJson(String sample, Uint8List weights) {
+    final sampleBytes = utf8.encode(sample);
+    final samplePointer = malloc<Uint8>(sampleBytes.length);
+    final weightsPointer = malloc<Uint8>(weights.length);
+    try {
+      samplePointer.asTypedList(sampleBytes.length).setAll(0, sampleBytes);
+      weightsPointer.asTypedList(weights.length).setAll(0, weights);
+      return _takeJson(_detectLocalLanguages(
+        samplePointer, sampleBytes.length, weightsPointer, weights.length,
+      ));
+    } finally {
+      malloc.free(weightsPointer);
+      malloc.free(samplePointer);
+    }
+  }
+
   String symbolsJson(int id) => _takeJson(_symbols(id));
 
   String wsStatJson(String path) {
