@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-08 / feat-030 语义引用与 Peek（Issue #413）
+
+- Windows 原生和工作台验证别名、作用域、仅用法、侧开、删除、取消及重查。验证 2305 条引用全部可达，显示部分无法定位的条数。另记录实际 rust-analyzer 语义行为。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-refs.md)
+
 ### P08 LNG-08 / feat-030 四类符号导航（Issue #412）
 
 - Windows 工作台和真实协议夹具验证定义、声明、实现、类型定义、只读打开、滚动与回退。保留完整链接范围并拒绝目标修改前的结果。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-nav.md)

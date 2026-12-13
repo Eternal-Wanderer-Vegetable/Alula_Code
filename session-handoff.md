@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-08 的 #413 补齐仅用法、资源分组及大结果导航，显示无法定位的条数，ABI 77。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-refs.md)
+
+- 首步核对 #413 的关联 PR、精确提交 CI、合并和关闭，再进入 #414。阶段审查见 #470。
+- 关键入口为 app/lib/workbench/definition_peek.dart、app/lib/workbench/workbench_page.dart、crates/editor-lsp/src/positions.rs 和 crates/editor-core/src/ffi.rs。
+
 P08 / LNG-08 的 #412 保留完整目标范围和选中范围，核对四类导航、只读目标及过期位置，ABI 76。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-nav.md)
 
-- 首步核对 #412 关联 PR、精确提交 CI、合并和关闭，再进入 #413。阶段审查见 #470。
+- #412 已由 [PR #502](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/502) 合入并关闭。
 - 关键入口为 app/lib/workbench/definition_peek.dart、app/lib/workbench/workbench_page.dart、crates/editor-lsp/src/positions.rs 和 crates/editor-core/src/ffi.rs。
 
 P08 / LNG-07 的 #411 接通参数提示、重载、Markdown 文档与代理对安全的签名标签，ABI 75。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-signature.md)

@@ -285,6 +285,46 @@ fn navigator_target(method: &str, params: &Value) -> Value {
     }
 }
 
+fn reference_fixture_result(params: &Value) -> Value {
+    let Some((parent, _)) = params["textDocument"]["uri"]
+        .as_str()
+        .and_then(|uri| uri.rsplit_once('/'))
+    else {
+        return Value::Null;
+    };
+    let location = |file: &str, line, start, end| {
+        json!({
+            "uri": format!("{parent}/{file}"),
+            "range": {
+                "start":{"line":line,"character":start},
+                "end":{"line":line,"character":end}
+            }
+        })
+    };
+    match params["position"]["line"].as_u64() {
+        Some(1) => json!((0..2305)
+            .map(|line| location("many.rs", line, 8, 12))
+            .collect::<Vec<_>>()),
+        Some(2) => {
+            let mut entries = (0..22)
+                .rev()
+                .map(|index| location(&format!("wide_{index:02}.rs"), 0, 8, 12))
+                .collect::<Vec<_>>();
+            entries.insert(10, location("missing.rs", 0, 8, 12));
+            json!(entries)
+        }
+        Some(0 | 3) => {
+            let side = location("alias.rs", 1, 4, 9);
+            let mut locations = vec![location("source.rs", 0, 13, 18), side.clone(), side];
+            if params["context"]["includeDeclaration"] == true {
+                locations.push(location("origin.rs", 0, 7, 11));
+            }
+            json!(locations)
+        }
+        _ => Value::Null,
+    }
+}
+
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let trace_path = PathBuf::from(args.next().expect("trace path argument"));
@@ -317,6 +357,7 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let reference_list = option.as_deref() == Some(std::ffi::OsStr::new("reference-list"));
     let navigation_list = option.as_deref() == Some(std::ffi::OsStr::new("navigation-list"));
     let signature_list = option.as_deref() == Some(std::ffi::OsStr::new("signature-list"));
     let mut signature_text = String::new();
@@ -375,7 +416,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -847,6 +888,25 @@ fn main() {
                     send(json!({"jsonrpc": "2.0", "id": id, "result": result}));
                 });
             }
+            "textDocument/references" if reference_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let delayed = params["position"]["line"] == 3;
+                let result = reference_fixture_result(params);
+                let id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if delayed {
+                        let release = trace_path.with_extension("reference-release");
+                        let deadline = Instant::now() + Duration::from_secs(5);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "references delayed reply");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
+                });
+            }
             "textDocument/references" => {
                 let params = &message["params"];
                 trace(&trace_path, &format!("{method} {params}"));
@@ -874,7 +934,10 @@ fn main() {
                 };
                 let result = match position["character"].as_u64() {
                     Some(0) => Value::Null,
-                    Some(3) => json!(vec![usage("file:///workspace/target.rs", 1, 2); 2001]),
+                    Some(3) => json!(vec![
+                        usage("file:///workspace/target.rs", 1, 2);
+                        editor_lsp::MAX_REFERENCE_RESULTS + 1
+                    ]),
                     _ => {
                         let mut locations = vec![
                             usage("file:///workspace/target.rs", 1, 2),

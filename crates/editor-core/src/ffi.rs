@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 76;
+pub const ALULA_ABI_VERSION: u32 = 77;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3827,7 +3827,9 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                         Ok(targets) => targets,
                         Err(error) => return err_json(query.error_code(), json!(error)),
                     };
-                    pending.server.definition_targets_utf16(&mut targets);
+                    let received = response.as_array().map_or(0, Vec::len);
+                    pending.server.reference_targets_utf16(&mut targets);
+                    reply["unavailableCount"] = json!(received - targets.len());
                     reply["references"] = json!(targets);
                 }
                 LocationQuery::DocumentSymbols => {
@@ -5109,7 +5111,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 76);
+        assert_eq!(alula_abi_version(), 77);
     }
 
     #[test]
