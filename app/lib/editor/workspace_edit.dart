@@ -17,11 +17,30 @@ class WorkspaceTextRange {
   final WorkspaceTextPosition end;
 }
 
+class WorkspaceEditAnnotation {
+  const WorkspaceEditAnnotation({
+    required this.id,
+    required this.label,
+    this.description,
+    this.needsConfirmation = false,
+  });
+
+  final String id;
+  final String label;
+  final String? description;
+  final bool needsConfirmation;
+}
+
 class WorkspaceTextEdit {
-  const WorkspaceTextEdit({required this.range, required this.newText});
+  const WorkspaceTextEdit({
+    required this.range,
+    required this.newText,
+    this.annotation,
+  });
 
   final WorkspaceTextRange range;
   final String newText;
+  final WorkspaceEditAnnotation? annotation;
 }
 
 class WorkspaceDocumentEdit {
@@ -39,6 +58,118 @@ class WorkspaceDocumentEdit {
 class WorkspaceEdit {
   const WorkspaceEdit(this.documents, {this.transactionId});
 
+  /// Decodes the text portion of LSP WorkspaceEdit. Positions at this
+  /// boundary are UTF-16, including for previously unopened documents.
+  factory WorkspaceEdit.fromLspJson(Map<String, Object?> value) {
+    Map<String, Object?> object(Object? source, String field) {
+      if (source is Map<String, Object?>) return source;
+      throw WorkspaceEditException('Invalid workspace edit field: $field.');
+    }
+
+    WorkspaceTextPosition position(Object? source) {
+      final fields = object(source, 'position');
+      final line = fields['line'];
+      final character = fields['character'];
+      if (line is! int ||
+          character is! int ||
+          line < 0 ||
+          character < 0 ||
+          line > 0x7fffffff ||
+          character > 0x7fffffff) {
+        throw const WorkspaceEditException('Invalid workspace edit position.');
+      }
+      return WorkspaceTextPosition(line, character);
+    }
+
+    final annotations = value.containsKey('changeAnnotations')
+        ? object(value['changeAnnotations'], 'changeAnnotations')
+        : const <String, Object?>{};
+    final parsedAnnotations = <String, WorkspaceEditAnnotation>{};
+    WorkspaceEditAnnotation annotation(String id) =>
+        parsedAnnotations.putIfAbsent(id, () {
+          final fields = object(annotations[id], 'changeAnnotations.$id');
+          final label = fields['label'];
+          final description = fields['description'];
+          final confirmation = fields['needsConfirmation'];
+          if (label is! String ||
+              label.trim().isEmpty ||
+              (description != null && description is! String) ||
+              (confirmation != null && confirmation is! bool)) {
+            throw WorkspaceEditException(
+                'Invalid workspace edit annotation: $id.');
+          }
+          return WorkspaceEditAnnotation(
+            id: id,
+            label: label,
+            description: description as String?,
+            needsConfirmation: confirmation == true,
+          );
+        });
+
+    List<WorkspaceTextEdit> edits(Object? source) {
+      if (source is! List) {
+        throw const WorkspaceEditException('Invalid workspace text edit list.');
+      }
+      return List.unmodifiable(source.map((entry) {
+        final fields = object(entry, 'text edit');
+        final range = object(fields['range'], 'range');
+        final text = fields['newText'];
+        final annotationId = fields['annotationId'];
+        if (text is! String ||
+            (fields.containsKey('annotationId') && annotationId is! String)) {
+          throw const WorkspaceEditException('Invalid workspace text edit.');
+        }
+        return WorkspaceTextEdit(
+          range: WorkspaceTextRange(
+            start: position(range['start']),
+            end: position(range['end']),
+          ),
+          newText: text,
+          annotation: annotationId is String ? annotation(annotationId) : null,
+        );
+      }));
+    }
+
+    final documents = <WorkspaceDocumentEdit>[];
+    if (value.containsKey('documentChanges')) {
+      final changes = value['documentChanges'];
+      if (changes is! List) {
+        throw const WorkspaceEditException('Invalid documentChanges list.');
+      }
+      for (final change in changes) {
+        final fields = object(change, 'documentChanges entry');
+        if (fields.containsKey('kind')) {
+          throw const WorkspaceEditException(
+            'This workspace review only supports text edits.',
+          );
+        }
+        final document = object(fields['textDocument'], 'textDocument');
+        final uri = document['uri'];
+        final version = document['version'];
+        if (uri is! String ||
+            uri.isEmpty ||
+            (version != null &&
+                (version is! int || version < 0 || version > 0x7fffffff))) {
+          throw const WorkspaceEditException(
+              'Invalid workspace edit document.');
+        }
+        documents.add(WorkspaceDocumentEdit(
+          uri: uri,
+          version: version as int?,
+          edits: edits(fields['edits']),
+        ));
+      }
+    } else if (value.containsKey('changes')) {
+      for (final entry in object(value['changes'], 'changes').entries) {
+        documents.add(WorkspaceDocumentEdit(
+          uri: entry.key,
+          edits: edits(entry.value),
+        ));
+      }
+    }
+    return WorkspaceEdit(List.unmodifiable(documents));
+  }
+
   final List<WorkspaceDocumentEdit> documents;
   final String? transactionId;
 }
@@ -50,6 +181,7 @@ class WorkspaceDocumentSnapshot {
     required this.version,
     required this.text,
     this.writable = true,
+    this.isOpen = true,
   });
 
   final int id;
@@ -57,6 +189,7 @@ class WorkspaceDocumentSnapshot {
   final int version;
   final String text;
   final bool writable;
+  final bool isOpen;
 }
 
 class PlannedWorkspaceDocumentEdit {
@@ -168,6 +301,11 @@ class WorkspaceEditPlanner {
       }
       if (!snapshot.writable) {
         throw WorkspaceEditException('Document is read-only: ${document.uri}');
+      }
+      if (document.version != null && !snapshot.isOpen) {
+        throw WorkspaceEditException(
+          'A versioned edit requires an open document: ${document.uri}.',
+        );
       }
       if (document.version != null && document.version != snapshot.version) {
         throw WorkspaceEditException(

@@ -486,6 +486,7 @@ class BulkEditMultiDiffProjection {
                       ),
                     ),
                     newText: edit.newText,
+                    annotation: edit.annotation,
                   ),
               ]),
             ),
