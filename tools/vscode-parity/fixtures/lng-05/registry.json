@@ -1,0 +1,246 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "scores": [
+    {
+      "selector": "typescript",
+      "resource": "file:///alpha/src/demo.ts",
+      "score": 10
+    },
+    {
+      "selector": "*",
+      "resource": "file:///alpha/src/demo.ts",
+      "score": 5
+    },
+    {
+      "selector": {
+        "language": "*",
+        "scheme": "file"
+      },
+      "resource": "file:///alpha/src/demo.ts",
+      "score": 10
+    },
+    {
+      "selector": {
+        "language": "typescript",
+        "scheme": "file"
+      },
+      "resource": "untitled:Untitled-1",
+      "score": 0
+    },
+    {
+      "selector": {
+        "language": "typescript",
+        "scheme": "untitled"
+      },
+      "resource": "untitled:Untitled-1",
+      "score": 10
+    },
+    {
+      "selector": {
+        "language": "typescript",
+        "pattern": {
+          "base": "/alpha",
+          "pattern": "**/*.ts"
+        }
+      },
+      "resource": "file:///alpha/src/demo.ts",
+      "score": 10
+    },
+    {
+      "selector": {
+        "language": "typescript",
+        "pattern": {
+          "base": "/alpha",
+          "pattern": "**/*.ts"
+        }
+      },
+      "resource": "file:///beta/src/demo.ts",
+      "score": 0
+    },
+    {
+      "selector": {
+        "pattern": "**/space name.ts"
+      },
+      "resource": "file:///alpha/space%20name.ts",
+      "score": 10
+    },
+    {
+      "selector": {
+        "pattern": "**/space%20name.ts"
+      },
+      "resource": "file:///alpha/space%20name.ts",
+      "score": 0
+    },
+    {
+      "selector": [
+        "*",
+        {
+          "language": "typescript",
+          "scheme": "file"
+        }
+      ],
+      "resource": "file:///beta/src/demo.ts",
+      "score": 10
+    },
+    {
+      "selector": {
+        "language": "typescript",
+        "hasAccessToAllModels": true
+      },
+      "resource": "file:///beta/src/demo.ts",
+      "synchronized": false,
+      "score": 10
+    },
+    {
+      "selector": "typescript",
+      "resource": "file:///beta/src/demo.ts",
+      "synchronized": false,
+      "score": 0
+    },
+    {
+      "selector": {
+        "scheme": "file",
+        "notebookType": "jupyter-notebook"
+      },
+      "resource": "vscode-notebook-cell:/alpha/cell",
+      "notebookResource": "file:///alpha/example.ipynb",
+      "notebookType": "jupyter-notebook",
+      "score": 10
+    },
+    {
+      "selector": {
+        "scheme": "file",
+        "notebookType": "jupyter-notebook"
+      },
+      "resource": "file:///alpha/src/demo.ts",
+      "score": 0
+    }
+  ],
+  "registrations": [
+    {
+      "id": "wildcard",
+      "selector": "*"
+    },
+    {
+      "id": "bundled",
+      "builtIn": true,
+      "selector": {
+        "scheme": "file",
+        "language": "typescript"
+      }
+    },
+    {
+      "id": "older",
+      "selector": {
+        "scheme": "file",
+        "language": "typescript"
+      }
+    },
+    {
+      "id": "root",
+      "selector": {
+        "scheme": "file",
+        "language": "typescript",
+        "pattern": {
+          "base": "/alpha",
+          "pattern": "**/*.ts"
+        }
+      }
+    },
+    {
+      "id": "newer",
+      "selector": {
+        "scheme": "file",
+        "language": "typescript"
+      }
+    },
+    {
+      "id": "newer",
+      "selector": {
+        "scheme": "file",
+        "language": "typescript"
+      }
+    },
+    {
+      "id": "exclusive",
+      "selector": {
+        "scheme": "untitled",
+        "language": "typescript",
+        "exclusive": true
+      }
+    }
+  ],
+  "orders": [
+    {
+      "resource": "file:///alpha/src/demo.ts",
+      "language": "typescript",
+      "recursive": false,
+      "result": [
+        "newer",
+        "newer",
+        "root",
+        "older",
+        "bundled",
+        "wildcard"
+      ]
+    },
+    {
+      "resource": "file:///beta/src/demo.ts",
+      "language": "typescript",
+      "recursive": false,
+      "result": [
+        "newer",
+        "newer",
+        "older",
+        "bundled",
+        "wildcard"
+      ]
+    },
+    {
+      "resource": "untitled:Untitled-1",
+      "language": "typescript",
+      "recursive": false,
+      "result": [
+        "exclusive"
+      ]
+    },
+    {
+      "resource": "untitled:Untitled-1",
+      "language": "typescript",
+      "recursive": true,
+      "result": [
+        "wildcard"
+      ]
+    },
+    {
+      "resource": "file:///alpha/src/demo.ts",
+      "language": "typescript",
+      "recursive": false,
+      "disposed": 5,
+      "result": [
+        "newer",
+        "root",
+        "older",
+        "bundled",
+        "wildcard"
+      ]
+    },
+    {
+      "resource": "file:///alpha/src/demo.ts",
+      "language": "plaintext",
+      "recursive": false,
+      "result": [
+        "wildcard"
+      ]
+    },
+    {
+      "resource": "untitled:Untitled-1",
+      "language": "typescript",
+      "recursive": false,
+      "disposed": 6,
+      "result": [
+        "wildcard"
+      ]
+    }
+  ]
+}
