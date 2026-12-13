@@ -4,9 +4,13 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-02 的 #399 完成脚本与数据分析语法 11 条声明对拍。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-scripts.md)
+
+- 下一步核对 #399 的关联 PR、CI、合并与关闭，再处理 #400。阶段审查由 #470 承接。
+
 P08 / LNG-02 的 #398 完成系统语言和着色器 12 条声明对拍。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-native.md)
 
-- 下一步核对 #398 的关联 PR、CI、合并与关闭，再处理 #399。阶段审查由 #470 承接。
+- #398 已由 [PR #488](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/488) 合入并关闭。
 
 P08 / LNG-02 的 #397 完成 Markdown、数学与文档语法 15 条声明对拍。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-docs.md)
 
