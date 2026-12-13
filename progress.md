@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-02 / feat-030 托管与函数式语言语法（Issue #400）
+
+- 7 条声明对拍通过，覆盖多行注释、插值、多层类型及关键字边界。跨行编辑与撤销均对照全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-vm.md)
+
 ### P08 LNG-02 / feat-030 脚本与数据分析语法（Issue #399）
 
 - 11 条声明对拍通过，覆盖 heredoc、插值、三引号、正则、嵌套变量与 Julia 内嵌 Python。跨行编辑与撤销均对照全文分词。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-02-color-scripts.md)
