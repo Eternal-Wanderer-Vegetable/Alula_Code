@@ -4,9 +4,13 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-06 的 #408 应用补全范围、附加编辑、提交字符和接受后命令，覆盖初始 UTF-16 版本、片段和撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-apply.md)
+
+- 核对 #408 关联 PR、CI、合并和关闭，再开始 #409。阶段审查由 #470 承接。
+
 P08 / LNG-06 的 #407 把已打开文档中的单词和片段接入已有建议会话，验证关闭或修改来源后的更新，以及无语言进程的输入、命令与快捷键触发。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-words.md)
 
-- 核对 #407 关联 PR、CI、合并和关闭，再开始 #408。阶段审查由 #470 承接。
+- #407 已由 [PR #497](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/497) 合入并关闭。
 
 P08 / LNG-06 的 #406 统一建议触发、候选聚合、筛选和排序。ABI 71 保留 LSP 候选元数据，工作台夹具验证输入和取消边界。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-suggest.md)
 
@@ -1122,6 +1126,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #408 当前拒绝在多光标状态接受补全，普通输入继续可用。macOS 实机及实际语言服务器的命令组合待复验。
+
 - #407 已完成 Windows x64 定向复测。macOS 实机与 Release 工作台的同场景开销待复验。
 
 - #251 使用已启用的本地扩展声明及原生 TrueType/OpenType 字体。其他封装和损坏字形按默认目录回退。桌面原生复测覆盖 Windows。
@@ -1171,6 +1177,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- #408 涉及 `app/lib/workbench/editor_completion_edit.dart`、`app/lib/workbench/workbench_page.dart`、Rust/Dart 补全桥接与 [验证记录](docs/diagnostics/2026-12-12-p08/parity-lng-06-apply.md)。
 
 - #407 涉及 `app/lib/workbench/editor_suggest_words.dart`、`app/lib/workbench/editor_suggest.dart`、`app/lib/workbench/workbench_page.dart` 与 [工作台验收记录](docs/diagnostics/2026-12-12-p08/parity-lng-06-words.md)。
 
@@ -1624,7 +1632,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #407 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #408。
+- 核对 #408 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #409。
 
 - 核对 #383 关联 PR 的提交与检查，再根据 #384 的直接前置和 docs/03 选择下一个独立切片。
 

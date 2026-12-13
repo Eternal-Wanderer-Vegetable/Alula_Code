@@ -639,7 +639,16 @@ impl LspServer {
                     "documentSymbol": {"hierarchicalDocumentSymbolSupport": true},
                     "completion": {
                         "contextSupport": true,
-                        "completionItem": {"preselectSupport": true, "deprecatedSupport": true}
+                        "completionItem": {
+                            "preselectSupport": true,
+                            "deprecatedSupport": true,
+                            "snippetSupport": true,
+                            "commitCharactersSupport": true,
+                            "insertReplaceSupport": true
+                        },
+                        "completionList": {
+                            "itemDefaults": ["commitCharacters", "editRange", "insertTextFormat", "data"]
+                        }
                     },
                     "definition": {"linkSupport": true},
                     "declaration": {"linkSupport": true},
@@ -1001,6 +1010,35 @@ impl LspServer {
             params["context"] = trigger.json();
         }
         self.request_async("textDocument/completion", params)
+    }
+
+    pub fn execute_completion_command(
+        &self,
+        command: &str,
+        arguments: Vec<serde_json::Value>,
+    ) -> Result<LspPendingRequest, String> {
+        let supported = self
+            .shared
+            .server_capabilities
+            .lock()
+            .ok()
+            .and_then(|caps| {
+                Some(
+                    caps.as_ref()?
+                        .pointer("/capabilities/executeCommandProvider/commands")?
+                        .as_array()?
+                        .iter()
+                        .any(|declared| declared.as_str() == Some(command)),
+                )
+            })
+            .unwrap_or(false);
+        if !supported {
+            return Err("Completion command was not advertised by the server".to_owned());
+        }
+        self.request_async(
+            "workspace/executeCommand",
+            serde_json::json!({"command": command, "arguments": arguments}),
+        )
     }
 
     pub fn completion_provider(&self) -> Option<Vec<String>> {

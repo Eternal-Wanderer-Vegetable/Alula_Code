@@ -73,17 +73,40 @@ pub fn completion_candidates<'a>(
     document: &TextBuffer,
     encoding: PositionEncoding,
 ) -> CompletionCandidates<'a> {
+    let defaults = result.get("itemDefaults").and_then(Value::as_object);
+    let defaults_too_large = defaults.is_some_and(|defaults| {
+        serde_json::to_vec(defaults).is_ok_and(|bytes| bytes.len() > MAX_ITEM_BYTES)
+    });
     let candidates = items(result)
         .iter()
+        .filter(|_| !defaults_too_large)
         .filter_map(|metadata| {
             let label = metadata.get("label")?.as_str()?;
             let insert_text = insertion(metadata)?;
-            (serde_json::to_vec(metadata).ok()?.len() <= MAX_ITEM_BYTES).then(|| {
-                CompletionCandidate {
-                    label,
-                    insert_text,
-                    metadata: completion_metadata(metadata, document, encoding),
-                }
+            if serde_json::to_vec(metadata).ok()?.len() > MAX_ITEM_BYTES {
+                return None;
+            }
+            let insert_text = if metadata.get("textEdit").is_none()
+                && defaults.is_some_and(|defaults| defaults.contains_key("editRange"))
+            {
+                metadata
+                    .get("textEditText")
+                    .and_then(Value::as_str)
+                    .unwrap_or(insert_text)
+            } else {
+                insert_text
+            };
+            let metadata =
+                completion_metadata(metadata, defaults, insert_text, document, encoding)?;
+            if matches!(metadata, Cow::Owned(_))
+                && serde_json::to_vec(&*metadata).ok()?.len() > MAX_ITEM_BYTES
+            {
+                return None;
+            }
+            Some(CompletionCandidate {
+                label,
+                insert_text,
+                metadata,
             })
         })
         .take(MAX_ITEMS)
@@ -99,27 +122,50 @@ pub fn completion_candidates<'a>(
 
 fn completion_metadata<'a>(
     original: &'a Value,
+    defaults: Option<&serde_json::Map<String, Value>>,
+    insert_text: &str,
     document: &TextBuffer,
     encoding: PositionEncoding,
-) -> Cow<'a, Value> {
-    if encoding == PositionEncoding::Utf16 {
-        return Cow::Borrowed(original);
+) -> Option<Cow<'a, Value>> {
+    if encoding == PositionEncoding::Utf16 && defaults.is_none() {
+        return Some(Cow::Borrowed(original));
     }
     let mut metadata = original.clone();
-    let item = metadata.as_object_mut().expect("validated completion item");
-    if item
-        .get_mut("textEdit")
-        .is_some_and(|edit| !convert_edit_ranges(edit, document, encoding))
-    {
-        item.remove("textEdit");
+    let item = metadata.as_object_mut()?;
+    if let Some(defaults) = defaults {
+        for field in ["commitCharacters", "insertTextFormat", "data"] {
+            if let Some(value) = defaults.get(field) {
+                item.entry(field).or_insert_with(|| value.clone());
+            }
+        }
+        if let Some(range) = defaults.get("editRange") {
+            item.entry("textEdit").or_insert_with(|| {
+                if let (Some(insert), Some(replace)) = (range.get("insert"), range.get("replace")) {
+                    json!({"insert": insert, "replace": replace, "newText": insert_text})
+                } else {
+                    json!({"range": range, "newText": insert_text})
+                }
+            });
+        }
     }
-    if let Some(edits) = item
-        .get_mut("additionalTextEdits")
-        .and_then(Value::as_array_mut)
-    {
-        edits.retain_mut(|edit| convert_edit_ranges(edit, document, encoding));
+    if encoding != PositionEncoding::Utf16 {
+        if item
+            .get_mut("textEdit")
+            .is_some_and(|edit| !convert_edit_ranges(edit, document, encoding))
+        {
+            return None;
+        }
+        if let Some(edits) = item.get_mut("additionalTextEdits") {
+            let edits = edits.as_array_mut()?;
+            if !edits
+                .iter_mut()
+                .all(|edit| convert_edit_ranges(edit, document, encoding))
+            {
+                return None;
+            }
+        }
     }
-    Cow::Owned(metadata)
+    Some(Cow::Owned(metadata))
 }
 
 fn convert_edit_ranges(
@@ -185,5 +231,26 @@ mod tests {
             !completion_candidates(&Value::Null, &TextBuffer::open(""), PositionEncoding::Utf16)
                 .is_incomplete
         );
+    }
+
+    #[test]
+    fn invalid_additional_range_discards_the_structured_completion() {
+        let document = TextBuffer::open("\u{feff}😀\r\n🦊test");
+        let result = json!({
+            "items": [{
+                "label": "test",
+                "textEdit": {
+                    "range": {"start":{"line":1,"character":4},"end":{"line":1,"character":8}},
+                    "newText": "replacement"
+                },
+                "additionalTextEdits": [{
+                    "range": {"start":{"line":1,"character":1},"end":{"line":1,"character":4}},
+                    "newText": "must not partially apply"
+                }]
+            }]
+        });
+        let response = completion_candidates(&result, &document, PositionEncoding::Utf8);
+        assert!(response.candidates.is_empty());
+        assert_eq!(extract_completion_labels(&result), ["replacement"]);
     }
 }
