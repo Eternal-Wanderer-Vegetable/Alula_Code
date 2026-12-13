@@ -4,6 +4,10 @@ Last Updated: 2026-12-13
 
 ## Current Objective
 
+P08 / LNG-02 的 #387 增加逐声明 colorize 参考、Rust 和 Flutter 采集及差异报告。入口 `tools/vscode-parity/generate-textmate-scope-fixture.mjs --colorize`，证据及平台状态见[验收与复测](diagnostics/2026-12-12-p08/parity-lng-02-colors.md)。
+
+- 下一会话先核对 #387 关联 PR 与检查，再按 #380 的直接前置进入 #388。#394–#401 使用共享工具补采尚未采集的语法。阶段前置及设备缺口见 docs/03。
+
 P08 / LNG-02 的 #386 将当前语言和有界输入窗口接入 TextMate、编辑主题和检查器。入口为 `app/lib/editor/editor_highlight_tokens.dart`、`app/lib/workbench/workbench_page.dart` 和 ABI 65 的 `crates/editor-core/src/lib.rs`。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-02-paint.md)。
 
 - 下一会话先核对 #386 的关联 PR 与 CI，再按 #380 的前置继续下一切片。设备缺口及阶段前置见 docs/03。
