@@ -160,6 +160,90 @@ fn scripted_semantic_reply(trace_path: PathBuf, id: Value, sequence: usize) {
     });
 }
 
+fn signature_fixture_result(text: &str, params: &Value) -> (bool, Value) {
+    let line = params["position"]["line"].as_u64().unwrap_or(0) as usize;
+    let character = params["position"]["character"].as_u64().unwrap_or(0) as usize;
+    let preceding_bytes = text
+        .split_inclusive('\n')
+        .take(line)
+        .map(str::len)
+        .sum::<usize>();
+    let Some(prefix) = text.get(..preceding_bytes + character) else {
+        return (false, Value::Null);
+    };
+    let mut contexts = Vec::new();
+    for (offset, ch) in prefix.char_indices() {
+        match ch {
+            '(' => {
+                let name = prefix[..offset]
+                    .trim_end()
+                    .rsplit(|ch: char| !ch.is_ascii_alphabetic())
+                    .next()
+                    .unwrap_or_default();
+                contexts.push((name, 0));
+            }
+            ')' => {
+                contexts.pop();
+            }
+            ',' => {
+                if let Some((_, index)) = contexts.last_mut() {
+                    *index += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    let Some((function, index)) = contexts.pop() else {
+        return (false, Value::Null);
+    };
+    if function == "inner" {
+        return (
+            true,
+            json!({
+                "signatures":[{"label":"inner(x: i32)","parameters":[{"label":"x: i32"}]}]
+            }),
+        );
+    }
+    if function != "outer" {
+        return (false, Value::Null);
+    }
+    let signature = |label: &str, documentation: Value| {
+        let first = label.find("arg:").unwrap();
+        let second = label.find("arg?:").unwrap();
+        let start = label[..second].encode_utf16().count();
+        let end = label.trim_end_matches(')').encode_utf16().count();
+        json!({
+            "label":label,
+            "activeParameter":index.min(1),
+            "documentation":documentation,
+            "parameters":[
+                {"label":[first, label[..second - 2].encode_utf16().count()], "documentation":"Required argument"},
+                {"label":[start,end], "documentation":"Optional argument"}
+            ],
+        })
+    };
+    let previous = &params["context"]["activeSignatureHelp"];
+    let active = if previous["signatures"][0]["label"]
+        .as_str()
+        .is_some_and(|label| label.starts_with("outer("))
+    {
+        previous["activeSignature"].as_u64().unwrap_or(0)
+    } else {
+        0
+    };
+    (
+        false,
+        json!({
+            "activeSignature":active,
+            "activeParameter":0,
+            "signatures":[
+                signature("outer(arg: 😀, arg?: i32)",json!({"kind":"markdown","value":"**Outer docs**\n\n```rust\nexample();\n```"})),
+                signature("outer(arg: str, arg?: bool)",json!("Second overload docs"))
+            ]
+        }),
+    )
+}
+
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let trace_path = PathBuf::from(args.next().expect("trace path argument"));
@@ -192,6 +276,8 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let signature_list = option.as_deref() == Some(std::ffi::OsStr::new("signature-list"));
+    let mut signature_text = String::new();
     let hover_list = option.as_deref() == Some(std::ffi::OsStr::new("hover-list"));
     let resolve_list = option.as_deref() == Some(std::ffi::OsStr::new("resolve-list"));
     let apply_utf8 = option.as_deref() == Some(std::ffi::OsStr::new("apply-list-utf8"));
@@ -247,7 +333,12 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list {"utf-8"} else {"utf-16"},
+                        "signatureHelpProvider": if signature_list {
+                            json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
+                        } else {
+                            Value::Null
+                        },
                         "hoverProvider": hover_list,
                         "executeCommandProvider": if apply_list {
                             json!({"commands":["alula.fixture.acceptCompletion"]})
@@ -268,6 +359,20 @@ fn main() {
                         }
                     }},
                 }));
+            }
+            "textDocument/didOpen" if signature_list => {
+                trace(&trace_path, method);
+                signature_text = message["params"]["textDocument"]["text"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned();
+            }
+            "textDocument/didChange" if signature_list => {
+                trace(&trace_path, method);
+                signature_text = message["params"]["contentChanges"][0]["text"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned();
             }
             "textDocument/didOpen" if hover_list => {
                 trace(&trace_path, method);
@@ -325,6 +430,24 @@ fn main() {
             "workspace/executeCommand" if apply_list => {
                 trace(&trace_path, &format!("{method} {}", message["params"]));
                 send(json!({"jsonrpc":"2.0","id":message["id"],"result":null}));
+            }
+            "textDocument/signatureHelp" if signature_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let (slow, result) = signature_fixture_result(&signature_text, params);
+                let id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if slow {
+                        let release = trace_path.with_extension("signature-release");
+                        let deadline = Instant::now() + Duration::from_secs(5);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "signature inner sent");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
+                });
             }
             "textDocument/hover" if hover_list => {
                 let params = &message["params"];

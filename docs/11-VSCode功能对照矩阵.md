@@ -307,7 +307,7 @@
 | LNG-04 / parity-lng-04 | 自动语言检测和状态 | 本地识别/状态项/相关命令、错误与禁用设置，普通能力不按AI误排 [#392 本地检测与取消](diagnostics/2026-12-12-p08/parity-lng-04-detect.md) [#393 命令和状态栏反馈](diagnostics/2026-12-12-p08/parity-lng-04-detectui.md) |
 | LNG-05 / parity-lng-05 | provider注册与能力协商 | 按资源/语言/trust按需启动，位置编码/取消/版本/失序完整。[#402 按语言、资源与信任选择 provider](diagnostics/2026-12-12-p08/parity-lng-05-registry.md) [#403 位置编码协商和文档同步](diagnostics/2026-12-12-p08/parity-lng-05-sync.md) [#404 语义请求失效与背压](diagnostics/2026-12-12-p08/parity-lng-05-cancel.md) [#405 按需启动和回收语言工具进程](diagnostics/2026-12-12-p08/parity-lng-05-process.md) |
 | LNG-06 / parity-lng-06 | Suggest和传统补全 | 排序/过滤/触发/commit chars/snippets/textEdit/additionalEdit/resolve和文档正确 [#406 建议列表触发、聚合与排序](diagnostics/2026-12-12-p08/parity-lng-06-suggest.md) [#407 文档单词与片段建议](diagnostics/2026-12-12-p08/parity-lng-06-words.md) [#408 应用补全范围、附加编辑和提交字符](diagnostics/2026-12-12-p08/parity-lng-06-apply.md) [#409 按需解析候选详情与文档](diagnostics/2026-12-12-p08/parity-lng-06-resolve.md) |
-| LNG-07 / parity-lng-07 | Hover与签名 | Markdown/代码块/链接/重载/参数高亮/延时取消及定位正确 [#410 可取消 Hover 与安全链接](diagnostics/2026-12-12-p08/parity-lng-07-hover.md) |
+| LNG-07 / parity-lng-07 | Hover与签名 | Markdown/代码块/链接/重载/参数高亮/延时取消及定位正确 [#410 可取消 Hover 与安全链接](diagnostics/2026-12-12-p08/parity-lng-07-hover.md) [#411 参数提示与重载](diagnostics/2026-12-12-p08/parity-lng-07-signature.md) |
 | LNG-08 / parity-lng-08 | 语义导航与重构 | definition/declaration/implementation/type/references/rename/code action/WorkspaceEdit完整 |
 | LNG-09 / parity-lng-09 | 格式化与语义装饰 | format document-range-onType-onSave/CodeLens/inlay/semantic token/color picker按provider能力 |
 | LNG-10 / parity-lng-10 | JS-TS项目与诊断 | tsserver工程/ts-jsconfig/推断工程/版本切换/诊断/自动类型获取按默认设置工作 |

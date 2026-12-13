@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 74;
+pub const ALULA_ABI_VERSION: u32 = 75;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -329,6 +329,7 @@ static PENDING_SEMANTIC_TOKENS: OnceLock<Mutex<HashMap<u64, PendingSemanticToken
 static PENDING_DEFINITIONS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_REFERENCES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_DOCUMENT_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_SIGNATURE_HELP: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_HOVERS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_HIERARCHY: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_WORKSPACE_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
@@ -468,15 +469,17 @@ enum LocationQuery {
     Hierarchy,
     DocumentSymbols,
     Hover,
+    SignatureHelp,
 }
 
 #[derive(Clone, Copy)]
-enum LocationRequest {
+enum LocationRequest<'a> {
     Definition,
     Symbol(SymbolLocationKind),
     References { include_declaration: bool },
     Hierarchy(HierarchyKind),
     Hover,
+    SignatureHelp(&'a serde_json::Value),
 }
 
 impl LocationQuery {
@@ -488,6 +491,10 @@ impl LocationQuery {
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
             Self::DocumentSymbols => PENDING_DOCUMENT_SYMBOLS
+                .get_or_init(|| Mutex::new(HashMap::new()))
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            Self::SignatureHelp => PENDING_SIGNATURE_HELP
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
@@ -508,6 +515,7 @@ impl LocationQuery {
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
+            Self::SignatureHelp => "SignatureHelpFailed",
             Self::Hover => "HoverFailed",
         }
     }
@@ -537,6 +545,7 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::Hierarchy.cancel_matching(matches);
     LocationQuery::DocumentSymbols.cancel_matching(matches);
     LocationQuery::Hover.cancel_matching(matches);
+    LocationQuery::SignatureHelp.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -547,6 +556,7 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::Hierarchy.cancel_matching(matches);
     LocationQuery::DocumentSymbols.cancel_matching(matches);
     LocationQuery::Hover.cancel_matching(matches);
+    LocationQuery::SignatureHelp.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -555,6 +565,7 @@ fn cancel_all_definitions() {
     LocationQuery::References.cancel_matching(|_| true);
     LocationQuery::Hierarchy.cancel_matching(|_| true);
     LocationQuery::DocumentSymbols.cancel_matching(|_| true);
+    LocationQuery::SignatureHelp.cancel_matching(|_| true);
     LocationQuery::Hover.cancel_matching(|_| true);
 }
 
@@ -3595,11 +3606,12 @@ fn start_location_query(
     id: u64,
     offset_utf16: u64,
     timeout_ms: u64,
-    kind: LocationRequest,
+    kind: LocationRequest<'_>,
 ) -> *mut c_char {
     let query = match kind {
         LocationRequest::References { .. } => LocationQuery::References,
         LocationRequest::Hierarchy(_) => LocationQuery::Hierarchy,
+        LocationRequest::SignatureHelp(_) => LocationQuery::SignatureHelp,
         LocationRequest::Hover => LocationQuery::Hover,
         LocationRequest::Definition | LocationRequest::Symbol(_) => LocationQuery::Definition,
     };
@@ -3659,6 +3671,9 @@ fn start_location_query(
             } => server.references_async(&uri, line, character, include_declaration),
             LocationRequest::Hierarchy(kind) => {
                 server.prepare_hierarchy_async(kind, &uri, line, character)
+            }
+            LocationRequest::SignatureHelp(context) => {
+                server.signature_help_async(&uri, line, character, context)
             }
             LocationRequest::Hover => server.hover_async(&uri, line, character),
         },
@@ -3840,6 +3855,9 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                         Err(error) => return err_json(query.error_code(), json!(error)),
                     };
                 }
+                LocationQuery::SignatureHelp => {
+                    reply["signatureHelp"] = json!(editor_lsp::extract_signature_help(&response));
+                }
                 LocationQuery::Hover => {
                     let registry = registry_lock();
                     if !language_request_is_current(
@@ -4004,6 +4022,73 @@ pub extern "C" fn alula_definition_cancel(request_id: u64) -> *mut c_char {
         cancel_location_query(request_id, LocationQuery::Definition)
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_definition_cancel")))
+}
+
+/// Return the active signature-help capability and its trigger characters.
+#[no_mangle]
+pub extern "C" fn alula_signature_help_provider(id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let server = registry_lock().lsp_of(id);
+        let provider = server.and_then(|server| server.signature_provider());
+        let supported = provider.is_some();
+        let (triggers, retriggers) = provider.unwrap_or_default();
+        to_c_ptr(
+            json!({
+                "ok": true, "supported": supported, "triggers": triggers, "retriggers": retriggers,
+            })
+            .to_string(),
+        )
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_signature_help_provider")))
+}
+
+/// Start a cancellable signature-help request at a UTF-16 document offset.
+///
+/// # Safety
+/// `context_json` must point to a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_signature_help_start(
+    id: u64,
+    offset_utf16: u64,
+    timeout_ms: u64,
+    context_json: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        if context_json.is_null() {
+            return err_json("InvalidArgument", json!("signature context required"));
+        }
+        let bytes = unsafe { CStr::from_ptr(context_json) }.to_bytes();
+        let context = (bytes.len() <= 512 * 1024)
+            .then(|| serde_json::from_slice::<serde_json::Value>(bytes).ok())
+            .flatten()
+            .and_then(|value| editor_lsp::signature_help_context(&value));
+        let Some(context) = context else {
+            return err_json("InvalidArgument", json!("invalid signature context"));
+        };
+        start_location_query(
+            id,
+            offset_utf16,
+            timeout_ms,
+            LocationRequest::SignatureHelp(&context),
+        )
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_signature_help_start")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_signature_help_poll(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        poll_location_query(request_id, LocationQuery::SignatureHelp)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_signature_help_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_signature_help_cancel(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        cancel_location_query(request_id, LocationQuery::SignatureHelp)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_signature_help_cancel")))
 }
 
 /// Start a bounded Hover request at a UTF-16 position if the server supports it.
@@ -5024,7 +5109,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 74);
+        assert_eq!(alula_abi_version(), 75);
     }
 
     #[test]

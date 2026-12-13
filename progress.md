@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-07 / feat-030 参数提示和重载（Issue #411）
+
+- Windows 工作台与真实子进程验证触发、重触发选择、UTF-16 参数标签、嵌套、取消、撤销、关闭括号和禁用。 [验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-signature.md)
+
 ### P08 LNG-07 / feat-030 可取消的 Hover 与安全链接（Issue #410）
 
 - Windows 工作台与真实子进程验证诊断和语言内容合并、禁用与焦点、边缘浮窗和长代码、失效请求和本地文件行定位。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-hover.md)
