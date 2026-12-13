@@ -124,22 +124,23 @@ pub struct DefinitionTarget {
     pub target_range: Option<DefinitionTargetRange>,
 }
 
+pub const MAX_WORKSPACE_SYMBOL_ITEM_BYTES: usize = 8192;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorkspaceSymbolLocation {
     pub name: String,
     pub kind: u64,
     pub uri: String,
-    pub line: u64,
-    pub character: u64,
-    pub end_line: u64,
-    pub end_character: u64,
+    pub range: Option<DefinitionTargetRange>,
+    pub resolve_item: Option<String>,
     pub container_name: Option<String>,
 }
 
-/// Decode resolved SymbolInformation/WorkspaceSymbol entries. URI-only entries
-/// need workspaceSymbol/resolve and are deliberately not assigned a fake range.
+/// Retain URI-only symbols for providers that can resolve them. An invalid
+/// range cannot be resolved as a missing one.
 pub fn extract_workspace_symbols(
     value: &serde_json::Value,
+    allow_unresolved: bool,
 ) -> Result<Vec<WorkspaceSymbolLocation>, String> {
     if value.is_null() {
         return Ok(Vec::new());
@@ -151,6 +152,7 @@ pub fn extract_workspace_symbols(
         return Err("workspace symbol result exceeds 2000 entries".into());
     }
     let mut symbols = Vec::with_capacity(entries.len());
+    let mut resolve_bytes_left = 4 * 1024 * 1024usize;
     for entry in entries {
         let Some(name) = entry
             .get("name")
@@ -176,36 +178,53 @@ pub fn extract_workspace_symbols(
         else {
             continue;
         };
-        let Some(range) = location.get("range") else {
+        let (range, resolve_item) = if let Some(range) = location.get("range") {
+            let coordinates = [
+                range.pointer("/start/line"),
+                range.pointer("/start/character"),
+                range.pointer("/end/line"),
+                range.pointer("/end/character"),
+            ]
+            .into_iter()
+            .map(|value| {
+                value
+                    .and_then(|value| value.as_u64())
+                    .filter(|value| *value <= i32::MAX as u64)
+            })
+            .collect::<Option<Vec<_>>>();
+            let Some(coordinates) = coordinates else {
+                continue;
+            };
+            if (coordinates[2], coordinates[3]) < (coordinates[0], coordinates[1]) {
+                continue;
+            }
+            (
+                Some(DefinitionTargetRange {
+                    line: coordinates[0],
+                    character: coordinates[1],
+                    end_line: coordinates[2],
+                    end_character: coordinates[3],
+                }),
+                None,
+            )
+        } else if allow_unresolved {
+            let item = entry.to_string();
+            if item.len() > MAX_WORKSPACE_SYMBOL_ITEM_BYTES {
+                continue;
+            }
+            resolve_bytes_left = resolve_bytes_left
+                .checked_sub(item.len())
+                .ok_or("workspace symbol resolve items exceed the byte budget")?;
+            (None, Some(item))
+        } else {
             continue;
         };
-        let coordinates = [
-            range.pointer("/start/line"),
-            range.pointer("/start/character"),
-            range.pointer("/end/line"),
-            range.pointer("/end/character"),
-        ]
-        .into_iter()
-        .map(|value| {
-            value
-                .and_then(|value| value.as_u64())
-                .filter(|value| *value <= i32::MAX as u64)
-        })
-        .collect::<Option<Vec<_>>>();
-        let Some(coordinates) = coordinates else {
-            continue;
-        };
-        if (coordinates[2], coordinates[3]) < (coordinates[0], coordinates[1]) {
-            continue;
-        }
         symbols.push(WorkspaceSymbolLocation {
             name: name.to_owned(),
             kind,
             uri: normalize_uri(uri),
-            line: coordinates[0],
-            character: coordinates[1],
-            end_line: coordinates[2],
-            end_character: coordinates[3],
+            range,
+            resolve_item,
             container_name: entry
                 .get("containerName")
                 .and_then(|value| value.as_str())
@@ -755,6 +774,8 @@ impl LspServer {
             },
         });
         params["capabilities"]["textDocument"]["signatureHelp"] = signature_help;
+        params["capabilities"]["workspace"]["symbol"] =
+            serde_json::json!({"resolveSupport": {"properties": ["location.range"]}});
         self.send_message(&serde_json::json!({
             "jsonrpc": "2.0", "id": id, "method": "initialize", "params": params,
         }))?;
@@ -960,6 +981,31 @@ impl LspServer {
             return Ok(None);
         }
         self.request_async("workspace/symbol", serde_json::json!({"query": query}))
+            .map(Some)
+    }
+
+    pub fn workspace_symbol_resolve_supported(&self) -> bool {
+        self.shared
+            .server_capabilities
+            .lock()
+            .ok()
+            .and_then(|capabilities| {
+                capabilities
+                    .as_ref()?
+                    .pointer("/capabilities/workspaceSymbolProvider/resolveProvider")?
+                    .as_bool()
+            })
+            .unwrap_or(false)
+    }
+
+    pub fn workspace_symbol_resolve_async(
+        &self,
+        item: serde_json::Value,
+    ) -> Result<Option<LspPendingRequest>, String> {
+        if !self.workspace_symbol_resolve_supported() {
+            return Ok(None);
+        }
+        self.request_async("workspaceSymbol/resolve", item)
             .map(Some)
     }
 

@@ -508,6 +508,13 @@ class AlulaFfi {
           Pointer<Utf8> Function(
               int, Pointer<Utf8>, int)>('alula_workspace_symbols_start');
 
+  late final Pointer<Utf8> Function(int, int, Pointer<Utf8>, int)
+      _workspaceSymbolResolveStart = lib.lookupFunction<
+          Pointer<Utf8> Function(Uint64, Uint64, Pointer<Utf8>, Uint64),
+          Pointer<Utf8> Function(int, int, Pointer<Utf8>, int)>(
+        'alula_workspace_symbol_resolve_start',
+      );
+
   late final Pointer<Utf8> Function(int) _workspaceSymbolsPoll =
       lib.lookupFunction<Pointer<Utf8> Function(Uint64),
           Pointer<Utf8> Function(int)>('alula_workspace_symbols_poll');
@@ -1218,6 +1225,22 @@ class AlulaFfi {
       return _takeJson(_workspaceSymbolsStart(id, nativeQuery, timeoutMs));
     } finally {
       malloc.free(nativeQuery);
+    }
+  }
+
+  String workspaceSymbolResolveStartJson(
+    int id,
+    int generation,
+    String item,
+    int timeoutMs,
+  ) {
+    final nativeItem = item.toNativeUtf8();
+    try {
+      return _takeJson(
+        _workspaceSymbolResolveStart(id, generation, nativeItem, timeoutMs),
+      );
+    } finally {
+      malloc.free(nativeItem);
     }
   }
 

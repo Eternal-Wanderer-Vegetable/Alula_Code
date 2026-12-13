@@ -280,23 +280,26 @@ impl LspServer {
     pub fn workspace_symbols_utf16(&self, symbols: &mut Vec<WorkspaceSymbolLocation>) {
         let mut resolver = PositionResolver::new(&self.shared);
         symbols.retain_mut(|symbol| {
-            let Some(range) = resolver.utf16_range(
+            let Some(range) = symbol.range.as_mut() else {
+                return true;
+            };
+            let Some(converted) = resolver.utf16_range(
                 &symbol.uri,
                 Range {
                     start: Position {
-                        line: symbol.line,
-                        character: symbol.character,
+                        line: range.line,
+                        character: range.character,
                     },
                     end: Position {
-                        line: symbol.end_line,
-                        character: symbol.end_character,
+                        line: range.end_line,
+                        character: range.end_character,
                     },
                 },
             ) else {
                 return false;
             };
-            (symbol.line, symbol.character) = (range.start.line, range.start.character);
-            (symbol.end_line, symbol.end_character) = (range.end.line, range.end.character);
+            (range.line, range.character) = (converted.start.line, converted.start.character);
+            (range.end_line, range.end_character) = (converted.end.line, converted.end.character);
             true
         });
     }

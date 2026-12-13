@@ -1078,6 +1078,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   OutlineResource? _outlineResource;
   Completer<void>? _outlineCancellation;
   bool _outlineLoading = false;
+  Future<List<DocumentSymbolNode>?>? _outlineProviderSnapshot;
+  final _breadcrumbProviderSnapshots = <int, ({
+    String? uri,
+    int version,
+    int workspace,
+    int? providerId,
+    List<DocumentSymbolNode> roots,
+  })>{};
   List<DocumentSymbolNode> _syntaxOutlineSymbols = const [];
   String _syntaxOutlineKey = '';
   String? _syntaxOutlineError;
@@ -7631,13 +7639,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Future<List<QuickItem>> itemsForRequest(
       String query,
       int requestGeneration,
-      Future<List<Map<String, Object?>>?> request,
+      Future<List<_WorkspaceSymbolCandidate>?> request,
       Set<String> decodedOverlayPaths,
+      Completer<void> pending,
     ) async {
       final symbols = await request;
-      if (closed ||
-          requestGeneration != generation ||
-          !workspaceIsCurrent()) {
+      if (closed || requestGeneration != generation || !workspaceIsCurrent()) {
         return const [];
       }
       if (symbols == null) {
@@ -7649,30 +7656,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final matcher = DocumentSymbolQuery(
         query.replaceAll(alternateSeparator, Platform.pathSeparator),
       );
-      final matches = <({
-        Map<String, Object?> symbol,
-        String name,
-        String description,
-        DocumentSymbolMatch match,
-        int order,
-      })>[];
-      for (final (index, symbol) in symbols.indexed) {
+      final matches =
+          <
+            ({
+              AlulaDoc? provider,
+              Map<String, Object?> symbol,
+              String name,
+              String description,
+              DocumentSymbolMatch match,
+              int order,
+            })
+          >[];
+      final resolved =
+          <(String, int?, Object?, Object?, Object?, Object?, String)>{};
+      for (final (index, result) in symbols.indexed) {
+        final (:provider, :symbol) = result;
         final name = symbol['name'] as String;
         final uri = symbol['uri'] as String;
+        if (symbol['line'] != null &&
+            !resolved.add((
+              uri,
+              symbol['kind'] as int?,
+              symbol['line'],
+              symbol['character'],
+              symbol['endLine'],
+              symbol['endCharacter'],
+              name,
+            ))) {
+          continue;
+        }
         final path = _pathFromFileUri(uri);
-        final directory =
-            path == null ? null : quickOpenDirectoryLabel(path, workspace: root);
+        final directory = path == null
+            ? null
+            : quickOpenDirectoryLabel(path, workspace: root);
         final fileLabel = path == null
             ? uri
             : directory == null
-                ? _nameOf(path)
-                : '$directory${Platform.pathSeparator}${_nameOf(path)}';
+            ? _nameOf(path)
+            : '$directory${Platform.pathSeparator}${_nameOf(path)}';
         final container = (symbol['containerName'] as String?)?.trim();
         final description = container == null || container.isEmpty
             ? fileLabel
             : '$container • $fileLabel';
         if (matcher.match(name, description) case final match?) {
           matches.add((
+            provider: provider,
             symbol: symbol,
             name: name,
             description: description,
@@ -7696,7 +7724,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return byKind != 0 ? byKind : left.order.compareTo(right.order);
       });
       Future<void> open(
-        Map<String, Object?> symbol, {
+        Map<String, Object?> symbol,
+        AlulaDoc? provider, {
         bool side = false,
         bool inBackground = false,
       }) async {
@@ -7708,6 +7737,39 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final path = _pathFromFileUri(symbol['uri'] as String);
         if (path == null) return;
         final sourceGroup = _focused;
+        if (symbol['resolveItem'] case final String item) {
+          Map<String, Object?>? resolved;
+          try {
+            if (provider != null &&
+                _languageSessions.values.any(
+                  (session) =>
+                      session.ready && identical(session.requestDoc, provider),
+                )) {
+              resolved = await provider.core.lsp.resolveWorkspaceSymbol(
+                provider.id,
+                symbol['providerGeneration'] as int,
+                item,
+                cancelSignal: inBackground ? pending.future : null,
+              );
+            }
+          } on AlulaException {
+            // The provider may stop or reject the lazy location.
+          }
+          if (!canOpen()) return;
+          if (resolved == null ||
+              resolved['uri'] != symbol['uri'] ||
+              resolved['name'] != symbol['name'] ||
+              resolved['kind'] != symbol['kind'] ||
+              resolved['line'] is! int) {
+            setState(() => _statusDetail = '无法解析工作区符号位置');
+            if (!inBackground && identical(_focused, sourceGroup)) {
+              final source = sourceGroup.active;
+              if (source != null) _focusEditorAfterLayout(sourceGroup, source);
+            }
+            return;
+          }
+          symbol = resolved;
+        }
         EditorGroup? destination;
         EditorGroup? findDestination(OpenDoc? existing) {
           if (!canOpen()) return null;
@@ -7734,22 +7796,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           // rust-analyzer counts the disk BOM on line zero. didOpen sends the
           // decoded buffer, so only results from disk need this translation.
           final diskOptions = target.savedFileOptions;
-          final countsBom = !decodedOverlayPaths.contains(_canonicalPath(path)) &&
+          final countsBom =
+              !decodedOverlayPaths.contains(_canonicalPath(path)) &&
               diskOptions.encoding == TextEncoding.utf8 &&
               diskOptions.bom;
           int editorColumn(int line, int column) =>
               countsBom && line == 0 && column > 0 ? column - 1 : column;
           final line = symbol['line'] as int;
           final start = target.doc.positionOffset(
-              line, editorColumn(line, symbol['character'] as int));
+            line,
+            editorColumn(line, symbol['character'] as int),
+          );
           // Validate the provider's full range before placing the caret.
           final lastLine = symbol['endLine'] as int;
-          target.doc.positionOffset(lastLine,
-              editorColumn(lastLine, symbol['endCharacter'] as int));
+          target.doc.positionOffset(
+            lastLine,
+            editorColumn(lastLine, symbol['endCharacter'] as int),
+          );
           if (target.doc.version != targetVersion) return;
           _setDocSelection(
-              target,
-              TextSelection.collapsed(offset: start.offsetUtf16));
+            target,
+            TextSelection.collapsed(offset: start.offsetUtf16),
+          );
           if (!inBackground) _focusEditorAfterLayout(group, target);
         } on AlulaException catch (error) {
           if (error.code == 'InvalidLine' ||
@@ -7766,7 +7834,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           QuickItem(
             label: row.name,
             description: row.description,
-            detail: '行 ${(row.symbol['line'] as int) + 1}',
+            detail: switch (row.symbol['line']) {
+              final int line => '行 ${line + 1}',
+              _ => null,
+            },
             highlights: () => (
               label: [
                 for (final range in row.match.name.matchesInSource(row.name))
@@ -7777,21 +7848,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   TextRange(start: range.start, end: range.end),
               ],
             ),
-            onRun: () => open(row.symbol),
+            onRun: () => open(row.symbol, row.provider),
             onRunInBackground: (modifiers) => open(
               row.symbol,
+              row.provider,
               side: modifiers.alt || modifiers.ctrlCmd,
               inBackground: true,
             ),
             buttons: [
               QuickItemButton(
-                  icon: Icons.vertical_split,
-                  tooltip: '在侧边打开工作区符号',
-                  altEnter: true,
-                  ctrlCmdEnter: true,
-                  onRun: () => open(row.symbol, side: true))
+                icon: Icons.vertical_split,
+                tooltip: '在侧边打开工作区符号',
+                altEnter: true,
+                ctrlCmdEnter: true,
+                onRun: () => open(row.symbol, row.provider, side: true),
+              ),
             ],
-          )
+          ),
       ];
     }
 
@@ -7802,7 +7875,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       hint: '工作区符号（#名称）',
       initialValue: initialValue,
       restoreFocus: previousFocus,
-      redirectOnInput: prefixRedirect ??
+      redirectOnInput:
+          prefixRedirect ??
           (value) => _quickAccessHelpRedirect(value, previousFocus),
       items: const [],
       emptyMessageForQuery: (_) => emptyMessage,
@@ -7814,41 +7888,84 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         cancel();
         final requestGeneration = ++generation;
         final requestOverride = widget.workspaceSymbolRequest;
-        int? requestDocumentId;
-        if (requestOverride != null) {
-          requestDocumentId = source?.id;
-        } else if (_lspReady) {
-          // Workspace requests have a workspace lifetime. Editing or closing
-          // the source tab must not invalidate an unrelated symbol search.
-          requestDocumentId = _workspaceSymbolRequestDoc?.id;
-        }
+        final providers = [
+          for (final session in _languageSessions.values)
+            if (session.ready) session.requestDoc,
+        ];
         if (core == null ||
-            requestDocumentId == null ||
+            (requestOverride == null ? providers.isEmpty : source == null) ||
             !workspaceIsCurrent()) {
           emptyMessage = '当前工作区没有可用符号提供程序';
           return const [];
         }
-        final query =
-            value.startsWith('#') ? value.substring(1).trim() : value.trim();
+        final query = value.startsWith('#')
+            ? value.substring(1).trim()
+            : value.trim();
         if (query.isEmpty) {
           emptyMessage = '输入符号名称以搜索工作区';
           return const [];
         }
         final separator = query.indexOf(' ');
-        final providerQuery =
-            separator < 0 ? query : query.substring(0, separator);
+        final providerQuery = separator < 0
+            ? query
+            : query.substring(0, separator);
         final decodedOverlayPaths = {
           for (final doc in _allDocs)
             if (doc.lspAttached && doc.path != null) _canonicalPath(doc.path!),
         };
         final pending = Completer<void>();
         cancellation = pending;
-        final request = requestOverride?.call(
-                requestDocumentId, providerQuery, pending.future) ??
-            core.lsp.workspaceSymbols(requestDocumentId, providerQuery,
-                cancelSignal: pending.future);
+        Future<List<_WorkspaceSymbolCandidate>?> collect() async {
+          if (requestOverride != null) {
+            final symbols = await requestOverride(
+              source!.id,
+              providerQuery,
+              pending.future,
+            );
+            if (symbols == null) return null;
+            return [
+              for (final symbol in symbols) (provider: null, symbol: symbol),
+            ];
+          }
+          final symbols = <_WorkspaceSymbolCandidate>[];
+          var supported = false;
+          // Each root has its own workspace-lifetime request document.
+          const batchSize = 4;
+          for (var start = 0; start < providers.length; start += batchSize) {
+            if (pending.isCompleted || !workspaceIsCurrent()) return null;
+            final batch = providers.skip(start).take(batchSize);
+            final responses = await Future.wait(
+              batch.map((provider) async {
+                try {
+                  final results = await core.lsp.workspaceSymbols(
+                    provider.id,
+                    providerQuery,
+                    cancelSignal: pending.future,
+                  );
+                  return (provider: provider, results: results);
+                } on AlulaException {
+                  return (provider: provider, results: null);
+                }
+              }),
+            );
+            for (final (:provider, :results) in responses) {
+              if (results == null) continue;
+              supported = true;
+              symbols.addAll(
+                results.map((symbol) => (provider: provider, symbol: symbol)),
+              );
+            }
+          }
+          return supported ? symbols : null;
+        }
+
         return itemsForRequest(
-            query, requestGeneration, request, decodedOverlayPaths);
+          query,
+          requestGeneration,
+          collect(),
+          decodedOverlayPaths,
+          pending,
+        );
       },
     );
   }
@@ -7924,10 +8041,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _OutlineTarget requested,
       Future<void> cancelSignal,
     ) async {
-      if (requested.remote) {
-        return _loadProviderDocumentSymbols(requested, cancelSignal);
-      }
       final doc = requested.doc;
+      if (requested.remote) {
+        final cached = _providerBreadcrumbRoots(doc, requested.version);
+        if (cached != null) return cached;
+        final pending =
+            _outlineTarget == requested ? _outlineProviderSnapshot : null;
+        final provider =
+            await (pending ?? _loadProviderDocumentSymbols(requested, cancelSignal));
+        if (provider != null) return provider;
+        if (_currentOutlineTarget(visible: true) != requested) return null;
+      }
       final syntax = doc.doc.core.lsp.symbols(doc.id);
       return syntax?.version == requested.version
           ? buildDocumentSymbolTree(syntax!.symbols)
@@ -36541,14 +36665,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   _OutlineTarget? _currentOutlineTarget({required bool visible}) {
     final doc = _active;
     if (doc == null) return null;
-    final remote = visible &&
-        doc.path != null &&
-        _languageIdOf(doc.path!) == 'rust' &&
-        (widget.documentSymbolRequest != null || doc.lspAttached);
+    final remote =
+        (doc.lspAttached && (visible || _breadcrumbsEnabled)) ||
+        (visible &&
+            doc.path != null &&
+            _languageIdOf(doc.path!) == 'rust' &&
+            widget.documentSymbolRequest != null);
     return (
       doc: doc,
+      uri: doc.uri,
       version: doc.doc.version,
       workspace: _quickOpenWorkspaceGeneration,
+      providerId: _languageSessions[doc._shared.lspRoot]?.requestDoc.id,
       remote: remote,
     );
   }
@@ -36609,6 +36737,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _cancelOutlineRequest() {
     _outlineCancellation?.complete();
     _outlineCancellation = null;
+    _outlineProviderSnapshot = null;
   }
 
   void _loadOutline(_OutlineTarget? target) {
@@ -36679,17 +36808,41 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(_outlineCancellation, cancellation) &&
         _outlineTarget == target &&
         identical(_active, doc) &&
+        doc.uri == target.uri &&
         doc.doc.version == target.version &&
+        _languageSessions[doc._shared.lspRoot]?.requestDoc.id ==
+            target.providerId &&
         _quickOpenWorkspaceGeneration == target.workspace;
     try {
-      final symbols = await _loadProviderDocumentSymbols(
+      final snapshot = _loadProviderDocumentSymbols(
         target,
         cancellation.future,
       );
+      _outlineProviderSnapshot = snapshot;
+      final symbols = await snapshot;
       if (!current()) return;
       setState(() {
-        _applyOutline(target, symbols ?? const []);
-        if (symbols == null) _outlineError = '文档符号暂不可用';
+        if (symbols == null) {
+          _breadcrumbProviderSnapshots.remove(doc.id);
+          _applyOutline(target, _syntaxOutlineSymbols);
+          _updateBreadcrumbSymbolPathsForCurrentDocument();
+          return;
+        }
+        _breadcrumbProviderSnapshots.remove(doc.id);
+        _breadcrumbProviderSnapshots[doc.id] = (
+          uri: target.uri,
+          version: target.version,
+          workspace: target.workspace,
+          providerId: target.providerId,
+          roots: symbols,
+        );
+        if (_breadcrumbProviderSnapshots.length > 4) {
+          _breadcrumbProviderSnapshots.remove(
+            _breadcrumbProviderSnapshots.keys.first,
+          );
+        }
+        _applyOutline(target, symbols);
+        _updateBreadcrumbSymbolPathsForCurrentDocument();
       });
     } on AlulaException {
       if (current()) {
@@ -36712,7 +36865,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  // Breadcrumbs and the offline Outline share the existing syntax snapshot.
+  // The syntax snapshot supplies symbol navigation when the provider is absent.
   void _refreshSyntaxOutline() {
     final active = _active;
     if (active == null) {
@@ -36727,7 +36880,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final snapshot = active.doc.core.lsp.symbols(active.id);
       if (snapshot == null || snapshot.version != active.doc.version) {
         _syntaxOutlineKey = '';
-        _clearBreadcrumbSymbolPaths(active.id);
+        if (_providerBreadcrumbRoots(active, active.doc.version) != null) {
+          _updateBreadcrumbSymbolPathsForDocument(active.id, key);
+        } else {
+          _clearBreadcrumbSymbolPaths(active.id);
+        }
         return;
       }
       try {
@@ -36744,7 +36901,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final active = _active;
     if (active == null) return;
     final key = '${active.id}#${active.doc.version}';
-    if (_syntaxOutlineKey != key) return;
     _updateBreadcrumbSymbolPathsForDocument(active.id, key);
   }
 
@@ -36752,11 +36908,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final active = _active;
     if (active == null ||
         active.id != documentId ||
-        key != '${active.id}#${active.doc.version}' ||
-        key != _syntaxOutlineKey) {
+        key != '${active.id}#${active.doc.version}') {
       return;
     }
     final version = active.doc.version;
+    final provider = _providerBreadcrumbRoots(active, version);
+    if (provider == null && _syntaxOutlineKey != key) return;
+    final roots = provider ?? _syntaxOutlineSymbols;
     for (final group in _groups.values) {
       final view = group.active;
       if (view == null || view.id != documentId) continue;
@@ -36764,7 +36922,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _storeBreadcrumbSymbolPath(group, '', const []);
         continue;
       }
-      _setBreadcrumbSymbolPath(group, view, key, _syntaxOutlineSymbols);
+      _setBreadcrumbSymbolPath(group, view, key, roots);
     }
   }
 
@@ -36793,7 +36951,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  List<DocumentSymbolNode> _readBreadcrumbSymbolRoots(OpenDoc doc, int version) {
+  List<DocumentSymbolNode>? _providerBreadcrumbRoots(OpenDoc doc, int version) {
+    final snapshot = _breadcrumbProviderSnapshots[doc.id];
+    if (snapshot == null ||
+        snapshot.uri != doc.uri ||
+        snapshot.version != version ||
+        snapshot.workspace != _quickOpenWorkspaceGeneration ||
+        snapshot.providerId !=
+            _languageSessions[doc._shared.lspRoot]?.requestDoc.id ||
+        (!doc.lspAttached && widget.documentSymbolRequest == null)) {
+      return null;
+    }
+    return snapshot.roots;
+  }
+
+  List<DocumentSymbolNode> _readBreadcrumbSymbolRoots(
+    OpenDoc doc,
+    int version,
+  ) {
+    final provider = _providerBreadcrumbRoots(doc, version);
+    if (provider != null) return provider;
     final snapshot = doc.doc.core.lsp.symbols(doc.id);
     if (snapshot == null || snapshot.version != version) return const [];
     try {
@@ -48398,7 +48575,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final documentKey = '${active.id}#${active.doc.version}';
     final staleSymbols = group.breadcrumbSymbolDocumentKey == documentKey &&
         group.breadcrumbSymbolPath.isNotEmpty &&
-        _syntaxOutlineKey != documentKey;
+        _syntaxOutlineKey != documentKey &&
+        _providerBreadcrumbRoots(active, active.doc.version) == null;
     if (staleSymbols || _breadcrumbRebuildPending) {
       setState(() {
         if (staleSymbols) _refreshSyntaxOutline();
@@ -56589,11 +56767,18 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
 
 const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
 
+typedef _WorkspaceSymbolCandidate = ({
+  AlulaDoc? provider,
+  Map<String, Object?> symbol,
+});
+
 /// 打开的文档（有路径的文件，或未命名草稿）。
 typedef _OutlineTarget = ({
   OpenDoc doc,
+  String? uri,
   int version,
   int workspace,
+  int? providerId,
   bool remote,
 });
 

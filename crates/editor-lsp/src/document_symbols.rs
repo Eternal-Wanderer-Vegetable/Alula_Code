@@ -57,7 +57,8 @@ pub fn extract_document_symbols(
         let Some(kind) = node["kind"].as_u64().filter(|n| (1..=26).contains(n)) else {
             continue;
         };
-        let (range, selection) = if let Some(location) = node.get("location") {
+        let location = node.get("location");
+        let (range, selection) = if let Some(location) = location {
             if !location["uri"]
                 .as_str()
                 .is_some_and(|value| normalize_uri(value) == uri)
@@ -93,8 +94,15 @@ pub fn extract_document_symbols(
         })();
         let Some(symbol) = mapped else { continue };
         let index = symbols.len();
+        let mut symbol = symbol;
+        if let Some(container) = node["containerName"]
+            .as_str()
+            .filter(|name| name.len() <= MAX_NAME_BYTES)
+        {
+            symbol["container_name"] = json!(container);
+        }
         symbols.push(symbol);
-        if let Some(children) = node["children"].as_array() {
+        if let Some(children) = node["children"].as_array().filter(|_| location.is_none()) {
             count += children.len();
             if count > MAX_SYMBOLS {
                 return Err("document symbol result exceeds 10000 entries".into());
@@ -135,7 +143,7 @@ mod tests {
             "name": "other", "kind": 12,
             "location": {"uri": "file:///other.rs", "range": range(0, 1)},
         }, {
-            "name": "flat", "kind": 12,
+            "name": "flat", "kind": 12, "containerName": "scope",
             "location": {"uri": "file:///lib.rs", "range": range(0, 1)},
         }]);
         // "// 🦀" and CRLF occupy seven UTF-16 units. A disk BOM is
@@ -151,6 +159,7 @@ mod tests {
         assert_eq!(rows[1]["parent_index"], 0);
         assert_eq!(rows[1]["start_utf16"], 22);
         assert_eq!(rows[2]["name"], "flat");
+        assert_eq!(rows[2]["container_name"], "scope");
         assert!(rows[2]["parent_index"].is_null());
     }
 

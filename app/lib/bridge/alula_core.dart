@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 77;
+const int expectedAbiVersion = 78;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1285,13 +1285,39 @@ class AlulaLsp {
     String query, {
     int timeoutMs = 8000,
     Future<void>? cancelSignal,
+  }) async =>
+      _workspaceSymbolResults(
+        _core._ffi.workspaceSymbolsStartJson(id, query, timeoutMs),
+        cancelSignal,
+      );
+
+  Future<Map<String, Object?>?> resolveWorkspaceSymbol(
+    int id,
+    int providerGeneration,
+    String item, {
+    int timeoutMs = 8000,
+    Future<void>? cancelSignal,
   }) async {
-    final startJson =
-        _core._ffi.workspaceSymbolsStartJson(id, query, timeoutMs);
+    final result = await _workspaceSymbolResults(
+      _core._ffi.workspaceSymbolResolveStartJson(
+        id,
+        providerGeneration,
+        item,
+        timeoutMs,
+      ),
+      cancelSignal,
+    );
+    return result?.firstOrNull;
+  }
+
+  Future<List<Map<String, Object?>>?> _workspaceSymbolResults(
+    String startJson,
+    Future<void>? cancelSignal,
+  ) async {
     _check(startJson);
     final start = jsonDecode(startJson) as Map<String, Object?>;
-    if (start['supported'] != true) return null;
-    final requestId = start['requestId'] as int;
+    final requestId = start['requestId'] as int?;
+    if (requestId == null) return null;
     var cancelled = false;
     var finished = false;
     if (cancelSignal != null) {
