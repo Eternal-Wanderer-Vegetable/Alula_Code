@@ -145,7 +145,21 @@
     "ruby-heredoc-regexp": "name = \"🦀\"\r\nmessage = <<~TEXT\r\n  Hello #{name.upcase}\r\nTEXT\r\nformat = %r{\\A(?<part>[A-Z]+)\\d{2}\\z}\r\n",
     "ruby-heredoc-regexp-edited": "name = \"🦀\"\r\nmessage = <<~TEXT\r\n  Hello #{name.upcase}\r\n  Size #{name.length}\r\nTEXT\r\nformat = %r{\\A(?<part>[A-Z]+)\\d{2}\\z}\r\n",
     "julia-interpolation-python": "name = \"🦀\"\r\nmessage = \"\"\"Hello $(uppercase(name))\r\nagain $name\r\n\"\"\"\r\npy\"\"\"\r\ndef label(value):\r\n    return f\"item:{value}\"\r\n\"\"\"\r\nprintln(message)\r\n",
-    "julia-interpolation-python-edited": "name = \"🦀\"\r\nmessage = \"\"\"Hello $(uppercase(name))\r\nagain $name\r\n\"\"\"\r\npy\"\"\"\r\ndef label(value):\r\n    return f\"item:{value}\"\r\n    # still Python\r\n\"\"\"\r\nprintln(message)\r\n"
+    "julia-interpolation-python-edited": "name = \"🦀\"\r\nmessage = \"\"\"Hello $(uppercase(name))\r\nagain $name\r\n\"\"\"\r\npy\"\"\"\r\ndef label(value):\r\n    return f\"item:{value}\"\r\n    # still Python\r\n\"\"\"\r\nprintln(message)\r\n",
+    "clojure-docstring-reader": "(ns demo.sample)\r\n(defn label\r\n  \"Field note 🦉\r\n   keeps a symbol\"\r\n  [value]\r\n  #_[:ignored {:tag :old}]\r\n  (if (nil? value) :missing value))\r\n",
+    "clojure-docstring-reader-edited": "(ns demo.sample)\r\n(defn label\r\n  \"Field note 🦉\r\n   keeps a symbol\r\n  [value]\"\r\n  [value]\r\n  #_[:ignored {:tag :old}]\r\n  (if (nil? value) :missing value))\r\n",
+    "csharp-nested-generic": "using System.Collections.Generic;\r\nclass Outer<T> {\r\n  class Inner<U> {\r\n    /* sample\r\n       note */\r\n    List<Dictionary<string, T>> values = new();\r\n    string Describe(U item) => $\"🦉 value {item}\";\r\n  }\r\n}\r\n",
+    "csharp-nested-generic-edited": "using System.Collections.Generic;\r\nclass Outer<T> {\r\n  class Inner<U> {\r\n    /* sample\r\n       note\r\n    List<Dictionary<string, T>> values = new();\r\n    */\r\n    string Describe(U item) => $\"🦉 value {item}\";\r\n  }\r\n}\r\n",
+    "dart-nested-comment-string": "library demo;\r\nclass Outer<T> {\r\n  /* outer\r\n     /* nested 🦉 */\r\n     end */\r\n  List<Map<String, T>> values = [];\r\n  String text(String name) => '''Hello ${name.toUpperCase()}\r\nagain $name''';\r\n}\r\n",
+    "dart-nested-comment-string-edited": "library demo;\r\nclass Outer<T> {\r\n  /* outer\r\n     /* nested 🦉\r\n     end */\r\n  List<Map<String, T>> saved = []; */\r\n  List<Map<String, T>> values = [];\r\n  String text(String name) => '''Hello ${name.toUpperCase()}\r\nagain $name''';\r\n}\r\n",
+    "fsharp-nested-comment": "module Notes\r\n(* outer\r\n   (* nested 🦉 *)\r\n   tail *)\r\ntype Box<'T> = { Values: list<'T> }\r\nlet describe value = $\"Sample {value}\"\r\nlet letdown = 2\r\n",
+    "fsharp-nested-comment-edited": "module Notes\r\n(* outer\r\n   (* nested 🦉\r\n   tail *)\r\ntype Box<'T> = { Values: list<'T> } *)\r\nlet describe value = $\"Sample {value}\"\r\nlet letdown = 2\r\n",
+    "groovy-gstring": "package example\r\nclass Outer {\r\n  static class Inner {\r\n    def describe(name) {\r\n      def text = \"\"\"Hello ${name.toUpperCase()}\r\n      🦉 again $name\"\"\"\r\n      return text\r\n    }\r\n  }\r\n}\r\n",
+    "groovy-gstring-edited": "package example\r\nclass Outer {\r\n  static class Inner {\r\n    def describe(name) {\r\n      def text = \"\"\"Hello ${name.toUpperCase()}\r\n      🦉 again $name\r\n      return text\"\"\"\r\n      return text\r\n    }\r\n  }\r\n}\r\n",
+    "java-nested-type": "package example;\r\nclass Outer<T> {\r\n  static class Inner<U> {\r\n    /* note\r\n       close */\r\n    java.util.Map<String, java.util.List<U>> values;\r\n    int classy = 7;\r\n  }\r\n}\r\n",
+    "java-nested-type-edited": "package example;\r\nclass Outer<T> {\r\n  static class Inner<U> {\r\n    /* note\r\n       close\r\n    java.util.Map<String, java.util.List<U>> values; */\r\n    int classy = 7;\r\n  }\r\n}\r\n",
+    "vb-nested-type": "Namespace Demo\r\n  Class Outer(Of T)\r\n    Class Inner(Of U)\r\n      Dim result As Dictionary(Of String, List(Of U))\r\n      Function [Class](value As U) As String\r\n        Return $\"🦉 value {value}\"\r\n      End Function\r\n    End Class\r\n  End Class\r\nEnd Namespace\r\n",
+    "vb-nested-type-edited": "Namespace Demo\r\n  Class Outer(Of T)\r\n    Class Inner(Of U)\r\n      Dim result As Dictionary(Of String, _\r\n          List(Of U))\r\n      Function [Class](value As U) As String\r\n        Return $\"🦉 value {value}\"\r\n      End Function\r\n    End Class\r\n  End Class\r\nEnd Namespace\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
@@ -865,6 +879,83 @@
         "string.quoted.triple.double.julia",
         "meta.embedded.inline.python",
         "entity.name.function.python"
+      ]
+    },
+    "extensions/clojure/package.json#/contributes/grammars/0": {
+      "file": "clojure-docstring-reader",
+      "editedFile": "clojure-docstring-reader-edited",
+      "requiredLanguage": "clojure",
+      "requiredScopes": [
+        "entity.name.function.clojure",
+        "keyword.control.clojure",
+        "string.quoted.double.clojure",
+        "meta.vector.clojure",
+        "constant.keyword.clojure"
+      ]
+    },
+    "extensions/csharp/package.json#/contributes/grammars/0": {
+      "file": "csharp-nested-generic",
+      "editedFile": "csharp-nested-generic-edited",
+      "requiredLanguage": "csharp",
+      "requiredScopes": [
+        "entity.name.type.class.cs",
+        "entity.name.type.type-parameter.cs",
+        "comment.block.cs",
+        "punctuation.definition.interpolation.begin.cs"
+      ]
+    },
+    "extensions/dart/package.json#/contributes/grammars/0": {
+      "file": "dart-nested-comment-string",
+      "editedFile": "dart-nested-comment-string-edited",
+      "requiredLanguage": "dart",
+      "requiredScopes": [
+        "comment.block.dart",
+        "string.interpolated.triple.single.dart",
+        "meta.embedded.expression.dart"
+      ]
+    },
+    "extensions/fsharp/package.json#/contributes/grammars/0": {
+      "file": "fsharp-nested-comment",
+      "editedFile": "fsharp-nested-comment-edited",
+      "requiredLanguage": "fsharp",
+      "requiredScopes": [
+        "comment.block.fsharp",
+        "record.fsharp",
+        "entity.name.type.fsharp",
+        "binding.fsharp"
+      ]
+    },
+    "extensions/groovy/package.json#/contributes/grammars/0": {
+      "file": "groovy-gstring",
+      "editedFile": "groovy-gstring-edited",
+      "requiredLanguage": "groovy",
+      "requiredScopes": [
+        "meta.definition.class.groovy",
+        "string.quoted.double.multiline.groovy",
+        "source.groovy.embedded.source",
+        "variable.other.interpolated.groovy"
+      ]
+    },
+    "extensions/java/package.json#/contributes/grammars/0": {
+      "file": "java-nested-type",
+      "editedFile": "java-nested-type-edited",
+      "requiredLanguage": "java",
+      "requiredScopes": [
+        "meta.class.java",
+        "storage.type.generic.java",
+        "comment.block.java",
+        "variable.other.definition.java"
+      ]
+    },
+    "extensions/vb/package.json#/contributes/grammars/0": {
+      "file": "vb-nested-type",
+      "editedFile": "vb-nested-type-edited",
+      "requiredLanguage": "vb",
+      "requiredScopes": [
+        "keyword.control.asp",
+        "entity.name.function.asp",
+        "meta.round-brackets",
+        "string.quoted.double.asp"
       ]
     }
   }
