@@ -7,6 +7,9 @@ use std::{
     path::PathBuf,
 };
 
+#[path = "workspace_lifecycle_fake_lsp/requests.rs"]
+mod requests;
+
 #[path = "workspace_lifecycle_fake_lsp/sync.rs"]
 mod sync;
 
@@ -57,6 +60,10 @@ fn main() {
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     if let Some(encoding) = std::env::args().nth(2) {
+        if encoding == "requests" {
+            requests::run(&mut reader, &trace_path);
+            return;
+        }
         let sync = std::env::args().nth(3).unwrap().parse().unwrap();
         sync::run(
             &mut reader,

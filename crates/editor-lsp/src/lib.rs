@@ -7,9 +7,9 @@
 //! - textDocument/definition / completion / semanticTokens（可取消异步请求）；
 //! - 其余通知（$/progress、window/logMessage 等）静默忽略。
 
-use std::collections::{BTreeMap, HashMap};
-use std::io::{BufRead, BufReader, Read, Write};
-use std::process::{ChildStdin, Command, Stdio};
+use std::collections::BTreeMap;
+use std::io::{BufRead, BufReader, Read};
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
@@ -19,6 +19,9 @@ use editor_buffer::TextBuffer;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, SupervisedChild};
 use serde::{Deserialize, Serialize};
 
+mod connection;
+use connection::{Connection, MAX_REQUEST_LIFETIME};
+pub use connection::{MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE};
 mod diagnostic_navigation;
 mod document_symbols;
 mod document_sync;
@@ -306,6 +309,7 @@ type LspResponse = Result<LspRequestOutcome, String>;
 struct PendingResponse {
     sender: mpsc::SyncSender<LspResponse>,
     report_server_errors: bool,
+    deadline: Instant,
 }
 
 static DIAGNOSTIC_REVISIONS: AtomicU64 = AtomicU64::new(1);
@@ -359,47 +363,27 @@ impl DiagnosticCache {
 
 struct Shared {
     diagnostics: Mutex<DiagnosticCache>,
-    pending: Mutex<HashMap<i64, PendingResponse>>,
+    connection: Arc<Connection>,
     server_capabilities: Mutex<Option<serde_json::Value>>,
     protocol: OnceLock<DocumentProtocol>,
     documents: Mutex<Documents>,
     document_updates: Mutex<()>,
-    /// 写端（send_message 与读线程回复服务端请求共用）
-    writer: Mutex<Option<ChildStdin>>,
 }
 
 impl Shared {
-    fn new(writer: ChildStdin) -> Self {
+    fn new() -> Self {
         Shared {
             diagnostics: Mutex::new(DiagnosticCache::new()),
-            pending: Mutex::new(HashMap::new()),
+            connection: Arc::new(Connection::default()),
             server_capabilities: Mutex::new(None),
             protocol: OnceLock::new(),
             documents: Mutex::new(Documents::new()),
             document_updates: Mutex::new(()),
-            writer: Mutex::new(Some(writer)),
         }
     }
 
     fn send(&self, value: &serde_json::Value) -> Result<(), String> {
-        let body = serde_json::to_string(value).map_err(|e| e.to_string())?;
-        let frame = format!("Content-Length: {}\r\n\r\n{body}", body.len());
-        if std::env::var("ALULA_LSP_DEBUG").is_ok() {
-            use std::io::Write as _;
-            if let Ok(mut f) = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open("alula_lsp_out.log")
-            {
-                let _ = f.write_all(frame.as_bytes());
-            }
-        }
-        let mut guard = self.writer.lock().map_err(|_| "writer 锁中毒")?;
-        let stdin = guard.as_mut().ok_or("stdin 已关闭")?;
-        stdin
-            .write_all(frame.as_bytes())
-            .and_then(|_| stdin.flush())
-            .map_err(|e| format!("写入 LSP 管道失败: {e}"))
+        self.connection.send(value)
     }
 }
 
@@ -448,7 +432,7 @@ pub struct LspPendingRequest {
     id: i64,
     method: String,
     receiver: mpsc::Receiver<LspResponse>,
-    shared: Arc<Shared>,
+    connection: Arc<Connection>,
     completed: bool,
 }
 
@@ -471,21 +455,22 @@ impl LspPendingRequest {
             }
             Err(mpsc::TryRecvError::Empty) => Ok(None),
             Err(mpsc::TryRecvError::Disconnected) => {
-                if let Ok(mut pending) = self.shared.pending.lock() {
-                    pending.remove(&self.id);
-                }
                 self.completed = true;
                 Err(format!("请求 {} 的 LSP 响应通道已关闭", self.method))
             }
         }
     }
 
+    /// Shorten the wire deadline to the caller's absolute deadline.
+    pub fn set_deadline(&self, deadline: Instant) {
+        self.connection.set_deadline(self.id, deadline);
+    }
+
     /// 同步兼容入口使用的有界等待。
     pub fn wait(&mut self, timeout_ms: u64) -> Result<serde_json::Value, String> {
-        match self
-            .receiver
-            .recv_timeout(Duration::from_millis(timeout_ms))
-        {
+        let timeout = Duration::from_millis(timeout_ms).min(MAX_REQUEST_LIFETIME);
+        self.set_deadline(Instant::now() + timeout);
+        match self.receiver.recv_timeout(timeout) {
             Ok(response) => {
                 self.completed = true;
                 response.map(LspRequestOutcome::into_value)
@@ -502,15 +487,15 @@ impl LspPendingRequest {
         if self.completed {
             return Ok(());
         }
-        if let Ok(mut pending) = self.shared.pending.lock() {
-            pending.remove(&self.id);
-        }
+        self.connection.cancel(self.id);
         self.completed = true;
-        self.shared.send(&serde_json::json!({
-            "jsonrpc": "2.0",
-            "method": "$/cancelRequest",
-            "params": {"id": self.id},
-        }))
+        Ok(())
+    }
+}
+
+impl Drop for LspPendingRequest {
+    fn drop(&mut self) {
+        let _ = self.cancel();
     }
 }
 
@@ -605,20 +590,20 @@ impl LspServer {
         let stdin = child.take_stdin().ok_or("无法获取 stdin")?;
         let stdout = child.take_stdout().ok_or("无法获取 stdout")?;
 
-        let shared = Arc::new(Shared::new(stdin));
-        {
-            let shared = Arc::clone(&shared);
-            std::thread::Builder::new()
-                .name("lsp-reader".into())
-                .spawn(move || reader_loop(stdout, shared))
-                .map_err(|e| format!("创建读线程失败: {e}"))?;
-        }
-
         let server = LspServer {
             child: Mutex::new(child),
-            shared,
+            shared: Arc::new(Shared::new()),
             next_id: AtomicI64::new(1),
         };
+        server.shared.connection.start(stdin)?;
+        let shared = Arc::clone(&server.shared);
+        std::thread::Builder::new()
+            .name("lsp-reader".into())
+            .spawn(move || {
+                reader_loop(stdout, Arc::clone(&shared));
+                shared.connection.close();
+            })
+            .map_err(|e| format!("创建读线程失败: {e}"))?;
         server.handshake(&root_uri)?;
         Ok(server)
     }
@@ -775,29 +760,21 @@ impl LspServer {
         self.encode_request_position(&mut params)?;
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
         let (sender, receiver) = mpsc::sync_channel(1);
-        self.shared
-            .pending
-            .lock()
-            .map_err(|_| "pending 锁中毒")?
-            .insert(
-                id,
-                PendingResponse {
-                    sender,
-                    report_server_errors,
-                },
-            );
-        let sent = self.send_message(&serde_json::json!({
-            "jsonrpc": "2.0", "id": id, "method": method, "params": params,
-        }));
-        if let Err(e) = sent {
-            self.shared.pending.lock().ok().map(|mut g| g.remove(&id));
-            return Err(e);
-        }
+        self.shared.connection.request(
+            id,
+            &serde_json::json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}),
+            PendingResponse {
+                sender,
+                report_server_errors,
+                deadline: Instant::now() + MAX_REQUEST_LIFETIME,
+            },
+            method == "shutdown",
+        )?;
         Ok(LspPendingRequest {
             id,
             method: method.to_string(),
             receiver,
-            shared: Arc::clone(&self.shared),
+            connection: Arc::clone(&self.shared.connection),
             completed: false,
         })
     }
@@ -1000,8 +977,17 @@ impl LspServer {
         Ok(extract_completion_labels(&result))
     }
 
+    /// Number of registered wire requests awaiting a response or deadline.
+    pub fn pending_request_count(&self) -> usize {
+        self.shared.connection.pending_count()
+    }
+
     /// 服务器进程是否仍在运行。
     pub fn is_alive(&self) -> bool {
+        self.shared.connection.is_open() && self.child_running()
+    }
+
+    fn child_running(&self) -> bool {
         match self.child.lock() {
             Ok(mut child) => child.try_wait().map(|s| s.is_none()).unwrap_or(false),
             Err(_) => false,
@@ -1031,7 +1017,15 @@ impl LspServer {
 
     /// shutdown + exit 握手并回收进程。
     pub fn shutdown(&self) -> Result<(), String> {
-        if !self.is_alive() {
+        if !self.child_running() {
+            return Ok(());
+        }
+        if !self.shared.connection.is_open() {
+            self.child
+                .lock()
+                .map_err(|_| "LSP child 锁中毒")?
+                .kill_tree_and_wait()
+                .map_err(|error| error.to_string())?;
             return Ok(());
         }
 
@@ -1063,6 +1057,12 @@ impl LspServer {
         shutdown?;
         exit?;
         Ok(())
+    }
+}
+
+impl Drop for LspServer {
+    fn drop(&mut self) {
+        self.shared.connection.close();
     }
 }
 
@@ -1221,8 +1221,7 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                         *caps = msg.get("result").cloned();
                     }
                 }
-                let sender = shared.pending.lock().ok().and_then(|mut g| g.remove(&id));
-                if let Some(pending) = sender {
+                if let Some(pending) = shared.connection.take_response(id) {
                     let response = match msg.get("error").filter(|_| pending.report_server_errors) {
                         Some(error) => {
                             match error.get("code").and_then(serde_json::Value::as_i64) {

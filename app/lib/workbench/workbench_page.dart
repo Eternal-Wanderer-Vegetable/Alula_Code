@@ -1465,7 +1465,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   LspDiagnosticSubscription? _idleDiagnosticSubscription;
   bool _polling = false;
   bool _problemsWorkspaceVisible = false;
-  List<String> _completionItems = const [];
+  int _completionRequestSerial = 0;
+  ({List<String> items, bool Function() isCurrent})? _completionSnapshot;
 
   static int get _standardPanelTabCount => PanelViewTab.values.length;
   late TabController _panelTab;
@@ -18830,6 +18831,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _lspReady = false;
     _lspStarting = false;
     _lspStatus = 'LSP 未启动';
+    _completionSnapshot = null;
     _replaceDiagnostics(const [], resetNavigation: true);
     _problemsMessageLines.overrides.clear();
     _editorSyntaxRequests.clear();
@@ -29427,6 +29429,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 补全 / 保存 ----------
 
   Future<void> _requestCompletion() async {
+    final serial = ++_completionRequestSerial;
     final active = _active;
     final settingsScope = active == null ? null : _settingsDocumentScope(active);
     if (active != null && settingsScope != null) {
@@ -29442,34 +29445,54 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final offset = active.selection.baseOffset >= 0
         ? active.selection.baseOffset
         : active.inputWindow.startUtf16 + active.editingValue.text.length;
-    setState(() => _statusDetail = '补全请求中…');
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final generation = _quickOpenWorkspaceGeneration;
+    final version = active.doc.version;
+    final uri = active.uri;
+    final selection = active.selection;
+    final editingValue = active.editingValue;
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        _lspReady &&
+        serial == _completionRequestSerial &&
+        generation == _quickOpenWorkspaceGeneration &&
+        identical(_active, active) &&
+        active.uri == uri &&
+        active.doc.version == version &&
+        active.selection == selection &&
+        active.editingValue == editingValue;
+
+    setState(() {
+      _completionSnapshot = null;
+      _statusDetail = '补全请求中…';
+    });
     try {
-      final completed = await active.doc.core.lsp
-          .completion(active.id, offset, timeoutMs: 10000);
-      if (!mounted) return;
+      final completed = await active.doc.core.lsp.completion(
+        active.id,
+        offset,
+        timeoutMs: 10000,
+        isCurrent: isCurrent,
+      );
+      if (!isCurrent()) return;
       if (completed == null) {
-        if (_active?.id == active.id) {
-          setState(() => _statusDetail = '补全已取消或结果已过期');
-        }
+        setState(() => _statusDetail = '补全已取消或结果已过期');
         return;
       }
-      if (_active?.id != active.id || active.doc.version != completed.version) {
-        return;
-      }
+      if (completed.version != version) return;
       final items = completed.items;
       setState(() {
-        _completionItems = items.take(50).toList();
+        _completionSnapshot = (items: items.take(50).toList(), isCurrent: isCurrent);
         _panelTab.index = 1;
         _statusDetail = '补全返回 ${items.length} 项';
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!isCurrent()) return;
       setState(() => _statusDetail = '补全失败：$e');
     }
   }
 
-  void _insertCompletion(String text) {
+  void _insertCompletion(String text, bool Function() isCurrent) {
+    if (!isCurrent()) return;
     final active = _active;
     if (active == null) return;
     final value = active.editingValue;
@@ -54100,7 +54123,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildCompletionPanel() {
-    if (_completionItems.isEmpty) {
+    final snapshot = _completionSnapshot;
+    if (snapshot == null || !snapshot.isCurrent() || snapshot.items.isEmpty) {
       return Center(
         child: Text('无补全结果\n点击编辑器右上角「补全」或 Ctrl+Space',
             textAlign: TextAlign.center,
@@ -54108,14 +54132,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
     return ListView.builder(
-      itemCount: _completionItems.length,
+      itemCount: snapshot.items.length,
       itemBuilder: (context, i) {
-        final item = _completionItems[i];
+        final item = snapshot.items[i];
         return ListTile(
           dense: true,
           leading: const Icon(Icons.text_snippet, size: 14),
           title: Text(item, style: const TextStyle(fontSize: 12)),
-          onTap: () => _insertCompletion(item),
+          onTap: () => _insertCompletion(item, snapshot.isCurrent),
         );
       },
     );

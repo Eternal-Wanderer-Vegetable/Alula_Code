@@ -189,6 +189,9 @@ fn main() {
         option.as_deref() == Some(std::ffi::OsStr::new("semantic-legend-invalid"));
     let scripted_semantics = option.as_deref() == Some(std::ffi::OsStr::new("semantic-overlay"));
     let mut semantic_sequence = 0;
+    let hold_first_completion =
+        option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
+    let mut completion_sequence = 0;
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     let pending_completions = Arc::new((Mutex::new(HashSet::<i64>::new()), Condvar::new()));
@@ -286,6 +289,44 @@ fn main() {
                     "id": message["id"],
                     "result": {"data": [0, 3, 4, index, 3, 1, 3, 4, index, 1]},
                 }));
+            }
+            "textDocument/completion" if hold_first_completion => {
+                completion_sequence += 1;
+                let older = completion_sequence == 1;
+                let request_id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                trace(
+                    &trace_path,
+                    if older {
+                        "older completion requested"
+                    } else {
+                        "newer completion requested"
+                    },
+                );
+                thread::spawn(move || {
+                    if older {
+                        let release = trace_path.with_extension("release");
+                        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+                        while !release.exists() && std::time::Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                    }
+                    let label = if older {
+                        "olderCompletion"
+                    } else {
+                        "newerCompletion"
+                    };
+                    // This branch ignores cancellation and always sends its answer.
+                    send(json!({"jsonrpc":"2.0","id":request_id,"result":[{"label":label}]}));
+                    trace(
+                        &trace_path,
+                        if older {
+                            "older completion returned"
+                        } else {
+                            "newer completion returned"
+                        },
+                    );
+                });
             }
             "textDocument/completion" => {
                 let request_id = message["id"].clone();

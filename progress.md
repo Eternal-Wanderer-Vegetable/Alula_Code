@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-05 / feat-030 语义请求失效与背压（Issue #404）
+
+- 延迟对端与工作台补全夹具验证请求代次、点击失效、峰值 32 槽、超时释放和停读期间编辑保存。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-cancel.md)
+
 ### P08 LNG-05 / feat-030 协商位置编码并同步文档（Issue #403）
 
 - 四个协议组合对照 Rust 文档与服务端镜像。验证完整 Unicode 夹具、原子范围验证、URI 与模式变化、共享视图及重连。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-sync.md)
