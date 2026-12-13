@@ -1,0 +1,20 @@
+{
+  "sources": {
+    "web": "\uFEFF<div data-x=\"🦀 é\">\r\n<script>const value = 1;</script>\r\n<style>div { color: red; }</style>\r\n</div>\r\n",
+    "bibliography": "# Example 🦀\r\n\r\nMath $x^2$ and `$literal$`.\r\n",
+    "settings": "\uFEFF; 🦀 and é\r\n[section]\r\nkey=value\r\n"
+  },
+  "cases": {
+    "extensions/html/package.json#/contributes/grammars/1": {
+      "file": "web",
+      "requiredLanguage": "javascript"
+    },
+    "extensions/markdown-math/package.json#/contributes/grammars/2": {
+      "file": "bibliography",
+      "host": "extensions/markdown-basics/package.json#/contributes/grammars/0",
+      "requiredLanguage": "latex"
+    },
+    "extensions/ini/package.json#/contributes/grammars/0": { "file": "settings" },
+    "extensions/ini/package.json#/contributes/grammars/1": { "file": "settings" }
+  }
+}

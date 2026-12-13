@@ -25,6 +25,10 @@ struct Catalog<'a> {
 struct Declaration<'a> {
     scope_name: &'a str,
     language: Option<&'a str>,
+    #[cfg(test)]
+    manifest_path: &'a str,
+    #[cfg(test)]
+    declaration_index: usize,
     asset: &'a str,
     registration_index: usize,
     #[serde(borrow)]
@@ -72,6 +76,14 @@ pub(super) fn bundled(scope: &str) -> Option<&'static Bundle> {
 }
 
 fn compile(scope: &str, missing: Option<&str>) -> Option<Bundle> {
+    compile_declaration(scope, missing, None)
+}
+
+fn compile_declaration(
+    scope: &str,
+    missing: Option<&str>,
+    registration_index: Option<usize>,
+) -> Option<Bundle> {
     let mut catalog: Catalog<'static> = serde_json::from_str(include_str!(
         "../../../app/assets/bundled_grammars/catalog.json"
     ))
@@ -79,13 +91,23 @@ fn compile(scope: &str, missing: Option<&str>) -> Option<Bundle> {
     catalog
         .grammars
         .sort_by_key(|entry| entry.registration_index);
-    let by_scope: HashMap<_, _> = catalog
+    let mut by_scope: HashMap<_, _> = catalog
         .grammars
         .iter()
         .map(|entry| (entry.scope_name, entry))
         .collect();
-    let root = by_scope.get(scope)?;
-    let root_language = root.language?;
+    let root = match registration_index {
+        Some(index) => catalog
+            .grammars
+            .get(index)
+            .filter(|entry| entry.registration_index == index && entry.scope_name == scope)?,
+        None => by_scope.get(scope)?,
+    };
+    let root_language = match registration_index {
+        Some(_) => root.language.unwrap_or(root.scope_name),
+        None => root.language?,
+    };
+    by_scope.insert(scope, root);
     let mut embedded = root.embedded_languages.clone();
     let mut injections = Vec::new();
     let mut pending = vec![root.scope_name];
@@ -203,6 +225,10 @@ fn scope_matches(scope: &str, prefix: &str) -> bool {
             .strip_prefix(prefix)
             .is_some_and(|rest| rest.starts_with('.'))
 }
+
+#[cfg(test)]
+#[path = "colorize_parity.rs"]
+mod colorize_parity;
 
 #[cfg(test)]
 mod tests {

@@ -5,9 +5,13 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [reference, option] = process.argv.slice(2);
-assert.ok(reference && (option === undefined || option === '--check'),
-  'Usage: node tools/vscode-parity/generate-textmate-scope-fixture.mjs <built Code-OSS checkout> [--check]');
+const [reference, option, ...args] = process.argv.slice(2);
+const colorize = option === '--colorize';
+const validOptions = colorize
+  ? args.length === 2
+  : args.length === 0 && (option === undefined || option === '--check');
+assert.ok(reference && validOptions,
+  'Usage: node tools/vscode-parity/generate-textmate-scope-fixture.mjs <built Code-OSS checkout> [--check | --colorize <samples.json> <output.json>]');
 const root = resolve(reference);
 const fixture = new URL('../../app/test/fixtures/textmate_scope_themes.json', import.meta.url);
 const inventory = new URL('../../docs/plans/vscode-builtin-manifests.json', import.meta.url);
@@ -66,6 +70,18 @@ const themes = await Promise.all([
   loadTheme('theme-defaults', 'Dark+'),
   loadTheme('theme-monokai', 'Monokai'),
 ]);
+if (colorize) {
+  const { generateColorize } = await import('./generate-textmate-colorize.mjs');
+  await generateColorize({
+    samplesPath: args[0], outputPath: args[1], sourceRef, source, Registry, parseRawGrammar,
+    onigLib: Promise.resolve({
+      createOnigScanner: onig.createOnigScanner,
+      createOnigString: onig.createOnigString,
+    }),
+    themes, themeResult: (theme, scopes) => result(theme, scopes).slice(0, 5),
+  });
+  process.exit(0);
+}
 const probe = ColorThemeData.createLoadedEmptyTheme('probe', 'probe');
 const probeRules = [
   { scope: 'entity.name', settings: { foreground: '#110000' } },
