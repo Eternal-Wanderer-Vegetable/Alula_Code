@@ -19,6 +19,8 @@ use editor_buffer::TextBuffer;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, SupervisedChild};
 use serde::{Deserialize, Serialize};
 
+mod completion;
+pub use completion::{completion_candidates, extract_completion_labels, CompletionTrigger};
 mod connection;
 use connection::{Connection, MAX_REQUEST_LIFETIME};
 pub use connection::{MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE};
@@ -635,6 +637,10 @@ impl LspServer {
                 "general": {"positionEncodings": ["utf-16", "utf-8", "utf-32"]},
                 "textDocument": {
                     "documentSymbol": {"hierarchicalDocumentSymbolSupport": true},
+                    "completion": {
+                        "contextSupport": true,
+                        "completionItem": {"preselectSupport": true, "deprecatedSupport": true}
+                    },
                     "definition": {"linkSupport": true},
                     "declaration": {"linkSupport": true},
                     "implementation": {"linkSupport": true},
@@ -977,12 +983,45 @@ impl LspServer {
         line: u64,
         character: u64,
     ) -> Result<LspPendingRequest, String> {
-        self.request_async(
-            "textDocument/completion",
-            serde_json::json!({
-                "textDocument": {"uri": uri},
-                "position": {"line": line, "character": character},
-            }),
+        self.completion_with_trigger(uri, line, character, None)
+    }
+
+    pub fn completion_with_trigger(
+        &self,
+        uri: &str,
+        line: u64,
+        character: u64,
+        trigger: Option<CompletionTrigger<'_>>,
+    ) -> Result<LspPendingRequest, String> {
+        let mut params = serde_json::json!({
+            "textDocument": {"uri": uri},
+            "position": {"line": line, "character": character},
+        });
+        if let Some(trigger) = trigger {
+            params["context"] = trigger.json();
+        }
+        self.request_async("textDocument/completion", params)
+    }
+
+    pub fn completion_provider(&self) -> Option<Vec<String>> {
+        let capabilities = self.shared.server_capabilities.lock().ok()?;
+        let provider = capabilities
+            .as_ref()?
+            .pointer("/capabilities/completionProvider")?;
+        if !provider.is_object() && provider.as_bool() != Some(true) {
+            return None;
+        }
+        Some(
+            provider
+                .get("triggerCharacters")
+                .and_then(serde_json::Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(serde_json::Value::as_str)
+                .filter(|character| character.chars().count() == 1)
+                .take(64)
+                .map(str::to_owned)
+                .collect(),
         )
     }
 
@@ -1092,30 +1131,6 @@ impl Drop for LspServer {
     fn drop(&mut self) {
         self.shared.connection.close();
     }
-}
-
-/// 从 CompletionItem[] / {items:[]} / null 中提取插入文本。
-pub fn extract_completion_labels(result: &serde_json::Value) -> Vec<String> {
-    let items: Vec<serde_json::Value> = match result {
-        serde_json::Value::Null => return Vec::new(),
-        serde_json::Value::Array(a) => a.clone(),
-        v if v.get("items").is_some() => v["items"].as_array().cloned().unwrap_or_default(),
-        _ => return Vec::new(),
-    };
-    items
-        .iter()
-        .filter_map(|item| {
-            if let Some(edit) = item.get("textEdit") {
-                if let Some(t) = edit.get("newText").and_then(|v| v.as_str()) {
-                    return Some(t.to_string());
-                }
-            }
-            item.get("insertText")
-                .and_then(|v| v.as_str())
-                .or_else(|| item.get("label").and_then(|v| v.as_str()))
-                .map(|s| s.to_string())
-        })
-        .collect()
 }
 
 pub fn decode_semantic_tokens(

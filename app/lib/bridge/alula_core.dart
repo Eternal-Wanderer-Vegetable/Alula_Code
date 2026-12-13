@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 70;
+const int expectedAbiVersion = 71;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -650,11 +650,34 @@ class DocumentMinimapLineSample {
   });
 }
 
+enum CompletionTriggerKind {
+  invoked(1),
+  character(2),
+  incomplete(3);
+
+  const CompletionTriggerKind(this.wireValue);
+  final int wireValue;
+}
+
+class LspCompletionCandidate {
+  const LspCompletionCandidate(this.label, this.insertText, this.metadata);
+  final String label;
+  final String insertText;
+  final Map<String, Object?> metadata;
+}
+
 class CompletionResult {
+  const CompletionResult(
+    this.version,
+    this.items, {
+    this.candidates = const [],
+    this.isIncomplete = false,
+  });
+
   final int version;
   final List<String> items;
-
-  const CompletionResult(this.version, this.items);
+  final List<LspCompletionCandidate> candidates;
+  final bool isIncomplete;
 }
 
 /// The identifier range returned for one semantic definition target.
@@ -1286,10 +1309,17 @@ class AlulaLsp {
     int offsetUtf16, {
     int timeoutMs = 8000,
     bool Function()? isCurrent,
+    CompletionTriggerKind trigger = CompletionTriggerKind.invoked,
+    String? triggerCharacter,
   }) async {
     if (isCurrent?.call() == false) return null;
-    final startJson =
-        _core._ffi.completionStartJson(id, offsetUtf16, timeoutMs);
+    final startJson = _core._ffi.completionStartContextJson(
+      id,
+      offsetUtf16,
+      timeoutMs,
+      trigger.wireValue,
+      triggerCharacter,
+    );
     _check(startJson);
     final start = jsonDecode(startJson) as Map<String, Object?>;
     final requestId = start['requestId'] as int?;
@@ -1308,6 +1338,15 @@ class AlulaLsp {
             return CompletionResult(
               poll['version'] as int,
               (poll['items'] as List).cast<String>(),
+              candidates: [
+                for (final item in (poll['candidates'] as List).cast<Map<String, Object?>>())
+                  LspCompletionCandidate(
+                    item['label']! as String,
+                    item['insertText']! as String,
+                    item['metadata']! as Map<String, Object?>,
+                  ),
+              ],
+              isIncomplete: poll['isIncomplete'] == true,
             );
           case 'stale':
           case 'timeout':
@@ -1320,6 +1359,16 @@ class AlulaLsp {
     } finally {
       _core._ffi.completionCancelJson(requestId);
     }
+  }
+
+  ({bool supported, List<String> characters}) completionProvider(int id) {
+    final result = _core._ffi.completionTriggersJson(id);
+    _check(result);
+    final payload = jsonDecode(result) as Map<String, Object?>;
+    return (
+      supported: payload['supported'] == true,
+      characters: (payload['characters']! as List).cast<String>(),
+    );
   }
 
   /// 同步兼容入口；工作台使用上面的异步方法。

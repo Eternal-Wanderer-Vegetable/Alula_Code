@@ -3,7 +3,11 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-13 更新）
+## Current State（当前状态，2026-12-14 更新）
+
+### P08 LNG-06 / feat-030 建议列表触发、聚合与排序（Issue #406）
+
+- 原生和工作台夹具验证三种触发上下文、等分组预选、同名来源、重查、退格、空列表、Escape 和 IME。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-06-suggest.md)
 
 ### P08 LNG-05 / feat-030 按需启动和回收语言进程（Issue #405）
 
