@@ -67,6 +67,7 @@ import '../editor/editor_highlight_tokens.dart';
 import '../editor/configured_indentation.dart';
 import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
+import '../editor/language_document_rules.dart';
 import '../editor/find_replace_history.dart';
 import '../editor/merge_result_session.dart';
 import '../editor/merge_editor_surface.dart';
@@ -331,13 +332,6 @@ class _SnippetInsertionPlan {
   late int mappedStartUtf16;
 }
 
-const Map<String, String> _rustAutoClosingBracketPairs = {
-  '(': ')',
-  '[': ']',
-  '{': '}',
-};
-final RegExp _rustOnEnterCommentBefore = RegExp(r'^\s*//\s*\S|\s//\s+\S');
-final RegExp _rustOnEnterCommentAfter = RegExp(r'^(?!\s*$)');
 const int _maxAutoClosedBracketMarkers = 10000;
 
 class _AutoClosedBracketMarker {
@@ -3993,6 +3987,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         enablement: 'editorTextFocus');
     reg('editor.action.detectIndentation', '编辑器', '从内容检测缩进',
         _detectActiveIndentation,
+        enablement: 'editorTextFocus');
+    reg('editor.action.reindentlines', '编辑器', '重新缩进行',
+        () async => _reindentLanguageLines(),
+        enablement: 'editorTextFocus');
+    reg('editor.action.reindentselectedlines', '编辑器', '重新缩进所选行',
+        () async => _reindentLanguageLines(selectedOnly: true),
         enablement: 'editorTextFocus');
     reg('workbench.action.editor.changeLanguageMode', '编辑器', '更改语言模式',
         _pickDocumentLanguage,
@@ -13634,15 +13634,142 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
+    _applyIndentationPlan(
+      doc,
+      selections,
+      plan.edits,
+      expectedVersion,
+      success: insertSpaces ? '已将缩进转换为空格' : '已将缩进转换为制表符',
+      failure: '未转换缩进',
+      insertSpaces: insertSpaces,
+    );
+  }
+
+  void _reindentLanguageLines({bool selectedOnly = false}) {
+    final doc = _active;
+    if (doc == null ||
+        doc.inputWindow.hasComposition ||
+        doc.diskState == DiskDocumentState.readOnly) {
+      return;
+    }
+    final rules = _languageEditingRules(doc);
+    final indentRules = rules.indentation;
+    if (indentRules == null ||
+        indentRules.increase.expression == null ||
+        indentRules.decrease.expression == null) {
+      return;
+    }
+
+    _flushInput(doc);
+    final indentation = _indentationFor(doc);
+    final version = doc.doc.version;
+    final selections = normalizeSelectionSet(doc.selectionSet);
+    if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) return;
+    try {
+      final ranges = <(int, int)>[];
+      if (selectedOnly) {
+        for (final selection in selections) {
+          final first = doc.doc.lineBoundary(selection.start);
+          final last = doc.doc.lineBoundary(selection.end);
+          final start = math.max(0, first.line - 1);
+          final end = last.line +
+              (first.line != last.line && selection.end == last.startUtf16 ? 0 : 1);
+          if (end > start) ranges.add((start, end));
+        }
+      } else {
+        final last = doc.doc.lineBoundary(doc.inputWindow.totalUtf16Length);
+        ranges.add((0, last.line + 1));
+      }
+      if (ranges.fold(0, (int total, range) => total + range.$2 - range.$1) >
+          maxConfiguredLanguageLines) {
+        throw StateError('行数超过重缩进上限');
+      }
+      final editsByOffset = <int, DocumentIndentationEdit>{};
+      var payloadUtf16 = 0;
+      for (final (first, end) in ranges) {
+        final lines = readConfiguredLanguageLines(
+          doc.doc,
+          version,
+          first,
+          end,
+          allowClipped: false,
+        );
+        if (lines == null) throw StateError('重缩进读取超出上限或文档已变化');
+        final contexts = (doc.doc.inspectEditing(
+          rules: rules.inspectionRules(),
+          contextOffsets: [for (final line in lines) line.startUtf16],
+        )?['contexts'] as List?)?.cast<String?>();
+        final plan = doc.doc.core.configuredLinePlan(
+          [
+            for (final (index, line) in lines.indexed)
+              classifyIndentation(
+                line.text,
+                indentRules,
+                indentation.tabSize,
+                startsInString: contexts?[index] == 'string',
+              ),
+          ],
+          indentSize: indentation.insertSpaces
+              ? indentation.indentSize
+              : indentation.tabSize,
+        );
+        for (final (index, columns) in plan) {
+          final line = lines[index];
+          final removed = line.text.substring(0, leadingIndentLength(line.text));
+          final inserted = configuredIndentPrefix(columns, indentation);
+          final existing = editsByOffset[line.startUtf16];
+          if (existing != null) {
+            if (existing.insertedText != inserted) {
+              throw StateError('重叠选区产生了不同的缩进');
+            }
+            continue;
+          }
+          payloadUtf16 += removed.length + inserted.length;
+          if (payloadUtf16 > _undoHistoryBudget.maxTotalChars) {
+            throw StateError('重缩进超过撤销文本上限');
+          }
+          editsByOffset[line.startUtf16] = DocumentIndentationEdit(
+            startUtf16: line.startUtf16,
+            endUtf16: line.startUtf16 + removed.length,
+            removedText: removed,
+            insertedText: inserted,
+          );
+        }
+      }
+      if (doc.doc.version != version || editsByOffset.isEmpty) return;
+      final edits = editsByOffset.values.toList()
+        ..sort((a, b) => a.startUtf16.compareTo(b.startUtf16));
+      _applyIndentationPlan(
+        doc,
+        selections,
+        edits,
+        version,
+        success: '已重新缩进',
+        failure: '未重新缩进',
+      );
+    } on Object catch (error) {
+      if (mounted) setState(() => _statusDetail = '未重新缩进：$error');
+    }
+  }
+
+  void _applyIndentationPlan(
+    OpenDoc doc,
+    List<TextSelection> selections,
+    List<DocumentIndentationEdit> edits,
+    int version, {
+    required String success,
+    required String failure,
+    bool? insertSpaces,
+  }) {
     var deltaBefore = 0;
     final mappedStarts = <int>[];
-    for (final edit in plan.edits) {
+    for (final edit in edits) {
       mappedStarts.add(edit.startUtf16 + deltaBefore);
       deltaBefore += edit.insertedText.length - edit.removedText.length;
     }
     final forward = <TextOp>[];
     final inverse = <TextOp>[];
-    for (final edit in plan.edits.reversed) {
+    for (final edit in edits.reversed) {
       if (edit.removedText.isNotEmpty) {
         forward.add(TextOp.delete(
           edit.startUtf16,
@@ -13653,8 +13780,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         forward.add(TextOp.insert(edit.startUtf16, edit.insertedText));
       }
     }
-    for (var index = plan.edits.length - 1; index >= 0; index--) {
-      final edit = plan.edits[index];
+    for (var index = edits.length - 1; index >= 0; index--) {
+      final edit = edits[index];
       final mappedStart = mappedStarts[index];
       if (edit.insertedText.isNotEmpty) {
         inverse.add(TextOp.delete(mappedStart, edit.insertedText.length));
@@ -13666,7 +13793,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     int mapOffset(int offset) {
       var delta = 0;
-      for (final edit in plan.edits) {
+      for (final edit in edits) {
         if (offset < edit.startUtf16) break;
         final mappedStart = edit.startUtf16 + delta;
         if (offset <= edit.endUtf16) {
@@ -13691,15 +13818,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ]);
     if (mappedSelections.isEmpty) return;
     try {
-      doc.doc.applyWith(expectedVersion, forward);
+      doc.doc.applyWith(version, forward);
     } on AlulaException catch (error) {
       if (mounted) {
-        setState(() => _statusDetail = '未转换缩进：${error.code} ${error.detail}');
+        setState(() => _statusDetail = '$failure：${error.code} ${error.detail}');
       }
       return;
     }
 
-    doc.insertSpaces = insertSpaces;
+    if (insertSpaces != null) doc.insertSpaces = insertSpaces;
     _recordDocumentOperations(
       doc,
       forward: forward,
@@ -13717,7 +13844,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _onFindTextChanged();
     _syncCommandContext();
     if (mounted) {
-      setState(() => _statusDetail = insertSpaces ? '已将缩进转换为空格' : '已将缩进转换为制表符');
+      setState(() => _statusDetail = success);
     }
   }
 
@@ -15178,6 +15305,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     _flushInput(doc);
     final documentIndentation = _indentationFor(doc);
+    final rules = _languageEditingRules(doc);
+    final strategy = _languageEditingSetting(doc, 'editor.autoIndent') ?? 'full';
     final selections = normalizeSelectionSet(doc.selectionSet);
     if (selections.isEmpty || selections.length > maxDocLineDeleteSelections) {
       if (mounted) {
@@ -15199,8 +15328,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       int caretOffset,
     })>[];
     var inspectedUtf16 = 0;
-    final isRust = doc.path?.toLowerCase().endsWith('.rs') == true;
-    final totalUtf16 = doc.inputWindow.totalUtf16Length;
     try {
       for (var index = 0; index < selections.length; index++) {
         final selection = selections[index];
@@ -15227,65 +15354,67 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           line.startUtf16,
           selection.start,
         );
-        final indentation = prefix.substring(0, leadingIndentLength(prefix));
         final removed = selection.isCollapsed
             ? ''
             : _readDocumentRange(doc, selection.start, selection.end);
-        var text = '\n$indentation';
-        var caretOffset = text.length;
-        var continuesRustLineComment = false;
-        if (isRust &&
-            selection.isCollapsed &&
-            _rustOnEnterCommentBefore.hasMatch(prefix)) {
-          final suffixLength = line.endUtf16 - selection.end;
-          if (suffixLength >= 0 &&
-              suffixLength <=
-                  _undoHistoryBudget.maxTotalChars - inspectedUtf16) {
-            inspectedUtf16 += suffixLength;
-            final afterText = _readDocumentRange(
-              doc,
-              selection.end,
-              line.endUtf16,
-            );
-            continuesRustLineComment =
-                _rustOnEnterCommentAfter.hasMatch(afterText);
-          }
-        }
-        if (continuesRustLineComment) {
-          text = '\n$indentation// ';
-          caretOffset = text.length;
-        }
-        if (!continuesRustLineComment &&
-            isRust &&
-            selection.isCollapsed &&
-            selection.start > 0 &&
-            selection.end < totalUtf16 &&
-            _rustAutoClosingBracketPairs.entries.any((pair) =>
-                doc.hasAutoClosedBracketAt(selection.end, pair.value))) {
-          if (2 > _undoHistoryBudget.maxTotalChars - inspectedUtf16) {
-            throw StateError('Rust 括号检查超过单次操作上限');
-          }
-          inspectedUtf16 += 2;
-          final pair = _readDocumentRange(
-            doc,
-            selection.start - 1,
-            selection.end + 1,
+        final afterLine = selection.isCollapsed
+            ? line
+            : doc.doc.lineBoundary(selection.end);
+        final suffixUnits = afterLine.endUtf16 - selection.end;
+        final canReadContext = suffixUnits >= 0 &&
+            suffixUnits <= 2048 &&
+            suffixUnits <= _undoHistoryBudget.maxTotalChars - inspectedUtf16;
+        final after = canReadContext
+            ? _readDocumentRange(doc, selection.end, afterLine.endUtf16)
+            : '';
+        inspectedUtf16 += after.length;
+        final enterStrategy = !canReadContext && strategy != 'none'
+            ? 'keep'
+            : strategy;
+        final indentRules = rules.indentation;
+        final needsInheritance = enterStrategy == 'full' &&
+            indentRules != null &&
+            prefix.length <= 2048 &&
+            ((prefix.trim().isEmpty && after.trim().isEmpty) ||
+                indentRules.ignore?.matches(prefix) == true);
+        final needsPrevious = rules.onEnter.isNotEmpty &&
+            (enterStrategy == 'advanced' || enterStrategy == 'full');
+        var previous = '';
+        String? inheritedFrom;
+        if (line.line > 0 && (needsPrevious || needsInheritance)) {
+          final count = needsInheritance ? math.min(16, line.line) : 1;
+          final earlier = doc.doc.readLines(
+            firstLine: line.line - count,
+            maxLines: count,
+            maxLineUtf16: 2049,
           );
-          if (pair.length == 2 &&
-              _rustAutoClosingBracketPairs[pair[0]] == pair[1]) {
-            final innerIndentation =
-                '$indentation${documentIndentation.insertSpaces ? ' ' * documentIndentation.indentSize : '\t'}';
-            text = '\n$innerIndentation\n$indentation';
-            caretOffset = 1 + innerIndentation.length;
+          previous = earlier.lines.lastOrNull?.text ?? '';
+          if (needsInheritance) {
+            inheritedFrom = earlier.lines.reversed
+                .map((entry) => entry.text)
+                .where((text) =>
+                    text.length <= 2048 &&
+                    text.trim().isNotEmpty &&
+                    indentRules.ignore?.matches(text) != true)
+                .firstOrNull;
           }
         }
+        final enter = configuredEnter(
+          rules,
+          documentIndentation,
+          enterStrategy,
+          before: prefix,
+          after: after,
+          previous: previous,
+          inheritedFrom: inheritedFrom,
+        );
         edits.add((
           start: selection.start,
           end: selection.end,
-          text: text,
+          text: enter.text,
           removed: removed,
           selectionIndex: index,
-          caretOffset: caretOffset,
+          caretOffset: enter.caret,
         ));
       }
     } on Object catch (error) {
@@ -33976,8 +34105,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           text.length != contextEnd - contextStart) {
         return null;
       }
-      final match =
-          defaultFindWordMatchAtPosition(text, caretUtf16 - contextStart);
+      final match = configuredWordMatch(
+        _languageEditingRules(doc),
+        text,
+        caretUtf16 - contextStart,
+      );
       if (match == null || !isFindSelectionSeedLengthSupported(match.length)) {
         return null;
       }
@@ -49324,7 +49456,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     !_zenMode || !_zenSettings.hideLineNumbers,
                                 syntaxTokens: syntaxTokens,
                                 syntaxVersion: syntaxVersion,
-                                enableCodeFolding: usesRustSyntax,
+                                enableCodeFolding:
+                                    _languageEditingSetting(active, 'editor.folding') !=
+                                        false,
+                                languageId: language,
+                                preferStructuralFolds: usesRustSyntax &&
+                                    _languageEditingSetting(active, 'editor.foldingStrategy') !=
+                                        'indentation',
                                 semanticsLabel: active._splitEditor == null
                                     ? _editorSemanticsLabel(g, active)
                                     : '${_editorSemanticsLabel(g, active)} '

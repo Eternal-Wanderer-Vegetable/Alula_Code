@@ -8,9 +8,11 @@ use std::borrow::Cow;
 use tree_sitter::{Node, Parser, Query, QueryCursor, StreamingIterator};
 
 mod bundled_textmate;
+mod configured_lines;
 mod language_editing;
 mod textmate;
 
+pub use configured_lines::{plan_configured_lines, ConfiguredLinePlan, MAX_CONFIGURED_LINES};
 pub use language_editing::{inspect_editing, EditingRules, MAX_EDITING_UTF16};
 pub use textmate::{
     TextMateDocument, TextMateStop, MAX_TEXTMATE_UTF16, MAX_TEXTMATE_VIEW_PREFIX_UTF16,

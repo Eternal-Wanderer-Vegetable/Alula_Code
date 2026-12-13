@@ -14,6 +14,10 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "%", close: "%"), (open: "\"", close: "\"")],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*(::|@?[Rr][Ee][Mm])\\s*#region"),
+      end: LanguagePattern("^\\s*(::|@?[Rr][Ee][Mm])\\s*#endregion"),
+    ),
   ),
   "bibtex": LanguageEditingRules(
   ),
@@ -32,6 +36,28 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("/**", " */", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "<", close: ">")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#\\s*pragma\\s+region\\b"),
+      end: LanguagePattern("^\\s*#\\s*pragma\\s+endregion\\b"),
+    ),
   ),
   "chatagent": LanguageEditingRules(
     source: "extensions/prompt-basics/language-configuration.json",
@@ -44,6 +70,12 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<", ">", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "(", close: ")"), (open: "[", close: "]"), (open: "`", close: "`"), (open: "_", close: "_"), (open: "*", close: "*"), (open: "{", close: "}"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "<", close: ">"), (open: "~", close: "~"), (open: "\$", close: "\$")],
+    wordPattern: LanguagePattern("(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})(((\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})|[_])?(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}))*", "gu"),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*<!--\\s*#?region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#?endregion\\b.*-->"),
+    ),
   ),
   "clojure": LanguageEditingRules(
     source: "extensions/clojure/language-configuration.json",
@@ -56,6 +88,9 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\"")],
+    folding: LanguageFoldingRules(
+      offSide: true,
+    ),
   ),
   "coffeescript": LanguageEditingRules(
     source: "extensions/coffeescript/language-configuration.json",
@@ -70,6 +105,11 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: " ", close: " ")],
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*#region\\b"),
+      end: LanguagePattern("^\\s*#endregion\\b"),
+    ),
   ),
   "cpp": LanguageEditingRules(
     source: "extensions/cpp/language-configuration.json",
@@ -86,6 +126,28 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("/**", " */", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "<", close: ">")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#\\s*pragma\\s+region\\b"),
+      end: LanguagePattern("^\\s*#\\s*pragma\\s+endregion\\b"),
+    ),
   ),
   "cpp_embedded_latex": LanguageEditingRules(
     source: "extensions/latex/latex-cpp-embedded-language-configuration.json",
@@ -100,6 +162,28 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "<", close: ">")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#\\s*pragma\\s+region\\b"),
+      end: LanguagePattern("^\\s*#\\s*pragma\\s+endregion\\b"),
+    ),
   ),
   "csharp": LanguageEditingRules(
     source: "extensions/csharp/language-configuration.json",
@@ -114,6 +198,23 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "<", close: ">"), (open: "'", close: "'"), (open: "\"", close: "\"")],
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\/"),
+        indent: LanguageEnterIndent.keep,
+        append: "/// ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#region\\b"),
+      end: LanguagePattern("^\\s*#endregion\\b"),
+    ),
   ),
   "css": LanguageEditingRules(
     source: "extensions/css/language-configuration.json",
@@ -127,6 +228,15 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    wordPattern: LanguagePattern("(#?-?\\d*\\.\\d\\w*%?)|(::?[\\w-]*(?=[^,{;]*[,{]))|(([@#.!])?[\\w-?]+%?|[@#!.])"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("(^.*\\{[^}]*\$)"),
+      decrease: LanguagePattern("^\\s*\\}"),
+    ),
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\*\\s*#region\\b\\s*(.*?)\\s*\\*\\/"),
+      end: LanguagePattern("^\\s*\\/\\*\\s*#endregion\\b.*\\*\\/"),
+    ),
   ),
   "cuda-cpp": LanguageEditingRules(
     source: "extensions/cpp/language-configuration.json",
@@ -143,6 +253,28 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("/**", " */", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "<", close: ">")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#\\s*pragma\\s+region\\b"),
+      end: LanguagePattern("^\\s*#\\s*pragma\\s+endregion\\b"),
+    ),
   ),
   "dart": LanguageEditingRules(
     source: "extensions/dart/language-configuration.json",
@@ -184,6 +316,15 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'"),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^\\s*.*(:|-) ?(&amp;\\w+)?(\\{[^}\"']*|\\([^)\"']*)?\$"),
+      decrease: LanguagePattern("^\\s+\\}\$"),
+    ),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*#\\s*region\\b"),
+      end: LanguagePattern("^\\s*#\\s*endregion\\b"),
+    ),
   ),
   "dockerfile": LanguageEditingRules(
     source: "extensions/docker/language-configuration.json",
@@ -197,6 +338,10 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'"),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^\\s*.*(:|-) ?(&amp;\\w+)?(\\{[^}\"']*|\\([^)\"']*)?\$"),
+      decrease: LanguagePattern("^\\s+\\}\$"),
+    ),
   ),
   "dotenv": LanguageEditingRules(
     source: "extensions/dotenv/language-configuration.json",
@@ -223,6 +368,11 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*\\/\\/\\s*#region\\b|^\\s*\\(\\*\\s*#region(.*)\\*\\)"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#endregion\\b|^\\s*\\(\\*\\s*#endregion\\s*\\*\\)"),
+    ),
   ),
   "git-commit": LanguageEditingRules(
     source: "extensions/git-base/languages/git-commit.language-configuration.json",
@@ -270,6 +420,22 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\bcase\\b.*:|\\bdefault\\b:|(\\b(func|if|else|switch|select|for|struct)\\b.*)?{[^}\"'`]*|\\([^)\"'`]*)\$"),
+      decrease: LanguagePattern("^\\s*(\\bcase\\b.*:|\\bdefault\\b:|}[)}]*[),]?|\\)[,]?)\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "groovy": LanguageEditingRules(
     source: "extensions/groovy/language-configuration.json",
@@ -284,6 +450,14 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
   ),
   "handlebars": LanguageEditingRules(
     source: "extensions/handlebars/language-configuration.json",
@@ -297,6 +471,18 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\""),
     ],
     surrounding: [(open: "'", close: "'"), (open: "\"", close: "\""), (open: "<", close: ">"), (open: "{", close: "}")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\\$\\^\\&\\*\\(\\)\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\s]+)"),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\\w][_:\\w-.\\d]*)([^/>]*(?!\\/)>)[^<]*\$", "i"),
+        after: LanguagePattern("^<\\/([_:\\w][_:\\w-.\\d]*)\\s*>", "i"),
+        indent: LanguageEnterIndent.indentOutdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))(\\w[\\w\\d]*)([^/>]*(?!\\/)>)[^<]*\$", "i"),
+        indent: LanguageEnterIndent.indent,
+      ),
+    ],
   ),
   "hlsl": LanguageEditingRules(
     source: "extensions/hlsl/language-configuration.json",
@@ -324,6 +510,26 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<!--", "-->", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "'", close: "'"), (open: "\"", close: "\""), (open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "<", close: ">")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\\$\\^\\&\\*\\(\\)\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("<(?!\\?|(?:area|base|br|col|frame|hr|html|img|input|keygen|link|menuitem|meta|param|source|track|wbr)\\b|[^>]*\\/>)([-_\\.A-Za-z0-9]+)(?=\\s|>)\\b[^>]*>(?!.*<\\/\\1>)|<!--(?!.*-->)|\\{[^}\"']*\$"),
+      decrease: LanguagePattern("^\\s*(<\\/(?!html)[-_\\.A-Za-z0-9]+\\b[^>]*>|-->|\\})"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\\w][_:\\w-.\\d]*)(?:(?:[^'\"/>]|\"[^\"]*\"|'[^']*')*?(?!\\/)>)[^<]*\$", "i"),
+        after: LanguagePattern("^<\\/([_:\\w][_:\\w-.\\d]*)\\s*>", "i"),
+        indent: LanguageEnterIndent.indentOutdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\\w][_:\\w-.\\d]*)(?:(?:[^'\"/>]|\"[^\"]*\"|'[^']*')*?(?!\\/)>)[^<]*\$", "i"),
+        indent: LanguageEnterIndent.indent,
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*<!--\\s*#region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#endregion\\b.*-->"),
+    ),
   ),
   "ignore": LanguageEditingRules(
     source: "extensions/git-base/languages/ignore.language-configuration.json",
@@ -363,6 +569,12 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<", ">", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "(", close: ")"), (open: "[", close: "]"), (open: "`", close: "`"), (open: "_", close: "_"), (open: "*", close: "*"), (open: "{", close: "}"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "<", close: ">"), (open: "~", close: "~"), (open: "\$", close: "\$")],
+    wordPattern: LanguagePattern("(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})(((\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})|[_])?(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}))*", "gu"),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*<!--\\s*#?region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#?endregion\\b.*-->"),
+    ),
   ),
   "jade": LanguageEditingRules(
     source: "extensions/pug/language-configuration.json",
@@ -376,6 +588,9 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\"")],
+    folding: LanguageFoldingRules(
+      offSide: true,
+    ),
   ),
   "java": LanguageEditingRules(
     source: "extensions/java/language-configuration.json",
@@ -391,6 +606,50 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("/**", " */", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "<", close: ">")],
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        after: LanguagePattern("^\\s*\\*\\/\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        indent: LanguageEnterIndent.keep,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+        previous: LanguagePattern("(?=^(\\s*(\\/\\*\\*|\\*)).*)(?=(?!(\\s*\\*\\/)))"),
+        indent: LanguageEnterIndent.keep,
+        append: "* ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*(\\bcase\\s.+:|\\bdefault:)\$"),
+        after: LanguagePattern("^(?!\\s*(\\bcase\\b|\\bdefault\\b))"),
+        indent: LanguageEnterIndent.indent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*(?:(?:#?region\\b)|(?:<editor-fold\\b))"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*(?:(?:#?endregion\\b)|(?:<\\/editor-fold>))"),
+    ),
   ),
   "javascript": LanguageEditingRules(
     source: "extensions/javascript/javascript-language-configuration.json",
@@ -409,6 +668,80 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "\${", close: "}"), (open: "\$", close: ""), (open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`"), (open: "<", close: ">")],
     autoCloseBefore: ";:.,=}])>` \n\t",
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\@\\~\\!\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+      nextLine: LanguagePattern("^((.*=>\\s*)|((.*[^\\w]+|\\s*)((if|while|for)\\s*\\(.*\\)\\s*|else\\s*)))\$"),
+      ignore: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$|^(\\t|[ ])*[ ]\\*\\/\\s*\$|^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        after: LanguagePattern("^\\s*\\*\\/\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        indent: LanguageEnterIndent.keep,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+        previous: LanguagePattern("(?=^(\\s*(\\/\\*\\*|\\*)).*)(?=(?!(\\s*\\*\\/)))"),
+        indent: LanguageEnterIndent.keep,
+        append: "* ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*(\\bcase\\s.+:|\\bdefault:)\$"),
+        after: LanguagePattern("^(?!\\s*(\\bcase\\b|\\bdefault\\b))"),
+        indent: LanguageEnterIndent.indent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\([^\\)]*\$"),
+        after: LanguagePattern("^\\s*\\).*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\{[^\\}]*\$"),
+        after: LanguagePattern("^\\s*\\}.*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\[[^\\]]*\$"),
+        after: LanguagePattern("^\\s*\\].*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "javascriptreact": LanguageEditingRules(
     source: "extensions/javascript/javascript-language-configuration.json",
@@ -427,6 +760,80 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "\${", close: "}"), (open: "\$", close: ""), (open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`"), (open: "<", close: ">")],
     autoCloseBefore: ";:.,=}])>` \n\t",
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\@\\~\\!\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+      nextLine: LanguagePattern("^((.*=>\\s*)|((.*[^\\w]+|\\s*)((if|while|for)\\s*\\(.*\\)\\s*|else\\s*)))\$"),
+      ignore: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$|^(\\t|[ ])*[ ]\\*\\/\\s*\$|^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        after: LanguagePattern("^\\s*\\*\\/\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        indent: LanguageEnterIndent.keep,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+        previous: LanguagePattern("(?=^(\\s*(\\/\\*\\*|\\*)).*)(?=(?!(\\s*\\*\\/)))"),
+        indent: LanguageEnterIndent.keep,
+        append: "* ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*(\\bcase\\s.+:|\\bdefault:)\$"),
+        after: LanguagePattern("^(?!\\s*(\\bcase\\b|\\bdefault\\b))"),
+        indent: LanguageEnterIndent.indent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\([^\\)]*\$"),
+        after: LanguagePattern("^\\s*\\).*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\{[^\\}]*\$"),
+        after: LanguagePattern("^\\s*\\}.*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\[[^\\]]*\$"),
+        after: LanguagePattern("^\\s*\\].*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "json": LanguageEditingRules(
     source: "extensions/json/language-configuration.json",
@@ -442,6 +849,22 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("({+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"}]*)\$)|(\\[+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"\\]]*)\$)"),
+      decrease: LanguagePattern("^\\s*[}\\]],?\\s*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "jsonc": LanguageEditingRules(
     source: "extensions/json/language-configuration.json",
@@ -457,6 +880,22 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("({+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"}]*)\$)|(\\[+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"\\]]*)\$)"),
+      decrease: LanguagePattern("^\\s*[}\\]],?\\s*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "jsonl": LanguageEditingRules(
     source: "extensions/json/language-configuration.json",
@@ -472,6 +911,22 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("({+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"}]*)\$)|(\\[+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"\\]]*)\$)"),
+      decrease: LanguagePattern("^\\s*[}\\]],?\\s*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "jsx-tags": LanguageEditingRules(
     source: "extensions/javascript/tags-language-configuration.json",
@@ -486,6 +941,27 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("/**", " */", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "<", close: ">"), (open: "'", close: "'"), (open: "\"", close: "\"")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\\$\\^\\&\\*\\(\\)\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:'\"\\,\\.\\<\\>\\/\\s]+)"),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\\w][_:\\w\\-.\\d]*)([^/>]*(?!\\/)>)[^<]*\$", "i"),
+        after: LanguagePattern("^<\\/([_:\\w][_:\\w-.\\d]*)\\s*>\$", "i"),
+        indent: LanguageEnterIndent.indentOutdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\\w][_:\\w\\-.\\d]*)([^/>]*(?!\\/)>)[^<]*\$", "i"),
+        indent: LanguageEnterIndent.indent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^>\$"),
+        after: LanguagePattern("^<\\/([_:\\w][_:\\w-.\\d]*)\\s*>\$", "i"),
+        indent: LanguageEnterIndent.indentOutdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^>\$"),
+        indent: LanguageEnterIndent.indent,
+      ),
+    ],
   ),
   "julia": LanguageEditingRules(
     source: "extensions/julia/language-configuration.json",
@@ -500,6 +976,14 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "`", close: "`")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^(\\s*|.*=\\s*|.*@\\w*\\s*)[\\w\\s]*(?:[\"'`][^\"'`]*[\"'`])*[\\w\\s]*\\b(if|while|for|function|macro|(mutable\\s+)?struct|abstract\\s+type|primitive\\s+type|let|quote|try|begin|.*\\)\\s*do|else|elseif|catch|finally)\\b(?!(?:.*\\bend\\b[^\\]]*)|(?:[^\\[]*\\].*)\$).*\$"),
+      decrease: LanguagePattern("^\\s*(end|else|elseif|catch|finally)\\b.*\$"),
+    ),
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#region"),
+      end: LanguagePattern("^\\s*#endregion"),
+    ),
   ),
   "juliamarkdown": LanguageEditingRules(
   ),
@@ -533,6 +1017,15 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "'"), (open: "\$", close: "\$")],
     autoCloseBefore: ";:.,={}])>\\` \n\t\$",
+    wordPattern: LanguagePattern("(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}){1,}", "u"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("\\\\begin{(?!document)([^}]*)}(?!.*\\\\end{\\1})"),
+      decrease: LanguagePattern("^\\s*\\\\end{(?!document)"),
+    ),
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*(%\\s*region|%?\\s*\\\\begingroup)\\b"),
+      end: LanguagePattern("^\\s*(%\\s*endregion|%?\\s*\\\\endgroup)\\b"),
+    ),
   ),
   "less": LanguageEditingRules(
     source: "extensions/less/language-configuration.json",
@@ -547,6 +1040,23 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    wordPattern: LanguagePattern("(#?-?\\d*\\.\\d\\w*%?)|(::?[\\w-]+(?=[^,{;]*[,{]))|(([@#.!])?[\\w-?]+%?|[@#!.])"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("(^.*\\{[^}]*\$)"),
+      decrease: LanguagePattern("^\\s*\\}"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\*\\s*#region\\b\\s*(.*?)\\s*\\*\\/"),
+      end: LanguagePattern("^\\s*\\/\\*\\s*#endregion\\b.*\\*\\/"),
+    ),
   ),
   "log": LanguageEditingRules(
   ),
@@ -563,6 +1073,10 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^((?!(\\-\\-)).)*((\\b(else|function|then|do|repeat)\\b((?!\\b(end|until)\\b).)*)|(\\{\\s*))\$"),
+      decrease: LanguagePattern("^\\s*((\\b(elseif|else|end|until)\\b)|(\\})|(\\)))"),
+    ),
   ),
   "makefile": LanguageEditingRules(
     source: "extensions/make/language-configuration.json",
@@ -589,6 +1103,12 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<", ">", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "(", close: ")"), (open: "[", close: "]"), (open: "`", close: "`"), (open: "_", close: "_"), (open: "*", close: "*"), (open: "{", close: "}"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "<", close: ">"), (open: "~", close: "~"), (open: "\$", close: "\$")],
+    wordPattern: LanguagePattern("(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})(((\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})|[_])?(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}))*", "gu"),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*<!--\\s*#?region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#?endregion\\b.*-->"),
+    ),
   ),
   "markdown_latex_combined": LanguageEditingRules(
     source: "extensions/latex/markdown-latex-combined-language-configuration.json",
@@ -620,6 +1140,16 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "\$", close: "\$"), (open: "`", close: "`"), (open: "_", close: "_"), (open: "*", close: "*")],
     autoCloseBefore: ";:.,={}])>\\` \n\t\$",
+    wordPattern: LanguagePattern("([*_]{1,2})?(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})(((\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})|[_])?(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}))*\\1", "u"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("\\\\begin{(?!document)([^}]*)}(?!.*\\\\end{\\1})"),
+      decrease: LanguagePattern("^\\s*\\\\end{(?!document)"),
+    ),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*<!--\\s*#?region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#?endregion\\b.*-->"),
+    ),
   ),
   "markdown-math": LanguageEditingRules(
   ),
@@ -636,6 +1166,14 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
   ),
   "objective-cpp": LanguageEditingRules(
     source: "extensions/objective-c/language-configuration.json",
@@ -650,6 +1188,14 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
   ),
   "perl": LanguageEditingRules(
     source: "extensions/perl/perl.language-configuration.json",
@@ -664,6 +1210,10 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^(?:(?:=pod\\s*\$)|(?:\\s*#region\\b))"),
+      end: LanguagePattern("^(?:(?:=cut\\s*\$)|(?:\\s*#endregion\\b))"),
+    ),
   ),
   "php": LanguageEditingRules(
     source: "extensions/php/language-configuration.json",
@@ -679,6 +1229,56 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("/**", " */", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\-\\`\\~\\!\\@\\#\\%\\^\\&\\*\\(\\)\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("((else\\s?)?if|else|for(each)?|while|switch|case).*:\\s*((\\/[/*].*|)?\$|\\?>)"),
+      decrease: LanguagePattern("^(.*\\*\\/)?\\s*(\\b(else:)|\\bend(if|for(each)?|while|switch);)"),
+      nextLine: LanguagePattern("^\\s*(((if|else ?if|while|for|foreach)\\s*\\(.*\\)\\s*)|else\\s*)\$"),
+      ignore: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$|^(\\t|[ ])*[ ]\\*\\/\\s*\$|^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        after: LanguagePattern("^\\s*\\*\\/\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        indent: LanguageEnterIndent.keep,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|(\\ \\ ))*\\ \\*(\\ ([^\\*]|\\*(?!\\/))*)?\$"),
+        indent: LanguageEnterIndent.keep,
+        append: "* ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|(\\ \\ ))*\\ \\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|(\\ \\ ))*\\ \\*[^/]*\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for(each)?|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*(#|\\/\\/|\\/\\/ #)region\\b"),
+      end: LanguagePattern("^\\s*(#|\\/\\/|\\/\\/ #)endregion\\b"),
+    ),
   ),
   "plaintext": LanguageEditingRules(
     source: "src/vs/editor/common/languages/languageConfigurationRegistry.ts",
@@ -689,6 +1289,9 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("{", "}"),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "<", close: ">"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    folding: LanguageFoldingRules(
+      offSide: true,
+    ),
   ),
   "powershell": LanguageEditingRules(
     source: "extensions/powershell/language-configuration.json",
@@ -706,6 +1309,10 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<#", "#>"),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#[rR]egion\\b"),
+      end: LanguagePattern("^\\s*#[eE]nd[rR]egion\\b"),
+    ),
   ),
   "prompt": LanguageEditingRules(
     source: "extensions/prompt-basics/language-configuration.json",
@@ -718,6 +1325,12 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<", ">", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "(", close: ")"), (open: "[", close: "]"), (open: "`", close: "`"), (open: "_", close: "_"), (open: "*", close: "*"), (open: "{", close: "}"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "<", close: ">"), (open: "~", close: "~"), (open: "\$", close: "\$")],
+    wordPattern: LanguagePattern("(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})(((\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})|[_])?(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}))*", "gu"),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*<!--\\s*#?region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#?endregion\\b.*-->"),
+    ),
   ),
   "properties": LanguageEditingRules(
     source: "extensions/ini/properties.language-configuration.json",
@@ -762,6 +1375,17 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*(?:def|class|for|if|elif|else|while|try|with|finally|except|async).*?:\\s*\$"),
+        indent: LanguageEnterIndent.indent,
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*#\\s*region\\b"),
+      end: LanguagePattern("^\\s*#\\s*endregion\\b"),
+    ),
   ),
   "r": LanguageEditingRules(
     source: "extensions/r/language-configuration.json",
@@ -819,6 +1443,13 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "(", close: ")"), (open: "<", close: ">"), (open: "`", close: "`"), (open: "*", close: "*"), (open: "|", close: "|"), (open: "[", close: "]")],
     autoCloseBefore: ":})>`\\n ",
+    wordPattern: LanguagePattern("[\\w-]*\\w[\\w-]*"),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\.\\. *\$|(?<!:)::(\\s|\$)"),
+        indent: LanguageEnterIndent.indent,
+      ),
+    ],
   ),
   "ruby": LanguageEditingRules(
     source: "extensions/ruby/language-configuration.json",
@@ -834,6 +1465,10 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^\\s*((begin|class|(private|protected)\\s+def|def|else|elsif|ensure|for|if|module|rescue|unless|until|when|in|while|case)|([^#]*\\sdo\\b)|([^#]*=\\s*(case|if|unless)))\\b([^#\\{;]|(\"|'|\\/).*\\4)*(#.*)?\$"),
+      decrease: LanguagePattern("^\\s*([}\\]]([,)]?\\s*(#|\$)|\\.[a-zA-Z_]\\w*\\b)|(end|rescue|ensure|else|elsif)\\b|(in|when)\\s)"),
+    ),
   ),
   "rust": LanguageEditingRules(
     source: "extensions/rust/language-configuration.json",
@@ -847,6 +1482,22 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "<", close: ">")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*\\{[^}\"']*\$|^.*\\([^\\)\"']*\$"),
+      decrease: LanguagePattern("^\\s*(\\s*\\/[*].*[*]\\/\\s*)*[})]"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "scss": LanguageEditingRules(
     source: "extensions/scss/language-configuration.json",
@@ -861,6 +1512,22 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    wordPattern: LanguagePattern("(#?-?\\d*\\.\\d\\w*%?)|(::?[\\w-]*(?=[^,{;]*[,{]))|(([@\$#.!])?[\\w-?]+%?|[@#!\$.])"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("(^.*\\{[^}]*\$)"),
+      decrease: LanguagePattern("^\\s*\\}"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^[\\s]*\\/\\/\\/.*\$"),
+        indent: LanguageEnterIndent.keep,
+        append: "/// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\*\\s*#region\\b\\s*(.*?)\\s*\\*\\/"),
+      end: LanguagePattern("^\\s*\\/\\*\\s*#endregion\\b.*\\*\\/"),
+    ),
   ),
   "search-result": LanguageEditingRules(
   ),
@@ -890,6 +1557,10 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#\\s*#?region\\b.*"),
+      end: LanguagePattern("^\\s*#\\s*#?endregion\\b.*"),
+    ),
   ),
   "skill": LanguageEditingRules(
     source: "extensions/prompt-basics/language-configuration.json",
@@ -902,6 +1573,12 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<", ">", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "(", close: ")"), (open: "[", close: "]"), (open: "`", close: "`"), (open: "_", close: "_"), (open: "*", close: "*"), (open: "{", close: "}"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "<", close: ">"), (open: "~", close: "~"), (open: "\$", close: "\$")],
+    wordPattern: LanguagePattern("(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})(((\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark})|[_])?(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}))*", "gu"),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*<!--\\s*#?region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#?endregion\\b.*-->"),
+    ),
   ),
   "snippets": LanguageEditingRules(
     source: "extensions/json/language-configuration.json",
@@ -917,6 +1594,22 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("({+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"}]*)\$)|(\\[+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"\\]]*)\$)"),
+      decrease: LanguagePattern("^\\s*[}\\]],?\\s*\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "sql": LanguageEditingRules(
     source: "extensions/sql/language-configuration.json",
@@ -932,6 +1625,11 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*--\\s*#region\\b"),
+      end: LanguagePattern("^\\s*--\\s*#endregion\\b"),
+    ),
   ),
   "swift": LanguageEditingRules(
     source: "extensions/swift/language-configuration.json",
@@ -947,6 +1645,14 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("`", "`", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "`")],
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
   ),
   "tex": LanguageEditingRules(
     source: "extensions/latex/latex-language-configuration.json",
@@ -978,6 +1684,15 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'"), (open: "`", close: "'"), (open: "\$", close: "\$")],
     autoCloseBefore: ";:.,={}])>\\` \n\t\$",
+    wordPattern: LanguagePattern("(\\p{Alphabetic}|\\p{Number}|\\p{Nonspacing_Mark}){1,}", "u"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("\\\\begin{(?!document)([^}]*)}(?!.*\\\\end{\\1})"),
+      decrease: LanguagePattern("^\\s*\\\\end{(?!document)"),
+    ),
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*(%\\s*region|%?\\s*\\\\begingroup)\\b"),
+      end: LanguagePattern("^\\s*(%\\s*endregion|%?\\s*\\\\endgroup)\\b"),
+    ),
   ),
   "typescript": LanguageEditingRules(
     source: "extensions/typescript-basics/language-configuration.json",
@@ -996,6 +1711,80 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "\${", close: "}"), (open: "\$", close: ""), (open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`"), (open: "<", close: ">")],
     autoCloseBefore: ";:.,=}])>` \n\t",
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\@\\~\\!\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+      nextLine: LanguagePattern("^((.*=>\\s*)|((.*[^\\w]+|\\s*)((if|while|for)\\s*\\(.*\\)\\s*|else\\s*)))\$"),
+      ignore: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$|^(\\t|[ ])*[ ]\\*\\/\\s*\$|^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        after: LanguagePattern("^\\s*\\*\\/\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        indent: LanguageEnterIndent.keep,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+        previous: LanguagePattern("(?=^(\\s*(\\/\\*\\*|\\*)).*)(?=(?!(\\s*\\*\\/)))"),
+        indent: LanguageEnterIndent.keep,
+        append: "* ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*(\\bcase\\s.+:|\\bdefault:)\$"),
+        after: LanguagePattern("^(?!\\s*(\\bcase\\b|\\bdefault\\b))"),
+        indent: LanguageEnterIndent.indent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\([^\\)]*\$"),
+        after: LanguagePattern("^\\s*\\).*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\{[^\\}]*\$"),
+        after: LanguagePattern("^\\s*\\}.*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\[[^\\]]*\$"),
+        after: LanguagePattern("^\\s*\\].*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "typescriptreact": LanguageEditingRules(
     source: "extensions/typescript-basics/language-configuration.json",
@@ -1014,6 +1803,80 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
     ],
     surrounding: [(open: "\${", close: "}"), (open: "\$", close: ""), (open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "'", close: "'"), (open: "\"", close: "\""), (open: "`", close: "`"), (open: "<", close: ">")],
     autoCloseBefore: ";:.,=}])>` \n\t",
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\@\\~\\!\\%\\^\\&\\*\\(\\)\\-\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>/\\?\\s]+)"),
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*)\$"),
+      decrease: LanguagePattern("^\\s*[\\}\\]\\)].*\$"),
+      nextLine: LanguagePattern("^((.*=>\\s*)|((.*[^\\w]+|\\s*)((if|while|for)\\s*\\(.*\\)\\s*|else\\s*)))\$"),
+      ignore: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$|^(\\t|[ ])*[ ]\\*\\/\\s*\$|^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        after: LanguagePattern("^\\s*\\*\\/\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\*\\*(?!\\/)([^\\*]|\\*(?!\\/))*\$"),
+        indent: LanguageEnterIndent.keep,
+        append: " * ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*\\*([ ]([^\\*]|\\*(?!\\/))*)?\$"),
+        previous: LanguagePattern("(?=^(\\s*(\\/\\*\\*|\\*)).*)(?=(?!(\\s*\\*\\/)))"),
+        indent: LanguageEnterIndent.keep,
+        append: "* ",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^(\\t|[ ])*[ ]\\*[^/]*\\*\\/\\s*\$"),
+        indent: LanguageEnterIndent.keep,
+        remove: 1,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*(\\bcase\\s.+:|\\bdefault:)\$"),
+        after: LanguagePattern("^(?!\\s*(\\bcase\\b|\\bdefault\\b))"),
+        indent: LanguageEnterIndent.indent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s+([^{i\\s]|i(?!f\\b))"),
+        previous: LanguagePattern("^\\s*(((else ?)?if|for|while)\\s*\\(.*\\)\\s*|else\\s*)\$"),
+        indent: LanguageEnterIndent.outdent,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\([^\\)]*\$"),
+        after: LanguagePattern("^\\s*\\).*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\{[^\\}]*\$"),
+        after: LanguagePattern("^\\s*\\}.*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^.*\\[[^\\]]*\$"),
+        after: LanguagePattern("^\\s*\\].*\$"),
+        indent: LanguageEnterIndent.indentOutdent,
+        append: "\t",
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\\/\\/\\s*\\S|\\s\\/\\/\\s+\\S"),
+        after: LanguagePattern("^(?!\\s*\$)"),
+        indent: LanguageEnterIndent.keep,
+        append: "// ",
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*\\/\\/\\s*#?region\\b"),
+      end: LanguagePattern("^\\s*\\/\\/\\s*#?endregion\\b"),
+    ),
   ),
   "vb": LanguageEditingRules(
     source: "extensions/vb/language-configuration.json",
@@ -1026,6 +1889,25 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("\"", "\"", notIn: [EditingTokenKind.string]),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "<", close: ">")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^\\s*((If|ElseIf)\\b.*\\bThen\\s*(('|REM).*)?|(Else|While|For|Do|Select\\s+Case|Case|Sub|Function|Class|Module|Enum|Structure|Interface|Namespace|With|Try|Catch|Finally|SyncLock|Using|Property|Get|Set|AddHandler|RaiseEvent|RemoveHandler|Event|Operator)\\b(?!.*\\bEnd\\s+(If|Sub|Function|Class|Module|Enum|Structure|Interface|Namespace|With|Select|Try|While|For|Property|Get|Set|SyncLock|Using|AddHandler|RaiseEvent|RemoveHandler|Event|Operator)\\b).*(('|REM).*)?)\$", "i"),
+      decrease: LanguagePattern("^\\s*((End\\s+(If|Sub|Function|Class|Module|Enum|Structure|Interface|Namespace|With|Select|Try|While|For|Property|Get|Set|SyncLock|Using|AddHandler|RaiseEvent|RemoveHandler|Event|Operator))|Else|ElseIf|Case|Catch|Finally|Loop|Next|Wend|Until)\\b", "i"),
+    ),
+    onEnter: [
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*((End\\s+(If|Sub|Function|Class|Module|Enum|Structure|Interface|Namespace|With|Select|Try|While|For|Property|Get|Set|SyncLock|Using|AddHandler|RaiseEvent|RemoveHandler|Event|Operator))|Loop|Next|Wend|Until)\\b.*\$", "i"),
+        indent: LanguageEnterIndent.keep,
+      ),
+      LanguageEnterRule(
+        before: LanguagePattern("^\\s*\$"),
+        previous: LanguagePattern("^\\s*((End\\s+(If|Sub|Function|Class|Module|Enum|Structure|Interface|Namespace|With|Select|Try|While|For|Property|Get|Set|SyncLock|Using|AddHandler|RaiseEvent|RemoveHandler|Event|Operator))|Loop|Next|Wend|Until)\\b.*\$", "i"),
+        indent: LanguageEnterIndent.keep,
+      ),
+    ],
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*#Region\\b"),
+      end: LanguagePattern("^\\s*#End Region\\b"),
+    ),
   ),
   "xml": LanguageEditingRules(
     source: "extensions/xml/xml.language-configuration.json",
@@ -1040,6 +1922,11 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("<!--", "-->", notIn: [EditingTokenKind.comment, EditingTokenKind.string]),
     ],
     surrounding: [(open: "'", close: "'"), (open: "\"", close: "\""), (open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "<", close: ">")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\\$\\%\\^\\&\\*\\(\\)\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"),
+    folding: LanguageFoldingRules(
+      start: LanguagePattern("^\\s*<!--\\s*#region\\b.*-->"),
+      end: LanguagePattern("^\\s*<!--\\s*#endregion\\b.*-->"),
+    ),
   ),
   "xsl": LanguageEditingRules(
     source: "extensions/xml/xsl.language-configuration.json",
@@ -1053,6 +1940,7 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("[", "]"),
     ],
     surrounding: [(open: "<!--", close: "-->"), (open: "<", close: ">"), (open: "{", close: "}"), (open: "(", close: ")"), (open: "[", close: "]")],
+    wordPattern: LanguagePattern("(-?\\d*\\.\\d\\w*)|([^\\`\\~\\!\\@\\#\\\$\\%\\^\\&\\*\\(\\)\\=\\+\\[\\{\\]\\}\\\\\\|\\;\\:\\'\\\"\\,\\.\\<\\>\\/\\?\\s]+)"),
   ),
   "yaml": LanguageEditingRules(
     source: "extensions/yaml/language-configuration.json",
@@ -1066,5 +1954,14 @@ const bundledLanguageEditingRules = <String, LanguageEditingRules>{
       ClosingRule("'", "'"),
     ],
     surrounding: [(open: "{", close: "}"), (open: "[", close: "]"), (open: "(", close: ")"), (open: "\"", close: "\""), (open: "'", close: "'")],
+    indentation: LanguageIndentationRules(
+      increase: LanguagePattern("^\\s*.*(:|-) ?(&amp;\\w+)?(\\{[^}\"']*|\\([^)\"']*)?\$"),
+      decrease: LanguagePattern("^\\s+\\}\$"),
+    ),
+    folding: LanguageFoldingRules(
+      offSide: true,
+      start: LanguagePattern("^\\s*#\\s*region\\b"),
+      end: LanguagePattern("^\\s*#\\s*endregion\\b"),
+    ),
   ),
 };

@@ -1,0 +1,243 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "word": [
+    {
+      "language": "html",
+      "text": "data-café",
+      "caret": 7,
+      "range": [
+        0,
+        10
+      ]
+    },
+    {
+      "language": "plaintext",
+      "text": "data-café",
+      "caret": 7,
+      "range": [
+        5,
+        10
+      ]
+    },
+    {
+      "language": "invalid",
+      "text": "data-café",
+      "caret": 7,
+      "range": [
+        5,
+        10
+      ]
+    },
+    {
+      "language": "bibtex",
+      "text": "data-café",
+      "caret": 7,
+      "range": [
+        5,
+        10
+      ]
+    },
+    {
+      "language": "css",
+      "text": "  .blue-green",
+      "caret": 8,
+      "range": [
+        2,
+        13
+      ]
+    },
+    {
+      "language": "rust",
+      "text": "🦊á",
+      "caret": 3,
+      "range": [
+        0,
+        4
+      ]
+    }
+  ],
+  "enter": [
+    {
+      "language": "html",
+      "strategy": 4,
+      "previous": "",
+      "before": "<main>",
+      "after": "</main>",
+      "action": {
+        "indentAction": 2
+      },
+      "text": "\n  \n",
+      "caret": 3
+    },
+    {
+      "language": "html",
+      "strategy": 3,
+      "previous": "",
+      "before": "<main>",
+      "after": "",
+      "action": {
+        "indentAction": 1
+      },
+      "text": "\n  ",
+      "caret": 3
+    },
+    {
+      "language": "html",
+      "strategy": 2,
+      "previous": "",
+      "before": "<main>",
+      "after": "</main>",
+      "action": null,
+      "text": "\n",
+      "caret": 1
+    },
+    {
+      "language": "rust",
+      "strategy": 4,
+      "previous": "",
+      "before": "fn main() {",
+      "after": "}",
+      "action": {
+        "indentAction": 2
+      },
+      "text": "\n  \n",
+      "caret": 3
+    },
+    {
+      "language": "rust",
+      "strategy": 4,
+      "previous": "",
+      "before": "// left",
+      "after": "ight",
+      "action": {
+        "indentAction": 0,
+        "appendText": "// "
+      },
+      "text": "\n// ",
+      "caret": 4
+    },
+    {
+      "language": "plaintext",
+      "strategy": 4,
+      "previous": "",
+      "before": "  text",
+      "after": "",
+      "action": null,
+      "text": "\n  ",
+      "caret": 3
+    },
+    {
+      "language": "bibtex",
+      "strategy": 4,
+      "previous": "",
+      "before": "  text",
+      "after": "",
+      "action": null,
+      "text": "\n  ",
+      "caret": 3
+    }
+  ],
+  "inherit": {
+    "language": "rust",
+    "lines": [
+      "fn main() {",
+      "",
+      "    "
+    ],
+    "text": "\n  "
+  },
+  "folding": [
+    {
+      "language": "html",
+      "lines": [
+        "<!-- #region card -->",
+        "body",
+        "<!-- #endregion -->",
+        "next"
+      ],
+      "ranges": [
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "language": "plaintext",
+      "lines": [
+        "block",
+        "  entry",
+        "",
+        "next"
+      ],
+      "ranges": [
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "language": "python",
+      "lines": [
+        "if flag:",
+        "  entry",
+        "",
+        "next"
+      ],
+      "ranges": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  ],
+  "reindent": [
+    {
+      "language": "html",
+      "lines": [
+        "<main>",
+        "<div>",
+        "café",
+        "</div>",
+        "</main>"
+      ],
+      "expectedLines": [
+        "<main>",
+        "  <div>",
+        "    café",
+        "  </div>",
+        "</main>"
+      ]
+    },
+    {
+      "language": "rust",
+      "lines": [
+        "fn main() {",
+        "if true {",
+        "go();",
+        "}",
+        "}"
+      ],
+      "expectedLines": [
+        "fn main() {",
+        "  if true {",
+        "    go();",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "language": "plaintext",
+      "lines": [
+        "  sample",
+        "next"
+      ],
+      "expectedLines": [
+        "  sample",
+        "next"
+      ]
+    }
+  ]
+}

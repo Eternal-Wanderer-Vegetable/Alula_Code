@@ -305,7 +305,7 @@ void main() {
   );
 
   platformTest(
-    'Rust comment continuation keeps a selected-text Enter on the fallback path',
+    'Rust comment continuation applies when Enter replaces selected text',
     (tester) async {
       const source = '// leftright';
       await _openFixture(tester, TargetPlatform.linux, source);
@@ -317,7 +317,7 @@ void main() {
 
       await _press(tester, LogicalKeyboardKey.enter);
 
-      expect(_controller(tester).text, '// left\night');
+      expect(_controller(tester).text, '// left\n// ight');
     },
   );
 
@@ -359,7 +359,7 @@ void main() {
   );
 
   platformTest(
-    'Rust Enter does not treat an untracked source brace pair as auto-inserted',
+    'Rust Enter expands an existing source brace pair',
     (tester) async {
       const source = 'fn main() {}';
       await _openFixture(tester, TargetPlatform.linux, source);
@@ -369,7 +369,7 @@ void main() {
 
       await _press(tester, LogicalKeyboardKey.enter);
 
-      expect(_controller(tester).text, 'fn main() {\n}');
+      expect(_controller(tester).text, 'fn main() {\n    \n}');
     },
   );
 }
