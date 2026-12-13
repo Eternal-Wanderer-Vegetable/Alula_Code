@@ -35,6 +35,7 @@ Future<bool> showBulkEditPreview({
         version: snapshot.version,
         text: snapshot.text,
         writable: snapshot.writable,
+        isOpen: snapshot.isOpen,
       ),
   ]);
   if (!_hasUniqueSnapshotUris(frozenSnapshots) ||
@@ -415,7 +416,8 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
                 BulkEditPreviewSelectionState.all => true,
               };
               final label = _resourceLabel(document.uri);
-              final semantics = '$label，已选 ${document.selectedEditCount} / '
+              final semantics =
+                  '$label，${document.uri}，已选 ${document.selectedEditCount} / '
                   '${document.edits.length} 项，版本 ${document.version ?? '未指定'}';
               return Semantics(
                 key: ValueKey('$keyPrefix-resource-semantics-$index'),
@@ -439,8 +441,11 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
                                 ),
                               ),
                     ),
-                    title: Text(label,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    title: Tooltip(
+                      message: document.uri,
+                      child: Text(label,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
                     subtitle: Text(
                       '${document.selectedEditCount} / ${document.edits.length} 项 · '
                       'v${document.version ?? '—'}',
@@ -507,6 +512,9 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
                   '${range.start.line + 1}:${range.start.character + 1} '
                   '→ ${range.end.line + 1}:${range.end.character + 1}';
               final replacement = _singleLine(edit.edit.newText);
+              final annotation = edit.edit.annotation;
+              final confirmation =
+                  annotation?.needsConfirmation == true ? '（需确认）' : '';
               return CheckboxListTile(
                 key: ValueKey(
                   '$keyPrefix-edit-checkbox-${document.documentIndex}-${edit.editIndex}',
@@ -521,10 +529,16 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
                             value ?? false,
                           ),
                         ),
-                title: Text(label),
+                title: Text(annotation == null
+                    ? label
+                    : '${annotation.label}$confirmation · $label'),
                 subtitle: Text(
-                  replacement.isEmpty ? '(空文本)' : replacement,
-                  maxLines: 2,
+                  [
+                    if (annotation?.description case final description?)
+                      _singleLine(description),
+                    replacement.isEmpty ? '(空文本)' : replacement,
+                  ].join('\n'),
+                  maxLines: annotation?.description == null ? 2 : 3,
                   overflow: TextOverflow.ellipsis,
                 ),
                 controlAffinity: ListTileControlAffinity.leading,

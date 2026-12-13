@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-08 / feat-030 多文档 WorkspaceEdit（Issue #415）
+
+- 复用 P04 预览及原子提交。Windows 夹具核对版本、注解确认、跨根未打开文件、未保存草稿、共享视图、撤销重做和磁盘 SHA-256。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-workspace.md)
+
 ### P08 LNG-08 / feat-030 语义符号导航（Issue #414）
 
 - Windows 双根工作台验证层级和容器、作用域与当前版本、按需解析和取消，保留面包屑种类设置。实际 rust-analyzer 复测 UTF-16 改名范围和还焦。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-symbols.md)

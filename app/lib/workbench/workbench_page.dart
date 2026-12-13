@@ -48,6 +48,7 @@ import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../bridge/alula_core.dart';
+import '../editor/bulk_edit_preview.dart';
 import '../editor/bulk_edit_preview_surface.dart';
 import '../editor/bundled_language_associations.dart';
 import '../editor/bundled_language_editing.dart';
@@ -18690,81 +18691,255 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             local > window.text.length - margin);
   }
 
-  /// Opens the bounded review UI and applies only its selected edits.
-  ///
-  /// The source versions are pinned into the callback payload even when the
-  /// producer did not supply versions, so a document changed while the review
-  /// is open fails the existing transaction preflight instead of being rebased.
+  /// Reviews text edits using frozen buffer versions and read-only disk
+  /// snapshots. Unopened files become editable buffers only on Apply.
   Future<bool> reviewWorkspaceEdit(WorkspaceEdit edit) async {
-    if (_core == null) {
+    final core = _core;
+    if (core == null) {
       setState(() => _statusDetail = '工作区编辑失败：核心尚未就绪');
       return false;
     }
-    for (final doc in _allDocViews) {
-      _flushInput(doc, commitComposition: true);
+    if (edit.documents.length > BulkEditPreviewSession.maxDocuments) {
+      setState(() => _statusDetail = '工作区编辑超出预览文档上限');
+      return false;
     }
-    final snapshots = List<WorkspaceDocumentSnapshot>.unmodifiable([
-      for (final doc in _allDocs)
-        if (doc.uri != null)
-          WorkspaceDocumentSnapshot(
-            id: doc.id,
-            uri: doc.uri!,
-            version: doc.doc.version,
-            text: doc.text,
-            writable: doc.path != null &&
-                doc.diskState == DiskDocumentState.current,
+    final targets = <String, _WorkspaceEditReviewTarget>{};
+    final paths = <String>{};
+    var unopenedBytes = 0;
+    try {
+      for (final change in edit.documents) {
+        final path = _pathFromFileUri(change.uri);
+        if (path == null) {
+          throw WorkspaceEditException('无法加载工作区资源：${change.uri}');
+        }
+        final physicalPath = File(path).resolveSymbolicLinksSync();
+        if (!paths.add(_canonicalPath(physicalPath))) {
+          throw WorkspaceEditException('存在重复的工作区编辑资源：$path');
+        }
+        final open = _findOpenDocumentByPath(path);
+        if (open != null) {
+          for (final view in _viewsOf(open).toList()) {
+            _flushInput(view, commitComposition: true);
+          }
+          targets[change.uri] = (
+            path: path,
+            snapshot: _workspaceEditSnapshot(open, uri: change.uri),
+            disk: null,
+          );
+          continue;
+        }
+        final stat = core.workspace.stat(path);
+        final stamp = FileStat.statSync(path);
+        unopenedBytes += stamp.size;
+        if (stat.kind != LocalFileKind.file ||
+            stamp.type != FileSystemEntityType.file ||
+            stat.size != stamp.size ||
+            stamp.size > 2 * 1024 * 1024 ||
+            unopenedBytes > 8 * 1024 * 1024) {
+          throw WorkspaceEditException('文件不可用于工作区编辑预览：$path');
+        }
+        final file = _readDiskDocument(core, path);
+        if (!isSameExplorerImportTarget(stamp, FileStat.statSync(path))) {
+          throw WorkspaceEditException('预览读取期间文件已变化：$path');
+        }
+        targets[change.uri] = (
+          path: path,
+          snapshot: WorkspaceDocumentSnapshot(
+            id: -targets.length - 1,
+            uri: change.uri,
+            version: 0,
+            text: file.content,
+            writable: !stat.readonly,
+            isOpen: false,
           ),
-    ]);
-    final snapshotsByUri = {
-      for (final snapshot in snapshots) snapshot.uri: snapshot,
-    };
+          disk: (
+            stamp: stamp,
+            options: file.options,
+            physicalPath: physicalPath,
+          ),
+        );
+      }
+    } on WorkspaceEditException catch (error) {
+      setState(() => _statusDetail = '工作区编辑无法预览：${error.message}');
+      return false;
+    } on AlulaException catch (error) {
+      setState(() => _statusDetail = '工作区编辑无法读取目标：${error.code}');
+      return false;
+    } on FileSystemException catch (error) {
+      setState(
+        () => _statusDetail = '工作区编辑无法读取目标：${error.path ?? error.message}',
+      );
+      return false;
+    }
 
+    final generation = _quickOpenWorkspaceGeneration;
     return showBulkEditPreview(
       context: context,
       edit: edit,
-      snapshots: snapshots,
+      snapshots: targets.values
+          .map((target) => target.snapshot)
+          .toList(growable: false),
       onApply: (selectedEdit) async {
-        final versionPinnedEdit = WorkspaceEdit(
-          [
-            for (final document in selectedEdit.documents)
-              WorkspaceDocumentEdit(
-                uri: document.uri,
-                version:
-                    document.version ?? snapshotsByUri[document.uri]!.version,
-                edits: document.edits,
-              ),
-          ],
-          transactionId: selectedEdit.transactionId,
-        );
-        return applyWorkspaceEdit(versionPinnedEdit);
+        if (!mounted ||
+            _disposing ||
+            _quickOpenWorkspaceGeneration != generation) {
+          return false;
+        }
+        return _applyReviewedWorkspaceEdit(core, selectedEdit, targets);
       },
       keyPrefix: 'workbench-bulk-edit-preview',
     );
   }
 
+  WorkspaceDocumentSnapshot _workspaceEditSnapshot(
+    OpenDoc doc, {
+    String? uri,
+  }) => WorkspaceDocumentSnapshot(
+    id: doc.id,
+    uri: uri ?? doc.uri!,
+    version: doc.doc.version,
+    text: doc.text,
+    writable:
+        !doc.doc.readOnly &&
+        doc.path != null &&
+        doc.diskState == DiskDocumentState.current &&
+        !doc.doc.core.workspace.stat(doc.path!).readonly,
+  );
+
+  bool _applyReviewedWorkspaceEdit(
+    AlulaCore core,
+    WorkspaceEdit edit,
+    Map<String, _WorkspaceEditReviewTarget> targets,
+  ) {
+    final staged = <OpenDoc>[];
+    try {
+      final documents = <WorkspaceDocumentEdit>[];
+      for (final change in edit.documents) {
+        final (:path, :snapshot, :disk) = targets[change.uri]!;
+        final open = _findOpenDocumentByPath(path);
+        final OpenDoc document;
+        if (disk == null) {
+          if (open == null ||
+              open.id != snapshot.id ||
+              open.doc.version != snapshot.version ||
+              _viewsOf(open)
+                  .any((view) => view.inputWindow.pendingText != null)) {
+            throw WorkspaceEditException('预览后文档已变化：$path');
+          }
+          document = open;
+        } else {
+          final current = FileStat.statSync(path);
+          if (open != null ||
+              !isSameExplorerImportTarget(disk.stamp, current) ||
+              !_pathsEqual(
+                disk.physicalPath,
+                File(path).resolveSymbolicLinksSync(),
+              ) ||
+              core.workspace.stat(path).readonly) {
+            throw WorkspaceEditException('预览后文件已变化或变为只读：$path');
+          }
+          final file = _readDiskDocument(
+            core,
+            path,
+            preferredEncoding: disk.options.encoding,
+          );
+          if (file.content != snapshot.text ||
+              file.options != disk.options ||
+              !isSameExplorerImportTarget(
+                disk.stamp,
+                FileStat.statSync(path),
+              )) {
+            throw WorkspaceEditException('预览内容已过期：$path');
+          }
+          final id = _nextDocId++;
+          final doc = core.openDoc(id, snapshot.text);
+          try {
+            document = OpenDoc(
+              id: id,
+              name: _nameOf(path),
+              path: path,
+              uri: _pathToUri(path),
+              doc: doc,
+              fileOptions: file.options,
+              savedFileOptions: file.options,
+              undoBudget: _undoHistoryBudget,
+            );
+          } catch (_) {
+            doc.close();
+            rethrow;
+          }
+          staged.add(document);
+        }
+        documents.add(
+          WorkspaceDocumentEdit(
+            uri: document.uri!,
+            version: document.doc.version,
+            edits: change.edits,
+          ),
+        );
+      }
+      return _commitWorkspaceEdit(
+        WorkspaceEdit(documents, transactionId: edit.transactionId),
+        staged: staged,
+      );
+    } on WorkspaceEditException catch (error) {
+      setState(() => _statusDetail = '跨文档编辑未应用：${error.message}');
+      return false;
+    } on AlulaException catch (error) {
+      setState(() => _statusDetail = '跨文档编辑未应用：${error.code}');
+      return false;
+    } on FileSystemException catch (error) {
+      setState(() => _statusDetail = '跨文档编辑未应用：${error.path ?? error.message}');
+      return false;
+    } finally {
+      for (final doc in staged) {
+        if (_ownerOfView(doc) == null) doc.disposeView();
+      }
+    }
+  }
+
   @visibleForTesting
   bool applyWorkspaceEdit(WorkspaceEdit edit) {
+    if (edit.documents.any(
+      (document) => document.edits.any(
+        (edit) => edit.annotation?.needsConfirmation == true,
+      ),
+    )) {
+      setState(() => _statusDetail = '请先在工作区编辑预览中确认变更');
+      return false;
+    }
+    return _commitWorkspaceEdit(edit);
+  }
+
+  bool _commitWorkspaceEdit(
+    WorkspaceEdit edit, {
+    List<OpenDoc> staged = const [],
+  }) {
     final core = _core;
     if (core == null) {
       _statusDetail = '工作区编辑失败：核心尚未就绪';
       return false;
     }
     try {
-      for (final doc in _allDocViews) {
+      final uris = edit.documents.map((document) => document.uri).toSet();
+      for (final doc in _allDocViews.where((doc) => uris.contains(doc.uri)).toList()) {
         _flushInput(doc, commitComposition: true);
+        if (doc.inputWindow.pendingText != null) {
+          throw WorkspaceEditException('文档尚有未提交输入：${doc.name}');
+        }
       }
-      final snapshots = _allDocs
-          .where((doc) => doc.uri != null)
-          .map((doc) => WorkspaceDocumentSnapshot(
-                id: doc.id,
-                uri: doc.uri!,
-                version: doc.doc.version,
-                text: doc.text,
-                writable: doc.path != null &&
-                    doc.diskState == DiskDocumentState.current,
-              ));
+      final docsById = {
+        for (final doc in [..._allDocs, ...staged])
+          if (uris.contains(doc.uri)) doc.id: doc,
+      };
+      final snapshots = docsById.values.map(_workspaceEditSnapshot);
       final plan = const WorkspaceEditPlanner().plan(edit, snapshots);
-      final docsById = {for (final doc in _allDocs) doc.id: doc};
+      final ids = plan.documents.map((change) => change.id).toSet();
+      final toOpen = staged.where((doc) => ids.contains(doc.id)).toList();
+      final group = toOpen.isEmpty ? null : _editorGroupForImplicitOpen();
+      if (toOpen.isNotEmpty && group == null) {
+        throw const WorkspaceEditException('无法创建工作区编辑的目标选项卡。');
+      }
       final oldSelections = <int, TextSelection>{};
       for (final change in plan.documents) {
         final doc = docsById[change.id];
@@ -18785,6 +18960,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
       ]);
 
+      if (group != null) {
+        group.docs.addAll(toOpen);
+        if (group.activeDocId == null) {
+          group.activeDocId = toOpen.first.id;
+          _noteActiveDocument(group, toOpen.first.id, activateGroup: false);
+        }
+      }
       for (final change in plan.documents) {
         final doc = docsById[change.id]!;
         final oldSelection = oldSelections[change.id]!;
@@ -18827,12 +19009,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         }
         doc.doc.version = result.versions[change.id]!;
-        doc.replaceInputWindow(mappedSelection.extentOffset);
+        doc.replaceInputWindow(
+          mappedSelection.extentOffset,
+          selection: mappedSelection,
+        );
         if (change.ops.isNotEmpty) _refreshSiblingViews(doc, change.ops);
         doc.lastEditAt = null;
         _updateDirty(doc);
         _scheduleSyntaxRefresh(doc.id);
       }
+      for (final doc in toOpen) {
+        unawaited(_ensureLanguageService(doc, allowStart: widget.autoLsp));
+        _recordRecentFile(doc.path!);
+      }
+      if (toOpen.isNotEmpty) _updateLanguageServicePolling();
       _scheduleStateSave();
       _scheduleOutlineRefresh();
       _syncCommandContext();
@@ -56766,6 +56956,12 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
 }
 
 const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
+
+typedef _WorkspaceEditReviewTarget = ({
+  String path,
+  WorkspaceDocumentSnapshot snapshot,
+  ({FileStat stamp, TextFileOptions options, String physicalPath})? disk,
+});
 
 typedef _WorkspaceSymbolCandidate = ({
   AlulaDoc? provider,

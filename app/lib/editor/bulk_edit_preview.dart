@@ -96,6 +96,21 @@ class BulkEditPreviewSession {
 
       final frozenEdits = <WorkspaceTextEdit>[];
       for (final edit in document.edits) {
+        if (edit.annotation case final annotation?) {
+          for (final text in [
+            annotation.id,
+            annotation.label,
+            annotation.description ?? ''
+          ]) {
+            byteCount +=
+                _boundedUtf8Length(text, maxInputUtf8Bytes - byteCount);
+            if (byteCount > maxInputUtf8Bytes) {
+              throw const BulkEditPreviewException(
+                'The preview exceeds the UTF-8 input byte limit.',
+              );
+            }
+          }
+        }
         byteCount += _boundedUtf8Length(
           edit.newText,
           maxInputUtf8Bytes - byteCount,
@@ -114,13 +129,17 @@ class BulkEditPreviewSession {
           edits: List.unmodifiable(frozenEdits),
         ),
       );
-      selected.add(List<bool>.filled(frozenEdits.length, true));
+      selected.add([
+        for (final edit in frozenEdits)
+          edit.annotation?.needsConfirmation != true,
+      ]);
     }
 
     _documents = List.unmodifiable(frozenDocuments);
     _selected = selected;
     transactionId = source.transactionId;
-    _selectedEditCount = editCount;
+    _selectedEditCount = selected.fold(
+        0, (count, edits) => count + edits.where((edit) => edit).length);
   }
 
   static const int maxDocuments = 2048;
@@ -321,6 +340,7 @@ class BulkEditPreviewSession {
           ),
         ),
         newText: edit.newText,
+        annotation: edit.annotation,
       );
 
   static int _boundedUtf8Length(String value, int limit) {
