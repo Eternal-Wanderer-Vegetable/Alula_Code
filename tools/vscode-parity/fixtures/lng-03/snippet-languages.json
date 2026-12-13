@@ -1,0 +1,87 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "rows": [
+    {
+      "language": "html",
+      "source": "<div>🦀</div>\r\n<script>\r\nconst jsCode = 1;\r\n\r\n</script>\r\n<style>\r\n  p { color: red; }\r\n</style>\r\n<p>end</p>",
+      "positions": [
+        {
+          "offset": 1,
+          "expected": "html"
+        },
+        {
+          "offset": 32,
+          "expected": "javascript"
+        },
+        {
+          "offset": 42,
+          "expected": "javascript"
+        },
+        {
+          "offset": 44,
+          "expected": "javascript"
+        },
+        {
+          "offset": 47,
+          "expected": "html"
+        },
+        {
+          "offset": 75,
+          "expected": "css"
+        },
+        {
+          "offset": 100,
+          "expected": "html"
+        }
+      ]
+    },
+    {
+      "language": "markdown",
+      "source": "# Outside 🦀\r\n```js\r\nconst markdownCode = 1;\r\n\r\n```\r\nBack to **Markdown**\r\n```unknown\r\nunknown language\r\n```",
+      "positions": [
+        {
+          "offset": 3,
+          "expected": "markdown"
+        },
+        {
+          "offset": 29,
+          "expected": "javascript"
+        },
+        {
+          "offset": 46,
+          "expected": "javascript"
+        },
+        {
+          "offset": 48,
+          "expected": "markdown"
+        },
+        {
+          "offset": 57,
+          "expected": "markdown"
+        },
+        {
+          "offset": 91,
+          "expected": "markdown"
+        }
+      ]
+    },
+    {
+      "language": "typescriptreact",
+      "source": "const jsx = <div>{renderContent()}</div>;",
+      "positions": [
+        {
+          "offset": 3,
+          "expected": "typescriptreact"
+        },
+        {
+          "offset": 21,
+          "expected": "typescriptreact"
+        },
+        {
+          "offset": 38,
+          "expected": "typescriptreact"
+        }
+      ]
+    }
+  ]
+}

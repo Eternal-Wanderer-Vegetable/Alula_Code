@@ -691,6 +691,42 @@ pub fn syntax_tokens_for_view(
     }
 }
 
+/// Resolve a point lookup without replacing the editor's rendered token cache.
+/// The caller supplies the document mode and authoritative snapshot version.
+pub fn syntax_language_at(id: u64, version: u64, language: &str, caret: usize) -> Option<String> {
+    let scope = match language {
+        "html" => Some("text.html.derivative"),
+        "markdown" => Some("text.html.markdown"),
+        _ => None,
+    };
+    let buffer = {
+        let registry = registry_shared().lock().ok()?;
+        let buffer = registry.docs.get(&id)?;
+        if buffer.version() != version || buffer.line_boundary_utf16(caret).is_err() {
+            return None;
+        }
+        buffer.clone()
+    };
+    let current = || {
+        registry_shared()
+            .lock()
+            .is_ok_and(|reg| reg.version_of(id) == Some(version))
+    };
+    let embedded = match scope {
+        Some(scope) if caret < editor_lang::MAX_TEXTMATE_VIEW_PREFIX_UTF16 => {
+            let document = TextMateDocument::bundled(scope)?;
+            let prefix = syntax_prefix(&buffer, caret.saturating_add(1), || !current())?;
+            match document.language_at(&prefix, caret, || !current()) {
+                Ok(language) => language,
+                Err(TextMateStop::Cancelled) => return None,
+                Err(TextMateStop::BudgetExceeded) => None,
+            }
+        }
+        _ => None,
+    };
+    current().then(|| embedded.unwrap_or(language).to_owned())
+}
+
 /// Read through at least the last intersecting line, up to a capped prefix.
 fn syntax_prefix(
     buffer: &TextBuffer,

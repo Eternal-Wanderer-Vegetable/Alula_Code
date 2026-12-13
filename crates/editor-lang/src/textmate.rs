@@ -133,6 +133,69 @@ impl TextMateDocument {
         Ok(tokens)
     }
 
+    /// Resolve the TextMate language at a UTF-16 caret. Empty lines still
+    /// inherit the incoming rule stack, even though they paint no tokens.
+    pub fn language_at(
+        &self,
+        prefix: &str,
+        caret: usize,
+        mut cancelled: impl FnMut() -> bool,
+    ) -> Result<Option<&'static str>, TextMateStop> {
+        let Some(metadata) = self.metadata.as_deref() else {
+            return Ok(None);
+        };
+        let mut tokenizer =
+            Tokenizer::new(Arc::clone(&self.grammar)).with_max_line_length(MAX_LINE_BYTES);
+        let mut state = None;
+        let mut offset = 0;
+        for raw in prefix
+            .split_inclusive('\n')
+            .chain(std::iter::once(""))
+            .take(MAX_VIEW_PREFIX_LINES)
+        {
+            if cancelled() {
+                return Err(TextMateStop::Cancelled);
+            }
+            let end = offset + raw.encode_utf16().count();
+            if end > MAX_TEXTMATE_VIEW_PREFIX_UTF16 {
+                return Err(TextMateStop::BudgetExceeded);
+            }
+            let text = line_content(raw);
+            let content_end = offset + text.encode_utf16().count();
+            if (offset..=content_end).contains(&caret) {
+                if text.len() > MAX_LINE_BYTES {
+                    return Err(TextMateStop::BudgetExceeded);
+                }
+                let Some(byte) = byte_for_utf16(text, caret - offset) else {
+                    return Ok(None);
+                };
+                let probe = if text.is_empty() { " " } else { text };
+                let line = tokenizer.tokenize_line(probe, state.as_ref());
+                if line.state.depth() > MAX_DEPTH {
+                    return Err(TextMateStop::BudgetExceeded);
+                }
+                let token = line
+                    .tokens
+                    .iter()
+                    .find(|token| token.start <= byte && byte < token.end)
+                    .or_else(|| (byte == probe.len()).then(|| line.tokens.last()).flatten());
+                return Ok(token.map(|token| metadata.for_scopes(&token.scopes.to_vec()).0));
+            }
+            if caret < end {
+                return Ok(None);
+            }
+            state = Some(tokenizer.advance_line(text, state.as_ref()));
+            if state
+                .as_ref()
+                .is_some_and(|state| state.depth() > MAX_DEPTH)
+            {
+                return Err(TextMateStop::BudgetExceeded);
+            }
+            offset = end;
+        }
+        Ok(None)
+    }
+
     /// Refresh a UTF-16 token snapshot. Reuse the unchanged prefix and resume
     /// at the first changed line. An unchanged suffix becomes reusable once
     /// its incoming rule stack matches the one cached for that suffix.
@@ -248,6 +311,20 @@ fn flatten(
 fn line_content(raw: &str) -> &str {
     raw.strip_suffix('\n')
         .map_or(raw, |line| line.strip_suffix('\r').unwrap_or(line))
+}
+
+fn byte_for_utf16(text: &str, offset: usize) -> Option<usize> {
+    let mut utf16 = 0;
+    for (byte, character) in text.char_indices() {
+        if utf16 == offset {
+            return Some(byte);
+        }
+        utf16 += character.len_utf16();
+        if utf16 > offset {
+            return None;
+        }
+    }
+    (utf16 == offset).then_some(text.len())
 }
 
 fn extend_tokens(

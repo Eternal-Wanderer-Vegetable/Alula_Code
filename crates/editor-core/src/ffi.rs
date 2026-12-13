@@ -46,7 +46,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 67;
+pub const ALULA_ABI_VERSION: u32 = 68;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3933,6 +3933,36 @@ pub unsafe extern "C" fn alula_syntax_for_view(
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_syntax_for_view")))
 }
 
+/// Resolve the language at a committed UTF-16 caret.
+///
+/// # Safety
+/// The language must be a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_syntax_language_at(
+    id: u64,
+    version: u64,
+    language: *const c_char,
+    caret_utf16: u64,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let language = match read_c_str(language) {
+            Ok(language) if !language.is_empty() && language.len() <= 128 => language,
+            Ok(_) => return err_json("InvalidArgument", json!("Invalid language ID length")),
+            Err(error) => return error,
+        };
+        let Ok(caret_utf16) = usize::try_from(caret_utf16) else {
+            return err_json("InvalidArgument", json!("Invalid UTF-16 caret"));
+        };
+        match crate::syntax_language_at(id, version, language, caret_utf16) {
+            Some(language) => to_c_ptr(
+                json!({ "ok": true, "version": version, "language": language }).to_string(),
+            ),
+            None => err_json("StaleSyntaxView", json!({ "id": id, "version": version })),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_syntax_language_at")))
+}
+
 // ---------- 导出函数：工作区文件系统 / 原子保存 ----------
 
 /// 读取本地文件或目录的元数据。
@@ -4475,7 +4505,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 67);
+        assert_eq!(alula_abi_version(), 68);
     }
 
     #[test]

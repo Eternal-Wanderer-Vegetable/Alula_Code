@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:glob/glob.dart';
 import 'package:path/path.dart' as p;
 
+import '../editor/bundled_language_associations.dart';
 import 'jsonc.dart';
 
 const _maxSnippetFileBytes = 4 * 1024 * 1024;
@@ -178,11 +179,15 @@ class UserLanguageSnippets {
       p.join(usageDirectory ?? p.dirname(directory), 'snippet-usage.json');
 
   static Map<String, String> get languages => {
-        for (final entry in _languageSnippets.entries) entry.key: entry.value.$1
+        for (final entry in _languageSnippets.entries)
+          entry.key: entry.value.$1,
+        for (final mode in BundledLanguageAssociations.instance.modes)
+          mode.id: mode.label,
       };
 
   File fileFor(String language) {
-    if (!_languageSnippets.containsKey(language)) {
+    if (!_languageSnippets.containsKey(language) &&
+        !BundledLanguageAssociations.instance.ids.contains(language)) {
       throw ArgumentError.value(
           language, 'language', 'Unknown snippet language');
     }
@@ -197,6 +202,8 @@ class UserLanguageSnippets {
     required List<String> workspaceRoots,
   }) async {
     final languageFile = fileFor(language);
+    // Older workbench versions stored JSON with Comments in the JSON file.
+    final jsonFallback = language == 'jsonc' ? fileFor('json') : null;
     final usagePath = _usagePath;
     await _pendingUsageWrites[usagePath];
     return Isolate.run(() {
@@ -236,7 +243,13 @@ class UserLanguageSnippets {
         }
       }
 
-      readFile(languageFile, UserSnippetSource.userLanguage, null);
+      readFile(
+        jsonFallback != null && !languageFile.existsSync()
+            ? jsonFallback
+            : languageFile,
+        UserSnippetSource.userLanguage,
+        null,
+      );
       readFolder(directory, UserSnippetSource.userGlobal, null);
       for (final root in workspaceRoots) {
         readFolder(p.join(root, '.vscode'), UserSnippetSource.workspace, root);
