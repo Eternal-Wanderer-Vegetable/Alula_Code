@@ -12,11 +12,13 @@ class DocumentSymbolNode {
     required this.endLine,
     this.endUtf16,
     this.rangeStartUtf16,
+    this.containerName,
     List<DocumentSymbolNode> children = const [],
   }) : children = List.unmodifiable(children);
 
   final String kind;
   final String name;
+  final String? containerName;
   final int startUtf16;
   // Older symbol payloads contain only a start and line range.
   final int? endUtf16;
@@ -431,7 +433,10 @@ class DocumentSymbolQuery {
 /// The immediate enclosing symbol name for each non-root node.
 Map<DocumentSymbolNode, String> documentSymbolContainers(
     List<DocumentSymbolNode> roots) {
-  final containers = <DocumentSymbolNode, String>{};
+  final containers = <DocumentSymbolNode, String>{
+    for (final root in roots)
+      if (root.containerName case final container?) root: container,
+  };
   final pending = roots.toList();
   while (pending.isNotEmpty) {
     final parent = pending.removeLast();

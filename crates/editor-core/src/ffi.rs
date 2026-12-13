@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 77;
+pub const ALULA_ABI_VERSION: u32 = 78;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -296,6 +296,7 @@ struct PendingDefinition {
     deadline: Instant,
     hierarchy_direction: Option<HierarchyDirection>,
     hierarchy_parent_uri: Option<String>,
+    resolving_workspace_symbol: bool,
 }
 
 fn language_request_is_current(
@@ -3748,6 +3749,7 @@ fn queue_location_request(
             deadline,
             hierarchy_direction,
             hierarchy_parent_uri,
+            resolving_workspace_symbol: false,
         },
     );
     Ok(request_id)
@@ -4305,57 +4307,131 @@ pub unsafe extern "C" fn alula_workspace_symbols_start(
         if query.len() > 1024 {
             return err_json("InvalidArgument", json!({"maxQueryBytes": 1024}));
         }
-        let (server, version, language_generation) = {
-            let reg = registry_lock();
-            let Some(server) = reg.lsp_of(id) else {
-                return err_json("NoLsp", json!({"id": id}));
-            };
-            let Some(version) = reg.version_of(id) else {
-                return err_json("UnknownDoc", json!({"id": id}));
-            };
-            (
-                server,
-                version,
-                reg.language_generation(id).unwrap_or_default(),
-            )
-        };
-        let deadline = language_deadline(timeout_ms);
-        let mut requests = pending_workspace_symbols_lock();
-        let now = Instant::now();
-        requests.retain(|_, request| request.deadline > now && request.document_id != id);
-        if requests.len() >= MAX_PENDING_DEFINITIONS {
-            return lsp_backpressure(MAX_PENDING_DEFINITIONS);
-        }
-        let registry = registry_lock();
-        if !language_request_is_current(&registry, id, version, language_generation) {
-            return to_c_ptr(json!({"ok": true, "supported": true, "status": "stale"}).to_string());
-        }
-        let request = match server.workspace_symbols_async(query) {
-            Ok(Some(request)) => request,
-            Ok(None) => return to_c_ptr(json!({"ok": true, "supported": false}).to_string()),
-            Err(error) => return lsp_issue_error("WorkspaceSymbolsFailed", error),
-        };
-        request.set_deadline(deadline);
-        let request_id = NEXT_WORKSPACE_SYMBOL_ID.fetch_add(1, Ordering::Relaxed);
-        requests.insert(
-            request_id,
-            PendingDefinition {
-                document_id: id,
-                document_version: version,
-                language_generation,
-                server,
-                request,
-                deadline,
-                hierarchy_direction: None,
-                hierarchy_parent_uri: None,
-            },
-        );
-        to_c_ptr(
-            json!({"ok": true, "supported": true, "requestId": request_id, "version": version})
-                .to_string(),
-        )
+        start_workspace_symbols(id, timeout_ms, WorkspaceSymbolRequest::Search(query))
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_workspace_symbols_start")))
+}
+
+enum WorkspaceSymbolRequest<'a> {
+    Search(&'a str),
+    Resolve {
+        generation: u64,
+        item: serde_json::Value,
+    },
+}
+
+/// Resolve a URI-only candidate using the same provider generation that listed it.
+///
+/// # Safety
+/// `item_ptr` must point to a valid, NUL-terminated UTF-8 string for this call.
+#[no_mangle]
+pub unsafe extern "C" fn alula_workspace_symbol_resolve_start(
+    id: u64,
+    generation: u64,
+    item_ptr: *const c_char,
+    timeout_ms: u64,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let source = match unsafe { read_c_str(item_ptr) } {
+            Ok(source) => source,
+            Err(error) => return error,
+        };
+        let limit = editor_lsp::MAX_WORKSPACE_SYMBOL_ITEM_BYTES;
+        if source.len() > limit {
+            return err_json("InvalidArgument", json!({"maxItemBytes": limit}));
+        }
+        let Ok(item) = serde_json::from_str::<serde_json::Value>(source) else {
+            return err_json("InvalidArgument", json!("invalid workspace symbol"));
+        };
+        if item
+            .pointer("/location/uri")
+            .and_then(serde_json::Value::as_str)
+            .is_none()
+            || item.pointer("/location/range").is_some()
+        {
+            return err_json(
+                "InvalidArgument",
+                json!("expected a workspace symbol without a range"),
+            );
+        }
+        start_workspace_symbols(
+            id,
+            timeout_ms,
+            WorkspaceSymbolRequest::Resolve { generation, item },
+        )
+    }))
+    .unwrap_or_else(|_| {
+        err_json(
+            "Internal",
+            json!("panic in alula_workspace_symbol_resolve_start"),
+        )
+    })
+}
+
+fn start_workspace_symbols(
+    id: u64,
+    timeout_ms: u64,
+    request: WorkspaceSymbolRequest<'_>,
+) -> *mut c_char {
+    let (server, version, language_generation) = {
+        let reg = registry_lock();
+        let Some(server) = reg.lsp_of(id) else {
+            return err_json("NoLsp", json!({"id": id}));
+        };
+        let Some(version) = reg.version_of(id) else {
+            return err_json("UnknownDoc", json!({"id": id}));
+        };
+        (
+            server,
+            version,
+            reg.language_generation(id).unwrap_or_default(),
+        )
+    };
+    let resolving = matches!(request, WorkspaceSymbolRequest::Resolve { .. });
+    if let WorkspaceSymbolRequest::Resolve { generation, .. } = &request {
+        if *generation != language_generation {
+            return to_c_ptr(json!({"ok": true, "supported": true, "status": "stale"}).to_string());
+        }
+    }
+    let deadline = language_deadline(timeout_ms);
+    let mut requests = pending_workspace_symbols_lock();
+    let now = Instant::now();
+    requests.retain(|_, request| request.deadline > now && request.document_id != id);
+    if requests.len() >= MAX_PENDING_DEFINITIONS {
+        return lsp_backpressure(MAX_PENDING_DEFINITIONS);
+    }
+    let registry = registry_lock();
+    if !language_request_is_current(&registry, id, version, language_generation) {
+        return to_c_ptr(json!({"ok": true, "supported": true, "status": "stale"}).to_string());
+    }
+    let request = match match request {
+        WorkspaceSymbolRequest::Search(query) => server.workspace_symbols_async(query),
+        WorkspaceSymbolRequest::Resolve { item, .. } => server.workspace_symbol_resolve_async(item),
+    } {
+        Ok(Some(request)) => request,
+        Ok(None) => return to_c_ptr(json!({"ok": true, "supported": false}).to_string()),
+        Err(error) => return lsp_issue_error("WorkspaceSymbolsFailed", error),
+    };
+    request.set_deadline(deadline);
+    let request_id = NEXT_WORKSPACE_SYMBOL_ID.fetch_add(1, Ordering::Relaxed);
+    requests.insert(
+        request_id,
+        PendingDefinition {
+            document_id: id,
+            document_version: version,
+            language_generation,
+            server,
+            request,
+            deadline,
+            hierarchy_direction: None,
+            hierarchy_parent_uri: None,
+            resolving_workspace_symbol: resolving,
+        },
+    );
+    to_c_ptr(
+        json!({"ok": true, "supported": true, "requestId": request_id, "version": version})
+            .to_string(),
+    )
 }
 
 #[no_mangle]
@@ -4389,22 +4465,45 @@ pub extern "C" fn alula_workspace_symbols_poll(request_id: u64) -> *mut c_char {
                 let _ = pending.request.cancel();
                 to_c_ptr(json!({"ok": true, "status": "stale"}).to_string())
             }
-            Poll::Complete(pending, response) => match extract_workspace_symbols(&response) {
-                Ok(mut symbols) => {
-                    pending.server.workspace_symbols_utf16(&mut symbols);
-                    let items: Vec<_> = symbols.into_iter().map(|symbol| json!({
+            Poll::Complete(pending, response) => {
+                let resolve = pending.resolving_workspace_symbol;
+                let response = if resolve && response.is_object() {
+                    json!([response])
+                } else if !resolve || response.is_null() {
+                    response
+                } else {
+                    return err_json("WorkspaceSymbolsFailed", json!("invalid symbol resolve response"));
+                };
+                let mut symbols = match extract_workspace_symbols(
+                    &response,
+                    !resolve && pending.server.workspace_symbol_resolve_supported(),
+                ) {
+                    Ok(symbols) => symbols,
+                    Err(error) => return err_json("WorkspaceSymbolsFailed", json!(error)),
+                };
+                pending.server.workspace_symbols_utf16(&mut symbols);
+                let items: Vec<_> = symbols.into_iter().map(|symbol| {
+                    let mut item = json!({
                         "name": symbol.name, "kind": symbol.kind, "uri": symbol.uri,
-                        "line": symbol.line, "character": symbol.character,
-                        "endLine": symbol.end_line, "endCharacter": symbol.end_character,
                         "containerName": symbol.container_name,
-                    })).collect();
-                    if !location_request_is_current(&pending) {
-                        return to_c_ptr(json!({"ok": true, "status": "stale", "requestId": request_id}).to_string());
+                    });
+                    if let Some(range) = symbol.range {
+                        item["line"] = json!(range.line);
+                        item["character"] = json!(range.character);
+                        item["endLine"] = json!(range.end_line);
+                        item["endCharacter"] = json!(range.end_character);
                     }
-                    to_c_ptr(json!({"ok": true, "status": "completed", "version": pending.document_version, "symbols": items}).to_string())
+                    if let Some(resolve_item) = symbol.resolve_item {
+                        item["resolveItem"] = json!(resolve_item);
+                        item["providerGeneration"] = json!(pending.language_generation);
+                    }
+                    item
+                }).collect();
+                if !location_request_is_current(&pending) {
+                    return to_c_ptr(json!({"ok": true, "status": "stale", "requestId": request_id}).to_string());
                 }
-                Err(error) => err_json("WorkspaceSymbolsFailed", json!(error)),
-            },
+                to_c_ptr(json!({"ok": true, "status": "completed", "version": pending.document_version, "symbols": items}).to_string())
+            }
             Poll::Failed(mut pending, error) => {
                 let _ = pending.request.cancel();
                 err_json("WorkspaceSymbolsFailed", json!(error))
@@ -5111,7 +5210,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 77);
+        assert_eq!(alula_abi_version(), 78);
     }
 
     #[test]

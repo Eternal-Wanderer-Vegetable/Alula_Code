@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     fs::OpenOptions,
     io::{BufRead, BufReader, Write},
     path::PathBuf,
@@ -46,7 +46,8 @@ fn trace(path: &PathBuf, value: &str) {
         .append(true)
         .open(path)
         .expect("open trace file");
-    writeln!(file, "{value}").expect("write trace file");
+    file.write_all(format!("{value}\n").as_bytes())
+        .expect("write trace file");
     file.flush().expect("flush trace file");
 }
 
@@ -325,6 +326,36 @@ fn reference_fixture_result(params: &Value) -> Value {
     }
 }
 
+fn symbol_range(line: u64, start: u64, end: u64) -> Value {
+    json!({"start":{"line":line,"character":start},"end":{"line":line,"character":end}})
+}
+
+fn fixture_document_symbols(uri: &str, text: &str) -> Value {
+    if uri.ends_with("/flat.rs") {
+        return json!([{
+            "name":"FlatOnly", "kind":12, "containerName":"FlatContainer",
+            "location":{"uri":uri,"range":symbol_range(0,3,11)}
+        }]);
+    }
+    let field = if text.contains("renamed") {
+        "renamed"
+    } else {
+        "field"
+    };
+    json!([{
+        "name":"Shared", "kind":23,
+        "range":{"start":{"line":0,"character":0},"end":{"line":4,"character":1}},
+        "selectionRange":symbol_range(0,20,26),
+        "children":[
+            {"name":field, "kind":8, "detail":"semantic member",
+             "range":symbol_range(2,4, if field == "renamed" {21} else {19}),
+             "selectionRange":symbol_range(2,8,8+field.len() as u64)},
+            {"name":"alpha","kind":8, "range":symbol_range(3,4,19),
+             "selectionRange":symbol_range(3,8,13)}
+        ]
+    }])
+}
+
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let trace_path = PathBuf::from(args.next().expect("trace path argument"));
@@ -357,6 +388,9 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let symbol_navigation = option.as_deref() == Some(std::ffi::OsStr::new("symbol-navigation"));
+    let mut symbol_root = String::new();
+    let mut symbol_documents = HashMap::new();
     let reference_list = option.as_deref() == Some(std::ffi::OsStr::new("reference-list"));
     let navigation_list = option.as_deref() == Some(std::ffi::OsStr::new("navigation-list"));
     let signature_list = option.as_deref() == Some(std::ffi::OsStr::new("signature-list"));
@@ -375,6 +409,19 @@ fn main() {
         let method = message.get("method").and_then(Value::as_str).unwrap_or("");
         match method {
             "initialize" => {
+                if symbol_navigation {
+                    symbol_root = message["params"]["rootUri"]
+                        .as_str()
+                        .unwrap()
+                        .trim_end_matches('/')
+                        .to_owned();
+                    if message.pointer(
+                        "/params/capabilities/workspace/symbol/resolveSupport/properties/0",
+                    ) == Some(&json!("location.range"))
+                    {
+                        trace(&trace_path, &format!("symbol.resolveSupport {symbol_root}"));
+                    }
+                }
                 for kind in [
                     "definition",
                     "declaration",
@@ -410,13 +457,14 @@ fn main() {
                     "id": message["id"],
                     "result": {"capabilities": {
                         "textDocumentSync": 1,
-                        "workspaceSymbolProvider": true,
+                        "workspaceSymbolProvider": if symbol_navigation { json!({"resolveProvider":true}) } else { json!(true) },
+                        "documentSymbolProvider": symbol_navigation,
                         "semanticTokensProvider": semantic_provider,
                         "definitionProvider": true,
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -477,6 +525,25 @@ fn main() {
             "textDocument/didOpen" if provide_paged_diagnostics => {
                 trace(&trace_path, method);
                 publish_paged_diagnostics(&message);
+            }
+            "textDocument/didOpen" | "textDocument/didChange" if symbol_navigation => {
+                let params = &message["params"];
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let version = params["textDocument"]["version"].as_u64().unwrap();
+                let text = if method == "textDocument/didOpen" {
+                    params["textDocument"]["text"].as_str().unwrap()
+                } else {
+                    params["contentChanges"][0]["text"].as_str().unwrap()
+                };
+                symbol_documents.insert(uri.to_owned(), (version, text.to_owned()));
+                trace(&trace_path, &format!("{method} {uri} {version}"));
+            }
+            "textDocument/documentSymbol" if symbol_navigation => {
+                let uri = message["params"]["textDocument"]["uri"].as_str().unwrap();
+                let (version, text) = &symbol_documents[uri];
+                let result = fixture_document_symbols(uri, text);
+                trace(&trace_path, &format!("{method} {uri} {version}"));
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":result}));
             }
             "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose" => {
                 trace(&trace_path, method)
@@ -776,6 +843,59 @@ fn main() {
                             "result": [{"label": "async_completion"}],
                         }));
                     }
+                });
+            }
+            "workspace/symbol" if symbol_navigation => {
+                let query = message["params"]["query"].as_str().unwrap();
+                let name = if query.eq_ignore_ascii_case("pending") {
+                    "Pending"
+                } else {
+                    "Shared"
+                };
+                let root_label = if symbol_root.ends_with("/right") {
+                    "RightContainer"
+                } else {
+                    "LeftContainer"
+                };
+                let path = if name == "Pending" {
+                    "pending.rs"
+                } else {
+                    "lib.rs"
+                };
+                let uri = format!("{symbol_root}/{path}");
+                trace(&trace_path, &format!("{method} {root_label} {query}"));
+                let result = json!([{
+                    "name":name, "kind":23, "containerName":root_label, "location":{"uri":uri},
+                    "data":{"provider":symbol_root,"payload":["opaque",42]}
+                }]);
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":result}));
+            }
+            "workspaceSymbol/resolve" if symbol_navigation => {
+                let mut item = message["params"].clone();
+                let id = message["id"].clone();
+                let source_matches =
+                    item["data"] == json!({"provider":symbol_root,"payload":["opaque",42]});
+                trace(
+                    &trace_path,
+                    &format!(
+                        "{method} {} {} {source_matches}",
+                        item["containerName"], item["name"]
+                    ),
+                );
+                let slow = item["name"] == "Pending";
+                item["location"]["range"] = symbol_range(0, 20, 26);
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if slow {
+                        let release = trace_path.with_extension("symbol-release");
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "pending symbol resolved");
+                    }
+                    let result = if source_matches { item } else { Value::Null };
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
                 });
             }
             "workspace/symbol" => {

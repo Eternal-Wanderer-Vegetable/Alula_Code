@@ -125,6 +125,7 @@ List<DocumentSymbolNode> buildProviderOutline(
     final symbol = DocumentSymbolNode(
       kind: kindName(row['kind'] as int),
       name: row['name'] as String,
+      containerName: row['container_name'] as String?,
       startUtf16: row['start_utf16'] as int,
       rangeStartUtf16: row['range_start_utf16'] as int,
       endUtf16: row['end_utf16'] as int,

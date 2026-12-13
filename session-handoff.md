@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-08 的 #414 接通语义面包屑和双根工作区符号，保留平面容器、按需解析和取消，ABI 78。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-symbols.md)
+
+- 首步核对 #414 的关联 PR、精确提交 CI、合并和关闭，再进入 #415。阶段审查见 #470。
+- 关键入口为 app/lib/workbench/workbench_page.dart、app/lib/workbench/outline_view_state.dart、crates/editor-lsp/src/document_symbols.rs 和 crates/editor-core/src/ffi.rs。
+
 P08 / LNG-08 的 #413 补齐仅用法、资源分组及大结果导航，显示无法定位的条数，ABI 77。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-refs.md)
 
-- 首步核对 #413 的关联 PR、精确提交 CI、合并和关闭，再进入 #414。阶段审查见 #470。
+- #413 已由 [PR #503](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/503) 合入并关闭。
 - 关键入口为 app/lib/workbench/definition_peek.dart、app/lib/workbench/workbench_page.dart、crates/editor-lsp/src/positions.rs 和 crates/editor-core/src/ffi.rs。
 
 P08 / LNG-08 的 #412 保留完整目标范围和选中范围，核对四类导航、只读目标及过期位置，ABI 76。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-nav.md)

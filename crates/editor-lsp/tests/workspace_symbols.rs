@@ -11,19 +11,25 @@ fn workspace_symbol_ranges_are_validated_without_fabricating_locations() {
     let wide = json!({"name":"wide","kind":12,"location":{"uri":"file:///workspace/wide.rs","range":{"start":{"line":2147483648u64,"character":0},"end":{"line":2147483648u64,"character":1}}}});
     let mut invalid = valid.clone();
     invalid["location"]["range"]["end"]["line"] = json!(0);
-    let entries = extract_workspace_symbols(&json!([
-        {"name":"unresolved", "kind":12, "location":{"uri":"file:///workspace/x.rs"}},
-        wide, invalid, valid
-    ]))
+    let entries = extract_workspace_symbols(
+        &json!([
+            {"name":"unresolved", "kind":12, "location":{"uri":"file:///workspace/x.rs"}},
+            wide, invalid, valid
+        ]),
+        false,
+    )
     .unwrap();
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].name, "😀target");
-    assert_eq!(entries[0].line, 1);
-    assert_eq!(entries[0].character, 3);
-    assert_eq!(entries[0].end_line, 2);
-    assert_eq!(entries[0].end_character, 9);
+    let range = entries[0].range.as_ref().unwrap();
+    assert_eq!(range.line, 1);
+    assert_eq!(range.character, 3);
+    assert_eq!(range.end_line, 2);
+    assert_eq!(range.end_character, 9);
     assert_eq!(entries[0].container_name.as_deref(), Some("scope"));
-    assert!(extract_workspace_symbols(&json!(null)).unwrap().is_empty());
-    assert!(extract_workspace_symbols(&json!({})).is_err());
-    assert!(extract_workspace_symbols(&json!(vec![json!({}); 2001])).is_err());
+    assert!(extract_workspace_symbols(&json!(null), false)
+        .unwrap()
+        .is_empty());
+    assert!(extract_workspace_symbols(&json!({}), false).is_err());
+    assert!(extract_workspace_symbols(&json!(vec![json!({}); 2001]), false).is_err());
 }
