@@ -37,7 +37,8 @@ export async function generateColorize({
   const rawGrammars = new Map();
   const cases = Object.fromEntries([...byId.keys()].map(id => [id, null]));
   assert.ok(Object.keys(samples.cases).length, 'Select at least one declaration to sample');
-  for (const [id, { file, host, requiredLanguage }] of Object.entries(samples.cases)) {
+  for (const [id, { file, host, requiredLanguage, requiredScopes = [], editedFile }]
+      of Object.entries(samples.cases)) {
     const declaration = byId.get(id);
     const root = byId.get(host ?? id);
     assert.ok(declaration && root, `Unknown declaration or host: ${id}`);
@@ -62,19 +63,38 @@ export async function generateColorize({
       assert.ok(tokens.some(token => token.language === requiredLanguage),
         `No ${requiredLanguage} token for ${id}`);
     }
-    cases[id] = { root: caseId(root), source: text, tokens };
+    for (const scope of requiredScopes) {
+      assert.ok(tokens.some(token => token.scopes.includes(scope)), `No ${scope} token for ${id}`);
+    }
+    const sample = { root: caseId(root), source: text, tokens };
+    if (editedFile !== undefined) {
+      const edited = samples.sources[editedFile];
+      assert.equal(typeof edited, 'string', editedFile);
+      assert.notEqual(edited, text, id);
+      sample.edited = { source: edited, tokens: await tokenize(root, edited) };
+    }
+    cases[id] = sample;
   }
   const header = JSON.stringify({ sourceRef, themes: themes.map(theme => theme.settingsId) }, null, 2);
   const rows = Object.entries(cases).map(([id, sample]) => {
     const key = JSON.stringify(id);
     if (!sample) return `    ${key}: null`;
+    const edited = sample.edited ? [
+      '      ],',
+      '      "edited": {',
+      `        "source": ${JSON.stringify(sample.edited.source)},`,
+      '        "tokens": [',
+      sample.edited.tokens.map(token => `          ${JSON.stringify(token)}`).join(',\n'),
+      '        ]',
+      '      }',
+    ] : ['      ]'];
     return [
       `    ${key}: {`,
       `      "root": ${JSON.stringify(sample.root)},`,
       `      "source": ${JSON.stringify(sample.source)},`,
       '      "tokens": [',
       sample.tokens.map(token => `        ${JSON.stringify(token)}`).join(',\n'),
-      '      ]',
+      ...edited,
       '    }',
     ].join('\n');
   });

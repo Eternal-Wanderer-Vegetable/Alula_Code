@@ -37,17 +37,23 @@ void main() {
       if (value == null) continue;
       final sample = value as _Json;
       if (sample.containsKey('error')) continue;
-      for (final (index, value) in (sample['tokens'] as List).indexed) {
-        final token = value as _Json;
-        final scopes = (token['scopes'] as List).cast<String>();
-        final colors = [
-          for (final theme in themes) _style(theme.resolve(scopes).style),
-        ];
-        if (output == null) {
-          expect(colors, token['themes'],
-              reason: '$id, token $index, UTF-16 offset ${token['start']}');
-        } else {
-          token['themes'] = colors;
+      for (final (stage, variant) in [
+        ('original', sample),
+        if (sample['edited'] case final _Json edited) ('edited', edited),
+      ]) {
+        for (final (index, value) in (variant['tokens'] as List).indexed) {
+          final token = value as _Json;
+          final scopes = (token['scopes'] as List).cast<String>();
+          final colors = [
+            for (final theme in themes) _style(theme.resolve(scopes).style),
+          ];
+          if (output == null) {
+            expect(colors, token['themes'],
+                reason:
+                    '$id $stage, token $index, UTF-16 offset ${token['start']}');
+          } else {
+            token['themes'] = colors;
+          }
         }
       }
     }

@@ -1,20 +1,146 @@
 {
   "sources": {
-    "web": "\uFEFF<div data-x=\"🦀 é\">\r\n<script>const value = 1;</script>\r\n<style>div { color: red; }</style>\r\n</div>\r\n",
+    "web": "﻿<div data-x=\"🦀 é\">\r\n<script>const value = 1;</script>\r\n<style>div { color: red; }</style>\r\n</div>\r\n",
     "bibliography": "# Example 🦀\r\n\r\nMath $x^2$ and `$literal$`.\r\n",
-    "settings": "\uFEFF; 🦀 and é\r\n[section]\r\nkey=value\r\n"
+    "settings": "﻿; 🦀 and é\r\n[section]\r\nkey=value\r\n",
+    "htmlBasic": "﻿<style>\r\n.card:hover { color: teal; }\r\n</style>\r\n<article data-label=\"猫🦊\">Hi</article>\r\n",
+    "htmlBasic-edited": "﻿<style>\r\n.card:hover { color: teal; }\r\n/* closed on next line\r\n*/\r\n</style>\r\n<article data-label=\"猫🦊\">Hi</article>\r\n",
+    "web-edited": "﻿<div data-x=\"🦀 é\">\r\n<script>const value = 1;\r\nconst later = /x+/;\r\n</script>\r\n<style>div { color: red; }</style>\r\n</div>\r\n",
+    "css": ".card:is(.active, #from-id) {\r\n  background: url(\"icon.svg\"); /* heading\r\n    continues on this line */\r\n  color: teal;\r\n}\r\n",
+    "css-edited": ".card:is(.active, #from-id) {\r\n  background: url(\"icon.svg\"); /* heading\r\n    continues on this line\r\n  color: teal;\r\n  */\r\n}\r\n",
+    "scss": "/// @since 1.0.0\r\n/// @param {Color} $tone - Accent color\r\n/// @example scss\r\n///   .sample { color: $tone; }\r\n$tone: red;\r\n.card {\r\n  &:hover { color: $tone; }\r\n}\r\n",
+    "scss-edited": "/// @since 1.0.0\r\n/// @param {Color} $tone - Accent color\r\n/// @example scss\r\n///   .sample { color: $tone; }\r\n$tone: red; /* temporary\r\n.card {\r\n  &:hover { color: $tone; }\r\n*/\r\n}\r\n",
+    "sassdoc": "@param {Color} $tone - Accent color\r\n@return {Map} - Theme\r\n@example scss\r\n  .card { color: $tone; }\r\n@since 1.0.0\r\n",
+    "sassdoc-edited": "@param {Color} $tone - Accent color\r\n@return {Map} - Theme\r\n@example css\r\n\r\n  .card { color: gold; }\r\n@since 1.0.0\r\n",
+    "less": "@accent: royalblue;\r\n.card(@gutter: 2px) {\r\n  /* layout\r\n  */\r\n  margin: @gutter;\r\n  &:hover { color: @accent; }\r\n}\r\n",
+    "less-edited": "@accent: royalblue;\r\n.card(@gutter: 2px) {\r\n  /* layout\r\n  margin: @gutter;\r\n  &:hover { color: @accent; }\r\n  */\r\n}\r\n",
+    "handlebars": "{{#if model.ready}}\r\n<section class=\"{{style}}\">\r\n  {{> card item=name}}\r\n</section>\r\n{{/if}}\r\n",
+    "handlebars-edited": "{{#if model.ready}}\r\n<section class=\"{{style}}\">\r\n  {{!--\r\n  {{> card item=name}}\r\n  --}}\r\n</section>\r\n{{/if}}\r\n",
+    "pug": "doctype html\r\nmain.card\r\n  if model.ready\r\n    p Hello #{model.name}\r\n  script.\r\n    const enabled = true;\r\n",
+    "pug-edited": "doctype html\r\nmain.card\r\n  if model.ready\r\n    p Hello #{model.name}\r\n  //-\r\n    script.\r\n    const enabled = true;\r\n",
+    "razor": "@model PageVm\r\n@if (Model.Ready) {\r\n    <article class=\"card\">@Model.Name</article>\r\n}\r\n<script>\r\nconst ready = true;\r\n</script>\r\n",
+    "razor-edited": "@model PageVm\r\n@if (Model.Ready) {\r\n    @*\r\n    <article class=\"card\">@Model.Name</article>\r\n    *@\r\n}\r\n<script>\r\nconst ready = true;\r\n</script>\r\n",
+    "phpSource": "function pick(string $name): string {\r\n  /* Replace whitespace\r\n   * before returning */\r\n  return trim($name);\r\n}\r\n",
+    "phpSource-edited": "function pick(string $name): string {\r\n  /* Replace whitespace\r\n   * before returning\r\n  return trim($name);\r\n  */\r\n}\r\n",
+    "phpHtml": "<section><?php if ($ready) { ?>\r\n  <p><?= htmlspecialchars($name) ?></p>\r\n<?php } ?></section>\r\n",
+    "phpHtml-edited": "<section><?php if ($ready) {\r\n?>\r\n  <p><?= htmlspecialchars($name)\r\n?></p>\r\n<?php } ?></section>\r\n"
   },
   "cases": {
     "extensions/html/package.json#/contributes/grammars/1": {
       "file": "web",
-      "requiredLanguage": "javascript"
+      "requiredLanguage": "javascript",
+      "requiredScopes": [
+        "text.html.derivative",
+        "meta.tag.metadata.script.start.html",
+        "meta.definition.variable.js",
+        "meta.tag.metadata.style.start.html"
+      ],
+      "editedFile": "web-edited"
     },
     "extensions/markdown-math/package.json#/contributes/grammars/2": {
       "file": "bibliography",
       "host": "extensions/markdown-basics/package.json#/contributes/grammars/0",
       "requiredLanguage": "latex"
     },
-    "extensions/ini/package.json#/contributes/grammars/0": { "file": "settings" },
-    "extensions/ini/package.json#/contributes/grammars/1": { "file": "settings" }
+    "extensions/ini/package.json#/contributes/grammars/0": {
+      "file": "settings"
+    },
+    "extensions/ini/package.json#/contributes/grammars/1": {
+      "file": "settings"
+    },
+    "extensions/html/package.json#/contributes/grammars/0": {
+      "file": "htmlBasic",
+      "requiredLanguage": "css",
+      "requiredScopes": [
+        "text.html.basic",
+        "meta.tag.metadata.style.start.html",
+        "meta.property-name.css"
+      ],
+      "editedFile": "htmlBasic-edited"
+    },
+    "extensions/css/package.json#/contributes/grammars/0": {
+      "file": "css",
+      "requiredScopes": [
+        "entity.other.attribute-name.pseudo-class.css",
+        "meta.function.url.css",
+        "comment.block.css"
+      ],
+      "editedFile": "css-edited"
+    },
+    "extensions/scss/package.json#/contributes/grammars/0": {
+      "file": "scss",
+      "requiredScopes": [
+        "meta.definition.variable.scss",
+        "entity.name.tag.reference.scss",
+        "storage.type.class.sassdoc",
+        "meta.example.css.scss.sassdoc",
+        "source.embedded.css.scss"
+      ],
+      "editedFile": "scss-edited"
+    },
+    "extensions/scss/package.json#/contributes/grammars/1": {
+      "file": "sassdoc",
+      "requiredScopes": [
+        "source.sassdoc",
+        "entity.name.type.instance.sassdoc",
+        "source.embedded.css.scss"
+      ],
+      "editedFile": "sassdoc-edited"
+    },
+    "extensions/less/package.json#/contributes/grammars/0": {
+      "file": "less",
+      "requiredScopes": [
+        "source.css.less",
+        "meta.function-call.less",
+        "punctuation.definition.variable.less"
+      ],
+      "editedFile": "less-edited"
+    },
+    "extensions/handlebars/package.json#/contributes/grammars/0": {
+      "file": "handlebars",
+      "requiredScopes": [
+        "meta.function.block.start.handlebars",
+        "meta.function.inline.other.handlebars"
+      ],
+      "editedFile": "handlebars-edited"
+    },
+    "extensions/pug/package.json#/contributes/grammars/0": {
+      "file": "pug",
+      "requiredScopes": [
+        "entity.name.tag.pug",
+        "string.interpolated.pug",
+        "meta.var.expr.js"
+      ],
+      "editedFile": "pug-edited"
+    },
+    "extensions/razor/package.json#/contributes/grammars/0": {
+      "file": "razor",
+      "requiredLanguage": "javascript",
+      "requiredScopes": [
+        "keyword.control.razor.directive.model",
+        "meta.statement.if.razor",
+        "meta.expression.implicit.cshtml",
+        "meta.definition.variable.js"
+      ],
+      "editedFile": "razor-edited"
+    },
+    "extensions/php/package.json#/contributes/grammars/0": {
+      "file": "phpSource",
+      "requiredScopes": [
+        "entity.name.function.php",
+        "keyword.control.return.php"
+      ],
+      "editedFile": "phpSource-edited"
+    },
+    "extensions/php/package.json#/contributes/grammars/1": {
+      "file": "phpHtml",
+      "requiredLanguage": "php",
+      "requiredScopes": [
+        "text.html.php",
+        "punctuation.section.embedded.begin.php",
+        "punctuation.section.embedded.end.php"
+      ],
+      "editedFile": "phpHtml-edited"
+    }
   }
 }

@@ -33,6 +33,8 @@ struct Declaration<'a> {
     registration_index: usize,
     #[serde(borrow)]
     includes: Vec<&'a str>,
+    #[serde(borrow, default)]
+    capture_only_includes: Vec<&'a str>,
     #[serde(borrow)]
     inject_to: Vec<&'a str>,
     #[serde(borrow)]
@@ -148,6 +150,10 @@ fn compile_declaration(
                 entry
                     .includes
                     .iter()
+                    // The fixed dependency walker discovers external rules
+                    // through patterns. Capture rules can use a grammar
+                    // already registered by another path.
+                    .filter(|include| !entry.capture_only_includes.contains(include))
                     .map(|include| include.split_once('#').map_or(*include, |(scope, _)| scope)),
             );
         }
