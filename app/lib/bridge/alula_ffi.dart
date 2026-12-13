@@ -274,11 +274,23 @@ class AlulaFfi {
           Pointer<Utf8> Function(
               int, Pointer<Utf8>, Pointer<Utf8>)>('alula_lsp_start');
 
+  late final Pointer<Utf8> Function(int) _lspStop =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64),
+          Pointer<Utf8> Function(int)>('alula_lsp_stop');
+
   late final Pointer<Utf8> Function(Pointer<Utf8>) _lspShutdownWorkspace =
       lib.lookupFunction<
           Pointer<Utf8> Function(Pointer<Utf8>),
           Pointer<Utf8> Function(
               Pointer<Utf8>)>('alula_lsp_shutdown_workspace');
+
+  late final Pointer<Utf8> Function(int, Pointer<Utf8>) _lspAttachRunning =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+          Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_attach_running');
+
+  late final Pointer<Utf8> Function(Pointer<Utf8>) _lspWorkspaceStatus =
+      lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
+          Pointer<Utf8> Function(Pointer<Utf8>)>('alula_lsp_workspace_status');
 
   late final Pointer<Utf8> Function() _resourceStatus =
       lib.lookupFunction<Pointer<Utf8> Function(), Pointer<Utf8> Function()>(
@@ -900,10 +912,30 @@ class AlulaFfi {
     }
   }
 
+  String lspStopJson(int id) => _takeJson(_lspStop(id));
+
   String lspShutdownWorkspaceJson(String workspaceRoot) {
     final root = workspaceRoot.toNativeUtf8();
     try {
       return _takeJson(_lspShutdownWorkspace(root));
+    } finally {
+      malloc.free(root);
+    }
+  }
+
+  String lspAttachRunningJson(int id, String workspaceRoot) {
+    final root = workspaceRoot.toNativeUtf8();
+    try {
+      return _takeJson(_lspAttachRunning(id, root));
+    } finally {
+      malloc.free(root);
+    }
+  }
+
+  String lspWorkspaceStatusJson(String workspaceRoot) {
+    final root = workspaceRoot.toNativeUtf8();
+    try {
+      return _takeJson(_lspWorkspaceStatus(root));
     } finally {
       malloc.free(root);
     }

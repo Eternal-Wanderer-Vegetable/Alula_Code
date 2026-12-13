@@ -35,6 +35,7 @@ import 'workbench/window_user_data_profiles.dart';
 import 'workbench/window_chrome_configuration.dart';
 import 'workbench/window_open_routing.dart';
 import 'workbench/workbench_page.dart';
+import 'workbench/workspace_trust.dart';
 import 'workbench/workbench_colors.dart';
 import 'workbench/workspace_file.dart';
 import 'theme/workbench_typography.dart';
@@ -323,10 +324,12 @@ class AlulaApp extends StatefulWidget {
     this.findReplaceHistoryStore,
     this.commandHistoryStore,
     this.notificationCenter,
+    this.workspaceTrustStore,
   });
 
-  /// 启动即自动拉起 rust-analyzer（演示/自动化验证用）。
+  /// 当可信工作区打开 Rust 文档时按需启动语言服务。
   final bool autoLsp;
+  final WorkspaceTrustStore? workspaceTrustStore;
 
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
@@ -426,6 +429,7 @@ class _AlulaAppState extends State<AlulaApp> {
         configuration: windowChrome,
         child: WorkbenchPage(
           autoLsp: widget.autoLsp,
+          workspaceTrustStore: widget.workspaceTrustStore,
           autoFolder: widget.autoFolder,
           startupFile: widget.startupFile,
           additionalStartupFiles: widget.additionalStartupFiles,

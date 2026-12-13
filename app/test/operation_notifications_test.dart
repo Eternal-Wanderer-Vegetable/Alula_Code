@@ -10,6 +10,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/notifications.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -353,11 +354,14 @@ void main() {
 
   testWidgets('language-service retry stays with the failed workspace',
       (tester) async {
-    final (root, workspace, center, commands) = await _mount(tester);
-    workspace.renameSync(p.join(root.path, 'moved'));
+    final (root, _, center, commands) =
+        await _mount(tester, failLanguageStart: true);
     final start = commands.execute('lsp.start');
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.pump();
+    for (var attempt = 0; attempt < 150 && center.items.isEmpty; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(center.items, hasLength(1));
     expect(await start, CommandExecutionStatus.executed);
     final notice = center.items.single;
     expect(notice.sourceId, 'alula.languageServer');
@@ -365,8 +369,11 @@ void main() {
     final retry =
         find.byKey(ValueKey('notification-toast-action-${notice.id}-0'));
     await tester.tap(retry);
-    await tester.pump(const Duration(milliseconds: 60));
     await tester.pump();
+    for (var attempt = 0; attempt < 150 && center.items.isEmpty; attempt++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     expect(center.items.single.sourceId, 'alula.languageServer');
     final next = Directory(p.join(root.path, 'next'))..createSync();
     await _openFolder(tester, commands, next.path);
@@ -398,6 +405,7 @@ Future<(Directory, Directory, NotificationCenter, CommandService)> _mount(
   WidgetTester tester, {
   StreamProcessStarter searchStarter = Process.start,
   Directory? existingWorkspace,
+  bool failLanguageStart = false,
 }) async {
   _workers.clear();
   final root = Directory.systemTemp.createTempSync('alula_operation_notices');
@@ -405,6 +413,10 @@ Future<(Directory, Directory, NotificationCenter, CommandService)> _mount(
       (Directory(p.join(root.path, 'workspace'))..createSync());
   if (existingWorkspace == null) {
     File(p.join(workspace.path, 'seed.txt')).writeAsStringSync('seed');
+  }
+  final trust = WorkspaceTrustStore(applicationDataDirectory: root.path);
+  if (failLanguageStart) {
+    await tester.runAsync(() => trust.setTrust(workspace.path, trusted: true));
   }
   final center = NotificationCenter();
   late CommandService commands;
@@ -420,6 +432,10 @@ Future<(Directory, Directory, NotificationCenter, CommandService)> _mount(
       sessionStore: SessionStore(path: p.join(root.path, 'session.json')),
       keybindingsStore: KeybindingsStore(path: p.join(root.path, 'keys.json')),
       notifications: center,
+      workspaceTrustStore: trust,
+      languageServerCommand: failLanguageStart
+          ? [p.join(root.path, 'missing-language-tool')]
+          : const ['rust-analyzer'],
       searchProcessStarter: searchStarter,
       onCommandServiceReady: (value) => commands = value,
     ),

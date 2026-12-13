@@ -19,6 +19,8 @@ use editor_lsp::{normalize_uri, LspServer};
 
 pub mod ffi;
 mod file_links;
+mod language_services;
+pub use language_services::{lsp_shutdown_for_workspace, lsp_start_for_workspace};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ApplyError {
@@ -834,63 +836,6 @@ pub fn doc_symbols(id: u64) -> Option<(u64, Vec<editor_lang::Symbol>)> {
 // FFI 层与语法层共享同一个注册表实例。
 pub(crate) fn registry_shared() -> &'static Mutex<DocRegistry> {
     ffi::registry()
-}
-
-// ---------- 工作区级 LSP 服务器（同一工作区所有文档共享一个服务器进程） ----------
-
-static WORKSPACE_SERVERS: OnceLock<Mutex<HashMap<String, Arc<LspServer>>>> = OnceLock::new();
-
-fn workspace_servers() -> &'static Mutex<HashMap<String, Arc<LspServer>>> {
-    WORKSPACE_SERVERS.get_or_init(|| Mutex::new(HashMap::new()))
-}
-
-/// 获取（或启动）工作区对应的 LSP 服务器。同一 root 复用同一进程。
-pub fn lsp_start_for_workspace(root: &str, cmd: &[String]) -> Result<Arc<LspServer>, String> {
-    let mut servers = workspace_servers()
-        .lock()
-        .map_err(|_| "workspace servers 锁中毒")?;
-    if let Some(existing) = servers.get(root) {
-        // 探活：若进程已退出则移除并重启
-        if existing.is_alive() {
-            return Ok(Arc::clone(existing));
-        }
-        if let Some(disconnected) = servers.remove(root) {
-            let _ = disconnected.shutdown();
-        }
-    }
-    let server = Arc::new(LspServer::spawn(root, cmd)?);
-    servers.insert(root.to_string(), Arc::clone(&server));
-    Ok(server)
-}
-
-/// Close all documents attached to a workspace server, perform the LSP
-/// shutdown/exit handshake, and reap its process.
-pub fn lsp_shutdown_for_workspace(root: &str) -> Result<bool, String> {
-    let mut servers = workspace_servers()
-        .lock()
-        .map_err(|_| "workspace servers 锁中毒")?;
-    let Some(server) = servers.get(root).cloned() else {
-        return Ok(false);
-    };
-
-    ffi::cancel_completions_for_server(&server);
-    ffi::cancel_semantic_tokens_for_server(&server);
-    ffi::cancel_definitions_for_server(&server);
-    let uris = registry_shared()
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .detach_lsp_server(&server);
-    for uri in uris {
-        // Closing the workspace must still reap its server if a best-effort
-        // didClose notification fails; the shutdown handshake reports its own
-        // result below.
-        let _ = server.did_close(&uri);
-    }
-
-    let result = server.shutdown();
-    servers.remove(root);
-    result?;
-    Ok(true)
 }
 
 #[cfg(test)]

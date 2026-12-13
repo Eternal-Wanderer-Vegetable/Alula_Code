@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 69;
+pub const ALULA_ABI_VERSION: u32 = 70;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -2642,12 +2642,13 @@ pub unsafe extern "C" fn alula_lsp_start(
             Ok(v) => v,
             Err(e) => return err_json("ParseError", json!(e.to_string())),
         };
-        // 同一工作区复用同一服务器进程（docs/02 §3：一区一语言一服务器）
-        let server = match crate::lsp_start_for_workspace(&root, &cmd) {
-            Ok(s) => s,
-            Err(e) => return err_json("SpawnFailed", json!(e)),
+        if registry_lock().version_of(id).is_none() {
+            return to_c_ptr(json!({"ok": true, "attached": false}).to_string());
+        }
+        let known = match crate::language_services::attach_lsp_for_workspace(id, &root, &cmd) {
+            Ok(known) => known,
+            Err(error) => return err_json("SpawnFailed", json!(error)),
         };
-        let known = registry_lock().attach_lsp(id, server);
         to_c_ptr(json!({ "ok": true, "attached": known }).to_string())
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_start")))
@@ -2687,6 +2688,40 @@ pub unsafe extern "C" fn alula_lsp_shutdown_workspace(
         }
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_shutdown_workspace")))
+}
+
+/// Attach a document only if the requested workspace already has a live service.
+///
+/// # Safety
+/// The root must point to a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_attach_running(id: u64, root: *const c_char) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let root = match read_c_str(root) {
+            Ok(root) => root,
+            Err(error) => return error,
+        };
+        let attached = crate::language_services::attach_running_lsp_for_workspace(id, root);
+        to_c_ptr(json!({"ok": true, "attached": attached}).to_string())
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_attach_running")))
+}
+
+/// Observe a workspace's language process without launching one.
+///
+/// # Safety
+/// The root must point to a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_workspace_status(root: *const c_char) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let root = match read_c_str(root) {
+            Ok(root) => root,
+            Err(error) => return error,
+        };
+        let status = crate::language_services::lsp_workspace_status(root);
+        to_c_ptr(json!({"ok": true, "service": status}).to_string())
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_workspace_status")))
 }
 
 /// 以文档当前全文发送 didOpen（需已 set_uri）。版本取当前版本。
@@ -4653,7 +4688,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 69);
+        assert_eq!(alula_abi_version(), 70);
     }
 
     #[test]

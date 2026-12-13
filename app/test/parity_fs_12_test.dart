@@ -9,6 +9,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -100,7 +101,8 @@ void main() {
       File(p.join(src.path, 'lib.rs'))
           .writeAsStringSync('pub fn fixture() {}\n');
       final start = fixture.commands.execute('lsp.start');
-      await tester.pump(const Duration(milliseconds: 100));
+      await fixture.waitForIo(() => oldLanguageServers().isNotEmpty,
+          attempts: 600);
       await start;
       expect(oldLanguageServers(), isNotEmpty);
     }
@@ -183,9 +185,14 @@ class _Fixture {
   Future<void> mount([String? path]) async {
     // Materialize both fixture files before the initial Explorer listing.
     expect(firstFile.path, isNot(secondFile.path));
+    final trust = WorkspaceTrustStore(applicationDataDirectory: temp.path);
+    if (path != null && Platform.environment['ALULA_FS12_REAL_LSP'] == '1') {
+      await tester.runAsync(() => trust.setTrust(path, trusted: true));
+    }
     await tester.pumpWidget(MaterialApp(
       home: WorkbenchPage(
         autoFolder: path,
+        workspaceTrustStore: trust,
         workspaceWindowLauncher: (_, {additionalFiles}) async {},
         recentHistoryPath: p.join(temp.path, 'recent.json'),
         keybindingsStore:

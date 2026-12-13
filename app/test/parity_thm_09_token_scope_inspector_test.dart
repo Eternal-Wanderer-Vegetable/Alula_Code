@@ -9,6 +9,7 @@ import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,10 +103,11 @@ void _move(WidgetTester tester, int offset) =>
     tester.widget<EditableText>(_editable).controller.selection =
         TextSelection.collapsed(offset: offset);
 
-Widget _workbench(Directory root, File startup, {bool lsp = false}) => AlulaApp(
+Widget _workbench(Directory root, File startup, {WorkspaceTrustStore? trust}) => AlulaApp(
       startupFile: startup.path,
       autoFolder: root.path,
-      autoLsp: lsp,
+      autoLsp: trust != null,
+      workspaceTrustStore: trust,
       recentHistoryPath: p.join(root.path, 'recent.json'),
       keybindingsStore:
           KeybindingsStore(path: p.join(root.path, 'keybindings.json')),
@@ -527,6 +529,8 @@ void tokenScopeInspectorTests({bool native = false}) {
     }));
     File(path('fake-server.semantic-1.json'))
         .writeAsStringSync(jsonEncode([1, 3, 4, 1, 3]));
+    final trust = WorkspaceTrustStore(applicationDataDirectory: root.path);
+    await tester.runAsync(() => trust.setTrust(root.path, trusted: true));
     final core = AlulaCore.load();
     final probe = core.openDoc(9182550, '');
     final binary = const String.fromEnvironment('SEMANTIC_TEST_LSP');
@@ -548,7 +552,7 @@ void tokenScopeInspectorTests({bool native = false}) {
       core.lsp.shutdownWorkspace(root.path);
       probe.close();
     });
-    await tester.pumpWidget(_workbench(root, source, lsp: true));
+    await tester.pumpWidget(_workbench(root, source, trust: trust));
     await _waitFor(
         tester,
         () =>

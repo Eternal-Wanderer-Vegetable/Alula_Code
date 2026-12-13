@@ -7,6 +7,9 @@ use std::{
     path::PathBuf,
 };
 
+#[path = "workspace_lifecycle_fake_lsp/process.rs"]
+mod process;
+
 #[path = "workspace_lifecycle_fake_lsp/requests.rs"]
 mod requests;
 
@@ -60,6 +63,10 @@ fn main() {
     let stdin = std::io::stdin();
     let mut reader = BufReader::new(stdin.lock());
     if let Some(encoding) = std::env::args().nth(2) {
+        if let Some(mode) = encoding.strip_prefix("process:") {
+            process::run(&mut reader, &trace_path, mode);
+            return;
+        }
         if encoding == "requests" {
             requests::run(&mut reader, &trace_path);
             return;

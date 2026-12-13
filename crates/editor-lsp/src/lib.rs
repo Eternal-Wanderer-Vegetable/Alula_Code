@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
@@ -565,6 +565,19 @@ impl LspServer {
     /// 启动服务器进程并完成 Initialize/initialized 握手。
     /// `cmd[0]` 为程序，其余为参数。
     pub fn spawn(workspace_root: &str, cmd: &[String]) -> Result<Self, String> {
+        Self::spawn_cancellable(workspace_root, cmd, &AtomicBool::new(false))
+    }
+
+    /// Start a supervised server and check for workspace closure throughout
+    /// initialization. A failed or cancelled handshake drops the owned tree.
+    pub fn spawn_cancellable(
+        workspace_root: &str,
+        cmd: &[String],
+        cancelled: &AtomicBool,
+    ) -> Result<Self, String> {
+        if cancelled.load(Ordering::Acquire) {
+            return Err("LSP startup cancelled".into());
+        }
         if cmd.is_empty() {
             return Err("cmd 为空".into());
         }
@@ -604,7 +617,7 @@ impl LspServer {
                 shared.connection.close();
             })
             .map_err(|e| format!("创建读线程失败: {e}"))?;
-        server.handshake(&root_uri)?;
+        server.handshake(&root_uri, cancelled)?;
         Ok(server)
     }
 
@@ -612,7 +625,7 @@ impl LspServer {
         self.shared.send(value)
     }
 
-    fn handshake(&self, root_uri: &str) -> Result<(), String> {
+    fn handshake(&self, root_uri: &str, cancelled: &AtomicBool) -> Result<(), String> {
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
         let params = serde_json::json!({
             "processId": std::process::id(),
@@ -665,6 +678,7 @@ impl LspServer {
         // 等待 initialize 响应（服务器启动可能较慢）
         let deadline = Instant::now() + Duration::from_secs(30);
         loop {
+            self.check_starting(cancelled)?;
             if self
                 .shared
                 .server_capabilities
@@ -698,7 +712,21 @@ impl LspServer {
         }))?;
         // 与 VS Code 等客户端一致：给服务器一点处理 initialized 的时间，
         // 避免紧随其后的 didOpen 落在 workspace 加载完成之前（诊断调度被丢弃）。
-        std::thread::sleep(Duration::from_secs(1));
+        let ready_at = Instant::now() + Duration::from_secs(1);
+        while Instant::now() < ready_at {
+            self.check_starting(cancelled)?;
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        self.check_starting(cancelled)
+    }
+
+    fn check_starting(&self, cancelled: &AtomicBool) -> Result<(), String> {
+        if cancelled.load(Ordering::Acquire) {
+            return Err("LSP startup cancelled".into());
+        }
+        if !self.is_alive() {
+            return Err("LSP connection closed during initialization".into());
+        }
         Ok(())
     }
 
@@ -1162,18 +1190,22 @@ pub fn decode_semantic_tokens(
 // ---------- 后台读线程 ----------
 
 fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
+    const MAX_HEADER_BYTES: u64 = 8 * 1024;
+    const MAX_BODY_BYTES: usize = 32 * 1024 * 1024;
     let mut reader = BufReader::new(stdout);
     loop {
         // 读头部：直到空行，解析 Content-Length
         let mut content_length: Option<usize> = None;
+        let mut header = reader.by_ref().take(MAX_HEADER_BYTES);
+        let mut line = String::new();
         loop {
-            let mut line = String::new();
-            match reader.read_line(&mut line) {
-                Ok(0) => return, // EOF：服务器退出
+            line.clear();
+            match header.read_line(&mut line) {
+                Ok(0) | Err(_) => return,
+                Ok(_) if !line.ends_with('\n') => return,
                 Ok(_) => {}
-                Err(_) => return,
             }
-            let line = line.trim_end().to_string();
+            let line = line.trim_end();
             if line.is_empty() {
                 break;
             }
@@ -1181,7 +1213,9 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                 content_length = v.trim().parse().ok();
             }
         }
-        let Some(len) = content_length else { return };
+        let Some(len) = content_length.filter(|len| *len <= MAX_BODY_BYTES) else {
+            return;
+        };
         let mut body = vec![0u8; len];
         if reader.read_exact(&mut body).is_err() {
             return;

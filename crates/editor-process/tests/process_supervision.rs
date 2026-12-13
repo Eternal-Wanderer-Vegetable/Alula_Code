@@ -20,6 +20,14 @@ fn supervised_root_fixture() {
         .stderr(Stdio::null())
         .spawn()
         .expect("spawn descendant fixture");
+    if let Some(marker) = std::env::var_os("ALULA_SUPERVISED_ROOT_CRASH_FILE") {
+        let marker = std::path::Path::new(&marker);
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !marker.exists() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        std::process::exit(47);
+    }
     thread::sleep(Duration::from_secs(30));
     let _ = descendant.wait();
 }
@@ -148,4 +156,70 @@ fn critical_reclaim_stops_search_but_leaves_other_process_kinds_running() {
     other
         .kill_tree_and_wait()
         .expect("clean up non-search fixture");
+}
+
+#[test]
+fn crashing_owned_language_process_cannot_leave_a_running_descendant() {
+    let supervisor = Arc::new(ProcessSupervisor::default());
+    let executable = std::env::current_exe().expect("test executable path");
+    let signal =
+        std::env::temp_dir().join(format!("alula-language-root-crash-{}", std::process::id()));
+    let mut command = Command::new(executable);
+    command
+        .args(["--exact", "supervised_root_fixture"])
+        .env("ALULA_SUPERVISED_ROOT_FIXTURE", "1")
+        .env("ALULA_SUPERVISED_ROOT_CRASH_FILE", &signal)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    let mut child = supervisor
+        .spawn(
+            &mut command,
+            ProcessMetadata::new(
+                "language process crash fixture",
+                ProcessKind::LanguageServer,
+                None,
+            ),
+        )
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let descendant = loop {
+        let observed = supervisor.snapshot().unwrap();
+        if let Some(process) = observed
+            .iter()
+            .find(|process| process.root_pid == child.id() && process.pid != child.id())
+        {
+            break sysinfo::Pid::from_u32(process.pid);
+        }
+        assert!(
+            Instant::now() < deadline,
+            "language process descendant never appeared"
+        );
+        thread::sleep(Duration::from_millis(20));
+    };
+    std::fs::write(&signal, []).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while child.try_wait().unwrap().is_none() {
+        assert!(Instant::now() < deadline, "language process did not crash");
+        thread::sleep(Duration::from_millis(20));
+    }
+    let mut system = sysinfo::System::new().unwrap();
+    loop {
+        system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[descendant]), true);
+        if system.process(descendant).is_none_or(|process| {
+            matches!(
+                process.status(),
+                sysinfo::ProcessStatus::Zombie | sysinfo::ProcessStatus::Dead
+            )
+        }) {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "orphaned language process descendant {descendant}"
+        );
+        thread::sleep(Duration::from_millis(20));
+    }
+    std::fs::remove_file(signal).unwrap();
+    assert!(supervisor.snapshot().unwrap().is_empty());
 }

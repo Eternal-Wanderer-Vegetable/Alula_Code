@@ -6,6 +6,7 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -25,6 +26,8 @@ void main() {
     final trace = File(p.join(scratch.path, 'completion.log'));
     final release = File(p.join(scratch.path, 'completion.release'));
     final session = SessionStore(path: p.join(profile, 'session.json'));
+    final trust = WorkspaceTrustStore(applicationDataDirectory: profile);
+    await tester.runAsync(() => trust.setTrust(root.path, trusted: true));
     session.save({'v': 1, 'workbench.editor.useModal': 'off', 'groups': []});
 
     tester.view.physicalSize = const Size(1440, 1000);
@@ -37,15 +40,28 @@ void main() {
       scratch.deleteSync(recursive: true);
     });
 
+    final binary = Platform.isWindows
+        ? 'async_completion_fake_lsp.exe'
+        : 'async_completion_fake_lsp';
+    final fixture = File.fromUri(
+        Directory.current.parent.uri.resolve('target/debug/$binary'));
     late CommandService commands;
     await tester.pumpWidget(MaterialApp(
       home: WorkbenchPage(
         autoFolder: root.path,
+        autoLsp: true,
+        languageServerCommand: [
+          fixture.path,
+          trace.path,
+          '0',
+          'completion-cancel'
+        ],
         useDesktopStartupEditor: true,
         layoutStore: LayoutStore(path: p.join(profile, 'layout.json')),
         sessionStore: session,
         keybindingsStore: KeybindingsStore(path: p.join(profile, 'keys.json')),
         recentHistoryPath: p.join(profile, 'recent.json'),
+        workspaceTrustStore: trust,
         onCommandServiceReady: (service) => commands = service,
       ),
     ));
@@ -56,27 +72,6 @@ void main() {
     final input = find.byType(RustTextInputField);
     final document =
         tester.widget<RustTextInputField>(input).inputWindow.document;
-    final binary = Platform.isWindows
-        ? 'async_completion_fake_lsp.exe'
-        : 'async_completion_fake_lsp';
-    final fixture = File.fromUri(
-        Directory.current.parent.uri.resolve('target/debug/$binary'));
-    document.core.lsp.start(document.id, root.path, [
-      fixture.path,
-      trace.path,
-      '0',
-      'completion-cancel',
-    ]);
-    final start = commands.execute('lsp.start');
-    await tester.pump(const Duration(milliseconds: 70));
-    await start;
-    await tester.pumpAndSettle();
-    expect(commands.context['lspReady'], true);
-    if (commands.context['panelVisible'] != true) {
-      await commands.execute('view.togglePanel');
-      await tester.pumpAndSettle();
-    }
-
     bool traced(String line) =>
         trace.existsSync() && trace.readAsLinesSync().contains(line);
 
@@ -90,6 +85,11 @@ void main() {
       expect(reached(), true);
     }
 
+    await until(() => commands.context['lspReady'] == true);
+    if (commands.context['panelVisible'] != true) {
+      await commands.execute('view.togglePanel');
+      await tester.pumpAndSettle();
+    }
     final first = commands.execute('editor.completion');
     await until(() => traced('older completion requested'));
     final second = commands.execute('editor.completion');

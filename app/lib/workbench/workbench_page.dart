@@ -476,6 +476,7 @@ class WorkbenchPage extends StatefulWidget {
   WorkbenchPage({
     super.key,
     this.autoLsp = false,
+    this.languageServerCommand = const ['rust-analyzer'],
     this.autoFolder,
     this.startupFile,
     this.additionalStartupFiles = const [],
@@ -517,8 +518,11 @@ class WorkbenchPage extends StatefulWidget {
         sessionStore = sessionStore ?? _defaultSessionStore,
         keybindingsStore = keybindingsStore ?? _defaultKeybindingsStore;
 
-  /// 启动即自动拉起 rust-analyzer（演示/自动化验证用）。
+  /// 当可信工作区打开 Rust 文档时按需启动语言服务。
   final bool autoLsp;
+
+  @visibleForTesting
+  final List<String> languageServerCommand;
 
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
@@ -1411,9 +1415,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final Set<String> _saveFailureNotified = <String>{};
 
   // LSP / 语法
-  bool _lspStarting = false;
-  bool _lspReady = false;
-  AlulaDoc? _workspaceSymbolRequestDoc;
+  final _languageSessions = <String, _WorkspaceLanguageSession>{};
+  final _languageRootsAttempted = <String>{};
+  final _languageStops = <String, Future<void>>{};
+  bool get _lspStarting => _languageSessions.values.any((session) => !session.ready);
+  bool get _lspReady => _languageSessions.values.any((session) => session.ready);
+  AlulaDoc? get _workspaceSymbolRequestDoc {
+    final primary = _languageSessions[_workspaceRoot];
+    if (primary?.ready == true) return primary!.requestDoc;
+    return _languageSessions.values.where((session) => session.ready).firstOrNull?.requestDoc;
+  }
   String _lspStatus = 'LSP 未启动';
   final List<Map<String, Object?>> _lspDiagnostics = [];
   var _lspProblemsStatusCounts = const ProblemsStatusCounts();
@@ -4344,8 +4355,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _setDocSelection(doc, selection);
       }
     }, enablement: 'editorTextFocus');
-    reg('lsp.start', '语言服务', '启动 rust-analyzer', _startLsp,
-        enablement: 'workspaceOpen && !lspStarting && !lspReady');
+    reg('lsp.start', '语言服务', '启动 rust-analyzer',
+        () => _startLsp(explicit: true),
+        enablement: 'workspaceOpen');
     reg('help.about', '帮助', '关于 Alula Code', () async => _showAbout());
     reg('workbench.action.welcome', '帮助', '欢迎', () async {
       if (_welcomeVisible) {
@@ -18774,8 +18786,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final historyWorkspaceChanged = _findHistoryWorkspaceIdentity !=
         FindReplaceHistoryStore.workspaceIdentity(path);
     if (historyWorkspaceChanged) _flushFindHistory();
+    for (final root in _languageRootsAttempted.toList()) {
+      if (!roots.paths.contains(root)) _retireLanguageService(root);
+    }
     if (restartPrimary) {
-      _resetPrimaryWorkspaceServices();
+      _resetPrimaryWorkspaceServices(stopLanguageServices: refreshPrimary);
     } else if (!listEquals(roots.paths, _workspaceRoots.paths) ||
         roots.isUntitled != _workspaceRoots.isUntitled) {
       _resetWorkspaceSearch();
@@ -18810,6 +18825,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _layout.showRegion('sidebar');
       _scheduleStateSave();
     });
+    if (!_languageServicesTrusted) _shutdownLspWorkspace();
     _loadFindHistoryForWorkspace(path);
     _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
     _applyOpenEditorsSortConfiguration();
@@ -18820,17 +18836,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncCommandContext();
   }
 
-  void _resetPrimaryWorkspaceServices() {
+  void _resetPrimaryWorkspaceServices({bool stopLanguageServices = true}) {
     _resetWorkspaceSearch();
     for (final notice in _notifications.items) {
       if (notice.actions.any((action) => action.key == _workspaceRetryActionKey)) {
         _notifications.dismiss(notice.id);
       }
     }
-    _shutdownLspWorkspace();
-    _lspReady = false;
-    _lspStarting = false;
-    _lspStatus = 'LSP 未启动';
+    if (stopLanguageServices) _shutdownLspWorkspace();
     _completionSnapshot = null;
     _replaceDiagnostics(const [], resetNavigation: true);
     _problemsMessageLines.overrides.clear();
@@ -18843,9 +18856,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syntaxRefreshTimers.clear();
     _pollTimer?.cancel();
     _pollTimer = null;
-    for (final doc in _allDocs) {
-      doc.lspAttached = false;
-    }
     _quickOpenWorkspaceGeneration++;
     _git = null;
     _gitReady = false;
@@ -19018,6 +19028,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       try {
         final status = core.runtime.sampleResourceStatus();
         if (!mounted) return;
+        if (_pollTimer == null) _observeLanguageServices(core);
         if (_resourceStatus?.pressure != status.pressure ||
             _resourceStatus?.availableBytes != status.availableBytes) {
           setState(() => _resourceStatus = status);
@@ -19381,7 +19392,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _scheduleStateSave();
     }
     if (wasTrusted != trusted) {
+      if (!trusted) {
+        _shutdownLspWorkspace();
+        setState(() => _replaceDiagnostics(const [], resetNavigation: true));
+      } else if (widget.autoLsp) {
+        for (final doc in _allDocs) {
+          unawaited(_ensureLanguageService(doc, allowStart: true));
+        }
+      }
       _reloadExplorerSettings(paths: const {});
+      _syncCommandContext();
       _refreshHierarchyProviderContext();
       final hierarchy = _callHierarchy;
       if (hierarchy != null && !_hasCurrentHierarchyProvider(hierarchy)) {
@@ -23092,7 +23112,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return;
         }
       }
-      final language = _documentLanguage(open);
       _updateDirty(open);
       final target = targetGroup();
       if (target == null) {
@@ -23111,15 +23130,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       });
       _syncCommandContext();
       _scheduleStateSave();
-      final workspaceRoot = _workspaceRoot;
-      if (_lspReady && workspaceRoot != null) {
-        try {
-          core.lsp.start(id, workspaceRoot, const ['rust-analyzer']);
-          core.lsp.setUri(id, open.uri!);
-          core.lsp.didOpen(id, languageId: language);
-          open.lspAttached = true;
-        } catch (_) {}
-      }
+      unawaited(_ensureLanguageService(open, allowStart: widget.autoLsp));
       _scheduleSyntaxRefresh(id);
       _updateLanguageServicePolling();
       _recordRecentFile(path);
@@ -28746,74 +28757,236 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- LSP ----------
 
-  Future<void> _startLsp() async {
+  String? _languageRootFor(OpenDoc doc) {
+    final path = doc.path;
+    if (path == null ||
+        doc._shared.closed ||
+        doc.doc.readOnly ||
+        _documentLanguage(doc) != 'rust') {
+      return null;
+    }
+    final root = containingWorkspaceRoot(_workspaceRoots, path);
+    return _unavailableWorkspaceRoots.contains(root) ? null : root;
+  }
+
+  bool get _languageServicesTrusted => _isWorkspaceTrusted(
+    _explorerSettings?.user ?? const <String, Object?>{},
+    snapshot: _workspaceTrust,
+  );
+
+  Future<void> _startLsp({bool explicit = false}) async {
+    final doc = _active;
+    if (doc != null && _languageRootFor(doc) != null) {
+      await _ensureLanguageService(doc, allowStart: true);
+    } else if (explicit) {
+      await _ensureLanguageService(
+        null,
+        allowStart: true,
+        explicitRoot: _workspaceRoot,
+      );
+    }
+  }
+
+  Future<void> _ensureLanguageService(
+    OpenDoc? doc, {
+    required bool allowStart,
+    String? explicitRoot,
+  }) async {
     final core = _core;
-    final root = _workspaceRoot;
+    final root = doc == null ? explicitRoot : _languageRootFor(doc);
     if (core == null ||
         root == null ||
         _unavailableWorkspaceRoots.contains(root) ||
-        _lspStarting ||
-        _lspReady) {
+        _disposing ||
+        _closingWorkbenchWindow) {
       return;
     }
-    final workspaceGeneration = _quickOpenWorkspaceGeneration;
-    setState(() {
-      _lspStarting = true;
-      _lspStatus = '正在启动 rust-analyzer…';
-    });
-    _syncCommandContext();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (_workspaceTrust == null && _initialWorkspaceTrust != null) {
+      await _initialWorkspaceTrust;
+    }
+    if (!_languageServicesTrusted) return;
+    final stopping = _languageStops[root];
+    if (stopping != null) await stopping;
     if (!mounted ||
         _disposing ||
-        _workspaceRoot != root ||
-        _quickOpenWorkspaceGeneration != workspaceGeneration) {
+        _closingWorkbenchWindow ||
+        !_workspaceRoots.paths.contains(root) ||
+        (doc != null && _languageRootFor(doc) != root) ||
+        !_languageServicesTrusted) {
       return;
     }
-    try {
-      // FFI requests are scoped to a registered document. Keep this one alive
-      // with the workspace so symbol searches can run with all editors closed.
-      final requestDoc = core.openDoc(_nextDocId++, '');
-      try {
-        core.lsp.start(requestDoc.id, root, const ['rust-analyzer']);
-      } catch (_) {
-        requestDoc.close();
-        rethrow;
+    final existing = _languageSessions[root];
+    if (existing != null) {
+      if (!existing.ready) return;
+      if (core.lsp.workspaceStatus(root).state == 'ready') {
+        if (doc != null) _attachLanguageDocument(doc, root);
+        return;
       }
-      _workspaceSymbolRequestDoc = requestDoc;
+      _forgetLanguageSession(root);
+    }
+    if (!allowStart) return;
+
+    final requestDoc = core.openDoc(_nextDocId++, '');
+    final starting = startWorkspaceLanguageService(
+      requestDoc.id,
+      root,
+      widget.languageServerCommand,
+    );
+    final session = _WorkspaceLanguageSession(requestDoc, starting);
+    _languageRootsAttempted.add(root);
+    _languageSessions[root] = session;
+    _closeIdleDiagnosticSubscription();
+    setState(() => _lspStatus = '正在启动 rust-analyzer…');
+    _syncCommandContext();
+    try {
+      final attached = await starting;
+      if (!mounted ||
+          _disposing ||
+          !identical(_languageSessions[root], session)) {
+        return;
+      }
+      if (!attached ||
+          !_languageServicesTrusted ||
+          !_workspaceRoots.paths.contains(root) ||
+          (doc != null &&
+              !_allDocs.any((candidate) => _languageRootFor(candidate) == root))) {
+        _retireLanguageService(root);
+        return;
+      }
       setState(() {
-        _lspReady = true;
-        _lspStarting = false;
+        session.ready = true;
         _lspStatus = 'rust-analyzer 运行中';
       });
-      _syncCommandContext();
-      for (final d in _allDocs) {
-        if (!d.isUntitled && !d.lspAttached) {
-          try {
-            core.lsp.start(d.id, root, const ['rust-analyzer']);
-            core.lsp.setUri(d.id, d.uri!);
-            core.lsp.didOpen(d.id, languageId: _documentLanguage(d));
-            d.lspAttached = true;
-            _scheduleSyntaxRefresh(d.id);
-          } catch (_) {}
+      for (final candidate in _allDocs) {
+        if (_languageRootFor(candidate) == root) {
+          _attachLanguageDocument(candidate, root);
         }
       }
-      setState(_syncOutline);
+      _syncOutline();
+      _syncCommandContext();
       _updateLanguageServicePolling();
-    } catch (e) {
-      setState(() {
-        _lspStarting = false;
-        _lspStatus = '启动失败：$e';
-      });
+    } catch (error) {
+      if (!mounted ||
+          _disposing ||
+          !identical(_languageSessions[root], session)) {
+        return;
+      }
+      _forgetLanguageSession(root);
+      setState(() => _lspStatus = '启动失败：$error');
       _syncCommandContext();
       _notifyOperationFailure(
-        message: '无法启动 $root 的 rust-analyzer：$e',
+        message: '无法启动 $root 的 rust-analyzer：$error',
         source: '语言服务',
         sourceId: 'alula.languageServer',
         retryLabel: '重试启动',
         retry: () async {
-          if (_quickOpenWorkspaceGeneration == workspaceGeneration) {
-            await _startLsp();
+          final candidate = _allDocs
+              .where((candidate) => _languageRootFor(candidate) == root)
+              .firstOrNull;
+          if (candidate != null || explicitRoot != null) {
+            await _ensureLanguageService(
+              candidate,
+              allowStart: true,
+              explicitRoot: explicitRoot,
+            );
           }
+        },
+      );
+    }
+  }
+
+  bool _attachLanguageDocument(OpenDoc doc, String root) {
+    if (doc._shared.lspRoot == root) return true;
+    final lsp = doc.doc.core.lsp;
+    try {
+      if (!lsp.attachRunning(doc.id, root)) return false;
+      lsp.setUri(doc.id, doc.uri!);
+      lsp.didOpen(doc.id, languageId: _documentLanguage(doc));
+      doc._shared.lspRoot = root;
+      _scheduleSyntaxRefresh(doc.id);
+      _updateLanguageServicePolling();
+      return true;
+    } catch (error) {
+      debugPrint('挂接语言服务失败：$error');
+      lsp.stop(doc.id);
+      return false;
+    }
+  }
+
+  _WorkspaceLanguageSession? _forgetLanguageSession(String root) {
+    final session = _languageSessions.remove(root);
+    if (session == null) return null;
+    _closeIdleDiagnosticSubscription();
+    for (final doc in _allDocs) {
+      if (doc._shared.lspRoot == root) {
+        doc._shared.lspRoot = null;
+        _editorSyntaxRequests.release(doc);
+        _semanticTokensByDoc.remove(doc.id);
+        _semanticTokensVersionByDoc.remove(doc.id);
+      }
+    }
+    session.requestDoc.close();
+    return session;
+  }
+
+  void _retireLanguageService(String root) {
+    _languageRootsAttempted.remove(root);
+    final session = _forgetLanguageSession(root);
+    if (_languageStops.containsKey(root)) return;
+    final stopped = _stopLanguageRoot(
+      root,
+      session?.ready == false ? session?.starting : null,
+    );
+    _languageStops[root] = stopped;
+    unawaited(stopped.whenComplete(() => _languageStops.remove(root)));
+  }
+
+  Future<void> _stopLanguageRoot(String root, Future<bool>? starting) async {
+    Future<void> stop() async {
+      try {
+        await stopWorkspaceLanguageService(root);
+      } catch (error) {
+        debugPrint('关闭工作区语言服务器失败：$error');
+      }
+    }
+
+    await stop();
+    if (starting == null) return;
+    try {
+      await starting;
+    } catch (_) {
+      // A cancelled startup is a terminal state for the old session.
+    }
+    await stop();
+  }
+
+  void _observeLanguageServices(AlulaCore core) {
+    if (_languageSessions.isEmpty || _disposing || _closingWorkbenchWindow) {
+      return;
+    }
+    for (final entry in _languageSessions.entries.toList()) {
+      if (!entry.value.ready ||
+          core.lsp.workspaceStatus(entry.key).state == 'ready') {
+        continue;
+      }
+      final root = entry.key;
+      _forgetLanguageSession(root);
+      setState(() => _lspStatus = 'rust-analyzer 已退出');
+      _syncCommandContext();
+      _notifyOperationFailure(
+        message: '$root 的 rust-analyzer 已退出',
+        source: '语言服务',
+        sourceId: 'alula.languageServer',
+        retryLabel: '重试启动',
+        retry: () async {
+          final doc = _allDocs
+              .where((doc) => _languageRootFor(doc) == root)
+              .firstOrNull;
+          await _ensureLanguageService(
+            doc,
+            allowStart: true,
+            explicitRoot: root,
+          );
         },
       );
     }
@@ -28843,6 +29016,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || _disposing || core == null || _polling || !_lspReady) {
       return;
     }
+    _observeLanguageServices(core);
     if (!_allDocs.any((doc) => doc.lspAttached && !doc.isUntitled)) {
       _pollTimer?.cancel();
       _pollTimer = null;
@@ -29437,7 +29611,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           () => identical(_active, active) && ModalRoute.of(context)?.isCurrent == true);
       return;
     }
-    if (active == null || !_lspReady) {
+    if (active == null || !active.lspAttached) {
       setState(() => _statusDetail = '补全需要先打开文件夹并启动 LSP');
       return;
     }
@@ -29453,7 +29627,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool isCurrent() =>
         mounted &&
         !_disposing &&
-        _lspReady &&
+        active.lspAttached &&
         serial == _completionRequestSerial &&
         generation == _quickOpenWorkspaceGeneration &&
         identical(_active, active) &&
@@ -31670,10 +31844,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   bool _rebindOpenDocumentPath(OpenDoc doc, String path, {bool saveAs = false}) {
     final sourceLanguage = _documentLanguage(doc);
-    if (doc.lspAttached && _lspReady) {
-      try {
-        doc.doc.core.lsp.didClose(doc.id);
-      } catch (_) {}
+    if (doc.lspAttached) {
+      doc.doc.core.lsp.stop(doc.id);
+      doc._shared.lspRoot = null;
     }
     doc.path = path;
     doc.uri = _pathToUri(path);
@@ -31692,18 +31865,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _editorSyntaxRequests.release(doc);
     _semanticTokensByDoc.remove(doc.id);
     _semanticTokensVersionByDoc.remove(doc.id);
-    try {
-      if (!_lspReady) return true;
-      doc.doc.core.lsp.setUri(doc.id, doc.uri!);
-      doc.doc.core.lsp.didOpen(doc.id, languageId: _documentLanguage(doc));
-      doc.lspAttached = true;
-      return true;
-    } catch (_) {
-      doc.lspAttached = false;
-      return false;
-    } finally {
-      _scheduleSyntaxRefresh(doc.id);
+    _scheduleSyntaxRefresh(doc.id);
+    final root = _languageRootFor(doc);
+    if (root != null && _languageSessions[root]?.ready == true) {
+      return _attachLanguageDocument(doc, root);
     }
+    unawaited(_ensureLanguageService(doc, allowStart: widget.autoLsp));
+    return true;
   }
 
   Future<bool> _saveDocToPath(
@@ -33276,14 +33444,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _editorSyntaxRequests.release(doc);
     _semanticTokensByDoc.remove(doc.id);
     _semanticTokensVersionByDoc.remove(doc.id);
-    if (doc.lspAttached && _lspReady) {
-      try {
-        doc.doc.core.lsp.didClose(doc.id);
-        doc.doc.core.lsp.didOpen(doc.id, languageId: _documentLanguage(doc));
-      } catch (_) {
-        doc.lspAttached = false;
-      }
+    if (doc.lspAttached && _languageRootFor(doc) == null) {
+      doc.doc.core.lsp.stop(doc.id);
+      doc._shared.lspRoot = null;
     }
+    unawaited(_ensureLanguageService(doc, allowStart: widget.autoLsp));
     _scheduleSyntaxRefresh(doc.id);
     if (identical(_active?._shared, doc._shared)) _scheduleOutlineRefresh();
     _syncCommandContext();
@@ -40256,6 +40421,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (_saveWindowState()) {
         await _profileUiStateWrites;
         if (!mounted || _disposing) return;
+        _shutdownLspWorkspace();
+        await Future.wait(_languageStops.values.toList());
         await nativeClose();
         nativeCloseRequested = true;
       }
@@ -40313,20 +40480,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _shutdownLspWorkspace() {
-    final core = _core;
-    final root = _workspaceRoot;
-    final requestDoc = _workspaceSymbolRequestDoc;
-    _workspaceSymbolRequestDoc = null;
-    _closeIdleDiagnosticSubscription();
-    try {
-      if (_lspReady && core != null && root != null) {
-        core.lsp.shutdownWorkspace(root);
-      }
-    } catch (e) {
-      debugPrint('关闭工作区语言服务器失败：$e');
-    } finally {
-      requestDoc?.close();
+    for (final root in _languageRootsAttempted.toList()) {
+      _retireLanguageService(root);
     }
+    _lspStatus = 'LSP 未启动';
+    _completionSnapshot = null;
+    _closeIdleDiagnosticSubscription();
+    _pollTimer?.cancel();
+    _pollTimer = null;
   }
 
   // ---------- UI：五大区组装 ----------
@@ -54858,7 +55019,7 @@ class _SharedOpenDocState {
   MergeResultSession? mergeResultSession;
   TextFileOptions fileOptions;
   TextFileOptions savedFileOptions;
-  bool lspAttached = false;
+  String? lspRoot;
   bool dirtyDisk;
   DiskDocumentState diskState;
   bool conflictBaselineKnown;
@@ -55108,6 +55269,14 @@ final class _WelcomeEditorInput implements _EditorTabInput {
   DiskDocumentState get diskState => DiskDocumentState.current;
 }
 
+class _WorkspaceLanguageSession {
+  _WorkspaceLanguageSession(this.requestDoc, this.starting);
+
+  final AlulaDoc requestDoc;
+  final Future<bool> starting;
+  bool ready = false;
+}
+
 class OpenDoc implements _EditorTabInput {
   OpenDoc({
     required int id,
@@ -55229,8 +55398,7 @@ class OpenDoc implements _EditorTabInput {
   TextFileOptions get savedFileOptions => _shared.savedFileOptions;
   set savedFileOptions(TextFileOptions value) =>
       _shared.savedFileOptions = value;
-  bool get lspAttached => _shared.lspAttached;
-  set lspAttached(bool value) => _shared.lspAttached = value;
+  bool get lspAttached => _shared.lspRoot != null;
   bool get dirtyDisk => _shared.dirtyDisk;
   set dirtyDisk(bool value) => _shared.dirtyDisk = value;
   @override
