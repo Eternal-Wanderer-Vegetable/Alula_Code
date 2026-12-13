@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-08 的 #412 保留完整目标范围和选中范围，核对四类导航、只读目标及过期位置，ABI 76。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-nav.md)
+
+- 首步核对 #412 关联 PR、精确提交 CI、合并和关闭，再进入 #413。阶段审查见 #470。
+- 关键入口为 app/lib/workbench/definition_peek.dart、app/lib/workbench/workbench_page.dart、crates/editor-lsp/src/positions.rs 和 crates/editor-core/src/ffi.rs。
+
 P08 / LNG-07 的 #411 接通参数提示、重载、Markdown 文档与代理对安全的签名标签，ABI 75。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-signature.md)
 
-- 首步核对 #411 对应 PR、精确提交 CI、合并和关闭，再按顺序进入 #412。阶段审查见 #470。
+- #411 已由 [PR #501](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/501) 合入并关闭。
 - 关键入口为 app/lib/workbench/editor_signature_help.dart、app/lib/workbench/workbench_page.dart、crates/editor-lsp/src/signature_help.rs 及 crates/editor-core/src/ffi.rs。
 
 P08 / LNG-07 的 #410 合并诊断与语言 Hover，接入键盘、固定、Markdown、位置与可信链接，ABI 74。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-07-hover.md)

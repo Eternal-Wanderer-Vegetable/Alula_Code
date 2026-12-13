@@ -125,9 +125,11 @@ fn completion_is_async_versioned_cancellable_and_bounded() {
             resolved["definitions"],
             json!([
                 {"uri": "file:///workspace/target.rs", "line": 1, "character": 3,
-                    "endLine": 1, "endCharacter": 9},
+                    "endLine": 1, "endCharacter": 9,
+                    "targetRange": {"line": 1, "character": 0, "endLine": 1, "endCharacter": 10}},
                 {"uri": "file:///workspace/other.rs", "line": 3, "character": 5,
-                    "endLine": 3, "endCharacter": 11},
+                    "endLine": 3, "endCharacter": 11,
+                    "targetRange": {"line": 2, "character": 0, "endLine": 4, "endCharacter": 1}},
             ])
         );
 

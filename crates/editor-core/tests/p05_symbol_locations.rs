@@ -100,8 +100,10 @@ fn symbol_location_queries_use_distinct_versioned_providers() {
         (
             2,
             json!([
-                {"uri":"file:///workspace/imp.rs","line":2,"character":13,"endLine":2,"endCharacter":19},
-                {"uri":"file:///workspace/other_imp.rs","line":6,"character":13,"endLine":6,"endCharacter":18}
+                {"uri":"file:///workspace/imp.rs","line":2,"character":13,"endLine":2,"endCharacter":19,
+                    "targetRange":{"line":2,"character":0,"endLine":2,"endCharacter":23}},
+                {"uri":"file:///workspace/other_imp.rs","line":6,"character":13,"endLine":6,"endCharacter":18,
+                    "targetRange":{"line":6,"character":0,"endLine":6,"endCharacter":22}}
             ]),
         ),
         (

@@ -101,7 +101,17 @@ pub struct DefinitionLocation {
     pub character: u64,
 }
 
-/// A definition's identifier range in zero-based UTF-16 coordinates.
+/// An enclosing symbol range in zero-based UTF-16 coordinates.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DefinitionTargetRange {
+    pub line: u64,
+    pub character: u64,
+    pub end_line: u64,
+    pub end_character: u64,
+}
+
+/// The selection range and optional enclosing extent of a location result.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DefinitionTarget {
@@ -110,6 +120,8 @@ pub struct DefinitionTarget {
     pub character: u64,
     pub end_line: u64,
     pub end_character: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_range: Option<DefinitionTargetRange>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -206,20 +218,26 @@ pub fn extract_workspace_symbols(
 
 fn definition_target(entry: &serde_json::Value) -> Option<DefinitionTarget> {
     let uri = entry.get("targetUri").or_else(|| entry.get("uri"))?;
-    let range = entry
+    let selection = entry
         .get("targetSelectionRange")
-        .or_else(|| entry.get("range"))?;
-    location_target(uri, range)
+        .or_else(|| entry.get("range"))
+        .or_else(|| entry.get("targetRange"))?;
+    let mut target = location_target(uri, selection)?;
+    target.target_range = entry
+        .get("targetRange")
+        .and_then(location_range)
+        .filter(|extent| {
+            (extent.line, extent.character) <= (target.line, target.character)
+                && (target.end_line, target.end_character)
+                    <= (extent.end_line, extent.end_character)
+        });
+    Some(target)
 }
 
-fn location_target(uri: &serde_json::Value, range: &serde_json::Value) -> Option<DefinitionTarget> {
-    let uri = uri.as_str()?;
-    if uri.is_empty() || uri.len() > 8192 {
-        return None;
-    }
-    let position = |p: &serde_json::Value| {
-        let line = p.get("line")?.as_u64()?;
-        let character = p.get("character")?.as_u64()?;
+fn location_range(range: &serde_json::Value) -> Option<DefinitionTargetRange> {
+    let position = |value: &serde_json::Value| {
+        let line = value.get("line")?.as_u64()?;
+        let character = value.get("character")?.as_u64()?;
         (line <= i32::MAX as u64 && character <= i32::MAX as u64).then_some((line, character))
     };
     let (line, character) = position(range.get("start")?)?;
@@ -229,12 +247,27 @@ fn location_target(uri: &serde_json::Value, range: &serde_json::Value) -> Option
         .and_then(position)
         .filter(|end| *end >= (line, character))
         .unwrap_or((line, character));
-    Some(DefinitionTarget {
-        uri: uri.to_owned(),
+    Some(DefinitionTargetRange {
         line,
         character,
         end_line,
         end_character,
+    })
+}
+
+fn location_target(uri: &serde_json::Value, range: &serde_json::Value) -> Option<DefinitionTarget> {
+    let uri = uri.as_str()?;
+    if uri.is_empty() || uri.len() > 8192 {
+        return None;
+    }
+    let selection = location_range(range)?;
+    Some(DefinitionTarget {
+        uri: uri.to_owned(),
+        line: selection.line,
+        character: selection.character,
+        end_line: selection.end_line,
+        end_character: selection.end_character,
+        target_range: None,
     })
 }
 
