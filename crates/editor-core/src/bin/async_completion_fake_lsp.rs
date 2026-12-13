@@ -192,6 +192,8 @@ fn main() {
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
+    let apply_utf8 = option.as_deref() == Some(std::ffi::OsStr::new("apply-list-utf8"));
+    let apply_list = apply_utf8 || option.as_deref() == Some(std::ffi::OsStr::new("apply-list"));
     let suggest_utf8 = option.as_deref() == Some(std::ffi::OsStr::new("suggest-list-utf8"));
     let suggest_list =
         suggest_utf8 || option.as_deref() == Some(std::ffi::OsStr::new("suggest-list"));
@@ -243,8 +245,13 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 {"utf-8"} else {"utf-16"},
-                        "completionProvider": if suggest_list {
+                        "positionEncoding": if suggest_utf8 || apply_utf8 {"utf-8"} else {"utf-16"},
+                        "executeCommandProvider": if apply_list {
+                            json!({"commands":["alula.fixture.acceptCompletion"]})
+                        } else {
+                            Value::Null
+                        },
+                        "completionProvider": if suggest_list || apply_list {
                             json!({"triggerCharacters":["."], "resolveProvider":true})
                         } else {
                             Value::Null
@@ -298,6 +305,53 @@ fn main() {
                     "id": message["id"],
                     "result": {"data": [0, 3, 4, index, 3, 1, 3, 4, index, 1]},
                 }));
+            }
+            "workspace/executeCommand" if apply_list => {
+                trace(&trace_path, &format!("{method} {}", message["params"]));
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":null}));
+            }
+            "textDocument/completion" if apply_list => {
+                let params = &message["params"];
+                let line = params["position"]["line"].as_u64().unwrap();
+                let character = params["position"]["character"].as_u64().unwrap();
+                let start = json!({"line":line,"character":character.saturating_sub(4)});
+                let insert_end = json!({"line":line,"character":character});
+                let replace_end = json!({"line":line,"character":character+5});
+                let import_at = json!({"line":line.saturating_sub(1),"character":0});
+                let import_edit = json!({
+                    "range":{"start":import_at,"end":import_at},"newText":"use sample::call;\n"
+                });
+                let command = json!({
+                    "title":"Accepted",
+                    "command":"alula.fixture.acceptCompletion",
+                    "arguments":["receipt", 7]
+                });
+                let result = json!({
+                    "isIncomplete":false,
+                    "itemDefaults":{
+                        "commitCharacters":[";"],
+                        "editRange":{
+                            "insert":{"start":start,"end":insert_end},
+                            "replace":{"start":start,"end":replace_end}
+                        }
+                    },
+                    "items":[
+                        {"label":"callable","filterText":"call","sortText":"01","preselect":true,
+                         "textEditText":"callable(${1:${2:arg}}, ${3:other})$0","insertTextFormat":2,
+                         "additionalTextEdits":[import_edit], "command":command},
+                        {"label":"callPlain","filterText":"call","sortText":"02",
+                         "textEditText":"callPlain;"},
+                        {"label":"callConflict","filterText":"call","sortText":"03",
+                         "textEdit":{"range":{"start":start,"end":insert_end},"newText":"wrong"},
+                         "additionalTextEdits":[import_edit,{"range":{"start":start,"end":insert_end},"newText":"conflict"}],
+                         "command":command}
+                    ]
+                });
+                trace(&trace_path, &format!("{method} {params}"));
+                if delay_ms > 0 {
+                    thread::sleep(Duration::from_millis(delay_ms));
+                }
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":result}));
             }
             "textDocument/completion" if suggest_list => {
                 let params = message["params"].clone();

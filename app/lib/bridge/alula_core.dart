@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 71;
+const int expectedAbiVersion = 72;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -672,12 +672,14 @@ class CompletionResult {
     this.items, {
     this.candidates = const [],
     this.isIncomplete = false,
+    this.languageGeneration,
   });
 
   final int version;
   final List<String> items;
   final List<LspCompletionCandidate> candidates;
   final bool isIncomplete;
+  final int? languageGeneration;
 }
 
 /// The identifier range returned for one semantic definition target.
@@ -1347,6 +1349,7 @@ class AlulaLsp {
                   ),
               ],
               isIncomplete: poll['isIncomplete'] == true,
+              languageGeneration: poll['languageGeneration'] as int?,
             );
           case 'stale':
           case 'timeout':
@@ -1358,6 +1361,45 @@ class AlulaLsp {
       }
     } finally {
       _core._ffi.completionCancelJson(requestId);
+    }
+  }
+
+  Future<bool> executeCompletionCommand(
+    int id,
+    int version,
+    int languageGeneration,
+    String command,
+    List<Object?> arguments,
+  ) async {
+    final start = _core._ffi.completionCommandStartJson(
+      id,
+      version,
+      languageGeneration,
+      jsonEncode({'command': command, 'arguments': arguments}),
+    );
+    _check(start);
+    final request = (jsonDecode(start) as Map<String, Object?>)['requestId'];
+    if (request is! int) return false;
+    try {
+      while (true) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final poll = _core._ffi.completionPollJson(request);
+        _check(poll);
+        switch ((jsonDecode(poll) as Map<String, Object?>)['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            return true;
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return false;
+          default:
+            throw StateError('未知补全命令状态');
+        }
+      }
+    } finally {
+      _core._ffi.completionCancelJson(request);
     }
   }
 

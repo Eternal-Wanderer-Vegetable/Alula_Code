@@ -126,6 +126,7 @@ import 'color_theme_picker.dart';
 import 'color_theme_settings.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
+import 'editor_completion_edit.dart';
 import 'editor_suggest.dart';
 import 'editor_suggest_words.dart';
 import 'tree_fuzzy_score.dart';
@@ -29752,11 +29753,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final requestCaret = session.requestCaret ?? position.caret;
     final movedBeforeRequest = continuing && position.caret < requestCaret;
+    final refreshVersionedEdits = continuing &&
+        session.loaded &&
+        session.lspVersion != doc.doc.version &&
+        session.items.any(hasVersionedCompletionEdit);
     if (continuing &&
         session.loaded &&
         !session.incomplete &&
         !triggers &&
-        !movedBeforeRequest) {
+        !movedBeforeRequest &&
+        !refreshVersionedEdits) {
       _showSuggestionRows(
         session,
         position,
@@ -29767,7 +29773,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final refreshIncomplete =
         continuing && session.incomplete && position.caret > requestCaret;
-    if (triggers || refreshIncomplete || movedBeforeRequest) {
+    if (triggers || refreshIncomplete || movedBeforeRequest || refreshVersionedEdits) {
       unawaited(
         _fetchSuggestions(
           session,
@@ -29909,6 +29915,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     session
       ..loaded = true
       ..incomplete = lsp?.isIncomplete ?? false
+      ..lspVersion = lsp?.version
+      ..lspGeneration = lsp?.languageGeneration
       ..items = [...?lsp?.candidates.map(SuggestCandidate.lsp), ...snippets];
     _showSuggestionRows(session, position, options, trigger);
   }
@@ -30177,46 +30185,381 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
+  bool _acceptSelectedSuggestion(
+    OpenDoc doc, {
+    String? commitCharacter,
+    bool onlyWhenDifferent = false,
+  }) {
+    final snapshot = _completionSnapshot;
+    if (_applyingSuggestion ||
+        snapshot == null ||
+        !identical(_active, doc) ||
+        !snapshot.isCurrent() ||
+        _panelTab.index != 1 ||
+        _layout.leafOf('panel')?.collapsed != false) {
+      return false;
+    }
+    final selected = snapshot.rows.selected;
+    if (selected < 0 || selected >= snapshot.rows.items.length) return false;
+    final item = snapshot.rows.items[selected];
+    if (onlyWhenDifferent &&
+        !item.isSnippet &&
+        !hasVersionedCompletionEdit(item) &&
+        item.insertText == snapshot.position.prefix) {
+      return false;
+    }
+    if (commitCharacter != null) {
+      final characters = item.metadata['commitCharacters'];
+      if (commitCharacter.runes.length != 1 ||
+          _languageEditingSetting(
+                doc,
+                'editor.acceptSuggestionOnCommitCharacter',
+              ) ==
+              false ||
+          characters is! List ||
+          !characters.contains(commitCharacter)) {
+        return false;
+      }
+    }
+    doc.clearPendingOvertypeInput();
+    // The input formatter must finish before restoring the committed window.
+    scheduleMicrotask(() {
+      unawaited(
+        _insertCompletion(
+          item,
+          snapshot.position,
+          snapshot.isCurrent,
+          commitCharacter: commitCharacter,
+        ),
+      );
+    });
+    return true;
+  }
+
+  TextEditingValue? _acceptSuggestionFromTextInput(
+    OpenDoc doc,
+    TextEditingValue previous,
+    TextEditingValue next,
+  ) {
+    if (_completionSnapshot == null ||
+        !previous.selection.isValid ||
+        !previous.selection.isCollapsed ||
+        !next.selection.isValid ||
+        !next.selection.isCollapsed ||
+        (previous.composing.isValid && !previous.composing.isCollapsed)) {
+      return null;
+    }
+    final start = previous.selection.extentOffset;
+    final end = next.selection.extentOffset;
+    if (start < 0 ||
+        start > previous.text.length ||
+        end <= start ||
+        end > next.text.length ||
+        next.text.length - previous.text.length != end - start ||
+        next.text.substring(0, start) != previous.text.substring(0, start) ||
+        next.text.substring(end) != previous.text.substring(start)) {
+      return null;
+    }
+    return _acceptSelectedSuggestion(
+          doc,
+          commitCharacter: next.text.substring(start, end),
+        )
+        ? previous
+        : null;
+  }
+
   Future<void> _insertCompletion(
     SuggestCandidate item,
     _SuggestPosition position,
-    bool Function() isCurrent,
-  ) async {
-    if (!isCurrent()) return;
+    bool Function() isCurrent, {
+    String? commitCharacter,
+  }) async {
+    if (_applyingSuggestion || !isCurrent()) return;
     final active = _active;
     final field = active?.inputFieldKey.currentState;
-    if (active == null || field == null) return;
+    final session = _activeSuggestSession;
+    if (active == null ||
+        field == null ||
+        session == null ||
+        active.doc.readOnly) {
+      return;
+    }
     final version = active.doc.version;
     final generation = _quickOpenWorkspaceGeneration;
-    final start = item.wordStart ??
-        position.anchor - active.inputWindow.startUtf16;
-    final end = position.caret - active.inputWindow.startUtf16;
-    _dismissSuggestions();
+    final window = active.inputWindow;
+    final start = item.wordStart == null
+        ? position.anchor
+        : window.startUtf16 + item.wordStart!;
+    final replace =
+        _languageEditingSetting(active, 'editor.suggest.insertMode') ==
+        'replace';
+    final caret = position.caret - window.startUtf16;
+    final sourceWord = replace
+        ? suggestWordAtCaret(
+            position.value.text,
+            caret,
+            _languageEditingRules(active).wordPattern?.expression ??
+                defaultFindWordPattern,
+          )
+        : null;
+    final wordEnd = sourceWord == null
+        ? position.caret
+        : window.startUtf16 + sourceWord.start + sourceWord.text.length;
+    bool canApply() =>
+        isCurrent() &&
+        mounted &&
+        !_disposing &&
+        identical(_active, active) &&
+        active.doc.version == version &&
+        generation == _quickOpenWorkspaceGeneration &&
+        identical(active.inputWindow, window);
+
+    var accepted = false;
     _applyingSuggestion = true;
     try {
+      if (hasVersionedCompletionEdit(item) && session.lspVersion != version) {
+        throw const CompletionApplyException('补全结果已过期');
+      }
+      final edit = completionEdit(
+        item,
+        active.doc,
+        version: version,
+        fallback: (start: start, end: wordEnd),
+        caret: position.caret,
+        replace: replace,
+      );
+      void apply(String text, SnippetExpansion? expansion) {
+        if (!canApply()) return;
+        _applyCompletionTransaction(
+          active,
+          field,
+          version,
+          edit,
+          text,
+          expansion,
+          position.caret,
+          commitCharacter,
+        );
+        accepted = true;
+      }
+
       if (item.isSnippet) {
-        field.setSelection(TextSelection(baseOffset: start, extentOffset: end));
         await _insertSnippetTemplate(
-          item.insertText,
-          language: _documentLanguage(active),
-          isSourceCurrent: () =>
-              mounted &&
-              identical(_active, active) &&
-              active.doc.version == version &&
-              generation == _quickOpenWorkspaceGeneration,
+          edit.main.text,
+          language: session.language,
+          isSourceCurrent: canApply,
+          replacementSelection: TextSelection(
+            baseOffset: edit.main.range.start,
+            extentOffset: edit.main.range.end,
+          ),
+          onExpanded: (expansion) => apply(expansion.text, expansion),
         );
       } else {
-        field.setEditingValue(
+        apply(edit.main.text, null);
+      }
+      if (edit.command case final command? when accepted) {
+        final languageGeneration = session.lspGeneration;
+        if (languageGeneration != null) {
+          unawaited(
+            _runAcceptedCompletionCommand(
+              active,
+              active.doc.version,
+              languageGeneration,
+              command,
+            ),
+          );
+        }
+      }
+    } on CompletionApplyException catch (error) {
+      if (mounted) setState(() => _statusDetail = error.message);
+    } on SyncMismatchException {
+      if (mounted) setState(() => _statusDetail = '补全结果已过期');
+    } on AlulaException catch (error) {
+      if (mounted) setState(() => _statusDetail = '补全未应用：${error.detail}');
+    } finally {
+      _applyingSuggestion = false;
+      if (!accepted && commitCharacter != null && canApply()) {
+        _dismissSuggestions();
+        field.applyFormattedValue(
           TextEditingValue(
-            text: position.value.text.replaceRange(start, end, item.insertText),
+            text: position.value.text.replaceRange(
+              caret,
+              caret,
+              commitCharacter,
+            ),
             selection: TextSelection.collapsed(
-              offset: start + item.insertText.length,
+              offset: caret + commitCharacter.length,
             ),
           ),
         );
+        field.flushPending();
       }
-    } finally {
-      _applyingSuggestion = false;
+    }
+  }
+
+  void _applyCompletionTransaction(
+    OpenDoc doc,
+    RustTextInputFieldState field,
+    int version,
+    CompletionEdit edit,
+    String expandedText,
+    SnippetExpansion? expansion,
+    int oldCaret,
+    String? commitCharacter,
+  ) {
+    final length = doc.inputWindow.totalUtf16Length;
+    String read(CompletionRange range) {
+      if (range.start == range.end) return '';
+      final snapshot = doc.doc.readRange(
+        range.start,
+        maxLenUtf16: range.end - range.start,
+      );
+      if (snapshot.version != version ||
+          snapshot.startUtf16 != range.start ||
+          snapshot.endUtf16 != range.end) {
+        throw const CompletionApplyException('补全读取范围或文档版本已变化');
+      }
+      return snapshot.text;
+    }
+
+    var text = expandedText;
+    var commitAdvance = 0;
+    final firstTabstop = expansion?.tabstopOrder.firstOrNull;
+    final firstRange = firstTabstop == null
+        ? null
+        : expansion!.rangesFor(firstTabstop).firstOrNull;
+    final hasCommitBeforePlaceholder =
+        commitCharacter != null &&
+        firstRange != null &&
+        firstRange.startUtf16 >= commitCharacter.length &&
+        text.startsWith(
+          commitCharacter,
+          firstRange.startUtf16 - commitCharacter.length,
+        );
+    if (commitCharacter != null &&
+        !text.endsWith(commitCharacter) &&
+        !hasCommitBeforePlaceholder) {
+      final end = edit.main.range.end;
+      final next = end + commitCharacter.length;
+      final suffixIsEdited = edit.additional.any(
+        (entry) => entry.range.start < next && entry.range.end >= end,
+      );
+      // Read at most one scalar of following text. Use the window for the
+      // equality check so an unrelated trailing surrogate cannot be split.
+      final localEnd = end - doc.inputWindow.startUtf16;
+      if (!suffixIsEdited &&
+          localEnd >= 0 &&
+          doc.inputWindow.text.startsWith(commitCharacter, localEnd)) {
+        commitAdvance = commitCharacter.length;
+      } else {
+        text += commitCharacter;
+      }
+    }
+
+    final plan = planCompletionEdit(edit, text, read, documentLength: length);
+    var indentation = '';
+    if (firstTabstop != null) {
+      final lineStart = doc.doc.lineBoundary(edit.main.range.start).startUtf16;
+      final length = (edit.main.range.start - lineStart).clamp(0, 2048).toInt();
+      if (length > 0) {
+        final prefix = doc.doc.readRange(lineStart, maxLenUtf16: length).text;
+        indentation = RegExp(r'^[ \t]*').firstMatch(prefix)?.group(0) ?? '';
+      }
+    }
+    if (doc.doc.version != version) {
+      throw const CompletionApplyException('补全结果已过期');
+    }
+    if (plan.forward.isNotEmpty) {
+      doc.doc.applyWith(version, plan.forward);
+    }
+    _dismissSuggestions();
+    _clearSnippetSession();
+    final start = plan.insertionStart;
+    final end = start + text.length + commitAdvance;
+    SnippetSession? snippet;
+    if (expansion != null && expansion.tabstopOrder.isNotEmpty) {
+      final previousLength = expandedText.length;
+      final finalLength = text.length + commitAdvance;
+      final withCommit = finalLength == previousLength
+          ? expansion
+          : SnippetExpansion(
+              text: text,
+              placeholders: [
+                for (final range in expansion.placeholders)
+                  if (range.index == 0 &&
+                      range.startUtf16 == previousLength &&
+                      range.endUtf16 == previousLength)
+                    SnippetPlaceholderRange(
+                      index: 0,
+                      startUtf16: finalLength,
+                      endUtf16: finalLength,
+                      occurrenceId: range.occurrenceId,
+                      ancestorOccurrenceIds: range.ancestorOccurrenceIds,
+                      transform: range.transform,
+                      choice: range.choice,
+                    )
+                  else
+                    range,
+              ],
+            );
+      snippet = SnippetSession(
+        withCommit,
+        documentOffsetUtf16: start,
+        version: doc.doc.version,
+        lineLeadingWhitespace: indentation,
+      );
+      _snippetSession = snippet;
+      _snippetSessionDocId = doc.id;
+      _snippetSessionView = doc;
+    }
+    final selections =
+        snippet?.currentSelections ?? [TextSelection.collapsed(offset: end)];
+    final selection = selections.first;
+    if (plan.forward.isNotEmpty) {
+      _recordDocumentOperations(
+        doc,
+        forward: plan.forward,
+        inverse: plan.inverse,
+        beforeCaret: oldCaret,
+        afterCaret: selection.extentOffset,
+        coalesce: false,
+      );
+      doc.lastEditAt = null;
+    }
+    doc.replaceInputWindow(selection.extentOffset, selection: selection);
+    field.restoreInputWindow(doc.inputWindow);
+    _setDocSelections(doc, selections, recordHistory: false);
+    if (plan.forward.isNotEmpty) {
+      _refreshSiblingViews(doc, plan.forward);
+      _updateDirty(doc);
+      _scheduleSyntaxRefresh(doc.id);
+      _onFindTextChanged();
+    }
+    _syncCommandContext();
+    field.requestFocus();
+    setState(() => _statusDetail = '已应用补全');
+  }
+
+  Future<void> _runAcceptedCompletionCommand(
+    OpenDoc doc,
+    int version,
+    int languageGeneration,
+    CompletionCommand command,
+  ) async {
+    try {
+      final executed = await doc.doc.core.lsp.executeCompletionCommand(
+        doc.id,
+        version,
+        languageGeneration,
+        command.name,
+        command.arguments,
+      );
+      if (executed) return;
+    } on AlulaException {
+      // The server can reject an optional command after the edit committed.
+    }
+    if (mounted && identical(_active, doc) && doc.doc.version == version) {
+      setState(() => _statusDetail = '已应用补全，接受后命令未完成');
     }
   }
 
@@ -30959,6 +31302,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String template, {
     String? language,
     bool Function()? isSourceCurrent,
+    TextSelection? replacementSelection,
+    void Function(SnippetExpansion)? onExpanded,
   }) async {
     final doc = _active;
     if (doc == null) return;
@@ -30977,7 +31322,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     _flushInput(doc);
-    final selection = doc.selection;
+    final currentSelection = doc.selection;
+    final selection = replacementSelection ?? currentSelection;
     final window = doc.inputWindow;
     final field = doc.inputFieldKey.currentState;
     final localStart = selection.start - window.startUtf16;
@@ -31013,7 +31359,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             doc.doc.version != window.version ||
             currentWindow.version != window.version ||
             currentWindow.startUtf16 != window.startUtf16 ||
-            doc.selection != selection ||
+            doc.selection != currentSelection ||
             doc.editingValue != value ||
             !identical(doc.inputFieldKey.currentState, field)) {
           if (mounted) {
@@ -31220,13 +31566,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         currentWindow.version != window.version ||
         currentWindow.startUtf16 != window.startUtf16 ||
         currentWindow.text != window.text ||
-        doc.selection != selection ||
+        doc.selection != currentSelection ||
         doc.editingValue != value ||
         doc.crossWindowSelection != null ||
         doc.columnSelection != null ||
         doc.additionalSelections.isNotEmpty ||
         !identical(doc.inputFieldKey.currentState, field)) {
       if (mounted) setState(() => _statusDetail = '片段插入未应用：编辑状态已变化');
+      return;
+    }
+
+    if (onExpanded != null) {
+      onExpanded(expansion);
       return;
     }
 
@@ -34444,6 +34795,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (key == LogicalKeyboardKey.arrowUp && _moveSuggestion(-1)) {
             return KeyEventResult.handled;
           }
+          final acceptsOnEnter =
+              _languageEditingSetting(doc, 'editor.acceptSuggestionOnEnter');
+          if ((key == LogicalKeyboardKey.tab ||
+                  ((key == LogicalKeyboardKey.enter ||
+                          key == LogicalKeyboardKey.numpadEnter) &&
+                      acceptsOnEnter != 'off')) &&
+              _acceptSelectedSuggestion(
+                doc,
+                onlyWhenDifferent: key != LogicalKeyboardKey.tab &&
+                    acceptsOnEnter == 'smart',
+              )) {
+            return KeyEventResult.handled;
+          }
+        }
+        if (!activeHasComposition &&
+            !ctrl && !meta && !alt &&
+            character != null &&
+            _acceptSelectedSuggestion(doc, commitCharacter: character)) {
+          return KeyEventResult.handled;
         }
         if (doc.doc.readOnly) {
           if (commandModifier && !alt && key == LogicalKeyboardKey.keyF) {
@@ -50706,11 +51076,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   },
                                   onCrossWindowTextInput:
                                       (oldValue, newValue) =>
+                                          _acceptSuggestionFromTextInput(
+                                            active, oldValue, newValue,
+                                          ) ??
                                           _handleCrossWindowTextInput(
-                                    active,
-                                    oldValue,
-                                    newValue,
-                                  ),
+                                            active, oldValue, newValue,
+                                          ),
                                   shouldOvertypeInput: (insertedText) =>
                                       active.consumeOvertypeInput(
                                     insertedText,
@@ -55848,6 +56219,8 @@ class _EditorSuggestSession {
   List<({AlulaDoc document, int version})> wordSources = const [];
   CompletionTriggerKind lastTrigger = CompletionTriggerKind.invoked;
   bool wordRefreshScheduled = false;
+  int? lspVersion;
+  int? lspGeneration;
   bool manual = false;
   bool loaded = false;
   bool incomplete = false;
