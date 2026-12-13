@@ -127,6 +127,7 @@ import 'color_theme_settings.dart';
 import 'command_history.dart';
 import 'tree_find.dart';
 import 'editor_suggest.dart';
+import 'editor_suggest_words.dart';
 import 'tree_fuzzy_score.dart';
 import 'goto_position.dart';
 import 'problems_path_filter.dart';
@@ -3560,7 +3561,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     reg('editor.completion', '编辑器', '触发补全', _requestCompletion,
         shortcut: 'Ctrl+Space',
-        enablement: 'editorActive && (lspReady || settingsJsonEditor)');
+        enablement: 'editorActive && !editorReadonly');
     reg(
       'editor.action.marker.nextInFiles',
       '转到',
@@ -5997,6 +5998,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : _mergeConflictAtSelection(active);
     _commands.context.setValues({
       'editorActive': active != null,
+      'editorReadonly': active?.doc.readOnly ?? false,
       'settingsJsonEditor': active != null && !active.doc.readOnly &&
           _settingsDocumentScope(active) != null,
       'editorInputActive': _focused._activeInputId != null,
@@ -18410,6 +18412,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   int _refreshSiblingViews(OpenDoc source, List<TextOp> operations) {
+    if (operations.isNotEmpty &&
+        !identical(_active?._shared, source._shared)) {
+      _scheduleSuggestWordRefresh();
+    }
     final siblings = _viewsOf(source)
         .where((view) => !identical(view, source))
         .toList(growable: false);
@@ -28244,6 +28250,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     _updateLanguageServicePolling();
     _syncCommandContext();
+    if (isLastView) _scheduleSuggestWordRefresh();
     if (nextWelcome != null && _focusedRegion == owner.region) {
       _focusEmptyEditorGroup(owner);
     }
@@ -29710,10 +29717,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _dismissSuggestions();
       return;
     }
-    if (delta.operations.isEmpty ||
-        (!doc.lspAttached && _activeSuggestSession == null)) {
-      return;
-    }
+    if (delta.operations.isEmpty) return;
     if (_settingsDocumentScope(doc) != null || _applyingSuggestion) return;
     final position = _suggestPosition(doc);
     if (position == null) {
@@ -29779,8 +29783,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       return;
     }
+    final hasQuickSource = provider?.supported == true ||
+        options.allowsDocumentWords ||
+        options.allowsSnippets;
     if ((continuing && session.manual) ||
-        (provider?.supported == true &&
+        (typedCharacter &&
+            hasQuickSource &&
             position.prefix.isNotEmpty &&
             options.quickFor(_suggestTextContext(doc, position)))) {
       _suggestTimer = Timer(options.quickDelay, () {
@@ -29876,6 +29884,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Future<CompletionResult?> requestLsp() async {
       if (!doc.lspAttached) return null;
       try {
+        if (!session.manual &&
+            !doc.doc.core.lsp.completionProvider(doc.id).supported) {
+          return null;
+        }
         return await doc.doc.core.lsp.completion(
           doc.id,
           position.caret,
@@ -29966,17 +29978,102 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  List<AlulaDoc> _suggestWordDocuments(
+    _EditorSuggestSession session,
+    SuggestOptions options,
+  ) {
+    if (!options.allowsDocumentWords) return const [];
+    final active = session.editor.doc;
+    if (options.words == SuggestWordScope.current) return [active];
+    return [
+      active,
+      ..._allDocs
+          .where((doc) =>
+              !identical(doc.doc, active) &&
+              (options.words == SuggestWordScope.all ||
+                  session.language == _documentLanguage(doc)))
+          .take(SuggestWordIndex.maxDocuments - 1)
+          .map((doc) => doc.doc),
+    ];
+  }
+
+  void _scheduleSuggestWordRefresh() {
+    final session = _activeSuggestSession;
+    if (session == null ||
+        !session.loaded ||
+        session.wordRefreshScheduled ||
+        session.wordSources.isEmpty) {
+      return;
+    }
+    session.wordRefreshScheduled = true;
+    scheduleMicrotask(() {
+      session.wordRefreshScheduled = false;
+      if (!_isCurrentSuggestSession(session) || session.pendingRequest != null) {
+        return;
+      }
+      final position = _suggestPosition(session.editor);
+      if (position == null || position != _completionSnapshot?.position) return;
+      final options = SuggestOptions.fromConfiguration(
+        (key) => _languageEditingSetting(session.editor, key),
+      );
+      final documents = _suggestWordDocuments(session, options);
+      if (!_suggestWordSourcesCurrent(documents, session.wordSources)) {
+        _showSuggestionRows(session, position, options, session.lastTrigger);
+      }
+    });
+  }
+
+  bool _suggestWordSourcesCurrent(
+    List<AlulaDoc> documents,
+    List<({AlulaDoc document, int version})> sources,
+  ) =>
+      listEquals(
+        sources,
+        [for (final document in documents)
+          (document: document, version: document.version)],
+      );
+
   void _showSuggestionRows(
     _EditorSuggestSession session,
     _SuggestPosition position,
     SuggestOptions options,
     CompletionTriggerKind trigger,
   ) {
+    final documents = _suggestWordDocuments(session, options);
+    final pattern =
+        _languageEditingRules(session.editor).wordPattern?.expression ??
+            defaultFindWordPattern;
+    final localCaret = position.caret - session.editor.inputWindow.startUtf16;
+    final word = documents.isEmpty
+        ? null
+        : suggestWordAtCaret(position.value.text, localCaret, pattern);
+    final words = session.words.collect(
+      documents,
+      pattern,
+      excluding: word?.text ?? position.prefix,
+    );
+    final sources = [
+      for (final document in documents)
+        (document: document, version: document.version),
+    ];
+    session
+      ..wordSources = sources
+      ..lastTrigger = trigger;
     final rows = rankSuggestions(
-      session.items,
+      [
+        ...session.items,
+        for (final label in words)
+          SuggestCandidate(
+            label: label,
+            insertText: label,
+            source: '文档单词',
+            wordStart: word?.start ?? localCaret - position.prefix.length,
+          ),
+      ],
       position.prefix,
       options,
       selectInitial: options.selectsOn(trigger, manual: session.manual),
+      wordQuery: word?.prefix ?? position.prefix,
     );
     final version = session.editor.doc.version;
     final serial = _completionRequestSerial;
@@ -29984,7 +30081,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _isCurrentSuggestSession(session) &&
         serial == _completionRequestSerial &&
         session.editor.doc.version == version &&
-        _suggestPosition(session.editor) == position;
+        _suggestPosition(session.editor) == position &&
+        (sources.isEmpty ||
+            _suggestWordSourcesCurrent(
+              _suggestWordDocuments(session, options),
+              sources,
+            ));
     if (rows.items.isNotEmpty && _layout.leafOf('panel')?.collapsed == true) {
       _suggestOpenedPanel = true;
       _layout.showRegion('panel');
@@ -30086,7 +30188,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (active == null || field == null) return;
     final version = active.doc.version;
     final generation = _quickOpenWorkspaceGeneration;
-    final start = position.anchor - active.inputWindow.startUtf16;
+    final start = item.wordStart ??
+        position.anchor - active.inputWindow.startUtf16;
     final end = position.caret - active.inputWindow.startUtf16;
     _dismissSuggestions();
     _applyingSuggestion = true;
@@ -55741,6 +55844,10 @@ class _EditorSuggestSession {
   final String? uri;
   final String language;
   final int anchor;
+  final words = SuggestWordIndex();
+  List<({AlulaDoc document, int version})> wordSources = const [];
+  CompletionTriggerKind lastTrigger = CompletionTriggerKind.invoked;
+  bool wordRefreshScheduled = false;
   bool manual = false;
   bool loaded = false;
   bool incomplete = false;
