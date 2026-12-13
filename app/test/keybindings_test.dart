@@ -253,7 +253,21 @@ void main() {
     }
     final mac = KeybindingSet.load(platform: TargetPlatform.macOS);
     expect(mac.commandForChord(parseChord('cmd+p')!), quickOpenId);
-    expect(mac.commandForChord(parseChord('ctrl+p')!), isNull);
+    final previousHint = parseChord('ctrl+p')!;
+    final context = ContextKeyService();
+    expect(
+      mac.bindingForChord(previousHint, matchesWhen: context.matches),
+      isNull,
+    );
+    context.setValues({
+      'editorFocus': true,
+      'parameterHintsVisible': true,
+      'parameterHintsMultipleSignatures': true,
+    });
+    expect(
+      mac.bindingForChord(previousHint, matchesWhen: context.matches)?.commandId,
+      'showPrevParameterHint',
+    );
     expect(mac.commandForChord(parseChord('cmd+e')!), isNot(quickOpenId));
     expect(mac.shortcutFor('view.quickOpen'), parseChord('cmd+p')!.display);
   });
@@ -989,16 +1003,17 @@ void main() {
     test('默认表可解析且包含核心键位', () {
       final ks = KeybindingSet.load(platform: TargetPlatform.windows);
       final resolved = ks.resolve();
-      final expectedChords = KeybindingSet.defaultsFor(TargetPlatform.windows)
-          .values
-          .expand((value) => value.split(','))
+      final expectedChords = [
+        ...KeybindingSet.defaultsFor(TargetPlatform.windows).values,
+        ...KeybindingSet.contextualDefaultsFor(TargetPlatform.windows).values,
+      ].expand((value) => value.split(','))
           .map(parseChord)
           .whereType<KeyChord>()
-          .toSet()
-          .length;
-      expect(resolved.keys.length, expectedChords + 22,
-          reason: 'tree find, breadcrumbs, notifications, navigation and Problems '
-              'add contextual bindings');
+          .toSet();
+      expect(resolved.length, expectedChords.length);
+      for (final chord in expectedChords) {
+        expect(ks.commandForChord(chord), isNotNull, reason: chord.display);
+      }
       expect(
         ks.shortcutFor('editor.action.peekDefinition'),
         'Alt+F12',
@@ -1178,7 +1193,18 @@ void main() {
         mac.commandForChord(parseChord('cmd+n')!),
         'workbench.action.files.newUntitledFile',
       );
-      expect(mac.commandForChord(parseChord('ctrl+n')!), isNull);
+      final nextHint = parseChord('ctrl+n')!;
+      final context = ContextKeyService();
+      expect(mac.bindingForChord(nextHint, matchesWhen: context.matches), isNull);
+      context.setValues({
+        'editorFocus': true,
+        'parameterHintsVisible': true,
+        'parameterHintsMultipleSignatures': true,
+      });
+      expect(
+        mac.bindingForChord(nextHint, matchesWhen: context.matches)?.commandId,
+        'showNextParameterHint',
+      );
       expect(
         mac.shortcutFor('workbench.action.files.newUntitledFile'),
         'Meta+N',

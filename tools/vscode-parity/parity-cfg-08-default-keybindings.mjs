@@ -179,6 +179,10 @@ const dispatchCommands = [
   'workbench.action.navigateToLastEditLocation',
   'editor.detectLanguage',
   'editor.action.showHover',
+  'editor.action.triggerParameterHints',
+  'closeParameterHints',
+  'showNextParameterHint',
+  'showPrevParameterHint',
 ];
 
 // Use names that fit the existing comma-separated defaultsFor API.
@@ -187,7 +191,7 @@ function dispatchKey(label) {
     const pieces = stroke.split('+');
     const key = pieces.pop();
     const modifiers = ['ctrl', 'cmd', 'alt', 'shift'].filter(modifier => pieces.includes(modifier));
-    if (modifiers.length !== pieces.length || !/^(?:[a-z0-9,]|f\d{1,2}|tab)$/.test(key)) {
+    if (modifiers.length !== pieces.length || !/^(?:[a-z0-9,]|f\d{1,2}|tab|space|escape|up|down)$/.test(key)) {
       throw new Error(`Unsupported dispatch key: ${label}`);
     }
     return [...modifiers, key === ',' ? 'comma' : key].join('+');

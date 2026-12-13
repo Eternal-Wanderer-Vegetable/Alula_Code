@@ -28,6 +28,10 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.navigateToLastEditLocation": "ctrl+k ctrl+q",
     "editor.detectLanguage": "alt+shift+d",
     "editor.action.showHover": "ctrl+k ctrl+i",
+    "editor.action.triggerParameterHints": "ctrl+shift+space",
+    "closeParameterHints": "escape,shift+escape",
+    "showNextParameterHint": "down,alt+down",
+    "showPrevParameterHint": "up,alt+up",
   },
   'macOS': {
     "workbench.action.showCommands": "cmd+shift+p,f1",
@@ -53,6 +57,10 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.navigateToLastEditLocation": "cmd+k cmd+q",
     "editor.detectLanguage": "alt+shift+d",
     "editor.action.showHover": "cmd+k cmd+i",
+    "editor.action.triggerParameterHints": "cmd+shift+space",
+    "closeParameterHints": "escape,shift+escape",
+    "showNextParameterHint": "down,alt+down,ctrl+n",
+    "showPrevParameterHint": "up,alt+up,ctrl+p",
   },
   'linux': {
     "workbench.action.showCommands": "ctrl+shift+p,f1",
@@ -77,6 +85,10 @@ const pinnedDefaultKeys = <String, Map<String, String>>{
     "workbench.action.navigateToLastEditLocation": "ctrl+k ctrl+q",
     "editor.detectLanguage": "alt+shift+d",
     "editor.action.showHover": "ctrl+k ctrl+i",
+    "editor.action.triggerParameterHints": "ctrl+shift+space",
+    "closeParameterHints": "escape,shift+escape",
+    "showNextParameterHint": "down,alt+down",
+    "showPrevParameterHint": "up,alt+up",
   },
 };
 
@@ -91,4 +103,12 @@ const pinnedDefaultWhen = <String, String>{
         "editorTextFocus && !notebookEditable",
     "editor.action.showHover":
         "editorTextFocus",
+    "editor.action.triggerParameterHints":
+        "editorHasSignatureHelpProvider && editorTextFocus",
+    "closeParameterHints":
+        "editorFocus && parameterHintsVisible",
+    "showNextParameterHint":
+        "editorFocus && parameterHintsMultipleSignatures && parameterHintsVisible",
+    "showPrevParameterHint":
+        "editorFocus && parameterHintsMultipleSignatures && parameterHintsVisible",
 };

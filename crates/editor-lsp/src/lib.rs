@@ -30,6 +30,8 @@ mod document_sync;
 mod hover;
 pub use document_symbols::extract_document_symbols;
 pub use hover::extract_hover;
+mod signature_help;
+pub use signature_help::{extract_signature_help, signature_help_context};
 mod positions;
 use document_sync::{DocumentProtocol, Documents};
 mod hierarchy;
@@ -631,7 +633,15 @@ impl LspServer {
 
     fn handshake(&self, root_uri: &str, cancelled: &AtomicBool) -> Result<(), String> {
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
-        let params = serde_json::json!({
+        let signature_help = serde_json::json!({
+            "contextSupport": true,
+            "signatureInformation": {
+                "documentationFormat": ["markdown", "plaintext"],
+                "parameterInformation": {"labelOffsetSupport": true},
+                "activeParameterSupport": true
+            }
+        });
+        let mut params = serde_json::json!({
             "processId": std::process::id(),
             "rootUri": root_uri,
             "workspaceFolders": [{"uri": root_uri, "name": "workspace"}],
@@ -693,6 +703,7 @@ impl LspServer {
                 }
             },
         });
+        params["capabilities"]["textDocument"]["signatureHelp"] = signature_help;
         self.send_message(&serde_json::json!({
             "jsonrpc": "2.0", "id": id, "method": "initialize", "params": params,
         }))?;
@@ -915,6 +926,63 @@ impl LspServer {
                 "position": {"line": line, "character": character},
             }),
         )
+    }
+
+    pub fn signature_provider(&self) -> Option<(Vec<String>, Vec<String>)> {
+        let capabilities = self.shared.server_capabilities.lock().ok()?;
+        let provider = capabilities
+            .as_ref()?
+            .pointer("/capabilities/signatureHelpProvider")?;
+        if !provider.is_object() && provider.as_bool() != Some(true) {
+            return None;
+        }
+        let characters = |name: &str| {
+            provider
+                .get(name)
+                .and_then(serde_json::Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(serde_json::Value::as_str)
+                .filter(|text| text.chars().take(2).count() == 1)
+                .take(64)
+                .map(str::to_owned)
+                .collect()
+        };
+        Some((
+            characters("triggerCharacters"),
+            characters("retriggerCharacters"),
+        ))
+    }
+
+    pub fn signature_help_async(
+        &self,
+        uri: &str,
+        line: u64,
+        character: u64,
+        context: &serde_json::Value,
+    ) -> Result<Option<LspPendingRequest>, String> {
+        let Some((triggers, retriggers)) = self.signature_provider() else {
+            return Ok(None);
+        };
+        if context["triggerKind"] == 2 {
+            let Some(character) = context["triggerCharacter"].as_str() else {
+                return Err("signature trigger character expected".into());
+            };
+            let supported = triggers.iter().any(|key| key == character)
+                || context["isRetrigger"] == true && retriggers.iter().any(|key| key == character);
+            if !supported {
+                return Ok(None);
+            }
+        }
+        self.request_async(
+            "textDocument/signatureHelp",
+            serde_json::json!({
+                "textDocument": {"uri": normalize_uri(uri)},
+                "position": {"line": line, "character": character},
+                "context": context,
+            }),
+        )
+        .map(Some)
     }
 
     pub fn hover_async(

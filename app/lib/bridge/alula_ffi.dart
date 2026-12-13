@@ -405,6 +405,25 @@ class AlulaFfi {
     'alula_completion_cancel',
   );
 
+  late final Pointer<Utf8> Function(int) _signatureHelpProvider =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64),
+          Pointer<Utf8> Function(int)>('alula_signature_help_provider');
+
+  late final Pointer<Utf8> Function(int, int, int, Pointer<Utf8>)
+      _signatureHelpStart = lib.lookupFunction<
+          Pointer<Utf8> Function(Uint64, Uint64, Uint64, Pointer<Utf8>),
+          Pointer<Utf8> Function(int, int, int, Pointer<Utf8>)>(
+        'alula_signature_help_start',
+      );
+
+  late final Pointer<Utf8> Function(int) _signatureHelpPoll =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64),
+          Pointer<Utf8> Function(int)>('alula_signature_help_poll');
+
+  late final Pointer<Utf8> Function(int) _signatureHelpCancel =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64),
+          Pointer<Utf8> Function(int)>('alula_signature_help_cancel');
+
   late final Pointer<Utf8> Function(int, int, int) _hoverStart =
       lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64, Uint64),
           Pointer<Utf8> Function(int, int, int)>('alula_hover_start');
@@ -1096,6 +1115,31 @@ class AlulaFfi {
 
   String completionCancelJson(int requestId) =>
       _takeJson(_completionCancel(requestId));
+
+  String signatureHelpProviderJson(int id) =>
+      _takeJson(_signatureHelpProvider(id));
+
+  String signatureHelpStartJson(
+    int id,
+    int offsetUtf16,
+    int timeoutMs,
+    String context,
+  ) {
+    final pointer = context.toNativeUtf8();
+    try {
+      return _takeJson(
+        _signatureHelpStart(id, offsetUtf16, timeoutMs, pointer),
+      );
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
+  String signatureHelpPollJson(int requestId) =>
+      _takeJson(_signatureHelpPoll(requestId));
+
+  String signatureHelpCancelJson(int requestId) =>
+      _takeJson(_signatureHelpCancel(requestId));
 
   String hoverStartJson(int id, int offsetUtf16, int timeoutMs) =>
       _takeJson(_hoverStart(id, offsetUtf16, timeoutMs));

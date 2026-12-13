@@ -129,6 +129,7 @@ import 'command_history.dart';
 import 'tree_find.dart';
 import 'editor_completion_edit.dart';
 import 'editor_hover.dart';
+import 'editor_signature_help.dart';
 import 'editor_suggest.dart';
 import 'editor_suggest_details.dart';
 import 'editor_suggest_words.dart';
@@ -1496,6 +1497,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _suggestOpenedPanel = false;
   bool _suggestDetailsVisible = false;
   bool _applyingSuggestion = false;
+  _SignatureHelpSession? _signatureHelp;
+  Timer? _signatureHelpDelay;
+  OverlayEntry? _signatureHelpEntry;
   _EditorHoverSession? _editorHover;
   Timer? _editorHoverDelay;
   Timer? _editorHoverExitDelay;
@@ -3568,6 +3572,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? 'Ctrl+K, Cmd+Delete'
           : null,
       enablement: 'editorTextFocus',
+    );
+    reg(
+      'editor.action.triggerParameterHints',
+      '编辑器',
+      '显示参数提示',
+      _invokeSignatureHelp,
+      enablement: 'editorHasSignatureHelpProvider && editorTextFocus',
+    );
+    reg(
+      'closeParameterHints',
+      '编辑器',
+      '关闭参数提示',
+      () async => _dismissSignatureHelp(),
+      enablement: 'parameterHintsVisible',
+    );
+    reg(
+      'showPrevParameterHint',
+      '编辑器',
+      '上一参数提示重载',
+      () async => _changeSignatureOverload(-1),
+      enablement: 'parameterHintsMultipleSignatures',
+    );
+    reg(
+      'showNextParameterHint',
+      '编辑器',
+      '下一参数提示重载',
+      () async => _changeSignatureOverload(1),
+      enablement: 'parameterHintsMultipleSignatures',
     );
     reg(
       'editor.action.showHover',
@@ -5992,6 +6024,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final active = _active;
     final hover = _editorHover;
     if (hover != null && !_editorHoverIsCurrent(hover)) _dismissEditorHover();
+    final signature = _signatureHelp;
+    if (signature != null && !_signatureHelpOwnsEditor(signature)) {
+      _dismissSignatureHelp();
+    } else if (signature != null && !_signatureHelpIsCurrent(signature)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(_signatureHelp, signature) &&
+            !_signatureHelpIsCurrent(signature)) {
+          _dismissSignatureHelp();
+        }
+      });
+    }
     _refreshHierarchyProviderContext();
     if (!identical(active?.inputFieldKey, _tokenInspectorField)) {
       _tokenInspectorField = null;
@@ -6061,6 +6104,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorHasPath': active?.path != null,
       'editorDirty': active?.isDirty ?? false,
       'editorTextFocus': active != null && _isEditorRegion(_focusedRegion),
+      'editorHasSignatureHelpProvider': _signatureProvider(active)?.supported == true,
       'editorCanUndo': active?.undoStack.canUndo ?? false,
       'editorCanRedo': active?.undoStack.canRedo ?? false,
       'cursorCanUndo': active?.selectionHistory.canUndo ?? false,
@@ -18428,7 +18472,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final refreshedSiblingViews =
         ops.isEmpty ? 0 : _refreshSiblingViews(doc, ops);
-    if (isActiveOfFocused && !_disposing) _syncCommandContext();
+    if (isActiveOfFocused && !_disposing && mounted) {
+      _signatureHelpAfterInput(doc, delta);
+      _syncCommandContext();
+    }
     if (ops.isNotEmpty) {
       if (_findVisible && !_disposing) _onFindTextChanged();
       if ((isActiveOfFocused || refreshedSiblingViews > 0) &&
@@ -34933,6 +34980,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             return KeyEventResult.handled;
           }
         }
+        if (!activeHasComposition && _signatureHelp != null) {
+          final binding = _keybindings.bindingForChord(
+            _commandChordForEvent(event),
+            matchesWhen: _matchesKeybindingContext,
+          );
+          if (binding != null &&
+              _signatureNavigationCommands.contains(binding.commandId) &&
+              _commands.isEnabled(binding.commandId)) {
+            _runCommand(binding.commandId, arguments: binding.arguments);
+            return KeyEventResult.handled;
+          }
+          if (plainEscape && _signatureHelpEntry == null) {
+            _dismissSignatureHelp();
+            return KeyEventResult.handled;
+          }
+        }
         if (!activeHasComposition && !alt && !shift &&
             ((commandModifier && !(ctrl && meta) &&
                    key == LogicalKeyboardKey.keyI) ||
@@ -35296,6 +35359,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     doc.crossWindowSelection = null;
     _updateDirty(doc);
     doc.mergeResultSession?.reconcileCurrentResult();
+    if (identical(_signatureHelp?.editor, doc)) {
+      _scheduleSignatureHelp(doc, SignatureHelpTrigger.contentChange);
+    }
     _syncCommandContext();
     doc.lastEditAt = null;
     _onFindTextChanged();
@@ -38204,6 +38270,281 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final owner = _ownerOfView(active);
     if (owner != null) _focusEditorAfterLayout(owner, active);
     return true;
+  }
+
+  static const _signatureNavigationCommands = {
+    'closeParameterHints',
+    'showNextParameterHint',
+    'showPrevParameterHint',
+  };
+
+  SignatureHelpProvider? _signatureProvider(OpenDoc? doc) {
+    if (doc == null || !doc.lspAttached) return null;
+    try {
+      return doc.doc.core.lsp.signatureHelpProvider(doc.id);
+    } on AlulaException {
+      return null;
+    }
+  }
+
+  bool _signatureHelpEnabled(OpenDoc doc) =>
+      _languageEditingSetting(doc, 'editor.parameterHints.enabled') != false;
+
+  bool _signatureHelpOwnsEditor(_SignatureHelpSession session) {
+    final doc = session.editor;
+    return mounted &&
+        !_disposing &&
+        identical(_signatureHelp, session) &&
+        identical(_active, doc) &&
+        doc.lspAttached &&
+        doc.uri == session.uri &&
+        _documentLanguage(doc) == session.language &&
+        _quickOpenWorkspaceGeneration == session.workspaceGeneration &&
+        (session.allowDisabled || _signatureHelpEnabled(doc));
+  }
+
+  bool _signatureHelpIsCurrent(_SignatureHelpSession session) {
+    if (!_signatureHelpOwnsEditor(session)) return false;
+    final doc = session.editor;
+    final selection = doc.selection;
+    return doc.doc.version == session.version &&
+        !doc.inputWindow.hasComposition &&
+        doc.inputWindow.pendingText == null &&
+        selection.isCollapsed &&
+        selection.extentOffset == session.caret;
+  }
+
+  void _signatureHelpAfterInput(OpenDoc doc, RustTextInputDelta delta) {
+    final previous = _signatureHelp;
+    final continuing = identical(previous?.editor, doc);
+    if (delta.composingWindow != null ||
+        delta.selection?.isCollapsed != true ||
+        doc.additionalSelections.isNotEmpty ||
+        doc.columnSelection != null) {
+      if (continuing) _dismissSignatureHelp();
+      return;
+    }
+    if (!doc.lspAttached ||
+        (!_signatureHelpEnabled(doc) &&
+            !(continuing && previous!.allowDisabled))) {
+      if (continuing) _dismissSignatureHelp();
+      return;
+    }
+    final caret = delta.selection!.extentOffset;
+    if (delta.operations.isEmpty &&
+        delta.previousSelection == delta.selection) {
+      return;
+    }
+    String? triggerCharacter;
+    if (delta.operations.length == 1) {
+      final operation = delta.operations.single;
+      final text = operation.text;
+      final within = caret - operation.offsetUtf16;
+      if (text != null &&
+          text.isNotEmpty &&
+          text.length <= 4 &&
+          within > 0 &&
+          within <= text.length) {
+        final key = String.fromCharCode(text.substring(0, within).runes.last);
+        final provider = _signatureProvider(doc);
+        if (provider?.triggers.contains(key) == true ||
+            continuing && provider?.retriggers.contains(key) == true) {
+          triggerCharacter = key;
+        }
+      }
+    }
+    if (triggerCharacter != null || continuing) {
+      _scheduleSignatureHelp(
+        doc,
+        triggerCharacter == null
+            ? SignatureHelpTrigger.contentChange
+            : SignatureHelpTrigger.character,
+        offset: caret,
+        character: triggerCharacter,
+      );
+    }
+  }
+
+  Future<void> _invokeSignatureHelp() async {
+    final doc = _active;
+    if (doc == null || !doc.lspAttached || doc.inputWindow.hasComposition) {
+      return;
+    }
+    _flushInput(doc);
+    _scheduleSignatureHelp(doc, SignatureHelpTrigger.invoked);
+  }
+
+  void _scheduleSignatureHelp(
+    OpenDoc doc,
+    SignatureHelpTrigger trigger, {
+    int? offset,
+    String? character,
+  }) {
+    final selection = doc.selection;
+    if (!selection.isValid ||
+        !selection.isCollapsed ||
+        doc.additionalSelections.isNotEmpty ||
+        doc.columnSelection != null) {
+      _dismissSignatureHelp();
+      return;
+    }
+    final previous = _signatureHelp;
+    final sameDocument =
+        previous != null &&
+        identical(previous.editor, doc) &&
+        previous.uri == doc.uri &&
+        previous.language == _documentLanguage(doc) &&
+        previous.workspaceGeneration == _quickOpenWorkspaceGeneration;
+    final retained = sameDocument
+        ? previous.snapshot ?? previous.previous
+        : null;
+    final retainedSelection = sameDocument
+        ? previous.selected ?? previous.previousSelection
+        : null;
+    final allowDisabled =
+        (trigger == SignatureHelpTrigger.invoked &&
+            !_signatureHelpEnabled(doc)) ||
+        (sameDocument && previous.allowDisabled);
+    _dismissSignatureHelp();
+    final session = _SignatureHelpSession(
+      editor: doc,
+      version: doc.doc.version,
+      caret: offset ?? selection.extentOffset,
+      uri: doc.uri,
+      language: _documentLanguage(doc),
+      workspaceGeneration: _quickOpenWorkspaceGeneration,
+      allowDisabled: allowDisabled,
+      previous: retained,
+      previousSelection: retainedSelection,
+    );
+    _signatureHelp = session;
+    if (trigger == SignatureHelpTrigger.invoked) {
+      unawaited(_readSignatureHelp(session, trigger, character, sameDocument));
+      return;
+    }
+    _signatureHelpDelay = Timer(const Duration(milliseconds: 120), () {
+      _signatureHelpDelay = null;
+      unawaited(_readSignatureHelp(session, trigger, character, sameDocument));
+    });
+  }
+
+  Future<void> _readSignatureHelp(
+    _SignatureHelpSession session,
+    SignatureHelpTrigger trigger,
+    String? character,
+    bool retrigger,
+  ) async {
+    bool current() => _signatureHelpIsCurrent(session);
+    if (!current()) return;
+    final doc = session.editor;
+    SignatureHelpSnapshot? result;
+    try {
+      result = await doc.doc.core.lsp.signatureHelp(
+        doc.id,
+        session.caret,
+        trigger: trigger,
+        character: character,
+        retrigger: retrigger,
+        previous: session.previous,
+        previousSelection: session.previousSelection,
+        isCurrent: current,
+      );
+    } on AlulaException {
+      // An unavailable language service clears the pending view.
+    }
+    if (!current()) return;
+    if (result == null ||
+        result.version != session.version ||
+        result.signatures.isEmpty) {
+      _dismissSignatureHelp();
+      return;
+    }
+    session.snapshot = result;
+    session.selected = result.activeSignature;
+    _showSignatureHelp(session);
+  }
+
+  void _showSignatureHelp(_SignatureHelpSession session) {
+    final doc = session.editor;
+    final fieldContext = doc.inputFieldKey.currentState?.context;
+    final editable = fieldContext == null
+        ? null
+        : _findRenderEditable(fieldContext);
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final box = overlay?.context.findRenderObject();
+    if (editable == null ||
+        !editable.hasSize ||
+        overlay == null ||
+        box is! RenderBox ||
+        !box.hasSize) {
+      _dismissSignatureHelp();
+      return;
+    }
+    final caret = editable.getLocalRectForCaret(
+      doc.editingValue.selection.extent,
+    );
+    final anchor = Rect.fromPoints(
+      box.globalToLocal(editable.localToGlobal(caret.topLeft)),
+      box.globalToLocal(editable.localToGlobal(caret.bottomRight)),
+    );
+    _dismissEditorHover();
+    final entry = OverlayEntry(
+      builder: (_) => EditorSignatureHelpPopup(
+        anchor: anchor,
+        snapshot: session.snapshot!,
+        selected: session.selected!,
+        previous: () => _changeSignatureOverload(-1),
+        next: () => _changeSignatureOverload(1),
+      ),
+    );
+    _signatureHelpEntry = entry;
+    overlay.insert(entry);
+    _commands.context.setValues({
+      'parameterHintsVisible': true,
+      'parameterHintsMultipleSignatures':
+          session.snapshot!.signatures.length > 1,
+    });
+  }
+
+  void _changeSignatureOverload(int step) {
+    final session = _signatureHelp;
+    final signature = session?.snapshot;
+    final selected = session?.selected;
+    if (session == null ||
+        signature == null ||
+        selected == null ||
+        !_signatureHelpIsCurrent(session)) {
+      return;
+    }
+    final count = signature.signatures.length;
+    final next = selected + step;
+    if ((next < 0 || next >= count) &&
+        _languageEditingSetting(
+              session.editor,
+              'editor.parameterHints.cycle',
+            ) ==
+            false) {
+      _dismissSignatureHelp();
+      return;
+    }
+    session.selected = next % count;
+    _signatureHelpEntry?.markNeedsBuild();
+  }
+
+  void _dismissSignatureHelp() {
+    _signatureHelpDelay?.cancel();
+    _signatureHelpDelay = null;
+    _signatureHelp = null;
+    final entry = _signatureHelpEntry;
+    _signatureHelpEntry = null;
+    entry?.remove();
+    entry?.dispose();
+    if (entry != null && !_disposing) {
+      _commands.context.setValues({
+        'parameterHintsVisible': false,
+        'parameterHintsMultipleSignatures': false,
+      });
+    }
   }
 
   bool _editorHoverIsCurrent(_EditorHoverSession hover) =>
@@ -41640,6 +41981,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _disposing = true;
     _dismissSuggestions();
     _dismissEditorHover();
+    _dismissSignatureHelp();
     _editorHoverFocus.dispose();
     _suggestScrollController.dispose();
     _cancelRequestedLanguageDetection();
@@ -42528,6 +42870,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         (focusContext!.findAncestorWidgetOfExactType<RustTextInputField>() !=
                 null ||
             _editorFocusNodes.values.any((node) => node.hasFocus));
+    if (!editorTextFocus && _signatureHelp != null) _dismissSignatureHelp();
     final inputFocus = editorTextFocus ||
         focusContext?.mounted == true &&
             (focusContext!.widget is EditableText ||
@@ -51460,9 +51803,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 onHover: (event) => _onEditorHover(active, event),
                                 onExit: () => _leaveEditorHover(active),
                                 onPress: () {
+                                  if (identical(_signatureHelp?.editor, active)) {
+                                    _dismissSignatureHelp();
+                                  }
                                   if (_editorHover?.pinned == false) _dismissEditorHover();
                                 },
                                 onScroll: () {
+                                  if (identical(_signatureHelp?.editor, active)) {
+                                    _dismissSignatureHelp();
+                                  }
                                   if (identical(_editorHover?.editor, active)) _dismissEditorHover();
                                 },
                                 child: RustTextInputField(
@@ -56793,6 +57142,32 @@ typedef _SuggestPosition = ({
   int anchor,
   String prefix,
 });
+
+class _SignatureHelpSession {
+  _SignatureHelpSession({
+    required this.editor,
+    required this.version,
+    required this.caret,
+    required this.uri,
+    required this.language,
+    required this.workspaceGeneration,
+    required this.allowDisabled,
+    required this.previous,
+    required this.previousSelection,
+  });
+
+  final OpenDoc editor;
+  final int version;
+  final int caret;
+  final String? uri;
+  final String language;
+  final int workspaceGeneration;
+  final bool allowDisabled;
+  final SignatureHelpSnapshot? previous;
+  final int? previousSelection;
+  SignatureHelpSnapshot? snapshot;
+  int? selected;
+}
 
 class _EditorHoverSession {
   _EditorHoverSession(

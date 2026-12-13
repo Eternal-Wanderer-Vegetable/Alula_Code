@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 74;
+const int expectedAbiVersion = 75;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -695,6 +695,74 @@ class CompletionDetails {
   final String? documentation;
   final bool markdown;
 }
+
+enum SignatureHelpTrigger { invoked, character, contentChange }
+
+typedef SignatureHelpProvider = ({
+  bool supported,
+  List<String> triggers,
+  List<String> retriggers,
+});
+
+class SignatureParameter {
+  SignatureParameter.fromJson(Map<String, Object?> json)
+    : label = json['label'] is List
+          ? List<int>.unmodifiable((json['label'] as List).cast<int>())
+          : json['label'] as String,
+      documentation = _signatureDocumentation(json['documentation']);
+
+  /// A substring or a UTF-16 range within the signature label.
+  final Object label;
+  final HoverContent? documentation;
+}
+
+class SignatureInformation {
+  SignatureInformation.fromJson(Map<String, Object?> value)
+    : label = value['label'] as String,
+      documentation = _signatureDocumentation(value['documentation']),
+      activeParameter = value['activeParameter'] as int?,
+      parameters = List.unmodifiable(
+        (value['parameters'] as List).cast<Map<String, Object?>>().map(
+          SignatureParameter.fromJson,
+        ),
+      );
+
+  final String label;
+  final HoverContent? documentation;
+  final int? activeParameter;
+  final List<SignatureParameter> parameters;
+}
+
+class SignatureHelpSnapshot {
+  SignatureHelpSnapshot._(this.version, Map<String, Object?> value)
+    : _wire = Map.unmodifiable(value),
+      activeSignature = value['activeSignature'] as int,
+      activeParameter = value['activeParameter'] as int?,
+      signatures = List.unmodifiable(
+        (value['signatures'] as List).cast<Map<String, Object?>>().map(
+          SignatureInformation.fromJson,
+        ),
+      );
+
+  final Map<String, Object?> _wire;
+  final int version;
+  final int activeSignature;
+  final int? activeParameter;
+  final List<SignatureInformation> signatures;
+
+  Map<String, Object?> _withSelection(int index) => {
+    ..._wire,
+    'activeSignature': index,
+  };
+}
+
+HoverContent? _signatureDocumentation(Object? document) => switch (document) {
+  {'kind': final String kind, 'value': final String text} => HoverContent(
+    kind == 'markdown' ? HoverFormat.markdown : HoverFormat.plaintext,
+    text,
+  ),
+  _ => null,
+};
 
 enum HoverFormat { plaintext, markdown, code }
 
@@ -1496,6 +1564,77 @@ class AlulaLsp {
         as Map<String, Object?>;
     if (r['ok'] != true) return const [];
     return (r['items'] as List).cast<String>();
+  }
+
+  SignatureHelpProvider signatureHelpProvider(int id) {
+    final raw = _core._ffi.signatureHelpProviderJson(id);
+    _check(raw);
+    final value = jsonDecode(raw) as Map<String, Object?>;
+    return (
+      supported: value['supported'] == true,
+      triggers: List.unmodifiable((value['triggers'] as List).cast<String>()),
+      retriggers: List.unmodifiable(
+        (value['retriggers'] as List).cast<String>(),
+      ),
+    );
+  }
+
+  Future<SignatureHelpSnapshot?> signatureHelp(
+    int id,
+    int offsetUtf16, {
+    required SignatureHelpTrigger trigger,
+    String? character,
+    required bool retrigger,
+    SignatureHelpSnapshot? previous,
+    int? previousSelection,
+    int timeoutMs = 4000,
+    required bool Function() isCurrent,
+  }) async {
+    if (!isCurrent()) return null;
+    final context = {
+      'triggerKind': trigger.index + 1,
+      if (character != null) 'triggerCharacter': character,
+      'isRetrigger': retrigger,
+      if (previous != null)
+        'activeSignatureHelp': previous._withSelection(
+          previousSelection ?? previous.activeSignature,
+        ),
+    };
+    final raw = _core._ffi.signatureHelpStartJson(
+      id,
+      offsetUtf16,
+      timeoutMs,
+      jsonEncode(context),
+    );
+    _check(raw);
+    final request = (jsonDecode(raw) as Map<String, Object?>)['requestId'];
+    if (request is! int) return null;
+    try {
+      while (true) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (!isCurrent()) return null;
+        final raw = _core._ffi.signatureHelpPollJson(request);
+        _check(raw);
+        final value = jsonDecode(raw) as Map<String, Object?>;
+        switch (value['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            final result = value['signatureHelp'] as Map<String, Object?>?;
+            return result == null
+                ? null
+                : SignatureHelpSnapshot._(value['version'] as int, result);
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return null;
+          default:
+            throw StateError('未知 Signature Help 状态：${value['status']}');
+        }
+      }
+    } finally {
+      _core._ffi.signatureHelpCancelJson(request);
+    }
   }
 
   /// Read Hover content for the requested position while the editor still
