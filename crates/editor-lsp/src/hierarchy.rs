@@ -2,6 +2,8 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use super::{normalize_uri, LspPendingRequest, LspServer};
+use crate::document_sync::{Position, Range};
+use crate::positions::PositionResolver;
 
 const MAX_ITEM_BYTES: usize = 64 * 1024;
 const MAX_RESPONSE_BYTES: usize = 4 * 1024 * 1024;
@@ -117,12 +119,64 @@ impl LspServer {
     pub fn hierarchy_children_async(
         &self,
         direction: HierarchyDirection,
-        item: Value,
+        mut item: Value,
     ) -> Result<Option<LspPendingRequest>, String> {
         if hierarchy_item_size(&item).is_none() {
             return Err("invalid or oversized hierarchy item".into());
         }
+        PositionResolver::new(&self.shared)
+            .item(&mut item, false)
+            .ok_or("cannot convert hierarchy item to the server encoding")?;
         self.hierarchy_request(direction.kind(), direction.method(), json!({"item": item}))
+    }
+
+    pub fn hierarchy_entries_utf16(
+        &self,
+        entries: &mut Vec<HierarchyEntry>,
+        direction: Option<HierarchyDirection>,
+        parent_uri: Option<&str>,
+    ) {
+        let mut resolver = PositionResolver::new(&self.shared);
+        entries.retain_mut(|entry| {
+            let range_uri = match direction {
+                Some(HierarchyDirection::Incoming) => entry.item["uri"].as_str(),
+                Some(HierarchyDirection::Outgoing) => parent_uri,
+                _ => None,
+            }
+            .map(str::to_owned);
+            if resolver.item(&mut entry.item, true).is_none() {
+                return false;
+            }
+            if let Some(uri) = range_uri {
+                entry.from_ranges.retain_mut(|range| {
+                    let Some(converted) = resolver.utf16_range(
+                        &uri,
+                        Range {
+                            start: Position {
+                                line: range.start.line,
+                                character: range.start.character,
+                            },
+                            end: Position {
+                                line: range.end.line,
+                                character: range.end.character,
+                            },
+                        },
+                    ) else {
+                        return false;
+                    };
+                    range.start = HierarchyPosition {
+                        line: converted.start.line,
+                        character: converted.start.character,
+                    };
+                    range.end = HierarchyPosition {
+                        line: converted.end.line,
+                        character: converted.end.character,
+                    };
+                    true
+                });
+            }
+            true
+        });
     }
 }
 

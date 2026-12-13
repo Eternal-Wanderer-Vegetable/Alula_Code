@@ -111,7 +111,10 @@ dependencies = [
 name = "editor-lsp"
 version = "0.1.0"
 dependencies = [
+ "editor-buffer",
+ "editor-doc",
  "editor-process",
+ "percent-encoding",
  "serde",
  "serde_json",
 ]

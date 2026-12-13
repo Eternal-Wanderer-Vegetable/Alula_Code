@@ -60,6 +60,9 @@ pub const MAX_MINIMAP_SAMPLE_LINES: usize = 512;
 /// Maximum text kept for each representative minimap line, in UTF-16 units.
 pub const MAX_MINIMAP_LINE_SAMPLE_UTF16: usize = 48;
 
+mod positions;
+pub use positions::PositionEncoding;
+
 const WORD_SEPARATORS: &str = "`~!@#$%^&*()-=+[{]}\\|;:'\",.<>/?";
 
 /// Apply Unicode full case mappings to a text fragment.

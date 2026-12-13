@@ -2,7 +2,7 @@
 //!
 //! MVP 范围（docs/02 §3 的最小实现）：
 //! - Initialize/initialized 握手 + 退出握手；
-//! - didOpen / didChange（全量同步；增量同步留待 Phase 1）；
+//! - didOpen / didChange / didClose with negotiated position encoding and sync kind;
 //! - 接收 textDocument/publishDiagnostics（后台读线程，不阻塞 UI）；
 //! - textDocument/definition / completion / semanticTokens（可取消异步请求）；
 //! - 其余通知（$/progress、window/logMessage 等）静默忽略。
@@ -12,15 +12,19 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::process::{ChildStdin, Command, Stdio};
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::sync::mpsc;
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
+use editor_buffer::TextBuffer;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, SupervisedChild};
 use serde::{Deserialize, Serialize};
 
 mod diagnostic_navigation;
 mod document_symbols;
+mod document_sync;
 pub use document_symbols::extract_document_symbols;
+mod positions;
+use document_sync::{DocumentProtocol, Documents};
 mod hierarchy;
 pub use diagnostic_navigation::{
     WorkspaceDiagnosticCandidate, WorkspaceDiagnosticCounts, WorkspaceDiagnosticCursor,
@@ -357,6 +361,9 @@ struct Shared {
     diagnostics: Mutex<DiagnosticCache>,
     pending: Mutex<HashMap<i64, PendingResponse>>,
     server_capabilities: Mutex<Option<serde_json::Value>>,
+    protocol: OnceLock<DocumentProtocol>,
+    documents: Mutex<Documents>,
+    document_updates: Mutex<()>,
     /// 写端（send_message 与读线程回复服务端请求共用）
     writer: Mutex<Option<ChildStdin>>,
 }
@@ -367,6 +374,9 @@ impl Shared {
             diagnostics: Mutex::new(DiagnosticCache::new()),
             pending: Mutex::new(HashMap::new()),
             server_capabilities: Mutex::new(None),
+            protocol: OnceLock::new(),
+            documents: Mutex::new(Documents::new()),
+            document_updates: Mutex::new(()),
             writer: Mutex::new(Some(writer)),
         }
     }
@@ -624,7 +634,7 @@ impl LspServer {
             "rootUri": root_uri,
             "workspaceFolders": [{"uri": root_uri, "name": "workspace"}],
             "capabilities": {
-                "general": {"positionEncodings": ["utf-16"]},
+                "general": {"positionEncodings": ["utf-16", "utf-8", "utf-32"]},
                 "textDocument": {
                     "documentSymbol": {"hierarchicalDocumentSymbolSupport": true},
                     "definition": {"linkSupport": true},
@@ -684,6 +694,20 @@ impl LspServer {
             }
             std::thread::sleep(Duration::from_millis(25));
         }
+        let protocol = {
+            let capabilities = self
+                .shared
+                .server_capabilities
+                .lock()
+                .map_err(|_| "server capabilities lock poisoned")?;
+            DocumentProtocol::from_initialize(
+                capabilities.as_ref().ok_or("initialize result missing")?,
+            )?
+        };
+        self.shared
+            .protocol
+            .set(protocol)
+            .map_err(|_| "document protocol initialized twice")?;
         self.send_message(&serde_json::json!({
             "jsonrpc": "2.0", "method": "initialized", "params": {},
         }))?;
@@ -700,34 +724,12 @@ impl LspServer {
         version: i64,
         text: &str,
     ) -> Result<(), String> {
-        let uri = &normalize_uri(uri);
-        // Reopening can reuse the previous document's version number. Discard
-        // its cached markers before accepting publications for this opening.
-        if let Ok(mut diagnostics) = self.shared.diagnostics.lock() {
-            diagnostics.discard(uri);
-        }
-        self.send_message(&serde_json::json!({
-            "jsonrpc": "2.0",
-            "method": "textDocument/didOpen",
-            "params": {
-                "textDocument": {
-                    "uri": uri, "languageId": language_id, "version": version, "text": text,
-                }
-            },
-        }))
+        self.open_document(uri, language_id, version, &TextBuffer::open(text))
     }
 
-    /// 全量 didChange（MVP；文本协议 TextSyncFull）。
+    /// Synchronize a replacement when the client has no incremental edit list.
     pub fn did_change_full(&self, uri: &str, version: i64, text: &str) -> Result<(), String> {
-        let uri = &normalize_uri(uri);
-        self.send_message(&serde_json::json!({
-            "jsonrpc": "2.0",
-            "method": "textDocument/didChange",
-            "params": {
-                "textDocument": {"uri": uri, "version": version},
-                "contentChanges": [{"text": text}],
-            },
-        }))
+        self.change_document(uri, version, &TextBuffer::open(text), None)
     }
 
     /// 该 uri 的最新诊断快照（键按 normalize_uri 归一）。
@@ -742,22 +744,12 @@ impl LspServer {
 
     /// didSave：触发 flycheck（cargo check）→ cargo 诊断推送。
     pub fn did_save(&self, uri: &str) -> Result<(), String> {
-        let uri = &normalize_uri(uri);
-        self.send_message(&serde_json::json!({
-            "jsonrpc": "2.0",
-            "method": "textDocument/didSave",
-            "params": {"textDocument": {"uri": uri}},
-        }))
+        self.save_document(uri)
     }
 
     /// 文档关闭通知。
     pub fn did_close(&self, uri: &str) -> Result<(), String> {
-        let uri = &normalize_uri(uri);
-        self.send_message(&serde_json::json!({
-            "jsonrpc": "2.0",
-            "method": "textDocument/didClose",
-            "params": {"textDocument": {"uri": uri}},
-        }))
+        self.close_document(uri)
     }
 
     /// 通用异步请求：只注册 pending 并发送 JSON-RPC 消息，不等待响应。
@@ -772,9 +764,15 @@ impl LspServer {
     fn send_request(
         &self,
         method: &str,
-        params: serde_json::Value,
+        mut params: serde_json::Value,
         report_server_errors: bool,
     ) -> Result<LspPendingRequest, String> {
+        let _update = self
+            .shared
+            .document_updates
+            .lock()
+            .map_err(|_| "document update lock poisoned")?;
+        self.encode_request_position(&mut params)?;
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
         let (sender, receiver) = mpsc::sync_channel(1);
         self.shared
@@ -1265,6 +1263,18 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                 .unwrap_or("")
                 .to_string();
             let document_version = params.get("version").and_then(|v| v.as_i64());
+            let normalized_uri = normalize_uri(&uri);
+            if let Some(version) = document_version {
+                let obsolete = shared.documents.lock().is_ok_and(|documents| {
+                    documents
+                        .get(&normalized_uri)
+                        .is_some_and(|doc| doc.version > version)
+                });
+                if obsolete {
+                    continue;
+                }
+            }
+            let mut resolver = positions::PositionResolver::new(&shared);
             let diags: Vec<Diagnostic> = params
                 .get("diagnostics")
                 .and_then(|v| v.as_array())
@@ -1273,21 +1283,30 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                         .filter_map(|d| {
                             let range = d.get("range")?;
                             let start = range.get("start")?;
-                            let end = range.get("end");
+                            let start = document_sync::Position {
+                                line: start.get("line")?.as_u64()?,
+                                character: start
+                                    .get("character")
+                                    .and_then(serde_json::Value::as_u64)
+                                    .unwrap_or(0),
+                            };
+                            let provided_end = range
+                                .get("end")
+                                .and_then(|end| serde_json::from_value(end.clone()).ok());
+                            let converted = resolver.utf16_range(
+                                &normalized_uri,
+                                document_sync::Range {
+                                    start,
+                                    end: provided_end.unwrap_or(start),
+                                },
+                            )?;
                             Some(Diagnostic {
                                 severity: d.get("severity").and_then(|v| v.as_u64()).unwrap_or(3)
                                     as u32,
-                                line: start.get("line").and_then(|v| v.as_u64())?,
-                                character: start
-                                    .get("character")
-                                    .and_then(|v| v.as_u64())
-                                    .unwrap_or(0),
-                                end_line: end
-                                    .and_then(|position| position.get("line"))
-                                    .and_then(|v| v.as_u64()),
-                                end_character: end
-                                    .and_then(|position| position.get("character"))
-                                    .and_then(|v| v.as_u64()),
+                                line: converted.start.line,
+                                character: converted.start.character,
+                                end_line: provided_end.map(|_| converted.end.line),
+                                end_character: provided_end.map(|_| converted.end.character),
                                 document_version,
                                 message: d.get("message").and_then(|v| v.as_str())?.to_string(),
                                 source: d

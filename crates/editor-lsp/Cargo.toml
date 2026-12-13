@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+editor-buffer.workspace = true
+editor-doc.workspace = true
+percent-encoding = "2.3"
 serde.workspace = true
 serde_json.workspace = true
 editor-process.workspace = true

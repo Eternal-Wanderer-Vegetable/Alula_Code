@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-13 更新）
 
+### P08 LNG-05 / feat-030 协商位置编码并同步文档（Issue #403）
+
+- 四个协议组合对照 Rust 文档与服务端镜像。验证完整 Unicode 夹具、原子范围验证、URI 与模式变化、共享视图及重连。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-sync.md)
+
 ### P08 LNG-05 / feat-030 语言能力注册与选择（Issue #402）
 
 - 固定版 14 条评分和 7 组排序通过。验证双根、未命名文档、动态注销、信任与设置，工作台菜单读取挂接 LSP 的实际层级能力。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-05-registry.md)
