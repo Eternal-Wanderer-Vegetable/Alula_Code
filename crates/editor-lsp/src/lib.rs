@@ -303,6 +303,9 @@ pub fn extract_definition_targets(
     Ok(entries.iter().filter_map(definition_target).collect())
 }
 
+pub const MAX_REFERENCE_RESULTS: usize = 16_384;
+const MAX_REFERENCE_URI_BYTES: usize = 4 * 1024 * 1024;
+
 /// Decode the Location array returned by textDocument/references. Definition
 /// links are handled by the definition decoder, since references use Location.
 pub fn extract_reference_targets(
@@ -314,13 +317,28 @@ pub fn extract_reference_targets(
     let entries = value
         .as_array()
         .ok_or("expected a reference location array")?;
-    if entries.len() > 2000 {
-        return Err("reference result exceeds 2000 entries".into());
+    if entries.len() > MAX_REFERENCE_RESULTS {
+        return Err(format!(
+            "reference result exceeds {MAX_REFERENCE_RESULTS} entries"
+        ));
     }
-    Ok(entries
-        .iter()
-        .filter_map(|entry| location_target(entry.get("uri")?, entry.get("range")?))
-        .collect())
+    let mut targets = Vec::with_capacity(entries.len());
+    let mut uri_bytes = 0;
+    for entry in entries {
+        let Some(target) = entry
+            .get("uri")
+            .zip(entry.get("range"))
+            .and_then(|(uri, range)| location_target(uri, range))
+        else {
+            continue;
+        };
+        uri_bytes += target.uri.len();
+        if uri_bytes > MAX_REFERENCE_URI_BYTES {
+            return Err("reference result exceeds the URI byte budget".into());
+        }
+        targets.push(target);
+    }
+    Ok(targets)
 }
 
 const LSP_REQUEST_CANCELLED: i64 = -32800;

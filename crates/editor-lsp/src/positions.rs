@@ -17,6 +17,8 @@ use crate::{
 
 const MAX_FILE_BYTES: usize = 2 * 1024 * 1024;
 const MAX_FILES_PER_RESPONSE: usize = 16;
+const MAX_REFERENCE_DISK_FILES: usize = 512;
+const MAX_REFERENCE_DISK_BYTES: usize = 32 * 1024 * 1024;
 
 fn file_path(uri: &str) -> Option<PathBuf> {
     let file_uri = uri.strip_prefix("file://")?;
@@ -44,23 +46,28 @@ fn file_path(uri: &str) -> Option<PathBuf> {
 }
 
 fn read_target(uri: &str) -> Option<TextBuffer> {
+    let mut bytes_left = MAX_FILE_BYTES;
+    read_target_bounded(uri, &mut bytes_left)
+}
+
+fn read_target_bounded(uri: &str, bytes_left: &mut usize) -> Option<TextBuffer> {
+    let max_bytes = MAX_FILE_BYTES.min(*bytes_left);
     let path = file_path(uri)?;
     let metadata = path.metadata().ok()?;
-    if !metadata.is_file() || metadata.len() > MAX_FILE_BYTES as u64 {
+    if !metadata.is_file() || metadata.len() > max_bytes as u64 {
         return None;
     }
     let mut data = Vec::new();
-    File::open(path)
+    let read = File::open(path)
         .ok()?
-        .take(MAX_FILE_BYTES as u64 + 1)
-        .read_to_end(&mut data)
-        .ok()?;
-    if data.len() > MAX_FILE_BYTES {
+        .take(max_bytes as u64 + 1)
+        .read_to_end(&mut data);
+    *bytes_left = bytes_left.saturating_sub(data.len());
+    if read.is_err() || data.len() > max_bytes {
         return None;
     }
-    Some(TextBuffer::open(
-        &editor_doc::decode_file(&data, None).ok()?.text,
-    ))
+    let text = editor_doc::decode_file(&data, None).ok()?.text;
+    Some(TextBuffer::open(&text))
 }
 
 pub(crate) fn convert_position(
@@ -218,6 +225,56 @@ impl LspServer {
             });
             true
         });
+    }
+
+    /// Resolve references file by file while keeping the provider's result order.
+    /// The bounded disk path retains at most one decoded file at a time.
+    pub fn reference_targets_utf16(&self, targets: &mut Vec<DefinitionTarget>) {
+        let encoding = self.position_encoding();
+        if encoding == PositionEncoding::Utf16 {
+            return;
+        }
+        let mut by_file: Vec<_> = std::mem::take(targets).into_iter().enumerate().collect();
+        by_file.sort_unstable_by(|(_, a), (_, b)| a.uri.cmp(&b.uri));
+        let mut current_uri = String::new();
+        let mut buffer = None;
+        let mut files_left = MAX_REFERENCE_DISK_FILES;
+        let mut bytes_left = MAX_REFERENCE_DISK_BYTES;
+        by_file.retain_mut(|(_, target)| {
+            let uri = &target.uri;
+            if &current_uri != uri {
+                current_uri.clone_from(uri);
+                buffer = self.document_snapshot(uri).or_else(|| {
+                    if files_left == 0 || bytes_left == 0 {
+                        return None;
+                    }
+                    files_left -= 1;
+                    read_target_bounded(&normalize_uri(uri), &mut bytes_left)
+                });
+            }
+            let Some(document) = buffer.as_ref() else {
+                return false;
+            };
+            let convert = |line, character| {
+                convert_position(
+                    document,
+                    Position { line, character },
+                    encoding,
+                    PositionEncoding::Utf16,
+                )
+            };
+            let Some(start) = convert(target.line, target.character) else {
+                return false;
+            };
+            let Some(end) = convert(target.end_line, target.end_character) else {
+                return false;
+            };
+            (target.line, target.character) = (start.line, start.character);
+            (target.end_line, target.end_character) = (end.line, end.character);
+            true
+        });
+        by_file.sort_unstable_by_key(|(index, _)| *index);
+        targets.extend(by_file.into_iter().map(|(_, target)| target));
     }
 
     pub fn workspace_symbols_utf16(&self, symbols: &mut Vec<WorkspaceSymbolLocation>) {

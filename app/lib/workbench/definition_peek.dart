@@ -379,6 +379,7 @@ class DefinitionPeek extends StatefulWidget {
     this.kind = LocationPeekKind.definition,
     this.workspace,
     this.referenceGroups,
+    this.unavailableReferences = 0,
     this.expandedReferenceFiles,
     this.initialReference = 0,
     this.navigatedReference,
@@ -406,6 +407,7 @@ class DefinitionPeek extends StatefulWidget {
   final LocationPeekKind kind;
   final String? workspace;
   final Map<String, List<int>>? referenceGroups;
+  final int unavailableReferences;
   final Set<String>? expandedReferenceFiles;
   final int initialReference;
   final int? navigatedReference;
@@ -609,6 +611,25 @@ class _DefinitionPeekState extends State<DefinitionPeek> {
         keyboard.isControlPressed ||
         keyboard.isMetaPressed ||
         keyboard.isShiftPressed;
+    if (!modified && widget.kind == LocationPeekKind.references) {
+      final pageRows = _resultsScroll.hasClients
+          ? math.max(
+              1,
+              (_resultsScroll.position.viewportDimension / _rowHeight).floor(),
+            )
+          : 1;
+      final int? next = switch (key) {
+        LogicalKeyboardKey.home => 0,
+        LogicalKeyboardKey.end => _rows.length - 1,
+        LogicalKeyboardKey.pageUp => index - pageRows,
+        LogicalKeyboardKey.pageDown => index + pageRows,
+        _ => null,
+      };
+      if (next != null) {
+        _select(next.clamp(0, _rows.length - 1));
+        return KeyEventResult.handled;
+      }
+    }
     if (key == LogicalKeyboardKey.enter) {
       if (event is KeyRepeatEvent || modified) return KeyEventResult.handled;
       if (entryIndex != null) {
@@ -764,7 +785,10 @@ class _DefinitionPeekState extends State<DefinitionPeek> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            '${widget.kind.label} (${widget.entries.length})',
+                            '${widget.kind.label} (${widget.entries.length})'
+                            '${widget.unavailableReferences == 0 ? '' : ' · ${widget.unavailableReferences} 处无法定位'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         IconButton(

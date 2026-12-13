@@ -3812,6 +3812,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       enablement: 'editorActive',
     );
     reg(
+      'editor.action.peekReferencesWithoutDeclaration',
+      '编辑器',
+      '速览引用（仅用法）',
+      () => _gotoReferences(peek: true, includeDeclaration: false),
+      enablement: 'editorActive',
+    );
+    reg(
       'togglePeekWidgetFocus',
       '导航',
       '切换速览焦点',
@@ -37101,11 +37108,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _gotoReferences({bool peek = false}) async {
+  Future<void> _gotoReferences({
+    bool peek = false,
+    bool includeDeclaration = true,
+  }) async {
     final active = _active;
     if (active == null) return;
     final request = _beginLocationRequest(active);
-    final offset = math.max(0, request.selection.baseOffset);
+    final offset = math.max(0, request.selection.extentOffset);
+    final targetVersions = _locationTargetVersions();
     final version = request.version;
     final provider = widget.referencesRequest;
     final cancelSignal = request.cancellation.future;
@@ -37132,7 +37143,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return;
       }
       final elapsed = Stopwatch()..start();
-      var result = await lookup(true);
+      var result = await lookup(includeDeclaration);
       if (result == null &&
           provider == null &&
           _isCurrentLocationRequest(request) &&
@@ -37142,7 +37153,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           cancelSignal,
         ]);
         if (!_isCurrentLocationRequest(request)) return;
-        result = await lookup(true, timeoutMs: 2500);
+        result = await lookup(includeDeclaration, timeoutMs: 2500);
       }
       if (!_isCurrentLocationRequest(request)) return;
       if (result == null) {
@@ -37155,28 +37166,78 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       )
           ? _referenceSymbolAt(active, offset, result.targets)
           : null;
-      List<DefinitionPeekEntry> entriesFor(ReferencesResult result) =>
-          distinctPeekReferences([
-            for (final target in result.targets)
-              if (_pathFromFileUri(target.uri) case final path?)
-                (path: path, target: target, referenceSymbol: referenceSymbol),
-          ]);
-
-      var entries = entriesFor(result);
-      if (entries.isEmpty) {
-        setState(() => _statusDetail = '未找到引用');
-        return;
+      final paths = <String, String?>{};
+      ({List<DefinitionPeekEntry> entries, int unavailable}) entriesFor(
+        ReferencesResult response,
+      ) {
+        final current = <String, bool>{};
+        var unavailable = response.unavailableCount;
+        final entries = <DefinitionPeekEntry>[];
+        for (final target in response.targets) {
+          final path = paths.putIfAbsent(
+            target.uri,
+            () => _pathFromFileUri(target.uri),
+          );
+          if (path == null ||
+              !current.putIfAbsent(
+                path,
+                () => _locationTargetIsCurrent(path, targetVersions),
+              )) {
+            unavailable++;
+            continue;
+          }
+          entries.add((
+            path: path,
+            target: target,
+            referenceSymbol: referenceSymbol,
+          ));
+        }
+        return (
+          entries: distinctPeekReferences(entries),
+          unavailable: unavailable,
+        );
       }
 
-      if (!peek && entries.length == 2) {
+      var (entries: entries, unavailable: unavailable) = entriesFor(result);
+      if (!peek &&
+          includeDeclaration &&
+          unavailable == 0 &&
+          entries.length == 2) {
         final usages = await lookup(false);
         if (!_isCurrentLocationRequest(request)) return;
-        if (usages != null && usages.version == version) {
+        (entries: entries, unavailable: unavailable) = entriesFor(result);
+        if (usages != null && usages.version == version && unavailable == 0) {
           final usageEntries = entriesFor(usages);
-          if (usageEntries.length == 1) entries = usageEntries;
+          if (usageEntries.unavailable == 0 && usageEntries.entries.length == 1) {
+            entries = usageEntries.entries;
+          }
         }
       }
-      if (peek || entries.length > 1) {
+      if (entries.isEmpty) {
+        setState(
+          () => _statusDetail =
+              unavailable == 0 ? '未找到引用' : '有 $unavailable 处引用无法定位',
+        );
+        return;
+      }
+      if (peek || unavailable > 0 || entries.length > 1) {
+        final peekVersions = _LocationVersions();
+        final paths = entries.map((entry) => _canonicalPath(entry.path)).toSet();
+        for (final path in paths) {
+          final stamp = targetVersions[path];
+          if (stamp == null) continue;
+          final open = _findOpenDocumentByPath(path);
+          final disk = open != null &&
+                  !open.isDirty &&
+                  open.diskState == DiskDocumentState.current
+              ? FileStat.statSync(path)
+              : null;
+          peekVersions[path] = (
+            id: stamp.id,
+            version: stamp.version,
+            disk: disk,
+          );
+        }
         _showLocationPeek(
           source: active,
           sourceVersion: version,
@@ -37185,6 +37246,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           explicitPeek: peek,
           entries: entries,
           kind: LocationPeekKind.references,
+          unavailableReferences: unavailable,
+          targetVersions: peekVersions,
         );
         return;
       }
@@ -37195,6 +37258,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         entries.single.target,
         kind: LocationPeekKind.references,
         referenceSymbol: entries.single.referenceSymbol,
+        targetVersions: targetVersions,
       );
       if (!mounted) return;
       if (!opened) {
@@ -37669,17 +37733,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   _LocationVersions _locationTargetVersions() => {
     for (final doc in _allDocs)
       if (doc.path case final path?)
-        _canonicalPath(path): (id: doc.id, version: doc.doc.version),
+        _canonicalPath(path): (id: doc.id, version: doc.doc.version, disk: null),
   };
 
   bool _locationTargetIsCurrent(String path, _LocationVersions? versions) {
     final expected = versions?[_canonicalPath(path)];
     if (expected == null) return true;
     final current = _findOpenDocumentByPath(path);
-    return current != null &&
-        current.id == expected.id &&
-        current.doc.version == expected.version &&
-        current.inputWindow.pendingText == null;
+    if (current != null && current.id == expected.id) {
+      return current.doc.version == expected.version &&
+          current.inputWindow.pendingText == null;
+    }
+    // Stepping a Peek can replace its clean source preview. A reopened buffer
+    // is usable only if it is pristine and the file still matches that snapshot.
+    final disk = expected.disk;
+    return disk != null &&
+        disk.type == FileSystemEntityType.file &&
+        (current == null ||
+            (current.doc.version == 1 &&
+                !current.isDirty &&
+                current.inputWindow.pendingText == null)) &&
+        isSameExplorerImportTarget(disk, FileStat.statSync(path));
   }
 
   ({int start, int end})? _exactLocationOffsets(
@@ -37721,8 +37795,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final versionedLocation = targetVersions != null;
     final open = versionedLocation ? _findOpenDocumentByPath(path) : null;
-    if (open != null && _exactLocationOffsets(open.doc, definition) == null) {
-      return false;
+    if (open != null) {
+      final selection = referenceTargetInDocument(
+        open.doc,
+        definition,
+        referenceSymbol,
+        hasBom: open.fileOptions.bom,
+      );
+      if (_exactLocationOffsets(open.doc, selection) == null) return false;
     }
     final sourceVersion = source.doc.version;
     final sourceUri = source.uri;
@@ -37846,6 +37926,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required bool explicitPeek,
     LocationPeekKind kind = LocationPeekKind.definition,
     _LocationVersions? targetVersions,
+    int unavailableReferences = 0,
   }) {
     final groups = groupPeekReferences(entries);
     _setDefinitionPeek(
@@ -37858,6 +37939,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         kind: kind,
         explicitPeek: explicitPeek,
         targetVersions: targetVersions,
+        unavailableReferences: unavailableReferences,
         referenceGroups: groups,
         initialReference: _nearestPeekReference(
           source,
@@ -37962,6 +38044,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         workspace: session.workspace,
         entries: session.entries,
         targetVersions: session.targetVersions,
+        unavailableReferences: session.unavailableReferences,
         kind: session.kind,
         explicitPeek: session.explicitPeek,
         referenceGroups: session.referenceGroups,
@@ -38004,6 +38087,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         entries: peek.entries,
         kind: peek.kind,
         workspace: peek.workspace,
+        unavailableReferences: peek.unavailableReferences,
         referenceGroups: peek.referenceGroups,
         expandedReferenceFiles: peek.expandedReferenceFiles,
         initialReference: peek.initialReference,
@@ -38032,7 +38116,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
         },
         focusTarget: peek.focusTarget,
-        loadPreview: (entry) => _loadDefinitionPeek(entry, targetVersions: peek.targetVersions),
+        loadPreview: (entry) =>
+            _loadDefinitionPeek(entry, targetVersions: peek.targetVersions),
         onOpen: (entry) {
           if (peek.explicitPeek) {
             unawaited(_gotoPeekReference(
@@ -58276,7 +58361,8 @@ typedef _DiagnosticNavigationDetail = ({
   bool currentFileOnly,
 });
 
-typedef _LocationVersions = Map<String, ({int id, int version})>;
+typedef _LocationVersions =
+    Map<String, ({int id, int version, FileStat? disk})>;
 
 typedef _LocationRequest = ({
   OpenDoc source,
@@ -58295,6 +58381,7 @@ class _DefinitionPeekSession {
     required this.workspace,
     required this.entries,
     this.targetVersions,
+    this.unavailableReferences = 0,
     this.kind = LocationPeekKind.definition,
     required this.explicitPeek,
     required this.referenceGroups,
@@ -58312,6 +58399,7 @@ class _DefinitionPeekSession {
   final String? workspace;
   final List<DefinitionPeekEntry> entries;
   final _LocationVersions? targetVersions;
+  final int unavailableReferences;
   final LocationPeekKind kind;
   final bool explicitPeek;
   final Map<String, List<int>> referenceGroups;

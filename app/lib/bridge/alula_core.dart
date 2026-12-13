@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 76;
+const int expectedAbiVersion = 77;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -865,9 +865,14 @@ class SemanticTokensResult {
 
 /// Provider locations and the version of the reference query's source.
 class ReferencesResult {
-  const ReferencesResult({required this.version, required this.targets});
+  const ReferencesResult({
+    required this.version,
+    required this.targets,
+    this.unavailableCount = 0,
+  });
 
   final int version;
+  final int unavailableCount;
 
   /// References and definitions both use zero-based UTF-16 location ranges.
   final List<DefinitionTarget> targets;
@@ -1164,6 +1169,7 @@ class AlulaLsp {
                 (poll['references'] as List).cast<Map<String, Object?>>();
             return ReferencesResult(
               version: poll['version'] as int,
+              unavailableCount: poll['unavailableCount'] as int? ?? 0,
               targets:
                   List.unmodifiable(targets.map(DefinitionTarget._fromJson)),
             );
