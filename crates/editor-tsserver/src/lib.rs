@@ -619,6 +619,21 @@ impl TsServer {
         self.send(command, arguments, true, scope)
     }
 
+    pub fn workspace_symbols(
+        &self,
+        arguments: Value,
+        exclude_library_symbols: bool,
+        scope: (u64, u64),
+    ) -> Result<u64, String> {
+        self.send(
+            "configure",
+            json!({"preferences":{"excludeLibrarySymbolsInNavTo":exclude_library_symbols}}),
+            false,
+            None,
+        )?;
+        self.request("navto", arguments, Some(scope))
+    }
+
     pub fn poll(&self, seq: u64, scope: Option<(u64, u64)>) -> RequestState {
         if !self.is_alive() {
             return RequestState::Disconnected;

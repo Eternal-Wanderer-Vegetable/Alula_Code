@@ -4,6 +4,7 @@ typedef _TypeScriptSdkState = ({
   String? requested,
   String? actual,
   String version,
+  int generation,
   String serverPath,
   TypeScriptAcquisitionOptions acquisition,
 });

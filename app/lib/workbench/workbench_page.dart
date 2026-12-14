@@ -256,6 +256,7 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_typescript_diagnostics.dart';
+part 'workbench_typescript_navigation.dart';
 part 'workbench_typescript_projects.dart';
 part 'workbench_typescript_sdk.dart';
 
@@ -1102,7 +1103,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String? uri,
     int version,
     int workspace,
-    int? providerId,
+    Object? providerId,
     List<DocumentSymbolNode> roots,
   })>{};
   List<DocumentSymbolNode> _syntaxOutlineSymbols = const [];
@@ -4536,6 +4537,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _typescript.openLog, enablement: 'workspaceOpen');
     reg('typescript.selectTypeScriptVersion', 'TypeScript', '选择 TypeScript 版本',
         _typescript.pickSdk, enablement: 'workspaceOpen');
+    reg('typescript.goToSourceDefinition', 'TypeScript', '转到源定义',
+        () => _gotoDefinition(sourceDefinition: true),
+        enablement: 'tsSupportsSourceDefinition && editorActive');
+    reg('typescript.findAllFileReferences', 'TypeScript', '查找所有文件引用',
+        () => _gotoReferences(peek: true, fileReferences: true),
+        enablement: 'tsSupportsFileReferences && editorActive');
     reg('typescript.goToProjectConfig', 'TypeScript', '转到项目配置',
         _typescript.openProjectConfig, enablement: 'workspaceOpen');
     reg('javascript.goToProjectConfig', 'JavaScript', '转到项目配置',
@@ -6219,6 +6226,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorDirty': active?.isDirty ?? false,
       'editorTextFocus': active != null && _isEditorRegion(_focusedRegion),
       'editorHasSignatureHelpProvider': _signatureProvider(active)?.supported == true,
+      'tsSupportsSourceDefinition': _typescript.supportsSourceDefinition(active),
+      'tsSupportsFileReferences': _typescript.supportsFileReferences(active),
       'editorCanUndo': active?.undoStack.canUndo ?? false,
       'editorCanRedo': active?.undoStack.canRedo ?? false,
       'cursorCanUndo': active?.selectionHistory.canUndo ?? false,
@@ -7741,6 +7750,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       int requestGeneration,
       Future<List<_WorkspaceSymbolCandidate>?> request,
       Set<String> decodedOverlayPaths,
+      _LocationVersions typeScriptVersions,
       Completer<void> pending,
     ) async {
       final symbols = await request;
@@ -7829,13 +7839,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         bool side = false,
         bool inBackground = false,
       }) async {
+        final path = _pathFromFileUri(symbol['uri'] as String);
+        if (path == null) return;
+        final key = symbol['typeScriptProvider'];
         bool canOpen() =>
             workspaceIsCurrent() &&
             requestGeneration == generation &&
-            (!inBackground || !closed);
+            (!inBackground || !closed) &&
+            (key is! _TypeScriptNavigationKey ||
+                (_typescript.navigationKeyIsCurrent(key) &&
+                    _locationTargetIsCurrent(path, typeScriptVersions)));
         if (!canOpen()) return;
-        final path = _pathFromFileUri(symbol['uri'] as String);
-        if (path == null) return;
         final sourceGroup = _focused;
         if (symbol['resolveItem'] case final String item) {
           Map<String, Object?>? resolved;
@@ -7897,6 +7911,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           // decoded buffer, so only results from disk need this translation.
           final diskOptions = target.savedFileOptions;
           final countsBom =
+              symbol['countsDiskBom'] != false &&
               !decodedOverlayPaths.contains(_canonicalPath(path)) &&
               diskOptions.encoding == TextEncoding.utf8 &&
               diskOptions.bom;
@@ -7992,8 +8007,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           for (final session in _languageSessions.values)
             if (session.ready) session.requestDoc,
         ];
+        final typeScriptDocuments = _typescript.workspaceSymbolDocuments(source);
         if (core == null ||
-            (requestOverride == null ? providers.isEmpty : source == null) ||
+            (requestOverride == null
+                ? providers.isEmpty && typeScriptDocuments.isEmpty
+                : source == null) ||
             !workspaceIsCurrent()) {
           emptyMessage = '当前工作区没有可用符号提供程序';
           return const [];
@@ -8056,6 +8074,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               );
             }
           }
+          for (var start = 0; start < typeScriptDocuments.length; start += batchSize) {
+            if (pending.isCompleted || !workspaceIsCurrent()) return null;
+            final batch = typeScriptDocuments.skip(start).take(batchSize);
+            final results = await Future.wait(batch.map((doc) async {
+              final key = _typescript.navigationKey(doc);
+              final result = await _typescript.navigationWorkspaceSymbols(
+                doc,
+                providerQuery,
+                () => !pending.isCompleted && workspaceIsCurrent(),
+              );
+              if (key == null || result == null || !_typescript.navigationKeyIsCurrent(key)) {
+                return null;
+              }
+              return result.map((symbol) => {...symbol, 'typeScriptProvider': key});
+            }));
+            for (final response in results.nonNulls) {
+              supported = true;
+              symbols.addAll(response.map((symbol) => (provider: null, symbol: symbol)));
+            }
+          }
           return supported ? symbols : null;
         }
 
@@ -8064,6 +8102,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           requestGeneration,
           collect(),
           decodedOverlayPaths,
+          typeScriptDocuments.isEmpty ? const {} : _locationTargetVersions(),
           pending,
         );
       },
@@ -36295,7 +36334,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _languageLabelFor(_documentLanguage(doc));
 
   void _typeScriptSdkStatusChanged() {
-    if (mounted && !_disposing && !_closingWorkbenchWindow) setState(() {});
+    if (!mounted || _disposing || _closingWorkbenchWindow) return;
+    final key = _definitionPeek?.typeScriptProvider;
+    if (key != null && !_typescript.navigationKeyIsCurrent(key)) {
+      _setDefinitionPeek(null);
+    }
+    setState(() {});
+    _syncCommandContext();
+    _syncOutline();
   }
 
   String _languageLabelFor(String id) =>
@@ -38222,11 +38268,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   bool get _outlineVisible => _outlinePaneKey.currentContext?.mounted == true;
 
+  Object? _outlineProviderId(OpenDoc doc) =>
+      _typescript.navigationKey(doc) ??
+      _languageSessions[doc._shared.lspRoot]?.requestDoc.id;
+
   _OutlineTarget? _currentOutlineTarget({required bool visible}) {
     final doc = _active;
     if (doc == null) return null;
     final remote =
-        (doc.lspAttached && (visible || _breadcrumbsEnabled)) ||
+        ((doc.lspAttached || _typescript.supportsNavigation(doc)) &&
+            (visible || _breadcrumbsEnabled)) ||
         (visible &&
             doc.path != null &&
             _languageIdOf(doc.path!) == 'rust' &&
@@ -38236,7 +38287,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       uri: doc.uri,
       version: doc.doc.version,
       workspace: _quickOpenWorkspaceGeneration,
-      providerId: _languageSessions[doc._shared.lspRoot]?.requestDoc.id,
+      providerId: _outlineProviderId(doc),
       remote: remote,
     );
   }
@@ -38341,12 +38392,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ) async {
     final doc = target.doc;
     final override = widget.documentSymbolRequest;
-    final snapshot = override == null
-        ? await doc.doc.core.lsp.documentSymbols(
-            doc.id,
-            cancelSignal: cancelSignal,
-          )
-        : await override(doc.id, target.version, cancelSignal);
+    DocumentSymbolSnapshot? snapshot;
+    if (override != null) {
+      snapshot = await override(doc.id, target.version, cancelSignal);
+    } else if (target.providerId is _TypeScriptNavigationKey) {
+      var cancelled = false;
+      unawaited(cancelSignal.then((_) => cancelled = true));
+      snapshot = await _typescript.navigationDocumentSymbols(
+        doc,
+        target.version,
+        () => !cancelled && _outlineProviderId(doc) == target.providerId,
+      );
+    } else {
+      snapshot = await doc.doc.core.lsp.documentSymbols(
+        doc.id,
+        cancelSignal: cancelSignal,
+      );
+    }
     if (snapshot == null || snapshot.version != target.version) return null;
     return buildProviderOutline(
       snapshot.symbols,
@@ -38370,8 +38432,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(_active, doc) &&
         doc.uri == target.uri &&
         doc.doc.version == target.version &&
-        _languageSessions[doc._shared.lspRoot]?.requestDoc.id ==
-            target.providerId &&
+        _outlineProviderId(doc) == target.providerId &&
         _quickOpenWorkspaceGeneration == target.workspace;
     try {
       final snapshot = _loadProviderDocumentSymbols(
@@ -38517,9 +38578,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         snapshot.uri != doc.uri ||
         snapshot.version != version ||
         snapshot.workspace != _quickOpenWorkspaceGeneration ||
-        snapshot.providerId !=
-            _languageSessions[doc._shared.lspRoot]?.requestDoc.id ||
-        (!doc.lspAttached && widget.documentSymbolRequest == null)) {
+        snapshot.providerId != _outlineProviderId(doc) ||
+        (!doc.lspAttached &&
+            !_typescript.supportsNavigation(doc) &&
+            widget.documentSymbolRequest == null)) {
       return null;
     }
     return snapshot.roots;
@@ -40034,6 +40096,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _gotoDefinition({
     bool peek = false,
     bool sideBySide = false,
+    bool sourceDefinition = false,
     LocationPeekKind kind = LocationPeekKind.definition,
   }) async {
     final active = _active;
@@ -40042,14 +40105,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final offset = math.max(0, request.selection.extentOffset);
     final targetVersions = _locationTargetVersions();
     final symbolKind = kind.symbolKind;
-    final provider = symbolKind == null ? widget.definitionRequest : null;
+    final provider = symbolKind == null && !sourceDefinition
+        ? widget.definitionRequest
+        : null;
     final cancelSignal = request.cancellation.future;
+    final typeScript = kind == LocationPeekKind.declaration
+        ? null
+        : _typescript.navigationKey(active);
+    bool current() => _isCurrentLocationRequest(request) &&
+        (typeScript == null || _typescript.navigationKey(active) == typeScript);
 
     try {
       DefinitionResult? definition;
       if (provider != null) {
         definition = await provider(active.id, offset, request.version);
-      } else if (active.lspAttached) {
+      } else if (typeScript != null) {
+        definition = await _typescript.navigationDefinition(
+          active, offset, request.version, kind,
+          sourceDefinition: sourceDefinition,
+          isCurrent: current,
+        );
+      } else if (active.lspAttached && !sourceDefinition) {
         final lsp = active.doc.core.lsp;
         final elapsed = Stopwatch()..start();
         definition = await lsp.definition(
@@ -40065,7 +40141,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             Future<void>.delayed(const Duration(milliseconds: 200)),
             cancelSignal,
           ]);
-          if (!_isCurrentLocationRequest(request)) return;
+          if (!current()) return;
           definition = await lsp.definition(
             active.id,
             offset,
@@ -40079,7 +40155,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return;
       }
 
-      if (!_isCurrentLocationRequest(request) ||
+      if (!current() ||
           (definition != null && definition.version != request.version)) {
         return;
       }
@@ -40098,7 +40174,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return;
       }
       if (entries.isEmpty) {
-        if (peek) {
+        if (sourceDefinition) {
+          setState(() => _statusDetail = '未找到源定义');
+        } else if (peek) {
           setState(() => _statusDetail = '没有可预览的${kind.label}');
         } else if (symbolKind == null) {
           final word = _wordAt(active.text, offset);
@@ -40148,8 +40226,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (owner != null) _focusEditorAfterLayout(owner, target);
       }
     } catch (error) {
-      if (_isCurrentLocationRequest(request)) {
-        setState(() => _statusDetail = 'LSP ${kind.label}请求失败：$error');
+      if (current()) {
+        final service = typeScript == null ? 'LSP' : 'TypeScript';
+        setState(() => _statusDetail = '$service ${kind.label}请求失败：$error');
       }
     } finally {
       if (identical(_locationRequest?.cancellation, request.cancellation)) {
@@ -40161,14 +40240,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _gotoReferences({
     bool peek = false,
     bool includeDeclaration = true,
+    bool fileReferences = false,
   }) async {
     final active = _active;
     if (active == null) return;
     final request = _beginLocationRequest(active);
-    final offset = math.max(0, request.selection.extentOffset);
+    final offset = fileReferences ? 0 : math.max(0, request.selection.extentOffset);
     final targetVersions = _locationTargetVersions();
     final version = request.version;
-    final provider = widget.referencesRequest;
+    final provider = fileReferences ? null : widget.referencesRequest;
+    final typeScript = _typescript.navigationKey(active);
+    bool current() => _isCurrentLocationRequest(request) &&
+        (typeScript == null || _typescript.navigationKey(active) == typeScript);
     final cancelSignal = request.cancellation.future;
 
     Future<ReferencesResult?> lookup(
@@ -40177,6 +40260,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }) {
       if (provider != null) {
         return provider(active.id, offset, version, includeDeclaration);
+      }
+      if (typeScript != null) {
+        return _typescript.navigationReferences(
+          active, offset, version,
+          includeDeclaration: includeDeclaration,
+          fileReferences: fileReferences,
+          isCurrent: current,
+        );
       }
       return active.doc.core.lsp.references(
         active.id,
@@ -40188,7 +40279,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     try {
-      if (provider == null && !active.lspAttached) {
+      if (provider == null && typeScript == null && (!active.lspAttached || fileReferences)) {
         setState(() => _statusDetail = '没有可用的引用提供程序');
         return;
       }
@@ -40196,22 +40287,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       var result = await lookup(includeDeclaration);
       if (result == null &&
           provider == null &&
+          typeScript == null &&
           _isCurrentLocationRequest(request) &&
           elapsed.elapsed < const Duration(seconds: 2)) {
         await Future.any([
           Future<void>.delayed(const Duration(milliseconds: 200)),
           cancelSignal,
         ]);
-        if (!_isCurrentLocationRequest(request)) return;
+        if (!current()) return;
         result = await lookup(includeDeclaration, timeoutMs: 2500);
       }
-      if (!_isCurrentLocationRequest(request)) return;
+      if (!current()) return;
       if (result == null) {
         setState(() => _statusDetail = '没有可用的引用结果');
         return;
       }
       if (result.version != version) return;
-      final referenceSymbol = result.targets.any(
+      final referenceSymbol = typeScript == null && result.targets.any(
         (target) => target.line == 0 && target.endLine == 0,
       )
           ? _referenceSymbolAt(active, offset, result.targets)
@@ -40254,7 +40346,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           unavailable == 0 &&
           entries.length == 2) {
         final usages = await lookup(false);
-        if (!_isCurrentLocationRequest(request)) return;
+        if (!current()) return;
         (entries: entries, unavailable: unavailable) = entriesFor(result);
         if (usages != null && usages.version == version && unavailable == 0) {
           final usageEntries = entriesFor(usages);
@@ -40321,8 +40413,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (owner != null) _focusEditorAfterLayout(owner, target);
       }
     } catch (error) {
-      if (_isCurrentLocationRequest(request)) {
-        setState(() => _statusDetail = 'LSP 引用请求失败：$error');
+      if (current()) {
+        final service = typeScript == null ? 'LSP' : 'TypeScript';
+        setState(() => _statusDetail = '$service 引用请求失败：$error');
       }
     } finally {
       if (identical(_locationRequest?.cancellation, request.cancellation)) {
@@ -40985,6 +41078,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         sourceVersion: sourceVersion,
         sourceOffset: sourceOffset,
         workspace: workspace,
+        typeScriptProvider: _typescript.navigationKey(source),
         entries: entries,
         kind: kind,
         explicitPeek: explicitPeek,
@@ -41092,6 +41186,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         sourceVersion: target.doc.version,
         sourceOffset: target.selection.extentOffset,
         workspace: session.workspace,
+        typeScriptProvider: session.typeScriptProvider,
         entries: session.entries,
         targetVersions: session.targetVersions,
         unavailableReferences: session.unavailableReferences,
@@ -41239,6 +41334,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? identical(_active, session.source)
           : _ownerOfView(session.source) != null) &&
       _workspaceRoot == session.workspace &&
+      (session.typeScriptProvider == null ||
+          _typescript.navigationKeyIsCurrent(session.typeScriptProvider!)) &&
       session.source.uri == session.sourceUri &&
       session.source.doc.version == session.sourceVersion;
 
@@ -41520,6 +41617,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   };
 
   SignatureHelpProvider? _signatureProvider(OpenDoc? doc) {
+    if (_typescript.supportsNavigation(doc)) {
+      return const (supported: true, triggers: ['(', ',', '<'], retriggers: [')']);
+    }
     if (doc == null || !doc.lspAttached) return null;
     try {
       return doc.doc.core.lsp.signatureHelpProvider(doc.id);
@@ -41537,7 +41637,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !_disposing &&
         identical(_signatureHelp, session) &&
         identical(_active, doc) &&
-        doc.lspAttached &&
+        (doc.lspAttached || session.typeScriptProvider != null) &&
+        _typescript.navigationKey(doc) == session.typeScriptProvider &&
         doc.uri == session.uri &&
         _documentLanguage(doc) == session.language &&
         _quickOpenWorkspaceGeneration == session.workspaceGeneration &&
@@ -41565,7 +41666,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (continuing) _dismissSignatureHelp();
       return;
     }
-    if (!doc.lspAttached ||
+    if ((!doc.lspAttached && !_typescript.supportsNavigation(doc)) ||
         (!_signatureHelpEnabled(doc) &&
             !(continuing && previous!.allowDisabled))) {
       if (continuing) _dismissSignatureHelp();
@@ -41608,7 +41709,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _invokeSignatureHelp() async {
     final doc = _active;
-    if (doc == null || !doc.lspAttached || doc.inputWindow.hasComposition) {
+    if (doc == null || _signatureProvider(doc)?.supported != true ||
+        doc.inputWindow.hasComposition) {
       return;
     }
     _flushInput(doc);
@@ -41630,11 +41732,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final previous = _signatureHelp;
+    final typeScriptProvider = _typescript.navigationKey(doc);
     final sameDocument =
         previous != null &&
         identical(previous.editor, doc) &&
         previous.uri == doc.uri &&
         previous.language == _documentLanguage(doc) &&
+        previous.typeScriptProvider == typeScriptProvider &&
         previous.workspaceGeneration == _quickOpenWorkspaceGeneration;
     final retained = sameDocument
         ? previous.snapshot ?? previous.previous
@@ -41657,6 +41761,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       allowDisabled: allowDisabled,
       previous: retained,
       previousSelection: retainedSelection,
+      typeScriptProvider: typeScriptProvider,
+      manualSignatureLabel: sameDocument ? previous.manualSignatureLabel : null,
     );
     _signatureHelp = session;
     if (trigger == SignatureHelpTrigger.invoked) {
@@ -41680,16 +41786,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final doc = session.editor;
     SignatureHelpSnapshot? result;
     try {
-      result = await doc.doc.core.lsp.signatureHelp(
-        doc.id,
-        session.caret,
-        trigger: trigger,
-        character: character,
-        retrigger: retrigger,
-        previous: session.previous,
-        previousSelection: session.previousSelection,
-        isCurrent: current,
-      );
+      result = session.typeScriptProvider != null
+          ? await _typescript.navigationSignature(
+              doc, session.caret, session.version,
+              trigger: trigger,
+              character: character,
+              retrigger: retrigger,
+              selectedLabel: session.manualSignatureLabel,
+              isCurrent: current,
+            )
+          : await doc.doc.core.lsp.signatureHelp(
+              doc.id,
+              session.caret,
+              trigger: trigger,
+              character: character,
+              retrigger: retrigger,
+              previous: session.previous,
+              previousSelection: session.previousSelection,
+              isCurrent: current,
+            );
     } on AlulaException {
       // An unavailable language service clears the pending view.
     }
@@ -41702,6 +41817,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     session.snapshot = result;
     session.selected = result.activeSignature;
+    if (!result.signatures.any((item) => item.label == session.manualSignatureLabel)) {
+      session.manualSignatureLabel = null;
+    }
     _showSignatureHelp(session);
   }
 
@@ -41769,6 +41887,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     session.selected = next % count;
+    session.manualSignatureLabel = signature.signatures[session.selected!].label;
     _signatureHelpEntry?.markNeedsBuild();
   }
 
@@ -41796,6 +41915,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       hover.editor.uri == hover.uri &&
       hover.editor.doc.version == hover.version &&
       _quickOpenWorkspaceGeneration == hover.workspaceGeneration &&
+      _typescript.navigationKey(hover.editor) == hover.typeScriptProvider &&
       !hover.editor.inputWindow.hasComposition;
 
   int _editorHoverMilliseconds(OpenDoc doc, String setting) {
@@ -41919,6 +42039,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _quickOpenWorkspaceGeneration,
       offset,
       anchor,
+      typeScriptProvider: _typescript.navigationKey(doc),
       preferAbove: _languageEditingSetting(doc, 'editor.hover.above') != false,
       sticky: _languageEditingSetting(doc, 'editor.hover.sticky') != false,
       pinned: pinned,
@@ -42057,13 +42178,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final doc = hover.editor;
     if (hover.parts.isNotEmpty && current()) _publishEditorHover(hover);
     HoverResult? result;
-    if (doc.lspAttached && current()) {
+    if ((doc.lspAttached || hover.typeScriptProvider != null) && current()) {
       try {
-        result = await doc.doc.core.lsp.hover(
-          doc.id,
-          hover.offset,
-          isCurrent: current,
-        );
+        result = hover.typeScriptProvider != null
+            ? await _typescript.navigationHover(doc, hover.offset, hover.version, current)
+            : await doc.doc.core.lsp.hover(
+                doc.id,
+                hover.offset,
+                isCurrent: current,
+              );
       } on AlulaException {
         // Local diagnostics stay available when the language process fails.
       }
@@ -59743,7 +59866,7 @@ typedef _OutlineTarget = ({
   String? uri,
   int version,
   int workspace,
-  int? providerId,
+  Object? providerId,
   bool remote,
 });
 
@@ -60501,6 +60624,8 @@ class _SignatureHelpSession {
     required this.allowDisabled,
     required this.previous,
     required this.previousSelection,
+    required this.typeScriptProvider,
+    required this.manualSignatureLabel,
   });
 
   final OpenDoc editor;
@@ -60512,6 +60637,8 @@ class _SignatureHelpSession {
   final bool allowDisabled;
   final SignatureHelpSnapshot? previous;
   final int? previousSelection;
+  final _TypeScriptNavigationKey? typeScriptProvider;
+  String? manualSignatureLabel;
   SignatureHelpSnapshot? snapshot;
   int? selected;
 }
@@ -60527,6 +60654,7 @@ class _EditorHoverSession {
     required this.preferAbove,
     required this.sticky,
     required this.pinned,
+    required this.typeScriptProvider,
   });
 
   final OpenDoc editor;
@@ -60537,6 +60665,7 @@ class _EditorHoverSession {
   final Rect anchor;
   final bool preferAbove;
   final bool sticky;
+  final _TypeScriptNavigationKey? typeScriptProvider;
   bool pinned;
   bool loading = true;
   List<EditorHoverPart> parts = const [];
@@ -61558,6 +61687,7 @@ class _DefinitionPeekSession {
     required this.workspace,
     required this.entries,
     this.targetVersions,
+    this.typeScriptProvider,
     this.unavailableReferences = 0,
     this.kind = LocationPeekKind.definition,
     required this.explicitPeek,
@@ -61576,6 +61706,7 @@ class _DefinitionPeekSession {
   final String? workspace;
   final List<DefinitionPeekEntry> entries;
   final _LocationVersions? targetVersions;
+  final _TypeScriptNavigationKey? typeScriptProvider;
   final int unavailableReferences;
   final LocationPeekKind kind;
   final bool explicitPeek;
