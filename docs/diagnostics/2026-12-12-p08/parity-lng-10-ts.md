@@ -27,4 +27,4 @@ bash init.sh
 
 原生夹具实例的取消请求号为 11，收到 `requestCompleted` 事件的 `body.request_seq=11`，恢复后代次从 1 变为 2。Windows 原生夹具由 mem-probe 以 0.25 秒间隔观察，Private Bytes 峰值 46.8 MiB，结束时 0 个进程。空工作台 Release 基线峰值为 204.7 MiB，夹具与基线属于不同运行场景。[Release 基线](../../baselines/2026-10-26/alula-w2-empty.md) · 本地记录 `E:/temp/alula-426-native-test.log`、`E:/temp/alula-426-flutter-target.log`、`E:/temp/alula-426-memory.json`。
 
-每根最多 128 份打开文档，每份镜像最多 256 Ki UTF-16 单元；每会话最多 32 个在途请求，写队列为 16 项，帧上限 2 MiB，事件缓存上限 1 MiB，保留最近 128 条协议元数据。崩溃后的自动重试每次工作区打开期间最多一次，可手动重启。Linux 和 macOS 的原生夹具由 CI 执行；两平台桌面手测、ARM64 本机实测和同场景 Release 内存待补。tsconfig/jsconfig、版本选择、类型获取及后续编辑能力见 P08 后续子票。
+每根最多 128 份打开文档，每份镜像最多 256 Ki UTF-16 单元。每会话最多 32 个在途请求，写队列为 16 项，帧上限 2 MiB，事件缓存上限 1 MiB，保留最近 128 条协议元数据。崩溃后的自动重试每次工作区打开期间最多一次，可手动重启。Windows 和 Linux 的 Rust CI 执行原生夹具，Linux 的 Flutter CI 执行工作台夹具。macOS 发布任务验证归档中的运行时。macOS 原生协议、Linux 和 macOS 的桌面手测、ARM64 本机实测与同场景 Release 内存待补。tsconfig/jsconfig、版本选择、类型获取及后续编辑能力见 P08 后续子票。
