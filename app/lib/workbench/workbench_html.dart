@@ -74,6 +74,14 @@ extension _WorkbenchHtml on _WorkbenchPageState {
         for (final source in sources) {'base': source.base, 'name': source.name}
       ],
       'autoClosingTags': settings.getValue('html.autoClosingTags') == true,
+      'validate': {
+        'scripts': settings.getValue('html.validate.scripts') != false,
+        'styles': settings.getValue('html.validate.styles') != false,
+      },
+      'css': {
+        'validate': settings.getValue('css.validate') != false,
+        if (settings.getValue('css.lint') case final Map value) 'lint': value,
+      },
       'format': {
         for (final name in const [
           'enable',

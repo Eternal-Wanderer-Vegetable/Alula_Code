@@ -3,22 +3,36 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
+import { getCSSLanguageService } from 'vscode-css-languageservice';
 import { FileType, getLanguageService, newHTMLDataProvider } from 'vscode-html-languageservice';
 import { URI, Utils } from 'vscode-uri';
+import { getDocumentRegions } from './embedded_regions.mjs';
+import {
+  resolveScriptCompletion, scriptCompletions, scriptDiagnostics, verifyEmbeddedJavaScript,
+} from './embedded_javascript.mjs';
 
-if (process.argv[2] === '--verify') process.exit(0);
+if (process.argv[2] === '--verify') {
+  verifyEmbeddedJavaScript();
+  process.exit(0);
+}
 
 const connection = createConnection(process.stdin, process.stdout);
 const documents = new TextDocuments(TextDocument);
 const maximumSources = 32;
 const maximumSourceBytes = 1024 * 1024;
 const modelCache = new Map();
+const embeddedCache = new Map();
+const defaultOptions = Object.freeze({});
+const validationTimers = new Map();
+const dataProblems = new Map();
+const embeddedProblems = new Map();
 const optionsByDocument = new Map();
 const dataCache = new Map();
 const problemsByDocument = new Map();
 let workspacePath;
 let workspaceUri;
 let service;
+let cssService;
 let activeProviders;
 let configureQueue = Promise.resolve();
 
@@ -86,15 +100,18 @@ connection.onInitialize(async params => {
   workspaceUri = params.rootUri ? URI.parse(params.rootUri) : undefined;
   workspacePath = workspaceUri?.scheme === 'file'
     ? await realpath(fileURLToPath(workspaceUri.toString())) : undefined;
-  service = getLanguageService({ clientCapabilities: params.capabilities, fileSystemProvider });
+  const serviceOptions = { clientCapabilities: params.capabilities, fileSystemProvider };
+  service = getLanguageService(serviceOptions);
+  cssService = getCSSLanguageService(serviceOptions);
   return {
     capabilities: {
       positionEncoding: 'utf-16',
       textDocumentSync: TextDocumentSyncKind.Incremental,
       ...(params.capabilities.textDocument?.completion?.completionItem?.snippetSupport
-        ? { completionProvider: { triggerCharacters: ['.', ':', '<', '"', '=', '/'] } }
+        ? { completionProvider: { resolveProvider: true, triggerCharacters: ['.', ':', '<', '"', '=', '/'] } }
         : {}),
       hoverProvider: true,
+      colorProvider: true,
       linkedEditingRangeProvider: true,
       documentFormattingProvider: true,
       documentRangeFormattingProvider: true,
@@ -110,6 +127,82 @@ function parsedDocument(doc) {
   const model = service.parseHTMLDocument(doc);
   modelCache.set(doc.uri, { version: doc.version, model });
   return model;
+}
+
+function embeddedModel(doc) {
+  const cached = embeddedCache.get(doc.uri);
+  if (cached?.version === doc.version) return cached;
+  if (embeddedCache.size >= 10) embeddedCache.delete(embeddedCache.keys().next().value);
+  const model = { version: doc.version, regions: getDocumentRegions(service, doc) };
+  embeddedCache.set(doc.uri, model);
+  return model;
+}
+
+function embeddedStyles(model) {
+  if (!model.css) {
+    const css = model.regions.getEmbeddedDocument('css');
+    model.css = { css, stylesheet: cssService.parseStylesheet(css) };
+  }
+  return model.css;
+}
+
+function inEmbeddedMode(model, languageId, range) {
+  return model.regions.getLanguageAtPosition(range.start) === languageId &&
+    model.regions.getLanguageRanges(range).every(region => region.languageId === languageId);
+}
+
+function publishProblems(doc, version) {
+  if (documents.get(doc.uri) !== doc || doc.version !== version) return;
+  const settings = optionsByDocument.get(doc.uri) ?? defaultOptions;
+  const custom = dataProblems.get(doc.uri);
+  const embedded = embeddedProblems.get(doc.uri);
+  const diagnostics = [
+    ...(custom?.settings === settings ? custom.diagnostics : []),
+    ...(embedded?.version === version && embedded.settings === settings ? embedded.diagnostics : []),
+  ];
+  const state = JSON.stringify([version, diagnostics]);
+  if (problemsByDocument.get(doc.uri) === state) return;
+  problemsByDocument.set(doc.uri, state);
+  return connection.sendDiagnostics({ uri: doc.uri, version, diagnostics });
+}
+
+function scheduleValidation(doc) {
+  clearTimeout(validationTimers.get(doc.uri));
+  const version = doc.version;
+  const timer = setTimeout(async () => {
+    validationTimers.delete(doc.uri);
+    if (documents.get(doc.uri) !== doc || doc.version !== version) return;
+    const settings = optionsByDocument.get(doc.uri) ?? defaultOptions;
+    const diagnostics = [];
+    try {
+      if (doc.languageId === 'html') {
+        const model = embeddedModel(doc);
+        const languages = model.regions.getLanguagesInDocument();
+        if (languages.includes('css') && settings.validate?.styles !== false) {
+          const { css, stylesheet } = embeddedStyles(model);
+          diagnostics.push(...cssService.doValidation(css, stylesheet, settings.css)
+            .filter(problem => inEmbeddedMode(model, 'css', problem.range)));
+        }
+        for (const languageId of ['javascript', 'typescript']) {
+          if (!languages.includes(languageId) || settings.validate?.scripts === false ||
+              (languageId === 'typescript' && settings.validate)) continue;
+          for (const script of model.regions.getEmbeddedDocuments(languageId)) {
+            diagnostics.push(...scriptDiagnostics(script)
+              .filter(problem => inEmbeddedMode(model, languageId, problem.range)));
+          }
+        }
+      }
+    } catch (error) {
+      connection.console.error(`HTML diagnostics for ${doc.uri}: ${error.message}`);
+    }
+    embeddedProblems.set(doc.uri, { version, settings, diagnostics });
+    try {
+      await publishProblems(doc, version);
+    } catch (error) {
+      connection.console.error(`HTML failed to publish diagnostics for ${doc.uri}: ${error.message}`);
+    }
+  }, 250);
+  validationTimers.set(doc.uri, timer);
 }
 
 async function loadData(source) {
@@ -155,6 +248,7 @@ async function loadData(source) {
 }
 
 async function runWithData(doc, settings, action) {
+  const version = doc.version;
   const next = configureQueue.then(async () => {
     const providers = [];
     const errors = [];
@@ -167,12 +261,10 @@ async function runWithData(doc, settings, action) {
         errors.push(`HTML custom data ${typeof source === 'string' ? source : source?.name}: ${error.message}`);
       }
     }
-    const problemState = JSON.stringify([errors.length ? doc.version : null, errors]);
-    if (problemState !== problemsByDocument.get(doc.uri) && documents.get(doc.uri) === doc) {
-      problemsByDocument.set(doc.uri, problemState);
-      await connection.sendDiagnostics({
-        uri: doc.uri,
-        version: doc.version,
+    if (documents.get(doc.uri) === doc && doc.version === version &&
+        (optionsByDocument.get(doc.uri) ?? defaultOptions) === settings) {
+      dataProblems.set(doc.uri, {
+        settings,
         diagnostics: errors.map(message => ({
           range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
           severity: 2,
@@ -180,6 +272,7 @@ async function runWithData(doc, settings, action) {
           message,
         })),
       });
+      await publishProblems(doc, version);
     }
     if (!activeProviders || providers.length !== activeProviders.length ||
         providers.some((provider, index) => provider !== activeProviders[index])) {
@@ -197,10 +290,17 @@ connection.onDidChangeConfiguration(({ settings }) => {
   if (!doc) return;
   const options = settings.html ?? {};
   optionsByDocument.set(doc.uri, options);
+  scheduleValidation(doc);
   void runWithData(doc, options, () => {}).catch(error => connection.console.error(error.message));
 });
 
+documents.onDidChangeContent(({ document }) => scheduleValidation(document));
 documents.onDidClose(({ document }) => {
+  clearTimeout(validationTimers.get(document.uri));
+  validationTimers.delete(document.uri);
+  dataProblems.delete(document.uri);
+  embeddedProblems.delete(document.uri);
+  embeddedCache.delete(document.uri);
   modelCache.delete(document.uri);
   optionsByDocument.delete(document.uri);
   if (problemsByDocument.delete(document.uri)) {
@@ -211,7 +311,17 @@ documents.onDidClose(({ document }) => {
 connection.onCompletion(({ textDocument, position }) => {
   const doc = documents.get(textDocument.uri);
   if (!doc) return null;
-  const settings = optionsByDocument.get(doc.uri) ?? {};
+  const settings = optionsByDocument.get(doc.uri) ?? defaultOptions;
+  const model = embeddedModel(doc);
+  const languageId = model.regions.getLanguageAtPosition(position);
+  if (languageId === 'css') {
+    const { css, stylesheet } = embeddedStyles(model);
+    return cssService.doComplete2(css, position, stylesheet, contextFor(doc.uri), settings.css?.completion);
+  }
+  if (languageId === 'javascript' || languageId === 'typescript') {
+    return scriptCompletions(model.regions.getEmbeddedDocument(languageId), position);
+  }
+  if (languageId !== 'html') return { isIncomplete: true, items: [] };
   return runWithData(doc, settings, () => service.doComplete2(
     doc, position, parsedDocument(doc), contextFor(doc.uri), {
       ...settings.suggest,
@@ -221,10 +331,42 @@ connection.onCompletion(({ textDocument, position }) => {
   ));
 });
 
+connection.onCompletionResolve(item => {
+  const { languageId, uri, version, offset } = item.data ?? {};
+  if (languageId !== 'javascript' && languageId !== 'typescript') return item;
+  const doc = documents.get(uri);
+  if (!doc || doc.version !== version || !Number.isSafeInteger(offset) || offset < 0) return item;
+  return resolveScriptCompletion(embeddedModel(doc).regions.getEmbeddedDocument(languageId), item);
+});
+
+connection.onDocumentColor(({ textDocument }) => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc) return [];
+  const model = embeddedModel(doc);
+  if (!model.regions.getLanguagesInDocument().includes('css')) return [];
+  const { css, stylesheet } = embeddedStyles(model);
+  return cssService.findDocumentColors(css, stylesheet)
+    .filter(color => inEmbeddedMode(model, 'css', color.range));
+});
+
+connection.onColorPresentation(({ textDocument, color, range }) => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc) return [];
+  const model = embeddedModel(doc);
+  if (!inEmbeddedMode(model, 'css', range)) return [];
+  const { css, stylesheet } = embeddedStyles(model);
+  return cssService.getColorPresentations(css, stylesheet, color, range);
+});
+
 connection.onHover(({ textDocument, position }) => {
   const doc = documents.get(textDocument.uri);
   if (!doc) return null;
-  const settings = optionsByDocument.get(doc.uri) ?? {};
+  const settings = optionsByDocument.get(doc.uri) ?? defaultOptions;
+  const model = embeddedModel(doc);
+  if (model.regions.getLanguageAtPosition(position) === 'css') {
+    const { css, stylesheet } = embeddedStyles(model);
+    return cssService.doHover(css, position, stylesheet, settings.css?.hover);
+  }
   return runWithData(doc, settings, () =>
     service.doHover(doc, position, parsedDocument(doc), settings.hover));
 });
