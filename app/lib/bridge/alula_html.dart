@@ -1,0 +1,26 @@
+part of 'alula_core.dart';
+
+extension AlulaHtmlLanguage on AlulaLsp {
+  void configureHtml(int id, String settingsJson) =>
+      _check(_core._ffi.htmlConfigureJson(id, settingsJson));
+}
+
+Future<List<DocumentLink>?> readLspDocumentLinks(int id, int version) =>
+    Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      final raw = ffi.documentLinksJson(id, version);
+      _check(raw);
+      final result = jsonDecode(raw) as Map<String, Object?>;
+      final items = result['links'] as List<Object?>?;
+      return items
+          ?.cast<Map<String, Object?>>()
+          .map((row) => DocumentLink(
+                version: version,
+                uri: row['uri'] as String,
+                isWeb: row['isWeb'] as bool,
+                startUtf16: row['startUtf16'] as int,
+                endUtf16: row['endUtf16'] as int,
+              ))
+          .toList(growable: false);
+    });

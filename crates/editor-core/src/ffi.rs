@@ -48,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 100;
+pub const ALULA_ABI_VERSION: u32 = 101;
 
 #[path = "ffi_tsserver.rs"]
 pub mod tsserver;
@@ -363,6 +363,8 @@ static PENDING_INLAY_HINT_COMMANDS: OnceLock<Mutex<HashMap<u64, PendingDefinitio
 
 #[path = "ffi_document_colors.rs"]
 mod document_colors;
+#[path = "ffi_html.rs"]
+mod html;
 static PENDING_DOCUMENT_COLORS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_COLOR_PRESENTATIONS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
     OnceLock::new();
@@ -2851,7 +2853,12 @@ pub unsafe extern "C" fn alula_lsp_start(
         if registry_lock().version_of(id).is_none() {
             return to_c_ptr(json!({"ok": true, "attached": false}).to_string());
         }
-        let known = match crate::language_services::attach_lsp_for_workspace(id, &root, &cmd) {
+        let known = match crate::language_services::attach_lsp_for_workspace(
+            id,
+            &root,
+            &cmd,
+            crate::language_services::ServiceFamily::Default,
+        ) {
             Ok(known) => known,
             Err(error) => return err_json("SpawnFailed", json!(error)),
         };
@@ -2907,7 +2914,11 @@ pub unsafe extern "C" fn alula_lsp_attach_running(id: u64, root: *const c_char) 
             Ok(root) => root,
             Err(error) => return error,
         };
-        let attached = crate::language_services::attach_running_lsp_for_workspace(id, root);
+        let attached = crate::language_services::attach_running_lsp_for_workspace(
+            id,
+            root,
+            crate::language_services::ServiceFamily::Default,
+        );
         to_c_ptr(json!({"ok": true, "attached": attached}).to_string())
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_attach_running")))
@@ -2924,7 +2935,10 @@ pub unsafe extern "C" fn alula_lsp_workspace_status(root: *const c_char) -> *mut
             Ok(root) => root,
             Err(error) => return error,
         };
-        let status = crate::language_services::lsp_workspace_status(root);
+        let status = crate::language_services::lsp_workspace_status(
+            root,
+            crate::language_services::ServiceFamily::Default,
+        );
         to_c_ptr(json!({"ok": true, "service": status}).to_string())
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_workspace_status")))
@@ -5815,7 +5829,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 100);
+        assert_eq!(alula_abi_version(), 101);
     }
 
     #[test]

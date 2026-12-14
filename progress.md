@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-12 / feat-030 HTML 标签、属性和链接语言服务（Issue #438）
+
+- ABI 101 接入锁定的 HTML 语言服务，核对标准和自定义标签、属性及值、片段、悬浮、相对链接、数据刷新和进程回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-html.md)
+
 ### P08 LNG-11 / feat-030 JS-TS 格式化与语义装饰（Issue #437）
 
 - ABI 100 接通原生格式编辑、语义词元、CodeLens 和行内提示，复验资源设置、项目切换、点击定位和编辑后刷新。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsdecor.md)

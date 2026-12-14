@@ -1148,6 +1148,40 @@ class AlulaFfi {
     }
   }
 
+  late final _htmlWorkspace = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>)>(
+      'alula_lsp_html_workspace');
+  late final _htmlConfigure = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_html_configure');
+  late final _documentLinks = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint64),
+      Pointer<Utf8> Function(int, int)>('alula_lsp_document_links');
+
+  String htmlWorkspaceJson(int id, String root, String request) {
+    final rootPointer = root.toNativeUtf8();
+    final requestPointer = request.toNativeUtf8();
+    try {
+      return _takeJson(_htmlWorkspace(id, rootPointer, requestPointer));
+    } finally {
+      malloc.free(rootPointer);
+      malloc.free(requestPointer);
+    }
+  }
+
+  String htmlConfigureJson(int id, String settings) {
+    final pointer = settings.toNativeUtf8();
+    try {
+      return _takeJson(_htmlConfigure(id, pointer));
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
+  String documentLinksJson(int id, int version) =>
+      _takeJson(_documentLinks(id, version));
+
   String lspStartJson(int id, String workspaceRoot, String cmdJson) {
     final r = workspaceRoot.toNativeUtf8();
     final c = cmdJson.toNativeUtf8();

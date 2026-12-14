@@ -42,6 +42,7 @@ pub use semantic_tokens::{
     SemanticTokenQuery,
 };
 mod document_colors;
+mod document_links;
 mod inlay_hints;
 pub use document_colors::{default_document_colors, DocumentColor};
 pub use document_symbols::extract_document_symbols;

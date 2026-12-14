@@ -68,7 +68,14 @@ pub(crate) struct WorkspaceLanguageStatus {
     retry_after_ms: u64,
 }
 
-type Services = HashMap<String, Arc<WorkspaceService>>;
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum ServiceFamily {
+    Default,
+    Html,
+}
+
+type ServiceKey = (ServiceFamily, String);
+type Services = HashMap<ServiceKey, Arc<WorkspaceService>>;
 static SERVICES: OnceLock<Mutex<Services>> = OnceLock::new();
 
 fn services() -> MutexGuard<'static, Services> {
@@ -78,14 +85,15 @@ fn services() -> MutexGuard<'static, Services> {
         .unwrap_or_else(|error| error.into_inner())
 }
 
-fn key(root: &str) -> String {
-    if cfg!(windows) {
+fn key(root: &str, family: ServiceFamily) -> ServiceKey {
+    let normalized = if cfg!(windows) {
         root.replace('\\', "/")
             .trim_end_matches('/')
             .to_ascii_lowercase()
     } else {
         root.trim_end_matches('/').to_string()
-    }
+    };
+    (family, normalized)
 }
 
 pub(crate) fn retire_path_diagnostics(path: &str) {
@@ -110,7 +118,7 @@ fn remaining_ms(until: Instant) -> u64 {
         .max(1)
 }
 
-fn service_to_start(key: &str) -> Result<Arc<WorkspaceService>, StartError> {
+fn service_to_start(key: &ServiceKey) -> Result<Arc<WorkspaceService>, StartError> {
     let mut entries = services();
     if let Some(existing) = entries.get(key) {
         return Ok(Arc::clone(existing));
@@ -127,7 +135,7 @@ fn service_to_start(key: &str) -> Result<Arc<WorkspaceService>, StartError> {
         return Err(StartError::new("语言服务工作区数量已达上限"));
     }
     let service = Arc::new(WorkspaceService::default());
-    entries.insert(key.to_string(), Arc::clone(&service));
+    entries.insert(key.clone(), Arc::clone(&service));
     Ok(service)
 }
 
@@ -254,7 +262,7 @@ fn stop_server(server: &Arc<LspServer>) -> Result<(), String> {
 
 /// Start or reuse the supervised service for one workspace root.
 pub fn lsp_start_for_workspace(root: &str, command: &[String]) -> Result<Arc<LspServer>, String> {
-    service_to_start(&key(root))
+    service_to_start(&key(root, ServiceFamily::Default))
         .and_then(|service| service.start(root, command))
         .map_err(|error| error.message)
 }
@@ -263,8 +271,9 @@ pub(crate) fn attach_lsp_for_workspace(
     id: u64,
     root: &str,
     command: &[String],
+    family: ServiceFamily,
 ) -> Result<bool, StartError> {
-    let service = service_to_start(&key(root))?;
+    let service = service_to_start(&key(root, family))?;
     let server = service.start(root, command)?;
     let state = service.lock();
     if !matches!(&state.phase, Phase::Running(current, _) if Arc::ptr_eq(current, &server)) {
@@ -277,8 +286,8 @@ pub(crate) fn attach_lsp_for_workspace(
     Ok(attached)
 }
 
-pub(crate) fn attach_running_lsp_for_workspace(id: u64, root: &str) -> bool {
-    let Some(service) = services().get(&key(root)).cloned() else {
+pub(crate) fn attach_running_lsp_for_workspace(id: u64, root: &str, family: ServiceFamily) -> bool {
+    let Some(service) = services().get(&key(root, family)).cloned() else {
         return false;
     };
     let state = service.lock();
@@ -295,7 +304,11 @@ pub(crate) fn attach_running_lsp_for_workspace(id: u64, root: &str) -> bool {
 /// Close the service and remove its retry state. Other roots do not wait on
 /// this tree's handshake or its bounded forced shutdown.
 pub fn lsp_shutdown_for_workspace(root: &str) -> Result<bool, String> {
-    let key = key(root);
+    shutdown_service(root, ServiceFamily::Default)
+}
+
+pub(crate) fn shutdown_service(root: &str, family: ServiceFamily) -> Result<bool, String> {
+    let key = key(root, family);
     let Some(service) = services().get(&key).cloned() else {
         return Ok(false);
     };
@@ -310,8 +323,8 @@ pub fn lsp_shutdown_for_workspace(root: &str) -> Result<bool, String> {
     result.map(|()| true)
 }
 
-pub(crate) fn lsp_workspace_status(root: &str) -> WorkspaceLanguageStatus {
-    let service = services().get(&key(root)).cloned();
+pub(crate) fn lsp_workspace_status(root: &str, family: ServiceFamily) -> WorkspaceLanguageStatus {
+    let service = services().get(&key(root, family)).cloned();
     let (state, retry_after_ms) =
         service
             .as_ref()
