@@ -256,6 +256,7 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
+part 'workbench_document_links.dart';
 part 'workbench_stylesheet.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
@@ -30316,9 +30317,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final doc in _allDocs) {
       if (doc._shared.lspRoot == root) {
         doc._shared.lspRoot = null;
-        if (root.html) {
-          doc._shared.htmlLinks = const [];
-          doc._shared.htmlLinksSource = null;
+        if (root.supportsNativeDocumentLinks) {
+          doc._shared.nativeDocumentLinks = const [];
+          doc._shared.nativeDocumentLinksSource = null;
         }
         _editorSyntaxRequests.release(doc);
         _semanticTokensByDoc.remove(doc.id);
@@ -30829,11 +30830,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syntaxRefreshTimers[docId] = Timer(const Duration(milliseconds: 80), () {
       _syntaxRefreshTimers.remove(docId);
       if (!mounted) return;
-      if (doc._shared.lspRoot?.html == true) {
-        unawaited(_refreshHtmlLinks(doc));
-      } else {
-        unawaited(_refreshSemanticTokens(docId));
+      final root = doc._shared.lspRoot;
+      if (root?.supportsNativeDocumentLinks == true) {
+        unawaited(_refreshNativeDocumentLinks(doc));
       }
+      if (root?.html != true) unawaited(_refreshSemanticTokens(docId));
     });
   }
 
@@ -43084,15 +43085,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (caret < 0) return;
     final version = source.doc.version;
     final uri = source.uri;
-    if (source._shared.lspRoot?.html == true) await _refreshHtmlLinks(source);
+    final language = _documentLanguage(source);
+    if (source._shared.lspRoot?.supportsNativeDocumentLinks == true) {
+      await _refreshNativeDocumentLinks(source);
+    }
     if (!mounted ||
         _disposing ||
         source._shared.closed ||
         source.doc.version != version ||
-        source.uri != uri) {
+        source.uri != uri ||
+        _documentLanguage(source) != language) {
       return;
     }
-    final link = _htmlLinkAt(source, caret) ?? source.doc.linkAt(caret);
+    final link = _nativeDocumentLinkAt(source, caret) ?? source.doc.linkAt(caret);
     if (link != null) await _followEditorLink(source, link);
   }
 
@@ -56060,7 +56065,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 syntaxTokenColor: _tokenColor,
                                 syntaxTokenStyle: syntaxTokenStyle,
                                 rangeDecorations: rangeDecorations,
-                                documentLinkAt: (offset) => _htmlLinkAt(active, offset),
+                                documentLinkAt: (offset) => _nativeDocumentLinkAt(active, offset),
                                 canHoverFileLink: (link) =>
                                     link.isWeb ||
                                     _localFileLinkPath(active, link) != null,
@@ -61158,9 +61163,9 @@ class _SharedOpenDocState {
   TextFileOptions savedFileOptions;
   _LanguageServiceKey? lspRoot;
   String? htmlSettings;
-  List<DocumentLink> htmlLinks = const [];
-  ({String uri, int version})? htmlLinksSource;
-  Future<void>? htmlLinkRequest;
+  List<DocumentLink> nativeDocumentLinks = const [];
+  ({String uri, int version, String language})? nativeDocumentLinksSource;
+  Future<void>? nativeDocumentLinkRequest;
   bool dirtyDisk;
   DiskDocumentState diskState;
   bool conflictBaselineKnown;

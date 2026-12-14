@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-13 / feat-030 样式定义、引用和重命名（Issue #442）
+
+- 接通原生三方言定义、引用和链接，验证作用域、无目标空态、冲突改名与撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-cssnav.md)
+
 ### P08 LNG-13 / feat-030 CSS、SCSS、LESS 样式服务（Issue #441）
 
 - ABI 103 核对三方言原生补全、悬浮、规则诊断和双根数据。验证配置切换、无效数据回退、同根复用和关根回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-css.md)
