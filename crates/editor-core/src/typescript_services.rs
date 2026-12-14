@@ -134,17 +134,25 @@ pub(crate) fn server_for_workspace(
     let key = (owner, root.to_owned());
     if let Some(workspace) = services.get(&key).and_then(Weak::upgrade) {
         if workspace.server.is_alive() {
-            if workspace.server.sdk_directory() != sdk {
-                return Err("close the current TypeScript SDK session before switching".into());
-            }
-            if workspace
-                .leases
-                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |leases| {
-                    (leases != 0).then_some(leases + 1)
-                })
-                .is_ok()
-            {
-                return Ok(TsWorkspaceLease(workspace));
+            let mut leases = workspace.leases.load(Ordering::Acquire);
+            while leases != 0 {
+                match workspace.leases.compare_exchange_weak(
+                    leases,
+                    leases + 1,
+                    Ordering::AcqRel,
+                    Ordering::Acquire,
+                ) {
+                    Ok(_) => {
+                        let lease = TsWorkspaceLease(workspace);
+                        if lease.server.sdk_directory() != sdk {
+                            return Err(
+                                "close the current TypeScript SDK session before switching".into(),
+                            );
+                        }
+                        return Ok(lease);
+                    }
+                    Err(current) => leases = current,
+                }
             }
         }
         workspace.server.shutdown();
