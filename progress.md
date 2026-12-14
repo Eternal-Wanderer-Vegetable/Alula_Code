@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-09 / feat-030 行内提示与局部刷新（Issue #422）
+
+- ABI 85 接入可见范围的类型、参数提示和按需解析。Windows 夹具核对长行、缩放和原文位置，验证复制、跳转、编辑、撤销、迟到结果与关闭。rust-analyzer 类型提示的实际编辑通过临时项目编译。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-inlay.md)
+
 ### P08 LNG-09 / feat-030 可见范围的 CodeLens（Issue #421）
 
 - ABI 84 在工作台接入范围、按需命令解析和版本化执行。Windows 夹具核对 1,600 行的视口请求、折叠、键鼠、刷新、开关与释放，真实 rust-analyzer 接受列表请求并返回空结果。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-lens.md)

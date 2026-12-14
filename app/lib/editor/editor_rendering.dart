@@ -393,13 +393,14 @@ double editorGutterWidth({
 /// line breaks from EditableText input).
 double editorUnwrappedTextWidth({
   required String text,
+  TextSpan? textSpan,
   required TextStyle style,
   required TextScaler textScaler,
   required TextDirection textDirection,
   EdgeInsets padding = EdgeInsets.zero,
 }) {
   final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: textSpan ?? TextSpan(text: text, style: style),
     textDirection: textDirection,
     textScaler: textScaler,
   )..layout();

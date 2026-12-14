@@ -72,6 +72,7 @@ import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
 import '../editor/editor_code_lens.dart';
+import '../editor/editor_inlay_hints.dart';
 import '../editor/language_formatting.dart';
 import '../editor/language_provider_registry.dart';
 import '../editor/line_diff.dart';
@@ -39106,6 +39107,160 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  EditorInlayProvider? _inlayHintProviderFor(OpenDoc doc) {
+    if (!doc.lspAttached || doc._shared.closed) return null;
+    final enabled = _languageEditingSetting(doc, 'editor.inlayHints.enabled');
+    final mode = switch (enabled) {
+      false || 'off' => EditorInlayMode.off,
+      'onUnlessPressed' => EditorInlayMode.onUnlessPressed,
+      'offUnlessPressed' => EditorInlayMode.offUnlessPressed,
+      _ => EditorInlayMode.on,
+    };
+    if (mode == EditorInlayMode.off) return null;
+    final lsp = doc.doc.core.lsp;
+    final status = lsp.inlayHintStatus(doc.id);
+    if (status == null) return null;
+    final version = doc.doc.version;
+    final uri = doc.uri;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        !doc._shared.closed &&
+        _allDocViews.contains(doc) &&
+        doc.lspAttached &&
+        doc.doc.version == version &&
+        doc.uri == uri &&
+        doc.inputWindow.pendingText == null &&
+        !doc.inputWindow.hasComposition &&
+        _languageEditingSetting(doc, 'editor.inlayHints.enabled') == enabled &&
+        lsp.inlayHintStatus(doc.id) == status;
+
+    Future<Map<String, Object?>?> request(
+      InlayHintOperation operation,
+      Map<String, Object?> arguments,
+      Future<void> cancellation,
+    ) async {
+      if (!current()) return null;
+      final result = await lsp.inlayHintRequest(
+        doc.id,
+        operation,
+        version: version,
+        generation: status.generation,
+        revision: status.revision,
+        cancelSignal: cancellation,
+        arguments: arguments,
+      );
+      return current() ? result : null;
+    }
+
+    final length = _languageEditingSetting(
+      doc,
+      'editor.inlayHints.maximumLength',
+    );
+    final size = _languageEditingSetting(doc, 'editor.inlayHints.fontSize');
+    final family = _languageEditingSetting(doc, 'editor.inlayHints.fontFamily');
+    return EditorInlayProvider(
+      source: (
+        version: version,
+        generation: status.generation,
+        revision: status.revision,
+      ),
+      mode: mode,
+      maximumLength: length is int && length >= 0 ? length : 43,
+      fontSize: size is num && size >= 5 && size <= 100
+          ? size.toDouble()
+          : null,
+      fontFamily: family is String && family.trim().isNotEmpty ? family : null,
+      navigationWithAlt:
+          _languageEditingSetting(doc, 'editor.multiCursorModifier') ==
+          'ctrlCmd',
+      isCurrent: current,
+      read: (range, cancellation) async {
+        final targets = _locationTargetVersions();
+        final reply = await request(InlayHintOperation.list, {
+          'start': range.$1,
+          'end': range.$2,
+        }, cancellation);
+        final items = reply?['hints'] as List<Object?>?;
+        return items
+            ?.map(
+              (item) => EditorInlayHint(
+                item as Map<String, Object?>,
+                targetVersions: targets,
+              ),
+            )
+            .toList(growable: false);
+      },
+      resolve: (hint, cancellation) async {
+        final token = hint.token;
+        if (token == null) return hint;
+        final targets = _locationTargetVersions();
+        final reply = await request(InlayHintOperation.resolve, {
+          'token': token,
+        }, cancellation);
+        final item = reply?['hint'];
+        return item is Map<String, Object?>
+            ? EditorInlayHint(item, targetVersions: targets)
+            : null;
+      },
+      navigate: (hint, part, cancellation) async {
+        if (!current()) return;
+        try {
+          if (part.target case final target?) {
+            await _navigateToDefinition(
+              doc,
+              hint.offset,
+              DefinitionTarget(
+                uri: target['uri'] as String,
+                line: target['line'] as int,
+                character: target['character'] as int,
+                endLine: target['endLine'] as int,
+                endCharacter: target['endCharacter'] as int,
+              ),
+              selectRange: true,
+              navigationLabel: '行内提示',
+              targetVersions: hint.targetVersions as _LocationVersions?,
+            );
+          } else if (part.command case final command?
+              when command['command'] is String) {
+            await request(InlayHintOperation.execute, {
+              'command': command['command'],
+              'arguments': command['arguments'] ?? const [],
+            }, cancellation);
+          }
+        } on AlulaException catch (error) {
+          if (current()) {
+            setState(() => _statusDetail = '行内提示操作失败：${error.detail}');
+          }
+        }
+      },
+      accept: (hint) {
+        if (!current() || doc.doc.readOnly || hint.edits.isEmpty) return;
+        final resource = _formattingResource(doc).toString();
+        try {
+          final edit = WorkspaceEdit.fromLspJson({
+            'changes': {resource: hint.edits},
+          });
+          final document = _workspaceEditSnapshot(doc, uri: resource);
+          _applyFormattingEdits(
+            doc,
+            document,
+            doc.selectionSet,
+            edit.documents.single.edits,
+          );
+        } on WorkspaceEditException catch (error) {
+          if (current()) {
+            setState(() => _statusDetail = '行内提示编辑无效：${error.message}');
+          }
+        } on AlulaException catch (error) {
+          if (current()) {
+            setState(() => _statusDetail = '行内提示编辑失败：${error.detail}');
+          }
+        }
+      },
+    );
+  }
+
   void _formatAfterTyping(OpenDoc doc, RustTextInputDelta delta) {
     if (doc._shared.pendingSave != null ||
         doc.doc.readOnly ||
@@ -41853,7 +42008,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ) {
     view.clearPendingOvertypeInput();
     _pendingDefinitionPointers.remove(event.pointer);
-    if (event.buttons != kPrimaryButton) return;
+    if (event.buttons != kPrimaryButton ||
+        view.inputFieldKey.currentState?.inlayHintAt(event.position) == true) {
+      return;
+    }
     if (identical(_definitionPeek?.source, view)) {
       final box = _definitionPeekBodyKey.currentContext?.findRenderObject();
       if (box is RenderBox &&
@@ -54577,6 +54735,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 key: active.inputFieldKey,
                                 inputWindow: active.inputWindow,
                                 codeLensProvider: _codeLensProviderFor(active),
+                                inlayHintProvider: _inlayHintProviderFor(active),
                                 codeLensFontSize: switch (_languageEditingSetting(active, 'editor.codeLensFontSize')) {
                                   final num size when size >= 5 && size <= 100 => size.toDouble(),
                                   _ => null,

@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 84;
+pub const ALULA_ABI_VERSION: u32 = 85;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -347,6 +347,14 @@ static PENDING_CODE_LENS_RESOLVES: OnceLock<Mutex<HashMap<u64, PendingDefinition
 static PENDING_CODE_LENS_COMMANDS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
     OnceLock::new();
 
+#[path = "ffi_inlay_hints.rs"]
+mod inlay_hints;
+static PENDING_INLAY_HINT_LISTS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_INLAY_HINT_RESOLVES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
+    OnceLock::new();
+static PENDING_INLAY_HINT_COMMANDS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
+    OnceLock::new();
+
 #[path = "ffi_formatting.rs"]
 mod formatting;
 static PENDING_FORMATTING: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
@@ -497,6 +505,9 @@ enum LocationQuery {
     CodeLensList,
     CodeLensResolve,
     CodeLensExecute,
+    InlayHintList,
+    InlayHintResolve,
+    InlayHintExecute,
     Formatting,
     References,
     Hierarchy,
@@ -553,6 +564,17 @@ impl LocationQuery {
                     .lock()
                     .unwrap_or_else(|poisoned| poisoned.into_inner())
             }
+            Self::InlayHintList | Self::InlayHintResolve | Self::InlayHintExecute => {
+                let store = match self {
+                    Self::InlayHintList => &PENDING_INLAY_HINT_LISTS,
+                    Self::InlayHintResolve => &PENDING_INLAY_HINT_RESOLVES,
+                    _ => &PENDING_INLAY_HINT_COMMANDS,
+                };
+                store
+                    .get_or_init(|| Mutex::new(HashMap::new()))
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+            }
             Self::Formatting => PENDING_FORMATTING
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
@@ -588,6 +610,9 @@ impl LocationQuery {
                 "CodeActionFailed"
             }
             Self::CodeLensList | Self::CodeLensResolve | Self::CodeLensExecute => "CodeLensFailed",
+            Self::InlayHintList | Self::InlayHintResolve | Self::InlayHintExecute => {
+                "InlayHintFailed"
+            }
             Self::Formatting => "FormattingFailed",
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
@@ -632,6 +657,9 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::CodeLensList.cancel_matching(matches);
     LocationQuery::CodeLensResolve.cancel_matching(matches);
     LocationQuery::CodeLensExecute.cancel_matching(matches);
+    LocationQuery::InlayHintList.cancel_matching(matches);
+    LocationQuery::InlayHintResolve.cancel_matching(matches);
+    LocationQuery::InlayHintExecute.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -652,6 +680,9 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::CodeLensList.cancel_matching(matches);
     LocationQuery::CodeLensResolve.cancel_matching(matches);
     LocationQuery::CodeLensExecute.cancel_matching(matches);
+    LocationQuery::InlayHintList.cancel_matching(matches);
+    LocationQuery::InlayHintResolve.cancel_matching(matches);
+    LocationQuery::InlayHintExecute.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -670,6 +701,9 @@ fn cancel_all_definitions() {
     LocationQuery::CodeLensList.cancel_matching(|_| true);
     LocationQuery::CodeLensResolve.cancel_matching(|_| true);
     LocationQuery::CodeLensExecute.cancel_matching(|_| true);
+    LocationQuery::InlayHintList.cancel_matching(|_| true);
+    LocationQuery::InlayHintResolve.cancel_matching(|_| true);
+    LocationQuery::InlayHintExecute.cancel_matching(|_| true);
     LocationQuery::Hover.cancel_matching(|_| true);
 }
 
@@ -3827,7 +3861,11 @@ fn queue_location_request(
     requests.retain(|_, request| {
         let shares_document = matches!(
             query,
-            LocationQuery::Hierarchy | LocationQuery::CodeLensList | LocationQuery::CodeLensResolve
+            LocationQuery::Hierarchy
+                | LocationQuery::CodeLensList
+                | LocationQuery::CodeLensResolve
+                | LocationQuery::InlayHintList
+                | LocationQuery::InlayHintResolve
         );
         let superseded = request.document_id == id && !shares_document;
         request.deadline > now && !superseded
@@ -3970,6 +4008,24 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     }
                 }
                 LocationQuery::CodeLensExecute => {}
+                LocationQuery::InlayHintList | LocationQuery::InlayHintResolve => {
+                    let Some(uri) = registry_lock().uri_of(pending.document_id) else {
+                        return status("stale");
+                    };
+                    let (key, result) = if query == LocationQuery::InlayHintList {
+                        ("hints", pending.server.inlay_hints_utf16(&uri, response))
+                    } else {
+                        (
+                            "hint",
+                            pending.server.resolved_inlay_hint_utf16(&uri, response),
+                        )
+                    };
+                    match result {
+                        Ok(value) => reply[key] = value,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    }
+                }
+                LocationQuery::InlayHintExecute => {}
                 LocationQuery::Formatting => {
                     let Some(uri) = registry_lock().uri_of(pending.document_id) else {
                         return status("stale");
@@ -5606,7 +5662,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 84);
+        assert_eq!(alula_abi_version(), 85);
     }
 
     #[test]
