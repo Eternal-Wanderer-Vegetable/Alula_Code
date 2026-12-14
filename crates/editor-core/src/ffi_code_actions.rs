@@ -10,6 +10,8 @@ enum CodeActionRequest {
         start: usize,
         end: usize,
         only: Option<String>,
+        #[serde(default)]
+        automatic: bool,
     },
     Prepare {
         version: u64,
@@ -129,11 +131,16 @@ fn start(id: u64, request: CodeActionRequest) -> *mut c_char {
         None,
         &server,
         || match request {
-            CodeActionRequest::List { start, end, only } => {
+            CodeActionRequest::List {
+                start,
+                end,
+                only,
+                automatic,
+            } => {
                 if start > end || only.as_ref().is_some_and(|kind| kind.len() > 128) {
                     return Err("invalid code action selection or kind".into());
                 }
-                server.code_actions_async(&uri, start, end, version, only.as_deref())
+                server.code_actions_async(&uri, start, end, version, only.as_deref(), automatic)
             }
             CodeActionRequest::Prepare { .. } => server
                 .code_action_resolve_async(action.expect("validated code action"))

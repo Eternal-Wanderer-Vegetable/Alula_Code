@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-09 / feat-030 输入格式化与保存参与者（Issue #420）
+
+- ABI 83 接入输入触发、保存代码操作和格式化。Windows 夹具验证手动、延时和失焦、Git 改动行、哈希、dirty、超时、继续输入及单次撤销。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-save.md)
+
 ### P08 LNG-09 / feat-030 文档和选区格式化（Issue #419）
 
 - 格式化按资源和语言选择实现，支持一次选择及语言默认值。Windows 夹具验证多选区、制表符、BOM/CRLF、光标、过期编辑和撤销，真实 rust-analyzer 验证整篇格式化，ABI 82。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-format.md)

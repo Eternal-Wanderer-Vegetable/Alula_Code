@@ -502,6 +502,10 @@ class AlulaFfi {
       Pointer<Utf8> Function(int)>('alula_references_cancel');
 
 
+  late final Pointer<Utf8> Function(int) _formattingTriggers =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64),
+          Pointer<Utf8> Function(int)>('alula_formatting_triggers');
+
   late final int Function(int) formattingProvider = lib
       .lookupFunction<Uint8 Function(Uint64), int Function(int)>(
         'alula_formatting_provider',
@@ -1252,6 +1256,8 @@ class AlulaFfi {
 
   String definitionCancelJson(int requestId) =>
       _takeJson(_definitionCancel(requestId));
+
+  String formattingTriggersJson(int id) => _takeJson(_formattingTriggers(id));
 
   String formattingStartJson(int id, String request) {
     final data = request.toNativeUtf8();

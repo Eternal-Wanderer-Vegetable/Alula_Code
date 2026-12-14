@@ -1,12 +1,21 @@
 use super::*;
-use editor_lsp::FormattingOptions;
+use editor_lsp::{FormattingOptions, FormattingTarget};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
+struct OnTypeTarget {
+    offset: usize,
+    character: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct FormattingRequest {
     version: u64,
     generation: Option<u64>,
     range: Option<(usize, usize)>,
+    on_type: Option<OnTypeTarget>,
+    timeout_ms: Option<u64>,
     options: FormattingOptions,
 }
 
@@ -19,6 +28,18 @@ pub extern "C" fn alula_formatting_provider(id: u64) -> u8 {
         })
     }))
     .unwrap_or_default()
+}
+
+#[no_mangle]
+pub extern "C" fn alula_formatting_triggers(id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let triggers = registry_lock()
+            .lsp_of(id)
+            .map(|server| server.formatting_trigger_characters())
+            .unwrap_or_default();
+        to_c_ptr(json!({"ok":true,"triggers":triggers}).to_string())
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_formatting_triggers")))
 }
 
 /// # Safety
@@ -59,13 +80,21 @@ pub unsafe extern "C" fn alula_formatting_start(id: u64, request: *const c_char)
             }
             (uri, server, generation)
         };
+        let target = match (request.range, request.on_type) {
+            (None, None) => FormattingTarget::Document,
+            (Some((start, end)), None) => FormattingTarget::Range(start, end),
+            (None, Some(OnTypeTarget { offset, character })) => {
+                FormattingTarget::OnType { offset, character }
+            }
+            _ => return err_json("InvalidArgument", json!("ambiguous formatting target")),
+        };
         match queue_location_request(
             LocationQuery::Formatting,
             (id, request.version, generation),
-            8000,
+            request.timeout_ms.unwrap_or(8000),
             None,
             &server,
-            || server.format_async(&uri, request.range, request.options),
+            || server.format_async(&uri, target, request.options),
         ) {
             Ok(request_id) => to_c_ptr(json!({"ok":true,"requestId":request_id}).to_string()),
             Err(reply) => reply,

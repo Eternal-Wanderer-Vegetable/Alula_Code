@@ -396,6 +396,8 @@ fn main() {
     let symbol_navigation = option.as_deref() == Some(std::ffi::OsStr::new("symbol-navigation"));
     let mut symbol_root = String::new();
     let mut symbol_documents = HashMap::new();
+    let save_list = option.as_deref() == Some(std::ffi::OsStr::new("save-participants"));
+    let mut save_documents = HashMap::<String, String>::new();
     let format_list = option.as_deref() == Some(std::ffi::OsStr::new("format-list"));
     let mut format_documents = HashMap::<String, String>::new();
     let action_list = option.as_deref() == Some(std::ffi::OsStr::new("code-actions"));
@@ -466,11 +468,18 @@ fn main() {
                     "jsonrpc": "2.0",
                     "id": message["id"],
                     "result": {"capabilities": {
-                        "textDocumentSync": 1,
-                        "documentFormattingProvider": format_list,
-                        "documentRangeFormattingProvider": format_list,
+                        "textDocumentSync": if save_list {
+                            json!({"openClose":true,"change":1,"save":{"includeText":true}})
+                        } else { json!(1) },
+                        "documentFormattingProvider": format_list || save_list,
+                        "documentRangeFormattingProvider": format_list || save_list,
+                        "documentOnTypeFormattingProvider": if save_list {
+                            json!({"firstTriggerCharacter":";","moreTriggerCharacter":["}"]})
+                        } else { Value::Null },
                         "codeActionProvider": if action_list {
                             json!({"resolveProvider":true,"codeActionKinds":["quickfix","refactor","source"]})
+                        } else if save_list {
+                            json!({"codeActionKinds":["source.organizeImports"]})
                         } else {
                             json!(false)
                         },
@@ -482,7 +491,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -493,6 +502,8 @@ fn main() {
                             json!({"commands":["alula.fixture.acceptCompletion"]})
                         } else if action_list {
                             json!({"commands":["alula.fixture.afterCodeAction","alula.fixture.failingAction","alula.fixture.sourceAction"]})
+                        } else if save_list {
+                            json!({"commands":["alula.fixture.onSave"]})
                         } else {
                             Value::Null
                         },
@@ -510,6 +521,112 @@ fn main() {
                         }
                     }},
                 }));
+            }
+            "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didSave"
+                if save_list =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                if method != "textDocument/didSave" {
+                    let text = if method == "textDocument/didOpen" {
+                        &params["textDocument"]["text"]
+                    } else {
+                        &params["contentChanges"][0]["text"]
+                    };
+                    save_documents.insert(uri.to_owned(), text.as_str().unwrap().to_owned());
+                }
+            }
+            "textDocument/codeAction" if save_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let text = save_documents.get(uri).map(String::as_str).unwrap_or("");
+                let actions = text
+                    .lines()
+                    .enumerate()
+                    .find_map(|(line, text)| {
+                        let start = text.find("pending")? as u64;
+                        let mut changes = json!({});
+                        changes[uri] = json!([{
+                            "range":symbol_range(line as u64,start,start+7),"newText":"ordered"
+                        }]);
+                        Some(json!([{
+                            "title":"组织保存导入","kind":"source.organizeImports",
+                            "edit":{"changes":changes},
+                            "command":{"title":"记录保存代码操作","command":"alula.fixture.onSave",
+                                "arguments":[uri]}
+                        }]))
+                    })
+                    .unwrap_or_else(|| json!([]));
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":actions}));
+            }
+            "workspace/executeCommand" if save_list => {
+                let params = &message["params"];
+                let uri = params["arguments"][0].as_str().unwrap();
+                let text = save_documents.get(uri).map(String::as_str).unwrap_or("");
+                trace(&trace_path, &format!("{method} {}", json!(text)));
+                let id = &message["id"];
+                if text.contains("// fail command") {
+                    send(
+                        json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":"保存命令失败"}}),
+                    );
+                } else {
+                    send(json!({"jsonrpc":"2.0","id":id,"result":null}));
+                }
+            }
+            "textDocument/formatting"
+            | "textDocument/rangeFormatting"
+            | "textDocument/onTypeFormatting"
+                if save_list =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let text = save_documents.get(uri).map(String::as_str).unwrap_or("");
+                let id = message["id"].clone();
+                if text.contains("// fail formatter") {
+                    send(
+                        json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":"格式器拒绝"}}),
+                    );
+                    continue;
+                }
+                let delayed = method == "textDocument/formatting" && text.contains("// slow");
+                let (start, end) = match method {
+                    "textDocument/onTypeFormatting" => {
+                        let line = params["position"]["line"].as_u64().unwrap();
+                        (line, line)
+                    }
+                    "textDocument/rangeFormatting" => (
+                        params["range"]["start"]["line"].as_u64().unwrap(),
+                        params["range"]["end"]["line"].as_u64().unwrap(),
+                    ),
+                    _ => (0, u64::MAX),
+                };
+                let edits = text
+                    .lines()
+                    .enumerate()
+                    .filter_map(|(line, text)| {
+                        let line = line as u64;
+                        if line < start || line > end {
+                            return None;
+                        }
+                        let column = text.find("   ")? as u64;
+                        Some(json!({"range":symbol_range(line,column,column+3),"newText":" "}))
+                    })
+                    .collect::<Vec<_>>();
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if delayed {
+                        let release = trace_path.with_extension("save-release");
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "late save formatting");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":edits}));
+                });
             }
             "textDocument/didOpen" | "textDocument/didChange" if format_list => {
                 trace(&trace_path, method);

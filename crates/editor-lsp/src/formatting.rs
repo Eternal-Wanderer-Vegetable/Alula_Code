@@ -1,3 +1,4 @@
+use editor_buffer::PositionEncoding;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -14,6 +15,12 @@ pub struct FormattingOptions {
     pub trim_final_newlines: bool,
 }
 
+pub enum FormattingTarget {
+    Document,
+    Range(usize, usize),
+    OnType { offset: usize, character: String },
+}
+
 impl LspServer {
     pub fn formatting_provider(&self, selection: bool) -> bool {
         let key = if selection {
@@ -28,19 +35,54 @@ impl LspServer {
         })
     }
 
+    pub fn formatting_trigger_characters(&self) -> Vec<String> {
+        let Ok(capabilities) = self.shared.server_capabilities.lock() else {
+            return Vec::new();
+        };
+        let Some(options) = capabilities
+            .as_ref()
+            .and_then(|caps| caps.pointer("/capabilities/documentOnTypeFormattingProvider"))
+        else {
+            return Vec::new();
+        };
+        let mut characters = Vec::new();
+        for character in std::iter::once(&options["firstTriggerCharacter"])
+            .chain(
+                options["moreTriggerCharacter"]
+                    .as_array()
+                    .into_iter()
+                    .flatten(),
+            )
+            .filter_map(Value::as_str)
+            .filter(|character| character.chars().count() == 1)
+            .take(32)
+        {
+            if !characters.iter().any(|previous| previous == character) {
+                characters.push(character.to_owned());
+            }
+        }
+        characters
+    }
+
     pub fn format_async(
         &self,
         uri: &str,
-        range: Option<(usize, usize)>,
+        target: FormattingTarget,
         options: FormattingOptions,
     ) -> Result<Option<LspPendingRequest>, String> {
-        if !self.formatting_provider(range.is_some()) {
+        let supported = match &target {
+            FormattingTarget::Document => self.formatting_provider(false),
+            FormattingTarget::Range(..) => self.formatting_provider(true),
+            FormattingTarget::OnType { character, .. } => {
+                self.formatting_trigger_characters().contains(character)
+            }
+        };
+        if !supported {
             return Ok(None);
         }
         let uri = normalize_uri(uri);
         let mut params = json!({"textDocument":{"uri":uri}, "options":options});
-        let method = if let Some((start, end)) = range {
-            let encoding = self.position_encoding();
+        let position = |offset, encoding| {
             let documents = self
                 .shared
                 .documents
@@ -49,20 +91,28 @@ impl LspServer {
             let document = documents
                 .get(&uri)
                 .ok_or("formatting document is unavailable")?;
-            let position = |offset| {
-                document
-                    .buffer
-                    .encoded_position(offset, encoding)
-                    .map(|(line, character)| Position { line, character })
-                    .ok_or("invalid formatting range")
-            };
-            params["range"] = json!(Range {
-                start: position(start)?,
-                end: position(end)?,
-            });
-            "textDocument/rangeFormatting"
-        } else {
-            "textDocument/formatting"
+            document
+                .buffer
+                .encoded_position(offset, encoding)
+                .map(|(line, character)| Position { line, character })
+                .ok_or("invalid formatting range")
+        };
+        let method = match target {
+            FormattingTarget::Document => "textDocument/formatting",
+            FormattingTarget::Range(start, end) => {
+                let encoding = self.position_encoding();
+                params["range"] = json!(Range {
+                    start: position(start, encoding)?,
+                    end: position(end, encoding)?,
+                });
+                "textDocument/rangeFormatting"
+            }
+            FormattingTarget::OnType { offset, character } => {
+                // send_request encodes this standard position field.
+                params["position"] = json!(position(offset, PositionEncoding::Utf16)?);
+                params["ch"] = json!(character);
+                "textDocument/onTypeFormatting"
+            }
         };
         self.send_request(method, params, true).map(Some)
     }
