@@ -71,6 +71,7 @@ import '../editor/configured_indentation.dart';
 import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
+import '../editor/editor_code_lens.dart';
 import '../editor/language_formatting.dart';
 import '../editor/language_provider_registry.dart';
 import '../editor/line_diff.dart';
@@ -831,6 +832,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _hasActiveHierarchyProvider(HierarchyKind.call),
       'editorHasTypeHierarchyProvider': () =>
           _hasActiveHierarchyProvider(HierarchyKind.type),
+      'hasCodeLensProvider': () {
+        final doc = _active;
+        return doc != null && _codeLensStatusFor(doc) != null;
+      },
       'workspaceSearchHasResults': () => _searchMatchCount > 0 &&
           (_searchResultViewKey.currentState?.hasMatches ?? true),
       'explorerFolderFocused': () =>
@@ -3817,6 +3822,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       '关闭类型层级',
       () async => _closeCallHierarchy(),
       enablement: 'typeHierarchyVisible',
+    );
+    reg(
+      'codelens.showLensesInCurrentLine',
+      '编辑器',
+      '显示当前行的 CodeLens 命令',
+      _showCurrentLineCodeLenses,
+      enablement: 'hasCodeLensProvider',
     );
     for (final (command, title, selection, choose, enablement) in const [
       ('editor.action.formatDocument', '格式化文档', false, false,
@@ -38980,6 +38992,120 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
+  ({int generation, int revision, bool resolve})? _codeLensStatusFor(
+    OpenDoc doc,
+  ) {
+    if (!mounted ||
+        _disposing ||
+        doc._shared.closed ||
+        !doc.lspAttached ||
+        _languageEditingSetting(doc, 'editor.codeLens') == false) {
+      return null;
+    }
+    return doc.doc.core.lsp.codeLensStatus(doc.id);
+  }
+
+  EditorCodeLensProvider? _codeLensProviderFor(OpenDoc doc) {
+    final status = _codeLensStatusFor(doc);
+    if (status == null) return null;
+    final version = doc.doc.version;
+    final lsp = doc.doc.core.lsp;
+    bool current() =>
+        _allDocViews.contains(doc) &&
+        _codeLensStatusFor(doc) == status &&
+        doc.doc.version == version &&
+        doc.inputWindow.pendingText == null &&
+        !doc.inputWindow.hasComposition;
+    Future<Map<String, Object?>?> request(
+      CodeLensOperation operation,
+      Future<void> cancelled, {
+      Map<String, Object?>? item,
+    }) async {
+      if (!current()) return null;
+      final result = await lsp.codeLensRequest(
+        doc.id,
+        operation,
+        version: version,
+        generation: status.generation,
+        revision: status.revision,
+        cancelSignal: cancelled,
+        item: item,
+      );
+      return current() ? result : null;
+    }
+
+    return EditorCodeLensProvider(
+      source: (
+        documentId: doc.id,
+        version: version,
+        generation: status.generation,
+        revision: status.revision,
+        resolve: status.resolve,
+      ),
+      isCurrent: current,
+      read: (cancelled) async {
+        final result = await request(CodeLensOperation.list, cancelled);
+        final lenses = result?['lenses'] as List<Object?>?;
+        return lenses
+            ?.map((item) => EditorCodeLens(item as Map<String, Object?>))
+            .toList(growable: false);
+      },
+      resolve: (item, cancelled) async {
+        final result = await request(
+          CodeLensOperation.resolve,
+          cancelled,
+          item: item.json,
+        );
+        final lens = result?['lens'];
+        return lens is Map<String, Object?> ? EditorCodeLens(lens) : null;
+      },
+      execute: (item, cancelled) async {
+        try {
+          final result = await request(
+            CodeLensOperation.execute,
+            cancelled,
+            item: item.command,
+          );
+          if (result == null && current()) {
+            setState(() => _statusDetail = 'CodeLens 命令未完成');
+          }
+        } on AlulaException catch (error) {
+          if (current()) {
+            setState(() => _statusDetail = 'CodeLens 命令失败：${error.detail}');
+          }
+        }
+      },
+    );
+  }
+
+  Future<void> _showCurrentLineCodeLenses() async {
+    final group = _focused;
+    final doc = group.active;
+    final input = doc?.inputFieldKey.currentState;
+    if (doc == null || input == null || _codeLensStatusFor(doc) == null) return;
+    final line = doc.doc.lineBoundary(doc.selection.extentOffset).line;
+    final items = await input.codeLensCommands(line);
+    if (!mounted || _disposing || !identical(_active, doc) || items.isEmpty) {
+      return;
+    }
+    await QuickInput.show(
+      context,
+      hint: '选择当前行的 CodeLens 命令',
+      restoreFocus: _focusNodeFor(group, doc),
+      items: [
+        for (final item in items)
+          QuickItem(
+            label: item.title!,
+            onRun: () async {
+              if (mounted && identical(_active, doc) && input.mounted) {
+                await input.executeCodeLens(item);
+              }
+            },
+          ),
+      ],
+    );
+  }
+
   void _formatAfterTyping(OpenDoc doc, RustTextInputDelta delta) {
     if (doc._shared.pendingSave != null ||
         doc.doc.readOnly ||
@@ -54450,6 +54576,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 child: RustTextInputField(
                                 key: active.inputFieldKey,
                                 inputWindow: active.inputWindow,
+                                codeLensProvider: _codeLensProviderFor(active),
+                                codeLensFontSize: switch (_languageEditingSetting(active, 'editor.codeLensFontSize')) {
+                                  final num size when size >= 5 && size <= 100 => size.toDouble(),
+                                  _ => null,
+                                },
+                                codeLensFontFamily: switch (_languageEditingSetting(active, 'editor.codeLensFontFamily')) {
+                                  final String family when family.trim().isNotEmpty => family,
+                                  _ => null,
+                                },
                                 contextMenuBuilder: (_, state) =>
                                     _buildEditorHierarchyContextMenu(active, state),
                                 tabSize: active.tabSize,

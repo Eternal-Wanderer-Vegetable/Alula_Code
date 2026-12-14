@@ -529,6 +529,30 @@ class AlulaFfi {
         Pointer<Utf8> Function(int)
       >('alula_formatting_cancel');
 
+  late final Pointer<Utf8> Function(int) _codeLensStatus = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64),
+        Pointer<Utf8> Function(int)
+      >('alula_code_lens_status');
+
+  late final Pointer<Utf8> Function(int, Pointer<Utf8>) _codeLensStart = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+        Pointer<Utf8> Function(int, Pointer<Utf8>)
+      >('alula_code_lens_start');
+
+  late final Pointer<Utf8> Function(int, int) _codeLensPoll = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_code_lens_poll');
+
+  late final Pointer<Utf8> Function(int, int) _codeLensCancel = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_code_lens_cancel');
+
   late final int Function(int) codeActionHasProvider = lib
       .lookupFunction<Uint8 Function(Uint64), int Function(int)>(
         'alula_code_action_has_provider',
@@ -1272,6 +1296,24 @@ class AlulaFfi {
 
   void cancelFormatting(int request) {
     _takeJson(_formattingCancel(request));
+  }
+
+  String codeLensStatusJson(int id) => _takeJson(_codeLensStatus(id));
+
+  String codeLensStartJson(int id, String request) {
+    final data = request.toNativeUtf8();
+    try {
+      return _takeJson(_codeLensStart(id, data));
+    } finally {
+      malloc.free(data);
+    }
+  }
+
+  String codeLensPollJson(int request, int operation) =>
+      _takeJson(_codeLensPoll(request, operation));
+
+  void cancelCodeLens(int request, int operation) {
+    _takeJson(_codeLensCancel(request, operation));
   }
 
   String codeActionStartJson(int id, String request) {

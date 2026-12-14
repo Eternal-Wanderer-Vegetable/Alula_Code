@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ import 'package:flutter/services.dart';
 import '../bridge/alula_core.dart';
 import 'bundled_language_editing.dart';
 import 'editor_native_text_drag_drop.dart';
+import 'editor_code_lens.dart';
 import 'editor_folding.dart';
 import 'editor_rendering.dart';
 import 'editor_scroll_controller.dart';
@@ -51,6 +53,7 @@ class _SyntaxTextEditingController extends TextEditingController {
     InlineSpan span,
     double? tabLetterSpacing,
   })? inlineGap;
+  Map<int, ({int end, TextStyle style})> codeLensBreaks = const {};
 
   void configureSyntax({
     required List<Map<String, Object?>> tokens,
@@ -147,7 +150,10 @@ class _SyntaxTextEditingController extends TextEditingController {
     final foldedRanges = _visibleFoldedRanges();
     final configuredGap = inlineGap;
     final gap = configuredGap?.layout.text == text ? configuredGap : null;
-    if (visible.isEmpty && foldedRanges.isEmpty && gap == null) {
+    final lensBreaks = text == _windowText && (!value.composing.isValid || value.composing.isCollapsed)
+        ? codeLensBreaks
+        : const <int, ({int end, TextStyle style})>{};
+    if (visible.isEmpty && foldedRanges.isEmpty && gap == null && lensBreaks.isEmpty) {
       return super.buildTextSpan(
         context: context,
         style: style,
@@ -199,6 +205,12 @@ class _SyntaxTextEditingController extends TextEditingController {
     if (styledSeparator) {
       boundaries.removeWhere((offset) => gapOffset! < offset && offset < gapEnd!);
     }
+    for (final entry in lensBreaks.entries) {
+      boundaries
+        ..add(entry.key)
+        ..add(entry.value.end);
+      if (entry.value.end - entry.key > 1) boundaries.remove(entry.key + 1);
+    }
     final sortedBoundaries = boundaries.toList()..sort();
     final spans = <InlineSpan>[];
     var tokenIndex = 0;
@@ -226,6 +238,10 @@ class _SyntaxTextEditingController extends TextEditingController {
           foldedRanges[foldedIndex].hiddenEndUtf16 >= end;
       if (gap != null && start == gapOffset && !isFolded && !isComposing) {
         spans.add(gap.span);
+        continue;
+      }
+      if (lensBreaks[start] case final lensBreak?) {
+        spans.add(TextSpan(text: text.substring(start, end), style: lensBreak.style));
         continue;
       }
       final tokenStyle = token?.style;
@@ -404,6 +420,9 @@ class RustTextInputField extends StatefulWidget {
     this.canHoverFileLink,
     this.onOpenFileLink,
     this.caretOverlay,
+    this.codeLensProvider,
+    this.codeLensFontSize,
+    this.codeLensFontFamily,
     this.caretOverlayAnchorUtf16,
     this.reserveCaretOverlayLineSpace = false,
     this.caretOverlayHeightInLines,
@@ -462,6 +481,9 @@ class RustTextInputField extends StatefulWidget {
   /// Optional popup positioned beside the local caret and clamped to the
   /// visible editor viewport.
   final Widget? caretOverlay;
+  final EditorCodeLensProvider? codeLensProvider;
+  final double? codeLensFontSize;
+  final String? codeLensFontFamily;
 
   /// Absolute document offset for the overlay. The selection extent is used
   /// when this offset is outside the current bounded input window.
@@ -514,6 +536,7 @@ typedef ColumnSelectionDragChanged = void Function(
 
 class RustTextInputFieldState extends State<RustTextInputField> {
   late _SyntaxTextEditingController _controller;
+  EditorCodeLensController? _codeLenses;
   late TextEditingValue _lastAcceptedValue;
   late FocusNode _focusNode;
   late ScrollController _horizontalScrollController;
@@ -1789,6 +1812,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   @override
   void initState() {
     super.initState();
+    _configureCodeLenses();
     _controller = _SyntaxTextEditingController.fromValue(
       widget.inputWindow.initialValue,
     )
@@ -1806,6 +1830,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   @override
   void didUpdateWidget(covariant RustTextInputField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _configureCodeLenses();
     if (oldWidget.languageId != widget.languageId ||
         oldWidget.preferStructuralFolds != widget.preferStructuralFolds ||
         oldWidget.tabSize != widget.tabSize) {
@@ -2989,6 +3014,149 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     }
   }
 
+  void _configureCodeLenses() {
+    final provider = widget.codeLensProvider;
+    if (provider == null) {
+      _codeLenses?.dispose();
+      _codeLenses = null;
+      return;
+    }
+    final controller = _codeLenses ??= EditorCodeLensController(
+      onChanged: () {
+        if (mounted) setState(() {});
+      },
+    );
+    controller.configure(provider);
+  }
+
+  Future<List<EditorCodeLens>> codeLensCommands(int line) =>
+      _codeLenses?.prepareLine(line) ?? Future.value(const []);
+
+  Future<bool> executeCodeLens(EditorCodeLens item) =>
+      _codeLenses?.execute(item) ?? Future.value(false);
+
+  Map<int, EditorLogicalLine> _codeLensLines(
+    TextEditingValue value,
+    EditorFoldLayout folds,
+  ) {
+    final lenses = _codeLenses;
+    if (lenses == null ||
+        lenses.lines.isEmpty ||
+        value.text != widget.inputWindow.text ||
+        value.composing.isValid && !value.composing.isCollapsed) {
+      return {};
+    }
+    final lines = editorLogicalLines(value.text);
+    return {
+      for (final line in lenses.lines)
+        if (line >= _firstLineNumber &&
+            line - _firstLineNumber < lines.length &&
+            !folds.hiddenLineIndices.contains(line - _firstLineNumber))
+          line: lines[line - _firstLineNumber],
+    };
+  }
+
+  Widget _buildCodeLensRows({
+    required Map<int, EditorLogicalLine> rows,
+    required TextSpan text,
+    required StrutStyle? strut,
+    required TextDirection direction,
+    required TextScaler scaler,
+    required EdgeInsets padding,
+    required double textWidth,
+    required double viewportHeight,
+    required double viewportWidth,
+    required double gutterWidth,
+    required double laneHeight,
+    required TextStyle commandStyle,
+  }) {
+    final controller = _codeLenses!;
+    final painter =
+        TextPainter(
+          text: text,
+          textDirection: direction,
+          textScaler: scaler,
+          textWidthBasis: TextWidthBasis.parent,
+          strutStyle: strut,
+        )..layout(
+          maxWidth: (textWidth - padding.horizontal)
+              .clamp(1, double.infinity)
+              .toDouble(),
+        );
+    final vertical = editorScrollOffset(widget.scrollController);
+    final horizontal = editorScrollOffset(_horizontalScrollController);
+    final visible = <int>{};
+    final children = <Widget>[];
+    try {
+      for (final entry in rows.entries) {
+        final line = entry.value;
+        final source = _controller.text.substring(
+          line.startUtf16,
+          line.contentEndUtf16,
+        );
+        final indent = source.indexOf(RegExp(r'\S'));
+        final caret = painter.getOffsetForCaret(
+          TextPosition(offset: line.startUtf16 + (indent < 0 ? 0 : indent)),
+          Rect.fromLTWH(0, 0, 1, painter.preferredLineHeight),
+        );
+        final top = padding.top + caret.dy - vertical - laneHeight;
+        if (top + laneHeight <= 0 || top >= viewportHeight) continue;
+        visible.add(entry.key);
+        final commands = controller.commandsOnLine(entry.key);
+        if (commands.isEmpty) continue;
+        final start = (caret.dx - horizontal)
+            .clamp(0.0, double.infinity)
+            .toDouble();
+        final left = gutterWidth + padding.left + start;
+        if (left + padding.right >= viewportWidth) continue;
+        children.add(
+          Positioned(
+            key: ValueKey('editor-code-lens-line-${entry.key}'),
+            top: top,
+            left: left,
+            right: padding.right,
+            height: laneHeight,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (index, lens) in commands.indexed) ...[
+                    Flexible(
+                      child: TextButton(
+                        onPressed: () => unawaited(executeCodeLens(lens)),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.only(left: index == 0 ? 0 : 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          textStyle: commandStyle,
+                          foregroundColor: commandStyle.color,
+                        ),
+                        child: Text(
+                          lens.title!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      painter.dispose();
+    }
+    controller.setViewport(visible);
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.hardEdge,
+      children: children,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     _updateLineMetadata();
@@ -3134,7 +3302,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                       RustTextInputField.minimumViewportContentHeight)
                   .clamp(0.0, normalPadding.vertical)
                   .toDouble();
-              final padding = widget.fitTextViewport &&
+              final basePadding = widget.fitTextViewport &&
                       availableInsets < normalPadding.vertical
                   ? normalPadding.copyWith(
                       top: normalPadding.top *
@@ -3143,19 +3311,26 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           availableInsets / normalPadding.vertical,
                     )
                   : normalPadding;
-              final fittedDecoration = padding == normalPadding
-                  ? decoration
-                  : decoration.copyWith(contentPadding: padding);
               final needsBareInput = widget.fitTextViewport &&
                   constraints.maxHeight <
                       RustTextInputField.minimumViewportContentHeight;
-              final fieldDecoration = needsBareInput ? null : fittedDecoration;
               final editorWidth = (constraints.maxWidth - gutterWidth)
                   .clamp(1.0, double.infinity)
                   .toDouble();
               return ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _controller,
                 builder: (context, editingValue, _) {
+                  final lensRows = _codeLensLines(editingValue, foldLayout);
+                  final textSize = textStyle.fontSize ?? 14;
+                  final lensFontSize = widget.codeLensFontSize ?? textSize * 0.9;
+                  final lensHeight = (textScaler.scale(lensFontSize) *
+                          math.max(1.3, textStyle.height ?? 1.3))
+                      .ceilToDouble();
+                  final leadingLens = lensRows.containsKey(_firstLineNumber);
+                  final padding = leadingLens
+                      ? basePadding.copyWith(top: basePadding.top + lensHeight)
+                      : basePadding;
+                  final fieldDecoration = needsBareInput ? null : decoration.copyWith(contentPadding: padding);
                   final contentWidth = widget.wordWrap
                       ? editorWidth
                       : editorUnwrappedTextWidth(
@@ -3219,7 +3394,27 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                     _scheduleCaretOverlayAnchorReveal();
                     _scheduleCaretOverlayUpdate();
                   }
-                  final inlineStrut = gap == null ||
+                  final lensBreaks = <int, ({int end, TextStyle style})>{};
+                  if (lensRows.isNotEmpty) {
+                    final style = _measureInlineSeparatorStyle(
+                        textStyle, textScaler, textDirection, lensHeight);
+                    lensRows.removeWhere((_, line) {
+                      if (line.startUtf16 == 0) return false;
+                      final end = line.startUtf16;
+                      final start = end >= 2 && editingValue.text.codeUnitAt(end - 2) == 13
+                          ? end - 2
+                          : end - 1;
+                      if (style == null ||
+                          gap != null && gap.spanOffset < end && gap.lineBreak + 1 >= start) {
+                        return true;
+                      }
+                      lensBreaks[start] = (end: end, style: style);
+                      return false;
+                    });
+                  }
+                  _controller.codeLensBreaks = lensBreaks;
+                  if (lensRows.isEmpty) _codeLenses?.setViewport(const {});
+                  final inlineStrut = gap == null && lensBreaks.isEmpty ||
                           _controller.hasVisibleFoldedRanges
                       ? null
                       : StrutStyle.fromTextStyle(
@@ -3539,6 +3734,33 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           ],
                         ),
                       ),
+                      if (lensRows.isNotEmpty)
+                        Positioned.fill(
+                          child: AnimatedBuilder(
+                            animation: Listenable.merge([
+                              widget.scrollController,
+                              _horizontalScrollController,
+                            ]),
+                            builder: (context, _) => _buildCodeLensRows(
+                              rows: lensRows,
+                              text: editorTextSpan,
+                              strut: gutterStrut,
+                              direction: textDirection,
+                              scaler: textScaler,
+                              padding: padding,
+                              textWidth: contentWidth,
+                              viewportHeight: constraints.maxHeight,
+                              viewportWidth: constraints.maxWidth,
+                              gutterWidth: gutterWidth,
+                              laneHeight: lensHeight,
+                              commandStyle: TextStyle(
+                                fontSize: lensFontSize,
+                                fontFamily: widget.codeLensFontFamily ?? textStyle.fontFamily,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
                       if (widget.caretOverlay case final overlay?)
                         if (_inlineOverlayRect case final rect?)
                           Positioned(
@@ -3641,6 +3863,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   @override
   void dispose() {
     _detachFileLinkHover(widget.scrollController);
+    _codeLenses?.dispose();
     _stopMouseDrag();
     _stopColumnDrag();
     _listenedCaretVerticalScrollController

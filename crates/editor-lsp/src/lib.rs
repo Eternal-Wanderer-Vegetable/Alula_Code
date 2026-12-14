@@ -21,6 +21,8 @@ use serde::{Deserialize, Serialize};
 
 mod code_actions;
 pub use code_actions::MAX_CODE_ACTION_BYTES;
+mod code_lens;
+pub use code_lens::MAX_CODE_LENS_ITEM_BYTES;
 mod completion;
 pub use completion::{completion_candidates, extract_completion_labels, CompletionTrigger};
 mod connection;
@@ -462,6 +464,7 @@ struct Shared {
     protocol: OnceLock<DocumentProtocol>,
     documents: Mutex<Documents>,
     document_updates: Mutex<()>,
+    code_lens_revision: AtomicU64,
 }
 
 impl Shared {
@@ -473,6 +476,7 @@ impl Shared {
             protocol: OnceLock::new(),
             documents: Mutex::new(Documents::new()),
             document_updates: Mutex::new(()),
+            code_lens_revision: AtomicU64::new(0),
         }
     }
 
@@ -810,6 +814,10 @@ impl LspServer {
             "prepareSupportDefaultBehavior": 1,
             "honorsChangeAnnotations": true
         });
+        params["capabilities"]["textDocument"]["codeLens"] =
+            serde_json::json!({"dynamicRegistration": false});
+        params["capabilities"]["workspace"]["codeLens"] =
+            serde_json::json!({"refreshSupport": true});
         params["capabilities"]["workspace"]["workspaceEdit"] = serde_json::json!({
             "documentChanges": true,
             "resourceOperations": ["create", "rename", "delete"],
@@ -1607,6 +1615,9 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
         // MVP 统一回 null（workspace/diagnostic/refresh、client/registerCapability
         // 等以 null/空 为接受语义的请求均可）。
         if msg.get("method").is_some() && msg.get("id").is_some() {
+            if msg["method"].as_str() == Some("workspace/codeLens/refresh") {
+                shared.code_lens_revision.fetch_add(1, Ordering::AcqRel);
+            }
             let _ = shared.send(&serde_json::json!({
                 "jsonrpc": "2.0", "id": msg["id"], "result": null,
             }));
