@@ -256,6 +256,7 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
+part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
 part 'workbench_typescript_completion.dart';
@@ -1421,6 +1422,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       LanguageCapability<_LspHierarchyProvider>('typeHierarchy');
   late final _hierarchyProviders = _registerHierarchyProviders();
   late final _formatters = _registerFormatters();
+  late final _htmlEditing = _WorkbenchHtmlEditing(this);
   OpenDoc? _autoSaveFocusedDoc;
   ({
     OpenDoc document,
@@ -3682,6 +3684,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     reg('editor.completion', '编辑器', '触发补全', _requestCompletion,
         shortcut: 'Ctrl+Space',
+        enablement: 'editorActive && !editorReadonly');
+    reg('editor.action.linkedEditing', '编辑器', '开始配对编辑',
+        () async => _htmlEditing.refresh(_active, force: true),
         enablement: 'editorActive && !editorReadonly');
     reg(
       'editor.action.marker.nextInFiles',
@@ -10268,7 +10273,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }());
         });
       }
-      if (openedFolder && widget.autoLsp) {
+      final restored = _active;
+      if (restored != null && _languageRootFor(restored)?.html == true) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_disposing && identical(_active, restored)) {
+            unawaited(_ensureLanguageService(restored, allowStart: false));
+          }
+        });
+      } else if (openedFolder && widget.autoLsp) {
         Future<void>.delayed(const Duration(milliseconds: 50), _startLsp);
       }
       if (_workspaceRoot != null && _resourceTimer == null) {
@@ -16867,22 +16879,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         for (final selection in normalized) selection.start,
       ],
     );
+    final primary = normalized.first;
+    final mirror = normalized.length == 1 && option.id == 'text'
+        ? _htmlEditing.plan(doc, primary.start, primary.end, pasteTexts.first)
+        : null;
     final plans = <({
       int start,
       int end,
       String text,
       String removed,
       int mappedStart,
-      bool primary,
+      int? selectionIndex,
     })>[];
-    final orderedSelections = [
+    final orderedSelections = <({int? index, TextSelection selection, String text})>[
       for (var index = 0; index < normalized.length; index++)
-        (index: index, selection: normalized[index]),
+        (index: index, selection: normalized[index], text: pasteTexts[index]),
+      if (mirror != null)
+        (index: null, selection: TextSelection(
+          baseOffset: mirror.peer.start,
+          extentOffset: mirror.peer.end,
+        ), text: mirror.name),
     ]..sort((a, b) => a.selection.start.compareTo(b.selection.start));
     var shift = 0;
     try {
       for (final entry in orderedSelections) {
-        final index = entry.index;
         final selection = entry.selection;
         final start = selection.start;
         final end = selection.end;
@@ -16890,12 +16910,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         plans.add((
           start: start,
           end: end,
-          text: pasteTexts[index],
+          text: entry.text,
           removed: removed,
           mappedStart: start + shift,
-          primary: index == 0,
+          selectionIndex: entry.index,
         ));
-        shift += pasteTexts[index].length - (end - start);
+        shift += entry.text.length - (end - start);
       }
     } on Object catch (error) {
       if (mounted) setState(() => _statusDetail = 'Paste As 范围读取失败：$error');
@@ -16942,12 +16962,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final orderedAfter = [
       for (final plan in plans)
-        (
-          primary: plan.primary,
-          selection: TextSelection.collapsed(
-            offset: plan.mappedStart + plan.text.length,
+        if (plan.selectionIndex != null)
+          (
+            primary: plan.selectionIndex == 0,
+            selection: TextSelection.collapsed(
+              offset: plan.mappedStart + plan.text.length,
+            ),
           ),
-        ),
     ];
     final primaryIndex = orderedAfter.indexWhere((entry) => entry.primary);
     final afterSelections = List<TextSelection>.unmodifiable([
@@ -16974,6 +16995,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _refreshSiblingViews(doc, forward);
     _onFindTextChanged();
     _syncCommandContext();
+    _htmlEditing.afterPaste(
+      doc,
+      mirror,
+      primarySelection,
+      normalized.length == 1 && primary.isCollapsed ? pasteTexts.first : null,
+    );
     if (mounted) setState(() => _statusDetail = '已粘贴：${option.label}');
     return _lastPasteAsSession = _PasteAsSession(
       documentId: doc.id,
@@ -17890,6 +17917,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _active?.id != doc.id || _disposing) return;
       _updateBreadcrumbSymbolPathsForCurrentDocument();
+      _htmlEditing.refresh(doc);
       setState(() {});
     });
   }
@@ -18813,10 +18841,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _suggestAfterInput(doc, delta);
       _formatAfterTyping(doc, delta);
       _typescript.scheduleClosingTag(doc, delta, owner);
+      _htmlEditing.afterInput(doc, delta, owner);
     }
   }
 
-  void _insertTypeScriptClosingTag(
+  void _insertClosingTag(
     OpenDoc doc,
     int version,
     int offset,
@@ -23276,6 +23305,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _typescript.refresh();
     _configureHtmlDocuments();
+    _htmlEditing.refresh(_active);
     _scheduleLanguageDetection(_active);
     _applyZenConfiguration();
     _applyOpenEditorsSortConfiguration();
@@ -36956,6 +36986,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _dismissSuggestions();
           return KeyEventResult.handled;
         }
+        if (plainEscape && _htmlEditing.dismiss(doc)) {
+          setState(() {});
+          return KeyEventResult.handled;
+        }
         if (!activeHasComposition && !ctrl && !meta && !alt && !shift &&
             identical(_activeSuggestSession?.editor, doc)) {
           if (key == LogicalKeyboardKey.arrowDown && _moveSuggestion(1)) {
@@ -39080,7 +39114,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       requiresTrust: true,
       format: _formatWithTypeScript,
     );
-    for (final formatter in [rustAnalyzer, typeScript, ...widget.formattingProviders]) {
+    final html = LanguageFormatter(
+      id: 'vscode.html-language-features',
+      label: 'HTML 语言功能',
+      selectors: [
+        LanguageDocumentSelector(languageId: 'html', scheme: 'file'),
+        LanguageDocumentSelector(languageId: 'handlebars', scheme: 'file'),
+      ],
+      supportsSelection: true,
+      requiresTrust: true,
+      format: _formatWithLanguageServer,
+    );
+    for (final formatter in [
+      rustAnalyzer, typeScript, html, ...widget.formattingProviders,
+    ]) {
       for (final (selection, capability) in [
         (false, _documentFormatting),
         (true, _selectionFormatting),
@@ -39096,10 +39143,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           selector: formatter.selectors,
           origin: LanguageProviderOrigin.additional,
           requiresTrust: formatter.requiresTrust,
-          isEnabled: identical(formatter, rustAnalyzer)
+          isEnabled: identical(formatter, rustAnalyzer) ||
+                  identical(formatter, html)
               ? (context) {
                   final doc = context.document;
                   if (!doc.lspAttached) return false;
+                  if (identical(formatter, html) &&
+                      (doc._shared.lspRoot?.html != true ||
+                          context.readSetting?.call('html.format.enable') ==
+                              false)) {
+                    return false;
+                  }
                   final support = doc.doc.core.lsp.formattingProvider(doc.id);
                   return selection
                       ? support.selection
@@ -46337,6 +46391,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _shutdownLspWorkspace() {
     _typescript.close();
+    _htmlEditing.close();
     for (final root in _languageRootsAttempted.toList()) {
       _retireLanguageService(root);
     }
@@ -55798,6 +55853,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ...findDecorations,
       ...diagnosticDecorations,
       ...workspaceSearchDecorations,
+      ..._htmlEditing.decorations(
+        active,
+        WorkbenchColors.of(context)['editor.linkedEditingBackground'],
+      ),
     ];
     final crossWindowSelection = active.crossWindowSelection;
     if (crossWindowSelection != null) {
@@ -56076,7 +56135,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                           ) ??
                                           _handleCrossWindowTextInput(
                                             active, oldValue, newValue,
-                                          ),
+                                          ) ??
+                                          _htmlEditing.input(active, oldValue, newValue),
                                   shouldOvertypeInput: (insertedText) =>
                                       active.consumeOvertypeInput(
                                     insertedText,

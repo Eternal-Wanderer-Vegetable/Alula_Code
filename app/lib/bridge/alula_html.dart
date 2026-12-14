@@ -24,3 +24,20 @@ Future<List<DocumentLink>?> readLspDocumentLinks(int id, int version) =>
               ))
           .toList(growable: false);
     });
+
+enum HtmlEditingOperation { linkedRanges, closingTag }
+
+Future<Object?> readHtmlEditing(
+  int id,
+  int version,
+  int offsetUtf16,
+  HtmlEditingOperation operation,
+) =>
+    Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      final raw =
+          ffi.htmlEditingJson(id, version, offsetUtf16, operation.index);
+      _check(raw);
+      return (jsonDecode(raw) as Map<String, Object?>)['result'];
+    });

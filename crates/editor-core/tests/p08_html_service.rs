@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::Path;
 
+use editor_buffer::{PositionEncoding, TextBuffer};
 use editor_lsp::{normalize_uri, path_to_uri, LspServer};
 use serde_json::{json, Value};
 
@@ -9,6 +10,26 @@ fn label<'a>(items: &'a Value, name: &str) -> Option<&'a Value> {
         .as_array()?
         .iter()
         .find(|item| item["label"].as_str() == Some(name))
+}
+
+fn apply_formatting_edit(source: &str, edits: &Value) -> String {
+    assert_eq!(edits.as_array().unwrap().len(), 1);
+    let edit = &edits[0];
+    let buffer = TextBuffer::open(source);
+    let offset = |position: &Value| {
+        buffer
+            .offset_at_encoded_position(
+                position["line"].as_u64().unwrap(),
+                position["character"].as_u64().unwrap(),
+                PositionEncoding::Utf16,
+            )
+            .unwrap()
+    };
+    let start = offset(&edit["range"]["start"]);
+    let end = offset(&edit["range"]["end"]);
+    let mut utf16: Vec<_> = source.encode_utf16().collect();
+    utf16.splice(start..end, edit["newText"].as_str().unwrap().encode_utf16());
+    String::from_utf16(&utf16).unwrap()
 }
 
 #[test]
@@ -116,4 +137,133 @@ fn native_html_completion_hover_links_and_custom_data_refresh() {
         .any(|item| item.message.contains("HTML custom data html-data.json")));
     server.shutdown().unwrap();
     assert!(!server.is_alive());
+}
+
+#[test]
+#[ignore = "requires the pinned Node runtime and npm ci in scripts/html-language-server"]
+fn native_html_linked_ranges_auto_close_and_range_formatting() {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let runtime =
+        repo.join("app/native/tsserver")
+            .join(if cfg!(windows) { "node.exe" } else { "node" });
+    let script = repo.join("scripts/html-language-server/server.mjs");
+    let root = tempfile::tempdir().unwrap();
+    let uri =
+        normalize_uri(&path_to_uri(root.path().join("index.html").to_str().unwrap()).unwrap());
+    let server = LspServer::spawn(
+        root.path().to_str().unwrap(),
+        &[
+            runtime.to_string_lossy().into_owned(),
+            script.to_string_lossy().into_owned(),
+        ],
+    )
+    .unwrap();
+    let text = "\u{feff}<div>\r\n😀<div class=\"q\">x</div>\r\n</div>\r\n<!-- <div>comment</div> -->\r\n<br>\r\n<section>";
+    let buffer = editor_buffer::TextBuffer::open(text);
+    server.did_open(&uri, "html", 1, text).unwrap();
+    let offset = |needle: &str| text.split_once(needle).unwrap().0.encode_utf16().count();
+    let inner_start = offset("div class");
+    let inner_end = offset("div>\r\n</div>");
+    assert_eq!(
+        server
+            .html_linked_editing(&uri, &buffer, inner_start + 1)
+            .unwrap(),
+        json!({"ranges":[[inner_start, inner_start + 3],[inner_end, inner_end + 3]]})
+    );
+    assert_eq!(
+        server
+            .html_linked_editing(&uri, &buffer, offset("div>comment") + 1)
+            .unwrap(),
+        Value::Null
+    );
+    assert_eq!(
+        server
+            .html_linked_editing(&uri, &buffer, offset("br>") + 1)
+            .unwrap(),
+        Value::Null
+    );
+    assert_eq!(
+        server
+            .html_closing_tag(&uri, &buffer, offset("br>") + 3)
+            .unwrap(),
+        Value::Null
+    );
+    assert_eq!(
+        server
+            .html_closing_tag(&uri, &buffer, text.encode_utf16().count())
+            .unwrap(),
+        "$0</section>"
+    );
+    let slash = "<section>\n</";
+    server.did_change_full(&uri, 2, slash).unwrap();
+    assert_eq!(
+        server
+            .html_closing_tag(&uri, &editor_buffer::TextBuffer::open(slash), slash.len())
+            .unwrap(),
+        "section>"
+    );
+    server
+        .configure_html_document(&uri, json!({"autoClosingTags": false}))
+        .unwrap();
+    assert_eq!(
+        server
+            .html_closing_tag(&uri, &editor_buffer::TextBuffer::open(slash), slash.len())
+            .unwrap(),
+        Value::Null
+    );
+
+    let source = "<aside>before</aside>\n<section id=\"x\"\n title=\"y\"><!--keep--><p>value</p></section>\n<footer>after</footer>\n";
+    let formatted =
+        "<section id=\"x\"\n         title=\"y\"><!--keep-->\n  <p>value</p>\n</section>";
+    server.did_change_full(&uri, 3, source).unwrap();
+    server
+        .configure_html_document(
+            &uri,
+            json!({
+                "format": {"enable": true, "wrapAttributes": "force-aligned", "extraLiners": ""}
+            }),
+        )
+        .unwrap();
+    let options = json!({"tabSize":2,"insertSpaces":true,"insertFinalNewline":false});
+    let document = server
+        .request(
+            "textDocument/formatting",
+            json!({"textDocument":{"uri":uri},"options":options}),
+            3000,
+        )
+        .unwrap();
+    assert_eq!(
+        apply_formatting_edit(source, &document),
+        format!("<aside>before</aside>\n{formatted}\n<footer>after</footer>")
+    );
+    let selection = server
+        .request(
+            "textDocument/rangeFormatting",
+            json!({
+                "textDocument":{"uri":uri},
+                "options":options,
+                "range":{"start":{"line":1,"character":0},"end":{"line":3,"character":0}}
+            }),
+            3000,
+        )
+        .unwrap();
+    assert_eq!(selection[0]["range"]["start"]["line"], 2);
+    assert_eq!(
+        apply_formatting_edit(source, &selection),
+        format!("<aside>before</aside>\n{formatted}\n<footer>after</footer>\n")
+    );
+    server
+        .configure_html_document(&uri, json!({"format":{"enable":false}}))
+        .unwrap();
+    assert_eq!(
+        server
+            .request(
+                "textDocument/formatting",
+                json!({"textDocument":{"uri":uri},"options":options}),
+                3000
+            )
+            .unwrap(),
+        json!([])
+    );
+    server.shutdown().unwrap();
 }

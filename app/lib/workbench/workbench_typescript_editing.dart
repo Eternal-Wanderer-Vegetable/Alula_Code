@@ -185,7 +185,7 @@ extension _WorkbenchTypeScriptEditing on _WorkbenchTypeScript {
               window.text.startsWith(closing, insertion)) {
             return;
           }
-          _workbench._insertTypeScriptClosingTag(
+          _workbench._insertClosingTag(
             doc,
             delta.version,
             offset,

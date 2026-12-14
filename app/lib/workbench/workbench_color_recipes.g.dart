@@ -140,6 +140,7 @@ const workbenchColorRecipes = <String, List<Object?>>{
   'toolbar.activeBackground': [['lightness','toolbar.hoverBackground',-0.1],['lightness','toolbar.hoverBackground',0.1],null,null],
   'editor.selectionBackground': [[11392767,1],[2510712,1],[15987992,1],[1002117,1]],
   'editor.inactiveSelectionBackground': [['alpha','editor.selectionBackground',0.5],['alpha','editor.selectionBackground',0.5],['alpha','editor.selectionBackground',0.7],['alpha','editor.selectionBackground',0.5]],
+  'editor.linkedEditingBackground': [[16711680,0.3],[16711680,0.3],[16711680,0.3],[16777215,1]],
   'editorCursor.foreground': [[0,1],[11448237,1],[16777215,1],[1002117,1]],
   'editorMultiCursor.secondary.foreground': ['editorCursor.foreground','editorCursor.foreground','editorCursor.foreground','editorCursor.foreground'],
   'editorGutter.background': ['editor.background','editor.background','editor.background','editor.background'],
