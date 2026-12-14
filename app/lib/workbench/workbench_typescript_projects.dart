@@ -147,7 +147,14 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
           }
           return null;
         }
-        await Future<void>.delayed(const Duration(milliseconds: 18));
+        final delay = Completer<bool>();
+        late final Timer poll;
+        poll = Timer(const Duration(milliseconds: 18), () {
+          _projectPolls.remove(poll);
+          delay.complete(true);
+        });
+        _projectPolls[poll] = delay;
+        if (!await delay.future) break;
       }
     } on AlulaException catch (error) {
       debugPrint('TypeScript project request $command: $error');
