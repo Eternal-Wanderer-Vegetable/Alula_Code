@@ -42,6 +42,17 @@ Future<void> stopTypeScriptWorkspace(int id) => Isolate.run(() {
       _check(ffi.typescript.stop(id));
     });
 
+Future<bool> collectTypeScriptDiagnostics(int id, Map<String, Object?> input) {
+  final request = jsonEncode(input);
+  return Isolate.run(() {
+    final ffi = AlulaFfi(loadAlulaCore());
+    AlulaCore.validateAbiVersion(ffi.abiVersion());
+    return _typeScriptReply(
+            ffi.typescript.collectDiagnostics(id, request))['published'] ==
+        true;
+  });
+}
+
 final class TypeScriptExitSubscription {
   TypeScriptExitSubscription._(this._ffi, this._handle, this._callback);
   final AlulaTsServerFfi _ffi;
@@ -61,6 +72,15 @@ final class AlulaTypeScript {
   final AlulaTsServerFfi _ffi;
 
   int newOwner() => _ffi.newOwner();
+
+  ({int generation, int epoch}) diagnosticTicket(int id,
+      {required bool clear}) {
+    final result = _typeScriptReply(_ffi.diagnosticTicket(id, clear: clear));
+    return (
+      generation: result['generation'] as int,
+      epoch: result['epoch'] as int,
+    );
+  }
 
   Map<String, Object?>? status(int id) =>
       _typeScriptReply(_ffi.status(id))['status'] as Map<String, Object?>?;

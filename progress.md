@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-10 / feat-030 JS-TS 项目诊断（Issue #429）
+
+- ABI 92 接通原生语法、语义、建议和配置诊断。复验默认打开范围、项目范围、连续编辑、移除根、配置修复和关闭验证后的导航。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-tsdiag.md)
+
 ### P08 LNG-10 / feat-030 TypeScript SDK 选择与回退（Issue #428）
 
 - ABI 91 接通版本选择、状态栏和原生版本握手。真实 6.0.3 与 5.3.3 验证配置能力差异、持久化、按根重载和失败进程回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-tsversion.md)

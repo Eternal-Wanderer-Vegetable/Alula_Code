@@ -1,4 +1,5 @@
 use super::*;
+use crate::typescript_services::TsWorkspace;
 use editor_tsserver::{RequestState, ScriptKind, TsExitSubscription, TsServer};
 use std::path::Path;
 
@@ -30,10 +31,14 @@ fn failed(message: impl Into<String>) -> *mut c_char {
     err_json("TypeScriptFailed", json!(message.into()))
 }
 
-fn server(id: u64) -> Option<Arc<TsServer>> {
+fn workspace(id: u64) -> Option<Arc<TsWorkspace>> {
     registry_lock()
         .typescript_document(id)
-        .map(|doc| Arc::clone(&doc.server))
+        .map(|doc| Arc::clone(&doc.workspace))
+}
+
+fn server(id: u64) -> Option<Arc<TsServer>> {
+    workspace(id).map(|workspace| Arc::clone(&workspace.server))
 }
 
 #[no_mangle]
@@ -59,7 +64,7 @@ pub unsafe extern "C" fn alula_tsserver_attach(id: u64, request: *const c_char) 
         if !registry_lock().can_attach_typescript(id) {
             return failed("the TypeScript document is unavailable or exceeds the mirror budget");
         }
-        let server = match crate::typescript_services::server_for_workspace(
+        let workspace = match crate::typescript_services::server_for_workspace(
             attach.owner,
             &attach.root,
             &attach.file,
@@ -69,12 +74,12 @@ pub unsafe extern "C" fn alula_tsserver_attach(id: u64, request: *const c_char) 
             Ok(server) => server,
             Err(error) => return failed(error),
         };
-        if let Err(error) = server.confirm_protocol_version() {
-            server.shutdown();
+        if let Err(error) = workspace.server.confirm_protocol_version() {
+            workspace.server.shutdown();
             return failed(error);
         }
-        let status = server.status();
-        match registry_lock().attach_typescript(id, server, attach.file, kind) {
+        let status = workspace.server.status();
+        match registry_lock().attach_typescript(id, workspace, attach.file, kind) {
             Ok(()) => answer(json!({"ok":true,"status":status})),
             Err(error) => failed(error),
         }
@@ -106,10 +111,11 @@ pub extern "C" fn alula_tsserver_stop(id: u64) -> *mut c_char {
 #[no_mangle]
 pub extern "C" fn alula_tsserver_reload(id: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
-        let Some(service) = server(id) else {
+        let Some(workspace) = workspace(id) else {
             return failed("no TypeScript service attached");
         };
-        match service.reload_projects() {
+        workspace.invalidate_diagnostics(true);
+        match workspace.server.reload_projects() {
             Ok(()) => answer(json!({"ok":true})),
             Err(error) => failed(error),
         }
@@ -158,6 +164,68 @@ pub extern "C" fn alula_tsserver_config_events(id: u64) -> *mut c_char {
     .unwrap_or_else(|_| failed("panic reading TypeScript configuration events"))
 }
 
+#[no_mangle]
+pub extern "C" fn alula_tsserver_diagnostic_ticket(id: u64, clear: u8) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(workspace) = workspace(id) else {
+            return failed("no TypeScript service attached");
+        };
+        let epoch = workspace.invalidate_diagnostics(clear != 0);
+        answer(json!({"ok":true,"epoch":epoch,"generation":workspace.server.generation()}))
+    }))
+    .unwrap_or_else(|_| failed("panic invalidating TypeScript diagnostics"))
+}
+
+/// Collect and publish a bounded, version-fenced diagnostic snapshot off the UI thread.
+///
+/// # Safety
+/// The request must be a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_tsserver_collect_diagnostics(
+    id: u64,
+    request: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let input = match unsafe { read_c_str(request) } {
+            Ok(input) if input.len() <= 32 * 1024 => input,
+            Ok(_) => return failed("TypeScript diagnostics request exceeds the input budget"),
+            Err(error) => return error,
+        };
+        let Ok(request) =
+            serde_json::from_str::<crate::typescript_diagnostics::DiagnosticRequest>(input)
+        else {
+            return failed("invalid TypeScript diagnostics request");
+        };
+        let (workspace, documents) = {
+            let registry = registry_lock();
+            let Some(document) = registry.typescript_document(id) else {
+                return answer(json!({"ok":true,"published":false}));
+            };
+            let workspace = Arc::clone(&document.workspace);
+            if workspace.server.generation() != request.generation
+                || !workspace.diagnostic_ticket_is_current(request.epoch)
+            {
+                return answer(json!({"ok":true,"published":false}));
+            }
+            let documents = registry.typescript_workspace_documents(&workspace);
+            (workspace, documents)
+        };
+        let publications =
+            match crate::typescript_diagnostics::collect(&workspace, &request, documents) {
+                Ok(publications) => publications,
+                Err(_) if !workspace.diagnostic_ticket_is_current(request.epoch) => {
+                    return answer(json!({"ok":true,"published":false}));
+                }
+                Err(error) => return failed(error),
+            };
+        match workspace.publish_diagnostics(request.epoch, publications) {
+            Ok(published) => answer(json!({"ok":true,"published":published})),
+            Err(error) => failed(error),
+        }
+    }))
+    .unwrap_or_else(|_| failed("panic collecting TypeScript diagnostics"))
+}
+
 /// # Safety
 /// The options must be a valid NUL-terminated UTF-8 string.
 #[no_mangle]
@@ -174,10 +242,11 @@ pub unsafe extern "C" fn alula_tsserver_configure_inferred(
         let Ok(options) = serde_json::from_str(input) else {
             return failed("invalid TypeScript compiler options");
         };
-        let Some(service) = server(id) else {
+        let Some(workspace) = workspace(id) else {
             return failed("no TypeScript service attached");
         };
-        match service.configure_inferred_project(options) {
+        workspace.invalidate_diagnostics(true);
+        match workspace.server.configure_inferred_project(options) {
             Ok(()) => answer(json!({"ok":true})),
             Err(error) => failed(error),
         }
@@ -206,13 +275,13 @@ pub unsafe extern "C" fn alula_tsserver_request(id: u64, request: *const c_char)
             return failed("TypeScript request document version has changed");
         }
         request.arguments.insert("file".to_owned(), json!(doc.file));
-        match doc.server.request(
+        match doc.workspace.server.request(
             &request.command,
             serde_json::Value::Object(request.arguments),
             Some((id, request.version)),
         ) {
             Ok(seq) => answer(json!({
-                "ok":true,"seq":seq,"generation":doc.server.generation(),"version":request.version,
+                "ok":true,"seq":seq,"generation":doc.workspace.server.generation(),"version":request.version,
             })),
             Err(error) => failed(error),
         }
@@ -231,15 +300,15 @@ pub extern "C" fn alula_tsserver_poll(
         let registry = registry_lock();
         let Some(doc) = registry
             .typescript_document(id)
-            .filter(|doc| doc.server.generation() == generation)
+            .filter(|doc| doc.workspace.server.generation() == generation)
         else {
             return answer(json!({"ok":true,"result":RequestState::Stale}));
         };
         let scope = Some((id, version));
         let result = if registry.version_of(id) == Some(version) {
-            doc.server.poll(seq, scope)
+            doc.workspace.server.poll(seq, scope)
         } else {
-            let _ = doc.server.cancel(seq, scope);
+            let _ = doc.workspace.server.cancel(seq, scope);
             RequestState::Stale
         };
         answer(json!({"ok":true,"result":result}))

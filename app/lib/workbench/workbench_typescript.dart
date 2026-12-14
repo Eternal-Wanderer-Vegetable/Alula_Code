@@ -5,6 +5,7 @@ final class _WorkbenchTypeScript {
 
   final _WorkbenchPageState _workbench;
   final _attached = <int, TypeScriptDocumentBinding>{};
+  late final _diagnostics = _TypeScriptDiagnostics(this);
   final _exits = <String, (int, TypeScriptExitSubscription)>{};
   final _recoveredRoots = <String>{};
   final _stoppedRoots = <String>{};
@@ -71,7 +72,11 @@ final class _WorkbenchTypeScript {
     _dirty = true;
     _refreshing ??= _reconcile().whenComplete(() {
       _refreshing = null;
-      if (_dirty) refresh();
+      if (_dirty) {
+        refresh();
+      } else {
+        _diagnostics.reconcile();
+      }
     });
   }
 
@@ -184,6 +189,7 @@ final class _WorkbenchTypeScript {
       _exits.remove(root)?.$2.close();
     }
     bridge.detach(id);
+    _diagnostics.forget(root);
     for (final entry in _attached.entries) {
       if (entry.value.root == root) {
         _watchExit(bridge, entry.key, root);
@@ -195,6 +201,7 @@ final class _WorkbenchTypeScript {
   }
 
   void _detachRoot(AlulaTypeScript bridge, String root) {
+    _diagnostics.forget(root);
     _forgetProject(root);
     _forgetSdkStatus(root);
     _exits.remove(root)?.$2.close();
@@ -233,6 +240,7 @@ final class _WorkbenchTypeScript {
       }
     }
     _attached.clear();
+    _diagnostics.close();
     _recoveredRoots.clear();
     _stoppedRoots.clear();
     for (final root in _projectNotices.keys.toList()) {

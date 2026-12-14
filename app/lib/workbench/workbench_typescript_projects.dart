@@ -160,6 +160,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     if (!_available || _attached[doc.id]?.root != root) return;
     try {
       bridge.reloadProjects(doc.id);
+      _diagnostics.schedule(root, force: true);
     } on AlulaException {
       _projectMessage('项目重载失败，请重试。');
       return;

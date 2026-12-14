@@ -1,19 +1,93 @@
 use crate::DocRegistry;
 use editor_buffer::{TextBuffer, TextOp};
+use editor_lsp::{WorkspaceMarkerPublication, WorkspaceMarkerSource};
 use editor_tsserver::{ScriptKind, TsServer};
 use std::collections::BTreeMap;
+use std::ops::Deref;
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 const MAX_WORKSPACES: usize = 64;
 const MAX_OPEN_DOCUMENTS: usize = 128;
 const MAX_MIRROR_UTF16: usize = 256 * 1024;
 
-type WorkspaceServices = BTreeMap<(u64, String), Weak<TsServer>>;
+type WorkspaceServices = BTreeMap<(u64, String), Weak<TsWorkspace>>;
 static SERVICES: OnceLock<Mutex<WorkspaceServices>> = OnceLock::new();
 
-pub(crate) struct TsDocument {
+pub(crate) struct TsWorkspace {
+    pub(crate) root: String,
     pub(crate) server: Arc<TsServer>,
+    pub(crate) markers: WorkspaceMarkerSource,
+    diagnostic_epoch: Mutex<u64>,
+    leases: AtomicUsize,
+}
+
+impl TsWorkspace {
+    pub(crate) fn invalidate_diagnostics(&self, clear: bool) -> u64 {
+        let mut epoch = self
+            .diagnostic_epoch
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        *epoch += 1;
+        if clear {
+            self.markers.clear();
+        }
+        *epoch
+    }
+
+    pub(crate) fn diagnostic_ticket_is_current(&self, epoch: u64) -> bool {
+        self.diagnostic_epoch
+            .lock()
+            .is_ok_and(|current| *current == epoch && self.server.is_alive())
+    }
+
+    pub(crate) fn publish_diagnostics(
+        &self,
+        epoch: u64,
+        publications: Vec<WorkspaceMarkerPublication>,
+    ) -> Result<bool, &'static str> {
+        let current = self
+            .diagnostic_epoch
+            .lock()
+            .map_err(|_| "TypeScript diagnostic epoch is unavailable")?;
+        if *current != epoch || !self.server.is_alive() {
+            return Ok(false);
+        }
+        self.markers.replace(publications)?;
+        Ok(true)
+    }
+
+    fn forget_markers(&self, file: &str) {
+        self.invalidate_diagnostics(false);
+        if let Ok(uri) = crate::typescript_diagnostics::marker_uri(file) {
+            self.markers.discard(&uri);
+        }
+    }
+}
+
+// A pending attach and an attached document both keep the service alive.
+// Diagnostic readers hold the workspace Arc without extending service life.
+pub(crate) struct TsWorkspaceLease(Arc<TsWorkspace>);
+
+impl Deref for TsWorkspaceLease {
+    type Target = Arc<TsWorkspace>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl Drop for TsWorkspaceLease {
+    fn drop(&mut self) {
+        if self.leases.fetch_sub(1, Ordering::AcqRel) == 1 {
+            self.server.shutdown();
+        }
+    }
+}
+
+pub(crate) struct TsDocument {
+    pub(crate) workspace: TsWorkspaceLease,
     pub(crate) file: String,
     kind: ScriptKind,
 }
@@ -25,14 +99,17 @@ impl TsDocument {
         after: &TextBuffer,
         operations: &[TextOp],
     ) -> Result<(), String> {
-        self.server
+        self.workspace.invalidate_diagnostics(false);
+        self.workspace
+            .server
             .change(&self.file, self.kind, before, after, operations)
     }
 }
 
 impl Drop for TsDocument {
     fn drop(&mut self) {
-        let _ = self.server.close(&self.file);
+        let _ = self.workspace.server.close(&self.file);
+        self.workspace.forget_markers(&self.file);
     }
 }
 
@@ -42,12 +119,11 @@ pub(crate) fn server_for_workspace(
     file: &str,
     runtime: &Path,
     sdk: Option<&Path>,
-) -> Result<Arc<TsServer>, String> {
+) -> Result<TsWorkspaceLease, String> {
     if owner == 0
         || !runtime.is_absolute()
         || !Path::new(root).is_absolute()
-        || !Path::new(file).is_absolute()
-        || !Path::new(file).starts_with(Path::new(root))
+        || !crate::typescript_diagnostics::within_root(file, root)
     {
         return Err("the TypeScript document and runtime must be in their configured roots".into());
     }
@@ -56,22 +132,40 @@ pub(crate) fn server_for_workspace(
         .lock()
         .map_err(|_| "TypeScript service registry unavailable")?;
     let key = (owner, root.to_owned());
-    if let Some(server) = services.get(&key).and_then(Weak::upgrade) {
-        if server.is_alive() {
-            if server.sdk_directory() != sdk {
+    if let Some(workspace) = services.get(&key).and_then(Weak::upgrade) {
+        if workspace.server.is_alive() {
+            if workspace.server.sdk_directory() != sdk {
                 return Err("close the current TypeScript SDK session before switching".into());
             }
-            return Ok(server);
+            if workspace
+                .leases
+                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |leases| {
+                    (leases != 0).then_some(leases + 1)
+                })
+                .is_ok()
+            {
+                return Ok(TsWorkspaceLease(workspace));
+            }
         }
-        server.shutdown();
+        workspace.server.shutdown();
     }
-    services.retain(|_, service| service.upgrade().is_some_and(|server| server.is_alive()));
+    services.retain(|_, service| {
+        service
+            .upgrade()
+            .is_some_and(|workspace| workspace.server.is_alive())
+    });
     if services.len() >= MAX_WORKSPACES {
         return Err("TypeScript workspace capacity reached".into());
     }
-    let server = Arc::new(TsServer::spawn(runtime, root, sdk)?);
-    services.insert(key, Arc::downgrade(&server));
-    Ok(server)
+    let workspace = Arc::new(TsWorkspace {
+        root: root.to_owned(),
+        server: Arc::new(TsServer::spawn(runtime, root, sdk)?),
+        markers: WorkspaceMarkerSource::default(),
+        diagnostic_epoch: Mutex::new(0),
+        leases: AtomicUsize::new(1),
+    });
+    services.insert(key, Arc::downgrade(&workspace));
+    Ok(TsWorkspaceLease(workspace))
 }
 
 impl DocRegistry {
@@ -84,34 +178,54 @@ impl DocRegistry {
     pub(crate) fn attach_typescript(
         &mut self,
         id: u64,
-        server: Arc<TsServer>,
+        workspace: TsWorkspaceLease,
         file: String,
         kind: ScriptKind,
     ) -> Result<(), String> {
         let buffer = self.docs.get(&id).ok_or("unknown TypeScript document")?;
         if self.typescript.get(&id).is_some_and(|existing| {
-            Arc::ptr_eq(&existing.server, &server) && existing.file == file && existing.kind == kind
+            Arc::ptr_eq(&existing.workspace, &workspace)
+                && existing.file == file
+                && existing.kind == kind
         }) {
             return Ok(());
         }
         if self
             .typescript
             .iter()
-            .filter(|(other, item)| **other != id && Arc::ptr_eq(&item.server, &server))
+            .filter(|(other, item)| **other != id && Arc::ptr_eq(&item.workspace, &workspace))
             .count()
             >= MAX_OPEN_DOCUMENTS
         {
             return Err("TypeScript open document capacity reached".into());
         }
         self.typescript.remove(&id);
-        server.open(&file, kind, buffer)?;
-        self.typescript
-            .insert(id, TsDocument { server, file, kind });
+        workspace.server.open(&file, kind, buffer)?;
+        workspace.forget_markers(&file);
+        self.typescript.insert(
+            id,
+            TsDocument {
+                workspace,
+                file,
+                kind,
+            },
+        );
         Ok(())
     }
 
     pub(crate) fn typescript_document(&self, id: u64) -> Option<&TsDocument> {
         self.typescript.get(&id)
+    }
+
+    pub(crate) fn typescript_workspace_documents(
+        &self,
+        workspace: &Arc<TsWorkspace>,
+    ) -> Vec<(u64, String, u64)> {
+        self.typescript
+            .iter()
+            .filter(|(_, document)| Arc::ptr_eq(&document.workspace, workspace))
+            .filter_map(|(id, document)| Some((*id, document.file.clone(), self.version_of(*id)?)))
+            .collect()
     }
 
     pub(crate) fn detach_typescript(&mut self, id: u64) -> bool {

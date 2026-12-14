@@ -48,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 91;
+pub const ALULA_ABI_VERSION: u32 = 92;
 
 #[path = "ffi_tsserver.rs"]
 pub mod tsserver;
@@ -3030,6 +3030,19 @@ fn diagnostic_servers(id: u64, owners: &[u64]) -> Vec<Arc<LspServer>> {
         .collect()
 }
 
+fn typescript_marker_sources(
+    id: u64,
+    owners: &[u64],
+) -> Vec<Arc<crate::typescript_services::TsWorkspace>> {
+    let registry = registry_lock();
+    std::iter::once(&id)
+        .chain(owners.iter().take(64))
+        .filter_map(|id| registry.typescript_document(*id))
+        .filter(|document| document.workspace.server.is_alive())
+        .map(|document| Arc::clone(&document.workspace))
+        .collect()
+}
+
 /// Return one unopened file candidate from the language server attached to id.
 ///
 /// # Safety
@@ -3049,12 +3062,18 @@ pub unsafe extern "C" fn alula_lsp_next_unopened_diagnostic(
             Err(error) => return err_json("ParseError", json!(error.to_string())),
         };
         let servers = diagnostic_servers(id, &query.owner_document_ids);
-        if servers.is_empty() {
+        let sources = typescript_marker_sources(id, &query.owner_document_ids);
+        if servers.is_empty() && sources.is_empty() {
             return err_json("NoLsp", json!({ "id": id }));
         }
         let servers = servers.iter().map(Arc::as_ref).collect::<Vec<_>>();
-        let candidate = LspServer::next_workspace_diagnostic(
+        let markers = sources
+            .iter()
+            .map(|source| &source.markers)
+            .collect::<Vec<_>>();
+        let candidate = LspServer::next_workspace_marker(
             &servers,
+            &markers,
             query.cursor_uri.as_deref(),
             &query.open_uris,
             query.forward,
@@ -3096,11 +3115,16 @@ pub unsafe extern "C" fn alula_lsp_unopened_diagnostics_page(
             Err(error) => return err_json("ParseError", json!(error.to_string())),
         };
         let servers = diagnostic_servers(id, &request.owner_document_ids);
-        if servers.is_empty() {
+        let sources = typescript_marker_sources(id, &request.owner_document_ids);
+        if servers.is_empty() && sources.is_empty() {
             return err_json("NoLsp", json!({ "id": id }));
         }
         let servers = servers.iter().map(Arc::as_ref).collect::<Vec<_>>();
-        match LspServer::workspace_diagnostics_page(&servers, request.page) {
+        let markers = sources
+            .iter()
+            .map(|source| &source.markers)
+            .collect::<Vec<_>>();
+        match LspServer::workspace_markers_page(&servers, &markers, request.page) {
             Ok(page) => to_c_ptr(json!({ "ok": true, "page": page }).to_string()),
             Err(error) => err_json("InvalidDiagnosticPage", json!(error)),
         }
@@ -5791,7 +5815,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 91);
+        assert_eq!(alula_abi_version(), 92);
     }
 
     #[test]
