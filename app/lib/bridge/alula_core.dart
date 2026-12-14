@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 78;
+const int expectedAbiVersion = 79;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1852,6 +1852,8 @@ class LocalFileStat {
   final bool isSymlink;
 }
 
+enum ResourceEditAction { commit, rollback, undo, redo, discard }
+
 /// 工作区文件系统：文件元数据、目录枚举与文本读取。
 class AlulaWorkspace {
   final AlulaCore _core;
@@ -1881,6 +1883,21 @@ class AlulaWorkspace {
   void createEntry(String parent, String relative, {required bool directory}) {
     _check(_core._ffi.wsCreateEntryJson(parent, relative, directory));
   }
+
+  int beginResourceEdit(Iterable<String> roots) {
+    final reply = _core._ffi.wsResourceEditBeginJson(jsonEncode(roots.toList()));
+    _check(reply);
+    return (jsonDecode(reply) as Map<String, Object?>)['transactionId']! as int;
+  }
+
+  bool stepResourceEdit(int id, Map<String, Object?> operation) {
+    final reply = _core._ffi.wsResourceEditStepJson(id, jsonEncode(operation));
+    _check(reply);
+    return (jsonDecode(reply) as Map<String, Object?>)['changed'] == true;
+  }
+
+  void resourceEditAction(int id, ResourceEditAction action) =>
+      _check(_core._ffi.wsResourceEditActionJson(id, action.index));
 
   /// Renames an entry within its parent without replacing another resource.
   void renameEntry(String source, String name) {

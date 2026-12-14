@@ -1400,6 +1400,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   })? _lastHierarchyProviderContext;
   bool _steppingPeekReference = false;
   _LocationRequest? _locationRequest;
+  static const _resourceUndoLimit = 4;
+  final _workspaceResourceHistory = <_WorkspaceResourceHistory>[];
   final Map<int, ({OpenDoc view, List<TextSelection> selections})>
       _pendingColumnSelectionStarts = {};
   String _focusedRegion = 'editor';
@@ -1768,6 +1770,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ));
     }
 
+    reg('workbench.action.undoWorkspaceResourceEdit', '文件', '撤销工作区文件编辑',
+        () async => _replayWorkspaceResourceEdit(redo: false));
+    reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
+        () async => _replayWorkspaceResourceEdit(redo: true));
     reg(
       toggleKeybindingsLogCommandId,
       '开发人员',
@@ -18694,6 +18700,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// Reviews text edits using frozen buffer versions and read-only disk
   /// snapshots. Unopened files become editable buffers only on Apply.
   Future<bool> reviewWorkspaceEdit(WorkspaceEdit edit) async {
+    if (edit.hasResourceChanges) return _reviewWorkspaceResourceEdit(edit);
     final core = _core;
     if (core == null) {
       setState(() => _statusDetail = '工作区编辑失败：核心尚未就绪');
@@ -18789,6 +18796,622 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       },
       keyPrefix: 'workbench-bulk-edit-preview',
     );
+  }
+
+  Future<bool> _reviewWorkspaceResourceEdit(WorkspaceEdit edit) async {
+    final core = _core;
+    final roots = _workspaceRoots;
+    final generation = _quickOpenWorkspaceGeneration;
+    if (core == null || roots.paths.isEmpty) {
+      setState(() => _statusDetail = '工作区文件编辑需要本地工作区');
+      return false;
+    }
+    if (edit.orderedChanges.length > BulkEditPreviewSession.maxDocuments) {
+      setState(() => _statusDetail = '工作区文件编辑超出预览上限');
+      return false;
+    }
+    final stamps = <String, FileStat>{};
+    final paths = <String>{};
+    final labels = <String>[];
+    String resource(String uri) {
+      final path = _pathFromFileUri(uri);
+      if (path == null ||
+          !roots.paths.any((root) => _isStrictWorkspaceChild(root, path)) ||
+          roots.paths.any(
+            (root) =>
+                _pathsEqual(root, path) || _isStrictWorkspaceChild(path, root),
+          )) {
+        throw WorkspaceEditException('目标超出工作区文件范围：$uri');
+      }
+      paths.add(path);
+      stamps.putIfAbsent(path, () => FileStat.statSync(path));
+      return path;
+    }
+
+    try {
+      for (final change in edit.orderedChanges) {
+        switch (change) {
+          case WorkspaceDocumentEdit(:final uri, :final edits):
+            final label = '编辑 ${resource(uri)}（${edits.length} 项）';
+            final annotations = {
+              for (final edit in edits)
+                if (edit.annotation case final annotation?) annotation.label,
+            };
+            labels.add([label, ...annotations].join('\n'));
+          case WorkspaceResourceEdit(
+            :final operation,
+            :final uri,
+            :final newUri,
+            :final annotation,
+          ):
+            final path = resource(uri);
+            final label = switch (operation) {
+              WorkspaceResourceOperation.create => '创建 $path',
+              WorkspaceResourceOperation.rename =>
+                '重命名 $path → ${resource(newUri!)}',
+              WorkspaceResourceOperation.delete => '删除 $path',
+            };
+            labels.add(
+              [
+                label,
+                if (annotation != null) annotation.label,
+                if (annotation?.description case final description?)
+                  description,
+              ].join('\n'),
+            );
+        }
+      }
+    } on WorkspaceEditException catch (error) {
+      setState(() => _statusDetail = error.message);
+      return false;
+    }
+    final versions = {
+      for (final doc in _allDocs)
+        if (doc.path case final path?)
+          if (paths.any(
+            (target) =>
+                _pathsEqual(path, target) ||
+                _isStrictWorkspaceChild(target, path),
+          ))
+            doc: (path: path, version: doc.doc.version),
+    };
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey('workspace-resource-edit-review'),
+        title: const Text('确认工作区文件编辑'),
+        content: SizedBox(
+          width: 640,
+          height: 330,
+          child: ListView.builder(
+            itemCount: labels.length,
+            itemBuilder: (context, index) => ListTile(
+              key: ValueKey('workspace-resource-edit-step-$index'),
+              title: Text(labels[index]),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('workspace-resource-edit-cancel'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            key: const ValueKey('workspace-resource-edit-apply'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('应用'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || _disposing) return false;
+    if (_quickOpenWorkspaceGeneration != generation ||
+        !identical(roots, _workspaceRoots) ||
+        stamps.entries.any((entry) {
+          final current = FileStat.statSync(entry.key);
+          return entry.value.type != FileSystemEntityType.notFound ||
+                  current.type != FileSystemEntityType.notFound
+              ? !isSameExplorerImportTarget(entry.value, current)
+              : false;
+        }) ||
+        versions.entries.any(
+          (entry) =>
+              entry.key._shared.closed ||
+              entry.key.path != entry.value.path ||
+              entry.key.doc.version != entry.value.version,
+        )) {
+      setState(() => _statusDetail = '工作区或目标在确认期间发生变化，未应用文件编辑');
+      return false;
+    }
+    return _applyWorkspaceResourceEdit(core, edit, roots.paths, generation);
+  }
+
+  bool _applyWorkspaceResourceEdit(
+    AlulaCore core,
+    WorkspaceEdit edit,
+    List<String> roots,
+    int generation,
+  ) {
+    final staged = <OpenDoc>[];
+    final touched = <_WorkspaceResourceBuffer>{};
+    final moves =
+        <({WorkspaceResourceOperation kind, String from, String? to})>[];
+    final buffers = [
+      for (final doc in {
+        ..._allDocs,
+        ..._auxiliarySharedDocuments.values,
+        ..._detachedModalDocuments.values,
+      })
+        if (doc.path != null)
+          _WorkspaceResourceBuffer(
+            originalPath: doc.path,
+            path: doc.path,
+            open: doc,
+          ),
+    ];
+    bool atOrBelow(String parent, String path) =>
+        _pathsEqual(parent, path) || _isStrictWorkspaceChild(parent, path);
+    List<_WorkspaceResourceBuffer> under(String path) => [
+      for (final buffer in buffers)
+        if (buffer.path case final current?)
+          if (atOrBelow(path, current)) buffer,
+    ];
+    void check(_WorkspaceResourceBuffer buffer, {bool remove = false}) {
+      final open = buffer.open;
+      if (open == null || !touched.add(buffer) && !remove) return;
+      if (open._shared.pendingSave != null ||
+          open.mergeResultSession != null ||
+          _detachedModalDocuments.containsValue(open)) {
+        throw WorkspaceEditException('请先关闭模态编辑器或完成保存：${open.name}');
+      }
+      for (final view in _viewsOf(open).toList(growable: false)) {
+        _flushInput(view, commitComposition: true);
+        if (view.inputWindow.pendingText != null) {
+          throw WorkspaceEditException('文档尚有未提交输入：${open.name}');
+        }
+      }
+      if (open.doc.readOnly ||
+          open.diskState != DiskDocumentState.current ||
+          (remove && open.isDirty)) {
+        throw WorkspaceEditException('无法替换、删除或移动当前文档：${open.name}');
+      }
+    }
+
+    String? originalPath(String path) {
+      for (final move in moves.reversed) {
+        if (move.kind == WorkspaceResourceOperation.rename &&
+            atOrBelow(move.to!, path)) {
+          path = _relocatedExplorerPath(
+            (source: move.to!, destination: move.from),
+            true,
+            path,
+          )!;
+        } else if (move.kind == WorkspaceResourceOperation.create &&
+            _pathsEqual(move.from, path)) {
+          return null;
+        }
+      }
+      return path;
+    }
+
+    int sourceUnits = 0;
+    int editUnits = 0;
+    int? id;
+    var committedFiles = false;
+    var committedText = false;
+    var step = 0;
+    try {
+      final rootPaths = roots
+          .map((root) => Directory(root).resolveSymbolicLinksSync())
+          .toList();
+      id = core.workspace.beginResourceEdit(roots);
+      for (final change in edit.orderedChanges) {
+        step++;
+        switch (change) {
+          case WorkspaceResourceEdit(
+            :final operation,
+            :final uri,
+            :final newUri,
+            :final overwrite,
+            :final ignoreIfExists,
+            :final ignoreIfNotExists,
+            :final recursive,
+          ):
+            final path = _pathFromFileUri(uri)!;
+            final to = newUri == null ? null : _pathFromFileUri(newUri);
+            final from = under(path);
+            final replaces = to == null
+                ? const <_WorkspaceResourceBuffer>[]
+                : under(to);
+            if (operation == WorkspaceResourceOperation.rename &&
+                (to == null ||
+                    (overwrite &&
+                        replaces.any(
+                          (buffer) =>
+                              buffer.open != null && !from.contains(buffer),
+                        )))) {
+              throw const WorkspaceEditException('重命名目标已在其他编辑器中打开。');
+            }
+            final exists =
+                FileSystemEntity.typeSync(to ?? path, followLinks: false) !=
+                FileSystemEntityType.notFound;
+            final skips = operation == WorkspaceResourceOperation.delete
+                ? ignoreIfNotExists && !exists
+                : ignoreIfExists &&
+                      !overwrite &&
+                      exists &&
+                      (to == null || !_pathsEqual(path, to));
+            if (!skips) {
+              for (final buffer in from) {
+                check(
+                  buffer,
+                  remove: operation != WorkspaceResourceOperation.rename,
+                );
+              }
+            }
+            final changed = core.workspace.stepResourceEdit(id, {
+              'kind': operation.name,
+              if (to == null)
+                'path': path
+              else ...{
+                'source': path,
+                'destination': to,
+              },
+              'overwrite': overwrite,
+              'ignoreIfExists': ignoreIfExists,
+              'ignoreIfNotExists': ignoreIfNotExists,
+              'recursive': recursive,
+            });
+            if (!changed) continue;
+            for (final buffer in replaces) {
+              if (!from.contains(buffer)) buffer.path = null;
+            }
+            for (final buffer in from) {
+              buffer.path = to == null
+                  ? null
+                  : _relocatedExplorerPath(
+                      (source: path, destination: to),
+                      true,
+                      buffer.path!,
+                    );
+            }
+            moves.add((kind: operation, from: path, to: to));
+
+          case WorkspaceDocumentEdit(:final uri, :final edits):
+            if (edits.isEmpty) continue;
+            final path = _pathFromFileUri(uri)!;
+            if (!rootPaths.any(
+              (root) => _isStrictWorkspaceChild(
+                root,
+                File(path).resolveSymbolicLinksSync(),
+              ),
+            )) {
+              throw WorkspaceEditException('文本目标不在工作区内：$path');
+            }
+            final stat = core.workspace.stat(path);
+            if (stat.readonly || stat.size > 2 * 1024 * 1024) {
+              throw WorkspaceEditException('无法编辑此工作区文件：$path');
+            }
+            final buffer =
+                buffers
+                    .where(
+                      (buffer) =>
+                          buffer.path != null &&
+                          _pathsEqual(path, buffer.path!),
+                    )
+                    .firstOrNull ??
+                _WorkspaceResourceBuffer(
+                  originalPath: originalPath(path),
+                  path: path,
+                );
+            if (!buffers.contains(buffer)) buffers.add(buffer);
+            check(buffer);
+            if (buffer.text == null) {
+              final open = buffer.open;
+              final file = open == null ? _readDiskDocument(core, path) : null;
+              buffer.options = open?.fileOptions ?? file!.options;
+              buffer.text = open?.text ?? file!.content;
+              sourceUnits += buffer.text!.length;
+            }
+            final inputUnits = edits.fold(
+              0,
+              (sum, edit) => sum + edit.newText.length,
+            );
+            editUnits += inputUnits;
+            if (sourceUnits + editUnits >
+                _undoHistoryBudget.maxTotalChars ~/ 2) {
+              throw const WorkspaceEditException('工作区文件编辑超过文本撤销预算。');
+            }
+            final plan = const WorkspaceEditPlanner().plan(
+              WorkspaceEdit([change]),
+              [
+                WorkspaceDocumentSnapshot(
+                  id: buffer.open?.id ?? 0,
+                  uri: uri,
+                  version: buffer.open?.doc.version ?? 0,
+                  text: buffer.text!,
+                  isOpen: buffer.open != null,
+                ),
+              ],
+            );
+            final planned = plan.documents.single;
+            buffer.ops.addAll(planned.ops);
+            buffer.inverse.insertAll(
+              0,
+              diffToOps(planned.after, planned.before),
+            );
+            buffer.text = planned.after;
+        }
+      }
+
+      for (final buffer in buffers) {
+        if (buffer.open != null || buffer.path == null || buffer.ops.isEmpty) {
+          continue;
+        }
+        final path = buffer.path!;
+        final file = _readDiskDocument(
+          core,
+          path,
+          preferredEncoding: buffer.options?.encoding,
+        );
+        final id = _nextDocId++;
+        final native = core.openDoc(id, file.content);
+        try {
+          final open = OpenDoc(
+            id: id,
+            name: _nameOf(path),
+            path: path,
+            uri: _pathToUri(path),
+            doc: native,
+            fileOptions: file.options,
+            savedFileOptions: file.options,
+            undoBudget: _undoHistoryBudget,
+          );
+          staged.add(open);
+          buffer.open = open;
+        } catch (_) {
+          native.close();
+          rethrow;
+        }
+      }
+      final affected = buffers
+          .where(
+            (buffer) =>
+                buffer.open != null &&
+                (buffer.path != buffer.originalPath ||
+                    (buffer.path != null && buffer.ops.isNotEmpty)),
+          )
+          .toList();
+      final group = staged.isEmpty ? null : _editorGroupForImplicitOpen();
+      if (staged.isNotEmpty && group == null) {
+        throw const WorkspaceEditException('无法创建工作区编辑的目标选项卡。');
+      }
+      final textChanges = [
+        for (final buffer in affected)
+          if (buffer.path != null && buffer.ops.isNotEmpty)
+            AlulaWorkspaceEditDocument(
+              id: buffer.open!.id,
+              baseVersion: buffer.open!.doc.version,
+              ops: buffer.ops,
+            ),
+      ];
+      core.workspace.resourceEditAction(id, ResourceEditAction.commit);
+      committedFiles = true;
+      final result = textChanges.isEmpty
+          ? null
+          : core.applyWorkspaceEdit(textChanges);
+      committedText = true;
+      final history = _WorkspaceResourceHistory(id, generation, affected);
+      if (moves.isEmpty && affected.isEmpty) {
+        core.workspace.resourceEditAction(id, ResourceEditAction.discard);
+      } else {
+        _workspaceResourceHistory.add(history);
+      }
+      if (group != null) {
+        group.docs.addAll(staged);
+        if (group.activeDocId == null) {
+          group.activeDocId = staged.first.id;
+          _noteActiveDocument(group, staged.first.id, activateGroup: false);
+        }
+      }
+      _discardWorkspaceResourceHistory(
+        (record) => record.generation != generation || !record.applied,
+      );
+      if (_workspaceResourceHistory.length > _resourceUndoLimit) {
+        final first = _workspaceResourceHistory.first;
+        _discardWorkspaceResourceHistory((record) => identical(record, first));
+      }
+      for (final buffer in affected) {
+        final open = buffer.open!;
+        final range = open.selection;
+        final ops = buffer.path == null ? const <TextOp>[] : buffer.ops;
+        final afterCaret = mapWorkspaceEditOffset(range.extentOffset, ops);
+        open.undoStack.pushOperations(
+          forward: ops,
+          inverse: buffer.path == null ? const [] : buffer.inverse,
+          caret: range.extentOffset,
+          redoCaret: afterCaret,
+          coalesce: false,
+          encoding: open.fileOptions.encoding.id,
+          transactionId: history.key,
+        );
+        if (result?.versions[open.id] case final version?) {
+          open.doc.version = version;
+          open.replaceInputWindow(afterCaret);
+          _refreshSiblingViews(open, ops);
+        }
+        _setWorkspaceResourcePath(open, buffer.path);
+      }
+      _finishWorkspaceResourceEdit('已按顺序应用工作区文件编辑');
+      return true;
+    } catch (error) {
+      Object? rollbackError;
+      if (id != null && !committedText) {
+        try {
+          if (committedFiles) {
+            core.workspace.resourceEditAction(id, ResourceEditAction.undo);
+            core.workspace.resourceEditAction(id, ResourceEditAction.discard);
+          } else {
+            core.workspace.resourceEditAction(id, ResourceEditAction.rollback);
+          }
+        } on AlulaException catch (recovery) {
+          rollbackError = recovery.detail;
+        }
+      }
+      final description = switch (error) {
+        WorkspaceEditException(:final message) => message,
+        AlulaException(:final detail) => detail,
+        _ => error.toString(),
+      };
+      final message = rollbackError != null
+          ? '第 $step 步失败：$description，恢复失败：$rollbackError'
+          : committedText
+          ? '文件编辑已提交，界面同步失败：$description'
+          : '第 $step 步未应用：$description';
+      _finishWorkspaceResourceEdit(message);
+      return committedText;
+    } finally {
+      for (final open in staged) {
+        if (_ownerOfView(open) == null) open.disposeView();
+      }
+    }
+  }
+
+  void _setWorkspaceResourcePath(OpenDoc doc, String? path) {
+    if (path == null) {
+      if (doc.lspAttached) {
+        doc.doc.core.lsp.stop(doc.id);
+        doc._shared.lspRoot = null;
+      }
+      doc.path = null;
+      doc.uri = null;
+      doc.diskState = DiskDocumentState.current;
+    } else {
+      if (doc.path != path) _rebindOpenDocumentPath(doc, path);
+      doc.diskState = DiskDocumentState.current;
+    }
+    doc.lastEditAt = null;
+    _updateDirty(doc);
+    _scheduleSyntaxRefresh(doc.id);
+    if (_auxiliarySharedDocuments.containsKey(doc.id)) {
+      _publishSharedDocumentChange(doc);
+    }
+  }
+
+  void _finishWorkspaceResourceEdit(String status) {
+    _refreshTree();
+    _scheduleStateSave();
+    _scheduleOutlineRefresh();
+    _updateLanguageServicePolling();
+    _syncCommandContext();
+    _onFindTextChanged();
+    unawaited(_refreshGit());
+    setState(() => _statusDetail = status);
+  }
+
+  void _discardWorkspaceResourceHistory(
+    bool Function(_WorkspaceResourceHistory) predicate,
+  ) {
+    final records = _workspaceResourceHistory.where(predicate).toList();
+    for (final record in records) {
+      for (final buffer in record.buffers) {
+        buffer.open!.undoStack.discardTransaction(record.key);
+      }
+      _core?.workspace.resourceEditAction(
+        record.id,
+        ResourceEditAction.discard,
+      );
+      _workspaceResourceHistory.remove(record);
+    }
+  }
+
+  void _replayWorkspaceResourceEdit({required bool redo, String? key}) {
+    final core = _core;
+    final current = _workspaceResourceHistory.where(
+      (record) =>
+          record.applied != redo &&
+          record.generation == _quickOpenWorkspaceGeneration,
+    );
+    final record = redo ? current.firstOrNull : current.lastOrNull;
+    if (core == null || record == null || (key != null && key != record.key)) {
+      setState(() => _statusDetail = '没有可${redo ? '重做' : '撤销'}的工作区文件编辑');
+      return;
+    }
+    final participants =
+        <({OpenDoc doc, UndoEntry entry, List<TextOp> ops, String? path})>[];
+    for (final buffer in record.buffers) {
+      final open = buffer.open!;
+      final entry = redo
+          ? open.undoStack.peekOperationRedo()
+          : open.undoStack.peekOperationUndo();
+      if (open._shared.closed ||
+          entry?.transactionId != record.key ||
+          open.path != (redo ? buffer.originalPath : buffer.path) ||
+          !_canStartEditorTextDragDrop(open)) {
+        setState(() => _statusDetail = '请先处理工作区文件编辑涉及文档的后续变更');
+        return;
+      }
+      participants.add((
+        doc: open,
+        entry: entry!,
+        ops: (redo ? entry.forwardBatches! : entry.inverseBatches!)
+            .expand((batch) => batch)
+            .toList(),
+        path: redo ? buffer.path : buffer.originalPath,
+      ));
+    }
+    var replayed = false;
+    var textPublished = false;
+    try {
+      core.workspace.resourceEditAction(
+        record.id,
+        redo ? ResourceEditAction.redo : ResourceEditAction.undo,
+      );
+      replayed = true;
+      final changes = [
+        for (final participant in participants)
+          if (participant.ops.isNotEmpty)
+            AlulaWorkspaceEditDocument(
+              id: participant.doc.id,
+              baseVersion: participant.doc.doc.version,
+              ops: participant.ops,
+            ),
+      ];
+      final result = changes.isEmpty ? null : core.applyWorkspaceEdit(changes);
+      textPublished = true;
+      record.applied = redo;
+      for (final (:doc, :entry, :ops, :path) in participants) {
+        if (result?.versions[doc.id] case final version?) {
+          doc.doc.version = version;
+          doc.replaceInputWindow(redo ? entry.redoCaret : entry.caret);
+          _refreshSiblingViews(doc, ops);
+        }
+        if (redo) {
+          doc.undoStack.takeOperationRedo();
+        } else {
+          doc.undoStack.takeOperationUndo();
+        }
+        _setWorkspaceResourcePath(doc, path);
+      }
+      _finishWorkspaceResourceEdit(redo ? '已重做工作区文件编辑' : '已撤销工作区文件编辑');
+    } on AlulaException catch (error) {
+      Object? recovery;
+      if (replayed && !textPublished) {
+        try {
+          core.workspace.resourceEditAction(
+            record.id,
+            redo ? ResourceEditAction.undo : ResourceEditAction.redo,
+          );
+        } on AlulaException catch (rollback) {
+          recovery = rollback.detail;
+        }
+      }
+      _finishWorkspaceResourceEdit(
+        '无法恢复工作区文件编辑：${error.detail}${recovery == null ? '' : '，回滚失败：$recovery'}',
+      );
+    }
   }
 
   WorkspaceDocumentSnapshot _workspaceEditSnapshot(
@@ -35812,6 +36435,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _flushInput(active, commitComposition: true);
     final operation = active.undoStack.peekOperationUndo();
     if (operation != null) {
+      final transaction = operation.transactionId;
+      if (transaction != null && transaction.startsWith(_WorkspaceResourceHistory.keyPrefix)) {
+        _replayWorkspaceResourceEdit(redo: false, key: transaction);
+        return;
+      }
       if (operation.isLinkedWorkspaceTransaction) {
         _applyLinkedWorkspaceHistory(active, operation, redo: false);
         return;
@@ -35856,6 +36484,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _flushInput(active, commitComposition: true);
     final operation = active.undoStack.peekOperationRedo();
     if (operation != null) {
+      final transaction = operation.transactionId;
+      if (transaction != null && transaction.startsWith(_WorkspaceResourceHistory.keyPrefix)) {
+        _replayWorkspaceResourceEdit(redo: true, key: transaction);
+        return;
+      }
       if (operation.isLinkedWorkspaceTransaction) {
         _applyLinkedWorkspaceHistory(active, operation, redo: true);
         return;
@@ -42537,6 +43170,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _discardWorkspaceResourceHistory((_) => true);
     _dismissSuggestions();
     _dismissEditorHover();
     _dismissSignatureHelp();
@@ -56956,6 +57590,30 @@ class _OutlineRowHoverState extends State<_OutlineRowHover> {
 }
 
 const _outlineRowRadius = BorderRadius.all(Radius.circular(4));
+
+class _WorkspaceResourceBuffer {
+  _WorkspaceResourceBuffer({required this.originalPath, required this.path, this.open});
+
+  final String? originalPath;
+  String? path;
+  OpenDoc? open;
+  TextFileOptions? options;
+  String? text;
+  final List<TextOp> ops = [];
+  final List<TextOp> inverse = [];
+}
+
+class _WorkspaceResourceHistory {
+  _WorkspaceResourceHistory(this.id, this.generation, this.buffers);
+
+  final int id;
+  final int generation;
+  final List<_WorkspaceResourceBuffer> buffers;
+  bool applied = true;
+
+  static const keyPrefix = 'workspace-resource-';
+  String get key => '$keyPrefix$id';
+}
 
 typedef _WorkspaceEditReviewTarget = ({
   String path,

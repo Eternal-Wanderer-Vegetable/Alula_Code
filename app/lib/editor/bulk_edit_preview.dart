@@ -50,6 +50,11 @@ class BulkEditPreviewDocumentState {
 /// edit lists and does not retain document text or register a listener.
 class BulkEditPreviewSession {
   BulkEditPreviewSession(WorkspaceEdit source) {
+    if (source.hasResourceChanges) {
+      throw const BulkEditPreviewException(
+        'Resource changes require an ordered transaction.',
+      );
+    }
     if (source.documents.isEmpty) {
       throw const BulkEditPreviewException(
         'The preview has no text documents.',

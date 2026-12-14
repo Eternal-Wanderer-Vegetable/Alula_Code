@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 78;
+pub const ALULA_ABI_VERSION: u32 = 79;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -4689,6 +4689,125 @@ pub unsafe extern "C" fn alula_ws_stat(path: *const c_char) -> *mut c_char {
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_stat")))
 }
 
+static RESOURCE_EDIT_TRANSACTIONS: OnceLock<
+    Mutex<HashMap<u64, editor_workspace::ResourceEditTransaction>>,
+> = OnceLock::new();
+static NEXT_RESOURCE_EDIT: AtomicU64 = AtomicU64::new(1);
+const MAX_RESOURCE_EDIT_TRANSACTIONS: usize = 16;
+const MAX_RESOURCE_EDIT_JSON_BYTES: usize = 64 * 1024;
+
+fn resource_edits() -> MutexGuard<'static, HashMap<u64, editor_workspace::ResourceEditTransaction>>
+{
+    RESOURCE_EDIT_TRANSACTIONS
+        .get_or_init(|| Mutex::new(HashMap::new()))
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// # Safety
+/// `roots_ptr` must be a valid, NUL-terminated UTF-8 JSON string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_ws_resource_edit_begin(roots_ptr: *const c_char) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let roots = match unsafe { read_c_str(roots_ptr) } {
+            Ok(value) if value.len() <= MAX_RESOURCE_EDIT_JSON_BYTES => value,
+            Ok(_) => {
+                return err_json(
+                    "InvalidArgument",
+                    json!("resource edit JSON exceeds the byte budget"),
+                )
+            }
+            Err(error) => return error,
+        };
+        let Ok(roots) = serde_json::from_str(roots) else {
+            return err_json(
+                "InvalidArgument",
+                json!("expected a list of workspace roots"),
+            );
+        };
+        let mut transactions = resource_edits();
+        if transactions.len() >= MAX_RESOURCE_EDIT_TRANSACTIONS {
+            return err_json(
+                "ResourceEditCapacity",
+                json!("resource edit history is full"),
+            );
+        }
+        match editor_workspace::ResourceEditTransaction::new(roots) {
+            Ok(transaction) => {
+                let id = NEXT_RESOURCE_EDIT.fetch_add(1, Ordering::Relaxed);
+                transactions.insert(id, transaction);
+                to_c_ptr(json!({"ok": true, "transactionId": id}).to_string())
+            }
+            Err(error) => err_json("ResourceEditFailed", json!(error.to_string())),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_resource_edit_begin")))
+}
+
+/// # Safety
+/// `edit_ptr` must be a valid, NUL-terminated UTF-8 JSON string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_ws_resource_edit_step(
+    id: u64,
+    edit_ptr: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let edit = match unsafe { read_c_str(edit_ptr) } {
+            Ok(value) if value.len() <= MAX_RESOURCE_EDIT_JSON_BYTES => value,
+            Ok(_) => {
+                return err_json(
+                    "InvalidArgument",
+                    json!("resource edit JSON exceeds the byte budget"),
+                )
+            }
+            Err(error) => return error,
+        };
+        let Ok(edit) = serde_json::from_str(edit) else {
+            return err_json("InvalidArgument", json!("invalid workspace resource edit"));
+        };
+        let mut transactions = resource_edits();
+        let Some(transaction) = transactions.get_mut(&id) else {
+            return err_json("UnknownResourceEdit", json!({"transactionId": id}));
+        };
+        match transaction.step(edit) {
+            Ok(changed) => to_c_ptr(json!({"ok": true, "changed": changed}).to_string()),
+            Err(error) => err_json("ResourceEditFailed", json!(error.to_string())),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_resource_edit_step")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_ws_resource_edit_action(id: u64, action: u8) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let mut transactions = resource_edits();
+        if action == 4 {
+            transactions.remove(&id);
+            return to_c_ptr(json!({"ok": true}).to_string());
+        }
+        let Some(transaction) = transactions.get_mut(&id) else {
+            return err_json("UnknownResourceEdit", json!({"transactionId": id}));
+        };
+        let result = match action {
+            0 => transaction.commit(),
+            1 => transaction.rollback(),
+            2 => transaction.replay_committed(false),
+            3 => transaction.replay_committed(true),
+            _ => return err_json("InvalidArgument", json!({"action": action})),
+        };
+        match result {
+            Ok(()) => {
+                if action == 1 {
+                    transactions.remove(&id);
+                }
+                to_c_ptr(json!({"ok": true}).to_string())
+            }
+            Err(error) => err_json("ResourceEditFailed", json!(error.to_string())),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_resource_edit_action")))
+}
+
 /// Create an empty local file or directory relative to an existing parent.
 ///
 /// # Safety
@@ -5210,7 +5329,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 78);
+        assert_eq!(alula_abi_version(), 79);
     }
 
     #[test]

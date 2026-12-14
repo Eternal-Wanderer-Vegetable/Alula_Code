@@ -431,6 +431,12 @@ class UndoStack {
     _redo.clear();
   }
 
+  void discardTransaction(String transactionId) {
+    for (final entry in [..._undo, ..._redo]) {
+      if (entry.transactionId == transactionId) _removeEntryLocally(entry);
+    }
+  }
+
   /// 关闭文档时释放栈并从工作台的共享预算中解除登记。
   void dispose() {
     clear();
