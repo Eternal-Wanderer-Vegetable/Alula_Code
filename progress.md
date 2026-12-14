@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-11 / feat-030 JS-TS 整理导入与保存操作（Issue #433）
+
+- ABI 96 接通三个原生导入动作及保存入口。复验 JS 和 TS 逐字输出、源操作选择器、选区、撤销、只读和超时。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsorganize.md)
+
 ### P08 LNG-11 / feat-030 JS-TS 自动导入与路径补全（Issue #432）
 
 - ABI 95 接通真实候选和详情，验证重名来源、相对路径、别名、包导出、已有 import、类型导入、函数调用片段和单次撤销。关闭自动导入或继续编辑后复验无重复编辑。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsimport.md)

@@ -4,6 +4,9 @@ mod navigation;
 #[path = "fixtures/p08_tsserver_completion.rs"]
 mod completion;
 
+#[path = "fixtures/p08_tsserver_organize_imports.rs"]
+mod organize_imports;
+
 #[path = "fixtures/p08_tsserver_ata.rs"]
 mod ata;
 

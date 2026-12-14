@@ -258,6 +258,7 @@ part 'workbench_typescript.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_navigation.dart';
+part 'workbench_typescript_organize_imports.dart';
 part 'workbench_typescript_projects.dart';
 part 'workbench_typescript_sdk.dart';
 
@@ -3871,9 +3872,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         '编辑器',
         title,
         () => _showCodeActions(only: kind, title: title),
-        enablement: 'editorHasCodeActionsProvider && !editorReadonly',
+        enablement: kind == 'source' || kind == 'source.organizeImports'
+            ? 'editorHasSourceCodeActionsProvider && !editorReadonly'
+            : 'editorHasCodeActionsProvider && !editorReadonly',
         shortcut: _keybindings.shortcutFor(command),
       );
+    }
+    for (final (language, label) in const [
+      ('javascript', 'JavaScript'),
+      ('typescript', 'TypeScript'),
+    ]) {
+      reg('$language.sortImports', '编辑器', '$label：排序导入',
+          () => _runTypeScriptImportAction(_TypeScriptImportAction.sort),
+          enablement: 'editorHasSortImports && !editorReadonly');
+      reg('$language.removeUnusedImports', '编辑器', '$label：移除未使用的导入',
+          () => _runTypeScriptImportAction(_TypeScriptImportAction.removeUnused),
+          enablement: 'editorHasRemoveUnusedImports && !editorReadonly');
     }
     reg(
       'editor.action.rename',
@@ -6198,6 +6212,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorHasDocumentSelectionFormattingProvider':
           _availableFormatters(active, selection: true).isNotEmpty,
       'editorHasCodeActionsProvider': _hasCodeActions(active),
+      'editorHasSourceCodeActionsProvider': _hasCodeActions(active) ||
+          _typescript.supportsImportAction(active, _TypeScriptImportAction.organize),
+      'editorHasSortImports':
+          _typescript.supportsImportAction(active, _TypeScriptImportAction.sort),
+      'editorHasRemoveUnusedImports':
+          _typescript.supportsImportAction(active, _TypeScriptImportAction.removeUnused),
       'editorHasRenameProvider':
           active != null && active.lspAttached &&
               active.doc.core.lsp.hasRenameProvider(active.id),
@@ -34466,7 +34486,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       version = doc.doc.version;
     }
 
-    void applyEdits(List<WorkspaceTextEdit> edits) {
+    void applyEdits(
+      List<WorkspaceTextEdit> edits, {
+      bool skipEquivalent = false,
+    }) {
       if (edits.isEmpty || !current()) return;
       _applyFormattingEdits(
         doc,
@@ -34474,6 +34497,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.selectionSet,
         edits,
         saveHistoryId: historyId,
+        skipEquivalent: skipEquivalent,
       );
       version = doc.doc.version;
     }
@@ -34505,6 +34529,45 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       }
 
+      final nativeKinds = <String>{};
+      if (actions.requested.isNotEmpty && current()) {
+        final attaching = _typescript._refreshing;
+        if (attaching != null &&
+            _typescript._binding(doc) != null &&
+            !_typescript.supportsNavigation(doc)) {
+          await within(attaching.then((_) => true));
+        }
+        for (final kind in actions.requested) {
+          for (final action in _typescript.importActions(doc, kind)) {
+            if (!current()) break;
+            if (!actions.allows(kind, action.kind) ||
+                !nativeKinds.add(action.kind)) {
+              continue;
+            }
+            try {
+              final edits = await within(
+                _typescript.organizeImports(doc, action, version, current),
+              );
+              if (!current()) break;
+              if (edits == null) {
+                warnings.add('未能读取保存时的 TypeScript 导入编辑');
+                continue;
+              }
+              applyEdits(edits, skipEquivalent: true);
+              if (action == _TypeScriptImportAction.organize) {
+                nativeKinds.addAll(
+                  _TypeScriptImportAction.values.map((value) => value.kind),
+                );
+              }
+            } on AlulaException catch (error) {
+              warnings.add('保存时的 TypeScript 导入操作失败：${error.detail}');
+            } on WorkspaceEditException catch (error) {
+              warnings.add('保存时的 TypeScript 导入编辑无效：${error.message}');
+            }
+          }
+        }
+      }
+
       if (actions.requested.isNotEmpty && doc.lspAttached && current()) {
         final lsp = doc.doc.core.lsp;
         if (lsp.hasCodeActionProvider(doc.id)) {
@@ -34530,6 +34593,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 (choice) =>
                     choice['disabled'] == null &&
                     actions.allows(kind, choice['kind'] as String?) &&
+                    !nativeKinds.contains(choice['kind']) &&
                     !seen.contains((
                       choice['kind'] as String,
                       choice['title'] as String,
@@ -39239,6 +39303,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     List<TextSelection> originalSelections,
     List<WorkspaceTextEdit> edits, {
     String? saveHistoryId,
+    bool skipEquivalent = false,
   }) {
     final seen = <(int, int, int, int, String)>{};
     final edit = WorkspaceEdit([
@@ -39262,7 +39327,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         .plan(edit, [snapshot])
         .documents
         .firstOrNull;
-    if (change == null || change.ops.isEmpty) return false;
+    if (change == null ||
+        change.ops.isEmpty ||
+        (skipEquivalent && change.before == change.after)) {
+      return false;
+    }
     final mapped = normalizeSelectionSet([
       for (final previous in originalSelections)
         previous.copyWith(
@@ -39861,9 +39930,70 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Future<void> _runTypeScriptImportAction(
+    _TypeScriptImportAction action, {
+    _LocationRequest? pending,
+  }) async {
+    final doc = _active;
+    if (doc == null || !_typescript.supportsImportAction(doc, action)) return;
+    final owner = _ownerOfView(doc);
+    if (owner == null) return;
+    final request = pending ?? _beginLocationRequest(doc);
+    bool current() => _isCurrentLocationRequest(request);
+    try {
+      final edits = await _typescript.organizeImports(
+        doc,
+        action,
+        request.version,
+        current,
+      );
+      if (!current()) return;
+      final resource = _formattingResource(doc);
+      final applied = edits != null &&
+          edits.isNotEmpty &&
+          _applyFormattingEdits(
+            doc,
+            _workspaceEditSnapshot(doc, uri: resource.toString()),
+            doc.selectionSet,
+            edits,
+            skipEquivalent: true,
+          );
+      if (mounted && !_disposing && identical(_active, doc)) {
+        setState(() {
+          _statusDetail = edits == null
+              ? '未能读取 TypeScript 导入编辑'
+              : applied
+                  ? '已执行${action.title}'
+                  : '没有需要更改的导入';
+        });
+        _focusEditorAfterLayout(owner, doc);
+      }
+    } on WorkspaceEditException catch (error) {
+      if (current()) {
+        setState(() => _statusDetail = '导入编辑无效：${error.message}');
+      }
+    } on AlulaException catch (error) {
+      if (current()) {
+        setState(() => _statusDetail = '未能应用 TypeScript 导入编辑：${error.detail}');
+      }
+    } finally {
+      if (pending == null &&
+          identical(_locationRequest?.cancellation, request.cancellation)) {
+        _cancelLocationRequest();
+      }
+    }
+  }
+
   Future<void> _showCodeActions({String? only, String title = '代码操作'}) async {
     final source = _active;
-    if (source == null || !_hasCodeActions(source)) return;
+    if (source == null || source.doc.readOnly) return;
+    final native = _typescript.importActions(source, only);
+    if (only == _TypeScriptImportAction.organize.kind && native.isNotEmpty) {
+      await _runTypeScriptImportAction(_TypeScriptImportAction.organize);
+      return;
+    }
+    final hasLsp = _hasCodeActions(source);
+    if (!hasLsp && native.isEmpty) return;
     final owner = _ownerOfView(source);
     if (owner == null) return;
     final lsp = source.doc.core.lsp;
@@ -39891,21 +40021,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     var applied = false;
     try {
-      final result = await lsp.codeActions(
-        source.id,
-        math.max(0, request.selection.start),
-        math.max(0, request.selection.end),
-        only: only,
-        cancelSignal: cancelSignal,
-      );
+      final result = hasLsp
+          ? await lsp.codeActions(
+              source.id,
+              math.max(0, request.selection.start),
+              math.max(0, request.selection.end),
+              only: only,
+              cancelSignal: cancelSignal,
+            )
+          : null;
       if (!current()) return;
-      if (result == null) {
+      if (result == null && native.isEmpty) {
         status('代码操作请求未完成');
         return;
       }
 
-      final generation = result['languageGeneration'] as int;
-      final choices = (result['actions'] as List<Object?>)
+      final generation = result?['languageGeneration'] as int?;
+      final choices = ((result?['actions'] as List<Object?>?) ?? const [])
           .cast<Map<String, Object?>>()
           .where((action) {
             final kind = action['kind'] as String?;
@@ -39915,7 +40047,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 kind.startsWith('$only.');
           })
           .toList();
-      if (choices.isEmpty) {
+      if (choices.isEmpty && native.isEmpty) {
         status('当前位置没有可用的代码操作');
         return;
       }
@@ -39928,12 +40060,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ];
       String? selected;
+      _TypeScriptImportAction? selectedImportAction;
       if (!mounted) return;
       await QuickInput.show(
         context,
         hint: title,
         restoreFocus: _focusNodeFor(owner, source),
         items: [
+          for (final choice in native)
+            QuickItem(
+              label: choice.title,
+              description: choice.kind,
+              onRun: () async {
+                selectedImportAction = choice;
+              },
+            ),
           for (final choice in ordered)
             QuickItem(
               label: choice['title'] as String,
@@ -39949,8 +40090,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
         ],
       );
+      if (selectedImportAction case final choice? when current()) {
+        await _runTypeScriptImportAction(choice, pending: request);
+        return;
+      }
       final action = selected;
-      if (action == null) return;
+      if (action == null || generation == null) return;
       if (!current()) {
         status('文档已变化，请重新请求代码操作');
         return;

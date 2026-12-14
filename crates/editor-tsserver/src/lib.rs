@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use editor_buffer::{PositionEncoding, TextBuffer, TextOp};
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, SupervisedChild};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 const RUNTIME_LOCK: &str = include_str!("../../../scripts/tsserver-runtime.lock.json");
@@ -30,6 +30,13 @@ const START_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_SDK_METADATA_BYTES: u64 = 64 * 1024;
 static NEXT_GENERATION: AtomicU64 = AtomicU64::new(1);
 static NEXT_SUBSCRIPTION: AtomicU64 = AtomicU64::new(1);
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
+pub enum OrganizeImportsMode {
+    All,
+    SortAndCombine,
+    RemoveUnused,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ScriptKind {
@@ -647,6 +654,25 @@ impl TsServer {
         }
         self.send("configure", configuration, false, None)?;
         self.request(command, arguments, Some(scope))
+    }
+
+    pub fn organize_imports(
+        &self,
+        file: &str,
+        mode: OrganizeImportsMode,
+        configuration: Value,
+        scope: (u64, u64),
+    ) -> Result<u64, String> {
+        self.send("configure", configuration, false, None)?;
+        self.request(
+            "organizeImports",
+            json!({
+                "scope": {"type":"file","args":{"file":file}},
+                "mode": mode,
+                "skipDestructiveCodeActions": mode == OrganizeImportsMode::SortAndCombine,
+            }),
+            Some(scope),
+        )
     }
 
     pub fn poll(&self, seq: u64, scope: Option<(u64, u64)>) -> RequestState {

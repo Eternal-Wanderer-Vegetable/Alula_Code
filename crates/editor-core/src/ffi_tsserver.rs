@@ -1,7 +1,8 @@
 use super::*;
 use crate::typescript_services::TsWorkspace;
 use editor_tsserver::{
-    RequestState, ScriptKind, TsExitSubscription, TsServer, TypeAcquisitionOptions,
+    OrganizeImportsMode, RequestState, ScriptKind, TsExitSubscription, TsServer,
+    TypeAcquisitionOptions,
 };
 use std::path::Path;
 
@@ -27,6 +28,7 @@ struct Request {
     arguments: serde_json::Map<String, serde_json::Value>,
     workspace_symbol_options: Option<WorkspaceSymbolOptions>,
     completion_options: Option<CompletionOptions>,
+    organize_imports_options: Option<OrganizeImportsOptions>,
 }
 
 #[derive(Deserialize)]
@@ -39,6 +41,18 @@ struct WorkspaceSymbolOptions {
 struct CompletionOptions {
     preferences: serde_json::Map<String, serde_json::Value>,
     format_options: serde_json::Map<String, serde_json::Value>,
+}
+
+impl CompletionOptions {
+    fn configure_file(self, file: &str) -> serde_json::Value {
+        json!({"file":file,"preferences":self.preferences,"formatOptions":self.format_options})
+    }
+}
+
+#[derive(Deserialize)]
+struct OrganizeImportsOptions {
+    mode: OrganizeImportsMode,
+    configuration: CompletionOptions,
 }
 
 fn answer(payload: serde_json::Value) -> *mut c_char {
@@ -296,7 +310,16 @@ pub unsafe extern "C" fn alula_tsserver_request(id: u64, request: *const c_char)
         let scope = (id, request.version);
         let command = request.command;
         let server = &doc.workspace.server;
-        let result = if let Some(options) = request.completion_options {
+        let result = if let Some(options) = request.organize_imports_options {
+            if command != "organizeImports"
+                || request.completion_options.is_some()
+                || request.workspace_symbol_options.is_some()
+                || !request.arguments.is_empty()
+            {
+                return failed("organize imports requires document-scoped options");
+            }
+            server.organize_imports(&doc.file, options.mode, options.configuration.configure_file(&doc.file), scope)
+        } else if let Some(options) = request.completion_options {
             if request.workspace_symbol_options.is_some() {
                 return failed("conflicting TypeScript request options");
             }
@@ -304,11 +327,7 @@ pub unsafe extern "C" fn alula_tsserver_request(id: u64, request: *const c_char)
             server.completion(
                 &command,
                 serde_json::Value::Object(request.arguments),
-                json!({
-                    "file": doc.file,
-                    "preferences": options.preferences,
-                    "formatOptions": options.format_options,
-                }),
+                options.configure_file(&doc.file),
                 scope,
             )
         } else if let Some(options) = request.workspace_symbol_options {

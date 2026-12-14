@@ -252,33 +252,6 @@ TypeScriptCompletionDetails? typeScriptCompletionDetails(
   if (detail is! Map || detail['name'] != entry.name) return null;
   final edits = <Map<String, Object?>>[];
   final actions = detail['codeActions'];
-  Map<String, Object?>? editPosition(int line, int column) {
-    try {
-      final position = document.positionOffset(line, column);
-      if (position.version != version || position.line != line) return null;
-      if (position.character == column) {
-        return _tsCompletionPosition(line, column);
-      }
-      // A native text change after the newline can retain the preceding line.
-      final boundary = document.lineBoundary(position.offsetUtf16);
-      if (boundary.version != version ||
-          boundary.endUtf16 != position.offsetUtf16) {
-        return null;
-      }
-      final next = document.positionOffset(line + 1, 0);
-      final newlineLength = next.offsetUtf16 - position.offsetUtf16;
-      return next.version == version &&
-              next.line == line + 1 &&
-              newlineLength > 0 &&
-              newlineLength <= 2 &&
-              column == position.character + newlineLength
-          ? _tsCompletionPosition(next.line, next.character)
-          : null;
-    } on AlulaException {
-      return null;
-    }
-  }
-
   bool readEdits() {
     if (actions == null) return !entry.hasAction;
     if (actions is! List) return false;
@@ -296,20 +269,17 @@ TypeScriptCompletionDetails? typeScriptCompletionDetails(
               'fileName': final String file,
               'textChanges': final List changes,
             } when change['isNewFile'] != true && isDocument(file)) {
-          for (final edit in changes) {
-            final span = _tsCompletionSpan(edit);
-            if (span == null ||
-                edit is! Map ||
-                edit['newText'] is! String ||
-                edits.length >= 64) {
+          for (final change in changes) {
+            final edit = _tsDocumentEdit(change, document, version);
+            if (edit == null || edits.length >= 64) {
               return false;
             }
-            final start = editPosition(span.line, span.column);
-            final end = editPosition(span.endLine, span.endColumn);
-            if (start == null || end == null) return false;
             edits.add({
-              'range': {'start': start, 'end': end},
-              'newText': (edit['newText'] as String).replaceAll('\r\n', '\n'),
+              'range': {
+                'start': _tsCompletionPosition(edit.line, edit.column),
+                'end': _tsCompletionPosition(edit.endLine, edit.endColumn),
+              },
+              'newText': edit.text,
             });
           }
         } else {

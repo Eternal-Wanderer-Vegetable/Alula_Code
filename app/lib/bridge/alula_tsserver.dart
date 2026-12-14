@@ -156,6 +156,7 @@ final class AlulaTypeScript {
     Map<String, Object?> arguments = const {},
     TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
     TypeScriptCompletionOptions? completion,
+    TypeScriptOrganizeImportsOptions? organizeImports,
   }) {
     final result = _typeScriptReply(_ffi.start(
         id,
@@ -163,6 +164,14 @@ final class AlulaTypeScript {
           'version': version,
           'command': command,
           'arguments': arguments,
+          if (organizeImports != null)
+            'organize_imports_options': {
+              'mode': organizeImports.mode,
+              'configuration': {
+                'preferences': organizeImports.configuration.preferences,
+                'format_options': organizeImports.configuration.formatOptions,
+              },
+            },
           if (completion != null)
             'completion_options': {
               'preferences': completion.preferences,
