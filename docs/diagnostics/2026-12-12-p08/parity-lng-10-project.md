@@ -22,7 +22,7 @@ bash init.sh
 
 [两个真实项目根与路径映射](../../../crates/editor-core/tests/p08_tsserver.rs) · [工作台命令夹具](../../../app/test/parity_lng_10_project_workbench_test.dart) · [工作台项目入口](../../../app/lib/workbench/workbench_typescript_projects.dart)
 
-ABI 90 按会话保存最近 32 个配置的最新诊断，总预算 256 KiB。普通事件的消费独立于这份快照。工作台在跳转与重载命令期间等待原生响应，等待上限为八秒。配置重载读取磁盘上的配置，未保存的源文档继续由 Rust 同步。测试的 TS5023 位于第 3 行第 5 列。
+ABI 90 按会话保存最近 32 个配置的最新诊断，总预算 256 KiB。普通事件的消费独立于这份快照。工作台在跳转与重载命令期间等待原生响应，等待上限为八秒。配置重载读取磁盘上的配置，未保存的源文档继续由 Rust 同步。重建配置时，原生文件监视器可以在重载回包后更新项目归属。夹具等待归属更新并核对已打开的文档。测试的 TS5023 位于第 3 行第 5 列。
 
 Windows 两根原生夹具以 0.25 秒间隔采样，Private Bytes 峰值 784.2 MiB，结束时 0 个进程。包含两个 Node 进程和对配置项目的多次重建。此前单根生命周期夹具的原始采样间隔为 1 秒，峰值 46.8 MiB。空工作台 Release 基线为 204.7 MiB，三个运行场景的负载不同。[Release 基线](../../baselines/2026-10-26/alula-w2-empty.md) · 本地记录 `E:/temp/alula-427-memory-final.json`、`E:/temp/alula-427-native-final.log`、`E:/temp/alula-427-flutter-regression.log`。
 

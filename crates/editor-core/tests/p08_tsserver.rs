@@ -446,10 +446,13 @@ fn native_projects_use_nested_configs_and_isolate_reload_between_roots() {
 
     write_config(&app_config, app_options);
     project_reply(&app_doc, version, "reloadProjects", json!({}));
-    assert_eq!(
-        project_info(&app_doc, version)["configFileName"],
-        project_path(&app_config)
-    );
+    // The native file watcher can publish the recreated config after reload
+    // returns. Check the resulting membership without issuing another reload.
+    let expected = project_path(&app_config);
+    wait(|| {
+        let info = project_info(&app_doc, version);
+        (info["configFileName"] == expected).then_some(())
+    });
     retained();
     assert_eq!(
         project_info(&managed_js, managed_version)["configFileName"],
