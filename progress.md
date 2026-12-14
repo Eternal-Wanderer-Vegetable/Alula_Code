@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-18 / feat-030 多来源诊断与版本（Issue #425）
+
+- ABI 88 合并两个来源的文档及跨文件诊断。Windows 核对 300 条分页、清空、重命名、关根与重启，真实 CSS 服务验证两个来源的统计。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-markers.md)
+
 ### P08 LNG-09 / feat-030 文档色块与颜色表示（Issue #424）
 
 - ABI 87 接通文档颜色与表示，核对半透明、相邻同色、附加编辑和一次撤销。验证禁用、过期、只读和多视图刷新，真实 CSS 服务返回八种表示。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-09-picker.md)

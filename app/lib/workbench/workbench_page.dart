@@ -1507,7 +1507,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _completedSemanticQueries = Expando<_SemanticViewQuery>();
   final Map<int, Timer> _syntaxRefreshTimers = {};
   Timer? _pollTimer;
-  LspDiagnosticSubscription? _idleDiagnosticSubscription;
+  final _idleDiagnosticSubscriptions = <int, LspDiagnosticSubscription>{};
   bool _polling = false;
   bool _problemsWorkspaceVisible = false;
   int _completionRequestSerial = 0;
@@ -30191,49 +30191,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!_allDocs.any((doc) => doc.lspAttached && !doc.isUntitled)) {
       _pollTimer?.cancel();
       _pollTimer = null;
+      _subscribeToIdleDiagnostics();
     }
     _polling = true;
     try {
-      final diags = <Map<String, Object?>>[];
-      for (final d in _allDocs) {
-        if (d.isUntitled || !d.lspAttached) continue;
-        try {
-          final diagnostics = core.lsp.diagnostics(d.id);
-          if (diagnostics.isEmpty) continue;
-          final path = d.path;
-          final resourceUri = path == null ? null : _problemsResourceUri(path);
-          diags.addAll(
-            diagnostics.map(
-              (diagnostic) => {
-                ...diagnostic,
-                'file': d.name,
-                '_documentId': d.id,
-                if (resourceUri != null) '_resourceUri': resourceUri,
-                if (path != null) '_resourcePath': path,
-              },
-            ),
-          );
-        } catch (_) {}
-      }
       final unopened = _readUnopenedProblemsSummary();
+      final diags = unopened?.openDiagnostics ?? const [];
       if (!mounted) return;
       final pageChanged = !identical(
         unopened?.page,
         _unopenedProblemsSummary?.page,
       );
       final restoreResultsFocus = pageChanged && _prepareProblemsResultsFocus();
-      setState(() {
-        _replaceDiagnostics(diags, unopened: unopened);
-        final overrides = _problemsMessageLines.overrides;
-        if (overrides.isNotEmpty) {
-          overrides.retainAll(
-            ProblemsResultSelection.rowKeys([
-              ...diags,
-              ...?unopened?.page?.diagnostics,
-            ]),
-          );
-        }
-      });
+      if (!identical(unopened, _unopenedProblemsSummary)) {
+        setState(() {
+          _replaceDiagnostics(diags, unopened: unopened);
+          final overrides = _problemsMessageLines.overrides;
+          if (overrides.isNotEmpty) {
+            overrides.retainAll(
+              ProblemsResultSelection.rowKeys([
+                ...diags,
+                ...?unopened?.page?.diagnostics,
+              ]),
+            );
+          }
+        });
+      }
       if (restoreResultsFocus) _restoreProblemsResultsFocus();
       if (pageChanged && !_problemsActiveFileOnly && _hasProblemsPageFilter) {
         if (unopened?.page case final firstPage?) {
@@ -30255,9 +30238,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       final previous = _unopenedProblemsSummary;
       final showRows = _problemsViewActive;
+      final documents = {
+        for (final doc in _allDocs)
+          if (doc.path case final String path) _problemsResourceUri(path): doc,
+      };
       final page = requestDoc.core.lsp.unopenedDiagnosticsPage(
         requestDoc.id,
         openUris: _openDiagnosticUris(),
+        openVersions: {
+          for (final entry in documents.entries)
+            entry.key: entry.value.doc.version,
+        },
+        ownerDocumentIds: _diagnosticOwnerDocumentIds(),
         limit: showRows ? _problemsWorkspacePageSize : 1,
         knownSnapshot: showRows && previous?.page == null
             ? null
@@ -30270,16 +30262,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return (
           snapshot: previous.snapshot,
           counts: previous.counts,
+          openDiagnostics: previous.openDiagnostics,
+          openCounts: previous.openCounts,
           page: null,
         );
       }
       final counts = page['counts'] as Map<String, Object?>;
+      final openCounts = page['openCounts'] as Map<String, Object?>;
+      final openDiagnostics = <Map<String, Object?>>[];
+      for (final entry
+          in (page['openItems'] as List<Object?>? ?? const [])
+              .cast<Map<String, Object?>>()) {
+        final uri = entry['uri'] as String;
+        final path = _pathFromFileUri(uri);
+        if (path == null) continue;
+        final resource = _problemsResourceUri(path);
+        final doc = documents[resource];
+        if (doc == null) continue;
+        openDiagnostics.add({
+          ...entry['diagnostic'] as Map<String, Object?>,
+          'file': doc.name,
+          '_documentId': doc.id,
+          '_resourceUri': resource,
+          '_resourcePath': doc.path,
+          '_providerUri': uri,
+        });
+      }
       return (
         snapshot: page['snapshot'] as String,
         counts: ProblemsStatusCounts(
           errors: counts['errors'] as int,
           warnings: counts['warnings'] as int,
           infos: counts['infos'] as int,
+        ),
+        openDiagnostics: openDiagnostics,
+        openCounts: ProblemsStatusCounts(
+          errors: openCounts['errors'] as int,
+          warnings: openCounts['warnings'] as int,
+          infos: openCounts['infos'] as int,
         ),
         page: showRows ? _projectProblemsPage(page, first: true) : null,
       );
@@ -30289,6 +30309,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   String _problemsResourceUri(String path) => _pathToUri(_canonicalPath(path));
+
+  List<int> _diagnosticOwnerDocumentIds() => [
+    for (final session in _languageSessions.values)
+      if (session.ready) session.requestDoc.id,
+  ];
 
   _ProblemsWorkspacePage _projectProblemsPage(
     Map<String, Object?> page, {
@@ -30341,6 +30366,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final first = cursor == null;
     final filter = _problemsFilter(_problemsFilterText).matches;
     final openUris = _openDiagnosticUris();
+    final openVersions = {
+      for (final doc in _allDocs)
+        if (doc.path case final String path)
+          _problemsResourceUri(path): doc.doc.version,
+    };
+    final ownerDocumentIds = _diagnosticOwnerDocumentIds();
     var page = startingPage;
     bool isCurrent() =>
         mounted &&
@@ -30357,6 +30388,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final response = requestDoc.core.lsp.unopenedDiagnosticsPage(
             requestDoc.id,
             openUris: openUris,
+            openVersions: openVersions,
+            ownerDocumentIds: ownerDocumentIds,
             limit: _problemsWorkspacePageSize,
             cursor: cursor,
           );
@@ -30396,6 +30429,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _unopenedProblemsSummary = (
           snapshot: summary.snapshot,
           counts: summary.counts,
+          openDiagnostics: summary.openDiagnostics,
+          openCounts: summary.openCounts,
           page: page,
         );
         _problemsPageSearching = false;
@@ -30418,7 +30453,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _UnopenedProblemsSummary? unopened,
     bool resetNavigation = false,
   }) {
-    final counts = ProblemsStatusCounts.fromDiagnostics(diagnostics);
+    final counts = unopened?.openCounts ??
+        ProblemsStatusCounts.fromDiagnostics(diagnostics);
     final unopenedCounts = unopened?.counts ?? const ProblemsStatusCounts();
     final snapshotChanged = _unopenedProblemsSummary?.snapshot != unopened?.snapshot;
     _lspDiagnostics
@@ -30497,31 +30533,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   bool _subscribeToIdleDiagnostics() {
-    final request = _workspaceSymbolRequestDoc;
-    if (_disposing ||
-        !_lspReady ||
-        request == null ||
-        _idleDiagnosticSubscription != null) {
-      return false;
-    }
-    late final LspDiagnosticSubscription? subscription;
-    subscription = request.core.lsp.subscribeDiagnostics(request.id, () {
-      if (!mounted ||
-          _disposing ||
-          !identical(subscription, _idleDiagnosticSubscription)) {
-        return;
+    if (_disposing || !_lspReady) return false;
+    var added = false;
+    for (final session in _languageSessions.values) {
+      final request = session.requestDoc;
+      if (!session.ready ||
+          _idleDiagnosticSubscriptions.containsKey(request.id)) {
+        continue;
       }
-      subscription!.resume();
-      _pollLanguageServices();
-    });
-    _idleDiagnosticSubscription = subscription;
-    return subscription != null;
+      late final LspDiagnosticSubscription? subscription;
+      subscription = request.core.lsp.subscribeDiagnostics(request.id, () {
+        if (!mounted ||
+            _disposing ||
+            !identical(
+              subscription,
+              _idleDiagnosticSubscriptions[request.id],
+            )) {
+          return;
+        }
+        subscription!.resume();
+        _pollLanguageServices();
+      });
+      if (subscription != null) {
+        _idleDiagnosticSubscriptions[request.id] = subscription;
+        added = true;
+      }
+    }
+    return added;
   }
 
   void _closeIdleDiagnosticSubscription() {
-    final subscription = _idleDiagnosticSubscription;
-    _idleDiagnosticSubscription = null;
-    subscription?.close();
+    for (final subscription in _idleDiagnosticSubscriptions.values) {
+      subscription.close();
+    }
+    _idleDiagnosticSubscriptions.clear();
   }
 
   void _scheduleSyntaxRefresh(int docId) {
@@ -56593,6 +56638,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       if (!seen.add((
         diagnostic['_documentId'],
+        diagnostic['owner'],
         severity,
         line,
         character,
@@ -56600,6 +56646,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         endCharacter,
         diagnostic['message'],
         diagnostic['source'],
+        diagnostic['code'],
       ))) {
         return false;
       }
@@ -56793,6 +56840,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         requestDoc.id,
         cursorUri: cursorUri,
         openUris: _openDiagnosticUris(),
+        ownerDocumentIds: _diagnosticOwnerDocumentIds(),
         forward: forward,
       );
     } on AlulaException {
@@ -56877,6 +56925,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Map<String, Object?> candidate,
   ) {
     const matchingFields = [
+      'owner',
       'severity',
       'source',
       'code',
@@ -61376,6 +61425,8 @@ typedef _ProblemsWorkspacePage = ({
 typedef _UnopenedProblemsSummary = ({
   String snapshot,
   ProblemsStatusCounts counts,
+  List<Map<String, Object?>> openDiagnostics,
+  ProblemsStatusCounts openCounts,
   _ProblemsWorkspacePage? page,
 });
 

@@ -48,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 87;
+pub const ALULA_ABI_VERSION: u32 = 88;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -3015,6 +3015,16 @@ struct UnopenedDiagnosticQuery {
     cursor_uri: Option<String>,
     open_uris: Vec<String>,
     forward: bool,
+    #[serde(default)]
+    owner_document_ids: Vec<u64>,
+}
+
+fn diagnostic_servers(id: u64, owners: &[u64]) -> Vec<Arc<LspServer>> {
+    let registry = registry_lock();
+    std::iter::once(&id)
+        .chain(owners.iter().take(64))
+        .filter_map(|id| registry.lsp_of(*id))
+        .collect()
 }
 
 /// Return one unopened file candidate from the language server attached to id.
@@ -3035,10 +3045,13 @@ pub unsafe extern "C" fn alula_lsp_next_unopened_diagnostic(
             Ok(query) => query,
             Err(error) => return err_json("ParseError", json!(error.to_string())),
         };
-        let Some(server) = registry_lock().lsp_of(id) else {
+        let servers = diagnostic_servers(id, &query.owner_document_ids);
+        if servers.is_empty() {
             return err_json("NoLsp", json!({ "id": id }));
-        };
-        let candidate = server.next_unopened_diagnostic(
+        }
+        let servers = servers.iter().map(Arc::as_ref).collect::<Vec<_>>();
+        let candidate = LspServer::next_workspace_diagnostic(
+            &servers,
             query.cursor_uri.as_deref(),
             &query.open_uris,
             query.forward,
@@ -3067,15 +3080,24 @@ pub unsafe extern "C" fn alula_lsp_unopened_diagnostics_page(
             Ok(input) => input,
             Err(error) => return error,
         };
-        let request: editor_lsp::WorkspaceDiagnosticPageRequest = match serde_json::from_str(input)
-        {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase")]
+        struct ScopedProblemsRequest {
+            #[serde(default)]
+            owner_document_ids: Vec<u64>,
+            #[serde(flatten)]
+            page: editor_lsp::WorkspaceDiagnosticPageRequest,
+        }
+        let request: ScopedProblemsRequest = match serde_json::from_str(input) {
             Ok(request) => request,
             Err(error) => return err_json("ParseError", json!(error.to_string())),
         };
-        let Some(server) = registry_lock().lsp_of(id) else {
+        let servers = diagnostic_servers(id, &request.owner_document_ids);
+        if servers.is_empty() {
             return err_json("NoLsp", json!({ "id": id }));
-        };
-        match server.unopened_diagnostics_page(request) {
+        }
+        let servers = servers.iter().map(Arc::as_ref).collect::<Vec<_>>();
+        match LspServer::workspace_diagnostics_page(&servers, request.page) {
             Ok(page) => to_c_ptr(json!({ "ok": true, "page": page }).to_string()),
             Err(error) => err_json("InvalidDiagnosticPage", json!(error)),
         }
@@ -5277,7 +5299,13 @@ pub unsafe extern "C" fn alula_ws_rename_entry(
             Ok(s) => s,
             Err(e) => return e,
         };
-        workspace_mutation_json(editor_workspace::rename_entry(source, name))
+        let result = editor_workspace::rename_entry(source, name);
+        if result.is_ok()
+            && std::path::Path::new(source).file_name() != Some(std::ffi::OsStr::new(name))
+        {
+            crate::language_services::retire_path_diagnostics(source);
+        }
+        workspace_mutation_json(result)
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_rename_entry")))
 }
@@ -5300,7 +5328,11 @@ pub unsafe extern "C" fn alula_ws_move_entry(
             Ok(s) => s,
             Err(e) => return e,
         };
-        workspace_mutation_json(editor_workspace::move_entry(source, destination))
+        let result = editor_workspace::move_entry(source, destination);
+        if result.is_ok() && source != destination {
+            crate::language_services::retire_path_diagnostics(source);
+        }
+        workspace_mutation_json(result)
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_ws_move_entry")))
 }
@@ -5756,7 +5788,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 87);
+        assert_eq!(alula_abi_version(), 88);
     }
 
     #[test]

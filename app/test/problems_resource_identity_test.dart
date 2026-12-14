@@ -2,6 +2,22 @@ import 'package:alula_app/workbench/problems_table.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Problems selection does not migrate to another diagnostic owner', () {
+    const marker = {
+      '_resourceUri': 'file:///workspace/shared.rs',
+      'severity': 1,
+      'message': 'same provider message',
+      'source': 'rustc',
+      'line': 1,
+      'character': 3,
+    };
+    final left = {...marker, 'owner': 10};
+    final right = {...marker, 'owner': 20};
+    final keys = ProblemsResultSelection.rowKeys([left, right]);
+    expect(keys.first, isNot(keys.last));
+    expect(ProblemsResultSelection.rowKeys([right]), [keys.last]);
+  });
+
   test('Problems rows keep file URI identity across document attachment', () {
     const marker = <String, Object?>{
       'file': 'shared 🦊#.rs',

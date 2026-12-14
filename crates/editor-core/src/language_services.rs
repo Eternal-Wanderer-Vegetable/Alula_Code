@@ -88,6 +88,22 @@ fn key(root: &str) -> String {
     }
 }
 
+pub(crate) fn retire_path_diagnostics(path: &str) {
+    let Ok(uri) = editor_lsp::path_to_uri(path) else {
+        return;
+    };
+    let sessions: Vec<_> = services().values().cloned().collect();
+    for service in sessions {
+        let server = match &service.lock().phase {
+            Phase::Running(server, _) => Some(Arc::clone(server)),
+            _ => None,
+        };
+        if let Some(server) = server {
+            server.retire_diagnostic_resource(&uri);
+        }
+    }
+}
+
 fn remaining_ms(until: Instant) -> u64 {
     u64::try_from(until.saturating_duration_since(Instant::now()).as_millis())
         .unwrap_or(u64::MAX)

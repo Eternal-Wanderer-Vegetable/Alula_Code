@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 87;
+const int expectedAbiVersion = 88;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1771,11 +1771,13 @@ class AlulaLsp {
     int id, {
     required String? cursorUri,
     required Iterable<String> openUris,
+    Iterable<int> ownerDocumentIds = const [],
     bool forward = true,
   }) {
     final raw = _core._ffi.lspNextUnopenedDiagnosticJson(id, jsonEncode({
       'cursorUri': cursorUri,
       'openUris': openUris.toList(growable: false),
+      'ownerDocumentIds': ownerDocumentIds.toList(growable: false),
       'forward': forward,
     }));
     _check(raw);
@@ -1797,6 +1799,8 @@ class AlulaLsp {
   Map<String, Object?> unopenedDiagnosticsPage(
     int id, {
     required Iterable<String> openUris,
+    Map<String, int> openVersions = const {},
+    Iterable<int> ownerDocumentIds = const [],
     int limit = 128,
     Map<String, Object?>? cursor,
     String? knownSnapshot,
@@ -1805,6 +1809,8 @@ class AlulaLsp {
       id,
       jsonEncode({
         'openUris': openUris.toList(growable: false),
+        'openVersions': openVersions,
+        'ownerDocumentIds': ownerDocumentIds.toList(growable: false),
         'limit': limit,
         if (cursor != null) 'cursor': cursor,
         if (knownSnapshot != null) 'knownSnapshot': knownSnapshot,

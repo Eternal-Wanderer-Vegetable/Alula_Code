@@ -280,6 +280,7 @@ class ProblemsResultSelection {
     return diagnostics.map<Object>((diagnostic) {
       final marker = (
         document: resourceKey(diagnostic),
+        owner: diagnostic['owner'],
         line: diagnostic['line'],
         character: diagnostic['character'],
         endLine: diagnostic['endLine'],

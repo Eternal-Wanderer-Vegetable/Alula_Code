@@ -318,7 +318,7 @@
 | LNG-15 / parity-lng-15 | Markdown语言服务 | 符号/链接路径/补全/验证/rename/update links/file references与配置一致 |
 | LNG-16 / parity-lng-16 | PHP默认有限能力 | 按上游注册补全/hover/signature及php lint；不冒称完整PHP LSP/调试 |
 | LNG-17 / parity-lng-17 | Emmet完整非AI能力 | 缩写/展开/包裹/平衡/拆合标签/编辑点/计算等命令和配置逐项对拍 |
-| LNG-18 / parity-lng-18 | Problems面板 | 文件分组/筛选/严重性/source/code/相关信息/复制/定位/状态栏与内联显示一致 |
+| LNG-18 / parity-lng-18 | Problems面板 | 文件分组/筛选/严重性/source/code/相关信息/复制/定位/状态栏与内联显示一致 [#425 诊断所有者、版本和分页](diagnostics/2026-12-12-p08/parity-lng-18-markers.md) |
 | LNG-19 / parity-lng-19 | References和层级视图 | 默认references-view、调用/类型层级有provider时真实可用，无provider正确空态 |
 | LNG-20 / parity-lng-20 | 其他内置开发辅助 | npm/extension-editing/configuration-editing/reference/search-result包非AI命令全部映射 |
 | LNG-21 / parity-lng-21 | 非AI Inline Suggestions通用宿主 | ghost text/多行/逐词逐行接受/下一建议/取消/快捷键/无provider空态用协议fixture验证；不虚构默认内联provider |

@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-18 的 #425 接通诊断所有者、URI、版本及跨根分页，ABI 88。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-markers.md)
+
+- 核对 #425 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #426。
+- 关键入口为 crates/editor-lsp/src/diagnostic_navigation.rs、crates/editor-lsp/src/lib.rs、crates/editor-core/src/ffi.rs 和 app/lib/workbench/workbench_page.dart。
+
 P08 / LNG-09 的 #424 接通文档色块、拾色器及颜色表示，ABI 87。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-09-picker.md)
 
-- 核对 #424 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #425。
+- #424 已由 [PR #514](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/514) 合入并关闭。
 - 关键入口为 crates/editor-lsp/src/document_colors.rs、crates/editor-core/src/ffi_document_colors.rs、app/lib/editor/editor_document_colors.dart 和 app/lib/workbench/workbench_page.dart。
 
 P08 / LNG-09 的 #423 接通语义词元范围和增量，复用主题样式回退与检查器，ABI 86。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-semantic.md)
@@ -1205,6 +1210,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #425 的 macOS 原生窗口和真实诊断服务的多根长期运行待复测。Windows 已核对双服务夹具和真实 CSS 服务的独立诊断统计。
+
 - #424 的 macOS 原生窗口、触控板及同场景 Release 内存待复测。Windows 验证包括真实 CSS 服务和工作台夹具。
 
 - #409 的 Windows 自动化使用真实模拟语言服务子进程。macOS 实机、触控板与实际服务器的文档样式待复验。
@@ -1717,7 +1724,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #424 合并及关闭后从最新 main 核对 #425 的直接前置。
+- 核对 #425 合并及关闭后从最新 main 核对 #426 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

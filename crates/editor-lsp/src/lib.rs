@@ -7,7 +7,7 @@
 //! - textDocument/definition / completion / semanticTokens（可取消异步请求）；
 //! - 其余通知（$/progress、window/logMessage 等）静默忽略。
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, Read};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
@@ -18,6 +18,7 @@ use std::time::{Duration, Instant};
 use editor_buffer::TextBuffer;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, SupervisedChild};
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 
 mod code_actions;
 pub use code_actions::MAX_CODE_ACTION_BYTES;
@@ -60,7 +61,7 @@ pub use hierarchy::{
     HierarchyPosition, HierarchyRange,
 };
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum DiagnosticCode {
     Integer(i64),
@@ -69,6 +70,8 @@ pub enum DiagnosticCode {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Diagnostic {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<u64>,
     /// LSP severity：1=Error 2=Warning 3=Information 4=Hint
     pub severity: u32,
     pub line: u64,
@@ -84,6 +87,14 @@ pub struct Diagnostic {
     pub source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub code: Option<DiagnosticCode>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<u32>,
+    #[serde(
+        rename = "relatedInformation",
+        default,
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub related_information: Vec<serde_json::Value>,
     #[serde(skip)]
     action_data: Option<serde_json::Value>,
 }
@@ -407,9 +418,16 @@ struct PendingResponse {
 }
 
 static DIAGNOSTIC_REVISIONS: AtomicU64 = AtomicU64::new(1);
+const MAX_DIAGNOSTIC_RESOURCES: usize = 16_384;
+const MAX_DIAGNOSTIC_CACHE_BYTES: usize = 64 * 1024 * 1024;
 
 struct DiagnosticCache {
     by_uri: BTreeMap<String, Vec<Diagnostic>>,
+    retained_bytes: usize,
+    // Keep a version watermark even for an empty publication.
+    versions: BTreeMap<String, i64>,
+    retired: BTreeSet<String>,
+    owner: u64,
     revision: u64,
     listener: Option<DiagnosticListener>,
 }
@@ -421,23 +439,107 @@ struct DiagnosticListener {
 
 impl DiagnosticCache {
     fn new() -> Self {
+        let owner = DIAGNOSTIC_REVISIONS.fetch_add(1, Ordering::Relaxed);
         Self {
             by_uri: BTreeMap::new(),
-            revision: DIAGNOSTIC_REVISIONS.fetch_add(1, Ordering::Relaxed),
+            retained_bytes: 0,
+            versions: BTreeMap::new(),
+            retired: BTreeSet::new(),
+            owner,
+            revision: owner,
             listener: None,
         }
     }
 
-    fn publish(&mut self, uri: String, diagnostics: Vec<Diagnostic>) {
+    fn publish(&mut self, uri: String, version: Option<i64>, mut diagnostics: Vec<Diagnostic>) {
+        if self.retired.contains(&uri) {
+            return;
+        }
+        if version.is_some_and(|version| !self.remember_version(&uri, version)) {
+            return;
+        }
+        let previous = self
+            .by_uri
+            .get(&uri)
+            .map_or(0, |items| diagnostic_bytes(&uri, items));
+        let retained = self.retained_bytes - previous;
+        let mut incoming = uri.len();
+        let count = diagnostics
+            .iter()
+            .take_while(|diagnostic| {
+                incoming = incoming.saturating_add(diagnostic.payload_bytes());
+                retained + incoming <= MAX_DIAGNOSTIC_CACHE_BYTES
+            })
+            .count();
+        // Allocate storage only for the portion that fits the owner budget.
+        diagnostics.truncate(count);
+        diagnostics.shrink_to_fit();
+        for diagnostic in &mut diagnostics {
+            diagnostic.owner = Some(self.owner);
+        }
         if diagnostics.is_empty() {
             self.discard(&uri);
         } else if self.by_uri.get(&uri) != Some(&diagnostics) {
+            if self.by_uri.len() >= MAX_DIAGNOSTIC_RESOURCES && !self.by_uri.contains_key(&uri) {
+                return;
+            }
             let is_file = uri.starts_with("file://");
+            self.retained_bytes = retained + diagnostic_bytes(&uri, &diagnostics);
             self.by_uri.insert(uri, diagnostics);
             if is_file {
                 self.advance_revision();
             }
         }
+    }
+
+    fn reopen(&mut self, uri: &str) {
+        self.versions.remove(uri);
+        self.retired.remove(uri);
+        self.discard(uri);
+    }
+
+    fn remember_version(&mut self, uri: &str, version: i64) -> bool {
+        if let Some(known) = self.versions.get_mut(uri) {
+            if version < *known {
+                return false;
+            }
+            *known = version;
+            return true;
+        }
+        if self.versions.len() >= MAX_DIAGNOSTIC_RESOURCES {
+            return false;
+        }
+        self.versions.insert(uri.to_owned(), version);
+        true
+    }
+
+    fn close(&mut self, uri: &str, version: i64) {
+        self.remember_version(uri, version);
+        if self.by_uri.get(uri).is_some_and(|items| {
+            items
+                .first()
+                .and_then(|diagnostic| diagnostic.document_version)
+                .is_some_and(|published| published < version)
+        }) {
+            self.discard(uri);
+        }
+    }
+
+    fn retire(&mut self, uri: String) {
+        self.versions.remove(&uri);
+        self.discard(&uri);
+        if self.retired.len() >= MAX_DIAGNOSTIC_RESOURCES {
+            self.retired.pop_first();
+        }
+        self.retired.insert(uri);
+    }
+
+    fn disconnect(&mut self) {
+        self.by_uri.clear();
+        self.retained_bytes = 0;
+        self.versions.clear();
+        self.retired.clear();
+        self.advance_revision();
     }
 
     fn for_code_action(&self, uri: &str, version: i64) -> impl Iterator<Item = &Diagnostic> {
@@ -453,8 +555,11 @@ impl DiagnosticCache {
     }
 
     fn discard(&mut self, uri: &str) {
-        if self.by_uri.remove(uri).is_some() && uri.starts_with("file://") {
-            self.advance_revision();
+        if let Some(removed) = self.by_uri.remove(uri) {
+            self.retained_bytes -= diagnostic_bytes(uri, &removed);
+            if uri.starts_with("file://") {
+                self.advance_revision();
+            }
         }
     }
 
@@ -465,6 +570,41 @@ impl DiagnosticCache {
             (listener.callback)();
         }
     }
+}
+
+impl Diagnostic {
+    fn payload_bytes(&self) -> usize {
+        let code = match &self.code {
+            Some(DiagnosticCode::Text(text)) => text.len(),
+            _ => 0,
+        };
+        std::mem::size_of::<Self>()
+            + self.message.len()
+            + self.source.as_deref().map_or(0, str::len)
+            + code
+            + self.tags.len() * std::mem::size_of::<u32>()
+            + self
+                .related_information
+                .iter()
+                .map(|item| {
+                    item["message"].as_str().map_or(0, str::len)
+                        + item["location"]["uri"].as_str().map_or(0, str::len)
+                        + 256
+                })
+                .sum::<usize>()
+            + self
+                .action_data
+                .as_ref()
+                .map_or(0, |data| data.to_string().len())
+    }
+}
+
+fn diagnostic_bytes(uri: &str, diagnostics: &[Diagnostic]) -> usize {
+    uri.len()
+        + diagnostics
+            .iter()
+            .map(Diagnostic::payload_bytes)
+            .sum::<usize>()
 }
 
 struct Shared {
@@ -729,6 +869,9 @@ impl LspServer {
             .spawn(move || {
                 reader_loop(stdout, Arc::clone(&shared));
                 shared.connection.close();
+                if let Ok(mut cache) = shared.diagnostics.lock() {
+                    cache.disconnect();
+                }
             })
             .map_err(|e| format!("创建读线程失败: {e}"))?;
         server.handshake(&root_uri, cancelled)?;
@@ -828,8 +971,10 @@ impl LspServer {
             "resolveSupport": {"properties":["edit", "command"]},
             "honorsChangeAnnotations": true
         });
-        params["capabilities"]["textDocument"]["publishDiagnostics"]["dataSupport"] =
-            serde_json::json!(true);
+        params["capabilities"]["textDocument"]["publishDiagnostics"] = json!({
+            "dataSupport": true, "versionSupport": true,
+            "relatedInformation": true, "tagSupport":{"valueSet":[1, 2]},
+        });
         params["capabilities"]["textDocument"]["rename"] = serde_json::json!({
             "prepareSupport": true,
             "prepareSupportDefaultBehavior": 1,
@@ -1650,18 +1795,16 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
         if let Some("textDocument/publishDiagnostics") = msg.get("method").and_then(|v| v.as_str())
         {
             let params = &msg["params"];
-            let uri = params
-                .get("uri")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
+            let Some(uri) = params.get("uri").and_then(|value| value.as_str()) else {
+                continue;
+            };
             let document_version = params.get("version").and_then(|v| v.as_i64());
-            let normalized_uri = normalize_uri(&uri);
+            let normalized_uri = normalize_uri(uri);
             if let Some(version) = document_version {
                 let obsolete = shared.documents.lock().is_ok_and(|documents| {
                     documents
                         .get(&normalized_uri)
-                        .is_some_and(|doc| doc.version > version)
+                        .is_some_and(|doc| doc.version != version)
                 });
                 if obsolete {
                     continue;
@@ -1677,6 +1820,7 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                 0
             };
             let mut resolver = positions::PositionResolver::new(&shared);
+            let mut related_bytes = 256 * 1024;
             let diags: Vec<Diagnostic> = params
                 .get("diagnostics")
                 .and_then(|v| v.as_array())
@@ -1717,6 +1861,7 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                                 })
                                 .cloned();
                             Some(Diagnostic {
+                                owner: None,
                                 severity: d.get("severity").and_then(|v| v.as_u64()).unwrap_or(3)
                                     as u32,
                                 line: converted.start.line,
@@ -1733,6 +1878,21 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                                 code: d
                                     .get("code")
                                     .and_then(|value| DiagnosticCode::deserialize(value).ok()),
+                                tags: [1, 2]
+                                    .into_iter()
+                                    .filter(|tag| {
+                                        d["tags"].as_array().is_some_and(|values| {
+                                            values.iter().any(|value| {
+                                                value.as_u64() == Some(u64::from(*tag))
+                                            })
+                                        })
+                                    })
+                                    .collect(),
+                                related_information: diagnostic_related_information(
+                                    &mut resolver,
+                                    &d["relatedInformation"],
+                                    &mut related_bytes,
+                                ),
                             })
                         })
                         .collect()
@@ -1744,11 +1904,51 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                     diags.len()
                 );
             }
-            if let Ok(mut g) = shared.diagnostics.lock() {
-                g.publish(normalize_uri(&uri), diags);
+            // Recheck after encoding conversion, which may read other files.
+            let Ok(_update) = shared.document_updates.lock() else {
+                continue;
+            };
+            if document_version.is_some_and(|version| {
+                shared.documents.lock().is_ok_and(|documents| {
+                    documents
+                        .get(&normalized_uri)
+                        .is_some_and(|doc| doc.version != version)
+                })
+            }) {
+                continue;
+            }
+            if let Ok(mut cache) = shared.diagnostics.lock() {
+                cache.publish(normalized_uri, document_version, diags);
             }
         }
     }
+}
+
+fn diagnostic_related_information(
+    resolver: &mut positions::PositionResolver<'_>,
+    value: &serde_json::Value,
+    bytes_left: &mut usize,
+) -> Vec<serde_json::Value> {
+    value
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(32)
+        .filter_map(|item| {
+            let location = &item["location"];
+            let uri = location["uri"].as_str()?;
+            let message = item["message"].as_str()?;
+            let bytes = uri.len() + message.len();
+            if bytes > (*bytes_left).min(16 * 1024) {
+                return None;
+            }
+            let uri = normalize_uri(uri);
+            let range = serde_json::from_value(location["range"].clone()).ok()?;
+            let range = resolver.utf16_range(&uri, range)?;
+            *bytes_left -= bytes;
+            Some(json!({"location":{"uri":uri, "range":range}, "message":message}))
+        })
+        .collect()
 }
 
 #[cfg(test)]

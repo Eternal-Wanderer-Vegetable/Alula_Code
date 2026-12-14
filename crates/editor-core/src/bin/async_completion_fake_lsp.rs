@@ -409,6 +409,7 @@ fn main() {
     let mut inlay_revision = 0;
     let document_colors = option.as_deref() == Some(std::ffi::OsStr::new("document-colors"));
     let mut color_documents = HashMap::<String, String>::new();
+    let marker_owners = option.as_deref() == Some(std::ffi::OsStr::new("marker-owners"));
     let code_lens = option.as_deref() == Some(std::ffi::OsStr::new("code-lens"));
     let mut lens_documents = HashMap::<String, String>::new();
     let mut lens_revision = 0;
@@ -437,6 +438,14 @@ fn main() {
         let method = message.get("method").and_then(Value::as_str).unwrap_or("");
         match method {
             "initialize" => {
+                if marker_owners {
+                    let capabilities =
+                        &message["params"]["capabilities"]["textDocument"]["publishDiagnostics"];
+                    trace(
+                        &trace_path,
+                        &format!("publishDiagnostics.capabilities {capabilities}"),
+                    );
+                }
                 if document_colors
                     && message.pointer(
                         "/params/capabilities/textDocument/colorProvider/dynamicRegistration",
@@ -526,7 +535,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list || code_lens || inlay_hints || document_colors {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list || code_lens || inlay_hints || document_colors || marker_owners {"utf-8"} else {"utf-16"},
                         "colorProvider": document_colors,
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
@@ -723,6 +732,38 @@ fn main() {
                     };
                     color_documents.insert(uri.to_owned(), text.as_str().unwrap().to_owned());
                 }
+            }
+            "initialized" if marker_owners => {
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    for index in 0.. {
+                        let path = format!(".alula-markers-{index}.json");
+                        let deadline = Instant::now() + Duration::from_secs(30);
+                        loop {
+                            if let Ok(value) = std::fs::read_to_string(&path) {
+                                if let Ok(params) = serde_json::from_str::<Vec<Value>>(&value) {
+                                    for params in params {
+                                        send(
+                                            json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":params}),
+                                        );
+                                    }
+                                    trace(&trace_path, &format!("fixture markers {index}"));
+                                    break;
+                                }
+                            }
+                            if Instant::now() >= deadline {
+                                return;
+                            }
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                    }
+                });
+            }
+            "test/publishMarkers" if marker_owners => {
+                send(
+                    json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":message["params"]}),
+                );
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":true}));
             }
             "textDocument/documentColor" if document_colors => {
                 let params = &message["params"];
