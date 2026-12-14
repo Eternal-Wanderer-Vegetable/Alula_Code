@@ -107,11 +107,11 @@ fn native_formatting_classification_lenses_and_hints_keep_protocol_coordinates()
     let distance = text[..text.rfind("distance(").unwrap()]
         .encode_utf16()
         .count();
-    assert!(semantic["spans"]
-        .as_array()
-        .unwrap()
-        .chunks_exact(3)
-        .any(|span| { span == [json!(distance), json!(8), json!(2816)] }));
+    let (spans, remainder) = semantic["spans"].as_array().unwrap().as_chunks::<3>();
+    assert!(remainder.is_empty());
+    assert!(spans
+        .iter()
+        .any(|span| *span == [json!(distance), json!(8), json!(2816)]));
 
     let hints = editor_feature(
         &document,
