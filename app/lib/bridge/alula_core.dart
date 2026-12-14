@@ -23,9 +23,11 @@ import 'dart:typed_data';
 import 'alula_ffi.dart';
 import 'alula_merge.dart';
 
+part 'alula_tsserver.dart';
+
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 88;
+const int expectedAbiVersion = 89;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -3408,6 +3410,7 @@ class AlulaCore {
 
   /// Stateless three-way merge projection entry point.
   late final AlulaMergeApi merge = AlulaMergeApi(_ffi);
+  late final AlulaTypeScript typescript = AlulaTypeScript._(_ffi.typescript);
 
   /// 核心 ABI 版本（加载时已校验）。
   int get abiVersion => _ffi.abiVersion();

@@ -1,0 +1,12 @@
+[package]
+name = "editor-tsserver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+editor-buffer.workspace = true
+editor-process.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile = "3"

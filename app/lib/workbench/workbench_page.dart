@@ -16,7 +16,7 @@ import 'dart:math' as math;
 import 'dart:typed_data' show Uint8List, Uint16List;
 
 import 'package:flutter/foundation.dart'
-    show compute, TargetPlatform, defaultTargetPlatform, listEquals, mapEquals, setEquals;
+    show compute, TargetPlatform, defaultTargetPlatform, kDebugMode, listEquals, mapEquals, setEquals;
 import 'package:flutter/gestures.dart'
     show
         kDoubleTapSlop,
@@ -253,6 +253,8 @@ import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
 import 'modal_editor.dart';
 import '../theme/workbench_typography.dart';
+
+part 'workbench_typescript.dart';
 
 /// 语法 token 颜色（VS Code Dark+ 风格）。
 const Map<String, Color> _tokenColors = {
@@ -780,6 +782,7 @@ enum _WorkbenchFocusPart {
 
 class _WorkbenchPageState extends State<WorkbenchPage>
     with TickerProviderStateMixin, WidgetsBindingObserver, WindowListener {
+  late final _WorkbenchTypeScript _typescript = _WorkbenchTypeScript(this);
   static const _untitledId = 1;
   static const _findBarInitialWidth = 419.0;
   static const _maxExplorerCompareUtf16 = 2000000;
@@ -4521,6 +4524,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('lsp.start', '语言服务', '启动 rust-analyzer',
         () => _startLsp(explicit: true),
         enablement: 'workspaceOpen');
+    reg('typescript.restartTsServer', 'TypeScript', '重启 TS 服务器',
+        _typescript.restart, enablement: 'workspaceOpen');
+    reg('typescript.openTsServerLog', 'TypeScript', '打开 TS 服务器日志',
+        _typescript.openLog, enablement: 'workspaceOpen');
     reg('help.about', '帮助', '关于 Alula Code', () async => _showAbout());
     reg('workbench.action.welcome', '帮助', '欢迎', () async {
       if (_welcomeVisible) {
@@ -20578,6 +20585,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _closeCallHierarchy(restoreFocus: false);
       }
     }
+    _typescript.refresh();
     return snapshot;
   }
 
@@ -30515,6 +30523,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _updateLanguageServicePolling() {
+    _typescript.refresh();
     final shouldPoll =
         _lspReady && _allDocs.any((doc) => doc.lspAttached && !doc.isUntitled);
     if (!shouldPoll) {
@@ -36121,6 +36130,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _refreshLanguageConsumers(OpenDoc doc) {
+    _typescript.refresh();
     _syntaxRefreshTimers.remove(doc.id)?.cancel();
     _editorSyntaxRequests.release(doc);
     _semanticTokensByDoc.remove(doc.id);
@@ -45449,6 +45459,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _shutdownLspWorkspace() {
+    _typescript.close();
     for (final root in _languageRootsAttempted.toList()) {
       _retireLanguageService(root);
     }

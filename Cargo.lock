@@ -81,6 +81,7 @@ dependencies = [
  "editor-lsp",
  "editor-merge",
  "editor-process",
+ "editor-tsserver",
  "editor-workspace",
  "serde",
  "serde_json",
@@ -131,6 +132,17 @@ dependencies = [
  "libc",
  "sysinfo",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "editor-tsserver"
+version = "0.1.0"
+dependencies = [
+ "editor-buffer",
+ "editor-process",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

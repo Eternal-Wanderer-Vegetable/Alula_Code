@@ -1,0 +1,227 @@
+part of 'workbench_page.dart';
+
+final class _WorkbenchTypeScript {
+  _WorkbenchTypeScript(this._workbench);
+
+  final _WorkbenchPageState _workbench;
+  final _attached = <int, TypeScriptDocumentBinding>{};
+  final _exits = <String, (int, TypeScriptExitSubscription)>{};
+  final _recoveredRoots = <String>{};
+  final _stoppedRoots = <String>{};
+  final _restarting = <String>{};
+  int? _owner;
+  int _epoch = 0;
+  bool _dirty = false;
+  Future<void>? _refreshing;
+
+  AlulaTypeScript? get _bridge => _workbench._core?.typescript;
+
+  late final String? _runtime = _findRuntime();
+
+  static String? _findRuntime() {
+    final executable = File(Platform.resolvedExecutable).parent.path;
+    for (final root in [
+      p.join(executable, 'tsserver'),
+      if (Platform.isMacOS)
+        p.join(p.dirname(executable), 'Resources', 'tsserver'),
+      if (kDebugMode) ...[
+        p.absolute('native', 'tsserver'),
+        p.absolute('app', 'native', 'tsserver'),
+      ],
+    ]) {
+      final node = p.join(root, Platform.isWindows ? 'node.exe' : 'node');
+      final service = p.join(root, 'typescript', 'lib', 'tsserver.js');
+      if (File(node).existsSync() && File(service).existsSync()) return root;
+    }
+    return null;
+  }
+
+  TypeScriptDocumentBinding? _binding(OpenDoc doc) {
+    final file = doc.path;
+    if (file == null || doc._shared.closed || doc.doc.readOnly) return null;
+    final language = _workbench._documentLanguage(doc);
+    if (!const {
+      'javascript',
+      'javascriptreact',
+      'typescript',
+      'typescriptreact',
+    }.contains(language)) {
+      return null;
+    }
+    final root = containingWorkspaceRoot(_workbench._workspaceRoots, file);
+    if (root == null || _workbench._unavailableWorkspaceRoots.contains(root)) {
+      return null;
+    }
+    return (root: root, file: file, language: language);
+  }
+
+  bool get _available =>
+      !_workbench._disposing &&
+      !_workbench._closingWorkbenchWindow &&
+      (_workbench._workspaceTrust != null ||
+          _workbench._initialWorkspaceTrust == null) &&
+      _workbench._languageServicesTrusted;
+
+  void refresh() {
+    _dirty = true;
+    _refreshing ??= _reconcile().whenComplete(() {
+      _refreshing = null;
+      if (_dirty) refresh();
+    });
+  }
+
+  Future<void> _reconcile() async {
+    while (_dirty) {
+      _dirty = false;
+      final bridge = _bridge;
+      if (bridge == null || !_available) continue;
+      final wanted = <int, TypeScriptDocumentBinding>{};
+      for (final doc in _workbench._allDocs) {
+        final binding = _binding(doc);
+        if (binding != null) wanted[doc.id] = binding;
+      }
+      final liveRoots = wanted.values.map((binding) => binding.root).toSet();
+      _recoveredRoots.retainAll(liveRoots);
+      _stoppedRoots.retainAll(liveRoots);
+      for (final entry in _attached.entries.toList()) {
+        if (wanted[entry.key] != entry.value) _detach(bridge, entry.key);
+      }
+      if (wanted.isEmpty) continue;
+      final runtime = _runtime;
+      if (runtime == null) continue;
+      final owner = _owner ??= bridge.newOwner();
+      final epoch = _epoch;
+      for (final entry in wanted.entries) {
+        if (epoch != _epoch || _dirty) break;
+        final id = entry.key;
+        final binding = entry.value;
+        if (_attached.containsKey(id) ||
+            _restarting.contains(binding.root) ||
+            _stoppedRoots.contains(binding.root)) {
+          continue;
+        }
+        try {
+          final status = await attachTypeScriptDocument(
+            id,
+            owner,
+            binding,
+            runtime,
+          );
+          if (epoch != _epoch || _dirty || !_available) {
+            bridge.detach(id);
+            break;
+          }
+          _attached[id] = binding;
+          if (status['alive'] != true) {
+            _recover(binding.root);
+            break;
+          }
+          _watchExit(bridge, id, binding.root);
+        } on Exception catch (error) {
+          debugPrint('TypeScript service could not attach: $error');
+        }
+      }
+    }
+  }
+
+  void _watchExit(AlulaTypeScript bridge, int id, String root) {
+    if (_exits.containsKey(root)) return;
+    TypeScriptExitSubscription? subscription;
+    subscription = bridge.subscribeToExit(id, () {
+      if (_exits[root]?.$2 == subscription) _recover(root);
+    });
+    if (subscription != null) {
+      _exits[root] = (id, subscription);
+    } else if (bridge.status(id)?['alive'] != true) {
+      _recover(root);
+    }
+  }
+
+  void _detach(AlulaTypeScript bridge, int id) {
+    final binding = _attached.remove(id);
+    if (binding == null) return;
+    final root = binding.root;
+    final exit = _exits[root];
+    if (exit?.$1 == id) {
+      _exits.remove(root)?.$2.close();
+    }
+    bridge.detach(id);
+    for (final entry in _attached.entries) {
+      if (entry.value.root == root) {
+        _watchExit(bridge, entry.key, root);
+        break;
+      }
+    }
+  }
+
+  void _detachRoot(AlulaTypeScript bridge, String root) {
+    _exits.remove(root)?.$2.close();
+    for (final entry in _attached.entries.toList()) {
+      if (entry.value.root == root) {
+        _attached.remove(entry.key);
+        bridge.detach(entry.key);
+      }
+    }
+  }
+
+  void _recover(String root) {
+    final bridge = _bridge;
+    if (bridge == null) return;
+    ++_epoch;
+    _detachRoot(bridge, root);
+    if (!_recoveredRoots.add(root)) _stoppedRoots.add(root);
+    refresh();
+  }
+
+  void close() {
+    ++_epoch;
+    _dirty = false;
+    for (final (_, subscription) in _exits.values) {
+      subscription.close();
+    }
+    _exits.clear();
+    final bridge = _bridge;
+    if (bridge != null) {
+      for (final id in _attached.keys) {
+        bridge.detach(id);
+      }
+    }
+    _attached.clear();
+    _recoveredRoots.clear();
+    _stoppedRoots.clear();
+  }
+
+  Future<void> restart() async {
+    final doc = _workbench._active;
+    final root = doc == null ? null : _binding(doc)?.root;
+    final bridge = _bridge;
+    if (root == null || bridge == null || !_available) return;
+    if (!_restarting.add(root)) return;
+    ++_epoch;
+    _recoveredRoots.remove(root);
+    _stoppedRoots.remove(root);
+    _exits.remove(root)?.$2.close();
+    try {
+      await stopTypeScriptWorkspace(doc!.id);
+    } on Exception catch (error) {
+      debugPrint('TypeScript service could not stop: $error');
+    } finally {
+      _detachRoot(bridge, root);
+      _restarting.remove(root);
+      refresh();
+    }
+  }
+
+  Future<void> openLog() async {
+    final id = _workbench._active?.id;
+    final bridge = _bridge;
+    if (id == null || bridge == null || !_attached.containsKey(id)) return;
+    final snapshot = bridge.trace(id);
+    final generation = (snapshot['status'] as Map)['generation'];
+    await _workbench._openReadOnlyPreference(
+      'TS 服务器日志',
+      'alula-tsserver-log:/$generation',
+      () => const JsonEncoder.withIndent('  ').convert(snapshot),
+    );
+  }
+}

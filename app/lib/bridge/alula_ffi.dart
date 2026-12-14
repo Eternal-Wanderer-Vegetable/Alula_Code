@@ -11,6 +11,8 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
+part 'alula_tsserver_ffi.dart';
+
 /// 按平台返回动态库文件名。
 String alulaLibName() {
   if (Platform.isWindows) return 'alula_core.dll';
@@ -53,6 +55,7 @@ typedef LspDiagnosticsChangedNative = Void Function();
 /// C 导出函数的原始绑定。
 class AlulaFfi {
   final DynamicLibrary lib;
+  late final typescript = AlulaTsServerFfi(lib, _takeJson);
 
   late final int Function() abiVersion = lib
       .lookupFunction<Uint32 Function(), int Function()>('alula_abi_version');

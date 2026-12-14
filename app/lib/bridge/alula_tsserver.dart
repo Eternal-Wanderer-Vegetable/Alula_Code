@@ -1,0 +1,114 @@
+part of 'alula_core.dart';
+
+typedef TypeScriptDocumentBinding = ({
+  String root,
+  String file,
+  String language,
+});
+
+typedef TypeScriptRequest = ({int generation, int version, int seq});
+
+Map<String, Object?> _typeScriptReply(String raw) {
+  _check(raw);
+  return jsonDecode(raw) as Map<String, Object?>;
+}
+
+Future<Map<String, Object?>> attachTypeScriptDocument(
+  int id,
+  int owner,
+  TypeScriptDocumentBinding document,
+  String runtime,
+) {
+  final request = jsonEncode({
+    'owner': owner,
+    'root': document.root,
+    'file': document.file,
+    'language': document.language,
+    'runtime': runtime,
+  });
+  return Isolate.run(() {
+    final ffi = AlulaFfi(loadAlulaCore());
+    AlulaCore.validateAbiVersion(ffi.abiVersion());
+    return _typeScriptReply(ffi.typescript.attach(id, request))['status']
+        as Map<String, Object?>;
+  });
+}
+
+Future<void> stopTypeScriptWorkspace(int id) => Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      _check(ffi.typescript.stop(id));
+    });
+
+final class TypeScriptExitSubscription {
+  TypeScriptExitSubscription._(this._ffi, this._handle, this._callback);
+  final AlulaTsServerFfi _ffi;
+  Pointer<Void> _handle;
+  final NativeCallable<LspDiagnosticsChangedNative> _callback;
+
+  void close() {
+    if (_handle == nullptr) return;
+    _ffi.unsubscribe(_handle);
+    _handle = nullptr;
+    _callback.close();
+  }
+}
+
+final class AlulaTypeScript {
+  AlulaTypeScript._(this._ffi);
+  final AlulaTsServerFfi _ffi;
+
+  int newOwner() => _ffi.newOwner();
+
+  Map<String, Object?>? status(int id) =>
+      _typeScriptReply(_ffi.status(id))['status'] as Map<String, Object?>?;
+
+  Map<String, Object?> trace(int id) => _typeScriptReply(_ffi.trace(id));
+
+  List<Map<String, Object?>> takeEvents(int id) =>
+      (_typeScriptReply(_ffi.takeEvents(id))['events'] as List<Object?>)
+          .cast<Map<String, Object?>>();
+
+  void detach(int id) => _check(_ffi.detach(id));
+
+  TypeScriptExitSubscription? subscribeToExit(int id, void Function() onExit) {
+    final callback =
+        NativeCallable<LspDiagnosticsChangedNative>.listener(onExit)
+          ..keepIsolateAlive = false;
+    final handle = _ffi.subscribe(id, callback.nativeFunction);
+    if (handle == nullptr) {
+      callback.close();
+      return null;
+    }
+    return TypeScriptExitSubscription._(_ffi, handle, callback);
+  }
+
+  TypeScriptRequest request(
+    int id,
+    String command, {
+    required int version,
+    Map<String, Object?> arguments = const {},
+  }) {
+    final result = _typeScriptReply(_ffi.start(
+        id,
+        jsonEncode({
+          'version': version,
+          'command': command,
+          'arguments': arguments,
+        })));
+    return (
+      seq: result['seq'] as int,
+      generation: result['generation'] as int,
+      version: result['version'] as int,
+    );
+  }
+
+  Map<String, Object?> poll(int id, TypeScriptRequest request) =>
+      _typeScriptReply(_ffi.poll(
+              id, request.generation, request.version, request.seq))['result']
+          as Map<String, Object?>;
+
+  bool cancel(int id, TypeScriptRequest request) => _typeScriptReply(
+          _ffi.cancel(id, request.generation, request.version, request.seq))[
+      'cancelled'] as bool;
+}
