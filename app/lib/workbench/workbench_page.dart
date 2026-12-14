@@ -71,6 +71,7 @@ import '../editor/configured_indentation.dart';
 import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
+import '../editor/language_formatting.dart';
 import '../editor/language_provider_registry.dart';
 import '../editor/find_replace_history.dart';
 import '../editor/merge_result_session.dart';
@@ -485,6 +486,7 @@ class WorkbenchPage extends StatefulWidget {
     super.key,
     this.autoLsp = false,
     this.languageServerCommand = const ['rust-analyzer'],
+    this.formattingProviders = const [],
     this.autoFolder,
     this.startupFile,
     this.additionalStartupFiles = const [],
@@ -531,6 +533,7 @@ class WorkbenchPage extends StatefulWidget {
 
   @visibleForTesting
   final List<String> languageServerCommand;
+  final List<LanguageFormatter> formattingProviders;
 
   /// 随 autoLsp 一起自动打开的文件夹。
   final String? autoFolder;
@@ -1392,6 +1395,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _typeHierarchyCapability =
       LanguageCapability<_LspHierarchyProvider>('typeHierarchy');
   late final _hierarchyProviders = _registerHierarchyProviders();
+  late final _formatters = _registerFormatters();
   ({
     OpenDoc document,
     String? uri,
@@ -3811,6 +3815,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _closeCallHierarchy(),
       enablement: 'typeHierarchyVisible',
     );
+    for (final (command, title, selection, choose, enablement) in const [
+      ('editor.action.formatDocument', '格式化文档', false, false,
+          'editorActive && !editorReadonly'),
+      ('editor.action.formatSelection', '格式化选区', true, false,
+          'editorActive && !editorReadonly'),
+      ('editor.action.formatDocument.multiple', '使用格式器格式化文档…', false, true,
+          'editorHasDocumentFormattingProvider && !editorReadonly'),
+      ('editor.action.formatSelection.multiple', '使用格式器格式化选区…', true, true,
+          'editorHasDocumentSelectionFormattingProvider && !editorReadonly'),
+    ]) {
+      reg(command, '编辑器', title,
+          () => _formatEditor(selection: selection, chooseProvider: choose),
+          enablement: enablement,
+          shortcut: _keybindings.shortcutFor(command));
+    }
     for (final (command, title, kind) in const [
       ('editor.action.quickFix', '快速修复', 'quickfix'),
       ('editor.action.refactor', '重构', 'refactor'),
@@ -6124,6 +6143,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _commands.context.setValues({
       'editorActive': active != null,
       'editorReadonly': active?.doc.readOnly ?? false,
+      'editorHasDocumentFormattingProvider':
+          _availableFormatters(active, selection: false).isNotEmpty,
+      'editorHasDocumentSelectionFormattingProvider':
+          _availableFormatters(active, selection: true).isNotEmpty,
       'editorHasCodeActionsProvider': _hasCodeActions(active),
       'editorHasRenameProvider':
           active != null && active.lspAttached &&
@@ -38044,6 +38067,404 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     request?.cancellation.complete();
   }
 
+  static const _documentFormatting = LanguageCapability<LanguageFormatter>(
+    'formatDocument',
+  );
+  static const _selectionFormatting = LanguageCapability<LanguageFormatter>(
+    'formatSelection',
+  );
+  static const _defaultFormatterSetting = 'editor.defaultFormatter';
+
+  LanguageProviderRegistry<LanguageProviderContext> _registerFormatters() {
+    final registry = LanguageProviderRegistry<LanguageProviderContext>();
+    final rustAnalyzer = LanguageFormatter(
+      id: 'rust-lang.rust-analyzer',
+      label: 'rust-analyzer',
+      selectors: [LanguageDocumentSelector(languageId: 'rust', scheme: 'file')],
+      supportsSelection: true,
+      requiresTrust: true,
+      format: _formatWithLanguageServer,
+    );
+    for (final formatter in [rustAnalyzer, ...widget.formattingProviders]) {
+      for (final (selection, capability) in [
+        (false, _documentFormatting),
+        (true, _selectionFormatting),
+      ]) {
+        if (selection
+            ? !formatter.supportsSelection
+            : !formatter.supportsDocument) {
+          continue;
+        }
+        registry.register(
+          capability: capability,
+          implementation: formatter,
+          selector: formatter.selectors,
+          origin: LanguageProviderOrigin.additional,
+          requiresTrust: formatter.requiresTrust,
+          isEnabled: identical(formatter, rustAnalyzer)
+              ? (_) {
+                  final doc = _active;
+                  if (doc == null || !doc.lspAttached) return false;
+                  final support = doc.doc.core.lsp.formattingProvider(doc.id);
+                  return selection
+                      ? support.selection
+                      : support.document || support.selection;
+                }
+              : null,
+        );
+      }
+    }
+    return registry;
+  }
+
+  Uri _formattingResource(OpenDoc doc) => doc.uri == null
+      ? Uri(scheme: 'untitled', path: '/${doc.id}/${doc.name}')
+      : Uri.parse(doc.uri!);
+
+  List<LanguageFormatter> _availableFormatters(
+    OpenDoc? doc, {
+    required bool selection,
+  }) {
+    if (doc == null || doc.doc.readOnly) return const [];
+    final settings = _currentExplorerSettings;
+    final capability = selection ? _selectionFormatting : _documentFormatting;
+    final found = _formatters.ordered(
+      capability,
+      LanguageProviderContext(
+        resource: _formattingResource(doc),
+        languageId: _documentLanguage(doc),
+        workspaceTrusted: _isWorkspaceTrusted(
+          settings.user,
+          snapshot: _workspaceTrust,
+        ),
+        readSetting: (key) => _languageEditingSetting(doc, key),
+      ),
+    );
+    final ids = <String>{};
+    return [
+      for (final candidate in found)
+        if (ids.add(candidate.implementation.id)) candidate.implementation,
+    ];
+  }
+
+  Future<List<WorkspaceTextEdit>?> _formatWithLanguageServer(
+    LanguageFormattingRequest request,
+  ) async {
+    final lsp = _core?.lsp;
+    if (lsp == null) return null;
+    final support = lsp.formattingProvider(request.documentId);
+    final ranges =
+        request.selections ??
+        (support.document
+            ? const <FormattingSelection?>[null]
+            : [(start: 0, end: request.text.length)]);
+    int? generation;
+    final edits = <WorkspaceTextEdit>[];
+    for (final range in ranges) {
+      final response = await lsp.format(
+        request.documentId,
+        request.version,
+        request.options,
+        range: range == null ? null : (range.start, range.end),
+        generation: generation,
+        cancelSignal: request.cancelSignal,
+      );
+      if (response == null) return null;
+      generation = response['languageGeneration'] as int;
+      final edit = WorkspaceEdit.fromLspJson({
+        'changes': {request.resource.toString(): response['edits']},
+      });
+      edits.addAll(edit.documents.expand((document) => document.edits));
+    }
+    return edits;
+  }
+
+  List<FormattingSelection> _formattingSelections(
+    OpenDoc doc,
+    List<TextSelection> selections,
+  ) {
+    final ranges = <FormattingSelection>[];
+    for (final selection in selections) {
+      if (selection.isCollapsed) {
+        final offset = selection.extentOffset
+            .clamp(0, doc.inputWindow.totalUtf16Length)
+            .toInt();
+        final line = doc.doc.lineBoundary(offset);
+        ranges.add((start: line.startUtf16, end: line.endUtf16));
+      } else {
+        ranges.add((start: selection.start, end: selection.end));
+      }
+    }
+    ranges.sort((left, right) => left.start.compareTo(right.start));
+    final merged = <FormattingSelection>[];
+    for (final range in ranges) {
+      if (merged.isNotEmpty && range.start <= merged.last.end) {
+        merged.last = (
+          start: merged.last.start,
+          end: math.max(merged.last.end, range.end),
+        );
+      } else {
+        merged.add(range);
+      }
+    }
+    return merged;
+  }
+
+  Future<({LanguageFormatter? formatter, bool configure})?> _pickFormatter(
+    EditorGroup group,
+    OpenDoc doc,
+    List<LanguageFormatter> providers, {
+    required String? configured,
+    required bool configure,
+    required bool showConfigure,
+  }) async {
+    ({LanguageFormatter? formatter, bool configure})? picked;
+    await QuickInput.show(
+      context,
+      hint: configure ? '选择默认格式器 · ${_documentLanguage(doc)}' : '选择格式器',
+      restoreFocus: _focusNodeFor(group, doc),
+      items: [
+        for (final provider in providers)
+          QuickItem(
+            label: provider.label,
+            description: provider.id == configured
+                ? '${provider.id} · 默认'
+                : provider.id,
+            initiallyActive: provider.id == configured,
+            onRun: () async {
+              picked = (formatter: provider, configure: false);
+            },
+          ),
+        if (showConfigure)
+          QuickItem(
+            label: '配置默认格式器…',
+            onRun: () async {
+              picked = (formatter: null, configure: true);
+            },
+          ),
+      ],
+    );
+    return picked;
+  }
+
+  Future<void> _persistDefaultFormatter(
+    OpenDoc doc,
+    String language,
+    LanguageFormatter provider,
+  ) {
+    final configuration = _currentExplorerSettings.configuration;
+    final layer = configuration
+        .forResource(doc.uri)
+        .inspect(_defaultFormatterSetting, languageId: language)
+        .source;
+    final target = switch (layer) {
+      ConfigurationLayer.workspace => SettingsJsonScope.workspace,
+      ConfigurationLayer.folder => SettingsJsonScope.folder,
+      _ => SettingsJsonScope.user,
+    };
+    return _updateSettingsJson(
+      SettingsJsonWrite(
+        target,
+        JsoncPropertyEdit.set([
+          '[$language]',
+          _defaultFormatterSetting,
+        ], provider.id),
+        folder: configuration.rootForResource(doc.uri),
+      ),
+    );
+  }
+
+  Future<void> _formatEditor({
+    required bool selection,
+    bool chooseProvider = false,
+  }) async {
+    final doc = _active;
+    if (doc == null || doc.doc.readOnly) return;
+    final group = _ownerOfView(doc);
+    if (group == null) return;
+    final providers = _availableFormatters(doc, selection: selection);
+    if (providers.isEmpty) {
+      setState(() => _statusDetail = '当前文档没有可用的格式器');
+      return;
+    }
+
+    final request = _beginLocationRequest(doc);
+    final originalSelections = List<TextSelection>.of(doc.selectionSet);
+    final language = _documentLanguage(doc);
+    final resource = _formattingResource(doc);
+    bool current() =>
+        _isCurrentLocationRequest(request) &&
+        listEquals(doc.selectionSet, originalSelections) &&
+        _documentLanguage(doc) == language;
+    void status(String message) {
+      if (mounted && !_disposing && identical(_active, doc)) {
+        setState(() => _statusDetail = message);
+      }
+    }
+
+    try {
+      final setting = _languageEditingSetting(doc, _defaultFormatterSetting);
+      final configured = setting is String && setting.isNotEmpty
+          ? setting
+          : null;
+      var provider = providers
+          .where((candidate) => candidate.id == configured)
+          .firstOrNull;
+      if (chooseProvider) {
+        if (!mounted) return;
+        final picked = await _pickFormatter(
+          group,
+          doc,
+          providers,
+          configured: configured,
+          configure: false,
+          showConfigure: true,
+        );
+        if (!current() || picked == null) return;
+        if (picked.configure) {
+          if (!mounted) return;
+          final choice = await _pickFormatter(
+            group,
+            doc,
+            providers,
+            configured: configured,
+            configure: true,
+            showConfigure: false,
+          );
+          if (!current() || choice?.formatter == null) return;
+          await _persistDefaultFormatter(doc, language, choice!.formatter!);
+          status('已配置默认格式器');
+          return;
+        }
+        provider = picked.formatter;
+      } else if (provider == null &&
+          configured == null &&
+          providers.length == 1) {
+        provider = providers.single;
+      } else if (provider == null) {
+        if (configured != null) status('当前默认格式器不可用，请选择新的格式器');
+        if (!mounted) return;
+        final picked = await _pickFormatter(
+          group,
+          doc,
+          providers,
+          configured: configured,
+          configure: true,
+          showConfigure: false,
+        );
+        if (!current() || picked?.formatter == null) return;
+        provider = picked!.formatter!;
+        await _persistDefaultFormatter(doc, language, provider);
+      }
+      if (provider == null || !current()) return;
+      if (!_availableFormatters(
+        doc,
+        selection: selection,
+      ).any((available) => identical(available, provider))) {
+        status('所选格式器已不可用');
+        return;
+      }
+
+      final ranges = selection
+          ? _formattingSelections(doc, originalSelections)
+          : null;
+      if (ranges != null && ranges.length > 128) {
+        status('格式化选区过多，请减少选区后重试');
+        return;
+      }
+      final indentation = _indentationFor(doc);
+      final document = _workspaceEditSnapshot(doc, uri: resource.toString());
+      final edits = await provider.format(
+        LanguageFormattingRequest(
+          resource: resource,
+          documentId: doc.id,
+          version: request.version,
+          text: document.text,
+          selections: ranges == null ? null : List.unmodifiable(ranges),
+          options: {
+            'tabSize': indentation.tabSize,
+            'insertSpaces': indentation.insertSpaces,
+            'trimTrailingWhitespace':
+                _languageEditingSetting(doc, 'files.trimTrailingWhitespace') ==
+                true,
+            'insertFinalNewline':
+                _languageEditingSetting(doc, 'files.insertFinalNewline') ==
+                true,
+            'trimFinalNewlines':
+                _languageEditingSetting(doc, 'files.trimFinalNewlines') == true,
+          },
+          cancelSignal: request.cancellation.future,
+        ),
+      );
+      if (!current() || edits == null) return;
+      if (!_availableFormatters(
+        doc,
+        selection: selection,
+      ).any((available) => identical(available, provider))) {
+        status('格式器已失效，请重新格式化');
+        return;
+      }
+
+      final seen = <(int, int, int, int, String)>{};
+      final edit = WorkspaceEdit([
+        WorkspaceDocumentEdit(
+          uri: resource.toString(),
+          version: request.version,
+          edits: [
+            for (final edit in edits)
+              if (seen.add((
+                edit.range.start.line,
+                edit.range.start.character,
+                edit.range.end.line,
+                edit.range.end.character,
+                edit.newText,
+              )))
+                edit,
+          ],
+        ),
+      ]);
+      final change = const WorkspaceEditPlanner()
+          .plan(edit, [document])
+          .documents
+          .firstOrNull;
+      if (change == null || change.ops.isEmpty) {
+        status('文档已符合格式');
+        return;
+      }
+      final mapped = [
+        for (final previous in originalSelections)
+          previous.copyWith(
+            baseOffset: mapWorkspaceEditOffset(previous.baseOffset, change.ops),
+            extentOffset: mapWorkspaceEditOffset(
+              previous.extentOffset,
+              change.ops,
+            ),
+          ),
+      ];
+      _applyProgrammaticEdit(
+        doc,
+        change.after,
+        selection: mapped.first,
+        operations: change.ops,
+      );
+      _setDocSelections(doc, mapped, recordHistory: false);
+      _onFindTextChanged();
+      _focusEditorAfterLayout(group, doc);
+      status(selection ? '已格式化选区' : '已格式化文档');
+    } on WorkspaceEditException catch (error) {
+      status('格式化结果未应用：${error.message}');
+    } on AlulaException catch (error) {
+      status('格式化失败：${error.detail}');
+    } on FormatException catch (error) {
+      status('无法设置默认格式器：${error.message}');
+    } finally {
+      if (current()) _focusEditorAfterLayout(group, doc);
+      if (identical(_locationRequest?.cancellation, request.cancellation)) {
+        _cancelLocationRequest();
+      }
+    }
+  }
+
   bool _hasCodeActions(OpenDoc? source) =>
       source != null &&
       !source.doc.readOnly &&
@@ -43675,6 +44096,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _discardCallHierarchy();
     _lastHierarchyProviderContext = null;
     _hierarchyProviders.dispose();
+    _formatters.dispose();
     _definitionPeekFocus.dispose();
     for (final n in _editorFocusNodes.values) {
       n.dispose();

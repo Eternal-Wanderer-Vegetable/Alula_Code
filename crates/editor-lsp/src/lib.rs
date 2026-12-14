@@ -29,6 +29,8 @@ pub use connection::{MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE};
 mod diagnostic_navigation;
 mod document_symbols;
 mod document_sync;
+mod formatting;
+pub use formatting::FormattingOptions;
 mod hover;
 pub use document_symbols::extract_document_symbols;
 pub use hover::extract_hover;
@@ -789,6 +791,10 @@ impl LspServer {
                 }
             },
         });
+        for capability in ["formatting", "rangeFormatting"] {
+            params["capabilities"]["textDocument"][capability] =
+                serde_json::json!({"dynamicRegistration": false});
+        }
         params["capabilities"]["textDocument"]["codeAction"] = serde_json::json!({
             "codeActionLiteralSupport": {"codeActionKind":{"valueSet":code_actions::CODE_ACTION_KINDS}},
             "isPreferredSupport": true,
