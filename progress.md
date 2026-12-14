@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-12 / feat-030 HTML 内嵌脚本、样式诊断与颜色（Issue #440）
+
+- 接通原生 CSS 和 JS 的内嵌补全、验证和颜色，核对样式与脚本开关、路径位置和删除后清理。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-embed.md)
+- 相邻发布问题。#439 的独立发布预览在 Windows x64、Linux x64 和 Linux ARM64 确认 HTML 服务从解包目录加载，随后在既有语法目录资源摘要校验处失败。主 CI 全部通过。
+
 ### P08 LNG-12 / feat-030 HTML 配对编辑与格式化（Issue #439）
 
 - ABI 102 核对原生标签配对、粘贴、自动闭合、整篇和选区格式化，验证过期响应、选区和撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-htmledit.md)

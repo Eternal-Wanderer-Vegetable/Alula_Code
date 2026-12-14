@@ -1,0 +1,13 @@
+# Embedded language notices
+
+`embedded_regions.mjs` adapts Code-OSS's HTML region projection at commit
+`4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e`. `embedded_javascript.mjs`
+adapts the same release's embedded JavaScript service host and completion
+mapping. See [LICENSE-Code-OSS.txt](LICENSE-Code-OSS.txt).
+
+`jquery.d.ts` is the ambient jQuery declaration shipped with that HTML server.
+It retains its original Apache-2.0 notice. See
+[LICENSE-jquery.txt](LICENSE-jquery.txt).
+
+The server uses the application's separately bundled TypeScript runtime.
+The NPM lockfile identifies the dependencies installed alongside this server.
