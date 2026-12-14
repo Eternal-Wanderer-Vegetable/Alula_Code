@@ -106,9 +106,14 @@ final class _WorkbenchTypeScript {
       final requested = {
         for (final root in liveRoots) root: _requestedSdk(root),
       };
+      final acquisitions = {
+        for (final root in liveRoots) root: _acquisitionOptions(root),
+      };
       for (final entry in requested.entries) {
         final current = _sdkStates[entry.key];
-        if (current != null && current.requested != entry.value) {
+        if (current != null &&
+            (current.requested != entry.value ||
+                current.acquisition != acquisitions[entry.key])) {
           _detachRoot(bridge, entry.key);
         }
       }
@@ -128,8 +133,10 @@ final class _WorkbenchTypeScript {
           continue;
         }
         try {
+          final acquisition = acquisitions[binding.root]!;
           final candidate = await _attachSdk(
-              id, owner, binding, runtime, requested[binding.root], epoch);
+            id, owner, binding, runtime, requested[binding.root], acquisition, epoch,
+          );
           if (candidate == null) break;
           final (status, actual) = candidate;
           final current =
@@ -137,7 +144,8 @@ final class _WorkbenchTypeScript {
           if (epoch != _epoch ||
               !_available ||
               current == null ||
-              _binding(current) != binding) {
+              _binding(current) != binding ||
+              _acquisitionOptions(binding.root) != acquisition) {
             bridge.detach(id);
             break;
           }
@@ -152,6 +160,7 @@ final class _WorkbenchTypeScript {
             actual: actual,
             version: status['version'] as String,
             serverPath: status['serverPath'] as String,
+            acquisition: acquisition,
           );
           if (_sdkStates[binding.root] != next) {
             _sdkStates[binding.root] = next;
@@ -170,9 +179,17 @@ final class _WorkbenchTypeScript {
   void _watchExit(AlulaTypeScript bridge, int id, String root) {
     if (_exits.containsKey(root)) return;
     TypeScriptExitSubscription? subscription;
-    subscription = bridge.subscribeToExit(id, () {
-      if (_exits[root]?.$2 == subscription) _recover(root);
-    });
+    subscription = bridge.subscribeToExit(
+      id,
+      () {
+        if (_exits[root]?.$2 == subscription) _recover(root);
+      },
+      onTypingsChanged: () {
+        if (_exits[root]?.$2 == subscription) {
+          _diagnostics.schedule(root, force: true);
+        }
+      },
+    );
     if (subscription != null) {
       _exits[root] = (id, subscription);
     } else if (bridge.status(id)?['alive'] != true) {

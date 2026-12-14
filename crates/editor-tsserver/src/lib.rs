@@ -143,11 +143,16 @@ impl Protocol {
     }
 }
 
+struct ServerCallbacks {
+    exit: extern "C" fn(),
+    typings: Option<extern "C" fn()>,
+}
+
 struct Shared {
     protocol: Mutex<Protocol>,
     alive: AtomicBool,
     cancellation: PathBuf,
-    exit_subscriptions: Mutex<BTreeMap<u64, extern "C" fn()>>,
+    exit_subscriptions: Mutex<BTreeMap<u64, ServerCallbacks>>,
 }
 
 impl Shared {
@@ -187,9 +192,20 @@ impl Shared {
         if self.alive.swap(false, Ordering::AcqRel) {
             self.lock().record(json!({"type":"disconnected"}));
             if let Ok(subscriptions) = self.exit_subscriptions.lock() {
-                for callback in subscriptions.values() {
-                    callback();
+                for callbacks in subscriptions.values() {
+                    (callbacks.exit)();
                 }
+            }
+        }
+    }
+
+    fn notify_typings_changed(&self) {
+        if let Ok(subscriptions) = self.exit_subscriptions.lock() {
+            for callback in subscriptions
+                .values()
+                .filter_map(|callbacks| callbacks.typings)
+            {
+                callback();
             }
         }
     }
@@ -210,11 +226,59 @@ impl Drop for TsExitSubscription {
     }
 }
 
+#[derive(Clone, Default, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TypeAcquisitionOptions {
+    pub enabled: bool,
+    pub npm_path: Option<PathBuf>,
+}
+
+impl TypeAcquisitionOptions {
+    fn configure(&self, command: &mut Command) -> bool {
+        let npm_command = self.npm_path.as_deref().and_then(quoted_npm_command);
+        if !self.enabled || (self.npm_path.is_some() && npm_command.is_none()) {
+            command.arg("--disableAutomaticTypingAcquisition");
+            return false;
+        }
+        command.arg("--validateDefaultNpmLocation");
+        if let Some(npm_command) = npm_command {
+            command.arg("--npmLocation").arg(npm_command);
+        }
+        true
+    }
+}
+
+// The upstream types installer uses a shell command for npm. Supply one
+// absolute, quoted executable path, with shell expansion disabled.
+fn quoted_npm_command(path: &Path) -> Option<String> {
+    let value = path.to_str()?;
+    if !path.is_absolute()
+        || value
+            .chars()
+            .any(|character| character.is_control() || character == '"')
+    {
+        return None;
+    }
+    if cfg!(windows) {
+        if value.contains(['%', '!']) {
+            return None;
+        }
+        return Some(format!(r#""{value}""#));
+    }
+    let escaped = value
+        .replace('\\', "\\\\")
+        .replace('$', "\\$")
+        .replace('`', "\\`");
+    Some(format!(r#""{escaped}""#))
+}
+
 pub struct TsServer {
     generation: u64,
     root: String,
     version: String,
     sdk_directory: Option<PathBuf>,
+    type_acquisition: TypeAcquisitionOptions,
+    type_acquisition_enabled: bool,
     script: PathBuf,
     protocol_version: OnceLock<Result<(), String>>,
     child: Mutex<SupervisedChild>,
@@ -224,7 +288,12 @@ pub struct TsServer {
 }
 
 impl TsServer {
-    pub fn spawn(runtime: &Path, root: &str, sdk: Option<&Path>) -> Result<Self, String> {
+    pub fn spawn(
+        runtime: &Path,
+        root: &str,
+        sdk: Option<&Path>,
+        type_acquisition: TypeAcquisitionOptions,
+    ) -> Result<Self, String> {
         let node = runtime.join(if cfg!(windows) { "node.exe" } else { "node" });
         let bundled_sdk = runtime.join("typescript").join("lib");
         let directory = sdk.unwrap_or(&bundled_sdk);
@@ -251,7 +320,6 @@ impl TsServer {
             .arg(&script)
             .args([
                 "--useInferredProjectPerProjectRoot",
-                "--disableAutomaticTypingAcquisition",
                 "--cancellationPipeName",
                 &cancellation_pattern,
             ])
@@ -261,6 +329,7 @@ impl TsServer {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
+        let type_acquisition_enabled = type_acquisition.configure(&mut command);
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -303,6 +372,8 @@ impl TsServer {
             root: root.to_owned(),
             version,
             sdk_directory: sdk.map(Path::to_path_buf),
+            type_acquisition,
+            type_acquisition_enabled,
             script,
             protocol_version: OnceLock::new(),
             child: Mutex::new(child),
@@ -364,17 +435,25 @@ impl TsServer {
     }
 
     /// Callbacks post an asynchronous signal and must not reenter the server.
-    pub fn subscribe_to_exit(&self, callback: extern "C" fn()) -> Option<TsExitSubscription> {
+    pub fn subscribe_to_exit(
+        &self,
+        exit: extern "C" fn(),
+        typings: Option<extern "C" fn()>,
+    ) -> Option<TsExitSubscription> {
         let mut subscriptions = self.shared.exit_subscriptions.lock().ok()?;
         if !self.is_alive() || subscriptions.len() >= MAX_EXIT_SUBSCRIPTIONS {
             return None;
         }
         let id = NEXT_SUBSCRIPTION.fetch_add(1, Ordering::Relaxed);
-        subscriptions.insert(id, callback);
+        subscriptions.insert(id, ServerCallbacks { exit, typings });
         Some(TsExitSubscription {
             shared: Arc::downgrade(&self.shared),
             id,
         })
+    }
+
+    pub fn type_acquisition(&self) -> &TypeAcquisitionOptions {
+        &self.type_acquisition
     }
 
     pub fn status(&self) -> Value {
@@ -383,6 +462,8 @@ impl TsServer {
         json!({
             "root":self.root, "version":self.version, "generation":self.generation,
             "serverPath":self.script, "sdkDirectory":self.sdk_directory,
+            "typeAcquisitionEnabled":self.type_acquisition_enabled,
+            "typeAcquisitionInvalidNpmPath":self.type_acquisition.enabled && !self.type_acquisition_enabled,
             "pid":pid, "alive":self.is_alive(), "pending":protocol.pending.len(),
         })
     }
@@ -729,7 +810,13 @@ fn read_replies(mut reader: impl BufRead, shared: &Shared) {
                         }
                     }
                 }
+                let typings_changed =
+                    message["event"] == "setTypings" && message["body"]["typings"].is_array();
                 protocol.push_event(message, length);
+                if typings_changed {
+                    drop(protocol);
+                    shared.notify_typings_changed();
+                }
             }
             _ => {}
         }

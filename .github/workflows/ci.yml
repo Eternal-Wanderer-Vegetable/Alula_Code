@@ -143,6 +143,8 @@ jobs:
         env:
           SHARD_COUNT: ${{ strategy.job-total }}
           SHARD_INDEX: ${{ matrix.shard }}
+          npm_config_offline: 'true'
+          XDG_CACHE_HOME: ${{ runner.temp }}/alula-flutter-cache
         run: |
           # Keep each Dart test suite intact, including its native mock setup.
           mapfile -d '' -t test_files < <(find test -type f -name '*_test.dart' -print0 | LC_ALL=C sort -z)

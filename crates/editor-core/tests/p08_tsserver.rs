@@ -1,3 +1,6 @@
+#[path = "fixtures/p08_tsserver_ata.rs"]
+mod ata;
+
 use alula_core::ffi::{self, tsserver::*};
 use serde_json::{json, Value};
 use std::{

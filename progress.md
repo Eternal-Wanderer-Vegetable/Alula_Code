@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-10 / feat-030 JavaScript 自动获取类型（Issue #430）
+
+- ABI 93 启用原生 JS 类型获取，并复验项目设置、排除、缓存、工具缺失和安装过程中关闭工作区。npm 请求与缓存复用由隔离夹具复验。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ata.md)
+
 ### P08 LNG-10 / feat-030 JS-TS 项目诊断（Issue #429）
 
 - ABI 92 接通原生语法、语义、建议和配置诊断。复验默认打开范围、项目范围、连续编辑、移除根、配置修复和关闭验证后的导航。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-tsdiag.md)
