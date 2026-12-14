@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-08 / feat-030 快速修复与重构（Issue #418）
+
+- 工作台、UTF-8 协议夹具及真实 Rust 提供程序验证诊断、按需解析、弹窗入口、命令顺序、失败和取消，ABI 81。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-action.md)
+
 ### P08 LNG-08 / feat-030 语义改名（Issue #417）
 
 - F2 准备、校验及预览通过 Windows 工作台与 UTF-8 协议夹具。验证别名、遮蔽、跨文件单次撤销、Unicode、过期和不落盘。另实测 rust-analyzer 的版本化编辑及别名拒绝，ABI 80。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-rename.md)

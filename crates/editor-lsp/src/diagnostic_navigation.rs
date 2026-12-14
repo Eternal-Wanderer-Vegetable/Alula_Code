@@ -301,6 +301,7 @@ mod page_tests {
             end_line: Some(0),
             end_character: Some(9),
             document_version: None,
+            action_data: None,
             message,
             source: Some("rustc".to_owned()),
             code: Some(DiagnosticCode::Text("E0308".to_owned())),

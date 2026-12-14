@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-08 的 #418 接通快速修复、重构和源代码操作，ABI 81。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-action.md)
+
+- 首步核对 #418 关联 PR、精确提交 CI、合并和关闭，再进入 #419。
+- 关键入口为 app/lib/workbench/workbench_page.dart、crates/editor-core/src/ffi_code_actions.rs 和 crates/editor-lsp/src/code_actions.rs。
+
 P08 / LNG-08 的 #417 接通语义改名准备、输入与跨文件预览和撤销，ABI 80。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-rename.md)
 
-- 首步核对 #417 关联 PR、精确提交 CI、合并和关闭，再进入 #418。
+- #417 已由 [PR #507](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/507) 合入并关闭。
 - 关键入口为 app/lib/workbench/workbench_page.dart、crates/editor-core/src/ffi.rs 和 crates/editor-lsp/src/positions.rs。
 
 P08 / LNG-08 的 #416 接通有序混合资源编辑，记录 Rust 文件移动以撤销重做，ABI 79。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-files.md)

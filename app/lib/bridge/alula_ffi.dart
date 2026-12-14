@@ -502,6 +502,29 @@ class AlulaFfi {
       Pointer<Utf8> Function(int)>('alula_references_cancel');
 
 
+  late final int Function(int) codeActionHasProvider = lib
+      .lookupFunction<Uint8 Function(Uint64), int Function(int)>(
+        'alula_code_action_has_provider',
+      );
+
+  late final Pointer<Utf8> Function(int, Pointer<Utf8>) _codeActionStart = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+        Pointer<Utf8> Function(int, Pointer<Utf8>)
+      >('alula_code_action_start');
+
+  late final Pointer<Utf8> Function(int, int) _codeActionPoll = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_code_action_poll');
+
+  late final Pointer<Utf8> Function(int, int) _codeActionCancel = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_code_action_cancel');
+
   late final int Function(int) renameHasProvider =
       lib.lookupFunction<Uint8 Function(Uint64), int Function(int)>(
         'alula_rename_has_provider',
@@ -1206,6 +1229,22 @@ class AlulaFfi {
 
   String definitionCancelJson(int requestId) =>
       _takeJson(_definitionCancel(requestId));
+
+  String codeActionStartJson(int id, String request) {
+    final data = request.toNativeUtf8();
+    try {
+      return _takeJson(_codeActionStart(id, data));
+    } finally {
+      malloc.free(data);
+    }
+  }
+
+  String codeActionPollJson(int request, int operation) =>
+      _takeJson(_codeActionPoll(request, operation));
+
+  void cancelCodeAction(int request, int operation) {
+    _takeJson(_codeActionCancel(request, operation));
+  }
 
   String renameStartJson(int id, int offset, String? newName, int timeoutMs) {
     if (newName == null) {

@@ -52,6 +52,7 @@ class QuickItem {
     this.buttons = const <QuickItemButton>[],
     this.kind = QuickItemKind.defaultItem,
     this.initiallyActive = false,
+    this.enabled = true,
     this.picked = false,
   });
 
@@ -79,6 +80,7 @@ class QuickItem {
 
   /// Prefers this row when the picker first presents its items.
   final bool initiallyActive;
+  final bool enabled;
 
   /// 多选模式的初始勾选状态（上游 `QuickPickItem.picked`）。
   final bool picked;
@@ -863,8 +865,9 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   bool _isSelectable(QuickItem item) => item.kind != QuickItemKind.separator;
 
   bool _enabled(QuickItem item) =>
-      item.commandId == null ||
-      (widget.commands?.isEnabled(item.commandId!) ?? false);
+      item.enabled &&
+      (item.commandId == null ||
+          (widget.commands?.isEnabled(item.commandId!) ?? false));
 
   /// 活动行 item 按钮的焦点节点：Tab 从输入框进入按钮、按钮间用默认遍历移动。
   List<FocusNode> _buttonNodesFor(QuickItem item) =>

@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 80;
+const int expectedAbiVersion = 81;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1014,6 +1014,8 @@ typedef DocumentSymbolSnapshot = ({
   List<Map<String, Object?>> symbols,
 });
 
+enum _CodeActionOperation { list, prepare, execute }
+
 /// LSP / 语法能力的语义封装，见 docs/02 §2.2。
 class AlulaLsp {
   final AlulaCore _core;
@@ -1184,6 +1186,96 @@ class AlulaLsp {
     } finally {
       finished = true;
       ffi.referencesCancelJson(requestId);
+    }
+  }
+
+  bool hasCodeActionProvider(int id) =>
+      _core._ffi.codeActionHasProvider(id) != 0;
+
+  Future<Map<String, Object?>?> codeActions(
+    int id,
+    int start,
+    int end, {
+    String? only,
+    required Future<void> cancelSignal,
+  }) => _codeActionRequest(id, _CodeActionOperation.list, {
+    'start': start,
+    'end': end,
+    'only': only,
+  }, cancelSignal);
+
+  Future<Map<String, Object?>?> prepareCodeAction(
+    int id,
+    int version,
+    int generation,
+    String action, {
+    required Future<void> cancelSignal,
+  }) => _codeActionRequest(id, _CodeActionOperation.prepare, {
+    'version': version,
+    'generation': generation,
+    'action': action,
+  }, cancelSignal);
+
+  Future<bool> executeCodeActionCommand(
+    int id,
+    int version,
+    int generation,
+    String command,
+    List<Object?> arguments, {
+    required Future<void> cancelSignal,
+  }) async =>
+      await _codeActionRequest(id, _CodeActionOperation.execute, {
+        'version': version,
+        'generation': generation,
+        'command': command,
+        'arguments': arguments,
+      }, cancelSignal) !=
+      null;
+
+  Future<Map<String, Object?>?> _codeActionRequest(
+    int id,
+    _CodeActionOperation operation,
+    Map<String, Object?> payload,
+    Future<void> cancelSignal,
+  ) async {
+    final ffi = _core._ffi;
+    final raw = ffi.codeActionStartJson(
+      id,
+      jsonEncode({'operation': operation.name, ...payload}),
+    );
+    _check(raw);
+    final start = jsonDecode(raw) as Map<String, Object?>;
+    if (start['status'] == 'completed') return start;
+    final request = start['requestId'];
+    if (request is! int) return null;
+    var finished = false;
+    unawaited(
+      cancelSignal.then((_) {
+        if (!finished) ffi.cancelCodeAction(request, operation.index);
+      }),
+    );
+    try {
+      while (true) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final raw = ffi.codeActionPollJson(request, operation.index);
+        _check(raw);
+        final reply = jsonDecode(raw) as Map<String, Object?>;
+        switch (reply['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            return reply;
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return null;
+          default:
+            throw StateError('未知代码操作请求状态');
+        }
+      }
+    } finally {
+      finished = true;
+      ffi.cancelCodeAction(request, operation.index);
     }
   }
 

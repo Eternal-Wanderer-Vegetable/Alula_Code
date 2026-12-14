@@ -3811,6 +3811,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _closeCallHierarchy(),
       enablement: 'typeHierarchyVisible',
     );
+    for (final (command, title, kind) in const [
+      ('editor.action.quickFix', '快速修复', 'quickfix'),
+      ('editor.action.refactor', '重构', 'refactor'),
+      ('editor.action.sourceAction', '源代码操作', 'source'),
+      ('editor.action.organizeImports', '组织导入', 'source.organizeImports'),
+    ]) {
+      reg(
+        command,
+        '编辑器',
+        title,
+        () => _showCodeActions(only: kind, title: title),
+        enablement: 'editorHasCodeActionsProvider && !editorReadonly',
+        shortcut: _keybindings.shortcutFor(command),
+      );
+    }
     reg(
       'editor.action.rename',
       '编辑器',
@@ -6109,6 +6124,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _commands.context.setValues({
       'editorActive': active != null,
       'editorReadonly': active?.doc.readOnly ?? false,
+      'editorHasCodeActionsProvider': _hasCodeActions(active),
       'editorHasRenameProvider':
           active != null && active.lspAttached &&
               active.doc.core.lsp.hasRenameProvider(active.id),
@@ -38028,6 +38044,224 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     request?.cancellation.complete();
   }
 
+  bool _hasCodeActions(OpenDoc? source) =>
+      source != null &&
+      !source.doc.readOnly &&
+      source.lspAttached &&
+      source.doc.core.lsp.hasCodeActionProvider(source.id);
+
+  Widget? _buildCodeActionLightBulb(
+    OpenDoc doc,
+    List<EditorRangeDecoration> diagnostics,
+  ) {
+    if (!identical(_active, doc) || !_hasCodeActions(doc)) return null;
+    final mode = _languageEditingSetting(doc, 'editor.lightbulb.enabled');
+    if (mode == 'off') return null;
+    final selection = doc.selection;
+    if (mode != 'on' &&
+        !diagnostics.any(
+          (marker) =>
+              marker.startUtf16 <= selection.end &&
+              marker.endUtf16 >= selection.start,
+        )) {
+      return null;
+    }
+    return IconButton(
+      key: const ValueKey('editor-code-action-lightbulb'),
+      icon: Icon(
+        Icons.lightbulb_outline,
+        size: 16,
+        color: Theme.of(context).colorScheme.tertiary,
+      ),
+      constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+      padding: EdgeInsets.zero,
+      tooltip: '显示代码操作',
+      onPressed: () => unawaited(_showCodeActions()),
+    );
+  }
+
+  Future<void> _showCodeActions({String? only, String title = '代码操作'}) async {
+    final source = _active;
+    if (source == null || !_hasCodeActions(source)) return;
+    final owner = _ownerOfView(source);
+    if (owner == null) return;
+    final lsp = source.doc.core.lsp;
+    final request = _beginLocationRequest(source);
+    var ownedRequest = request;
+    final targetVersions = _locationTargetVersions();
+    final cancelSignal = request.cancellation.future;
+    bool current() => _isCurrentLocationRequest(request);
+    bool sameEditor() =>
+        mounted &&
+        !_disposing &&
+        identical(_active, source) &&
+        source.uri == request.sourceUri &&
+        _quickOpenWorkspaceGeneration == request.workspaceGeneration;
+    void status(String message) {
+      if (sameEditor() &&
+          (_locationRequest == null ||
+              identical(
+                _locationRequest?.cancellation,
+                ownedRequest.cancellation,
+              ))) {
+        setState(() => _statusDetail = message);
+      }
+    }
+
+    var applied = false;
+    try {
+      final result = await lsp.codeActions(
+        source.id,
+        math.max(0, request.selection.start),
+        math.max(0, request.selection.end),
+        only: only,
+        cancelSignal: cancelSignal,
+      );
+      if (!current()) return;
+      if (result == null) {
+        status('代码操作请求未完成');
+        return;
+      }
+
+      final generation = result['languageGeneration'] as int;
+      final choices = (result['actions'] as List<Object?>)
+          .cast<Map<String, Object?>>()
+          .where((action) {
+            final kind = action['kind'] as String?;
+            return only == null ||
+                kind == null ||
+                kind == only ||
+                kind.startsWith('$only.');
+          })
+          .toList();
+      if (choices.isEmpty) {
+        status('当前位置没有可用的代码操作');
+        return;
+      }
+      final ordered = [
+        ...choices.where(
+          (action) => action['preferred'] == true && action['disabled'] == null,
+        ),
+        ...choices.where(
+          (action) => action['preferred'] != true || action['disabled'] != null,
+        ),
+      ];
+      String? selected;
+      if (!mounted) return;
+      await QuickInput.show(
+        context,
+        hint: title,
+        restoreFocus: _focusNodeFor(owner, source),
+        items: [
+          for (final choice in ordered)
+            QuickItem(
+              label: choice['title'] as String,
+              description:
+                  choice['preferred'] == true && choice['disabled'] == null
+                  ? '首选'
+                  : choice['kind'] as String?,
+              detail: choice['disabled'] as String?,
+              enabled: choice['disabled'] == null,
+              onRun: () async {
+                selected = choice['action'] as String;
+              },
+            ),
+        ],
+      );
+      final action = selected;
+      if (action == null) return;
+      if (!current()) {
+        status('文档已变化，请重新请求代码操作');
+        return;
+      }
+      final prepared = await lsp.prepareCodeAction(
+        source.id,
+        request.version,
+        generation,
+        action,
+        cancelSignal: cancelSignal,
+      );
+      if (!current()) {
+        status('文档已变化，请重新请求代码操作');
+        return;
+      }
+      if (prepared == null) {
+        status('未能获取代码操作详情');
+        return;
+      }
+      final payload = prepared['action'] as Map<String, Object?>;
+      final editJson = payload['edit'] as Map<String, Object?>?;
+      final command = payload['command'] as Map<String, Object?>?;
+      if (editJson == null && command == null) {
+        status('代码操作没有返回可应用的变更');
+        return;
+      }
+      if (editJson != null) {
+        final edit = WorkspaceEdit.fromLspJson(editJson);
+        final paths = {
+          for (final document in edit.documents)
+            if (_pathFromFileUri(document.uri) case final path?) path,
+        };
+        if (!paths.every(
+          (path) => _locationTargetIsCurrent(path, targetVersions),
+        )) {
+          status('代码操作目标已变化，请重新请求');
+          return;
+        }
+        if (edit.orderedChanges.isNotEmpty) {
+          applied = await reviewWorkspaceEdit(edit, isCurrent: current);
+          if (!applied || !sameEditor()) return;
+        }
+      }
+      if (command != null) {
+        final name = command['command'] as String?;
+        if (name == null || name.isEmpty) {
+          status(applied ? '编辑已应用，代码操作命令无效' : '代码操作命令无效');
+          return;
+        }
+        // Applying a workspace edit may advance the current document version.
+        // Bind the follow-up to that version and to the original provider.
+        if (!applied && !current()) return;
+        ownedRequest = _beginLocationRequest(source);
+        final executed = await lsp.executeCodeActionCommand(
+          source.id,
+          ownedRequest.version,
+          generation,
+          name,
+          (command['arguments'] as List<Object?>?) ?? const [],
+          cancelSignal: ownedRequest.cancellation.future,
+        );
+        if (!_isCurrentLocationRequest(ownedRequest)) return;
+        if (!executed) {
+          status(applied ? '编辑已应用，代码操作命令未完成' : '代码操作命令未完成');
+          return;
+        }
+      }
+      status('已执行代码操作');
+    } on AlulaException catch (error) {
+      var reason = error.detail;
+      try {
+        final decoded = jsonDecode(reason);
+        if (decoded is String) reason = decoded;
+      } on FormatException {
+        // Some native failures are plain text.
+      }
+      status(applied ? '编辑已应用，后续命令失败：$reason' : '代码操作失败：$reason');
+    } on WorkspaceEditException catch (error) {
+      status('无法预览代码操作：$error');
+    } finally {
+      if (_isCurrentLocationRequest(ownedRequest)) {
+        _focusEditorAfterLayout(owner, source);
+      }
+      if (identical(
+        _locationRequest?.cancellation,
+        ownedRequest.cancellation,
+      )) {
+        _cancelLocationRequest();
+      }
+    }
+  }
+
   ({int start, int end})? _renameIdentifierAt(OpenDoc source, int offset) {
     final line = source.doc.lineBoundary(offset);
     final text = _readDocumentRange(source, line.startUtf16, line.endUtf16);
@@ -53122,7 +53356,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _buildDefinitionPeek(active) ??
         _buildCallHierarchy(active) ??
         choiceOverlay ??
-        _buildDiagnosticNavigation(active);
+        _buildDiagnosticNavigation(active) ??
+        _buildCodeActionLightBulb(active, diagnosticDecorations);
     return _EditorViewportPadding(
       child: Column(
         children: [
