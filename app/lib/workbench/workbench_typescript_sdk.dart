@@ -5,6 +5,7 @@ typedef _TypeScriptSdkState = ({
   String? actual,
   String version,
   String serverPath,
+  TypeScriptAcquisitionOptions acquisition,
 });
 
 bool _typeScriptAtLeast(String? version, int major, int minor) {
@@ -82,12 +83,31 @@ extension _WorkbenchTypeScriptSdk on _WorkbenchTypeScript {
     }
   }
 
+  TypeScriptAcquisitionOptions _acquisitionOptions(String root) {
+    final config = _sdkConfiguration(root);
+    final enabled = config.inspect('js/ts.tsserver.automaticTypeAcquisition.enabled');
+    final legacyEnabled = config.getValue('typescript.tsserver.automaticTypeAcquisition.enabled');
+    final legacyDisabled = config.getValue('typescript.disableAutomaticTypeAcquisition') == true;
+    final value = enabled.source == ConfigurationLayer.defaults
+        ? legacyEnabled
+        : enabled.value;
+    final npm = config.inspect('js/ts.tsserver.npm.path');
+    final path = npm.source == ConfigurationLayer.defaults
+        ? config.getValue('typescript.npm')
+        : npm.value;
+    return (
+      enabled: value is bool ? value : !legacyDisabled,
+      npmPath: path is String && path.trim().isNotEmpty ? path.trim() : null,
+    );
+  }
+
   Future<(Map<String, Object?>, String?)?> _attachSdk(
     int id,
     int owner,
     TypeScriptDocumentBinding binding,
     String runtime,
     String? requested,
+    TypeScriptAcquisitionOptions acquisition,
     int epoch,
   ) async {
     final root = binding.root;
@@ -104,6 +124,7 @@ extension _WorkbenchTypeScriptSdk on _WorkbenchTypeScript {
         binding,
         runtime,
         sdkDirectory: directory,
+        typeAcquisition: acquisition,
       );
       return (status, directory);
     } on AlulaException {
@@ -115,7 +136,9 @@ extension _WorkbenchTypeScriptSdk on _WorkbenchTypeScript {
       }
       _failSdk(root, directory, '启动检查失败');
       return (
-        await attachTypeScriptDocument(id, owner, binding, runtime),
+        await attachTypeScriptDocument(
+          id, owner, binding, runtime, typeAcquisition: acquisition,
+        ),
         null
       );
     }

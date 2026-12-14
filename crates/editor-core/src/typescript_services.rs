@@ -1,7 +1,7 @@
 use crate::DocRegistry;
 use editor_buffer::{TextBuffer, TextOp};
 use editor_lsp::{WorkspaceMarkerPublication, WorkspaceMarkerSource};
-use editor_tsserver::{ScriptKind, TsServer};
+use editor_tsserver::{ScriptKind, TsServer, TypeAcquisitionOptions};
 use std::collections::BTreeMap;
 use std::ops::Deref;
 use std::path::Path;
@@ -119,6 +119,7 @@ pub(crate) fn server_for_workspace(
     file: &str,
     runtime: &Path,
     sdk: Option<&Path>,
+    type_acquisition: TypeAcquisitionOptions,
 ) -> Result<TsWorkspaceLease, String> {
     if owner == 0
         || !runtime.is_absolute()
@@ -149,6 +150,9 @@ pub(crate) fn server_for_workspace(
                                 "close the current TypeScript SDK session before switching".into(),
                             );
                         }
+                        if lease.server.type_acquisition() != &type_acquisition {
+                            return Err("close the TypeScript service before changing automatic type acquisition".into());
+                        }
                         return Ok(lease);
                     }
                     Err(current) => leases = current,
@@ -167,7 +171,7 @@ pub(crate) fn server_for_workspace(
     }
     let workspace = Arc::new(TsWorkspace {
         root: root.to_owned(),
-        server: Arc::new(TsServer::spawn(runtime, root, sdk)?),
+        server: Arc::new(TsServer::spawn(runtime, root, sdk, type_acquisition)?),
         markers: WorkspaceMarkerSource::default(),
         diagnostic_epoch: Mutex::new(0),
         leases: AtomicUsize::new(1),

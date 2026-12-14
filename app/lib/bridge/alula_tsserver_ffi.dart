@@ -40,6 +40,18 @@ final class AlulaTsServerFfi {
               int, Pointer<NativeFunction<LspDiagnosticsChangedNative>>)>(
       'alula_tsserver_subscribe');
 
+  late final subscribeWithTypings = _library.lookupFunction<
+      Pointer<Void> Function(
+        Uint64,
+        Pointer<NativeFunction<LspDiagnosticsChangedNative>>,
+        Pointer<NativeFunction<LspDiagnosticsChangedNative>>,
+      ),
+      Pointer<Void> Function(
+        int,
+        Pointer<NativeFunction<LspDiagnosticsChangedNative>>,
+        Pointer<NativeFunction<LspDiagnosticsChangedNative>>,
+      )>('alula_tsserver_subscribe_with_typings');
+
   late final unsubscribe = _library.lookupFunction<Void Function(Pointer<Void>),
       void Function(Pointer<Void>)>('alula_tsserver_unsubscribe');
 

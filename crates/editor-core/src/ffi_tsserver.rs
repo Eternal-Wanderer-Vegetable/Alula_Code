@@ -1,6 +1,8 @@
 use super::*;
 use crate::typescript_services::TsWorkspace;
-use editor_tsserver::{RequestState, ScriptKind, TsExitSubscription, TsServer};
+use editor_tsserver::{
+    RequestState, ScriptKind, TsExitSubscription, TsServer, TypeAcquisitionOptions,
+};
 use std::path::Path;
 
 static NEXT_OWNER: AtomicU64 = AtomicU64::new(1);
@@ -13,6 +15,8 @@ struct Attach {
     language: String,
     runtime: String,
     sdk_directory: Option<String>,
+    #[serde(default)]
+    type_acquisition: TypeAcquisitionOptions,
 }
 
 #[derive(Deserialize)]
@@ -70,6 +74,7 @@ pub unsafe extern "C" fn alula_tsserver_attach(id: u64, request: *const c_char) 
             &attach.file,
             Path::new(&attach.runtime),
             attach.sdk_directory.as_deref().map(Path::new),
+            attach.type_acquisition,
         ) {
             Ok(server) => server,
             Err(error) => return failed(error),
@@ -342,9 +347,20 @@ pub unsafe extern "C" fn alula_tsserver_subscribe(
     id: u64,
     callback: Option<extern "C" fn()>,
 ) -> *mut std::ffi::c_void {
+    unsafe { alula_tsserver_subscribe_with_typings(id, callback, None) }
+}
+
+/// # Safety
+/// Both callbacks must remain valid until the subscription is released.
+#[no_mangle]
+pub unsafe extern "C" fn alula_tsserver_subscribe_with_typings(
+    id: u64,
+    on_exit: Option<extern "C" fn()>,
+    on_typings: Option<extern "C" fn()>,
+) -> *mut std::ffi::c_void {
     catch_unwind(AssertUnwindSafe(|| {
         server(id)
-            .and_then(|service| service.subscribe_to_exit(callback?))
+            .and_then(|service| service.subscribe_to_exit(on_exit?, on_typings))
             .map_or(std::ptr::null_mut(), |subscription| {
                 Box::into_raw(Box::new(subscription)).cast()
             })

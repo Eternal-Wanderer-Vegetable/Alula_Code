@@ -6,6 +6,8 @@ typedef TypeScriptDocumentBinding = ({
   String language,
 });
 
+typedef TypeScriptAcquisitionOptions = ({bool enabled, String? npmPath});
+
 typedef TypeScriptRequest = ({int generation, int version, int seq});
 
 Map<String, Object?> _typeScriptReply(String raw) {
@@ -19,6 +21,7 @@ Future<Map<String, Object?>> attachTypeScriptDocument(
   TypeScriptDocumentBinding document,
   String runtime, {
   String? sdkDirectory,
+  TypeScriptAcquisitionOptions? typeAcquisition,
 }) {
   final request = jsonEncode({
     'owner': owner,
@@ -27,6 +30,11 @@ Future<Map<String, Object?>> attachTypeScriptDocument(
     'language': document.language,
     'runtime': runtime,
     if (sdkDirectory != null) 'sdk_directory': sdkDirectory,
+    if (typeAcquisition != null)
+      'type_acquisition': {
+        'enabled': typeAcquisition.enabled,
+        'npmPath': typeAcquisition.npmPath,
+      },
   });
   return Isolate.run(() {
     final ffi = AlulaFfi(loadAlulaCore());
@@ -54,16 +62,19 @@ Future<bool> collectTypeScriptDiagnostics(int id, Map<String, Object?> input) {
 }
 
 final class TypeScriptExitSubscription {
-  TypeScriptExitSubscription._(this._ffi, this._handle, this._callback);
+  TypeScriptExitSubscription._(
+      this._ffi, this._handle, this._callback, this._typingsCallback);
   final AlulaTsServerFfi _ffi;
   Pointer<Void> _handle;
   final NativeCallable<LspDiagnosticsChangedNative> _callback;
+  final NativeCallable<LspDiagnosticsChangedNative>? _typingsCallback;
 
   void close() {
     if (_handle == nullptr) return;
     _ffi.unsubscribe(_handle);
     _handle = nullptr;
     _callback.close();
+    _typingsCallback?.close();
   }
 }
 
@@ -103,16 +114,29 @@ final class AlulaTypeScript {
 
   void reloadProjects(int id) => _check(_ffi.reloadProjects(id));
 
-  TypeScriptExitSubscription? subscribeToExit(int id, void Function() onExit) {
+  TypeScriptExitSubscription? subscribeToExit(
+    int id,
+    void Function() onExit, {
+    void Function()? onTypingsChanged,
+  }) {
     final callback =
         NativeCallable<LspDiagnosticsChangedNative>.listener(onExit)
           ..keepIsolateAlive = false;
-    final handle = _ffi.subscribe(id, callback.nativeFunction);
+    final typings = onTypingsChanged == null
+        ? null
+        : (NativeCallable<LspDiagnosticsChangedNative>.listener(
+            onTypingsChanged)
+          ..keepIsolateAlive = false);
+    final handle = typings == null
+        ? _ffi.subscribe(id, callback.nativeFunction)
+        : _ffi.subscribeWithTypings(
+            id, callback.nativeFunction, typings.nativeFunction);
     if (handle == nullptr) {
       callback.close();
+      typings?.close();
       return null;
     }
-    return TypeScriptExitSubscription._(_ffi, handle, callback);
+    return TypeScriptExitSubscription._(_ffi, handle, callback, typings);
   }
 
   TypeScriptRequest request(
