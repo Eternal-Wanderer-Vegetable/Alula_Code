@@ -256,6 +256,7 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
+part 'workbench_stylesheet.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
@@ -1471,10 +1472,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool get _lspStarting => _languageSessions.values.any((session) => !session.ready);
   bool get _lspReady => _languageSessions.values.any((session) => session.ready);
   AlulaDoc? get _workspaceSymbolRequestDoc {
-    final primary = _languageSessions[(path: _workspaceRoot ?? '', html: false)];
+    final primary = _languageSessions[(
+      path: _workspaceRoot ?? '',
+      family: WorkspaceLspFamily.standard,
+    )];
     if (primary?.ready == true) return primary!.requestDoc;
     return _languageSessions.entries
-        .where((entry) => !entry.key.html && entry.value.ready)
+        .where((entry) =>
+            entry.key.family == WorkspaceLspFamily.standard && entry.value.ready)
         .firstOrNull?.value.requestDoc;
   }
   AlulaDoc? get _workspaceDiagnosticRequestDoc =>
@@ -10274,7 +10279,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         });
       }
       final restored = _active;
-      if (restored != null && _languageRootFor(restored)?.html == true) {
+      final restoredFamily =
+          restored == null ? null : _languageRootFor(restored)?.family;
+      if (restored != null && restoredFamily != null &&
+          restoredFamily != WorkspaceLspFamily.standard) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && !_disposing && identical(_active, restored)) {
             unawaited(_ensureLanguageService(restored, allowStart: false));
@@ -20167,6 +20175,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _shutdownLspWorkspace();
     } else {
       _configureHtmlDocuments();
+      _configureStylesheetDocuments();
     }
     _loadFindHistoryForWorkspace(path);
     _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
@@ -23305,6 +23314,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _typescript.refresh();
     _configureHtmlDocuments();
+    _configureStylesheetDocuments();
     _htmlEditing.refresh(_active);
     _scheduleLanguageDetection(_active);
     _applyZenConfiguration();
@@ -30126,12 +30136,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final path = doc.path;
     if (path == null || doc._shared.closed || doc.doc.readOnly) return null;
     final language = _documentLanguage(doc);
-    final html = language == 'html' || language == 'handlebars';
-    if (!html && language != 'rust') return null;
+    final family = switch (language) {
+      'rust' => WorkspaceLspFamily.standard,
+      'html' || 'handlebars' => WorkspaceLspFamily.html,
+      'css' || 'scss' || 'less' => WorkspaceLspFamily.stylesheet,
+      _ => null,
+    };
+    if (family == null) return null;
     final root = containingWorkspaceRoot(_workspaceRoots, path);
     return root == null || _unavailableWorkspaceRoots.contains(root)
         ? null
-        : (path: root, html: html);
+        : (path: root, family: family);
   }
 
   bool get _languageServicesTrusted => _isWorkspaceTrusted(
@@ -30147,7 +30162,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _ensureLanguageService(
         null,
         allowStart: true,
-        explicitRoot: (path: _workspaceRoot ?? '', html: false),
+        explicitRoot: (
+          path: _workspaceRoot ?? '',
+          family: WorkspaceLspFamily.standard,
+        ),
       );
     }
   }
@@ -30184,23 +30202,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final existing = _languageSessions[root];
     if (existing != null) {
       if (!existing.ready) return;
-      if (core.lsp.workspaceStatus(root.path, html: root.html).state == 'ready') {
+      if (core.lsp.workspaceStatus(root.path, family: root.family).state ==
+          'ready') {
         if (doc != null) _attachLanguageDocument(doc, root);
         return;
       }
       _forgetLanguageSession(root);
     }
-    if (!root.html && !allowStart) return;
-    final command = root.html ? _htmlServerCommand : widget.languageServerCommand;
+    if (root.family == WorkspaceLspFamily.standard && !allowStart) return;
+    final command = switch (root.family) {
+      WorkspaceLspFamily.standard => widget.languageServerCommand,
+      WorkspaceLspFamily.html => _htmlServerCommand,
+      WorkspaceLspFamily.stylesheet =>
+        _bundledLanguageServerCommand('stylesheet_server.mjs'),
+    };
     if (command == null) return;
-    final name = root.html ? 'HTML' : 'rust-analyzer';
+    final name = root.label;
 
     final requestDoc = core.openDoc(_nextDocId++, '');
     final starting = startWorkspaceLanguageService(
       requestDoc.id,
       root.path,
       command,
-      html: root.html,
+      family: root.family,
     );
     final session = _WorkspaceLanguageSession(requestDoc, starting);
     _languageRootsAttempted.add(root);
@@ -30269,11 +30293,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (doc._shared.lspRoot == root) return true;
     final lsp = doc.doc.core.lsp;
     try {
-      if (!lsp.attachRunning(doc.id, root.path, html: root.html)) return false;
+      if (!lsp.attachRunning(doc.id, root.path, family: root.family)) return false;
       lsp.setUri(doc.id, doc.uri!);
       lsp.didOpen(doc.id, languageId: _documentLanguage(doc));
       doc._shared.lspRoot = root;
       if (root.html) _configureHtmlDocument(doc, force: true);
+      if (root.stylesheet) _configureStylesheetDocument(doc, force: true);
       _scheduleSyntaxRefresh(doc.id);
       _updateLanguageServicePolling();
       return true;
@@ -30319,7 +30344,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _stopLanguageRoot(_LanguageServiceKey root, Future<bool>? starting) async {
     Future<void> stop() async {
       try {
-        await stopWorkspaceLanguageService(root.path, html: root.html);
+        await stopWorkspaceLanguageService(root.path, family: root.family);
       } catch (error) {
         debugPrint('关闭工作区语言服务器失败：$error');
       }
@@ -30341,11 +30366,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     for (final entry in _languageSessions.entries.toList()) {
       if (!entry.value.ready ||
-          core.lsp.workspaceStatus(entry.key.path, html: entry.key.html).state == 'ready') {
+          core.lsp
+                  .workspaceStatus(entry.key.path, family: entry.key.family)
+                  .state ==
+              'ready') {
         continue;
       }
       final root = entry.key;
-      final name = root.html ? 'HTML' : 'rust-analyzer';
+      final name = root.label;
       _forgetLanguageSession(root);
       setState(() => _lspStatus = '$name 已退出');
       _syncCommandContext();
@@ -36510,7 +36538,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _editorSyntaxRequests.release(doc);
     _semanticTokensByDoc.remove(doc.id);
     _semanticTokensVersionByDoc.remove(doc.id);
-    if (doc.lspAttached && _languageRootFor(doc) != doc._shared.lspRoot) {
+    final attached = doc._shared.lspRoot;
+    if (attached != null &&
+        (_languageRootFor(doc) != attached || attached.stylesheet)) {
       doc.doc.core.lsp.stop(doc.id);
       doc._shared.lspRoot = null;
     }

@@ -1,0 +1,190 @@
+import { open, realpath } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
+import { TextDocument } from 'vscode-languageserver-textdocument';
+import {
+  getCSSLanguageService, getLESSLanguageService, getSCSSLanguageService, newCSSDataProvider,
+} from 'vscode-css-languageservice';
+
+if (process.argv[2] === '--verify') process.exit(0);
+
+const connection = createConnection(process.stdin, process.stdout);
+const documents = new TextDocuments(TextDocument);
+const maximumSources = 32;
+const maximumSourceBytes = 1024 * 1024;
+const defaultSettings = Object.freeze({});
+const settingsByDocument = new Map();
+const stylesheets = new Map();
+const fileCache = new Map();
+const pendingValidation = new Map();
+const publishedDiagnostics = new Map();
+let workspace;
+let services;
+let activeProviders;
+let providerQueue = Promise.resolve();
+
+connection.onInitialize(async params => {
+  workspace = params.rootUri ? await realpath(fileURLToPath(params.rootUri)) : undefined;
+  const options = { clientCapabilities: params.capabilities };
+  services = {
+    css: getCSSLanguageService(options),
+    scss: getSCSSLanguageService(options),
+    less: getLESSLanguageService(options),
+  };
+  return {
+    capabilities: {
+      positionEncoding: 'utf-16',
+      textDocumentSync: TextDocumentSyncKind.Incremental,
+      ...(params.capabilities.textDocument?.completion?.completionItem?.snippetSupport
+        ? { completionProvider: { resolveProvider: false, triggerCharacters: ['/', '-', ':'] } }
+        : {}),
+      hoverProvider: true,
+    },
+  };
+});
+
+function parsedStylesheet(doc, service) {
+  const previous = stylesheets.get(doc.uri);
+  if (previous?.version === doc.version) return previous.stylesheet;
+  if (stylesheets.size >= 10) stylesheets.delete(stylesheets.keys().next().value);
+  const stylesheet = service.parseStylesheet(doc);
+  stylesheets.set(doc.uri, { version: doc.version, stylesheet });
+  return stylesheet;
+}
+
+async function loadData(source) {
+  const name = typeof source === 'string' ? source : source?.name;
+  const base = typeof source === 'string' ? workspace : source?.base;
+  if (!name || typeof name !== 'string' || path.isAbsolute(name) ||
+      /^[\w][\w\d+.-]*:/.test(name) || typeof base !== 'string' || !path.isAbsolute(base)) {
+    throw new Error('Expected a relative CSS data file in a workspace configuration directory');
+  }
+  const directory = await realpath(base);
+  const filePath = await realpath(path.resolve(directory, name));
+  const relative = path.relative(directory, filePath);
+  if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+    throw new Error('CSS data file is outside its configuration directory');
+  }
+  const file = await open(filePath, 'r');
+  try {
+    const info = await file.stat();
+    if (!info.isFile() || info.size > maximumSourceBytes) {
+      throw new Error('Expected a regular CSS data file up to 1 MiB');
+    }
+    const stamp = [info.ino, info.size, info.mtimeMs, info.ctimeMs].join(':');
+    const previous = fileCache.get(filePath);
+    if (previous?.stamp === stamp) return previous.provider;
+    const bytes = Buffer.alloc(info.size + 1);
+    const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
+    if (bytesRead > info.size) throw new Error('CSS data changed while being read');
+    const data = JSON.parse(bytes.toString('utf8', 0, bytesRead).replace(/^\uFEFF/, ''));
+    const version = data?.version ?? 1;
+    if (!data || typeof data !== 'object' || Array.isArray(data) || ![1, 1.1].includes(version) ||
+        ['properties', 'atDirectives', 'pseudoClasses', 'pseudoElements'].some(key =>
+          data[key] !== undefined && (!Array.isArray(data[key]) ||
+            data[key].some(entry => typeof entry?.name !== 'string')))) {
+      throw new Error('Invalid CSS custom data schema');
+    }
+    const provider = newCSSDataProvider({ ...data, version });
+    if (fileCache.size >= maximumSources) fileCache.delete(fileCache.keys().next().value);
+    fileCache.set(filePath, { stamp, provider });
+    return provider;
+  } finally {
+    await file.close();
+  }
+}
+
+async function refreshProviders(settings) {
+  const sources = Array.isArray(settings.customData) ? settings.customData : [];
+  const providers = [];
+  const errors = [];
+  if (sources.length > maximumSources) errors.push('Too many CSS custom data sources');
+  for (const source of sources.slice(0, maximumSources)) {
+    try {
+      providers.push(await loadData(source));
+    } catch (error) {
+      const name = typeof source === 'string' ? source : source?.name;
+      errors.push(`CSS custom data ${name}: ${error.message}`);
+    }
+  }
+  if (!activeProviders || providers.length !== activeProviders.length ||
+      providers.some((provider, index) => provider !== activeProviders[index])) {
+    for (const service of Object.values(services)) service.setDataProviders(true, providers);
+    activeProviders = providers;
+  }
+  return errors;
+}
+
+function withStylesheet(doc, action) {
+  const service = services[doc.languageId];
+  if (!service) return null;
+  const version = doc.version;
+  const settings = settingsByDocument.get(doc.uri) ?? defaultSettings;
+  const current = () => documents.get(doc.uri) === doc && doc.version === version &&
+    (settingsByDocument.get(doc.uri) ?? defaultSettings) === settings;
+  const next = providerQueue.then(async () => {
+    if (!current()) return null;
+    const errors = await refreshProviders(settings);
+    if (!current()) return null;
+    const stylesheet = parsedStylesheet(doc, service);
+    const diagnostics = [
+      ...errors.map(message => ({
+        range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+        severity: 2,
+        source: 'CSS',
+        message,
+      })),
+      ...service.doValidation(doc, stylesheet, settings),
+    ];
+    const state = JSON.stringify([version, diagnostics]);
+    if (publishedDiagnostics.get(doc.uri) !== state) {
+      publishedDiagnostics.set(doc.uri, state);
+      await connection.sendDiagnostics({ uri: doc.uri, version, diagnostics });
+    }
+    return current() && action ? action(service, stylesheet, settings) : null;
+  });
+  providerQueue = next.then(() => {}, () => {});
+  return next;
+}
+
+function scheduleValidation(doc) {
+  clearTimeout(pendingValidation.get(doc.uri));
+  const timer = setTimeout(() => {
+    pendingValidation.delete(doc.uri);
+    void Promise.resolve(withStylesheet(doc)).catch(error => connection.console.error(error.message));
+  }, 250);
+  pendingValidation.set(doc.uri, timer);
+}
+
+connection.onDidChangeConfiguration(({ settings }) => {
+  const doc = typeof settings?.uri === 'string' ? documents.get(settings.uri) : undefined;
+  if (!doc) return;
+  settingsByDocument.set(doc.uri, settings.stylesheet ?? defaultSettings);
+  scheduleValidation(doc);
+});
+
+documents.onDidChangeContent(({ document }) => scheduleValidation(document));
+documents.onDidClose(({ document }) => {
+  const uri = document.uri;
+  clearTimeout(pendingValidation.get(uri));
+  pendingValidation.delete(uri);
+  settingsByDocument.delete(uri);
+  stylesheets.delete(uri);
+  if (publishedDiagnostics.delete(uri)) void connection.sendDiagnostics({ uri, diagnostics: [] });
+});
+
+connection.onCompletion(({ textDocument, position }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet, settings) =>
+    service.doComplete(doc, position, sheet, settings.completion)) : null;
+});
+
+connection.onHover(({ textDocument, position }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet, settings) =>
+    service.doHover(doc, position, sheet, settings.hover)) : null;
+});
+
+documents.listen(connection);
+connection.listen();

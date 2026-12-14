@@ -58,8 +58,8 @@ jobs:
           cargo test -p editor-core --test p08_tsserver -- --ignored
       - name: Pinned HTML language service
         run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
-      - name: Real native HTML protocol
-        run: cargo test -p editor-core --test p08_html_service -- --ignored
+      - name: Real native HTML and stylesheet protocols
+        run: cargo test -p editor-core --test p08_html_service --test p08_stylesheet_service -- --ignored
       - name: Repeat async LSP workspace shutdown fixture on Windows
         if: runner.os == 'Windows'
         shell: pwsh

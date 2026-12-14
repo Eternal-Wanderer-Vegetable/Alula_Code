@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-13 / feat-030 CSS、SCSS、LESS 样式服务（Issue #441）
+
+- ABI 103 核对三方言原生补全、悬浮、规则诊断和双根数据。验证配置切换、无效数据回退、同根复用和关根回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-css.md)
+
 ### P08 LNG-12 / feat-030 HTML 内嵌脚本、样式诊断与颜色（Issue #440）
 
 - 接通原生 CSS 和 JS 的内嵌补全、验证和颜色，核对样式与脚本开关、路径位置和删除后清理。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-embed.md)

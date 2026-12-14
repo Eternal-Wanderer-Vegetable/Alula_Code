@@ -72,6 +72,7 @@ pub(crate) struct WorkspaceLanguageStatus {
 pub(crate) enum ServiceFamily {
     Default,
     Html,
+    Stylesheet,
 }
 
 type ServiceKey = (ServiceFamily, String);

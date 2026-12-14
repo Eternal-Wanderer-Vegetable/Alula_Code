@@ -24,6 +24,28 @@ pub unsafe extern "C" fn alula_lsp_html_workspace(
     root: *const c_char,
     request: *const c_char,
 ) -> *mut c_char {
+    scoped_workspace_action(id, root, request, ServiceFamily::Html)
+}
+
+/// Manage the stylesheet service shared by CSS, SCSS and LESS at a root.
+///
+/// # Safety
+/// Both strings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_stylesheet_workspace(
+    id: u64,
+    root: *const c_char,
+    request: *const c_char,
+) -> *mut c_char {
+    scoped_workspace_action(id, root, request, ServiceFamily::Stylesheet)
+}
+
+unsafe fn scoped_workspace_action(
+    id: u64,
+    root: *const c_char,
+    request: *const c_char,
+    family: ServiceFamily,
+) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
         let root = match read_c_str(root) {
             Ok(root) => root,
@@ -34,9 +56,11 @@ pub unsafe extern "C" fn alula_lsp_html_workspace(
             Err(error) => return error,
         };
         let Ok(action) = serde_json::from_str::<WorkspaceAction>(request) else {
-            return err_json("InvalidArgument", json!("Invalid HTML workspace action"));
+            return err_json(
+                "InvalidArgument",
+                json!("Invalid language service workspace action"),
+            );
         };
-        let family = ServiceFamily::Html;
         match action {
             WorkspaceAction::Start { command } => {
                 if registry_lock().version_of(id).is_none() {
@@ -61,21 +85,52 @@ pub unsafe extern "C" fn alula_lsp_html_workspace(
             }
         }
     }))
-    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_html_workspace")))
+    .unwrap_or_else(|_| {
+        err_json(
+            "Internal",
+            json!("panic in scoped language service workspace action"),
+        )
+    })
 }
 
 /// # Safety
 /// Settings must be valid NUL-terminated UTF-8.
 #[no_mangle]
 pub unsafe extern "C" fn alula_lsp_html_configure(id: u64, settings: *const c_char) -> *mut c_char {
+    configure_scoped_document(id, settings, "html")
+}
+
+/// # Safety
+/// Settings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_stylesheet_configure(
+    id: u64,
+    settings: *const c_char,
+) -> *mut c_char {
+    configure_scoped_document(id, settings, "stylesheet")
+}
+
+unsafe fn configure_scoped_document(
+    id: u64,
+    settings: *const c_char,
+    section: &str,
+) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
         let settings = match read_c_str(settings) {
             Ok(settings) if settings.len() <= 64 * 1024 => settings,
-            Ok(_) => return err_json("InvalidArgument", json!("HTML settings are too large")),
+            Ok(_) => {
+                return err_json(
+                    "InvalidArgument",
+                    json!("Language service settings are too large"),
+                )
+            }
             Err(error) => return error,
         };
         let Ok(settings @ serde_json::Value::Object(_)) = serde_json::from_str(settings) else {
-            return err_json("InvalidArgument", json!("Invalid HTML settings"));
+            return err_json(
+                "InvalidArgument",
+                json!("Invalid language service settings"),
+            );
         };
         let (uri, server) = {
             let registry = registry_lock();
@@ -84,12 +139,12 @@ pub unsafe extern "C" fn alula_lsp_html_configure(id: u64, settings: *const c_ch
             };
             (uri, server)
         };
-        match server.configure_html_document(&uri, settings) {
+        match server.configure_document_language(&uri, section, settings) {
             Ok(()) => to_c_ptr(json!({"ok": true}).to_string()),
             Err(error) => err_json("SendFailed", json!(error)),
         }
     }))
-    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_html_configure")))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in configure_scoped_document")))
 }
 
 /// Runs off the UI isolate. The captured document and service generation
