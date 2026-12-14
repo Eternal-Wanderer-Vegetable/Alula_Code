@@ -10,6 +10,9 @@ mod organize_imports;
 #[path = "fixtures/p08_tsserver_rename.rs"]
 mod rename;
 
+#[path = "fixtures/p08_tsserver_code_actions.rs"]
+mod code_actions;
+
 #[path = "fixtures/p08_tsserver_ata.rs"]
 mod ata;
 

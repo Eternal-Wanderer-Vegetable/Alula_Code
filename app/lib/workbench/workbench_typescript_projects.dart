@@ -68,6 +68,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     TypeScriptCompletionOptions? completion,
     TypeScriptOrganizeImportsOptions? organizeImports,
     TypeScriptCompletionOptions? rename,
+    TypeScriptCompletionOptions? codeAction,
     bool Function()? isCurrent,
   }) async {
     final bridge = _bridge;
@@ -92,6 +93,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
       completion: completion,
       organizeImports: organizeImports,
       rename: rename,
+      codeAction: codeAction,
       isCurrent: () =>
           isCurrent?.call() != false &&
           _available &&
@@ -112,6 +114,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     TypeScriptCompletionOptions? completion,
     TypeScriptOrganizeImportsOptions? organizeImports,
     TypeScriptCompletionOptions? rename,
+    TypeScriptCompletionOptions? codeAction,
     required bool Function() isCurrent,
   }) async {
     if (!isCurrent()) return null;
@@ -127,6 +130,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
         completion: completion,
         organizeImports: organizeImports,
         rename: rename,
+        codeAction: codeAction,
       );
       final timer = Stopwatch()..start();
       while (timer.elapsed < const Duration(seconds: 8) && isCurrent()) {

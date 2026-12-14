@@ -255,6 +255,7 @@ import 'modal_editor.dart';
 import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
+part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_navigation.dart';
@@ -39930,11 +39931,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  bool _hasCodeActions(OpenDoc? source) =>
+  bool _hasLspCodeActions(OpenDoc? source) =>
       source != null &&
       !source.doc.readOnly &&
       source.lspAttached &&
       source.doc.core.lsp.hasCodeActionProvider(source.id);
+
+  bool _hasCodeActions(OpenDoc? source) =>
+      _hasLspCodeActions(source) || _typescript.supportsNavigation(source);
 
   Widget? _buildCodeActionLightBulb(
     OpenDoc doc,
@@ -40028,8 +40032,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _runTypeScriptImportAction(_TypeScriptImportAction.organize);
       return;
     }
-    final hasLsp = _hasCodeActions(source);
-    if (!hasLsp && native.isEmpty) return;
+    final hasLsp = _hasLspCodeActions(source);
+    final typeScript = _typescript.navigationKey(source);
+    if (!hasLsp && native.isEmpty && typeScript == null) return;
     final owner = _ownerOfView(source);
     if (owner == null) return;
     final lsp = source.doc.core.lsp;
@@ -40038,6 +40043,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final targetVersions = _locationTargetVersions();
     final cancelSignal = request.cancellation.future;
     bool current() => _isCurrentLocationRequest(request);
+    bool nativeCurrent() => current() && _typescript.navigationKey(source) == typeScript;
     bool sameEditor() =>
         mounted &&
         !_disposing &&
@@ -40057,6 +40063,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     var applied = false;
     try {
+      final nativeActions = typeScript == null
+          ? null
+          : _typescript.codeActions(
+              source, request.version, request.selection, only, nativeCurrent,
+            );
       final result = hasLsp
           ? await lsp.codeActions(
               source.id,
@@ -40066,8 +40077,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               cancelSignal: cancelSignal,
             )
           : null;
+      final typeScriptActions = await nativeActions ?? const <_TypeScriptAction>[];
       if (!current()) return;
-      if (result == null && native.isEmpty) {
+      if (result == null && native.isEmpty && typeScriptActions.isEmpty && hasLsp) {
         status('代码操作请求未完成');
         return;
       }
@@ -40083,7 +40095,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 kind.startsWith('$only.');
           })
           .toList();
-      if (choices.isEmpty && native.isEmpty) {
+      if (choices.isEmpty && native.isEmpty && typeScriptActions.isEmpty) {
         status('当前位置没有可用的代码操作');
         return;
       }
@@ -40097,6 +40109,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ];
       String? selected;
       _TypeScriptImportAction? selectedImportAction;
+      _TypeScriptAction? selectedTypeScriptAction;
       if (!mounted) return;
       await QuickInput.show(
         context,
@@ -40109,6 +40122,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               description: choice.kind,
               onRun: () async {
                 selectedImportAction = choice;
+              },
+            ),
+          for (final choice in [
+            ...typeScriptActions.where((action) => action.disabled == null),
+            ...typeScriptActions.where((action) => action.disabled != null),
+          ])
+            QuickItem(
+              label: choice.title,
+              description: choice.kind,
+              detail: choice.disabled,
+              enabled: choice.disabled == null,
+              onRun: () async {
+                selectedTypeScriptAction = choice;
               },
             ),
           for (final choice in ordered)
@@ -40128,6 +40154,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       if (selectedImportAction case final choice? when current()) {
         await _runTypeScriptImportAction(choice, pending: request);
+        return;
+      }
+      if (selectedTypeScriptAction case final choice? when nativeCurrent()) {
+        await _applyTypeScriptCodeAction(source, owner, request, choice, targetVersions, nativeCurrent);
         return;
       }
       final action = selected;
@@ -40222,6 +40252,127 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _cancelLocationRequest();
       }
     }
+  }
+
+  Future<void> _applyTypeScriptCodeAction(
+    OpenDoc source,
+    EditorGroup owner,
+    _LocationRequest request,
+    _TypeScriptAction action,
+    _LocationVersions versions,
+    bool Function() isCurrent,
+  ) async {
+    bool current() =>
+        isCurrent() &&
+        (action.diagnostic == null ||
+            _typescript.actionDiagnostics(source, request.version).contains(action.diagnostic));
+    void status(String message) {
+      if (isCurrent()) setState(() => _statusDetail = message);
+    }
+
+    final result = await _typescript.resolveCodeAction(
+      source, action, request.selection, request.version, versions, current,
+    );
+    if (!current()) return;
+    if (result == null) {
+      status('未能获取 TypeScript 代码操作编辑');
+      return;
+    }
+    var edit = result.edit;
+    TextSelection? namedSelection;
+    String? chosenName;
+    final extraction = action.kind.startsWith('refactor.extract.')
+        ? _typescript.extractionName(source, result)
+        : null;
+    if (extraction != null) {
+      final identifier = RegExp(
+        r'^[$_\p{ID_Start}][$\u200c\u200d_\p{ID_Continue}]*$',
+        unicode: true,
+      );
+      if (!mounted) return;
+      final name = await QuickInput.input(
+        context,
+        prompt: '命名提取的符号',
+        value: extraction.name,
+        selectInitialValue: true,
+        restoreFocus: _focusNodeFor(owner, source),
+        validateInputMessage: (value) {
+          if (!current()) {
+            return const QuickInputValidationMessage(
+              '文档已变化，请重新请求重构。',
+              QuickInputValidationSeverity.error,
+            );
+          }
+          if (!identifier.hasMatch(value) || utf8.encode(value).length > 4096) {
+            return const QuickInputValidationMessage(
+              '请输入有效的标识符。',
+              QuickInputValidationSeverity.error,
+            );
+          }
+          return null;
+        },
+      );
+      if (name == null || !current()) return;
+      chosenName = name;
+      if (name == extraction.name) {
+        namedSelection = TextSelection(
+          baseOffset: extraction.offset,
+          extentOffset: extraction.offset + name.length,
+        );
+      } else {
+        final named = await _typescript.nameExtraction(
+          source, request.version, extraction, name, current,
+        );
+        if (!current()) return;
+        if (named == null) {
+          status('未能为提取的符号使用此名称');
+          return;
+        }
+        edit = named.edit;
+        namedSelection = TextSelection(
+          baseOffset: named.offset,
+          extentOffset: named.offset + name.length,
+        );
+      }
+    }
+    final applied = await reviewWorkspaceEdit(
+      edit,
+      linkedUndo: true,
+      isCurrent: current,
+    );
+    if (!applied || !mounted || _disposing) return;
+    if (namedSelection != null) {
+      if (_ownerOfView(source) == owner &&
+          namedSelection.end <= source.inputWindow.totalUtf16Length &&
+          _readDocumentRange(source, namedSelection.start, namedSelection.end) ==
+              chosenName) {
+        // Bind the selection to the new window even before the field rebuilds.
+        source.replaceInputWindow(
+          namedSelection.extentOffset,
+          selection: namedSelection,
+        );
+        setState(() {});
+        _syncCommandContext();
+        _focusEditorAfterLayout(owner, source);
+      }
+      return;
+    }
+    final anchor = result.anchor;
+    if (anchor == null) return;
+    final path = anchor.file == null ? source.path : _typeScriptEditPath(anchor.file!);
+    final target = path == null ? null : _findOpenDocumentByPath(path);
+    final targetOwner = target == null ? null : _ownerOfView(target);
+    if (target == null || targetOwner == null) return;
+    final position = target.doc.positionOffset(anchor.line, anchor.column);
+    if (position.line != anchor.line || position.character != anchor.column) return;
+    final identifier = _renameIdentifierAt(target, position.offsetUtf16);
+    _setDocSelections(target, [
+      if (identifier == null)
+        TextSelection.collapsed(offset: position.offsetUtf16)
+      else
+        TextSelection(baseOffset: identifier.start, extentOffset: identifier.end),
+    ]);
+    _focusEditorAfterLayout(targetOwner, target);
   }
 
   ({int start, int end})? _renameIdentifierAt(OpenDoc source, int offset) {
