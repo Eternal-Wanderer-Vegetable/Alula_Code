@@ -577,6 +577,35 @@ class AlulaFfi {
         Pointer<Utf8> Function(int, int)
       >('alula_inlay_hint_cancel');
 
+  late final _documentColorGeneration = lib
+      .lookupFunction<Pointer<Utf8> Function(Uint64), Pointer<Utf8> Function(int)>(
+        'alula_document_color_generation',
+      );
+
+  late final _defaultDocumentColors = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint64),
+        Pointer<Utf8> Function(int, int)
+      >('alula_default_document_colors');
+
+  late final _documentColorStart = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+        Pointer<Utf8> Function(int, Pointer<Utf8>)
+      >('alula_document_color_start');
+
+  late final _documentColorPoll = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_document_color_poll');
+
+  late final _documentColorCancel = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_document_color_cancel');
+
   late final int Function(int) codeActionHasProvider = lib
       .lookupFunction<Uint8 Function(Uint64), int Function(int)>(
         'alula_code_action_has_provider',
@@ -1374,6 +1403,28 @@ class AlulaFfi {
 
   void cancelInlayHint(int request, int operation) {
     _takeJson(_inlayHintCancel(request, operation));
+  }
+
+  String documentColorGenerationJson(int id) =>
+      _takeJson(_documentColorGeneration(id));
+
+  String defaultDocumentColorsJson(int id, int version) =>
+      _takeJson(_defaultDocumentColors(id, version));
+
+  String documentColorStartJson(int id, String request) {
+    final data = request.toNativeUtf8();
+    try {
+      return _takeJson(_documentColorStart(id, data));
+    } finally {
+      malloc.free(data);
+    }
+  }
+
+  String documentColorPollJson(int request, int operation) =>
+      _takeJson(_documentColorPoll(request, operation));
+
+  void cancelDocumentColor(int request, int operation) {
+    _takeJson(_documentColorCancel(request, operation));
   }
 
   String codeActionStartJson(int id, String request) {

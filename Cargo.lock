@@ -115,6 +115,7 @@ dependencies = [
  "editor-doc",
  "editor-process",
  "percent-encoding",
+ "regex",
  "serde",
  "serde_json",
 ]

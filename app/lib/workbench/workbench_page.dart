@@ -72,6 +72,7 @@ import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
 import '../editor/editor_code_lens.dart';
+import '../editor/editor_document_colors.dart';
 import '../editor/editor_inlay_hints.dart';
 import '../editor/language_formatting.dart';
 import '../editor/language_provider_registry.dart';
@@ -39020,7 +39021,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         .documents
         .firstOrNull;
     if (change == null || change.ops.isEmpty) return false;
-    final mapped = [
+    final mapped = normalizeSelectionSet([
       for (final previous in originalSelections)
         previous.copyWith(
           baseOffset: mapWorkspaceEditOffset(previous.baseOffset, change.ops),
@@ -39029,7 +39030,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             change.ops,
           ),
         ),
-    ];
+    ]);
     _applyProgrammaticEdit(
       doc,
       change.after,
@@ -39037,7 +39038,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       operations: change.ops,
       transactionId: saveHistoryId,
     );
-    _setDocSelections(doc, mapped, recordHistory: false);
+    // The controller still holds the previous window until its next build.
+    // The new window already carries the primary selection.
+    doc.crossWindowSelection = null;
+    doc.additionalSelections = List.unmodifiable(mapped.skip(1));
+    _syncCommandContext();
     _onFindTextChanged();
     return true;
   }
@@ -39153,6 +39158,201 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             },
           ),
       ],
+    );
+  }
+
+  EditorColorProvider? _documentColorProviderFor(OpenDoc doc) {
+    if (doc._shared.closed ||
+        _languageEditingSetting(doc, 'editor.colorDecorators') == false) {
+      return null;
+    }
+    final lsp = doc.doc.core.lsp;
+    int? generation() =>
+        doc.lspAttached ? lsp.documentColorGeneration(doc.id) : null;
+    final provider = generation();
+    final defaults = switch (_languageEditingSetting(
+      doc,
+      'editor.defaultColorDecorators',
+    )) {
+      'always' => 'always',
+      'never' => 'never',
+      _ => 'auto',
+    };
+    if (provider == null && defaults == 'never') return null;
+    final settingLimit = _languageEditingSetting(
+      doc,
+      'editor.colorDecoratorsLimit',
+    );
+    final limit = settingLimit is int ? settingLimit.clamp(1, 5000) : 500;
+    final activation = switch (_languageEditingSetting(
+      doc,
+      'editor.colorDecoratorsActivatedOn',
+    )) {
+      'click' => 'click',
+      'hover' => 'hover',
+      _ => 'clickAndHover',
+    };
+    final version = doc.doc.version;
+    final uri = doc.uri;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        !doc._shared.closed &&
+        _allDocViews.contains(doc) &&
+        doc.doc.version == version &&
+        doc.uri == uri &&
+        _languageEditingSetting(doc, 'editor.colorDecorators') != false &&
+        generation() == provider;
+
+    Future<Map<String, Object?>?> request(
+      DocumentColorOperation operation,
+      Future<void> cancellation, {
+      Map<String, Object?> arguments = const {},
+    }) async {
+      if (provider == null || !current()) return null;
+      try {
+        final result = await lsp.documentColorRequest(
+          doc.id,
+          operation,
+          version: version,
+          generation: provider,
+          cancelSignal: cancellation,
+          arguments: arguments,
+        );
+        return current() ? result : null;
+      } on AlulaException {
+        return null;
+      }
+    }
+
+    Iterable<EditorDocumentColor> colors(
+      Object? items, {
+      required bool fromServer,
+    }) sync* {
+      if (items is List<Object?>) {
+        for (final item in items) {
+          if (item is Map<String, Object?>) {
+            yield EditorDocumentColor(item, fromServer: fromServer);
+          }
+        }
+      }
+    }
+
+    return EditorColorProvider(
+      source: (
+        id: doc.id,
+        uri: uri,
+        version: version,
+        generation: provider,
+        defaults: defaults,
+        limit: limit,
+        activation: activation,
+        readOnly:
+            doc.doc.readOnly || doc.diskState == DiskDocumentState.readOnly,
+      ),
+      isCurrent: current,
+      read: (cancellation) async {
+        final result = await request(DocumentColorOperation.list, cancellation);
+        if (!current()) return const [];
+        final remote = result?['colors'];
+        final local =
+            defaults == 'always' || defaults == 'auto' && remote == null
+            ? lsp.defaultDocumentColors(doc.id, version)
+            : null;
+        final unique = <int, EditorDocumentColor>{};
+        for (final item in [
+          ...colors(remote, fromServer: true),
+          ...colors(local, fromServer: false),
+        ]) {
+          unique.putIfAbsent(item.start, () => item);
+        }
+        final sorted = unique.values.toList()
+          ..sort((a, b) => a.start.compareTo(b.start));
+        return sorted.take(limit).toList(growable: false);
+      },
+      present: (item, color, cancellation) async {
+        if (!current()) return const [];
+        if (!item.fromServer) return defaultColorPresentations(color);
+        final result = await request(
+          DocumentColorOperation.present,
+          cancellation,
+          arguments: {
+            'start': item.start,
+            'end': item.end,
+            'color': editorColorChannels(color),
+          },
+        );
+        return [
+          if (result?['presentations'] case final List<Object?> items)
+            for (final Map<String, Object?> item
+                in items.cast<Map<String, Object?>>())
+              EditorColorPresentation.fromJson(item),
+        ];
+      },
+      apply: (item, presentation) {
+        if (!current() ||
+            doc.doc.readOnly ||
+            doc.diskState == DiskDocumentState.readOnly ||
+            doc.inputWindow.pendingText != null ||
+            doc.inputWindow.hasComposition) {
+          return false;
+        }
+        final resource = _formattingResource(doc).toString();
+        try {
+          Map<String, Object?> position(int offset) {
+            final line = doc.doc.lineBoundary(offset);
+            return {'line': line.line, 'character': offset - line.startUtf16};
+          }
+
+          final start = position(item.start);
+          final end = position(item.end);
+          final primary =
+              presentation.edit ??
+              {
+                'range': {'start': start, 'end': end},
+                'newText': presentation.label,
+              };
+          final edit = WorkspaceEdit.fromLspJson({
+            'changes': {
+              resource: [primary, ...presentation.additional],
+            },
+          });
+          final edits = edit.documents.single.edits;
+          final main = edits.first.range;
+          bool atOrBefore(
+            int line,
+            int character,
+            Map<String, Object?> point,
+          ) =>
+              line < (point['line']! as int) ||
+              line == point['line'] &&
+                  character <= (point['character']! as int);
+
+          if (!atOrBefore(main.start.line, main.start.character, start) ||
+              !atOrBefore(end['line']! as int, end['character']! as int, {
+                'line': main.end.line,
+                'character': main.end.character,
+              })) {
+            return false;
+          }
+          final snapshot = doc.isUntitled
+              ? WorkspaceDocumentSnapshot(
+                  id: doc.id,
+                  uri: resource,
+                  version: version,
+                  text: doc.text,
+                  writable: true,
+                )
+              : _workspaceEditSnapshot(doc, uri: resource);
+          if (!snapshot.writable) return false;
+          return _applyFormattingEdits(doc, snapshot, doc.selectionSet, edits);
+        } on WorkspaceEditException catch (error) {
+          setState(() => _statusDetail = '颜色表示编辑无效：${error.message}');
+        } on AlulaException catch (error) {
+          setState(() => _statusDetail = '颜色表示编辑失败：${error.detail}');
+        }
+        return false;
+      },
     );
   }
 
@@ -54797,6 +54997,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 inputWindow: active.inputWindow,
                                 codeLensProvider: _codeLensProviderFor(active),
                                 inlayHintProvider: _inlayHintProviderFor(active),
+                                documentColorProvider: _documentColorProviderFor(active),
                                 codeLensFontSize: switch (_languageEditingSetting(active, 'editor.codeLensFontSize')) {
                                   final num size when size >= 5 && size <= 100 => size.toDouble(),
                                   _ => null,

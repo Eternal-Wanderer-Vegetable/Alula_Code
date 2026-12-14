@@ -407,6 +407,8 @@ fn main() {
     let inlay_hints = option.as_deref() == Some(std::ffi::OsStr::new("inlay-hints"));
     let mut inlay_documents = HashMap::<String, String>::new();
     let mut inlay_revision = 0;
+    let document_colors = option.as_deref() == Some(std::ffi::OsStr::new("document-colors"));
+    let mut color_documents = HashMap::<String, String>::new();
     let code_lens = option.as_deref() == Some(std::ffi::OsStr::new("code-lens"));
     let mut lens_documents = HashMap::<String, String>::new();
     let mut lens_revision = 0;
@@ -435,6 +437,13 @@ fn main() {
         let method = message.get("method").and_then(Value::as_str).unwrap_or("");
         match method {
             "initialize" => {
+                if document_colors
+                    && message.pointer(
+                        "/params/capabilities/textDocument/colorProvider/dynamicRegistration",
+                    ) == Some(&json!(false))
+                {
+                    trace(&trace_path, "documentColor.static");
+                }
                 if inlay_hints
                     && message.pointer("/params/capabilities/workspace/inlayHint/refreshSupport")
                         == Some(&json!(true))
@@ -517,7 +526,8 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list || code_lens || inlay_hints {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list || code_lens || inlay_hints || document_colors {"utf-8"} else {"utf-16"},
+                        "colorProvider": document_colors,
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -696,6 +706,90 @@ fn main() {
                         );
                     }
                 }
+            }
+            "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose"
+                if document_colors =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                if method == "textDocument/didClose" {
+                    color_documents.remove(uri);
+                } else {
+                    let text = if method == "textDocument/didOpen" {
+                        &params["textDocument"]["text"]
+                    } else {
+                        &params["contentChanges"][0]["text"]
+                    };
+                    color_documents.insert(uri.to_owned(), text.as_str().unwrap().to_owned());
+                }
+            }
+            "textDocument/documentColor" if document_colors => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let text = color_documents.get(uri).map(String::as_str).unwrap_or("");
+                let buffer = editor_buffer::TextBuffer::open(text);
+                let position = |item: &Value| {
+                    let offset = item.as_u64().unwrap() as usize;
+                    let (line, character) = buffer
+                        .encoded_position(offset, editor_buffer::PositionEncoding::Utf8)
+                        .unwrap();
+                    json!({"line":line,"character":character})
+                };
+                let values = json!(editor_lsp::default_document_colors(text, true));
+                let result: Vec<_> = values.as_array().unwrap().iter().map(|item| json!({
+                    "range": {"start":position(&item["startUtf16"]),"end":position(&item["endUtf16"])},
+                    "color": item["color"],
+                })).collect();
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":result}));
+            }
+            "textDocument/colorPresentation" if document_colors => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let range = &params["range"];
+                let color = &params["color"];
+                let value = |channel: &str| color[channel].as_f64().unwrap();
+                let byte = |channel: &str| (value(channel) * 255.0).round() as u8;
+                let (r, g, b, a) = (byte("red"), byte("green"), byte("blue"), byte("alpha"));
+                let hex = format!("#{r:02x}{g:02x}{b:02x}{a:02x}");
+                let rgba = format!("rgba({r}, {g}, {b}, {:.2})", value("alpha"));
+                let text = color_documents.get(uri).map(String::as_str).unwrap_or("");
+                let mut additional = Vec::new();
+                for (line, text) in text.lines().enumerate() {
+                    if let Some(start) = text.find("old-marker") {
+                        additional.push(json!({
+                            "range":symbol_range(line as u64,start as u64,(start+10) as u64),
+                            "newText":"new-marker",
+                        }));
+                    }
+                }
+                let mut result = vec![
+                    json!({"label":hex}),
+                    json!({"label":rgba,"textEdit":{"range":range,"newText":rgba},"additionalTextEdits":additional}),
+                ];
+                if text.contains("adjacent") {
+                    let start = text.lines().next().unwrap().rfind("#33669980").unwrap() as u64;
+                    result.push(json!({
+                        "label":"invalid adjacent target",
+                        "textEdit":{"range":symbol_range(0,start,start+9),"newText":"#000000"},
+                    }));
+                }
+                let id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                let delayed = text.contains("hold presentation");
+                thread::spawn(move || {
+                    if delayed {
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        let release = trace_path.with_extension("color-release");
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "late color presentation");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
+                });
             }
             "textDocument/inlayHint" if inlay_hints => {
                 let params = &message["params"];

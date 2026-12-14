@@ -40,7 +40,9 @@ pub use semantic_tokens::{
     decode_semantic_token_words, semantic_token_payload, SemanticTokenCapabilities,
     SemanticTokenQuery,
 };
+mod document_colors;
 mod inlay_hints;
+pub use document_colors::{default_document_colors, DocumentColor};
 pub use document_symbols::extract_document_symbols;
 pub use hover::extract_hover;
 pub use inlay_hints::MAX_INLAY_HINT_ITEM_BYTES;
@@ -809,7 +811,12 @@ impl LspServer {
                 }
             },
         });
-        for capability in ["formatting", "rangeFormatting", "onTypeFormatting"] {
+        for capability in [
+            "formatting",
+            "rangeFormatting",
+            "onTypeFormatting",
+            "colorProvider",
+        ] {
             params["capabilities"]["textDocument"][capability] =
                 serde_json::json!({"dynamicRegistration": false});
         }

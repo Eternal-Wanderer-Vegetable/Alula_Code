@@ -23,6 +23,7 @@ import '../bridge/alula_core.dart';
 import 'bundled_language_editing.dart';
 import 'editor_native_text_drag_drop.dart';
 import 'editor_code_lens.dart';
+import 'editor_document_colors.dart';
 import 'editor_inlay_hints.dart';
 import 'editor_folding.dart';
 import 'editor_rendering.dart';
@@ -443,6 +444,7 @@ class RustTextInputField extends StatefulWidget {
     this.caretOverlay,
     this.codeLensProvider,
     this.inlayHintProvider,
+    this.documentColorProvider,
     this.codeLensFontSize,
     this.codeLensFontFamily,
     this.caretOverlayAnchorUtf16,
@@ -505,6 +507,7 @@ class RustTextInputField extends StatefulWidget {
   final Widget? caretOverlay;
   final EditorCodeLensProvider? codeLensProvider;
   final EditorInlayProvider? inlayHintProvider;
+  final EditorColorProvider? documentColorProvider;
   final double? codeLensFontSize;
   final String? codeLensFontFamily;
 
@@ -561,6 +564,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   late _SyntaxTextEditingController _controller;
   EditorCodeLensController? _codeLenses;
   EditorInlayController? _inlayHints;
+  late final EditorColorController _documentColors = EditorColorController(() {
+    if (mounted) setState(() {});
+  });
   ScrollController? _inlayScroll;
   bool _inlayKeyboardBound = false;
   bool _inlayViewportScheduled = false;
@@ -1848,6 +1854,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     super.initState();
     _configureCodeLenses();
     _configureInlayHints();
+    _documentColors.configure(widget.documentColorProvider);
     _controller = _SyntaxTextEditingController.fromValue(
       widget.inputWindow.initialValue,
     )
@@ -1867,6 +1874,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     super.didUpdateWidget(oldWidget);
     _configureCodeLenses();
     _configureInlayHints();
+    _documentColors.configure(widget.documentColorProvider);
     if (oldWidget.languageId != widget.languageId ||
         oldWidget.preferStructuralFolds != widget.preferStructuralFolds ||
         oldWidget.tabSize != widget.tabSize) {
@@ -3185,6 +3193,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     TextEditingValue value,
     TextScaler scaler,
     double viewportWidth,
+    double fontSize,
   ) {
     final provider = widget.inlayHintProvider;
     final hints = _inlayHints;
@@ -3196,22 +3205,31 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     };
     _controller.inlayGlyphs = const {};
     _controller.buildInlayGlyph = null;
-    if (!visible ||
-        provider == null ||
-        hints == null ||
-        hints.items.isEmpty ||
-        widget.inputWindow.pendingText != null ||
+    if (widget.inputWindow.pendingText != null ||
+        widget.inputWindow.hasComposition ||
         value.text != widget.inputWindow.text) {
       return;
     }
     final window = widget.inputWindow;
+    final items = visible ? hints?.items ?? const [] : const <EditorInlayHint>[];
+    final colorProvider = widget.documentColorProvider;
+    final colorItems = colorProvider?.source.version == window.version &&
+            window.version == window.document.version
+        ? _documentColors.colors
+        : const <EditorDocumentColor>[];
     final candidates = <int>{};
-    for (final hint in hints.items) {
+    for (final hint in items) {
       final offset = hint.offset - window.startUtf16;
       if (offset >= 0 && offset <= value.text.length) {
         candidates
           ..add(offset - 1)
           ..add(offset);
+      }
+    }
+    for (final color in colorItems) {
+      if (color.start >= window.startUtf16 &&
+          color.end <= window.startUtf16 + value.text.length) {
+        candidates.add(color.start - window.startUtf16);
       }
     }
     if (candidates.isEmpty) return;
@@ -3231,12 +3249,33 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       offset += cluster.length;
     }
     final glyphs = <int, EditorInlayGlyph>{};
-    for (final hint in hints.items) {
+    for (final hint in items) {
       final offset = hint.offset - window.startUtf16;
       if (legal.contains(offset - 1)) {
         glyphs.putIfAbsent(offset - 1, EditorInlayGlyph.new).after.add(hint);
       } else if (legal.contains(offset)) {
         glyphs.putIfAbsent(offset, EditorInlayGlyph.new).before.add(hint);
+      }
+    }
+    if (colorProvider != null) {
+      final size = math.min(14.0, fontSize * 0.78);
+      for (final item in colorItems) {
+        final offset = item.start - window.startUtf16;
+        if (!legal.contains(offset) ||
+            item.end > window.startUtf16 + value.text.length) {
+          continue;
+        }
+        final end = item.end - window.startUtf16;
+        final glyph = glyphs.putIfAbsent(offset, EditorInlayGlyph.new);
+        glyph
+          ..leadingWidth = size + 3
+          ..leading = EditorColorSwatch(
+            key: ValueKey(('editor-color-swatch', colorProvider.source, item.start)),
+            item: item,
+            provider: colorProvider,
+            literal: value.text.substring(offset, math.min(offset + 128, end)),
+            size: size,
+          );
       }
     }
     _controller.inlayGlyphs = glyphs;
@@ -3560,7 +3599,12 @@ class RustTextInputFieldState extends State<RustTextInputField> {
               return ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _controller,
                 builder: (context, editingValue, _) {
-                  _layoutInlayHints(editingValue, textScaler, editorWidth);
+                  _layoutInlayHints(
+                    editingValue,
+                    textScaler,
+                    editorWidth,
+                    textStyle.fontSize ?? 14,
+                  );
                   final lensRows = _codeLensLines(editingValue, foldLayout);
                   final textSize = textStyle.fontSize ?? 14;
                   final lensFontSize = widget.codeLensFontSize ?? textSize * 0.9;
@@ -4108,6 +4152,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     _detachFileLinkHover(widget.scrollController);
     _codeLenses?.dispose();
     _disposeInlayHints();
+    _documentColors.dispose();
     _stopMouseDrag();
     _stopColumnDrag();
     _listenedCaretVerticalScrollController

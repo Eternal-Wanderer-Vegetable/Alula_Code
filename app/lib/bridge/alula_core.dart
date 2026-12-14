@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 86;
+const int expectedAbiVersion = 87;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1019,6 +1019,8 @@ enum _CodeActionOperation { list, prepare, execute }
 enum CodeLensOperation { list, resolve, execute }
 enum InlayHintOperation { list, resolve, execute }
 
+enum DocumentColorOperation { list, present }
+
 /// LSP / 语法能力的语义封装，见 docs/02 §2.2。
 class AlulaLsp {
   final AlulaCore _core;
@@ -1344,6 +1346,44 @@ class AlulaLsp {
       raw,
       (request) => ffi.inlayHintPollJson(request, operation.index),
       (request) => ffi.cancelInlayHint(request, operation.index),
+      cancelSignal,
+    );
+  }
+
+  int? documentColorGeneration(int id) {
+    final raw = _core._ffi.documentColorGenerationJson(id);
+    _check(raw);
+    return (jsonDecode(raw) as Map<String, Object?>)['generation'] as int?;
+  }
+
+  List<Object?>? defaultDocumentColors(int id, int version) {
+    final raw = _core._ffi.defaultDocumentColorsJson(id, version);
+    _check(raw);
+    return (jsonDecode(raw) as Map<String, Object?>)['colors'] as List<Object?>?;
+  }
+
+  Future<Map<String, Object?>?> documentColorRequest(
+    int id,
+    DocumentColorOperation operation, {
+    required int version,
+    required int generation,
+    required Future<void> cancelSignal,
+    Map<String, Object?> arguments = const {},
+  }) {
+    final ffi = _core._ffi;
+    final raw = ffi.documentColorStartJson(
+      id,
+      jsonEncode({
+        'operation': operation.name,
+        'version': version,
+        'generation': generation,
+        ...arguments,
+      }),
+    );
+    return _pollInlineLanguageRequest(
+      raw,
+      (request) => ffi.documentColorPollJson(request, operation.index),
+      (request) => ffi.cancelDocumentColor(request, operation.index),
       cancelSignal,
     );
   }
