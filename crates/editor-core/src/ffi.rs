@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 79;
+pub const ALULA_ABI_VERSION: u32 = 80;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -328,6 +328,8 @@ static PENDING_COMPLETIONS: OnceLock<Mutex<HashMap<u64, PendingCompletion>>> = O
 static PENDING_SEMANTIC_TOKENS: OnceLock<Mutex<HashMap<u64, PendingSemanticTokens>>> =
     OnceLock::new();
 static PENDING_DEFINITIONS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_RENAME_PREPARES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_RENAMES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_REFERENCES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_DOCUMENT_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_SIGNATURE_HELP: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
@@ -466,6 +468,8 @@ fn pending_definitions_lock() -> MutexGuard<'static, HashMap<u64, PendingDefinit
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum LocationQuery {
     Definition,
+    RenamePrepare,
+    RenameApply,
     References,
     Hierarchy,
     DocumentSymbols,
@@ -476,6 +480,7 @@ enum LocationQuery {
 #[derive(Clone, Copy)]
 enum LocationRequest<'a> {
     Definition,
+    Rename(Option<&'a str>),
     Symbol(SymbolLocationKind),
     References { include_declaration: bool },
     Hierarchy(HierarchyKind),
@@ -487,6 +492,17 @@ impl LocationQuery {
     fn pending(self) -> MutexGuard<'static, HashMap<u64, PendingDefinition>> {
         match self {
             Self::Definition => pending_definitions_lock(),
+            Self::RenamePrepare | Self::RenameApply => {
+                let store = if self == Self::RenamePrepare {
+                    &PENDING_RENAME_PREPARES
+                } else {
+                    &PENDING_RENAMES
+                };
+                store
+                    .get_or_init(|| Mutex::new(HashMap::new()))
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+            }
             Self::References => PENDING_REFERENCES
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
@@ -513,6 +529,7 @@ impl LocationQuery {
     fn error_code(self) -> &'static str {
         match self {
             Self::Definition => "DefinitionFailed",
+            Self::RenamePrepare | Self::RenameApply => "RenameFailed",
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
@@ -547,6 +564,8 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::DocumentSymbols.cancel_matching(matches);
     LocationQuery::Hover.cancel_matching(matches);
     LocationQuery::SignatureHelp.cancel_matching(matches);
+    LocationQuery::RenamePrepare.cancel_matching(matches);
+    LocationQuery::RenameApply.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -558,6 +577,8 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::DocumentSymbols.cancel_matching(matches);
     LocationQuery::Hover.cancel_matching(matches);
     LocationQuery::SignatureHelp.cancel_matching(matches);
+    LocationQuery::RenamePrepare.cancel_matching(matches);
+    LocationQuery::RenameApply.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -567,6 +588,8 @@ fn cancel_all_definitions() {
     LocationQuery::Hierarchy.cancel_matching(|_| true);
     LocationQuery::DocumentSymbols.cancel_matching(|_| true);
     LocationQuery::SignatureHelp.cancel_matching(|_| true);
+    LocationQuery::RenamePrepare.cancel_matching(|_| true);
+    LocationQuery::RenameApply.cancel_matching(|_| true);
     LocationQuery::Hover.cancel_matching(|_| true);
 }
 
@@ -3610,6 +3633,8 @@ fn start_location_query(
     kind: LocationRequest<'_>,
 ) -> *mut c_char {
     let query = match kind {
+        LocationRequest::Rename(None) => LocationQuery::RenamePrepare,
+        LocationRequest::Rename(Some(_)) => LocationQuery::RenameApply,
         LocationRequest::References { .. } => LocationQuery::References,
         LocationRequest::Hierarchy(_) => LocationQuery::Hierarchy,
         LocationRequest::SignatureHelp(_) => LocationQuery::SignatureHelp,
@@ -3652,6 +3677,14 @@ fn start_location_query(
         )
     };
 
+    if matches!(kind, LocationRequest::Rename(None)) && server.rename_provider() == Some(false) {
+        return to_c_ptr(
+            json!({"ok": true, "supported": true, "status": "completed",
+            "version": version, "prepare": {"identifier": true}})
+            .to_string(),
+        );
+    }
+
     // Definitions already supersede a workspace symbol request on this doc.
     if query == LocationQuery::Definition {
         cancel_workspace_symbols(|request| request.document_id == id);
@@ -3677,6 +3710,7 @@ fn start_location_query(
                 server.signature_help_async(&uri, line, character, context)
             }
             LocationRequest::Hover => server.hover_async(&uri, line, character),
+            LocationRequest::Rename(name) => server.rename_async(&uri, line, character, name),
         },
     ) {
         Ok(id) => id,
@@ -3834,6 +3868,57 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     reply["unavailableCount"] = json!(received - targets.len());
                     reply["references"] = json!(targets);
                 }
+                LocationQuery::RenamePrepare => {
+                    if response.is_null() {
+                        reply["prepare"] = serde_json::Value::Null;
+                    } else if response["defaultBehavior"].as_bool() == Some(true) {
+                        reply["prepare"] = json!({"identifier": true});
+                    } else {
+                        let range = response.get("range").unwrap_or(&response);
+                        let registry = registry_lock();
+                        if !language_request_is_current(
+                            &registry,
+                            pending.document_id,
+                            pending.document_version,
+                            pending.language_generation,
+                        ) {
+                            return status("stale");
+                        }
+                        let Some(buffer) = registry.text_buffer(pending.document_id) else {
+                            return status("stale");
+                        };
+                        let encoding = pending.server.position_encoding();
+                        let offset = |endpoint: &str| {
+                            let point = range.get(endpoint)?;
+                            strict_encoded_offset(
+                                buffer,
+                                point["line"].as_u64()?,
+                                point["character"].as_u64()?,
+                                encoding,
+                            )
+                        };
+                        let (Some(start), Some(end)) = (offset("start"), offset("end")) else {
+                            return err_json(
+                                query.error_code(),
+                                json!("invalid prepareRename range"),
+                            );
+                        };
+                        if end <= start {
+                            return err_json(
+                                query.error_code(),
+                                json!("empty prepareRename range"),
+                            );
+                        }
+                        reply["prepare"] = json!({"start": start, "end": end,
+                            "placeholder": response["placeholder"].as_str().filter(|s| s.len() <= 4096)});
+                    }
+                }
+                LocationQuery::RenameApply => {
+                    reply["edit"] = match pending.server.rename_edit_utf16(response) {
+                        Ok(edit) => edit,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    };
+                }
                 LocationQuery::DocumentSymbols => {
                     let reg = registry_lock();
                     if !language_request_is_current(
@@ -3905,6 +3990,72 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
             err_json(query.error_code(), json!(error))
         }
     }
+}
+
+#[no_mangle]
+pub extern "C" fn alula_rename_has_provider(id: u64) -> u8 {
+    catch_unwind(AssertUnwindSafe(|| {
+        u8::from(
+            registry_lock()
+                .lsp_of(id)
+                .is_some_and(|server| server.rename_provider().is_some()),
+        )
+    }))
+    .unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "C" fn alula_rename_prepare_start(id: u64, offset: u64, timeout: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        start_location_query(id, offset, timeout, LocationRequest::Rename(None))
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_rename_prepare_start")))
+}
+
+/// # Safety
+/// `name` must point to a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_rename_apply_start(
+    id: u64,
+    offset: u64,
+    name: *const c_char,
+    timeout: u64,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let name = match unsafe { read_c_str(name) } {
+            Ok(value)
+                if !value.is_empty() && value.len() <= 4096 && !value.contains(['\r', '\n']) =>
+            {
+                value
+            }
+            Ok(_) => return err_json("InvalidArgument", json!("invalid symbol name")),
+            Err(error) => return error,
+        };
+        start_location_query(id, offset, timeout, LocationRequest::Rename(Some(name)))
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_rename_apply_start")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_rename_poll(id: u64, prepare: u8) -> *mut c_char {
+    let query = if prepare == 0 {
+        LocationQuery::RenameApply
+    } else {
+        LocationQuery::RenamePrepare
+    };
+    catch_unwind(AssertUnwindSafe(|| poll_location_query(id, query)))
+        .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_rename_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_rename_cancel(id: u64, prepare: u8) -> *mut c_char {
+    let query = if prepare == 0 {
+        LocationQuery::RenameApply
+    } else {
+        LocationQuery::RenamePrepare
+    };
+    catch_unwind(AssertUnwindSafe(|| cancel_location_query(id, query)))
+        .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_rename_cancel")))
 }
 
 fn cancel_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
@@ -5329,7 +5480,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 79);
+        assert_eq!(alula_abi_version(), 80);
     }
 
     #[test]

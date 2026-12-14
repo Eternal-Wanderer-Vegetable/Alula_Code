@@ -1,6 +1,6 @@
 //! Convert positions at the server boundary. Backend and FFI callers use UTF-16.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::Read;
 use std::path::PathBuf;
@@ -275,6 +275,86 @@ impl LspServer {
         });
         by_file.sort_unstable_by_key(|(index, _)| *index);
         targets.extend(by_file.into_iter().map(|(_, target)| target));
+    }
+
+    pub fn rename_edit_utf16(&self, mut response: Value) -> Result<Value, String> {
+        if response.is_null() {
+            return Ok(response);
+        }
+        let encoding = self.position_encoding();
+        if encoding == PositionEncoding::Utf16 {
+            return Ok(response);
+        }
+        let mut resolver = PositionResolver::new(&self.shared);
+        let mut converted_targets = HashSet::new();
+        let mut convert = |uri: &str, edits: &mut Vec<Value>| -> Result<(), String> {
+            if edits.is_empty() {
+                return Ok(());
+            }
+            let key = file_path(uri).ok_or("invalid rename target URI")?;
+            let key = key.to_str().ok_or("invalid rename target path")?;
+            let key = if cfg!(windows) {
+                key.to_lowercase()
+            } else {
+                key.to_owned()
+            };
+            if !converted_targets.insert(key) {
+                return Err("cannot decode successive rename edits to the same file".into());
+            }
+            let document = resolver.document(uri).ok_or("cannot read rename target")?;
+            for edit in edits {
+                let range: Range = serde_json::from_value(edit["range"].clone())
+                    .map_err(|_| "invalid rename edit range")?;
+                let convert_point = |point: Position| {
+                    let converted =
+                        convert_position(&document, point, encoding, PositionEncoding::Utf16)?;
+                    let original =
+                        convert_position(&document, converted, PositionEncoding::Utf16, encoding)?;
+                    (original.line == point.line && original.character == point.character)
+                        .then_some(converted)
+                };
+                let start = convert_point(range.start).ok_or("invalid rename start position")?;
+                let end = convert_point(range.end).ok_or("invalid rename end position")?;
+                edit["range"] = serde_json::json!(Range { start, end });
+            }
+            Ok(())
+        };
+        if let Some(changes) = response.get_mut("documentChanges") {
+            let changes = changes
+                .as_array_mut()
+                .ok_or("invalid rename documentChanges")?;
+            let mut has_resource_change = false;
+            for change in changes {
+                if change["kind"].is_string() {
+                    has_resource_change = true;
+                    continue;
+                }
+                if has_resource_change
+                    && change["edits"]
+                        .as_array()
+                        .is_some_and(|edits| !edits.is_empty())
+                {
+                    // The workbench resolves resource options in order. Its staged files
+                    // may differ from the disk or LSP snapshot used for position conversion.
+                    return Err("cannot decode rename text ranges after resource changes".into());
+                }
+                let uri = change["textDocument"]["uri"]
+                    .as_str()
+                    .ok_or("invalid rename document URI")?
+                    .to_owned();
+                convert(
+                    &uri,
+                    change["edits"]
+                        .as_array_mut()
+                        .ok_or("invalid text edit list")?,
+                )?;
+            }
+        } else if let Some(changes) = response.get_mut("changes") {
+            for (uri, edits) in changes.as_object_mut().ok_or("invalid rename changes")? {
+                convert(uri, edits.as_array_mut().ok_or("invalid text edit list")?)?;
+            }
+        }
+        Ok(response)
     }
 
     pub fn workspace_symbols_utf16(&self, symbols: &mut Vec<WorkspaceSymbolLocation>) {

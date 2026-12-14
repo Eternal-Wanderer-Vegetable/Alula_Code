@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-08 的 #417 接通语义改名准备、输入与跨文件预览和撤销，ABI 80。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-rename.md)
+
+- 首步核对 #417 关联 PR、精确提交 CI、合并和关闭，再进入 #418。
+- 关键入口为 app/lib/workbench/workbench_page.dart、crates/editor-core/src/ffi.rs 和 crates/editor-lsp/src/positions.rs。
+
 P08 / LNG-08 的 #416 接通有序混合资源编辑，记录 Rust 文件移动以撤销重做，ABI 79。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-files.md)
 
-- 首步核对 #416 的关联 PR、精确提交 CI、合并和关闭，再进入 #417。阶段审查见 #470。
+- #416 已由 [PR #506](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/506) 合入并关闭。阶段审查见 #470。
 - 关键入口为 crates/editor-workspace/src/resource_edit.rs、crates/editor-core/src/ffi.rs、app/lib/editor/workspace_edit.dart 和 app/lib/workbench/workbench_page.dart。
 
 P08 / LNG-08 的 #415 将版本化文本编辑及注解接入 P04 预览与 Rust 原子事务，处理未打开目标和共享视图。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-workspace.md)

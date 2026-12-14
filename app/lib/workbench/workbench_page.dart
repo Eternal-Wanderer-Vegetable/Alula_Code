@@ -3812,6 +3812,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       enablement: 'typeHierarchyVisible',
     );
     reg(
+      'editor.action.rename',
+      '编辑器',
+      '重命名符号',
+      _renameLanguageSymbol,
+      enablement: 'editorActive && !editorReadonly',
+      shortcut: _keybindings.shortcutFor('editor.action.rename'),
+    );
+    reg(
       'editor.action.goToReferences',
       '编辑器',
       '转到引用',
@@ -6101,6 +6109,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _commands.context.setValues({
       'editorActive': active != null,
       'editorReadonly': active?.doc.readOnly ?? false,
+      'editorHasRenameProvider':
+          active != null && active.lspAttached &&
+              active.doc.core.lsp.hasRenameProvider(active.id),
       'settingsJsonEditor': active != null && !active.doc.readOnly &&
           _settingsDocumentScope(active) != null,
       'editorInputActive': _focused._activeInputId != null,
@@ -18699,8 +18710,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// Reviews text edits using frozen buffer versions and read-only disk
   /// snapshots. Unopened files become editable buffers only on Apply.
-  Future<bool> reviewWorkspaceEdit(WorkspaceEdit edit) async {
-    if (edit.hasResourceChanges) return _reviewWorkspaceResourceEdit(edit);
+  Future<bool> reviewWorkspaceEdit(
+    WorkspaceEdit edit, {
+    bool linkedUndo = false,
+    bool Function()? isCurrent,
+  }) async {
+    if (edit.hasResourceChanges) {
+      return _reviewWorkspaceResourceEdit(edit, isCurrent: isCurrent);
+    }
     final core = _core;
     if (core == null) {
       setState(() => _statusDetail = '工作区编辑失败：核心尚未就绪');
@@ -18789,16 +18806,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       onApply: (selectedEdit) async {
         if (!mounted ||
             _disposing ||
-            _quickOpenWorkspaceGeneration != generation) {
+            _quickOpenWorkspaceGeneration != generation ||
+            isCurrent?.call() == false) {
           return false;
         }
-        return _applyReviewedWorkspaceEdit(core, selectedEdit, targets);
+        return _applyReviewedWorkspaceEdit(
+          core,
+          selectedEdit,
+          targets,
+          linkedUndo: linkedUndo,
+        );
       },
       keyPrefix: 'workbench-bulk-edit-preview',
     );
   }
 
-  Future<bool> _reviewWorkspaceResourceEdit(WorkspaceEdit edit) async {
+  Future<bool> _reviewWorkspaceResourceEdit(
+    WorkspaceEdit edit, {
+    bool Function()? isCurrent,
+  }) async {
     final core = _core;
     final roots = _workspaceRoots;
     final generation = _quickOpenWorkspaceGeneration;
@@ -18909,6 +18935,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (confirmed != true || !mounted || _disposing) return false;
     if (_quickOpenWorkspaceGeneration != generation ||
         !identical(roots, _workspaceRoots) ||
+        isCurrent?.call() == false ||
         stamps.entries.any((entry) {
           final current = FileStat.statSync(entry.key);
           return entry.value.type != FileSystemEntityType.notFound ||
@@ -19432,8 +19459,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _applyReviewedWorkspaceEdit(
     AlulaCore core,
     WorkspaceEdit edit,
-    Map<String, _WorkspaceEditReviewTarget> targets,
-  ) {
+    Map<String, _WorkspaceEditReviewTarget> targets, {
+    required bool linkedUndo,
+  }) {
     final staged = <OpenDoc>[];
     try {
       final documents = <WorkspaceDocumentEdit>[];
@@ -19504,6 +19532,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return _commitWorkspaceEdit(
         WorkspaceEdit(documents, transactionId: edit.transactionId),
         staged: staged,
+        linkedUndo: linkedUndo,
       );
     } on WorkspaceEditException catch (error) {
       setState(() => _statusDetail = '跨文档编辑未应用：${error.message}');
@@ -19537,6 +19566,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _commitWorkspaceEdit(
     WorkspaceEdit edit, {
     List<OpenDoc> staged = const [],
+    bool linkedUndo = false,
   }) {
     final core = _core;
     if (core == null) {
@@ -19574,6 +19604,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         oldSelections[change.id] = doc.selection;
       }
 
+      final linkedIds = linkedUndo && plan.documents.length > 1
+          ? [for (final change in plan.documents) change.id]
+          : null;
+      final inverses = {
+        for (final change in plan.documents)
+          change.id: diffToOps(change.after, change.before),
+      };
+      if (linkedIds != null &&
+          plan.documents.fold<int>(
+            0,
+            (size, change) =>
+                size + _operationPayloadChars([change.ops, inverses[change.id]!]),
+          ) > _undoHistoryBudget.maxTotalChars) {
+        throw const WorkspaceEditException('改名超出单次撤销的文本预算。');
+      }
+
       final result = core.applyWorkspaceEdit([
         for (final change in plan.documents)
           AlulaWorkspaceEditDocument(
@@ -19606,7 +19652,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           affinity: oldSelection.affinity,
           isDirectional: oldSelection.isDirectional,
         );
-        final inverse = diffToOps(change.after, change.before);
+        final inverse = inverses[change.id]!;
         if (_operationPayloadChars([change.ops, inverse]) >
             _undoHistoryBudget.maxTotalChars) {
           doc.undoStack.push(
@@ -19629,6 +19675,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             bom: doc.fileOptions.bom,
             lineEnding: doc.fileOptions.lineEnding.id,
             transactionId: plan.transactionId,
+            linkedDocumentIds: linkedIds,
           );
         }
         doc.doc.version = result.versions[change.id]!;
@@ -36322,15 +36369,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) {
     final transactionId = activeEntry.transactionId;
     final linkedDocumentIds = activeEntry.linkedDocumentIds;
+    final name = transactionId?.startsWith('rename-') == true ? '符号改名' : '跨文档移动';
     void reject(String reason) {
       if (mounted) setState(() => _statusDetail = reason);
     }
 
     if (transactionId == null ||
         linkedDocumentIds == null ||
-        linkedDocumentIds.length != 2 ||
+        linkedDocumentIds.length < 2 ||
         !linkedDocumentIds.contains(active.id)) {
-      reject('跨文档移动历史无效，未修改文档');
+      reject('$name历史无效，未修改文档');
       return;
     }
 
@@ -36340,11 +36388,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final id in linkedDocumentIds) {
       final doc = viewsById[id];
       if (doc == null) {
-        reject('跨文档移动无法${redo ? '重做' : '撤销'}：参与文档已关闭');
+        reject('$name无法${redo ? '重做' : '撤销'}：参与文档已关闭');
         return;
       }
       if (!_canStartEditorTextDragDrop(doc)) {
-        reject('跨文档移动无法${redo ? '重做' : '撤销'}：请先提交参与文档的输入或 IME');
+        reject('$name无法${redo ? '重做' : '撤销'}：请先提交参与文档的输入或 IME');
         return;
       }
       final entry = redo
@@ -36357,19 +36405,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           entryIds == null ||
           entryIds.length != linkedDocumentIds.length ||
           !linkedDocumentIds.every(entryIds.contains)) {
-        reject('跨文档移动无法${redo ? '重做' : '撤销'}：请先处理参与文档中的后续编辑');
+        reject('$name无法${redo ? '重做' : '撤销'}：请先处理参与文档中的后续编辑');
         return;
       }
       final batches = redo ? entry.forwardBatches : entry.inverseBatches;
       if (batches == null) {
-        reject('跨文档移动历史不完整，未修改文档');
+        reject('$name历史不完整，未修改文档');
         return;
       }
       final operations = batches.expand((batch) => batch).toList(
             growable: false,
           );
       if (operations.isEmpty) {
-        reject('跨文档移动历史为空，未修改文档');
+        reject('$name历史为空，未修改文档');
         return;
       }
       participants.add((doc: doc, entry: entry, ops: operations));
@@ -36377,7 +36425,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final core = _core;
     if (core == null) {
-      reject('跨文档移动无法${redo ? '重做' : '撤销'}：核心尚未就绪');
+      reject('$name无法${redo ? '重做' : '撤销'}：核心尚未就绪');
       return;
     }
 
@@ -36392,7 +36440,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
       ]);
     } on AlulaException catch (error) {
-      reject('跨文档移动${redo ? '重做' : '撤销'}已回滚：${error.code} ${error.detail}');
+      reject('$name${redo ? '重做' : '撤销'}已回滚：${error.code} ${error.detail}');
       return;
     }
 
@@ -36422,7 +36470,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _finishHistoryChange(
       active,
-      redo ? '已重做跨文档移动' : '已撤销跨文档移动',
+      redo ? '已重做$name' : '已撤销$name',
     );
   }
 
@@ -37978,6 +38026,142 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final request = _locationRequest;
     _locationRequest = null;
     request?.cancellation.complete();
+  }
+
+  ({int start, int end})? _renameIdentifierAt(OpenDoc source, int offset) {
+    final line = source.doc.lineBoundary(offset);
+    final text = _readDocumentRange(source, line.startUtf16, line.endUtf16);
+    final column = offset - line.startUtf16;
+    for (final match in _rustIdentifierPattern.allMatches(text)) {
+      if (match.start <= column && column <= match.end) {
+        return (
+          start: line.startUtf16 + match.start,
+          end: line.startUtf16 + match.end,
+        );
+      }
+    }
+    return null;
+  }
+
+  Future<void> _renameLanguageSymbol() async {
+    final source = _active;
+    if (source == null || source.doc.readOnly) return;
+    final owner = _ownerOfView(source);
+    if (owner == null) return;
+    final lsp = source.doc.core.lsp;
+    if (!source.lspAttached || !lsp.hasRenameProvider(source.id)) {
+      setState(() => _statusDetail = '当前文档没有语义改名提供程序');
+      return;
+    }
+    final request = _beginLocationRequest(source);
+    final position = math.max(0, request.selection.extentOffset);
+    final cancelSignal = request.cancellation.future;
+    bool current() => _isCurrentLocationRequest(request);
+    void status(String message) {
+      if (current()) setState(() => _statusDetail = message);
+    }
+
+    try {
+      final prepared = await lsp.prepareRename(
+        source.id,
+        position,
+        cancelSignal: cancelSignal,
+      );
+      if (!current() || prepared == null) return;
+      final location = prepared['prepare'] as Map<String, Object?>?;
+      if (location == null) {
+        status('语言服务拒绝在当前位置改名');
+        return;
+      }
+      final range = location['identifier'] == true
+          ? _renameIdentifierAt(source, position)
+          : (start: location['start'] as int, end: location['end'] as int);
+      if (range == null || range.start > position || range.end < position) {
+        status('当前位置没有可改名的标识符');
+        return;
+      }
+      final placeholder =
+          location['placeholder'] as String? ??
+          _readDocumentRange(source, range.start, range.end);
+      if (!mounted) return;
+      final newName = await QuickInput.input(
+        context,
+        prompt: '重命名符号',
+        value: placeholder,
+        selectInitialValue: true,
+        restoreFocus: _focusNodeFor(owner, source),
+        validateInputMessage: (name) {
+          if (!current()) {
+            return const QuickInputValidationMessage(
+              '文档已变化，请重新发起改名。',
+              QuickInputValidationSeverity.error,
+            );
+          }
+          if (name.isEmpty ||
+              name.contains(RegExp(r'[\s\x00-\x1f\x7f]')) ||
+              utf8.encode(name).length > 4096) {
+            return const QuickInputValidationMessage(
+              '请输入有效的非空符号名。',
+              QuickInputValidationSeverity.error,
+            );
+          }
+          return null;
+        },
+      );
+      if (!current() || newName == null || newName == placeholder) return;
+
+      final targetVersions = _locationTargetVersions();
+      final response = await lsp.renameSymbol(
+        source.id,
+        position,
+        newName,
+        cancelSignal: cancelSignal,
+      );
+      if (!current() || response == null) return;
+      final payload = response['edit'] as Map<String, Object?>?;
+      final edit = payload == null ? null : WorkspaceEdit.fromLspJson(payload);
+      if (edit == null ||
+          edit.orderedChanges.isEmpty ||
+          (!edit.hasResourceChanges &&
+              edit.documents.every((doc) => doc.edits.isEmpty))) {
+        status('语言服务未返回改名变更');
+        return;
+      }
+
+      final targetPaths = {
+        for (final document in edit.documents)
+          if (_pathFromFileUri(document.uri) case final path?) path,
+      };
+      if (!targetPaths.every(
+        (path) => _locationTargetIsCurrent(path, targetVersions),
+      )) {
+        status('改名目标已变化，请重新发起改名');
+        return;
+      }
+
+      final named = WorkspaceEdit.ordered(
+        edit.orderedChanges,
+        transactionId: 'rename-${DateTime.now().microsecondsSinceEpoch}',
+      );
+      await reviewWorkspaceEdit(named, linkedUndo: true, isCurrent: current);
+    } on AlulaException catch (error) {
+      final detail = error.detail;
+      Object message = detail;
+      try {
+        final decoded = jsonDecode(detail);
+        if (decoded is String) message = decoded;
+      } on FormatException {
+        // Some native failures are already plain text.
+      }
+      status('符号改名失败：$message');
+    } on WorkspaceEditException catch (error) {
+      status('无法预览符号改名：${error.message}');
+    } finally {
+      if (current()) _focusEditorAfterLayout(owner, source);
+      if (identical(_locationRequest?.cancellation, request.cancellation)) {
+        _cancelLocationRequest();
+      }
+    }
   }
 
   /// Resolve symbol locations using the active semantic provider.

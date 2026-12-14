@@ -773,6 +773,16 @@ impl LspServer {
                 }
             },
         });
+        params["capabilities"]["textDocument"]["rename"] = serde_json::json!({
+            "prepareSupport": true,
+            "prepareSupportDefaultBehavior": 1,
+            "honorsChangeAnnotations": true
+        });
+        params["capabilities"]["workspace"]["workspaceEdit"] = serde_json::json!({
+            "documentChanges": true,
+            "resourceOperations": ["create", "rename", "delete"],
+            "changeAnnotationSupport": {}
+        });
         params["capabilities"]["textDocument"]["signatureHelp"] = signature_help;
         params["capabilities"]["workspace"]["symbol"] =
             serde_json::json!({"resolveSupport": {"properties": ["location.range"]}});
@@ -1150,6 +1160,47 @@ impl LspServer {
             }),
         )
         .map(Some)
+    }
+
+    pub fn rename_provider(&self) -> Option<bool> {
+        let capabilities = self.shared.server_capabilities.lock().ok()?;
+        let provider = capabilities
+            .as_ref()?
+            .pointer("/capabilities/renameProvider")?;
+        if provider == true {
+            return Some(false);
+        }
+        provider.as_object().map(|options| {
+            options
+                .get("prepareProvider")
+                .and_then(serde_json::Value::as_bool)
+                == Some(true)
+        })
+    }
+
+    pub fn rename_async(
+        &self,
+        uri: &str,
+        line: u64,
+        character: u64,
+        new_name: Option<&str>,
+    ) -> Result<Option<LspPendingRequest>, String> {
+        let Some(prepare) = self.rename_provider() else {
+            return Ok(None);
+        };
+        let mut params = serde_json::json!({
+            "textDocument": {"uri": normalize_uri(uri)},
+            "position": {"line": line, "character": character}
+        });
+        let method = if let Some(name) = new_name {
+            params["newName"] = serde_json::json!(name);
+            "textDocument/rename"
+        } else if prepare {
+            "textDocument/prepareRename"
+        } else {
+            return Ok(None);
+        };
+        self.send_request(method, params, true).map(Some)
     }
 
     /// Query references only when the server advertises a provider.

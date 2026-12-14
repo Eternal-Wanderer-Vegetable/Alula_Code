@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 79;
+const int expectedAbiVersion = 80;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1184,6 +1184,70 @@ class AlulaLsp {
     } finally {
       finished = true;
       ffi.referencesCancelJson(requestId);
+    }
+  }
+
+  bool hasRenameProvider(int id) => _core._ffi.renameHasProvider(id) != 0;
+
+  /// A completed prepare can reject the location. A null reply means the
+  /// provider is absent, the request was cancelled or its version expired.
+  Future<Map<String, Object?>?> prepareRename(
+    int id,
+    int offsetUtf16, {
+    Future<void>? cancelSignal,
+  }) =>
+      _requestRename(id, offsetUtf16, null, cancelSignal);
+
+  Future<Map<String, Object?>?> renameSymbol(
+    int id,
+    int offsetUtf16,
+    String newName, {
+    Future<void>? cancelSignal,
+  }) =>
+      _requestRename(id, offsetUtf16, newName, cancelSignal);
+
+  Future<Map<String, Object?>?> _requestRename(
+    int id,
+    int offset,
+    String? newName,
+    Future<void>? cancelSignal,
+  ) async {
+    final ffi = _core._ffi;
+    final prepare = newName == null;
+    final reply = ffi.renameStartJson(id, offset, newName, 8000);
+    _check(reply);
+    final start = jsonDecode(reply) as Map<String, Object?>;
+    if (start['status'] == 'completed') return start;
+    final request = start['requestId'] as int?;
+    if (request == null) return null;
+    var finished = false;
+    if (cancelSignal != null) {
+      unawaited(cancelSignal.then((_) {
+        if (!finished) ffi.renameCancelJson(request, prepare);
+      }));
+    }
+    try {
+      while (true) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final raw = ffi.renamePollJson(request, prepare);
+        _check(raw);
+        final reply = jsonDecode(raw) as Map<String, Object?>;
+        switch (reply['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            return reply;
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return null;
+          default:
+            throw StateError('未知改名请求状态：${reply['status']}');
+        }
+      }
+    } finally {
+      finished = true;
+      ffi.renameCancelJson(request, prepare);
     }
   }
 

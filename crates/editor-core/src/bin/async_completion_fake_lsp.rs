@@ -356,6 +356,11 @@ fn fixture_document_symbols(uri: &str, text: &str) -> Value {
     }])
 }
 
+fn rename_edit_at(line: u64, before: &str, name: &Value) -> Value {
+    let start = before.len() as u64;
+    json!({"range":symbol_range(line,start,start+5),"newText":name})
+}
+
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let trace_path = PathBuf::from(args.next().expect("trace path argument"));
@@ -391,6 +396,7 @@ fn main() {
     let symbol_navigation = option.as_deref() == Some(std::ffi::OsStr::new("symbol-navigation"));
     let mut symbol_root = String::new();
     let mut symbol_documents = HashMap::new();
+    let rename_list = option.as_deref() == Some(std::ffi::OsStr::new("rename-list"));
     let reference_list = option.as_deref() == Some(std::ffi::OsStr::new("reference-list"));
     let navigation_list = option.as_deref() == Some(std::ffi::OsStr::new("navigation-list"));
     let signature_list = option.as_deref() == Some(std::ffi::OsStr::new("signature-list"));
@@ -457,6 +463,7 @@ fn main() {
                     "id": message["id"],
                     "result": {"capabilities": {
                         "textDocumentSync": 1,
+                        "renameProvider": if rename_list { json!({"prepareProvider":true}) } else { json!(false) },
                         "workspaceSymbolProvider": if symbol_navigation { json!({"resolveProvider":true}) } else { json!(true) },
                         "documentSymbolProvider": symbol_navigation,
                         "semanticTokensProvider": semantic_provider,
@@ -464,7 +471,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -1006,6 +1013,80 @@ fn main() {
                 thread::spawn(move || {
                     thread::sleep(Duration::from_millis(delay_ms));
                     send(json!({"jsonrpc": "2.0", "id": id, "result": result}));
+                });
+            }
+            "textDocument/prepareRename" if rename_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let line = params["position"]["line"].as_u64().unwrap_or_default();
+                let id = &message["id"];
+                let prefix = "fn caller() { /* 😀 */ ".len() as u64;
+                let local = "fn shadow() { let alias = || {}; ".len() as u64;
+                let result = match line {
+                    0 => {
+                        send(
+                            json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"注释不能改名"}}),
+                        );
+                        continue;
+                    }
+                    1 => json!({"defaultBehavior":true}),
+                    2 => json!({"range":symbol_range(2,prefix,prefix+5),"placeholder":"alias"}),
+                    3 => symbol_range(3, local, local + 5),
+                    _ => Value::Null,
+                };
+                send(json!({"jsonrpc":"2.0","id":id,"result":result}));
+            }
+            "textDocument/rename" if rename_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let line = params["position"]["line"].as_u64().unwrap_or_default();
+                let name = &params["newName"];
+                let requested = name.as_str().unwrap();
+                let id = message["id"].clone();
+                if requested == "拒绝" {
+                    send(
+                        json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"目标名称冲突"}}),
+                    );
+                    continue;
+                }
+                let delayed = requested == "等待";
+                let mut changes = json!({});
+                if line == 3 {
+                    changes[uri] = json!([
+                        rename_edit_at(3, "fn shadow() { let ", name),
+                        rename_edit_at(3, "fn shadow() { let alias = || {}; ", name)
+                    ]);
+                } else {
+                    let (root, _) = uri.rsplit_once('/').unwrap();
+                    changes[uri] = json!([
+                        rename_edit_at(1, "use crate::base as ", name),
+                        rename_edit_at(2, "fn caller() { /* 😀 */ ", name),
+                    ]);
+                    changes[format!("{root}/usage.rs")] =
+                        json!([rename_edit_at(0, "fn second() { /* 😀 */ ", name)]);
+                }
+                let result = if requested == "空结果" {
+                    Value::Null
+                } else if requested == "坐标不明" {
+                    json!({"documentChanges":[
+                        {"kind":"create","uri":uri,"options":{"ignoreIfExists":true}},
+                        {"textDocument":{"uri":uri,"version":null},"edits":changes[uri]}
+                    ]})
+                } else {
+                    json!({"changes":changes})
+                };
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if delayed {
+                        let release = trace_path.with_extension("rename-release");
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "rename delayed reply");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":result}));
                 });
             }
             "textDocument/references" if reference_list => {
