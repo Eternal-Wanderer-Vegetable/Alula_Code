@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-11 / feat-030 JS-TS 格式化与语义装饰（Issue #437）
+
+- ABI 100 接通原生格式编辑、语义词元、CodeLens 和行内提示，复验资源设置、项目切换、点击定位和编辑后刷新。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsdecor.md)
+
 ### P08 LNG-11 / feat-030 JSX、TSX 和 JSDoc 编辑（Issue #436）
 
 - ABI 99 接通原生闭合标签和 JSDoc 模板，核对属性补全设置、泛型歧义、语言切换、模板跳位、撤销和保存重开。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsx.md)

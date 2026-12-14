@@ -16,6 +16,9 @@ mod code_actions;
 #[path = "fixtures/p08_tsserver_jsx_jsdoc.rs"]
 mod jsx_jsdoc;
 
+#[path = "fixtures/p08_tsserver_decorations.rs"]
+mod decorations;
+
 #[path = "fixtures/p08_tsserver_ata.rs"]
 mod ata;
 

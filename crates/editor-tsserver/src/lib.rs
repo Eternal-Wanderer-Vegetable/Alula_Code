@@ -713,6 +713,19 @@ impl TsServer {
         self.configure_then_request(command, arguments, configuration, scope)
     }
 
+    pub fn editor_feature(
+        &self,
+        command: &str,
+        arguments: Value,
+        configuration: Value,
+        scope: (u64, u64),
+    ) -> Result<u64, String> {
+        if !matches!(command, "format" | "formatonkey" | "provideInlayHints") {
+            return Err("editor feature options require formatting or inlay hints".into());
+        }
+        self.configure_then_request(command, arguments, configuration, scope)
+    }
+
     fn configure_then_request(
         &self,
         command: &str,

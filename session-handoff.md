@@ -4,9 +4,14 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-11 的 #437 接通原生格式化与语义装饰，ABI 100。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsdecor.md)
+
+- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #438。
+- 关键入口为 app/lib/workbench/workbench_typescript_decorations.dart、app/lib/workbench/workbench_typescript_code_lens.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_decorations.rs。
+
 P08 / LNG-11 的 #436 接通原生 JSX、TSX 和 JSDoc 编辑，ABI 99。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsx.md)
 
-- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #437。
+- #436 已由 [PR #526](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/526) 合入并关闭。
 - 关键入口为 app/lib/workbench/workbench_typescript_editing.dart、app/lib/workbench/workbench_typescript_completion.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_jsx_jsdoc.rs。
 
 P08 / LNG-11 的 #435 接通原生快速修复、同类批量修复和提取重构，ABI 98。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsfix.md)
@@ -1265,6 +1270,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #437 的旧 SDK 完整设置矩阵、macOS 桌面、ARM64 实机及同负载 Release 内存待复验。
+
 - #436 的多光标自动闭合、macOS 桌面、ARM64 实机及同负载 Release 内存待复验。
 
 - #435 的交互式额外目标、macOS 桌面、ARM64 实机及同负载 Release 内存待复验。
@@ -1789,7 +1796,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #436 合并及关闭后从最新 main 核对 #437 的直接前置。
+- 核对 #437 合并及关闭后从最新 main 核对 #438 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 
