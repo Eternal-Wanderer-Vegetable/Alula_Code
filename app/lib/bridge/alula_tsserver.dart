@@ -159,6 +159,7 @@ final class AlulaTypeScript {
     TypeScriptOrganizeImportsOptions? organizeImports,
     TypeScriptCompletionOptions? rename,
     TypeScriptCompletionOptions? codeAction,
+    TypeScriptCompletionOptions? editorFeature,
   }) {
     final result = _typeScriptReply(_ffi.start(
         id,
@@ -166,6 +167,11 @@ final class AlulaTypeScript {
           'version': version,
           'command': command,
           'arguments': arguments,
+          if (editorFeature != null)
+            'editor_feature_options': {
+              'preferences': editorFeature.preferences,
+              'format_options': editorFeature.formatOptions,
+            },
           if (codeAction != null)
             'code_action_options': {
               'preferences': codeAction.preferences,

@@ -21,6 +21,7 @@ final class _WorkbenchTypeScript {
   bool _dirty = false;
   Future<void>? _refreshing;
   Timer? _closingTagTimer;
+  final _projectPolls = <Timer, Completer<bool>>{};
 
   AlulaTypeScript? get _bridge => _workbench._core?.typescript;
 
@@ -251,6 +252,11 @@ final class _WorkbenchTypeScript {
     _closingTagTimer = null;
     ++_epoch;
     _dirty = false;
+    for (final entry in _projectPolls.entries) {
+      entry.key.cancel();
+      entry.value.complete(false);
+    }
+    _projectPolls.clear();
     for (final (_, subscription) in _exits.values) {
       subscription.close();
     }

@@ -19,21 +19,9 @@ extension _WorkbenchTypeScriptCompletion on _WorkbenchTypeScript {
     final key = navigationKey(doc);
     if (key == null) return null;
     final binding = _attached[doc.id]!;
-    final language = binding.language;
-    final legacy =
-        language.startsWith('javascript') ? 'javascript' : 'typescript';
     final settings = _workbench._currentExplorerSettings;
-    final resource = settings.configuration.forResource(doc.uri);
-    T read<T>(String name, T fallback, {String? legacyName}) {
-      final unified = resource.inspect('js/ts.$name', languageId: language);
-      final value = unified.source == null ||
-              unified.source == ConfigurationLayer.defaults
-          ? resource.getValue('$legacy.${legacyName ?? name}',
-                  languageId: language) ??
-              unified.value
-          : unified.value;
-      return value is T ? value : fallback;
-    }
+    T read<T>(String name, T fallback, {String? legacyName}) =>
+        resourceSetting(doc, name, fallback, legacyName: legacyName);
 
     final autoImports = read('suggest.autoImports', true);
     final quote = read('preferences.quoteStyle', 'auto');

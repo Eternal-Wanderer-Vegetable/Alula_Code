@@ -256,8 +256,10 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_typescript_code_actions.dart';
+part 'workbench_typescript_code_lens.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_typescript_diagnostics.dart';
+part 'workbench_typescript_decorations.dart';
 part 'workbench_typescript_editing.dart';
 part 'workbench_typescript_navigation.dart';
 part 'workbench_typescript_organize_imports.dart';
@@ -30743,7 +30745,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.path?.endsWith('.json') == true) {
       _typescript._diagnostics._queueProblemsRefresh();
     }
-    if (doc == null || !doc.lspAttached) return;
+    if (doc == null || (!doc.lspAttached && tsRoot == null)) return;
     _syntaxRefreshTimers.remove(docId)?.cancel();
     _syntaxRefreshTimers[docId] = Timer(const Duration(milliseconds: 80), () {
       _syntaxRefreshTimers.remove(docId);
@@ -30793,14 +30795,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   _SemanticViewQuery? _semanticQueryFor(OpenDoc view) {
-    if (!view.lspAttached ||
-        view._shared.closed ||
+    if (view._shared.closed ||
         _languageEditingSetting(view, semanticHighlightingEnabledKey) ==
             false ||
         view.inputWindow.pendingText != null ||
-        view.inputWindow.version != view.doc.version ||
-        view._shared.languageOverride != null &&
-            _documentLanguage(view) != _languageIdOf(view.path ?? view.name)) {
+        view.inputWindow.version != view.doc.version) {
+      return null;
+    }
+    if (_typescript.navigationKey(view) case final source?) {
+      final window = view.inputWindow;
+      final start = window.startUtf16;
+      return (
+        version: view.doc.version,
+        generation: source.service,
+        revision: source.project,
+        window: (start, math.min(window.endUtf16, start + 100000)),
+        typeScript: source,
+      );
+    }
+    if (!view.lspAttached ||
+        (view._shared.languageOverride != null &&
+            _documentLanguage(view) != _languageIdOf(view.path ?? view.name))) {
       return null;
     }
     final source = view.doc.core.lsp.semanticTokensStatus(view.id);
@@ -30814,6 +30829,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       generation: source.generation,
       revision: source.revision,
       window: window,
+      typeScript: null,
     );
   }
 
@@ -30832,22 +30848,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         mounted &&
         !_disposing &&
         !doc._shared.closed &&
-        doc.lspAttached &&
         doc.doc.version == query.version &&
         doc.uri == requestedUri &&
         _semanticQueries[doc._shared] == query &&
-        (query.window == null ||
-            (doc.inputWindow.startUtf16, doc.inputWindow.endUtf16) ==
-                query.window);
+        (query.typeScript != null
+            ? _semanticQueryFor(doc) == query
+            : doc.lspAttached &&
+                (query.window == null ||
+                    (doc.inputWindow.startUtf16, doc.inputWindow.endUtf16) ==
+                        query.window));
 
     SemanticTokensResult? result;
     try {
-      result = await doc.doc.core.lsp.semanticTokens(
-        docId,
-        timeoutMs: 8000,
-        window: query.window,
-        isCurrent: isCurrent,
-      );
+      result = query.typeScript != null
+          ? await _typescript.readSemanticTokens(
+              doc, query.version, query.window!, isCurrent,
+            )
+          : await doc.doc.core.lsp.semanticTokens(
+              docId,
+              timeoutMs: 8000,
+              window: query.window,
+              isCurrent: isCurrent,
+            );
     } on AlulaException catch (error) {
       debugPrint('语义令牌刷新失败（doc=$docId）：$error');
     }
@@ -39021,7 +39043,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       requiresTrust: true,
       format: _formatWithLanguageServer,
     );
-    for (final formatter in [rustAnalyzer, ...widget.formattingProviders]) {
+    final typeScript = LanguageFormatter(
+      id: 'vscode.typescript-language-features',
+      label: 'TypeScript 和 JavaScript 语言功能',
+      selectors: [
+        for (final language in _typeScriptEditorLanguages)
+          LanguageDocumentSelector(languageId: language, scheme: 'file'),
+      ],
+      supportsSelection: true,
+      requiresTrust: true,
+      format: _formatWithTypeScript,
+    );
+    for (final formatter in [rustAnalyzer, typeScript, ...widget.formattingProviders]) {
       for (final (selection, capability) in [
         (false, _documentFormatting),
         (true, _selectionFormatting),
@@ -39046,11 +39079,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       ? support.selection
                       : support.document || support.selection;
                 }
-              : null,
+              : identical(formatter, typeScript)
+                  ? (context) => _typescript.formattingEnabled(context.document)
+                  : null,
         );
       }
     }
     return registry;
+  }
+
+  Future<List<WorkspaceTextEdit>?> _formatWithTypeScript(
+    LanguageFormattingRequest request,
+  ) async {
+    final doc = _allDocs.where((doc) => doc.id == request.documentId).firstOrNull;
+    if (doc == null) return null;
+    var cancelled = false;
+    unawaited(request.cancelSignal.then((_) => cancelled = true));
+    return _typescript.formatEditor(
+      doc,
+      request.version,
+      request.selections ?? [(start: 0, end: request.text.length)],
+      request.options,
+      () => mounted && !_disposing && !cancelled && !doc._shared.closed &&
+          doc.uri == request.resource.toString(),
+    );
   }
 
   Uri _formattingResource(OpenDoc doc) => doc.uri == null
@@ -39437,17 +39489,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted ||
         _disposing ||
         doc._shared.closed ||
-        !doc.lspAttached ||
         _languageEditingSetting(doc, 'editor.codeLens') == false) {
       return null;
     }
-    return doc.doc.core.lsp.codeLensStatus(doc.id);
+    final native = _typescript.editorContext(doc);
+    final options = _typescript.lensSettings(doc);
+    if (native != null && options != null) {
+      return (
+        generation: -native.key.service - 1,
+        revision: Object.hash(native.key.project, native.settings),
+        resolve: true,
+      );
+    }
+    return doc.lspAttached ? doc.doc.core.lsp.codeLensStatus(doc.id) : null;
   }
 
   EditorCodeLensProvider? _codeLensProviderFor(OpenDoc doc) {
     final status = _codeLensStatusFor(doc);
     if (status == null) return null;
     final version = doc.doc.version;
+    final native = _typescript.editorContext(doc);
+    final nativeOptions = _typescript.lensSettings(doc);
+    if (native != null && nativeOptions != null) {
+      return _nativeTypeScriptLensProvider(doc, version, status, native, nativeOptions);
+    }
     final lsp = doc.doc.core.lsp;
     bool current() =>
         _allDocViews.contains(doc) &&
@@ -39513,6 +39578,69 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             setState(() => _statusDetail = 'CodeLens 命令失败：${error.detail}');
           }
         }
+      },
+    );
+  }
+
+  EditorCodeLensProvider _nativeTypeScriptLensProvider(
+    OpenDoc doc,
+    int version,
+    ({int generation, int revision, bool resolve}) status,
+    _TypeScriptEditorContext source,
+    _TypeScriptLensSettings options,
+  ) {
+    bool current() =>
+        mounted && !_disposing && !doc._shared.closed && _allDocViews.contains(doc) &&
+        doc.doc.version == version &&
+        doc.inputWindow.pendingText == null &&
+        !doc.inputWindow.hasComposition &&
+        _typescript.editorContextIsCurrent(doc, source);
+
+    bool Function() withCancellation(Future<void> signal) {
+      var cancelled = false;
+      unawaited(signal.then((_) => cancelled = true));
+      return () => !cancelled && current();
+    }
+
+    return EditorCodeLensProvider(
+      source: (
+        documentId: doc.id,
+        version: version,
+        generation: status.generation,
+        revision: status.revision,
+        resolve: true,
+      ),
+      isCurrent: current,
+      read: (cancelled) => _typescript.readLenses(doc, options, withCancellation(cancelled)),
+      resolve: (item, cancelled) =>
+          _typescript.resolveLens(doc, item, version, withCancellation(cancelled)),
+      execute: (item, cancelled) async {
+        final live = withCancellation(cancelled);
+        final targetVersions = _locationTargetVersions();
+        final locations = await _typescript.lensTargets(doc, item, version, live);
+        if (!live() || locations == null || locations.isEmpty) return;
+        final entries = <DefinitionPeekEntry>[];
+        for (final location in locations) {
+          final path = _pathFromFileUri(location.uri);
+          if (path == null || !_locationTargetIsCurrent(path, targetVersions)) continue;
+          entries.add((path: path, target: location, referenceSymbol: null));
+        }
+        if (entries.isEmpty) return;
+        final (line, column, _) = item.range;
+        final offset = doc.doc.positionOffset(line, column);
+        if (offset.version != version) return;
+        _showLocationPeek(
+          source: doc,
+          sourceVersion: version,
+          sourceOffset: offset.offsetUtf16,
+          workspace: _workspaceRoot,
+          entries: entries,
+          explicitPeek: true,
+          kind: item.json['typeScriptKind'] == 'references'
+              ? LocationPeekKind.references
+              : LocationPeekKind.implementation,
+          targetVersions: targetVersions,
+        );
       },
     );
   }
@@ -39741,7 +39869,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   EditorInlayProvider? _inlayHintProviderFor(OpenDoc doc) {
-    if (!doc.lspAttached || doc._shared.closed) return null;
+    if (doc._shared.closed) return null;
     final enabled = _languageEditingSetting(doc, 'editor.inlayHints.enabled');
     final mode = switch (enabled) {
       false || 'off' => EditorInlayMode.off,
@@ -39751,7 +39879,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     };
     if (mode == EditorInlayMode.off) return null;
     final lsp = doc.doc.core.lsp;
-    final status = lsp.inlayHintStatus(doc.id);
+    final native = _typescript.editorContext(doc);
+    final preferences = native == null ? null : _typescript.inlayPreferences(doc);
+    final nativeEnabled = native != null && preferences != null;
+    final status = nativeEnabled
+        ? (generation: -native.key.service - 1,
+            revision: Object.hash(native.key.project, native.settings),
+            resolve: false)
+        : doc.lspAttached ? lsp.inlayHintStatus(doc.id) : null;
     if (status == null) return null;
     final version = doc.doc.version;
     final uri = doc.uri;
@@ -39760,13 +39895,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !_disposing &&
         !doc._shared.closed &&
         _allDocViews.contains(doc) &&
-        doc.lspAttached &&
         doc.doc.version == version &&
         doc.uri == uri &&
         doc.inputWindow.pendingText == null &&
         !doc.inputWindow.hasComposition &&
         _languageEditingSetting(doc, 'editor.inlayHints.enabled') == enabled &&
-        lsp.inlayHintStatus(doc.id) == status;
+        (nativeEnabled
+            ? _typescript.editorContextIsCurrent(doc, native)
+            : doc.lspAttached && lsp.inlayHintStatus(doc.id) == status);
 
     Future<Map<String, Object?>?> request(
       InlayHintOperation operation,
@@ -39810,6 +39946,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       isCurrent: current,
       read: (range, cancellation) async {
         final targets = _locationTargetVersions();
+        if (nativeEnabled) {
+          var cancelled = false;
+          unawaited(cancellation.then((_) => cancelled = true));
+          if (!current()) return null;
+          return _typescript.readInlayHints(
+            doc, range, preferences, targets, () => !cancelled && current(),
+          );
+        }
         final reply = await request(InlayHintOperation.list, {
           'start': range.$1,
           'end': range.$2,
@@ -39897,7 +40041,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _formatAfterTyping(OpenDoc doc, RustTextInputDelta delta) {
     if (doc._shared.pendingSave != null ||
         doc.doc.readOnly ||
-        !doc.lspAttached ||
         delta.composingWindow != null ||
         _languageEditingSetting(doc, 'editor.formatOnType') != true ||
         delta.operations.length != 1 ||
@@ -39917,8 +40060,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (typedLength <= 0 || typedLength > text.length) return;
     final typed = text.substring(0, typedLength);
     if (typed.runes.length != 1) return;
+    final native = _typescript.formattingEnabled(doc);
     final lsp = doc.doc.core.lsp;
-    if (!lsp.formattingTriggers(doc.id).contains(typed)) return;
+    final triggers = native
+        ? const {';', '}', '\n'}
+        : !doc.lspAttached
+        ? const <String>{}
+        : lsp.formattingTriggers(doc.id);
+    if (!triggers.contains(typed)) return;
     unawaited(
       Future<void>.microtask(() async {
         if (!mounted ||
@@ -39935,21 +40084,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             doc,
             uri: _formattingResource(doc).toString(),
           );
-          final edits = await lsp.format(
-            doc.id,
-            request.version,
-            _formattingOptions(doc),
-            onType: (offset: caret.extentOffset, character: typed),
-            timeoutMs: 550,
-            cancelSignal: request.cancellation.future,
-          );
-          if (!_isCurrentLocationRequest(request) || edits == null) return;
-          final change = WorkspaceEdit.fromLspJson({
-            'changes': {snapshot.uri: edits['edits']},
-          });
-          _applyFormattingEdits(doc, snapshot, [
-            caret,
-          ], change.documents.expand((document) => document.edits).toList());
+          bool current() => _isCurrentLocationRequest(request);
+          final List<WorkspaceTextEdit>? edits;
+          if (native) {
+            final offset = caret.extentOffset;
+            edits = await _typescript.formatEditor(
+              doc,
+              request.version,
+              [(start: offset, end: offset)],
+              _formattingOptions(doc),
+              current,
+              triggerCharacter: typed,
+            );
+          } else {
+            final reply = await lsp.format(
+              doc.id,
+              request.version,
+              _formattingOptions(doc),
+              onType: (offset: caret.extentOffset, character: typed),
+              timeoutMs: 550,
+              cancelSignal: request.cancellation.future,
+            );
+            edits = reply == null
+                ? null
+                : WorkspaceEdit.fromLspJson({
+                    'changes': {snapshot.uri: reply['edits']},
+                  }).documents.expand((change) => change.edits).toList();
+          }
+          if (!current() || edits == null) return;
+          _applyFormattingEdits(doc, snapshot, [caret], edits);
         } on AlulaException catch (_) {
           if (_isCurrentLocationRequest(request)) {
             setState(() => _statusDetail = '输入时格式化失败，输入已保留');
@@ -55556,7 +55719,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : settings.colorThemes.textMateTokensFor(syntaxTheme);
     SemanticTokenTheme? semanticTheme;
     var semanticEnabled = false;
-    if (active.lspAttached &&
+    if (semanticQuery != null &&
         semanticTokens.isNotEmpty &&
         syntaxTheme != null &&
         textMateTheme != null) {
@@ -62183,6 +62346,7 @@ typedef _SemanticViewQuery = ({
   int generation,
   int revision,
   (int, int)? window,
+  _TypeScriptNavigationKey? typeScript,
 });
 
 typedef _LocationVersions =
