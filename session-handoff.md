@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-08 的 #416 接通有序混合资源编辑，记录 Rust 文件移动以撤销重做，ABI 79。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-files.md)
+
+- 首步核对 #416 的关联 PR、精确提交 CI、合并和关闭，再进入 #417。阶段审查见 #470。
+- 关键入口为 crates/editor-workspace/src/resource_edit.rs、crates/editor-core/src/ffi.rs、app/lib/editor/workspace_edit.dart 和 app/lib/workbench/workbench_page.dart。
+
 P08 / LNG-08 的 #415 将版本化文本编辑及注解接入 P04 预览与 Rust 原子事务，处理未打开目标和共享视图。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-workspace.md)
 
-- 首步核对 #415 的关联 PR、精确提交 CI、合并和关闭，再进入 #416。阶段审查见 #470。
+- #415 已由 [PR #505](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/505) 合入并关闭。
 - 关键入口为 app/lib/editor/workspace_edit.dart、app/lib/editor/bulk_edit_preview.dart、app/lib/editor/bulk_edit_preview_surface.dart 和 app/lib/workbench/workbench_page.dart。
 
 P08 / LNG-08 的 #414 接通语义面包屑和双根工作区符号，保留平面容器、按需解析和取消，ABI 78。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-symbols.md)

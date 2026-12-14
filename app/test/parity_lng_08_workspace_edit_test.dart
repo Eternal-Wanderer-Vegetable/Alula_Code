@@ -85,12 +85,12 @@ void main() {
       throwsA(isA<WorkspaceEditException>()),
     );
     expect(
-      () => WorkspaceEdit.fromLspJson({
+      WorkspaceEdit.fromLspJson({
         'documentChanges': [
           {'kind': 'delete', 'uri': uri},
         ],
-      }),
-      throwsA(isA<WorkspaceEditException>()),
+      }).hasResourceChanges,
+      isTrue,
     );
   });
 

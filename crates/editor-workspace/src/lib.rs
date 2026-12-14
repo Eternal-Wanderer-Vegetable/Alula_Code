@@ -2,8 +2,10 @@
 
 mod copy;
 mod delete;
+mod resource_edit;
 pub use copy::copy_entry;
 pub use delete::{remove_entry, restore_entry, DELETE_UNDO_LIMIT};
+pub use resource_edit::{ResourceEdit, ResourceEditTransaction};
 
 use editor_doc::{DecodeError, DecodedTextFile, TextEncoding};
 use serde::Serialize;

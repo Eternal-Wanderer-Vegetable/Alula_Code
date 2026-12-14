@@ -581,6 +581,18 @@ class AlulaFfi {
     'alula_ws_move_entry',
   );
 
+  late final Pointer<Utf8> Function(Pointer<Utf8>) _wsResourceEditBegin =
+      lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
+          Pointer<Utf8> Function(Pointer<Utf8>)>('alula_ws_resource_edit_begin');
+
+  late final Pointer<Utf8> Function(int, Pointer<Utf8>) _wsResourceEditStep =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+          Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_ws_resource_edit_step');
+
+  late final Pointer<Utf8> Function(int, int) _wsResourceEditAction =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint8),
+          Pointer<Utf8> Function(int, int)>('alula_ws_resource_edit_action');
+
   late final Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>) _wsCopyEntry =
       lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>),
           Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>)>(
@@ -1360,6 +1372,27 @@ class AlulaFfi {
       malloc.free(sourcePointer);
     }
   }
+
+  String wsResourceEditBeginJson(String roots) {
+    final pointer = roots.toNativeUtf8();
+    try {
+      return _takeJson(_wsResourceEditBegin(pointer));
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
+  String wsResourceEditStepJson(int id, String operation) {
+    final pointer = operation.toNativeUtf8();
+    try {
+      return _takeJson(_wsResourceEditStep(id, pointer));
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
+  String wsResourceEditActionJson(int id, int action) =>
+      _takeJson(_wsResourceEditAction(id, action));
 
   String wsMoveEntryJson(String source, String destination) {
     final sourcePointer = source.toNativeUtf8();

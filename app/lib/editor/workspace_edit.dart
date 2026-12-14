@@ -43,7 +43,11 @@ class WorkspaceTextEdit {
   final WorkspaceEditAnnotation? annotation;
 }
 
-class WorkspaceDocumentEdit {
+sealed class WorkspaceEditChange {
+  const WorkspaceEditChange();
+}
+
+class WorkspaceDocumentEdit extends WorkspaceEditChange {
   const WorkspaceDocumentEdit({
     required this.uri,
     required this.edits,
@@ -55,10 +59,72 @@ class WorkspaceDocumentEdit {
   final List<WorkspaceTextEdit> edits;
 }
 
-class WorkspaceEdit {
-  const WorkspaceEdit(this.documents, {this.transactionId});
+enum WorkspaceResourceOperation { create, rename, delete }
 
-  /// Decodes the text portion of LSP WorkspaceEdit. Positions at this
+class WorkspaceResourceEdit extends WorkspaceEditChange {
+  const WorkspaceResourceEdit({
+    required this.operation,
+    required this.uri,
+    this.newUri,
+    this.overwrite = false,
+    this.ignoreIfExists = false,
+    this.ignoreIfNotExists = false,
+    this.recursive = false,
+    this.annotation,
+  });
+
+  final WorkspaceResourceOperation operation;
+  final String uri;
+  final String? newUri;
+  final bool overwrite;
+  final bool ignoreIfExists;
+  final bool ignoreIfNotExists;
+  final bool recursive;
+  final WorkspaceEditAnnotation? annotation;
+}
+
+class WorkspaceEdit {
+  const WorkspaceEdit(this.documents, {this.transactionId})
+      : _orderedChanges = null;
+
+  factory WorkspaceEdit.ordered(
+    List<WorkspaceEditChange> changes, {
+    String? transactionId,
+  }) {
+    final frozen = List<WorkspaceEditChange>.unmodifiable([
+      for (final change in changes)
+        if (change
+            case WorkspaceDocumentEdit(
+              :final uri,
+              :final version,
+              :final edits
+            ))
+          WorkspaceDocumentEdit(
+            uri: uri,
+            version: version,
+            edits: List.unmodifiable(edits),
+          )
+        else
+          change,
+    ]);
+    return WorkspaceEdit._ordered(frozen, transactionId);
+  }
+
+  WorkspaceEdit._ordered(List<WorkspaceEditChange> changes, this.transactionId)
+      : _orderedChanges = changes,
+        documents =
+            List.unmodifiable(changes.whereType<WorkspaceDocumentEdit>());
+
+  List<WorkspaceEditChange> get orderedChanges => _orderedChanges ?? documents;
+  bool get hasResourceChanges =>
+      _orderedChanges?.any(
+        (change) => change is WorkspaceResourceEdit,
+      ) ??
+      false;
+
+  final List<WorkspaceEditChange>? _orderedChanges;
+
+  /// Decodes an ordered LSP WorkspaceEdit. Text positions at this
   /// boundary are UTF-16, including for previously unopened documents.
   factory WorkspaceEdit.fromLspJson(Map<String, Object?> value) {
     Map<String, Object?> object(Object? source, String field) {
@@ -130,7 +196,54 @@ class WorkspaceEdit {
       }));
     }
 
-    final documents = <WorkspaceDocumentEdit>[];
+    WorkspaceResourceEdit resource(Map<String, Object?> fields) {
+      final kind = fields['kind'];
+      final operation = switch (kind) {
+        'create' => WorkspaceResourceOperation.create,
+        'rename' => WorkspaceResourceOperation.rename,
+        'delete' => WorkspaceResourceOperation.delete,
+        _ => throw WorkspaceEditException(
+            'Invalid workspace resource operation: $kind.'),
+      };
+      String uri(String key) {
+        final value = fields[key];
+        if (value is String && value.isNotEmpty) return value;
+        throw WorkspaceEditException('Invalid workspace edit field: $key.');
+      }
+
+      final options = fields.containsKey('options')
+          ? object(fields['options'], 'options')
+          : const <String, Object?>{};
+      bool flag(String key) {
+        final value = options[key];
+        if (!options.containsKey(key)) return false;
+        if (value is bool) return value;
+        throw WorkspaceEditException(
+            'Invalid workspace resource option: $key.');
+      }
+
+      final annotationId = fields['annotationId'];
+      if (fields.containsKey('annotationId') && annotationId is! String) {
+        throw const WorkspaceEditException(
+            'Invalid workspace resource annotation.');
+      }
+      final ignoreIfExists = flag('ignoreIfExists');
+      return WorkspaceResourceEdit(
+        operation: operation,
+        uri: uri(
+            operation == WorkspaceResourceOperation.rename ? 'oldUri' : 'uri'),
+        newUri: operation == WorkspaceResourceOperation.rename
+            ? uri('newUri')
+            : null,
+        overwrite: flag('overwrite'),
+        ignoreIfExists: !options.containsKey('overwrite') && ignoreIfExists,
+        ignoreIfNotExists: flag('ignoreIfNotExists'),
+        recursive: flag('recursive'),
+        annotation: annotationId is String ? annotation(annotationId) : null,
+      );
+    }
+
+    final documents = <WorkspaceEditChange>[];
     if (value.containsKey('documentChanges')) {
       final changes = value['documentChanges'];
       if (changes is! List) {
@@ -139,9 +252,8 @@ class WorkspaceEdit {
       for (final change in changes) {
         final fields = object(change, 'documentChanges entry');
         if (fields.containsKey('kind')) {
-          throw const WorkspaceEditException(
-            'This workspace review only supports text edits.',
-          );
+          documents.add(resource(fields));
+          continue;
         }
         final document = object(fields['textDocument'], 'textDocument');
         final uri = document['uri'];
@@ -167,7 +279,7 @@ class WorkspaceEdit {
         ));
       }
     }
-    return WorkspaceEdit(List.unmodifiable(documents));
+    return WorkspaceEdit.ordered(documents);
   }
 
   final List<WorkspaceDocumentEdit> documents;
@@ -278,6 +390,10 @@ class WorkspaceEditPlanner {
     WorkspaceEdit edit,
     Iterable<WorkspaceDocumentSnapshot> snapshots,
   ) {
+    if (edit.hasResourceChanges) {
+      throw const WorkspaceEditException(
+          'Resource changes require an ordered transaction.');
+    }
     if (edit.documents.isEmpty) {
       throw const WorkspaceEditException('The edit has no text documents.');
     }

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-08 / feat-030 工作区文件编辑（Issue #416）
+
+- Windows 原生与双根工作台验证创建、改名、删除与编辑交错、覆盖跳过、拒绝、失败回滚和撤销重做。重命名保留现有标签 ID 和未保存草稿，ABI 79。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-files.md)
+
 ### P08 LNG-08 / feat-030 多文档 WorkspaceEdit（Issue #415）
 
 - 复用 P04 预览及原子提交。Windows 夹具核对版本、注解确认、跨根未打开文件、未保存草稿、共享视图、撤销重做和磁盘 SHA-256。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-workspace.md)
