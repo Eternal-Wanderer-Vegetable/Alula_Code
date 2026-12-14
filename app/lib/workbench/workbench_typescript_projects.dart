@@ -46,6 +46,8 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     try {
       bridge.configureInferredProject(id, options);
       _projectOptions[root] = options;
+      _navigationRevisions.update(root, (value) => value + 1, ifAbsent: () => 1);
+      _workbench._scheduleOutlineRefresh();
     } on AlulaException catch (error) {
       debugPrint('TypeScript inferred compiler options: $error');
     }
@@ -53,6 +55,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
 
   void _forgetProject(String root) {
     _projectOptions.remove(root);
+    _navigationRevisions.remove(root);
     final notice = _projectNotices.remove(root);
     if (notice != null) _workbench._notifications.dismiss(notice);
   }
@@ -61,12 +64,15 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     OpenDoc document,
     String command, {
     Map<String, Object?> arguments = const {},
+    TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
+    bool Function()? isCurrent,
   }) async {
     final bridge = _bridge;
     final binding = _binding(document);
     if (bridge == null || binding == null || !_available) return null;
     await _refreshing;
-    if (_attached[document.id] != binding ||
+    if (isCurrent?.call() == false ||
+        _attached[document.id] != binding ||
         document._shared.closed ||
         _binding(document) != binding ||
         !_available) {
@@ -81,9 +87,11 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
         command,
         version: version,
         arguments: arguments,
+        workspaceSymbols: workspaceSymbols,
       );
       final timer = Stopwatch()..start();
       while (timer.elapsed < const Duration(seconds: 8) &&
+          isCurrent?.call() != false &&
           _available &&
           !document._shared.closed &&
           document.doc.version == version &&
@@ -160,6 +168,8 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     if (!_available || _attached[doc.id]?.root != root) return;
     try {
       bridge.reloadProjects(doc.id);
+      _navigationRevisions.update(root, (value) => value + 1, ifAbsent: () => 1);
+      _workbench._typeScriptSdkStatusChanged();
       _diagnostics.schedule(root, force: true);
     } on AlulaException {
       _projectMessage('项目重载失败，请重试。');

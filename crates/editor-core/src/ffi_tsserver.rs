@@ -25,6 +25,13 @@ struct Request {
     command: String,
     #[serde(default)]
     arguments: serde_json::Map<String, serde_json::Value>,
+    workspace_symbol_options: Option<WorkspaceSymbolOptions>,
+}
+
+#[derive(Deserialize)]
+struct WorkspaceSymbolOptions {
+    all_projects: bool,
+    exclude_libraries: bool,
 }
 
 fn answer(payload: serde_json::Value) -> *mut c_char {
@@ -279,12 +286,34 @@ pub unsafe extern "C" fn alula_tsserver_request(id: u64, request: *const c_char)
         if registry.version_of(id) != Some(request.version) {
             return failed("TypeScript request document version has changed");
         }
-        request.arguments.insert("file".to_owned(), json!(doc.file));
-        match doc.workspace.server.request(
-            &request.command,
-            serde_json::Value::Object(request.arguments),
-            Some((id, request.version)),
-        ) {
+        let scope = (id, request.version);
+        let command = request.command;
+        let server = &doc.workspace.server;
+        let result = if let Some(options) = request.workspace_symbol_options {
+            if command != "navto" {
+                return failed("workspace symbol options require a navto request");
+            }
+            if options.all_projects {
+                request.arguments.remove("file");
+                request.arguments.remove("projectFileName");
+                request.arguments.remove("currentFileOnly");
+            } else {
+                request.arguments.insert("file".to_owned(), json!(doc.file));
+            }
+            server.workspace_symbols(
+                serde_json::Value::Object(request.arguments),
+                options.exclude_libraries,
+                scope,
+            )
+        } else {
+            request.arguments.insert("file".to_owned(), json!(doc.file));
+            server.request(
+                &command,
+                serde_json::Value::Object(request.arguments),
+                Some(scope),
+            )
+        };
+        match result {
             Ok(seq) => answer(json!({
                 "ok":true,"seq":seq,"generation":doc.workspace.server.generation(),"version":request.version,
             })),

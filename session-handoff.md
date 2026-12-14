@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-11 的 #431 接通 JS-TS 导航、悬浮和签名，ABI 94。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsnav.md)
+
+- 核对 #431 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #432。
+- 关键入口为 app/lib/bridge/alula_tsserver_navigation.dart、app/lib/workbench/workbench_typescript_navigation.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_navigation.rs。
+
 P08 / LNG-10 的 #430 接通 JavaScript 自动获取类型，ABI 93。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ata.md)
 
-- 核对 #430 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #431。
+- #430 已由 [PR #520](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/520) 合入并关闭。
 - 关键入口为 crates/editor-tsserver/src/lib.rs、app/lib/workbench/workbench_typescript_sdk.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_ata.rs。
 
 P08 / LNG-10 的 #429 接通 JS-TS 项目诊断和 Problems，ABI 92。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-tsdiag.md)
@@ -1749,7 +1754,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #430 合并及关闭后从最新 main 核对 #431 的直接前置。
+- 核对 #431 合并及关闭后从最新 main 核对 #432 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

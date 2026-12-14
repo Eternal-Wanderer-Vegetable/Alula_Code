@@ -1,3 +1,6 @@
+#[path = "fixtures/p08_tsserver_navigation.rs"]
+mod navigation;
+
 #[path = "fixtures/p08_tsserver_ata.rs"]
 mod ata;
 

@@ -11,6 +11,7 @@ final class _WorkbenchTypeScript {
   final _stoppedRoots = <String>{};
   final _restarting = <String>{};
   final _projectOptions = <String, Map<String, Object?>>{};
+  final _navigationRevisions = <String, int>{};
   final _projectNotices = <String, int>{};
   final _sdkStates = <String, _TypeScriptSdkState>{};
   final _failedSdks = <String, String>{};
@@ -159,6 +160,7 @@ final class _WorkbenchTypeScript {
             requested: requested[binding.root],
             actual: actual,
             version: status['version'] as String,
+            generation: status['generation'] as int,
             serverPath: status['serverPath'] as String,
             acquisition: acquisition,
           );
@@ -264,6 +266,7 @@ final class _WorkbenchTypeScript {
       _forgetProject(root);
     }
     _projectOptions.clear();
+    _navigationRevisions.clear();
     _failedSdks.clear();
     _promptedSdkRoots.clear();
     if (_sdkStates.isNotEmpty) {

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-11 / feat-030 JS-TS 导航、悬浮和签名（Issue #431）
+
+- ABI 94 接通 tsserver 的位置与符号请求。复验路径别名、未保存调用、项目切换、焦点与返回历史，以及源定义降级。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsnav.md)
+
 ### P08 LNG-10 / feat-030 JavaScript 自动获取类型（Issue #430）
 
 - ABI 93 启用原生 JS 类型获取，并复验项目设置、排除、缓存、工具缺失和安装过程中关闭工作区。npm 请求与缓存复用由隔离夹具复验。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ata.md)

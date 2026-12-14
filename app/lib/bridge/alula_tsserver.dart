@@ -8,6 +8,11 @@ typedef TypeScriptDocumentBinding = ({
 
 typedef TypeScriptAcquisitionOptions = ({bool enabled, String? npmPath});
 
+typedef TypeScriptWorkspaceSymbolOptions = ({
+  bool allProjects,
+  bool excludeLibraries
+});
+
 typedef TypeScriptRequest = ({int generation, int version, int seq});
 
 Map<String, Object?> _typeScriptReply(String raw) {
@@ -144,6 +149,7 @@ final class AlulaTypeScript {
     String command, {
     required int version,
     Map<String, Object?> arguments = const {},
+    TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
   }) {
     final result = _typeScriptReply(_ffi.start(
         id,
@@ -151,6 +157,11 @@ final class AlulaTypeScript {
           'version': version,
           'command': command,
           'arguments': arguments,
+          if (workspaceSymbols != null)
+            'workspace_symbol_options': {
+              'all_projects': workspaceSymbols.allProjects,
+              'exclude_libraries': workspaceSymbols.excludeLibraries,
+            },
         })));
     return (
       seq: result['seq'] as int,
