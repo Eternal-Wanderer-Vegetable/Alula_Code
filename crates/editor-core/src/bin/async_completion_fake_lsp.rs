@@ -396,6 +396,8 @@ fn main() {
     let symbol_navigation = option.as_deref() == Some(std::ffi::OsStr::new("symbol-navigation"));
     let mut symbol_root = String::new();
     let mut symbol_documents = HashMap::new();
+    let format_list = option.as_deref() == Some(std::ffi::OsStr::new("format-list"));
+    let mut format_documents = HashMap::<String, String>::new();
     let action_list = option.as_deref() == Some(std::ffi::OsStr::new("code-actions"));
     let mut action_documents = HashMap::<String, String>::new();
     let rename_list = option.as_deref() == Some(std::ffi::OsStr::new("rename-list"));
@@ -465,6 +467,8 @@ fn main() {
                     "id": message["id"],
                     "result": {"capabilities": {
                         "textDocumentSync": 1,
+                        "documentFormattingProvider": format_list,
+                        "documentRangeFormattingProvider": format_list,
                         "codeActionProvider": if action_list {
                             json!({"resolveProvider":true,"codeActionKinds":["quickfix","refactor","source"]})
                         } else {
@@ -478,7 +482,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -506,6 +510,63 @@ fn main() {
                         }
                     }},
                 }));
+            }
+            "textDocument/didOpen" | "textDocument/didChange" if format_list => {
+                trace(&trace_path, method);
+                let params = &message["params"];
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let text = if method == "textDocument/didOpen" {
+                    params["textDocument"]["text"].as_str()
+                } else {
+                    params["contentChanges"][0]["text"].as_str()
+                };
+                if let Some(text) = text {
+                    format_documents.insert(uri.to_owned(), text.to_owned());
+                }
+            }
+            "textDocument/formatting" | "textDocument/rangeFormatting" if format_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let text = format_documents.get(uri).map(String::as_str).unwrap_or("");
+                let start = params["range"]["start"]["line"]
+                    .as_u64()
+                    .unwrap_or_default();
+                let end = params["range"]["end"]["line"].as_u64().unwrap_or(u64::MAX);
+                let mut invalid = false;
+                let mut delayed = false;
+                let edits = text
+                    .lines()
+                    .enumerate()
+                    .filter_map(|(line, text)| {
+                        let line = line as u64;
+                        if line < start || line > end {
+                            return None;
+                        }
+                        invalid |= start == end && text.contains("// invalid");
+                        delayed |= start == end && text.contains("// delayed");
+                        let column = text.find("   ")? as u64;
+                        Some(json!({"range":symbol_range(line,column,column+3),"newText":" "}))
+                    })
+                    .collect::<Vec<_>>();
+                let value = if invalid {
+                    json!([{"range":symbol_range(400,0,2),"newText":"bad"}])
+                } else {
+                    json!(edits)
+                };
+                let id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if delayed {
+                        let release = trace_path.with_extension("format-release");
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "late formatting");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":value}));
+                });
             }
             "textDocument/didOpen" | "textDocument/didChange" if action_list => {
                 trace(&trace_path, method);

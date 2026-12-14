@@ -643,6 +643,8 @@ class KeybindingSet {
     'view.panelCompletions': 'f2',
     'editor.action.rename': 'f2',
     'editor.action.quickFix': 'ctrl+.',
+    'editor.action.formatDocument': 'shift+alt+f',
+    'editor.action.formatSelection': 'ctrl+k ctrl+f',
     'editor.action.refactor': 'ctrl+shift+r',
     'editor.action.organizeImports': 'shift+alt+o',
     'view.panelSyntax': 'f3',
@@ -697,6 +699,9 @@ class KeybindingSet {
     'editor.action.goToReferences': 'editorTextFocus',
     'editor.action.rename':
         'editorHasRenameProvider && editorTextFocus && !editorReadonly',
+    'editor.action.formatDocument': 'editorTextFocus && !editorReadonly',
+    'editor.action.formatSelection':
+        'editorHasDocumentSelectionFormattingProvider && editorTextFocus && !editorReadonly',
     'editor.action.quickFix':
         'editorHasCodeActionsProvider && editorTextFocus && !editorReadonly',
     'editor.action.refactor':
@@ -826,6 +831,9 @@ class KeybindingSet {
   /// move to the platform-specific minus chords there.
   static Map<String, String> defaultsFor(TargetPlatform platform) {
     final result = Map<String, String>.of(defaults);
+    if (platform == TargetPlatform.linux) {
+      result['editor.action.formatDocument'] = 'ctrl+shift+i';
+    }
     switch (platform) {
       case TargetPlatform.macOS:
         result[saveAllEditorsCommandId] = 'cmd+alt+s';
@@ -864,6 +872,7 @@ class KeybindingSet {
         result['workbench.files.action.compareWithSaved'] = 'cmd+k d';
         result['editor.action.pasteAs'] = 'cmd+shift+v';
         result['editor.action.quickFix'] = 'cmd+.';
+        result['editor.action.formatSelection'] = 'cmd+k cmd+f';
         result[focusOpenEditorsViewCommandId] = 'cmd+k e';
         result[copyFilePathCommandId] = 'cmd+alt+c';
         result[copyRelativeFilePathCommandId] = 'cmd+shift+alt+c';

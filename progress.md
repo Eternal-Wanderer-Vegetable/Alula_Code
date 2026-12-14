@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-09 / feat-030 文档和选区格式化（Issue #419）
+
+- 格式化按资源和语言选择实现，支持一次选择及语言默认值。Windows 夹具验证多选区、制表符、BOM/CRLF、光标、过期编辑和撤销，真实 rust-analyzer 验证整篇格式化，ABI 82。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-format.md)
+
 ### P08 LNG-08 / feat-030 快速修复与重构（Issue #418）
 
 - 工作台、UTF-8 协议夹具及真实 Rust 提供程序验证诊断、按需解析、弹窗入口、命令顺序、失败和取消，ABI 81。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-action.md)

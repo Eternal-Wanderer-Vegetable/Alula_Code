@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-09 的 #419 接通文档、选区与默认格式器，ABI 82。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-format.md)
+
+- 首步核对 #419 关联 PR、精确提交 CI、合并和关闭，再进入 #420。
+- 关键入口为 app/lib/workbench/workbench_page.dart、app/lib/editor/language_formatting.dart、crates/editor-core/src/ffi_formatting.rs 和 crates/editor-lsp/src/formatting.rs。
+
 P08 / LNG-08 的 #418 接通快速修复、重构和源代码操作，ABI 81。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-action.md)
 
-- 首步核对 #418 关联 PR、精确提交 CI、合并和关闭，再进入 #419。
+- #418 已由 [PR #508](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/508) 合入并关闭。
 - 关键入口为 app/lib/workbench/workbench_page.dart、crates/editor-core/src/ffi_code_actions.rs 和 crates/editor-lsp/src/code_actions.rs。
 
 P08 / LNG-08 的 #417 接通语义改名准备、输入与跨文件预览和撤销，ABI 80。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-rename.md)

@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 81;
+pub const ALULA_ABI_VERSION: u32 = 82;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -339,6 +339,9 @@ static PENDING_CODE_ACTION_COMMANDS: OnceLock<Mutex<HashMap<u64, PendingDefiniti
 
 #[path = "ffi_code_actions.rs"]
 mod code_actions;
+#[path = "ffi_formatting.rs"]
+mod formatting;
+static PENDING_FORMATTING: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 
 static PENDING_REFERENCES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_DOCUMENT_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
@@ -483,6 +486,7 @@ enum LocationQuery {
     CodeActionList,
     CodeActionPrepare,
     CodeActionExecute,
+    Formatting,
     References,
     Hierarchy,
     DocumentSymbols,
@@ -527,6 +531,10 @@ impl LocationQuery {
                     .lock()
                     .unwrap_or_else(|poisoned| poisoned.into_inner())
             }
+            Self::Formatting => PENDING_FORMATTING
+                .get_or_init(|| Mutex::new(HashMap::new()))
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
             Self::References => PENDING_REFERENCES
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
@@ -557,6 +565,7 @@ impl LocationQuery {
             Self::CodeActionList | Self::CodeActionPrepare | Self::CodeActionExecute => {
                 "CodeActionFailed"
             }
+            Self::Formatting => "FormattingFailed",
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
@@ -596,6 +605,7 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::CodeActionList.cancel_matching(matches);
     LocationQuery::CodeActionPrepare.cancel_matching(matches);
     LocationQuery::CodeActionExecute.cancel_matching(matches);
+    LocationQuery::Formatting.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -612,6 +622,7 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::CodeActionList.cancel_matching(matches);
     LocationQuery::CodeActionPrepare.cancel_matching(matches);
     LocationQuery::CodeActionExecute.cancel_matching(matches);
+    LocationQuery::Formatting.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -626,6 +637,7 @@ fn cancel_all_definitions() {
     LocationQuery::CodeActionList.cancel_matching(|_| true);
     LocationQuery::CodeActionPrepare.cancel_matching(|_| true);
     LocationQuery::CodeActionExecute.cancel_matching(|_| true);
+    LocationQuery::Formatting.cancel_matching(|_| true);
     LocationQuery::Hover.cancel_matching(|_| true);
 }
 
@@ -3904,6 +3916,16 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     reply["unavailableCount"] = json!(received - targets.len());
                     reply["references"] = json!(targets);
                 }
+                LocationQuery::Formatting => {
+                    let Some(uri) = registry_lock().uri_of(pending.document_id) else {
+                        return status("stale");
+                    };
+                    reply["edits"] = match pending.server.formatting_edits_utf16(uri, response) {
+                        Ok(edits) => edits,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    };
+                    reply["languageGeneration"] = json!(pending.language_generation);
+                }
                 LocationQuery::CodeActionList => {
                     reply["actions"] = match pending.server.code_action_list(response) {
                         Ok(actions) => actions,
@@ -5530,7 +5552,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 81);
+        assert_eq!(alula_abi_version(), 82);
     }
 
     #[test]

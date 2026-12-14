@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 81;
+const int expectedAbiVersion = 82;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1186,6 +1186,64 @@ class AlulaLsp {
     } finally {
       finished = true;
       ffi.referencesCancelJson(requestId);
+    }
+  }
+
+  ({bool document, bool selection}) formattingProvider(int id) {
+    final flags = _core._ffi.formattingProvider(id);
+    return (document: flags & 1 != 0, selection: flags & 2 != 0);
+  }
+
+  Future<Map<String, Object?>?> format(
+    int id,
+    int version,
+    Map<String, Object> options, {
+    (int, int)? range,
+    int? generation,
+    required Future<void> cancelSignal,
+  }) async {
+    final ffi = _core._ffi;
+    final raw = ffi.formattingStartJson(
+      id,
+      jsonEncode({
+        'version': version,
+        'generation': generation,
+        'range': range == null ? null : [range.$1, range.$2],
+        'options': options,
+      }),
+    );
+    _check(raw);
+    final start = jsonDecode(raw) as Map<String, Object?>;
+    final request = start['requestId'];
+    if (request is! int) return null;
+    var finished = false;
+    unawaited(
+      cancelSignal.then((_) {
+        if (!finished) ffi.cancelFormatting(request);
+      }),
+    );
+    try {
+      while (true) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final raw = ffi.formattingPollJson(request);
+        _check(raw);
+        final reply = jsonDecode(raw) as Map<String, Object?>;
+        switch (reply['status']) {
+          case 'pending':
+            continue;
+          case 'completed':
+            return reply;
+          case 'stale':
+          case 'timeout':
+          case 'cancelled':
+            return null;
+          default:
+            throw StateError('未知格式化请求状态');
+        }
+      }
+    } finally {
+      finished = true;
+      ffi.cancelFormatting(request);
     }
   }
 

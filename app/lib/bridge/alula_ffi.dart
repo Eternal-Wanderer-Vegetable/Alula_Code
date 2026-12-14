@@ -502,6 +502,29 @@ class AlulaFfi {
       Pointer<Utf8> Function(int)>('alula_references_cancel');
 
 
+  late final int Function(int) formattingProvider = lib
+      .lookupFunction<Uint8 Function(Uint64), int Function(int)>(
+        'alula_formatting_provider',
+      );
+
+  late final Pointer<Utf8> Function(int, Pointer<Utf8>) _formattingStart = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+        Pointer<Utf8> Function(int, Pointer<Utf8>)
+      >('alula_formatting_start');
+
+  late final Pointer<Utf8> Function(int) _formattingPoll = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64),
+        Pointer<Utf8> Function(int)
+      >('alula_formatting_poll');
+
+  late final Pointer<Utf8> Function(int) _formattingCancel = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64),
+        Pointer<Utf8> Function(int)
+      >('alula_formatting_cancel');
+
   late final int Function(int) codeActionHasProvider = lib
       .lookupFunction<Uint8 Function(Uint64), int Function(int)>(
         'alula_code_action_has_provider',
@@ -1229,6 +1252,21 @@ class AlulaFfi {
 
   String definitionCancelJson(int requestId) =>
       _takeJson(_definitionCancel(requestId));
+
+  String formattingStartJson(int id, String request) {
+    final data = request.toNativeUtf8();
+    try {
+      return _takeJson(_formattingStart(id, data));
+    } finally {
+      malloc.free(data);
+    }
+  }
+
+  String formattingPollJson(int request) => _takeJson(_formattingPoll(request));
+
+  void cancelFormatting(int request) {
+    _takeJson(_formattingCancel(request));
+  }
 
   String codeActionStartJson(int id, String request) {
     final data = request.toNativeUtf8();
