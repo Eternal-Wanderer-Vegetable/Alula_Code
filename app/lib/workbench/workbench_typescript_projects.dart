@@ -67,6 +67,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
     TypeScriptCompletionOptions? completion,
     TypeScriptOrganizeImportsOptions? organizeImports,
+    TypeScriptCompletionOptions? rename,
     bool Function()? isCurrent,
   }) async {
     final bridge = _bridge;
@@ -81,27 +82,55 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
       return null;
     }
     final version = document.doc.version;
+    return _sendProjectRequest(
+      bridge,
+      document.id,
+      version,
+      command,
+      arguments: arguments,
+      workspaceSymbols: workspaceSymbols,
+      completion: completion,
+      organizeImports: organizeImports,
+      rename: rename,
+      isCurrent: () =>
+          isCurrent?.call() != false &&
+          _available &&
+          !document._shared.closed &&
+          document.doc.version == version &&
+          _attached[document.id] == binding &&
+          _binding(document) == binding,
+    );
+  }
+
+  Future<Map<String, Object?>?> _sendProjectRequest(
+    AlulaTypeScript bridge,
+    int documentId,
+    int version,
+    String command, {
+    required Map<String, Object?> arguments,
+    TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
+    TypeScriptCompletionOptions? completion,
+    TypeScriptOrganizeImportsOptions? organizeImports,
+    TypeScriptCompletionOptions? rename,
+    required bool Function() isCurrent,
+  }) async {
+    if (!isCurrent()) return null;
     TypeScriptRequest? request;
     var completed = false;
     try {
       request = bridge.request(
-        document.id,
+        documentId,
         command,
         version: version,
         arguments: arguments,
         workspaceSymbols: workspaceSymbols,
         completion: completion,
         organizeImports: organizeImports,
+        rename: rename,
       );
       final timer = Stopwatch()..start();
-      while (timer.elapsed < const Duration(seconds: 8) &&
-          isCurrent?.call() != false &&
-          _available &&
-          !document._shared.closed &&
-          document.doc.version == version &&
-          _attached[document.id] == binding &&
-          _binding(document) == binding) {
-        final result = bridge.poll(document.id, request);
+      while (timer.elapsed < const Duration(seconds: 8) && isCurrent()) {
+        final result = bridge.poll(documentId, request);
         if (result['status'] != 'pending') {
           completed = true;
           final response = result['response'];
@@ -117,7 +146,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     } finally {
       if (request != null && !completed) {
         try {
-          bridge.cancel(document.id, request);
+          bridge.cancel(documentId, request);
         } on AlulaException catch (error) {
           debugPrint('TypeScript project request cancellation: $error');
         }

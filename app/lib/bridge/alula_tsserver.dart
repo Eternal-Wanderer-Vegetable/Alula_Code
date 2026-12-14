@@ -157,6 +157,7 @@ final class AlulaTypeScript {
     TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
     TypeScriptCompletionOptions? completion,
     TypeScriptOrganizeImportsOptions? organizeImports,
+    TypeScriptCompletionOptions? rename,
   }) {
     final result = _typeScriptReply(_ffi.start(
         id,
@@ -164,6 +165,11 @@ final class AlulaTypeScript {
           'version': version,
           'command': command,
           'arguments': arguments,
+          if (rename != null)
+            'rename_options': {
+              'preferences': rename.preferences,
+              'format_options': rename.formatOptions,
+            },
           if (organizeImports != null)
             'organize_imports_options': {
               'mode': organizeImports.mode,

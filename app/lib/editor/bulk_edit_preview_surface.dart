@@ -17,6 +17,7 @@ Future<bool> showBulkEditPreview({
   required Future<bool> Function(WorkspaceEdit selectedEdit) onApply,
   String title = '应用工作区编辑',
   String applyLabel = 'Apply',
+  String? applyWithoutChangesLabel,
   String multiDiffTitle = '重构预览',
   String keyPrefix = 'bulk-edit-preview',
 }) async {
@@ -55,6 +56,7 @@ Future<bool> showBulkEditPreview({
           onApply: onApply,
           title: title,
           applyLabel: applyLabel,
+          applyWithoutChangesLabel: applyWithoutChangesLabel,
           multiDiffTitle: multiDiffTitle,
           keyPrefix: keyPrefix,
           onClose: () => Navigator.of(dialogContext).maybePop(false),
@@ -75,6 +77,7 @@ class _BulkEditPreviewDialog extends StatefulWidget {
     required this.onApply,
     required this.title,
     required this.applyLabel,
+    required this.applyWithoutChangesLabel,
     required this.multiDiffTitle,
     required this.keyPrefix,
     required this.onClose,
@@ -85,6 +88,7 @@ class _BulkEditPreviewDialog extends StatefulWidget {
   final Future<bool> Function(WorkspaceEdit selectedEdit) onApply;
   final String title;
   final String applyLabel;
+  final String? applyWithoutChangesLabel;
   final String multiDiffTitle;
   final String keyPrefix;
   final VoidCallback onClose;
@@ -158,17 +162,25 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
   }
 
   Future<void> _apply() async {
-    if (_applying || !widget.session.hasSelection) return;
+    if (_applying ||
+        (!widget.session.hasSelection &&
+            widget.applyWithoutChangesLabel == null)) {
+      return;
+    }
     setState(() {
       _applying = true;
       _error = null;
     });
     try {
-      final selectedEdit = _selectedEdit();
-      const WorkspaceEditPlanner().plan(
-        selectedEdit,
-        _snapshotsFor(selectedEdit),
-      );
+      final selectedEdit = widget.session.hasSelection
+          ? _selectedEdit()
+          : WorkspaceEdit.ordered(const []);
+      if (widget.session.hasSelection) {
+        const WorkspaceEditPlanner().plan(
+          selectedEdit,
+          _snapshotsFor(selectedEdit),
+        );
+      }
       final applied = await widget.onApply(selectedEdit);
       if (!mounted) return;
       if (applied) {
@@ -312,7 +324,9 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
                         const SizedBox(width: 8),
                         FilledButton(
                           key: ValueKey('$keyPrefix-apply'),
-                          onPressed: _applying || !widget.session.hasSelection
+                          onPressed: _applying ||
+                                  (!widget.session.hasSelection &&
+                                      widget.applyWithoutChangesLabel == null)
                               ? null
                               : _apply,
                           child: _applying
@@ -322,7 +336,10 @@ class _BulkEditPreviewDialogState extends State<_BulkEditPreviewDialog> {
                                   child:
                                       CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : Text(widget.applyLabel),
+                              : Text(widget.session.hasSelection
+                                  ? widget.applyLabel
+                                  : widget.applyWithoutChangesLabel ??
+                                      widget.applyLabel),
                         ),
                       ],
                     ),

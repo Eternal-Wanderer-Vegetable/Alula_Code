@@ -1,12 +1,17 @@
 # Session Handoff
 
-Last Updated: 2026-12-14
+Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-11 的 #434 接通符号改名和文件移动时的原生导入编辑，ABI 97。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsrename.md)
+
+- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #435。
+- 关键入口为 app/lib/workbench/workbench_typescript_rename.dart、app/lib/bridge/alula_tsserver_rename.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_rename.rs。
+
 P08 / LNG-11 的 #433 接通三个 JS-TS 原生导入动作及保存入口，ABI 96。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsorganize.md)
 
-- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #434。
+- #433 已由 [PR #523](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/523) 合入并关闭。
 - 关键入口为 app/lib/workbench/workbench_typescript_organize_imports.dart、app/lib/bridge/alula_tsserver_organize_imports.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_organize_imports.rs。
 
 P08 / LNG-11 的 #432 接通 JS-TS 自动导入和路径补全，ABI 95。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsimport.md)
@@ -1250,6 +1255,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #434 的跨卷移动、macOS 桌面、ARM64 实机及同负载 Release 内存待复验。
+
 - #433 的 macOS 桌面、ARM64 实机、自定义 Unicode 排序组合及同负载 Release 内存待复验。
 
 - #432 已验证 Windows x64 原生候选和工作台。macOS 和 ARM64 实机、旧工作区 SDK 的偏好矩阵、同负载 Release 内存待复验。
@@ -1768,7 +1775,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #433 合并及关闭后从最新 main 核对 #434 的直接前置。
+- 核对 #434 合并及关闭后从最新 main 核对 #435 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

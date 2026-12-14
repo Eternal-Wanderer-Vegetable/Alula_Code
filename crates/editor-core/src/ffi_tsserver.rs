@@ -29,6 +29,7 @@ struct Request {
     workspace_symbol_options: Option<WorkspaceSymbolOptions>,
     completion_options: Option<CompletionOptions>,
     organize_imports_options: Option<OrganizeImportsOptions>,
+    rename_options: Option<CompletionOptions>,
 }
 
 #[derive(Deserialize)]
@@ -310,7 +311,21 @@ pub unsafe extern "C" fn alula_tsserver_request(id: u64, request: *const c_char)
         let scope = (id, request.version);
         let command = request.command;
         let server = &doc.workspace.server;
-        let result = if let Some(options) = request.organize_imports_options {
+        let result = if let Some(options) = request.rename_options {
+            if request.completion_options.is_some()
+                || request.workspace_symbol_options.is_some()
+                || request.organize_imports_options.is_some()
+            {
+                return failed("conflicting TypeScript request options");
+            }
+            request.arguments.insert("file".to_owned(), json!(doc.file));
+            server.rename(
+                &command,
+                serde_json::Value::Object(request.arguments),
+                options.configure_file(&doc.file),
+                scope,
+            )
+        } else if let Some(options) = request.organize_imports_options {
             if command != "organizeImports"
                 || request.completion_options.is_some()
                 || request.workspace_symbol_options.is_some()

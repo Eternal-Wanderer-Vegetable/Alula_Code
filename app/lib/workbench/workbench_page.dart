@@ -260,6 +260,7 @@ part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_navigation.dart';
 part 'workbench_typescript_organize_imports.dart';
 part 'workbench_typescript_projects.dart';
+part 'workbench_typescript_rename.dart';
 part 'workbench_typescript_sdk.dart';
 
 /// 语法 token 颜色（VS Code Dark+ 风格）。
@@ -1371,6 +1372,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _explorerDropPending = false;
   ({int generation, List<String> paths, Set<String>? cutKeys})? _explorerClipboard;
   ({WorkspaceRoots roots, List<_ExplorerMove> moves})? _explorerMoveUndo;
+  String? _typeScriptExplorerMoveUndo;
   bool _preferExplorerMoveUndo = false;
   WorkspaceRoots? _explorerDeleteUndoRoots;
   List<ExplorerDeleteBackup> _explorerDeleteBackups = const [];
@@ -6219,7 +6221,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorHasRemoveUnusedImports':
           _typescript.supportsImportAction(active, _TypeScriptImportAction.removeUnused),
       'editorHasRenameProvider':
-          active != null && active.lspAttached &&
+          _typescript.supportsNavigation(active) ||
+              active != null && active.lspAttached &&
               active.doc.core.lsp.hasRenameProvider(active.id),
       'settingsJsonEditor': active != null && !active.doc.readOnly &&
           _settingsDocumentScope(active) != null,
@@ -18867,6 +18870,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     WorkspaceEdit edit, {
     bool linkedUndo = false,
     bool Function()? isCurrent,
+    List<WorkspaceResourceEdit> afterTextOperations = const [],
+    String? title,
   }) async {
     if (edit.hasResourceChanges) {
       return _reviewWorkspaceResourceEdit(edit, isCurrent: isCurrent);
@@ -18953,6 +18958,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return showBulkEditPreview(
       context: context,
       edit: edit,
+      title: title ?? '应用工作区编辑',
+      applyWithoutChangesLabel: afterTextOperations.isEmpty ? null : '仅移动文件',
       snapshots: targets.values
           .map((target) => target.snapshot)
           .toList(growable: false),
@@ -18962,6 +18969,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _quickOpenWorkspaceGeneration != generation ||
             isCurrent?.call() == false) {
           return false;
+        }
+        if (afterTextOperations.isNotEmpty) {
+          return _reviewWorkspaceResourceEdit(
+            WorkspaceEdit.ordered([
+              ...selectedEdit.orderedChanges,
+              ...afterTextOperations,
+            ], transactionId: edit.transactionId),
+            isCurrent: isCurrent,
+            confirm: false,
+          );
         }
         return _applyReviewedWorkspaceEdit(
           core,
@@ -18977,6 +18994,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<bool> _reviewWorkspaceResourceEdit(
     WorkspaceEdit edit, {
     bool Function()? isCurrent,
+    bool confirm = true,
   }) async {
     final core = _core;
     final roots = _workspaceRoots;
@@ -19055,7 +19073,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             doc: (path: path, version: doc.doc.version),
     };
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = !confirm || await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         key: const ValueKey('workspace-resource-edit-review'),
@@ -19084,7 +19102,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
         ],
       ),
-    );
+    ) == true;
     if (confirmed != true || !mounted || _disposing) return false;
     if (_quickOpenWorkspaceGeneration != generation ||
         !identical(roots, _workspaceRoots) ||
@@ -21220,7 +21238,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  String? get _typeScriptExplorerMoveUndoKey {
+    final latest = _workspaceResourceHistory.where(
+      (record) => record.applied &&
+          record.generation == _quickOpenWorkspaceGeneration,
+    ).lastOrNull;
+    return latest?.key == _typeScriptExplorerMoveUndo ? latest?.key : null;
+  }
+
   bool get _canUndoExplorerMove =>
+      _typeScriptExplorerMoveUndoKey != null ||
       identical(_explorerMoveUndo?.roots, _workspaceRoots);
 
   Widget _explorerNativeDropTarget(TreeNode? target, Widget child) {
@@ -21557,6 +21584,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!_canUndoExplorerMove || _explorerCopyBusy || _explorerDeleteBusy) {
       return;
     }
+    if (_typeScriptExplorerMoveUndoKey case final key?) {
+      _replayWorkspaceResourceEdit(redo: false, key: key);
+      return;
+    }
     await _moveExplorerEntries(_explorerMoveUndo!.moves, undo: true);
   }
 
@@ -21568,6 +21599,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final core = _core;
     final roots = _workspaceRoots;
     if (core == null || _disposing || _closingWorkbenchWindow) return;
+    if (!undo && await _typescript.handleExplorerMoves(moves, replacements: replacements)) return;
+    if (!mounted || _disposing || !identical(roots, _workspaceRoots)) return;
     final label = undo ? '撤销移动' : '移动';
     final prepared =
         <
@@ -21659,6 +21692,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             : (roots: roots, moves: remaining);
       } else {
         // Keep only the most recent bounded set of inverse paths.
+        _typeScriptExplorerMoveUndo = null;
         _explorerMoveUndo = completed.length > _maxExplorerMoveUndoEntries
             ? null
             : (
@@ -22058,6 +22092,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (input == null || input == node.name || !isCurrent()) return;
     final destination = p.join(parent, input);
     final move = (source: source, destination: destination);
+    if (await _typescript.handleExplorerMoves([move])) return;
+    if (!isCurrent()) return;
     void reportFailure(String message) {
       _notifyOperationFailure(
         message: '重命名失败：$message',
@@ -40203,50 +40239,91 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return null;
   }
 
+  String? _typeScriptEditPath(String path) {
+    if (!p.isAbsolute(path) || path.contains('\u0000')) return null;
+    final normalized = p.normalize(path);
+    if (_workspaceRoots.paths.any(
+      (root) => _isStrictWorkspaceChild(root, normalized),
+    )) {
+      return normalized;
+    }
+    try {
+      final physical = File(normalized).resolveSymbolicLinksSync();
+      for (final root in _workspaceRoots.paths) {
+        final realRoot = Directory(root).resolveSymbolicLinksSync();
+        if (_isStrictWorkspaceChild(realRoot, physical)) {
+          return p.join(root, p.relative(physical, from: realRoot));
+        }
+      }
+    } on FileSystemException {
+      return null;
+    }
+    return null;
+  }
+
   Future<void> _renameLanguageSymbol() async {
     final source = _active;
     if (source == null || source.doc.readOnly) return;
     final owner = _ownerOfView(source);
     if (owner == null) return;
     final lsp = source.doc.core.lsp;
-    if (!source.lspAttached || !lsp.hasRenameProvider(source.id)) {
+    final typeScript = _typescript.navigationKey(source);
+    if (typeScript == null &&
+        (!source.lspAttached || !lsp.hasRenameProvider(source.id))) {
       setState(() => _statusDetail = '当前文档没有语义改名提供程序');
       return;
     }
     final request = _beginLocationRequest(source);
+    final originalTargets =
+        typeScript == null ? null : _locationTargetVersions();
     final position = math.max(0, request.selection.extentOffset);
     final cancelSignal = request.cancellation.future;
-    bool current() => _isCurrentLocationRequest(request);
+    bool current() =>
+        _isCurrentLocationRequest(request) &&
+        (typeScript == null || _typescript.navigationKey(source) == typeScript);
     void status(String message) {
       if (current()) setState(() => _statusDetail = message);
     }
 
     try {
-      final prepared = await lsp.prepareRename(
-        source.id,
-        position,
-        cancelSignal: cancelSignal,
-      );
-      if (!current() || prepared == null) return;
-      final location = prepared['prepare'] as Map<String, Object?>?;
-      if (location == null) {
+      final native = typeScript == null
+          ? null
+          : await _typescript.renameSymbol(source, position, request.version, current);
+      final prepared = typeScript != null
+          ? null
+          : await lsp.prepareRename(
+              source.id,
+              position,
+              cancelSignal: cancelSignal,
+            );
+      if (!current() || (prepared == null && native == null)) return;
+      final location = prepared?['prepare'] as Map<String, Object?>?;
+      if (native?.refusal case final reason?) {
+        status(reason);
+        return;
+      }
+      if (typeScript == null && location == null) {
         status('语言服务拒绝在当前位置改名');
         return;
       }
-      final range = location['identifier'] == true
-          ? _renameIdentifierAt(source, position)
-          : (start: location['start'] as int, end: location['end'] as int);
+      final range = native?.trigger ??
+          (location == null
+              ? null
+              : location['identifier'] == true
+                  ? _renameIdentifierAt(source, position)
+                  : (start: location['start'] as int, end: location['end'] as int));
       if (range == null || range.start > position || range.end < position) {
         status('当前位置没有可改名的标识符');
         return;
       }
       final placeholder =
-          location['placeholder'] as String? ??
+          location?['placeholder'] as String? ??
           _readDocumentRange(source, range.start, range.end);
+      final fileRename = native?.fileToRename != null;
       if (!mounted) return;
       final newName = await QuickInput.input(
         context,
-        prompt: '重命名符号',
+        prompt: fileRename ? '重命名模块文件' : '重命名符号',
         value: placeholder,
         selectInitialValue: true,
         restoreFocus: _focusNodeFor(owner, source),
@@ -40258,7 +40335,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
           }
           if (name.isEmpty ||
-              name.contains(RegExp(r'[\s\x00-\x1f\x7f]')) ||
+              (fileRename
+                  ? p.basename(name) != name || _explorerCreatePath(name) != name
+                  : name.contains(RegExp(r'[\s\x00-\x1f\x7f]'))) ||
               utf8.encode(name).length > 4096) {
             return const QuickInputValidationMessage(
               '请输入有效的非空符号名。',
@@ -40270,16 +40349,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       if (!current() || newName == null || newName == placeholder) return;
 
-      final targetVersions = _locationTargetVersions();
-      final response = await lsp.renameSymbol(
-        source.id,
-        position,
-        newName,
-        cancelSignal: cancelSignal,
-      );
-      if (!current() || response == null) return;
-      final payload = response['edit'] as Map<String, Object?>?;
-      final edit = payload == null ? null : WorkspaceEdit.fromLspJson(payload);
+      final targetVersions = originalTargets ?? _locationTargetVersions();
+      WorkspaceEdit? edit;
+      if (typeScript != null) {
+        final renamed = await _typescript.renameSymbol(source, position, request.version, current);
+        if (!current() || renamed == null) return;
+        if (renamed.refusal case final reason?) {
+          status(reason);
+          return;
+        }
+        if (renamed.fileToRename case final file?) {
+          edit = await _typescript.renameModuleFile(
+            source, file, renamed.fullDisplayName, newName, targetVersions, current,
+          );
+        } else {
+          edit = _typescript.symbolRenameEdit(renamed, newName, targetVersions);
+        }
+      } else {
+        final response = await lsp.renameSymbol(
+          source.id,
+          position,
+          newName,
+          cancelSignal: cancelSignal,
+        );
+        if (!current() || response == null) return;
+        final payload = response['edit'] as Map<String, Object?>?;
+        edit = payload == null ? null : WorkspaceEdit.fromLspJson(payload);
+      }
+      if (!current()) return;
       if (edit == null ||
           edit.orderedChanges.isEmpty ||
           (!edit.hasResourceChanges &&

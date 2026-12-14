@@ -652,8 +652,7 @@ impl TsServer {
         if !matches!(command, "completionInfo" | "completionEntryDetails") {
             return Err("completion options require a completion request".into());
         }
-        self.send("configure", configuration, false, None)?;
-        self.request(command, arguments, Some(scope))
+        self.configure_then_request(command, arguments, configuration, scope)
     }
 
     pub fn organize_imports(
@@ -663,16 +662,40 @@ impl TsServer {
         configuration: Value,
         scope: (u64, u64),
     ) -> Result<u64, String> {
-        self.send("configure", configuration, false, None)?;
-        self.request(
+        self.configure_then_request(
             "organizeImports",
             json!({
                 "scope": {"type":"file","args":{"file":file}},
                 "mode": mode,
                 "skipDestructiveCodeActions": mode == OrganizeImportsMode::SortAndCombine,
             }),
-            Some(scope),
+            configuration,
+            scope,
         )
+    }
+
+    pub fn rename(
+        &self,
+        command: &str,
+        arguments: Value,
+        configuration: Value,
+        scope: (u64, u64),
+    ) -> Result<u64, String> {
+        if !matches!(command, "rename" | "getEditsForFileRename") {
+            return Err("rename options require a rename request".into());
+        }
+        self.configure_then_request(command, arguments, configuration, scope)
+    }
+
+    fn configure_then_request(
+        &self,
+        command: &str,
+        arguments: Value,
+        configuration: Value,
+        scope: (u64, u64),
+    ) -> Result<u64, String> {
+        self.send("configure", configuration, false, None)?;
+        self.request(command, arguments, Some(scope))
     }
 
     pub fn poll(&self, seq: u64, scope: Option<(u64, u64)>) -> RequestState {

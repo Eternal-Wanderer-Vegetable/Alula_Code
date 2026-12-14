@@ -56,6 +56,7 @@ extension _WorkbenchTypeScriptNavigation on _WorkbenchTypeScript {
     String command, {
     Map<String, Object?> arguments = const {},
     TypeScriptCompletionOptions? completion,
+    TypeScriptCompletionOptions? rename,
     required bool Function() isCurrent,
   }) async {
     if (!isCurrent() || doc.doc.version != version) return null;
@@ -72,6 +73,7 @@ extension _WorkbenchTypeScriptNavigation on _WorkbenchTypeScript {
         'offset': position.character + 1,
       },
       completion: completion,
+      rename: rename,
       isCurrent: isCurrent,
     );
     return reply?['body'];
