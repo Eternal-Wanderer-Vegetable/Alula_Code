@@ -1,10 +1,50 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Bound::{self, Included, Unbounded};
+use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
 use super::{normalize_uri, Diagnostic, DiagnosticCache, LspServer};
+
+/// A workspace marker owner backed by a protocol other than LSP.
+pub struct WorkspaceMarkerSource(Mutex<DiagnosticCache>);
+
+pub type WorkspaceMarkerPublication = (String, Option<i64>, Vec<Diagnostic>);
+
+impl Default for WorkspaceMarkerSource {
+    fn default() -> Self {
+        Self(Mutex::new(DiagnosticCache::new()))
+    }
+}
+
+impl WorkspaceMarkerSource {
+    pub fn replace(
+        &self,
+        publications: Vec<WorkspaceMarkerPublication>,
+    ) -> Result<(), &'static str> {
+        let mut cache = self.0.lock().map_err(|_| "marker cache unavailable")?;
+        cache.disconnect();
+        for (uri, version, diagnostics) in publications {
+            cache.publish(normalize_uri(&uri), version, diagnostics);
+        }
+        Ok(())
+    }
+
+    pub fn clear(&self) {
+        if let Ok(mut cache) = self.0.lock() {
+            if !cache.by_uri.is_empty() {
+                cache.disconnect();
+            }
+        }
+    }
+
+    pub fn discard(&self, uri: &str) {
+        if let Ok(mut cache) = self.0.lock() {
+            cache.discard(&normalize_uri(uri));
+        }
+    }
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -59,7 +99,17 @@ impl LspServer {
         open_uris: &[String],
         forward: bool,
     ) -> Option<WorkspaceDiagnosticCandidate> {
-        with_diagnostic_caches(servers, |caches| {
+        Self::next_workspace_marker(servers, &[], cursor_uri, open_uris, forward)
+    }
+
+    pub fn next_workspace_marker(
+        servers: &[&LspServer],
+        sources: &[&WorkspaceMarkerSource],
+        cursor_uri: Option<&str>,
+        open_uris: &[String],
+        forward: bool,
+    ) -> Option<WorkspaceDiagnosticCandidate> {
+        with_diagnostic_caches(servers, sources, |caches| {
             next_diagnostic(caches, cursor_uri, open_uris, forward)
         })
         .ok()
@@ -220,7 +270,15 @@ impl LspServer {
         servers: &[&LspServer],
         request: WorkspaceDiagnosticPageRequest,
     ) -> Result<WorkspaceDiagnosticPage, &'static str> {
-        with_diagnostic_caches(servers, |caches| read_page(caches, request))?
+        Self::workspace_markers_page(servers, &[], request)
+    }
+
+    pub fn workspace_markers_page(
+        servers: &[&LspServer],
+        sources: &[&WorkspaceMarkerSource],
+        request: WorkspaceDiagnosticPageRequest,
+    ) -> Result<WorkspaceDiagnosticPage, &'static str> {
+        with_diagnostic_caches(servers, sources, |caches| read_page(caches, request))?
     }
 
     /// A resource move retires this provider's old URI until it is reopened.
@@ -233,20 +291,19 @@ impl LspServer {
 
 fn with_diagnostic_caches<T>(
     servers: &[&LspServer],
+    sources: &[&WorkspaceMarkerSource],
     read: impl FnOnce(&[&DiagnosticCache]) -> T,
 ) -> Result<T, &'static str> {
-    let mut servers = servers.to_vec();
-    servers.sort_unstable_by_key(|server| std::sync::Arc::as_ptr(&server.shared));
-    servers.dedup_by_key(|server| std::sync::Arc::as_ptr(&server.shared));
-    let locks = servers
+    let mut leases: Vec<_> = servers
         .iter()
-        .map(|server| {
-            server
-                .shared
-                .diagnostics
-                .lock()
-                .map_err(|_| "diagnostic cache unavailable")
-        })
+        .map(|server| &server.shared.diagnostics)
+        .chain(sources.iter().map(|source| &source.0))
+        .collect();
+    leases.sort_unstable_by_key(|cache| std::ptr::from_ref(*cache));
+    leases.dedup_by(|left, right| std::ptr::eq(*left, *right));
+    let locks = leases
+        .iter()
+        .map(|cache| cache.lock().map_err(|_| "diagnostic cache unavailable"))
         .collect::<Result<Vec<_>, _>>()?;
     let mut caches: Vec<_> = locks.iter().map(|cache| &**cache).collect();
     caches.sort_unstable_by_key(|cache| cache.owner);
@@ -446,6 +503,7 @@ mod page_tests {
             end_line: Some(0),
             end_character: Some(9),
             document_version: None,
+            workspace_config: None,
             action_data: None,
             message,
             source: Some("rustc".to_owned()),

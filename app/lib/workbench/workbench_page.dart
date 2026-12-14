@@ -255,6 +255,7 @@ import 'modal_editor.dart';
 import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
+part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_projects.dart';
 part 'workbench_typescript_sdk.dart';
 
@@ -1462,6 +1463,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (primary?.ready == true) return primary!.requestDoc;
     return _languageSessions.values.where((session) => session.ready).firstOrNull?.requestDoc;
   }
+  AlulaDoc? get _workspaceDiagnosticRequestDoc =>
+      _workspaceSymbolRequestDoc ?? _typescript._diagnostics.requestDocument;
+
   String _lspStatus = 'LSP 未启动';
   final List<Map<String, Object?>> _lspDiagnostics = [];
   var _lspProblemsStatusCounts = const ProblemsStatusCounts();
@@ -30192,13 +30196,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _problemsPageRequest++;
       _problemsPageSearching = false;
     }
-    final requestDoc = _workspaceSymbolRequestDoc;
+    final requestDoc = _workspaceDiagnosticRequestDoc;
     if (_pollTimer != null || requestDoc == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_pollTimer == null &&
-          identical(requestDoc, _workspaceSymbolRequestDoc) &&
+          identical(requestDoc, _workspaceDiagnosticRequestDoc) &&
           visible == _problemsWorkspaceVisible) {
-        _pollLanguageServices();
+        _refreshPublishedProblems();
       }
     });
   }
@@ -30214,6 +30218,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _pollTimer = null;
       _subscribeToIdleDiagnostics();
     }
+    _refreshPublishedProblems();
+    _refreshHierarchyProviderContext(capabilitiesChanged: true);
+  }
+
+  void _refreshPublishedProblems() {
+    if (!mounted || _disposing || _core == null || _polling) return;
     _polling = true;
     try {
       final unopened = _readUnopenedProblemsSummary();
@@ -30246,7 +30256,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       _resolvePendingDiagnosticNavigation();
       _resolvePendingProblemsOpen();
-      _refreshHierarchyProviderContext(capabilitiesChanged: true);
     } catch (_) {
     } finally {
       _polling = false;
@@ -30254,7 +30263,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   _UnopenedProblemsSummary? _readUnopenedProblemsSummary() {
-    final requestDoc = _workspaceSymbolRequestDoc;
+    final requestDoc = _workspaceDiagnosticRequestDoc;
     if (requestDoc == null) return null;
     try {
       final previous = _unopenedProblemsSummary;
@@ -30300,8 +30309,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final resource = _problemsResourceUri(path);
         final doc = documents[resource];
         if (doc == null) continue;
+        final diagnostic = entry['diagnostic'] as Map<String, Object?>;
+        final workspaceConfig = diagnostic['workspaceConfig'] == true;
+        if (workspaceConfig && doc.isDirty) continue;
         openDiagnostics.add({
-          ...entry['diagnostic'] as Map<String, Object?>,
+          ...diagnostic,
+          if (workspaceConfig) 'documentVersion': doc.doc.version,
           'file': doc.name,
           '_documentId': doc.id,
           '_resourceUri': resource,
@@ -30334,6 +30347,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   List<int> _diagnosticOwnerDocumentIds() => [
     for (final session in _languageSessions.values)
       if (session.ready) session.requestDoc.id,
+    ..._typescript._diagnostics.ownerDocumentIds,
   ];
 
   _ProblemsWorkspacePage _projectProblemsPage(
@@ -30374,7 +30388,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Map<String, Object?>? cursor, {
     _ProblemsWorkspacePage? startingPage,
   }) async {
-    final requestDoc = _workspaceSymbolRequestDoc;
+    final requestDoc = _workspaceDiagnosticRequestDoc;
     final summary = _unopenedProblemsSummary;
     if (requestDoc == null ||
         summary == null ||
@@ -30398,7 +30412,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         mounted &&
         !_disposing &&
         request == _problemsPageRequest &&
-        identical(requestDoc, _workspaceSymbolRequestDoc) &&
+        identical(requestDoc, _workspaceDiagnosticRequestDoc) &&
         _unopenedProblemsSummary?.snapshot == summary.snapshot &&
         !_problemsActiveFileOnly &&
         _problemsViewActive;
@@ -30592,9 +30606,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _scheduleSyntaxRefresh(int docId) {
+    final tsRoot = _typescript._attached[docId]?.root;
+    if (tsRoot != null) _typescript._diagnostics.schedule(tsRoot);
     final active = _active;
     if (active?.id == docId) _scheduleLanguageDetection(active);
     final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
+    if (doc != null &&
+        _typescript._attached.isNotEmpty &&
+        doc.path?.endsWith('.json') == true) {
+      _typescript._diagnostics._queueProblemsRefresh();
+    }
     if (doc == null || !doc.lspAttached) return;
     _syntaxRefreshTimers.remove(docId)?.cancel();
     _syntaxRefreshTimers[docId] = Timer(const Duration(milliseconds: 80), () {
@@ -43953,6 +43974,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _invalidateSearchChanges();
     }
     await _checkExternalChanges(affects: changes.affects);
+    _typescript._diagnostics.schedule(root, force: true);
   }
 
   /// Reload affected listings and keep cached nodes and their expanded state.
@@ -56567,7 +56589,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     _flushInput(target, commitComposition: true);
     final version = target.doc.version;
-    if (version != diagnostic['documentVersion']) return false;
+    if (version != diagnostic['documentVersion'] ||
+        (diagnostic['workspaceConfig'] == true && target.isDirty)) {
+      return false;
+    }
 
     final DocumentPosition start;
     final DocumentPosition end;
@@ -56842,6 +56867,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (doc.uri case final String uri) openUris.add(uri);
       if (doc.path case final String path) {
         openUris.add(_pathToUri(path));
+        if (_typescript._attached.isNotEmpty) {
+          openUris.add(_problemsResourceUri(path));
+        }
       }
     }
     return openUris;
@@ -56864,8 +56892,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String? cursorUri,
     bool forward,
   ) {
-    final requestDoc = _workspaceSymbolRequestDoc;
-    if (!_lspReady || requestDoc == null) return null;
+    final requestDoc = _workspaceDiagnosticRequestDoc;
+    if (requestDoc == null) return null;
     try {
       return requestDoc.core.lsp.nextUnopenedDiagnostic(
         requestDoc.id,
@@ -56912,8 +56940,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final target = _active;
     if (target == null ||
         !identical(group.active, target) ||
-        target.uri != uri ||
-        !target.lspAttached) {
+        target.path == null ||
+        _problemsResourceUri(target.path!) != _problemsResourceUri(path) ||
+        (!target.lspAttached && candidate['source'] != 'ts')) {
       return;
     }
     _pendingDiagnosticNavigation = (
@@ -56927,6 +56956,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     _commands.context.setValue('markersNavigationVisible', true);
     _focusEditorAfterLayout(group, target);
+    if (candidate['workspaceConfig'] == true) {
+      _typescript._diagnostics._queueProblemsRefresh();
+    }
   }
 
   bool _isPendingDiagnosticNavigationCurrent(OpenDoc? active) {
@@ -57032,7 +57064,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!current()) return;
     final target = _active;
     if (target == null ||
-        !target.lspAttached ||
+        (!target.lspAttached && marker['source'] != 'ts') ||
         target.path == null ||
         _problemsResourceUri(target.path!) != marker['_resourceUri']) {
       return;
@@ -57052,6 +57084,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       elapsed: Stopwatch()..start(),
     );
     if (!preserveFocus) _focusEditorAfterLayout(group, target);
+    if (marker['workspaceConfig'] == true) {
+      _typescript._diagnostics._queueProblemsRefresh();
+    }
   }
 
   void _resolvePendingProblemsOpen() {
@@ -57897,7 +57932,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       selection.retainVisible(const []);
       selection.lastFocusedRow = null;
     }
-    if (!_lspReady && !hasProblems) {
+    if (_workspaceDiagnosticRequestDoc == null && !hasProblems) {
       return resultsRegion(
         Center(
           child: Text('LSP 未启动\n打开文件夹后从编辑器右上角启动',

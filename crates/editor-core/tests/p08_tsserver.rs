@@ -568,3 +568,156 @@ fn native_workspace_sdk_switch_checks_the_reported_version_and_reaps_failed_star
     assert!(!published(&restored));
     println!("Native status and process paths for 6.0.3 and 5.3.3 matched; TS6046 occurred only with 5.3.3; failed SDK left no process");
 }
+
+#[test]
+#[ignore = "requires scripts/install_tsserver.py"]
+fn native_diagnostics_publish_scoped_live_markers_and_reject_stale_work() {
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path().join("诊断😀");
+    std::fs::create_dir(&root).unwrap();
+    let config = root.join("tsconfig.json");
+    write_config(
+        &config,
+        json!({"compilerOptions":{"noEmit":true,"allowJs":true,"checkJs":true,"madeUpOption":true}}),
+    );
+    let secondary = root.join("cross.ts");
+    std::fs::write(
+        &secondary,
+        "/* 😀 */ const hidden = 0;\nexport const broken: number = \"bad\";\n",
+    )
+    .unwrap();
+    let owner = alula_tsserver_new_owner();
+    let script = "const value = 1;\nvalue.missing;\n";
+    let (js, version, _) = project_doc(
+        429_001,
+        owner,
+        &root,
+        &root.join("editor.js"),
+        "javascript",
+        script,
+    );
+    let (ts, ts_version, _) = project_doc(
+        429_002,
+        owner,
+        &root,
+        &root.join("entry.ts"),
+        "typescript",
+        "import { broken } from './cross';\nexport const current = broken;\n",
+    );
+    let (syntax, _, _) = project_doc(
+        429_003,
+        owner,
+        &root,
+        &root.join("syntax.ts"),
+        "typescript",
+        "\u{feff}/* 😀 */ const broken = ;\r\n",
+    );
+    let js_path = root.join("editor.js").to_string_lossy().into_owned();
+    let js_uri = editor_lsp::path_to_uri(&if cfg!(windows) {
+        js_path.replace('\\', "/").to_lowercase()
+    } else {
+        js_path
+    })
+    .unwrap();
+    let collect = |ticket: &Value, project, enabled, suggestions| {
+        let policy = json!({"enabled":enabled,"suggestions":suggestions});
+        let request = encoded(json!({
+            "generation":ticket["generation"],"epoch":ticket["epoch"],
+            "project":project,"styleWarnings":true,
+            "openDocuments":{(js.0.to_string()):policy,(ts.0.to_string()):policy,(syntax.0.to_string()):policy},
+            "languages":{
+                "javascript":policy,"javascriptreact":policy,
+                "typescript":policy,"typescriptreact":policy,
+            },
+        }));
+        reply(unsafe { alula_tsserver_collect_diagnostics(js.0, request.as_ptr()) })["published"]
+            .clone()
+    };
+    let markers = |js_version| {
+        let options = encoded(json!({
+            "openUris":[js_uri],"openVersions":{(js_uri.clone()):js_version},
+            "ownerDocumentIds":[js.0],"limit":128,
+        }));
+        let page =
+            reply(unsafe { ffi::alula_lsp_unopened_diagnostics_page(js.0, options.as_ptr()) });
+        ["openItems", "items"]
+            .into_iter()
+            .flat_map(|key| page["page"][key].as_array().into_iter().flatten().cloned())
+            .collect::<Vec<_>>()
+    };
+    let has = |items: &[Value], code| items.iter().any(|item| item["diagnostic"]["code"] == code);
+    let ticket = reply(alula_tsserver_diagnostic_ticket(js.0, 0));
+    assert_eq!(collect(&ticket, false, true, true), true);
+    let current = markers(version);
+    assert!(has(&current, 2339), "{current:?}");
+    assert!(has(&current, 1109), "{current:?}");
+    assert!(has(&current, 5023), "{current:?}");
+    assert!(!has(&current, 2322), "{current:?}");
+
+    let ticket = reply(alula_tsserver_diagnostic_ticket(js.0, 0));
+    assert_eq!(collect(&ticket, true, true, true), true);
+    let project = markers(version);
+    let cross = project
+        .iter()
+        .find(|item| item["diagnostic"]["code"] == 2322)
+        .unwrap();
+    assert!(cross["uri"].as_str().unwrap().ends_with("/cross.ts"));
+    assert_eq!(cross["diagnostic"]["source"], "ts");
+    assert_eq!(cross["diagnostic"]["line"], 1);
+    assert_eq!(cross["diagnostic"]["character"], 13);
+    assert!(has(&project, 6133), "{project:?}");
+
+    let ticket = reply(alula_tsserver_diagnostic_ticket(js.0, 0));
+    assert_eq!(collect(&ticket, true, true, false), true);
+    let without_suggestions = markers(version);
+    assert!(!has(&without_suggestions, 6133), "{without_suggestions:?}");
+    assert!(has(&without_suggestions, 2322), "{without_suggestions:?}");
+
+    let stale = reply(alula_tsserver_diagnostic_ticket(js.0, 0));
+    let offset = script
+        .split_once("missing")
+        .unwrap()
+        .0
+        .encode_utf16()
+        .count();
+    let edit = encoded(json!([
+        {"type":"delete","offset_utf16":offset,"len_utf16":7},
+        {"type":"insert","offset_utf16":offset,"text":"toFixed"},
+    ]));
+    let new_version = reply(unsafe { ffi::alula_doc_apply(js.0, version, edit.as_ptr()) })
+        ["version"]
+        .as_u64()
+        .unwrap();
+    assert_eq!(collect(&stale, true, true, true), false);
+    let detached = reply(alula_tsserver_diagnostic_ticket(js.0, 0));
+    reply(alula_tsserver_detach(syntax.0));
+    assert_eq!(collect(&detached, true, true, true), false);
+    std::fs::remove_file(root.join("syntax.ts")).unwrap();
+
+    write_config(
+        &config,
+        json!({"compilerOptions":{"noEmit":true,"allowJs":true,"checkJs":true}}),
+    );
+    std::fs::write(&secondary, "export const broken: number = 42;\n").unwrap();
+    let before_reload = reply(alula_tsserver_diagnostic_ticket(js.0, 0));
+    reply(alula_tsserver_reload(js.0));
+    assert_eq!(collect(&before_reload, true, true, true), false);
+    let ticket = reply(alula_tsserver_diagnostic_ticket(js.0, 0));
+    assert_eq!(collect(&ticket, true, true, true), true);
+    let fixed = markers(new_version);
+    for obsolete in [2339, 5023, 2322, 6133, 1109] {
+        assert!(!has(&fixed, obsolete), "{fixed:?}");
+    }
+
+    let disabled = reply(alula_tsserver_diagnostic_ticket(js.0, 1));
+    assert_eq!(collect(&disabled, true, false, false), true);
+    assert!(markers(new_version).is_empty());
+    let navigation = project_reply(&ts, ts_version, "definition", json!({"line":2,"offset":24}));
+    assert!(
+        navigation
+            .as_array()
+            .is_some_and(|targets| !targets.is_empty()),
+        "{navigation}"
+    );
+    println!("Published TS2339/TS5023 and project TS2322/TS6133; discarded stale ticket and retained navigation");
+}

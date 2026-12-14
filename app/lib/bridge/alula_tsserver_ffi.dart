@@ -16,6 +16,11 @@ final class AlulaTsServerFfi {
   );
   late final _attach = _requestSymbol('alula_tsserver_attach');
   late final _start = _requestSymbol('alula_tsserver_request');
+  late final _collectDiagnostics =
+      _requestSymbol('alula_tsserver_collect_diagnostics');
+  late final _diagnosticTicket = _library.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint8),
+      Pointer<Utf8> Function(int, int)>('alula_tsserver_diagnostic_ticket');
   late final _detach = _documentSymbol('alula_tsserver_detach');
   late final _stop = _documentSymbol('alula_tsserver_stop');
   late final _reload = _documentSymbol('alula_tsserver_reload');
@@ -59,6 +64,10 @@ final class AlulaTsServerFfi {
 
   String attach(int id, String request) => _call(_attach, id, request);
   String start(int id, String request) => _call(_start, id, request);
+  String diagnosticTicket(int id, {required bool clear}) =>
+      _take(_diagnosticTicket(id, clear ? 1 : 0));
+  String collectDiagnostics(int id, String request) =>
+      _call(_collectDiagnostics, id, request);
   String detach(int id) => _take(_detach(id));
   String stop(int id) => _take(_stop(id));
   String reloadProjects(int id) => _take(_reload(id));

@@ -55,6 +55,7 @@ mod hierarchy;
 pub use diagnostic_navigation::{
     WorkspaceDiagnosticCandidate, WorkspaceDiagnosticCounts, WorkspaceDiagnosticCursor,
     WorkspaceDiagnosticEntry, WorkspaceDiagnosticPage, WorkspaceDiagnosticPageRequest,
+    WorkspaceMarkerPublication, WorkspaceMarkerSource,
 };
 pub use hierarchy::{
     extract_hierarchy_entries, HierarchyDirection, HierarchyEntry, HierarchyKind,
@@ -82,6 +83,12 @@ pub struct Diagnostic {
     pub end_character: Option<u64>,
     #[serde(rename = "documentVersion", skip_serializing_if = "Option::is_none")]
     pub document_version: Option<i64>,
+    #[serde(
+        default,
+        rename = "workspaceConfig",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub workspace_config: Option<bool>,
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
@@ -573,6 +580,30 @@ impl DiagnosticCache {
 }
 
 impl Diagnostic {
+    pub fn workspace_marker(
+        severity: u32,
+        start: (u64, u64),
+        end: (u64, u64),
+        message: String,
+    ) -> Self {
+        Self {
+            owner: None,
+            severity,
+            line: start.0,
+            character: start.1,
+            end_line: Some(end.0),
+            end_character: Some(end.1),
+            document_version: None,
+            workspace_config: None,
+            message,
+            source: None,
+            code: None,
+            tags: Vec::new(),
+            related_information: Vec::new(),
+            action_data: None,
+        }
+    }
+
     fn payload_bytes(&self) -> usize {
         let code = match &self.code {
             Some(DiagnosticCode::Text(text)) => text.len(),
@@ -1869,6 +1900,7 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                                 end_line: provided_end.map(|_| converted.end.line),
                                 end_character: provided_end.map(|_| converted.end.character),
                                 document_version,
+                                workspace_config: None,
                                 action_data,
                                 message: d.get("message").and_then(|v| v.as_str())?.to_string(),
                                 source: d
