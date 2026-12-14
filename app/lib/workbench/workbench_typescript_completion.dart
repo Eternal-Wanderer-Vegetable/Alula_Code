@@ -8,6 +8,8 @@ typedef _TypeScriptSuggestSource = ({
   bool autoImports,
   bool nameSuggestions,
   bool completeFunctionCalls,
+  bool jsDoc,
+  bool autoClosingTags,
 });
 
 const _typeScriptCompletionTriggers = {'.', '"', "'", '`', '/', '@', '<', '#'};
@@ -22,11 +24,12 @@ extension _WorkbenchTypeScriptCompletion on _WorkbenchTypeScript {
         language.startsWith('javascript') ? 'javascript' : 'typescript';
     final settings = _workbench._currentExplorerSettings;
     final resource = settings.configuration.forResource(doc.uri);
-    T read<T>(String name, T fallback) {
+    T read<T>(String name, T fallback, {String? legacyName}) {
       final unified = resource.inspect('js/ts.$name', languageId: language);
       final value = unified.source == null ||
               unified.source == ConfigurationLayer.defaults
-          ? resource.getValue('$legacy.$name', languageId: language) ??
+          ? resource.getValue('$legacy.${legacyName ?? name}',
+                  languageId: language) ??
               unified.value
           : unified.value;
       return value is T ? value : fallback;
@@ -59,6 +62,10 @@ extension _WorkbenchTypeScriptCompletion on _WorkbenchTypeScript {
       autoImports: autoImports,
       nameSuggestions: read('suggest.names', true),
       completeFunctionCalls: read('suggest.completeFunctionCalls', false),
+      jsDoc: read('suggest.jsdoc.enabled', true,
+          legacyName: 'suggest.completeJSDocs'),
+      autoClosingTags:
+          read('autoClosingTags.enabled', true, legacyName: 'autoClosingTags'),
       options: (
         preferences: {
           if (quote == 'single' || quote == 'double') 'quotePreference': quote,
@@ -83,6 +90,14 @@ extension _WorkbenchTypeScriptCompletion on _WorkbenchTypeScript {
           'includeCompletionsWithSnippetText': true,
           'useLabelDetailsInCompletionEntries': true,
           'allowIncompleteCompletions': true,
+          'jsxAttributeCompletionStyle': switch (
+              read('preferences.jsxAttributeCompletionStyle', 'auto')) {
+            'braces' => 'braces',
+            'none' => 'none',
+            _ => 'auto',
+          },
+          'generateReturnInDocTemplate':
+              read('suggest.jsdoc.generateReturns', true),
         },
         formatOptions: {
           'newLineCharacter': '\n',
@@ -110,6 +125,11 @@ extension _WorkbenchTypeScriptCompletion on _WorkbenchTypeScript {
   bool triggersCompletion(
       OpenDoc doc, _SuggestPosition position, String typed) {
     if (_typeScriptCompletionTriggers.contains(typed)) return true;
+    if (typed == '*') {
+      return completionSource(doc)?.jsDoc == true &&
+          _typeScriptDocCommentRange(doc, position.caret, doc.doc.version) !=
+              null;
+    }
     if (typed != ' ' || !_typeScriptAtLeast(sdkFor(doc)?.version, 4, 3)) {
       return false;
     }

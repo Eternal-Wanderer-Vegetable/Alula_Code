@@ -258,6 +258,7 @@ part 'workbench_typescript.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_typescript_diagnostics.dart';
+part 'workbench_typescript_editing.dart';
 part 'workbench_typescript_navigation.dart';
 part 'workbench_typescript_organize_imports.dart';
 part 'workbench_typescript_projects.dart';
@@ -18804,7 +18805,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (isActiveOfFocused && mounted && !_disposing) {
       _suggestAfterInput(doc, delta);
       _formatAfterTyping(doc, delta);
+      _typescript.scheduleClosingTag(doc, delta, owner);
     }
+  }
+
+  void _insertTypeScriptClosingTag(
+    OpenDoc doc,
+    int version,
+    int offset,
+    String text,
+    int caretOffset,
+  ) {
+    final forward = [TextOp.insert(offset, text)];
+    doc.doc.applyWith(version, forward);
+    final caret = offset + caretOffset;
+    _recordDocumentOperations(
+      doc,
+      forward: forward,
+      inverse: [TextOp.delete(offset, text.length)],
+      beforeCaret: offset,
+      afterCaret: caret,
+      coalesce: true,
+    );
+    doc.replaceInputWindow(caret);
+    _refreshSiblingViews(doc, forward);
+    _dismissSuggestions();
+    _updateDirty(doc);
+    _scheduleSyntaxRefresh(doc.id);
+    _onFindTextChanged();
+    _syncCommandContext();
+    setState(() {});
   }
 
   int _refreshSiblingViews(OpenDoc source, List<TextOp> operations) {
@@ -31315,13 +31345,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final pending = typeScript == null ? requestLsp() : null;
-    final native = typeScript == null
+    final native = typeScript == null || triggerCharacter == '*'
         ? null
         : _typescript.completions(
             doc, typeScript, position.caret, version, trigger, triggerCharacter, current);
+    final documentation = typeScript == null
+        ? null
+        : _typescript.documentationCompletion(
+            doc, typeScript, position.caret, version, current);
     final snippets = await local;
     final lsp = await pending;
     final ts = await native;
+    final jsDoc = await documentation;
     if (session.pendingRequest == serial) session.pendingRequest = null;
     if (!current()) return;
     if (lsp != null && lsp.version != version) return;
@@ -31337,6 +31372,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ..canResolve = lsp?.canResolve ?? false
       ..typeScript = typeScript
       ..items = [
+        if (jsDoc != null) jsDoc,
         ...?ts?.entries.map(SuggestCandidate.typeScript),
         ...?lsp?.candidates.map(SuggestCandidate.lsp),
         ...snippets,

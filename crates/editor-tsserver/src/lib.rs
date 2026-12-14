@@ -649,7 +649,10 @@ impl TsServer {
         configuration: Value,
         scope: (u64, u64),
     ) -> Result<u64, String> {
-        if !matches!(command, "completionInfo" | "completionEntryDetails") {
+        if !matches!(
+            command,
+            "completionInfo" | "completionEntryDetails" | "docCommentTemplate"
+        ) {
             return Err("completion options require a completion request".into());
         }
         self.configure_then_request(command, arguments, configuration, scope)

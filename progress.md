@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-11 / feat-030 JSX、TSX 和 JSDoc 编辑（Issue #436）
+
+- ABI 99 接通原生闭合标签和 JSDoc 模板，核对属性补全设置、泛型歧义、语言切换、模板跳位、撤销和保存重开。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsx.md)
+
 ### P08 LNG-11 / feat-030 JS-TS 快速修复与重构（Issue #435）
 
 - ABI 98 接通真实诊断修复和重构。复验原生拒绝原因、提取前命名、预览取消、版本失效和一次撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsfix.md)
