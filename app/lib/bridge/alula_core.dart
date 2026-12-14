@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 85;
+const int expectedAbiVersion = 86;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1795,41 +1795,77 @@ class AlulaLsp {
     return null;
   }
 
-  /// Asynchronously request versioned LSP semantic tokens; unsupported servers return null.
+  ({bool full, bool range, int generation, int revision})? semanticTokensStatus(
+    int id,
+  ) {
+    final raw = _core._ffi.semanticTokensStatusJson(id);
+    _check(raw);
+    final reply = jsonDecode(raw) as Map<String, Object?>;
+    final provider = reply['source'] as Map<String, Object?>?;
+    if (provider == null) return null;
+    return (
+      full: provider['full'] as bool,
+      range: provider['range'] as bool,
+      generation: provider['generation'] as int,
+      revision: provider['revision'] as int,
+    );
+  }
+
+  void clearSemanticTokens(int id) => _core._ffi.clearSemanticTokens(id);
+
+  /// Fetch versioned semantic tokens, allowing one full retry after a bad delta.
   Future<SemanticTokensResult?> semanticTokens(
     int id, {
     int timeoutMs = 8000,
+    (int, int)? window,
+    bool Function()? isCurrent,
   }) async {
-    final startJson = _core._ffi.semanticTokensStartJson(id, timeoutMs);
-    _check(startJson);
-    final start = jsonDecode(startJson) as Map<String, Object?>;
-    if (start['supported'] != true) return null;
-    final requestId = start['requestId'] as int;
-    try {
-      while (true) {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        final pollJson = _core._ffi.semanticTokensPollJson(requestId);
-        _check(pollJson);
-        final poll = jsonDecode(pollJson) as Map<String, Object?>;
-        switch (poll['status']) {
-          case 'pending':
-            continue;
-          case 'completed':
-            return SemanticTokensResult(
-              poll['version'] as int,
-              (poll['tokens'] as List).cast<Map<String, Object?>>(),
+    final ffi = _core._ffi;
+    final watch = Stopwatch()..start();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final remaining = timeoutMs - watch.elapsedMilliseconds;
+      if (remaining <= 0 || isCurrent?.call() == false) return null;
+      final startJson = window == null
+          ? ffi.semanticTokensStartJson(id, remaining)
+          : ffi.semanticTokensViewStartJson(
+              id,
+              window.$1,
+              window.$2,
+              remaining,
             );
-          case 'stale':
-          case 'timeout':
-          case 'cancelled':
-            return null;
-          default:
-            throw StateError('未知语义令牌请求状态：${poll['status']}');
+      _check(startJson);
+      final start = jsonDecode(startJson) as Map<String, Object?>;
+      final requestId = start['requestId'];
+      if (requestId is! int) return null;
+      try {
+        pollRequest:
+        while (true) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          if (isCurrent?.call() == false) return null;
+          final pollJson = ffi.semanticTokensPollJson(requestId);
+          _check(pollJson);
+          final poll = jsonDecode(pollJson) as Map<String, Object?>;
+          switch (poll['status']) {
+            case 'pending':
+              continue;
+            case 'completed':
+              return SemanticTokensResult(
+                poll['version'] as int,
+                (poll['tokens'] as List).cast<Map<String, Object?>>(),
+              );
+            case 'retryFull':
+              break pollRequest;
+            case 'stale' || 'timeout' || 'cancelled':
+              return null;
+            default:
+              throw StateError('未知语义令牌请求状态：${poll['status']}');
+          }
         }
+      } finally {
+        ffi.semanticTokensCancelJson(requestId);
       }
-    } finally {
-      _core._ffi.semanticTokensCancelJson(requestId);
     }
+    return null;
   }
 
   /// 异步补全；仅在请求进行时每 20ms 检查一次，取消/过期/超时返回 null。

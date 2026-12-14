@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-09 / feat-030 语义词元范围、增量与回退（Issue #423）
+
+- ABI 86 补齐范围和增量结果，验证错误 delta 后重取整篇、主题和用户覆盖、检查器、禁用、退出与文档缓存隔离。真实 rust-analyzer 验证整篇和范围。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-semantic.md)
+
 ### P08 LNG-09 / feat-030 行内提示与局部刷新（Issue #422）
 
 - ABI 85 接入可见范围的类型、参数提示和按需解析。Windows 夹具核对长行、缩放和原文位置，验证复制、跳转、编辑、撤销、迟到结果与关闭。rust-analyzer 类型提示的实际编辑通过临时项目编译。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-inlay.md)

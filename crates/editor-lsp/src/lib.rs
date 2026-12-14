@@ -34,6 +34,12 @@ mod document_sync;
 mod formatting;
 pub use formatting::{FormattingOptions, FormattingTarget};
 mod hover;
+mod semantic_tokens;
+use semantic_tokens::SemanticTokenCache;
+pub use semantic_tokens::{
+    decode_semantic_token_words, semantic_token_payload, SemanticTokenCapabilities,
+    SemanticTokenQuery,
+};
 mod inlay_hints;
 pub use document_symbols::extract_document_symbols;
 pub use hover::extract_hover;
@@ -468,6 +474,8 @@ struct Shared {
     document_updates: Mutex<()>,
     code_lens_revision: AtomicU64,
     inlay_hint_revision: AtomicU64,
+    semantic_token_revision: AtomicU64,
+    semantic_token_cache: Mutex<SemanticTokenCache>,
 }
 
 impl Shared {
@@ -481,6 +489,8 @@ impl Shared {
             document_updates: Mutex::new(()),
             code_lens_revision: AtomicU64::new(0),
             inlay_hint_revision: AtomicU64::new(0),
+            semantic_token_revision: AtomicU64::new(0),
+            semantic_token_cache: Mutex::new(SemanticTokenCache::default()),
         }
     }
 
@@ -770,7 +780,7 @@ impl LspServer {
                     "typeHierarchy": {"dynamicRegistration": false},
                     "semanticTokens": {
                         "dynamicRegistration": false,
-                        "requests": {"range": false, "full": {"delta": false}},
+                        "requests": {"range": true, "full": {"delta": true}},
                         "tokenTypes": [
                             "namespace", "type", "class", "enum", "interface", "struct",
                             "typeParameter", "parameter", "variable", "property", "enumMember",
@@ -820,6 +830,8 @@ impl LspServer {
         });
         params["capabilities"]["textDocument"]["codeLens"] =
             serde_json::json!({"dynamicRegistration": false});
+        params["capabilities"]["workspace"]["semanticTokens"] =
+            serde_json::json!({"refreshSupport": true});
         params["capabilities"]["workspace"]["codeLens"] =
             serde_json::json!({"refreshSupport": true});
         params["capabilities"]["textDocument"]["inlayHint"] = serde_json::json!({
@@ -987,10 +999,6 @@ impl LspServer {
             .as_ref()?
             .get("capabilities")?
             .get("semanticTokensProvider")?;
-        let full = provider.get("full")?;
-        if full != true && !full.is_object() {
-            return None;
-        }
         let legend = provider.get("legend")?;
         let token_types = legend
             .get("tokenTypes")?
@@ -1011,7 +1019,11 @@ impl LspServer {
     }
 
     pub fn semantic_tokens_async(&self, uri: &str) -> Result<Option<LspPendingRequest>, String> {
-        if self.semantic_token_legend().is_none() {
+        if !self
+            .semantic_token_capabilities()
+            .is_some_and(|source| source.full)
+            || self.semantic_token_legend().is_none()
+        {
             return Ok(None);
         }
         self.request_async(
@@ -1510,69 +1522,8 @@ pub fn decode_semantic_tokens(
     result: &serde_json::Value,
     legend: &SemanticTokenLegend,
 ) -> Result<Vec<SemanticToken>, String> {
-    let Some(data) = result.get("data") else {
-        if result.is_null() {
-            return Ok(Vec::new());
-        }
-        return Err("semanticTokens/full 响应缺少 data".into());
-    };
-    let data = data
-        .as_array()
-        .ok_or_else(|| "semanticTokens/full data 不是数组".to_string())?;
-    let (chunks, remainder) = data.as_slice().as_chunks::<5>();
-    if !remainder.is_empty() {
-        return Err("semanticTokens/full data 长度不是 5 的倍数".into());
-    }
-
-    let mut tokens = Vec::with_capacity(chunks.len());
-    let (mut line, mut character) = (0u32, 0u32);
-    for values in chunks {
-        let value = |index: usize| {
-            values[index]
-                .as_u64()
-                .and_then(|number| u32::try_from(number).ok())
-                .ok_or_else(|| "semantic token 字段超出 u32 范围".to_string())
-        };
-        let delta_line = value(0)?;
-        let delta_start = value(1)?;
-        let length = value(2)?;
-        let token_type = value(3)? as usize;
-        let modifiers = value(4)?;
-        if length == 0 {
-            return Err("semantic token 长度为零".into());
-        }
-        if delta_line == 0 {
-            character = character
-                .checked_add(delta_start)
-                .ok_or_else(|| "semantic token character 溢出".to_string())?;
-        } else {
-            line = line
-                .checked_add(delta_line)
-                .ok_or_else(|| "semantic token line 溢出".to_string())?;
-            character = delta_start;
-        }
-        let mut kind = legend
-            .token_types
-            .get(token_type)
-            .ok_or_else(|| "semantic token type 索引超出 legend".to_string())?
-            .clone();
-        for (index, modifier) in legend.token_modifiers.iter().enumerate() {
-            if index < u32::BITS as usize && modifiers & (1 << index) != 0 {
-                kind.push('.');
-                kind.push_str(modifier);
-            }
-        }
-        character
-            .checked_add(length)
-            .ok_or_else(|| "semantic token end character 溢出".to_string())?;
-        tokens.push(SemanticToken {
-            line,
-            start_character: character,
-            length,
-            kind,
-        });
-    }
-    Ok(tokens)
+    let (words, _) = semantic_token_payload(result, &SemanticTokenQuery::Full)?;
+    decode_semantic_token_words(&words, legend)
 }
 
 // ---------- 后台读线程 ----------
@@ -1631,6 +1582,11 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                 }
                 Some("workspace/inlayHint/refresh") => {
                     shared.inlay_hint_revision.fetch_add(1, Ordering::AcqRel);
+                }
+                Some("workspace/semanticTokens/refresh") => {
+                    shared
+                        .semantic_token_revision
+                        .fetch_add(1, Ordering::AcqRel);
                 }
                 _ => {}
             }

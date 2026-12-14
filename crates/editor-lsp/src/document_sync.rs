@@ -196,6 +196,7 @@ impl LspServer {
             {
                 return Ok(());
             }
+            self.forget_semantic_tokens(&uri);
             if protocol.open_close {
                 self.close_notification(&uri)?;
             }
@@ -394,6 +395,7 @@ impl LspServer {
             .lock()
             .map_err(|_| "document sync lock poisoned")?
             .remove(&uri);
+        self.forget_semantic_tokens(&uri);
         if removed.is_some() && protocol.open_close {
             self.close_notification(&uri)?;
         }
