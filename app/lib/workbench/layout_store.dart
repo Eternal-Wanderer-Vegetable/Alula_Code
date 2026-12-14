@@ -254,6 +254,47 @@ class LayoutStore {
     return _writePreference(path, {'workspace': identity, 'sort': sort.name});
   }
 
+  String _typeScriptSdkKey(String root, String? workspaceFile) => jsonEncode([
+        workspaceStateIdentity(workspaceFile ?? root),
+        workspaceStateIdentity(root),
+      ]);
+
+  String _typeScriptSdkPath(String identity) =>
+      '${resolvePath()}.typescript-sdk/${workspaceStateFileKey(identity)}.json';
+
+  ({String? directory, bool suppressPrompt}) loadTypeScriptSdk(
+    String root,
+    String? workspaceFile,
+  ) {
+    final identity = _typeScriptSdkKey(root, workspaceFile);
+    final data = _readBoundedLayoutPreference(_typeScriptSdkPath(identity));
+    if (data?['workspace'] != identity) {
+      return (directory: null, suppressPrompt: false);
+    }
+    final directory = data?['directory'];
+    return (
+      directory: directory is String && directory.isNotEmpty ? directory : null,
+      suppressPrompt: data?['suppressPrompt'] == true,
+    );
+  }
+
+  bool saveTypeScriptSdk(
+    String root,
+    String? workspaceFile, {
+    required String? directory,
+    required bool suppressPrompt,
+  }) {
+    final identity = _typeScriptSdkKey(root, workspaceFile);
+    final path = _typeScriptSdkPath(identity);
+    final owner = _readBoundedLayoutPreference(path)?['workspace'];
+    if (owner != null && owner != identity) return false;
+    return _writePreference(path, {
+      'workspace': identity,
+      'directory': directory,
+      'suppressPrompt': suppressPrompt,
+    });
+  }
+
   String _outlineFollowCursorPath(String identity) =>
       '${resolvePath()}.outline-follow-cursor/${workspaceStateFileKey(identity)}.json';
 

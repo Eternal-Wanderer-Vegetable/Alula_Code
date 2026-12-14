@@ -17,14 +17,16 @@ Future<Map<String, Object?>> attachTypeScriptDocument(
   int id,
   int owner,
   TypeScriptDocumentBinding document,
-  String runtime,
-) {
+  String runtime, {
+  String? sdkDirectory,
+}) {
   final request = jsonEncode({
     'owner': owner,
     'root': document.root,
     'file': document.file,
     'language': document.language,
     'runtime': runtime,
+    if (sdkDirectory != null) 'sdk_directory': sdkDirectory,
   });
   return Isolate.run(() {
     final ffi = AlulaFfi(loadAlulaCore());
@@ -78,6 +80,8 @@ final class AlulaTypeScript {
       _check(_ffi.configureInferredProject(id, jsonEncode(options)));
 
   void detach(int id) => _check(_ffi.detach(id));
+
+  void reloadProjects(int id) => _check(_ffi.reloadProjects(id));
 
   TypeScriptExitSubscription? subscribeToExit(int id, void Function() onExit) {
     final callback =

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-10 / feat-030 TypeScript SDK 选择与回退（Issue #428）
+
+- ABI 91 接通版本选择、状态栏和原生版本握手。真实 6.0.3 与 5.3.3 验证配置能力差异、持久化、按根重载和失败进程回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-tsversion.md)
+
 ### P08 LNG-10 / feat-030 配置项目与推断工程（Issue #427）
 
 - ABI 90 接通 tsconfig、jsconfig、推断编译选项、项目跳转和工作区根重载。真实双根夹具验证路径映射、配置创建删除修改、未保存文本与可定位错误。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-project.md)

@@ -11,6 +11,9 @@ final class _WorkbenchTypeScript {
   final _restarting = <String>{};
   final _projectOptions = <String, Map<String, Object?>>{};
   final _projectNotices = <String, int>{};
+  final _sdkStates = <String, _TypeScriptSdkState>{};
+  final _failedSdks = <String, String>{};
+  final _promptedSdkRoots = <String>{};
   int? _owner;
   int _epoch = 0;
   bool _dirty = false;
@@ -92,7 +95,18 @@ final class _WorkbenchTypeScript {
       final runtime = _runtime;
       if (runtime == null) continue;
       final owner = _owner ??= bridge.newOwner();
-      final compilerOptions = _inferredCompilerOptions();
+      final workspaceRoots = _workbench._workspaceRoots.paths.toSet();
+      _failedSdks.removeWhere((root, _) => !workspaceRoots.contains(root));
+      _promptedSdkRoots.retainAll(workspaceRoots);
+      final requested = {
+        for (final root in liveRoots) root: _requestedSdk(root),
+      };
+      for (final entry in requested.entries) {
+        final current = _sdkStates[entry.key];
+        if (current != null && current.requested != entry.value) {
+          _detachRoot(bridge, entry.key);
+        }
+      }
       final epoch = _epoch;
       for (final entry in wanted.entries) {
         if (epoch != _epoch || _dirty) break;
@@ -103,16 +117,16 @@ final class _WorkbenchTypeScript {
           continue;
         }
         if (_attached.containsKey(id)) {
-          _configureProject(bridge, id, binding.root, compilerOptions);
+          _configureProject(bridge, id, binding.root,
+              _inferredCompilerOptions(_sdkStates[binding.root]?.version));
+          _maybeOfferWorkspaceSdk(binding.root);
           continue;
         }
         try {
-          final status = await attachTypeScriptDocument(
-            id,
-            owner,
-            binding,
-            runtime,
-          );
+          final candidate = await _attachSdk(
+              id, owner, binding, runtime, requested[binding.root], epoch);
+          if (candidate == null) break;
+          final (status, actual) = candidate;
           final current =
               _workbench._allDocs.where((doc) => doc.id == id).firstOrNull;
           if (epoch != _epoch ||
@@ -128,7 +142,19 @@ final class _WorkbenchTypeScript {
             break;
           }
           _watchExit(bridge, id, binding.root);
-          _configureProject(bridge, id, binding.root, compilerOptions);
+          final next = (
+            requested: requested[binding.root],
+            actual: actual,
+            version: status['version'] as String,
+            serverPath: status['serverPath'] as String,
+          );
+          if (_sdkStates[binding.root] != next) {
+            _sdkStates[binding.root] = next;
+            _updateSdkStatus();
+          }
+          _configureProject(
+              bridge, id, binding.root, _inferredCompilerOptions(next.version));
+          _maybeOfferWorkspaceSdk(binding.root);
         } on Exception catch (error) {
           debugPrint('TypeScript service could not attach: $error');
         }
@@ -165,10 +191,12 @@ final class _WorkbenchTypeScript {
       }
     }
     _forgetProject(root);
+    _forgetSdkStatus(root);
   }
 
   void _detachRoot(AlulaTypeScript bridge, String root) {
     _forgetProject(root);
+    _forgetSdkStatus(root);
     _exits.remove(root)?.$2.close();
     for (final entry in _attached.entries.toList()) {
       if (entry.value.root == root) {
@@ -182,6 +210,10 @@ final class _WorkbenchTypeScript {
     final bridge = _bridge;
     if (bridge == null) return;
     ++_epoch;
+    final external = _sdkStates[root]?.actual;
+    if (external != null) {
+      _failSdk(root, external, '服务进程退出');
+    }
     _detachRoot(bridge, root);
     if (!_recoveredRoots.add(root)) _stoppedRoots.add(root);
     refresh();
@@ -207,6 +239,12 @@ final class _WorkbenchTypeScript {
       _forgetProject(root);
     }
     _projectOptions.clear();
+    _failedSdks.clear();
+    _promptedSdkRoots.clear();
+    if (_sdkStates.isNotEmpty) {
+      _sdkStates.clear();
+      _updateSdkStatus();
+    }
   }
 
   Future<void> restart() async {

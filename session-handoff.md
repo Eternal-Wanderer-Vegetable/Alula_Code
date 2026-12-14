@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-10 的 #428 接通 SDK 选择、信任、版本握手与回退，ABI 91。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-tsversion.md)
+
+- 核对 #428 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #429。
+- 关键入口为 crates/editor-tsserver/src/lib.rs、app/lib/workbench/workbench_typescript_sdk.dart、app/lib/workbench/layout_store.dart 和 scripts/install_tsserver_test_sdk.py。
+
 P08 / LNG-10 的 #427 接通项目归属、配置文件跳转、推断编译选项与按根重载，ABI 90。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-project.md)
 
-- 核对 #427 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #428。
+- #427 已由 [PR #517](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/517) 合入并关闭。
 - 关键入口为 crates/editor-tsserver/src/lib.rs、crates/editor-core/src/ffi_tsserver.rs、app/lib/workbench/workbench_typescript_projects.dart 和 crates/editor-core/tests/p08_tsserver.rs。
 
 P08 / LNG-10 的 #426 接通随附 TypeScript 原生协议与生命周期，ABI 89。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ts.md)
@@ -1734,7 +1739,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #427 合并及关闭后从最新 main 核对 #428 的直接前置。
+- 核对 #428 合并及关闭后从最新 main 核对 #429 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

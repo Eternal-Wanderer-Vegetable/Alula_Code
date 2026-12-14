@@ -6,7 +6,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{mpsc, Arc, Mutex, MutexGuard, Weak};
+use std::sync::{mpsc, Arc, Mutex, MutexGuard, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
 use editor_buffer::{PositionEncoding, TextBuffer, TextOp};
@@ -26,6 +26,8 @@ const MAX_CONFIGURATION_EVENT_BYTES: usize = 256 * 1024;
 const MAX_EXIT_SUBSCRIPTIONS: usize = 8;
 const MAX_HEADER_BYTES: u64 = 8192;
 const MAX_REQUEST_AGE: Duration = Duration::from_secs(12);
+const START_TIMEOUT: Duration = Duration::from_secs(5);
+const MAX_SDK_METADATA_BYTES: u64 = 64 * 1024;
 static NEXT_GENERATION: AtomicU64 = AtomicU64::new(1);
 static NEXT_SUBSCRIPTION: AtomicU64 = AtomicU64::new(1);
 
@@ -212,6 +214,9 @@ pub struct TsServer {
     generation: u64,
     root: String,
     version: String,
+    sdk_directory: Option<PathBuf>,
+    script: PathBuf,
+    protocol_version: OnceLock<Result<(), String>>,
     child: Mutex<SupervisedChild>,
     writer: mpsc::SyncSender<Frame>,
     shared: Arc<Shared>,
@@ -219,24 +224,21 @@ pub struct TsServer {
 }
 
 impl TsServer {
-    pub fn spawn(runtime: &Path, root: &str) -> Result<Self, String> {
-        let lock: Value = serde_json::from_str(RUNTIME_LOCK).map_err(|error| error.to_string())?;
+    pub fn spawn(runtime: &Path, root: &str, sdk: Option<&Path>) -> Result<Self, String> {
         let node = runtime.join(if cfg!(windows) { "node.exe" } else { "node" });
-        let package = runtime.join("typescript");
-        let script = package.join("lib").join("tsserver.js");
-        let metadata: Value = serde_json::from_slice(
-            &fs::read(package.join("package.json"))
-                .map_err(|error| format!("TypeScript runtime is unavailable: {error}"))?,
-        )
-        .map_err(|error| error.to_string())?;
-        let version = metadata["version"]
-            .as_str()
-            .ok_or("missing TypeScript version")?;
-        if !node.is_file()
-            || !script.is_file()
-            || metadata["version"] != lock["typescript"]["version"]
-        {
-            return Err("the bundled TypeScript runtime does not match its lock".into());
+        let bundled_sdk = runtime.join("typescript").join("lib");
+        let directory = sdk.unwrap_or(&bundled_sdk);
+        let script = directory.join("tsserver.js");
+        if !node.is_file() || !directory.is_absolute() || !script.is_file() {
+            return Err("the TypeScript SDK or bundled Node.js is unavailable".into());
+        }
+        let version = sdk_version(directory)?;
+        if sdk.is_none() {
+            let lock: Value =
+                serde_json::from_str(RUNTIME_LOCK).map_err(|error| error.to_string())?;
+            if lock["typescript"]["version"].as_str() != Some(version.as_str()) {
+                return Err("the bundled TypeScript runtime does not match its lock".into());
+            }
         }
         let cancellation_directory = tempfile::Builder::new()
             .prefix("alula-tsserver-")
@@ -246,7 +248,7 @@ impl TsServer {
         let cancellation_pattern = format!("{}*", cancellation.display());
         let mut command = Command::new(node);
         command
-            .arg(script)
+            .arg(&script)
             .args([
                 "--useInferredProjectPerProjectRoot",
                 "--disableAutomaticTypingAcquisition",
@@ -299,7 +301,10 @@ impl TsServer {
         Ok(Self {
             generation: NEXT_GENERATION.fetch_add(1, Ordering::Relaxed),
             root: root.to_owned(),
-            version: version.to_owned(),
+            version,
+            sdk_directory: sdk.map(Path::to_path_buf),
+            script,
+            protocol_version: OnceLock::new(),
             child: Mutex::new(child),
             writer,
             shared,
@@ -309,6 +314,49 @@ impl TsServer {
 
     pub fn generation(&self) -> u64 {
         self.generation
+    }
+
+    pub fn sdk_directory(&self) -> Option<&Path> {
+        self.sdk_directory.as_deref()
+    }
+
+    pub fn reload_projects(&self) -> Result<(), String> {
+        self.send("reloadProjects", json!({}), false, None)?;
+        Ok(())
+    }
+
+    pub fn confirm_protocol_version(&self) -> Result<(), String> {
+        self.protocol_version
+            .get_or_init(|| {
+                let seq = self.request("status", json!({}), None)?;
+                let deadline = Instant::now() + START_TIMEOUT;
+                loop {
+                    match self.poll(seq, None) {
+                        RequestState::Completed { response }
+                            if response["success"] == true
+                                && response["body"]["version"].as_str()
+                                    == Some(self.version.as_str()) =>
+                        {
+                            return Ok(());
+                        }
+                        RequestState::Completed { .. } => {
+                            return Err(
+                                "tsserver reported a different or missing SDK version".into()
+                            );
+                        }
+                        RequestState::Pending if Instant::now() < deadline => {
+                            std::thread::sleep(Duration::from_millis(15));
+                        }
+                        RequestState::Pending => {
+                            return Err(
+                                "tsserver did not report its SDK version before the timeout".into(),
+                            );
+                        }
+                        _ => return Err("tsserver exited before reporting its SDK version".into()),
+                    }
+                }
+            })
+            .clone()
     }
 
     pub fn is_alive(&self) -> bool {
@@ -334,6 +382,7 @@ impl TsServer {
         let pid = self.child.lock().ok().map(|process| process.id());
         json!({
             "root":self.root, "version":self.version, "generation":self.generation,
+            "serverPath":self.script, "sdkDirectory":self.sdk_directory,
             "pid":pid, "alive":self.is_alive(), "pending":protocol.pending.len(),
         })
     }
@@ -540,6 +589,28 @@ impl Drop for TsServer {
     fn drop(&mut self) {
         self.shutdown();
     }
+}
+
+fn sdk_version(directory: &Path) -> Result<String, String> {
+    let package = directory
+        .parent()
+        .ok_or("the TypeScript SDK has no package directory")?;
+    let metadata = fs::File::open(package.join("package.json"))
+        .map_err(|error| format!("TypeScript SDK metadata is unavailable: {error}"))?;
+    let mut bytes = Vec::new();
+    metadata
+        .take(MAX_SDK_METADATA_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > MAX_SDK_METADATA_BYTES {
+        return Err("TypeScript SDK metadata exceeds the size budget".into());
+    }
+    let metadata: Value = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
+    metadata["version"]
+        .as_str()
+        .filter(|version| !version.is_empty() && version.len() <= 96)
+        .map(str::to_owned)
+        .ok_or_else(|| "missing TypeScript SDK version".into())
 }
 
 fn incremental_changes(before: &TextBuffer, operations: &[TextOp]) -> Option<Vec<Value>> {

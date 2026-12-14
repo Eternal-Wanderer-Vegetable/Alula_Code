@@ -41,6 +41,7 @@ pub(crate) fn server_for_workspace(
     root: &str,
     file: &str,
     runtime: &Path,
+    sdk: Option<&Path>,
 ) -> Result<Arc<TsServer>, String> {
     if owner == 0
         || !runtime.is_absolute()
@@ -57,6 +58,9 @@ pub(crate) fn server_for_workspace(
     let key = (owner, root.to_owned());
     if let Some(server) = services.get(&key).and_then(Weak::upgrade) {
         if server.is_alive() {
+            if server.sdk_directory() != sdk {
+                return Err("close the current TypeScript SDK session before switching".into());
+            }
             return Ok(server);
         }
         server.shutdown();
@@ -65,7 +69,7 @@ pub(crate) fn server_for_workspace(
     if services.len() >= MAX_WORKSPACES {
         return Err("TypeScript workspace capacity reached".into());
     }
-    let server = Arc::new(TsServer::spawn(runtime, root)?);
+    let server = Arc::new(TsServer::spawn(runtime, root, sdk)?);
     services.insert(key, Arc::downgrade(&server));
     Ok(server)
 }

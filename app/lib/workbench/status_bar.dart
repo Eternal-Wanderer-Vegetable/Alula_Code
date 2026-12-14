@@ -62,6 +62,7 @@ enum StatusBarEntry {
   encoding,
   lineEnding,
   language,
+  typeScriptVersion,
   detectedLanguage,
   overtype,
   panel,
@@ -141,6 +142,7 @@ class StatusBarKeyboardFocus {
       StatusBarEntry.encoding,
       StatusBarEntry.lineEnding,
       StatusBarEntry.language,
+      StatusBarEntry.typeScriptVersion,
       StatusBarEntry.detectedLanguage,
       StatusBarEntry.overtype,
       if (!notificationAtStart) StatusBarEntry.notification,
@@ -195,6 +197,9 @@ class AlulaStatusBar extends StatelessWidget {
     this.onLineEndingTap,
     this.languageLabel,
     this.onLanguageTap,
+    this.typeScriptVersion,
+    this.typeScriptServerPath,
+    this.onTypeScriptVersionTap,
     this.detectedLanguageTooltip,
     this.onDetectedLanguageTap,
     this.overtypeMode = false,
@@ -232,6 +237,9 @@ class AlulaStatusBar extends StatelessWidget {
   final VoidCallback? onLineEndingTap;
   final String? languageLabel;
   final VoidCallback? onLanguageTap;
+  final String? typeScriptVersion;
+  final String? typeScriptServerPath;
+  final VoidCallback? onTypeScriptVersionTap;
   final String? detectedLanguageTooltip;
   final VoidCallback? onDetectedLanguageTap;
   final bool overtypeMode;
@@ -419,6 +427,18 @@ class AlulaStatusBar extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
+                  ),
+                if (typeScriptVersion != null && onTypeScriptVersionTap != null)
+                  _StatusBarItem(
+                    itemKey: const ValueKey('status-typescript-version'),
+                    focusNode: focus?.entry(StatusBarEntry.typeScriptVersion),
+                    onTap: onTypeScriptVersionTap!,
+                    child: Tooltip(
+                      message: typeScriptServerPath ?? '选择 TypeScript 版本',
+                      child: Text('TS $typeScriptVersion',
+                          style: const TextStyle(
+                              fontSize: WorkbenchFontSizes.statusBar)),
                     ),
                   ),
                 if (detectedLanguageTooltip != null &&
