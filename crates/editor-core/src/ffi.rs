@@ -48,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 102;
+pub const ALULA_ABI_VERSION: u32 = 103;
 
 #[path = "ffi_tsserver.rs"]
 pub mod tsserver;
@@ -5829,7 +5829,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 102);
+        assert_eq!(alula_abi_version(), 103);
     }
 
     #[test]

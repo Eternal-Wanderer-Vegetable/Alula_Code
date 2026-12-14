@@ -1,9 +1,22 @@
 part of 'workbench_page.dart';
 
-typedef _LanguageServiceKey = ({String path, bool html});
+typedef _LanguageServiceKey = ({String path, WorkspaceLspFamily family});
+
+extension _LanguageServiceKeyProperties on _LanguageServiceKey {
+  bool get html => family == WorkspaceLspFamily.html;
+  bool get stylesheet => family == WorkspaceLspFamily.stylesheet;
+  String get label => switch (family) {
+        WorkspaceLspFamily.standard => 'rust-analyzer',
+        WorkspaceLspFamily.html => 'HTML',
+        WorkspaceLspFamily.stylesheet => 'CSS',
+      };
+}
 
 extension _WorkbenchHtml on _WorkbenchPageState {
-  List<String>? get _htmlServerCommand {
+  List<String>? get _htmlServerCommand =>
+      _bundledLanguageServerCommand('server.mjs');
+
+  List<String>? _bundledLanguageServerCommand(String entryPoint) {
     final runtime = _typescript._runtime;
     if (runtime == null) return null;
     final executable = File(Platform.resolvedExecutable).parent.path;
@@ -18,7 +31,7 @@ extension _WorkbenchHtml on _WorkbenchPageState {
         p.absolute('..', 'scripts', 'html-language-server'),
       ],
     ]) {
-      final script = p.join(dir, 'server.mjs');
+      final script = p.join(dir, entryPoint);
       if (File(script).existsSync() &&
           Directory(p.join(dir, 'node_modules')).existsSync()) {
         return [
@@ -36,9 +49,10 @@ extension _WorkbenchHtml on _WorkbenchPageState {
     }
   }
 
-  void _configureHtmlDocument(OpenDoc doc, {bool force = false}) {
-    final configuration = _currentExplorerSettings.configuration;
-    final settings = configuration.forResource(doc.uri);
+  List<Map<String, String>> _workspaceLanguageDataSources(
+    WorkspaceConfiguration configuration,
+    String setting,
+  ) {
     final sources = <({String base, String name})>{};
 
     void add(String base, Object? value) {
@@ -54,7 +68,7 @@ extension _WorkbenchHtml on _WorkbenchPageState {
     for (final root in roots.paths) {
       final layers = configuration
           .forResource(localFileUri(root))
-          .inspect('html.customData')
+          .inspect(setting)
           .layerValues;
       add(
           root,
@@ -69,10 +83,17 @@ extension _WorkbenchHtml on _WorkbenchPageState {
       }
     }
 
+    return [
+      for (final source in sources) {'base': source.base, 'name': source.name}
+    ];
+  }
+
+  void _configureHtmlDocument(OpenDoc doc, {bool force = false}) {
+    final configuration = _currentExplorerSettings.configuration;
+    final settings = configuration.forResource(doc.uri);
     final options = jsonEncode({
-      'customData': [
-        for (final source in sources) {'base': source.base, 'name': source.name}
-      ],
+      'customData':
+          _workspaceLanguageDataSources(configuration, 'html.customData'),
       'autoClosingTags': settings.getValue('html.autoClosingTags') == true,
       'validate': {
         'scripts': settings.getValue('html.validate.scripts') != false,

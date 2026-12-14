@@ -34,32 +34,59 @@ part 'alula_html.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 102;
+const int expectedAbiVersion = 103;
+
+enum WorkspaceLspFamily { standard, html, stylesheet }
+
+WorkspaceLspFamily _workspaceLspFamily(WorkspaceLspFamily? family, bool html) =>
+    family ?? (html ? WorkspaceLspFamily.html : WorkspaceLspFamily.standard);
+
+String _scopedWorkspaceRequest(
+  AlulaFfi ffi,
+  WorkspaceLspFamily family,
+  int id,
+  String root,
+  String request,
+) =>
+    switch (family) {
+      WorkspaceLspFamily.html => ffi.htmlWorkspaceJson(id, root, request),
+      WorkspaceLspFamily.stylesheet =>
+        ffi.stylesheetWorkspaceJson(id, root, request),
+      WorkspaceLspFamily.standard =>
+        throw ArgumentError.value(family, 'family', 'Expected a scoped service'),
+    };
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
   String root,
   List<String> command, {
   bool html = false,
+  WorkspaceLspFamily? family,
 }) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
-      final result = html
-          ? ffi.htmlWorkspaceJson(
-              documentId, root, jsonEncode({'action': 'start', 'command': command}))
-          : ffi.lspStartJson(documentId, root, jsonEncode(command));
+      final service = _workspaceLspFamily(family, html);
+      final result = service == WorkspaceLspFamily.standard
+          ? ffi.lspStartJson(documentId, root, jsonEncode(command))
+          : _scopedWorkspaceRequest(ffi, service, documentId, root,
+              jsonEncode({'action': 'start', 'command': command}));
       _check(result);
       return (jsonDecode(result) as Map<String, Object?>)['attached'] == true;
     });
 
-Future<void> stopWorkspaceLanguageService(String root, {bool html = false}) =>
+Future<void> stopWorkspaceLanguageService(
+  String root, {
+  bool html = false,
+  WorkspaceLspFamily? family,
+}) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
-      _check(html
-          ? ffi.htmlWorkspaceJson(0, root, '{"action":"shutdown"}')
-          : ffi.lspShutdownWorkspaceJson(root));
+      final service = _workspaceLspFamily(family, html);
+      _check(service == WorkspaceLspFamily.standard
+          ? ffi.lspShutdownWorkspaceJson(root)
+          : _scopedWorkspaceRequest(ffi, service, 0, root, '{"action":"shutdown"}'));
     });
 
 typedef SyntaxViewRequest = ({
@@ -1058,18 +1085,31 @@ class AlulaLsp {
     _check(_core._ffi.lspShutdownWorkspaceJson(workspaceRoot));
   }
 
-  bool attachRunning(int id, String root, {bool html = false}) {
-    final result = html
-        ? _core._ffi.htmlWorkspaceJson(id, root, '{"action":"attach"}')
-        : _core._ffi.lspAttachRunningJson(id, root);
+  bool attachRunning(
+    int id,
+    String root, {
+    bool html = false,
+    WorkspaceLspFamily? family,
+  }) {
+    final service = _workspaceLspFamily(family, html);
+    final result = service == WorkspaceLspFamily.standard
+        ? _core._ffi.lspAttachRunningJson(id, root)
+        : _scopedWorkspaceRequest(
+            _core._ffi, service, id, root, '{"action":"attach"}');
     _check(result);
     return (jsonDecode(result) as Map<String, Object?>)['attached'] == true;
   }
 
-  ({String state, int retryAfterMs}) workspaceStatus(String root, {bool html = false}) {
-    final result = html
-        ? _core._ffi.htmlWorkspaceJson(0, root, '{"action":"status"}')
-        : _core._ffi.lspWorkspaceStatusJson(root);
+  ({String state, int retryAfterMs}) workspaceStatus(
+    String root, {
+    bool html = false,
+    WorkspaceLspFamily? family,
+  }) {
+    final selected = _workspaceLspFamily(family, html);
+    final result = selected == WorkspaceLspFamily.standard
+        ? _core._ffi.lspWorkspaceStatusJson(root)
+        : _scopedWorkspaceRequest(
+            _core._ffi, selected, 0, root, '{"action":"status"}');
     _check(result);
     final service = (jsonDecode(result) as Map<String, Object?>)['service']!
         as Map<String, Object?>;

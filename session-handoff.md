@@ -4,9 +4,14 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-13 的 #441 接通 CSS、SCSS、LESS 样式服务，ABI 103。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-css.md)
+
+- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 核对 #442 的前置。
+- 关键入口为 scripts/html-language-server/stylesheet_server.mjs、app/lib/workbench/workbench_stylesheet.dart 和 crates/editor-core/src/ffi_html.rs。
+
 P08 / LNG-12 的 #440 接通 HTML 内嵌样式与脚本的原文映射、诊断和颜色。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-embed.md)
 
-- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 核对 #441 的前置。
+- #440 已由 [PR #530](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/530) 合入并关闭。
 - 关键入口为 scripts/html-language-server/server.mjs、embedded_regions.mjs 和 app/lib/workbench/workbench_html.dart。
 
 P08 / LNG-12 的 #439 接通 HTML 配对编辑、闭合与格式化，ABI 102。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-htmledit.md)
@@ -1285,6 +1290,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #441 的 macOS 桌面、ARM64 实机、同负载 Release 内存和完整 lint 组合待复验。
+
 - #440 的 macOS 桌面、ARM64 实机、同负载 Release 内存及完整 TypeScript 语义矩阵待复验。
 
 - #439 的 macOS 桌面、ARM64 和同负载 Release 内存待复验。
@@ -1817,7 +1824,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #440 合并及关闭后从最新 main 核对 #441 的直接前置。
+- 核对 #441 合并及关闭后从最新 main 核对 #442 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

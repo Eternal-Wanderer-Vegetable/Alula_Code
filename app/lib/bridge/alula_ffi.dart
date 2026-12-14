@@ -1155,6 +1155,14 @@ class AlulaFfi {
   late final _htmlConfigure = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
       Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_html_configure');
+  late final _stylesheetWorkspace = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>)>(
+      'alula_lsp_stylesheet_workspace');
+  late final _stylesheetConfigure = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>)>(
+      'alula_lsp_stylesheet_configure');
   late final _documentLinks = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64, Uint64),
       Pointer<Utf8> Function(int, int)>('alula_lsp_document_links');
@@ -1166,21 +1174,42 @@ class AlulaFfi {
   String htmlEditingJson(int id, int version, int offset, int operation) =>
       _takeJson(_htmlEditing(id, version, offset, operation));
 
-  String htmlWorkspaceJson(int id, String root, String request) {
+  String htmlWorkspaceJson(int id, String root, String request) =>
+      _scopedWorkspaceJson(_htmlWorkspace, id, root, request);
+
+  String stylesheetWorkspaceJson(int id, String root, String request) =>
+      _scopedWorkspaceJson(_stylesheetWorkspace, id, root, request);
+
+  String _scopedWorkspaceJson(
+    Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>) call,
+    int id,
+    String root,
+    String request,
+  ) {
     final rootPointer = root.toNativeUtf8();
     final requestPointer = request.toNativeUtf8();
     try {
-      return _takeJson(_htmlWorkspace(id, rootPointer, requestPointer));
+      return _takeJson(call(id, rootPointer, requestPointer));
     } finally {
       malloc.free(rootPointer);
       malloc.free(requestPointer);
     }
   }
 
-  String htmlConfigureJson(int id, String settings) {
+  String htmlConfigureJson(int id, String settings) =>
+      _scopedConfigureJson(_htmlConfigure, id, settings);
+
+  String stylesheetConfigureJson(int id, String settings) =>
+      _scopedConfigureJson(_stylesheetConfigure, id, settings);
+
+  String _scopedConfigureJson(
+    Pointer<Utf8> Function(int, Pointer<Utf8>) call,
+    int id,
+    String settings,
+  ) {
     final pointer = settings.toNativeUtf8();
     try {
-      return _takeJson(_htmlConfigure(id, pointer));
+      return _takeJson(call(id, pointer));
     } finally {
       malloc.free(pointer);
     }

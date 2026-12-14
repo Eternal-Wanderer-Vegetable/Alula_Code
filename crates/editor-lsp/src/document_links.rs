@@ -24,10 +24,19 @@ pub struct DocumentLinkOffset {
 
 impl LspServer {
     pub fn configure_html_document(&self, uri: &str, settings: Value) -> Result<(), String> {
+        self.configure_document_language(uri, "html", settings)
+    }
+
+    pub fn configure_document_language(
+        &self,
+        uri: &str,
+        section: &str,
+        settings: Value,
+    ) -> Result<(), String> {
         self.send_message(&json!({
             "jsonrpc": "2.0",
             "method": "workspace/didChangeConfiguration",
-            "params": {"settings": {"uri": normalize_uri(uri), "html": settings}}
+            "params": {"settings": {"uri": normalize_uri(uri), (section): settings}}
         }))
     }
 
