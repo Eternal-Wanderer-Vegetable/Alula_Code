@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-10 / feat-030 配置项目与推断工程（Issue #427）
+
+- ABI 90 接通 tsconfig、jsconfig、推断编译选项、项目跳转和工作区根重载。真实双根夹具验证路径映射、配置创建删除修改、未保存文本与可定位错误。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-project.md)
+
 ### P08 LNG-10 / feat-030 随附运行时与原生 tsserver（Issue #426）
 
 - ABI 89 锁定 TypeScript 6.0.3 和 Node.js 24.22.1；Windows 核对四种脚本、Unicode 原生编辑、请求取消、崩溃恢复、重启、日志和回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ts.md)

@@ -206,3 +206,264 @@ fn bundled_native_protocol_replays_unicode_documents_after_exit() {
         .iter()
         .any(|entry| entry["command"] == "close"));
 }
+
+fn project_reply(doc: &Document, version: u64, command: &str, arguments: Value) -> Value {
+    let (generation, seq) = request(doc, version, command, arguments);
+    wait(|| {
+        let result = reply(alula_tsserver_poll(doc.0, generation, version, seq));
+        if result["result"]["status"] == "pending" {
+            return None;
+        }
+        assert_eq!(result["result"]["status"], "completed", "{result}");
+        let response = &result["result"]["response"];
+        assert_eq!(response["request_seq"], seq, "{response}");
+        assert_eq!(response["success"], true, "{response}");
+        Some(response["body"].clone())
+    })
+}
+
+fn project_info(doc: &Document, version: u64) -> Value {
+    project_reply(
+        doc,
+        version,
+        "projectInfo",
+        json!({"needDefaultConfiguredProjectInfo":true,"needFileNameList":true}),
+    )
+}
+
+fn project_path(path: &Path) -> String {
+    path.to_str().unwrap().replace('\\', "/")
+}
+
+fn project_doc(
+    id: u64,
+    owner: u64,
+    root: &Path,
+    file: &Path,
+    language: &str,
+    text: &str,
+) -> (Document, u64, Value) {
+    std::fs::write(file, text).unwrap();
+    let doc = Document(id);
+    let contents = CString::new(text).unwrap();
+    let version = reply(unsafe { ffi::alula_doc_open(id, contents.as_ptr()) })["version"]
+        .as_u64()
+        .unwrap();
+    let status = attach(&doc, owner, root, file, language);
+    (doc, version, status)
+}
+
+fn write_config(path: &Path, content: Value) {
+    std::fs::write(path, serde_json::to_vec_pretty(&content).unwrap()).unwrap();
+}
+
+#[test]
+#[ignore = "requires scripts/install_tsserver.py"]
+fn native_projects_use_nested_configs_and_isolate_reload_between_roots() {
+    let fixture = tempfile::tempdir().unwrap();
+    let left = fixture.path().join("左边😀");
+    let right = fixture.path().join("右边");
+    let app = left.join("packages/app");
+    let library = left.join("packages/library");
+    let right_source = right.join("src");
+    for dir in [&app, &library, &right_source] {
+        std::fs::create_dir_all(dir).unwrap();
+    }
+    write_config(
+        &fixture.path().join("tsconfig.json"),
+        json!({"compilerOptions":{"checkJs":true},"include":["**/*.js"]}),
+    );
+    write_config(
+        &left.join("base.json"),
+        json!({"compilerOptions":{
+            "strict":true,"baseUrl":".","ignoreDeprecations":"6.0",
+            "paths":{"@library":["./packages/library/index.ts"]},
+        }}),
+    );
+    write_config(
+        &left.join("tsconfig.json"),
+        json!({"files":[],"references":[{"path":"./packages/app"},{"path":"./packages/library"}]}),
+    );
+    let library_file = library.join("index.ts");
+    std::fs::write(&library_file, "export const answer = 42;\n").unwrap();
+    write_config(
+        &library.join("tsconfig.json"),
+        json!({"compilerOptions":{"composite":true},"include":["index.ts"]}),
+    );
+    let app_config = app.join("tsconfig.json");
+    let app_options = json!({
+        "extends":"../../base.json","compilerOptions":{"composite":true},
+        "include":["*.ts"],"exclude":["excluded.ts"],"references":[{"path":"../library"}],
+    });
+    write_config(&app_config, app_options.clone());
+    let right_config = right.join("jsconfig.json");
+    write_config(
+        &right_config,
+        json!({"compilerOptions":{"checkJs":true},"include":["src/**/*.js"]}),
+    );
+
+    let owner = alula_tsserver_new_owner();
+    let source = "/* 😀 */ import { answer } from \"@library\";\r\nanswer;\r\n";
+    let (app_doc, version, app_status) = project_doc(
+        427_001,
+        owner,
+        &left,
+        &app.join("入口.ts"),
+        "typescript",
+        source,
+    );
+    let (excluded, excluded_version, _) = project_doc(
+        427_002,
+        owner,
+        &left,
+        &app.join("excluded.ts"),
+        "typescript",
+        "export {};\n",
+    );
+    let (managed_js, managed_version, right_status) = project_doc(
+        427_003,
+        owner,
+        &right,
+        &right_source.join("managed.js"),
+        "javascript",
+        "export {};\n",
+    );
+    let (loose_js, loose_version, _) = project_doc(
+        427_004,
+        owner,
+        &right,
+        &right.join("松散.js"),
+        "javascript",
+        "const loose = 1;\nloose.missing;\n",
+    );
+    assert_ne!(app_status["pid"], right_status["pid"]);
+    let app_info = project_info(&app_doc, version);
+    assert_eq!(app_info["configFileName"], project_path(&app_config));
+    assert_eq!(
+        project_info(&managed_js, managed_version)["configFileName"],
+        project_path(&right_config)
+    );
+    for info in [
+        project_info(&excluded, excluded_version),
+        project_info(&loose_js, loose_version),
+    ] {
+        assert!(
+            info["configFileName"]
+                .as_str()
+                .unwrap()
+                .starts_with("/dev/null/"),
+            "{info}"
+        );
+    }
+    let mapped = project_reply(
+        &app_doc,
+        version,
+        "definition",
+        json!({"line":2,"offset":1}),
+    );
+    assert_eq!(mapped[0]["file"], project_path(&library_file), "{mapped}");
+
+    let set_check_js = |enabled| {
+        let options = encoded(json!({"checkJs":enabled,"strict":true}));
+        reply(unsafe { alula_tsserver_configure_inferred(loose_js.0, options.as_ptr()) });
+        project_reply(
+            &loose_js,
+            loose_version,
+            "semanticDiagnosticsSync",
+            json!({}),
+        )
+    };
+    let enabled = set_check_js(true);
+    assert!(
+        enabled
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| item["code"] == 2339),
+        "{enabled}"
+    );
+    assert!(set_check_js(false).as_array().unwrap().is_empty());
+
+    let input = encoded(json!([{
+        "type":"insert", "offset_utf16":source.encode_utf16().count(),
+        "text":"const retained = \"未保存😀\";\r\nretained;\r\n",
+    }]));
+    let version = reply(unsafe { ffi::alula_doc_apply(app_doc.0, version, input.as_ptr()) })
+        ["version"]
+        .as_u64()
+        .unwrap();
+    let retained = || {
+        let hover = project_reply(&app_doc, version, "quickinfo", json!({"line":4,"offset":1}));
+        assert!(
+            hover["displayString"]
+                .as_str()
+                .unwrap()
+                .contains("未保存😀"),
+            "{hover}"
+        );
+    };
+
+    write_config(
+        &app_config,
+        json!({"compilerOptions":{"madeUpOption":true},"include":["*.ts"],"exclude":["excluded.ts"]}),
+    );
+    project_reply(&app_doc, version, "reloadProjects", json!({}));
+    let streamed = reply(alula_tsserver_take_events(app_doc.0));
+    assert!(streamed["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|event| event["event"] == "configFileDiag"));
+    let events = reply(alula_tsserver_config_events(app_doc.0));
+    let diagnostic = events["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .find(|event| event["configFile"] == project_path(&app_config))
+        .unwrap()["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|problem| problem["code"] == 5023)
+        .unwrap();
+    assert_eq!(diagnostic["fileName"], project_path(&app_config));
+    assert!(diagnostic["start"]["line"].as_u64().unwrap() > 0);
+    assert!(diagnostic["start"]["offset"].as_u64().unwrap() > 0);
+    retained();
+
+    std::fs::remove_file(&app_config).unwrap();
+    project_reply(&app_doc, version, "reloadProjects", json!({}));
+    let inferred = project_info(&app_doc, version);
+    assert!(
+        inferred["configFileName"]
+            .as_str()
+            .unwrap()
+            .starts_with("/dev/null/"),
+        "{inferred}"
+    );
+    retained();
+
+    write_config(&app_config, app_options);
+    project_reply(&app_doc, version, "reloadProjects", json!({}));
+    assert_eq!(
+        project_info(&app_doc, version)["configFileName"],
+        project_path(&app_config)
+    );
+    retained();
+    assert_eq!(
+        project_info(&managed_js, managed_version)["configFileName"],
+        project_path(&right_config)
+    );
+    let remote = reply(alula_tsserver_trace(managed_js.0));
+    assert!(remote["trace"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|item| item["command"] != "reloadProjects"));
+    assert_eq!(
+        reply(alula_tsserver_status(managed_js.0))["status"]["generation"],
+        right_status["generation"]
+    );
+    println!("nested configuration, path mapping to {library_file:?}, inferred JS, reload, and TS5023 at {}", diagnostic["start"]);
+}

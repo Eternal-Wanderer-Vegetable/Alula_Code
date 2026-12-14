@@ -9,6 +9,8 @@ final class _WorkbenchTypeScript {
   final _recoveredRoots = <String>{};
   final _stoppedRoots = <String>{};
   final _restarting = <String>{};
+  final _projectOptions = <String, Map<String, Object?>>{};
+  final _projectNotices = <String, int>{};
   int? _owner;
   int _epoch = 0;
   bool _dirty = false;
@@ -90,14 +92,18 @@ final class _WorkbenchTypeScript {
       final runtime = _runtime;
       if (runtime == null) continue;
       final owner = _owner ??= bridge.newOwner();
+      final compilerOptions = _inferredCompilerOptions();
       final epoch = _epoch;
       for (final entry in wanted.entries) {
         if (epoch != _epoch || _dirty) break;
         final id = entry.key;
         final binding = entry.value;
-        if (_attached.containsKey(id) ||
-            _restarting.contains(binding.root) ||
+        if (_restarting.contains(binding.root) ||
             _stoppedRoots.contains(binding.root)) {
+          continue;
+        }
+        if (_attached.containsKey(id)) {
+          _configureProject(bridge, id, binding.root, compilerOptions);
           continue;
         }
         try {
@@ -107,7 +113,12 @@ final class _WorkbenchTypeScript {
             binding,
             runtime,
           );
-          if (epoch != _epoch || _dirty || !_available) {
+          final current =
+              _workbench._allDocs.where((doc) => doc.id == id).firstOrNull;
+          if (epoch != _epoch ||
+              !_available ||
+              current == null ||
+              _binding(current) != binding) {
             bridge.detach(id);
             break;
           }
@@ -117,6 +128,7 @@ final class _WorkbenchTypeScript {
             break;
           }
           _watchExit(bridge, id, binding.root);
+          _configureProject(bridge, id, binding.root, compilerOptions);
         } on Exception catch (error) {
           debugPrint('TypeScript service could not attach: $error');
         }
@@ -149,12 +161,14 @@ final class _WorkbenchTypeScript {
     for (final entry in _attached.entries) {
       if (entry.value.root == root) {
         _watchExit(bridge, entry.key, root);
-        break;
+        return;
       }
     }
+    _forgetProject(root);
   }
 
   void _detachRoot(AlulaTypeScript bridge, String root) {
+    _forgetProject(root);
     _exits.remove(root)?.$2.close();
     for (final entry in _attached.entries.toList()) {
       if (entry.value.root == root) {
@@ -189,6 +203,10 @@ final class _WorkbenchTypeScript {
     _attached.clear();
     _recoveredRoots.clear();
     _stoppedRoots.clear();
+    for (final root in _projectNotices.keys.toList()) {
+      _forgetProject(root);
+    }
+    _projectOptions.clear();
   }
 
   Future<void> restart() async {

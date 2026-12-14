@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-10 的 #427 接通项目归属、配置文件跳转、推断编译选项与按根重载，ABI 90。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-project.md)
+
+- 核对 #427 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #428。
+- 关键入口为 crates/editor-tsserver/src/lib.rs、crates/editor-core/src/ffi_tsserver.rs、app/lib/workbench/workbench_typescript_projects.dart 和 crates/editor-core/tests/p08_tsserver.rs。
+
 P08 / LNG-10 的 #426 接通随附 TypeScript 原生协议与生命周期，ABI 89。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ts.md)
 
-- 核对 #426 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #427。
+- #426 已由 [PR #516](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/516) 合入并关闭。五种发布归档的运行时验证通过；发布预览复现既有语法目录摘要错误。[发布运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49248503107)
 - 关键入口为 crates/editor-tsserver/src/lib.rs、crates/editor-core/src/ffi_tsserver.rs、app/lib/workbench/workbench_typescript.dart 和 scripts/tsserver-runtime.lock.json。
 
 P08 / LNG-18 的 #425 接通诊断所有者、URI、版本及跨根分页，ABI 88。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-markers.md)
@@ -1729,7 +1734,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #426 合并及关闭后从最新 main 核对 #427 的直接前置。
+- 核对 #427 合并及关闭后从最新 main 核对 #428 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

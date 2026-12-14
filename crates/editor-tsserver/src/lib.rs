@@ -21,6 +21,8 @@ const MAX_QUEUE: usize = 16;
 const MAX_PENDING: usize = 32;
 const MAX_TRACE: usize = 128;
 const MAX_EVENT_BYTES: usize = 1024 * 1024;
+const MAX_CONFIGURATION_EVENTS: usize = 32;
+const MAX_CONFIGURATION_EVENT_BYTES: usize = 256 * 1024;
 const MAX_EXIT_SUBSCRIPTIONS: usize = 8;
 const MAX_HEADER_BYTES: u64 = 8192;
 const MAX_REQUEST_AGE: Duration = Duration::from_secs(12);
@@ -85,6 +87,8 @@ struct Protocol {
     trace: VecDeque<Value>,
     events: VecDeque<(usize, Value)>,
     event_bytes: usize,
+    configuration_events: VecDeque<(usize, Value)>,
+    configuration_event_bytes: usize,
 }
 
 impl Protocol {
@@ -99,6 +103,9 @@ impl Protocol {
         if length > MAX_EVENT_BYTES {
             return;
         }
+        if event["event"] == "configFileDiag" {
+            self.remember_configuration_event(&event["body"], length);
+        }
         while self.events.len() >= MAX_TRACE || self.event_bytes + length > MAX_EVENT_BYTES {
             if let Some((bytes, _)) = self.events.pop_front() {
                 self.event_bytes -= bytes;
@@ -106,6 +113,31 @@ impl Protocol {
         }
         self.events.push_back((length, event));
         self.event_bytes += length;
+    }
+
+    fn remember_configuration_event(&mut self, body: &Value, length: usize) {
+        let Some(path) = body["configFile"].as_str() else {
+            return;
+        };
+        if let Some(index) = self
+            .configuration_events
+            .iter()
+            .position(|(_, event)| event["configFile"] == path)
+        {
+            let (old, _) = self.configuration_events.remove(index).unwrap();
+            self.configuration_event_bytes -= old;
+        }
+        if length > MAX_CONFIGURATION_EVENT_BYTES {
+            return;
+        }
+        while self.configuration_events.len() >= MAX_CONFIGURATION_EVENTS
+            || self.configuration_event_bytes + length > MAX_CONFIGURATION_EVENT_BYTES
+        {
+            let (old, _) = self.configuration_events.pop_front().unwrap();
+            self.configuration_event_bytes -= old;
+        }
+        self.configuration_events.push_back((length, body.clone()));
+        self.configuration_event_bytes += length;
     }
 }
 
@@ -314,6 +346,32 @@ impl TsServer {
         let mut protocol = self.shared.lock();
         protocol.event_bytes = 0;
         protocol.events.drain(..).map(|(_, event)| event).collect()
+    }
+
+    pub fn configuration_events(&self) -> Vec<Value> {
+        self.shared
+            .lock()
+            .configuration_events
+            .iter()
+            .map(|(_, event)| event.clone())
+            .collect()
+    }
+
+    pub fn configure_inferred_project(
+        &self,
+        options: serde_json::Map<String, Value>,
+    ) -> Result<(), String> {
+        #[cfg(windows)]
+        let root = self.root.replace('\\', "/");
+        #[cfg(not(windows))]
+        let root = &self.root;
+        self.send(
+            "compilerOptionsForInferredProjects",
+            json!({"options":options,"projectRootPath":root}),
+            false,
+            None,
+        )?;
+        Ok(())
     }
 
     fn send(
