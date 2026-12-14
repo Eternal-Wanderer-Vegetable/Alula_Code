@@ -69,6 +69,14 @@ final class AlulaTypeScript {
       (_typeScriptReply(_ffi.takeEvents(id))['events'] as List<Object?>)
           .cast<Map<String, Object?>>();
 
+  List<Map<String, Object?>> configurationEvents(int id) =>
+      (_typeScriptReply(_ffi.configurationEvents(id))['events']
+              as List<Object?>)
+          .cast<Map<String, Object?>>();
+
+  void configureInferredProject(int id, Map<String, Object?> options) =>
+      _check(_ffi.configureInferredProject(id, jsonEncode(options)));
+
   void detach(int id) => _check(_ffi.detach(id));
 
   TypeScriptExitSubscription? subscribeToExit(int id, void Function() onExit) {

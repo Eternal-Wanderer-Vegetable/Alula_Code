@@ -21,6 +21,9 @@ final class AlulaTsServerFfi {
   late final _status = _documentSymbol('alula_tsserver_status');
   late final _trace = _documentSymbol('alula_tsserver_trace');
   late final _events = _documentSymbol('alula_tsserver_take_events');
+  late final _configEvents = _documentSymbol('alula_tsserver_config_events');
+  late final _configureInferred =
+      _requestSymbol('alula_tsserver_configure_inferred');
   late final _poll = _ticketSymbol('alula_tsserver_poll');
   late final _cancel = _ticketSymbol('alula_tsserver_cancel');
 
@@ -60,6 +63,9 @@ final class AlulaTsServerFfi {
   String status(int id) => _take(_status(id));
   String trace(int id) => _take(_trace(id));
   String takeEvents(int id) => _take(_events(id));
+  String configurationEvents(int id) => _take(_configEvents(id));
+  String configureInferredProject(int id, String options) =>
+      _call(_configureInferred, id, options);
   String poll(int id, int generation, int version, int seq) =>
       _take(_poll(id, generation, version, seq));
   String cancel(int id, int generation, int version, int seq) =>

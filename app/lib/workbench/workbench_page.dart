@@ -255,6 +255,7 @@ import 'modal_editor.dart';
 import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
+part 'workbench_typescript_projects.dart';
 
 /// 语法 token 颜色（VS Code Dark+ 风格）。
 const Map<String, Color> _tokenColors = {
@@ -4528,6 +4529,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _typescript.restart, enablement: 'workspaceOpen');
     reg('typescript.openTsServerLog', 'TypeScript', '打开 TS 服务器日志',
         _typescript.openLog, enablement: 'workspaceOpen');
+    reg('typescript.goToProjectConfig', 'TypeScript', '转到项目配置',
+        _typescript.openProjectConfig, enablement: 'workspaceOpen');
+    reg('javascript.goToProjectConfig', 'JavaScript', '转到项目配置',
+        _typescript.openProjectConfig, enablement: 'workspaceOpen');
+    reg('typescript.reloadProjects', 'TypeScript', '重载项目',
+        _typescript.reloadProjects, enablement: 'workspaceOpen');
+    reg('javascript.reloadProjects', 'JavaScript', '重载项目',
+        _typescript.reloadProjects, enablement: 'workspaceOpen');
     reg('help.about', '帮助', '关于 Alula Code', () async => _showAbout());
     reg('workbench.action.welcome', '帮助', '欢迎', () async {
       if (_welcomeVisible) {
@@ -23120,6 +23129,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != null) {
       _refreshFileAssociations(previous.configuration, settings.configuration);
     }
+    _typescript.refresh();
     _scheduleLanguageDetection(_active);
     _applyZenConfiguration();
     _applyOpenEditorsSortConfiguration();

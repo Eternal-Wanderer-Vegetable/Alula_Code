@@ -127,6 +127,44 @@ pub extern "C" fn alula_tsserver_take_events(id: u64) -> *mut c_char {
     .unwrap_or_else(|_| failed("panic reading TypeScript events"))
 }
 
+#[no_mangle]
+pub extern "C" fn alula_tsserver_config_events(id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(service) = server(id) else {
+            return failed("no TypeScript service attached");
+        };
+        answer(json!({"ok":true,"events":service.configuration_events()}))
+    }))
+    .unwrap_or_else(|_| failed("panic reading TypeScript configuration events"))
+}
+
+/// # Safety
+/// The options must be a valid NUL-terminated UTF-8 string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_tsserver_configure_inferred(
+    id: u64,
+    options: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let input = match unsafe { read_c_str(options) } {
+            Ok(input) if input.len() <= 8 * 1024 => input,
+            Ok(_) => return failed("TypeScript compiler options exceed the argument budget"),
+            Err(error) => return error,
+        };
+        let Ok(options) = serde_json::from_str(input) else {
+            return failed("invalid TypeScript compiler options");
+        };
+        let Some(service) = server(id) else {
+            return failed("no TypeScript service attached");
+        };
+        match service.configure_inferred_project(options) {
+            Ok(()) => answer(json!({"ok":true})),
+            Err(error) => failed(error),
+        }
+    }))
+    .unwrap_or_else(|_| failed("panic configuring an inferred TypeScript project"))
+}
+
 /// # Safety
 /// The request must be a valid NUL-terminated UTF-8 string.
 #[no_mangle]
