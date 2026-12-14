@@ -47,7 +47,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 80;
+pub const ALULA_ABI_VERSION: u32 = 81;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -330,6 +330,16 @@ static PENDING_SEMANTIC_TOKENS: OnceLock<Mutex<HashMap<u64, PendingSemanticToken
 static PENDING_DEFINITIONS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_RENAME_PREPARES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_RENAMES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_CODE_ACTION_LISTS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
+    OnceLock::new();
+static PENDING_CODE_ACTION_PREPARES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
+    OnceLock::new();
+static PENDING_CODE_ACTION_COMMANDS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
+    OnceLock::new();
+
+#[path = "ffi_code_actions.rs"]
+mod code_actions;
+
 static PENDING_REFERENCES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_DOCUMENT_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_SIGNATURE_HELP: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
@@ -470,6 +480,9 @@ enum LocationQuery {
     Definition,
     RenamePrepare,
     RenameApply,
+    CodeActionList,
+    CodeActionPrepare,
+    CodeActionExecute,
     References,
     Hierarchy,
     DocumentSymbols,
@@ -503,6 +516,17 @@ impl LocationQuery {
                     .lock()
                     .unwrap_or_else(|poisoned| poisoned.into_inner())
             }
+            Self::CodeActionList | Self::CodeActionPrepare | Self::CodeActionExecute => {
+                let store = match self {
+                    Self::CodeActionList => &PENDING_CODE_ACTION_LISTS,
+                    Self::CodeActionPrepare => &PENDING_CODE_ACTION_PREPARES,
+                    _ => &PENDING_CODE_ACTION_COMMANDS,
+                };
+                store
+                    .get_or_init(|| Mutex::new(HashMap::new()))
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+            }
             Self::References => PENDING_REFERENCES
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
@@ -530,6 +554,9 @@ impl LocationQuery {
         match self {
             Self::Definition => "DefinitionFailed",
             Self::RenamePrepare | Self::RenameApply => "RenameFailed",
+            Self::CodeActionList | Self::CodeActionPrepare | Self::CodeActionExecute => {
+                "CodeActionFailed"
+            }
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
@@ -566,6 +593,9 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::SignatureHelp.cancel_matching(matches);
     LocationQuery::RenamePrepare.cancel_matching(matches);
     LocationQuery::RenameApply.cancel_matching(matches);
+    LocationQuery::CodeActionList.cancel_matching(matches);
+    LocationQuery::CodeActionPrepare.cancel_matching(matches);
+    LocationQuery::CodeActionExecute.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -579,6 +609,9 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::SignatureHelp.cancel_matching(matches);
     LocationQuery::RenamePrepare.cancel_matching(matches);
     LocationQuery::RenameApply.cancel_matching(matches);
+    LocationQuery::CodeActionList.cancel_matching(matches);
+    LocationQuery::CodeActionPrepare.cancel_matching(matches);
+    LocationQuery::CodeActionExecute.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -590,6 +623,9 @@ fn cancel_all_definitions() {
     LocationQuery::SignatureHelp.cancel_matching(|_| true);
     LocationQuery::RenamePrepare.cancel_matching(|_| true);
     LocationQuery::RenameApply.cancel_matching(|_| true);
+    LocationQuery::CodeActionList.cancel_matching(|_| true);
+    LocationQuery::CodeActionPrepare.cancel_matching(|_| true);
+    LocationQuery::CodeActionExecute.cancel_matching(|_| true);
     LocationQuery::Hover.cancel_matching(|_| true);
 }
 
@@ -3868,6 +3904,20 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     reply["unavailableCount"] = json!(received - targets.len());
                     reply["references"] = json!(targets);
                 }
+                LocationQuery::CodeActionList => {
+                    reply["actions"] = match pending.server.code_action_list(response) {
+                        Ok(actions) => actions,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    };
+                    reply["languageGeneration"] = json!(pending.language_generation);
+                }
+                LocationQuery::CodeActionPrepare => {
+                    reply["action"] = match pending.server.code_action_result(response) {
+                        Ok(action) => action,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    };
+                }
+                LocationQuery::CodeActionExecute => {}
                 LocationQuery::RenamePrepare => {
                     if response.is_null() {
                         reply["prepare"] = serde_json::Value::Null;
@@ -5480,7 +5530,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 80);
+        assert_eq!(alula_abi_version(), 81);
     }
 
     #[test]

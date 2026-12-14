@@ -396,6 +396,8 @@ fn main() {
     let symbol_navigation = option.as_deref() == Some(std::ffi::OsStr::new("symbol-navigation"));
     let mut symbol_root = String::new();
     let mut symbol_documents = HashMap::new();
+    let action_list = option.as_deref() == Some(std::ffi::OsStr::new("code-actions"));
+    let mut action_documents = HashMap::<String, String>::new();
     let rename_list = option.as_deref() == Some(std::ffi::OsStr::new("rename-list"));
     let reference_list = option.as_deref() == Some(std::ffi::OsStr::new("reference-list"));
     let navigation_list = option.as_deref() == Some(std::ffi::OsStr::new("navigation-list"));
@@ -463,6 +465,11 @@ fn main() {
                     "id": message["id"],
                     "result": {"capabilities": {
                         "textDocumentSync": 1,
+                        "codeActionProvider": if action_list {
+                            json!({"resolveProvider":true,"codeActionKinds":["quickfix","refactor","source"]})
+                        } else {
+                            json!(false)
+                        },
                         "renameProvider": if rename_list { json!({"prepareProvider":true}) } else { json!(false) },
                         "workspaceSymbolProvider": if symbol_navigation { json!({"resolveProvider":true}) } else { json!(true) },
                         "documentSymbolProvider": symbol_navigation,
@@ -471,7 +478,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -480,6 +487,8 @@ fn main() {
                         "hoverProvider": hover_list,
                         "executeCommandProvider": if apply_list {
                             json!({"commands":["alula.fixture.acceptCompletion"]})
+                        } else if action_list {
+                            json!({"commands":["alula.fixture.afterCodeAction","alula.fixture.failingAction","alula.fixture.sourceAction"]})
                         } else {
                             Value::Null
                         },
@@ -497,6 +506,99 @@ fn main() {
                         }
                     }},
                 }));
+            }
+            "textDocument/didOpen" | "textDocument/didChange" if action_list => {
+                trace(&trace_path, method);
+                let params = &message["params"];
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let text = if method == "textDocument/didOpen" {
+                    params["textDocument"]["text"].as_str()
+                } else {
+                    params["contentChanges"][0]["text"].as_str()
+                };
+                if let Some(text) = text {
+                    action_documents.insert(uri.to_owned(), text.to_owned());
+                }
+                let start = "fn test() { /* 😀 */ ".len() as u64;
+                send(
+                    json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{
+                        "uri":uri,
+                        "version":params["textDocument"]["version"],
+                        "diagnostics":[{
+                            "range":symbol_range(0,start,start+3),
+                            "severity":2,"message":"修复调用","source":"fixture","code":"FX01",
+                            "data":{"opaque":"diagnostic-ticket"}
+                        }]
+                    }}),
+                );
+            }
+            "textDocument/codeAction" if action_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let id = message["id"].clone();
+                let paused = params["range"]["start"]["line"] == 1;
+                let items = json!([
+                    {"title":"无法安全修复","kind":"quickfix","disabled":{"reason":"需要先导入类型"}},
+                    {"title":"解析失败的修复","kind":"quickfix"},
+                    {"title":"首选修复","kind":"quickfix","isPreferred":true,"data":{"operation":"fix","uri":uri}},
+                    {"title":"提取调用","kind":"refactor.extract","data":{"operation":"refactor","uri":uri}},
+                    {"title":"整理本文件","kind":"source.organizeImports",
+                        "command":{"title":"整理本文件","command":"alula.fixture.sourceAction","arguments":[uri]}}
+                ]);
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if paused {
+                        let release = trace_path.with_extension("action-release");
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "late code actions");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":items}));
+                });
+            }
+            "codeAction/resolve" if action_list => {
+                let mut action = message["params"].clone();
+                trace(&trace_path, &format!("{method} {action}"));
+                let id = &message["id"];
+                if action["title"] == "解析失败的修复" {
+                    send(
+                        json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":"无法解析修复"}}),
+                    );
+                    continue;
+                }
+                let operation = action["data"]["operation"].as_str().unwrap().to_owned();
+                let uri = action["data"]["uri"].as_str().unwrap().to_owned();
+                let start = "fn test() { /* 😀 */ ".len() as u64;
+                let (end, new_text, command) = if operation == "fix" {
+                    (start + 3, "good", "alula.fixture.afterCodeAction")
+                } else {
+                    (start + 4, "best", "alula.fixture.failingAction")
+                };
+                let mut changes = json!({});
+                changes[&uri] = json!([{
+                    "range":symbol_range(0,start,end),"newText":new_text
+                }]);
+                action["edit"] = json!({"changes":changes});
+                action["command"] = json!({"command":command,"title":new_text,"arguments":[uri]});
+                send(json!({"jsonrpc":"2.0","id":id,"result":action}));
+            }
+            "workspace/executeCommand" if action_list => {
+                let params = &message["params"];
+                let command = params["command"].as_str().unwrap();
+                let uri = params["arguments"][0].as_str().unwrap();
+                let text = action_documents.get(uri).map(String::as_str).unwrap_or("");
+                trace(&trace_path, &format!("{method} {command} {}", json!(text)));
+                let id = &message["id"];
+                if command == "alula.fixture.failingAction" {
+                    send(
+                        json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":"服务拒绝后续命令"}}),
+                    );
+                } else {
+                    send(json!({"jsonrpc":"2.0","id":id,"result":null}));
+                }
             }
             "textDocument/didOpen" if signature_list => {
                 trace(&trace_path, method);

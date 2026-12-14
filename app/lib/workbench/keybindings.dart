@@ -642,6 +642,9 @@ class KeybindingSet {
     'deleteWordRight': 'ctrl+delete',
     'view.panelCompletions': 'f2',
     'editor.action.rename': 'f2',
+    'editor.action.quickFix': 'ctrl+.',
+    'editor.action.refactor': 'ctrl+shift+r',
+    'editor.action.organizeImports': 'shift+alt+o',
     'view.panelSyntax': 'f3',
   };
 
@@ -694,6 +697,12 @@ class KeybindingSet {
     'editor.action.goToReferences': 'editorTextFocus',
     'editor.action.rename':
         'editorHasRenameProvider && editorTextFocus && !editorReadonly',
+    'editor.action.quickFix':
+        'editorHasCodeActionsProvider && editorTextFocus && !editorReadonly',
+    'editor.action.refactor':
+        'editorHasCodeActionsProvider && editorTextFocus && !editorReadonly',
+    'editor.action.organizeImports':
+        'editorHasCodeActionsProvider && editorTextFocus && !editorReadonly',
     'togglePeekWidgetFocus': 'peekWidgetVisible && editorTextFocus',
     'goToNextReference': 'referenceSearchVisible && editorTextFocus',
     'goToPreviousReference': 'referenceSearchVisible && editorTextFocus',
@@ -854,6 +863,7 @@ class KeybindingSet {
         result['workbench.files.action.compareWithClipboard'] = 'cmd+k c';
         result['workbench.files.action.compareWithSaved'] = 'cmd+k d';
         result['editor.action.pasteAs'] = 'cmd+shift+v';
+        result['editor.action.quickFix'] = 'cmd+.';
         result[focusOpenEditorsViewCommandId] = 'cmd+k e';
         result[copyFilePathCommandId] = 'cmd+alt+c';
         result[copyRelativeFilePathCommandId] = 'cmd+shift+alt+c';

@@ -19,6 +19,8 @@ use editor_buffer::TextBuffer;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, SupervisedChild};
 use serde::{Deserialize, Serialize};
 
+mod code_actions;
+pub use code_actions::MAX_CODE_ACTION_BYTES;
 mod completion;
 pub use completion::{completion_candidates, extract_completion_labels, CompletionTrigger};
 mod connection;
@@ -68,6 +70,8 @@ pub struct Diagnostic {
     pub source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub code: Option<DiagnosticCode>,
+    #[serde(skip)]
+    action_data: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -422,6 +426,18 @@ impl DiagnosticCache {
         }
     }
 
+    fn for_code_action(&self, uri: &str, version: i64) -> impl Iterator<Item = &Diagnostic> {
+        self.by_uri
+            .get(uri)
+            .into_iter()
+            .flatten()
+            .filter(move |diagnostic| {
+                diagnostic
+                    .document_version
+                    .is_none_or(|cached| cached == version)
+            })
+    }
+
     fn discard(&mut self, uri: &str) {
         if self.by_uri.remove(uri).is_some() && uri.starts_with("file://") {
             self.advance_revision();
@@ -773,6 +789,16 @@ impl LspServer {
                 }
             },
         });
+        params["capabilities"]["textDocument"]["codeAction"] = serde_json::json!({
+            "codeActionLiteralSupport": {"codeActionKind":{"valueSet":code_actions::CODE_ACTION_KINDS}},
+            "isPreferredSupport": true,
+            "disabledSupport": true,
+            "dataSupport": true,
+            "resolveSupport": {"properties":["edit", "command"]},
+            "honorsChangeAnnotations": true
+        });
+        params["capabilities"]["textDocument"]["publishDiagnostics"]["dataSupport"] =
+            serde_json::json!(true);
         params["capabilities"]["textDocument"]["rename"] = serde_json::json!({
             "prepareSupport": true,
             "prepareSupportDefaultBehavior": 1,
@@ -1266,6 +1292,15 @@ impl LspServer {
         command: &str,
         arguments: Vec<serde_json::Value>,
     ) -> Result<LspPendingRequest, String> {
+        self.send_language_command(command, arguments, false)
+    }
+
+    fn send_language_command(
+        &self,
+        command: &str,
+        arguments: Vec<serde_json::Value>,
+        report_server_errors: bool,
+    ) -> Result<LspPendingRequest, String> {
         let supported = self
             .shared
             .server_capabilities
@@ -1282,11 +1317,12 @@ impl LspServer {
             })
             .unwrap_or(false);
         if !supported {
-            return Err("Completion command was not advertised by the server".to_owned());
+            return Err("Language command was not advertised by the server".to_owned());
         }
-        self.request_async(
+        self.send_request(
             "workspace/executeCommand",
             serde_json::json!({"command": command, "arguments": arguments}),
+            report_server_errors,
         )
     }
 
@@ -1635,6 +1671,15 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                     continue;
                 }
             }
+            let mut action_data_budget = if shared
+                .documents
+                .lock()
+                .is_ok_and(|documents| documents.contains_key(&normalized_uri))
+            {
+                64 * 1024
+            } else {
+                0
+            };
             let mut resolver = positions::PositionResolver::new(&shared);
             let diags: Vec<Diagnostic> = params
                 .get("diagnostics")
@@ -1661,6 +1706,20 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                                     end: provided_end.unwrap_or(start),
                                 },
                             )?;
+                            let action_data = d
+                                .get("data")
+                                .filter(|value| {
+                                    if action_data_budget == 0 {
+                                        return false;
+                                    }
+                                    let size = value.to_string().len();
+                                    if size > action_data_budget.min(4096) {
+                                        return false;
+                                    }
+                                    action_data_budget -= size;
+                                    true
+                                })
+                                .cloned();
                             Some(Diagnostic {
                                 severity: d.get("severity").and_then(|v| v.as_u64()).unwrap_or(3)
                                     as u32,
@@ -1669,6 +1728,7 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
                                 end_line: provided_end.map(|_| converted.end.line),
                                 end_character: provided_end.map(|_| converted.end.character),
                                 document_version,
+                                action_data,
                                 message: d.get("message").and_then(|v| v.as_str())?.to_string(),
                                 source: d
                                     .get("source")
