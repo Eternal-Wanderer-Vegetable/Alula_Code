@@ -255,6 +255,7 @@ import 'modal_editor.dart';
 import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
+part 'workbench_typescript_completion.dart';
 part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_navigation.dart';
 part 'workbench_typescript_projects.dart';
@@ -31065,14 +31066,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : null;
     final text = insert?.text;
     final typedCharacter = text != null && text.runes.length == 1;
-    final provider = doc.lspAttached && typedCharacter
+    final nativeTypeScript = _typescript.supportsNavigation(doc);
+    final provider = !nativeTypeScript && doc.lspAttached && typedCharacter
         ? doc.doc.core.lsp.completionProvider(doc.id)
         : null;
     final triggers =
         options.triggerCharacters &&
         typedCharacter &&
         insert!.offsetUtf16 + text.length == position.caret &&
-        provider?.characters.contains(text) == true;
+        (nativeTypeScript
+            ? _typescript.triggersCompletion(doc, position, text)
+            : provider?.characters.contains(text) == true);
     final session = _suggestSessionFor(doc, position);
     final continuing = identical(previous, session);
     _suggestTimer?.cancel();
@@ -31087,7 +31091,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final refreshVersionedEdits = continuing &&
         session.loaded &&
         session.lspVersion != doc.doc.version &&
-        session.items.any(hasVersionedCompletionEdit);
+        (session.typeScript != null ||
+            session.items.any(hasVersionedCompletionEdit));
     if (continuing &&
         session.loaded &&
         !session.incomplete &&
@@ -31120,7 +31125,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       return;
     }
-    final hasQuickSource = provider?.supported == true ||
+    final hasQuickSource = nativeTypeScript || provider?.supported == true ||
         options.allowsDocumentWords ||
         options.allowsSnippets;
     if ((continuing && session.manual) ||
@@ -31210,11 +31215,26 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     session.requestCaret = position.caret;
     final doc = session.editor;
     final version = doc.doc.version;
-    bool current() =>
+    bool editorCurrent() =>
         _isCurrentSuggestSession(session) &&
         serial == _completionRequestSerial &&
         doc.doc.version == version &&
         _suggestPosition(doc) == position;
+    final attaching = _typescript._refreshing;
+    if (attaching != null &&
+        _typescript._binding(doc) != null &&
+        !_typescript.supportsNavigation(doc)) {
+      await attaching;
+    }
+    if (!editorCurrent()) {
+      if (session.pendingRequest == serial) session.pendingRequest = null;
+      return;
+    }
+    final typeScript = _typescript.completionSource(doc);
+    bool current() =>
+        editorCurrent() &&
+        (typeScript == null ||
+            _typescript.completionSourceIsCurrent(doc, typeScript));
     final local = options.allowsSnippets
         ? session.localRequest ??= _readSuggestSnippets(doc, session.language)
         : Future.value(const <SuggestCandidate>[]);
@@ -31237,19 +31257,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
 
-    final pending = requestLsp();
+    final pending = typeScript == null ? requestLsp() : null;
+    final native = typeScript == null
+        ? null
+        : _typescript.completions(
+            doc, typeScript, position.caret, version, trigger, triggerCharacter, current);
     final snippets = await local;
     final lsp = await pending;
+    final ts = await native;
     if (session.pendingRequest == serial) session.pendingRequest = null;
     if (!current()) return;
     if (lsp != null && lsp.version != version) return;
+    if (typeScript != null || session.typeScript != null) {
+      session.resolved.clear();
+      session.typeScriptDetails.clear();
+    }
     session
       ..loaded = true
-      ..incomplete = lsp?.isIncomplete ?? false
-      ..lspVersion = lsp?.version
+      ..incomplete = ts?.incomplete ?? lsp?.isIncomplete ?? false
+      ..lspVersion = typeScript == null ? lsp?.version : version
       ..lspGeneration = lsp?.languageGeneration
       ..canResolve = lsp?.canResolve ?? false
-      ..items = [...?lsp?.candidates.map(SuggestCandidate.lsp), ...snippets];
+      ..typeScript = typeScript
+      ..items = [
+        ...?ts?.entries.map(SuggestCandidate.typeScript),
+        ...?lsp?.candidates.map(SuggestCandidate.lsp),
+        ...snippets,
+      ];
     _showSuggestionRows(session, position, options, trigger);
   }
 
@@ -31417,11 +31451,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     final version = session.editor.doc.version;
     final serial = _completionRequestSerial;
+    final typeScript = session.typeScript;
     bool current() =>
         _isCurrentSuggestSession(session) &&
         serial == _completionRequestSerial &&
         session.editor.doc.version == version &&
         _suggestPosition(session.editor) == position &&
+        (typeScript == null ||
+            _typescript.completionSourceIsCurrent(session.editor, typeScript)) &&
         (sources.isEmpty ||
             _suggestWordSourcesCurrent(
               _suggestWordDocuments(session, options),
@@ -31536,6 +31573,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _canShowSuggestionDetails(SuggestCandidate item) =>
       item.detail?.isNotEmpty == true ||
       item.metadata['documentation'] != null ||
+      item.typeScript != null ||
       (item.isLsp && _activeSuggestSession?.canResolve == true);
 
   bool _toggleSuggestionDetails() {
@@ -31552,12 +31590,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final item = _focusedSuggestion();
     final version = session.lspVersion;
     final generation = session.lspGeneration;
+    final entry = item?.typeScript;
+    final typeScript = session.typeScript;
+    final native = entry != null && typeScript != null;
     final canResolve =
         item != null &&
-        item.isLsp &&
-        session.canResolve &&
+        (native || (item.isLsp && session.canResolve && generation != null)) &&
         version != null &&
-        generation != null &&
         session.editor.doc.version == version;
     if (canResolve && identical(session.resolving, item)) return;
     final serial = ++session.resolveSerial;
@@ -31569,17 +31608,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         session.resolveSerial == serial &&
         identical(_focusedSuggestion(), item) &&
         session.editor.doc.version == version &&
+        (typeScript == null ||
+            _typescript.completionSourceIsCurrent(session.editor, typeScript)) &&
         session.lspGeneration == generation;
     unawaited(() async {
       CompletionDetails? details;
+      TypeScriptCompletionDetails? nativeDetails;
       try {
-        details = await session.editor.doc.core.lsp.resolveCompletion(
-          session.editor.id,
-          version,
-          generation,
-          item.metadata,
-          isCurrent: current,
-        );
+        if (native) {
+          nativeDetails = await _typescript.resolveCompletion(
+            session.editor, typeScript, entry, _completionSnapshot!.position.caret,
+            version, current,
+          );
+          details = nativeDetails?.presentation;
+        } else {
+          details = await session.editor.doc.core.lsp.resolveCompletion(
+            session.editor.id,
+            version,
+            generation!,
+            item.metadata,
+            isCurrent: current,
+          );
+        }
       } on AlulaException {
         // The original item stays available when the provider cannot resolve it.
       }
@@ -31587,8 +31637,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() {
         session.resolving = null;
         final cache = session.resolved;
-        if (cache.length == 24) cache.remove(cache.keys.first);
+        if (cache.length == 24) {
+          session.typeScriptDetails.remove(cache.keys.first);
+          cache.remove(cache.keys.first);
+        }
         cache[item] = details;
+        if (nativeDetails != null) {
+          session.typeScriptDetails[item] = nativeDetails;
+        }
       });
     }());
   }
@@ -31625,7 +31681,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ) ==
               false ||
           characters is! List ||
-          !characters.contains(commitCharacter)) {
+          !characters.contains(commitCharacter) ||
+          (item.typeScript?.hasAction == true &&
+              _activeSuggestSession?.typeScriptDetails[item]?.additionalEdits == null)) {
         return false;
       }
     }
@@ -31722,6 +31780,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         generation == _quickOpenWorkspaceGeneration &&
         identical(active.inputWindow, window);
 
+    List<Map<String, Object?>>? nativeEdits;
+    String? nativeCall;
+    if (item.typeScript case final entry?) {
+      final source = session.typeScript;
+      if (source == null || !canApply()) return;
+      final call = source.completeFunctionCalls &&
+          commitCharacter == null &&
+          !entry.snippet &&
+          (entry.kind == 2 || entry.kind == 3);
+      if (entry.hasAction || call) {
+        if (entry.hasAction && !source.autoImports) return;
+        final details = session.typeScriptDetails[item] ??
+            await _typescript.resolveCompletion(
+              active, source, entry, position.caret, version, canApply,
+            );
+        if (_applyingSuggestion || !canApply()) return;
+        nativeEdits = details?.additionalEdits;
+        if (entry.hasAction && nativeEdits == null) {
+          setState(() => _statusDetail = '无法解析 TypeScript 导入编辑');
+          return;
+        }
+        if (call && details?.callSnippet != null &&
+            await _typescript.canInsertCall(active, position, version, canApply)) {
+          nativeCall = details!.callSnippet;
+        }
+        if (_applyingSuggestion || !canApply()) return;
+      }
+    }
     var accepted = false;
     _applyingSuggestion = true;
     try {
@@ -31735,6 +31821,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         fallback: (start: start, end: wordEnd),
         caret: position.caret,
         replace: replace,
+        nativeAdditionalEdits: nativeEdits,
       );
       void apply(String text, SnippetExpansion? expansion) {
         if (!canApply()) return;
@@ -31751,9 +31838,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         accepted = true;
       }
 
-      if (item.isSnippet) {
+      if (item.isSnippet || nativeCall != null) {
         await _insertSnippetTemplate(
-          edit.main.text,
+          nativeCall ?? edit.main.text,
           language: session.language,
           isSourceCurrent: canApply,
           replacementSelection: TextSelection(
@@ -60686,9 +60773,11 @@ class _EditorSuggestSession {
   int? lspVersion;
   int? lspGeneration;
   bool canResolve = false;
+  _TypeScriptSuggestSource? typeScript;
   int resolveSerial = 0;
   SuggestCandidate? resolving;
   final resolved = <SuggestCandidate, CompletionDetails?>{};
+  final typeScriptDetails = <SuggestCandidate, TypeScriptCompletionDetails>{};
   bool manual = false;
   bool loaded = false;
   bool incomplete = false;

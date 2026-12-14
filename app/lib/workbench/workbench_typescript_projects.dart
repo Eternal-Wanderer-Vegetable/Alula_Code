@@ -65,6 +65,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
     String command, {
     Map<String, Object?> arguments = const {},
     TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
+    TypeScriptCompletionOptions? completion,
     bool Function()? isCurrent,
   }) async {
     final bridge = _bridge;
@@ -88,6 +89,7 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
         version: version,
         arguments: arguments,
         workspaceSymbols: workspaceSymbols,
+        completion: completion,
       );
       final timer = Stopwatch()..start();
       while (timer.elapsed < const Duration(seconds: 8) &&

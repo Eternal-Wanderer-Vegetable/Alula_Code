@@ -26,10 +26,11 @@ import 'alula_merge.dart';
 
 part 'alula_tsserver.dart';
 part 'alula_tsserver_navigation.dart';
+part 'alula_tsserver_completion.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 94;
+const int expectedAbiVersion = 95;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,

@@ -15,6 +15,11 @@ typedef TypeScriptWorkspaceSymbolOptions = ({
 
 typedef TypeScriptRequest = ({int generation, int version, int seq});
 
+typedef TypeScriptCompletionOptions = ({
+  Map<String, Object?> preferences,
+  Map<String, Object?> formatOptions,
+});
+
 Map<String, Object?> _typeScriptReply(String raw) {
   _check(raw);
   return jsonDecode(raw) as Map<String, Object?>;
@@ -150,6 +155,7 @@ final class AlulaTypeScript {
     required int version,
     Map<String, Object?> arguments = const {},
     TypeScriptWorkspaceSymbolOptions? workspaceSymbols,
+    TypeScriptCompletionOptions? completion,
   }) {
     final result = _typeScriptReply(_ffi.start(
         id,
@@ -157,6 +163,11 @@ final class AlulaTypeScript {
           'version': version,
           'command': command,
           'arguments': arguments,
+          if (completion != null)
+            'completion_options': {
+              'preferences': completion.preferences,
+              'format_options': completion.formatOptions,
+            },
           if (workspaceSymbols != null)
             'workspace_symbol_options': {
               'all_projects': workspaceSymbols.allProjects,

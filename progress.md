@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-11 / feat-030 JS-TS 自动导入与路径补全（Issue #432）
+
+- ABI 95 接通真实候选和详情，验证重名来源、相对路径、别名、包导出、已有 import、类型导入、函数调用片段和单次撤销。关闭自动导入或继续编辑后复验无重复编辑。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsimport.md)
+
 ### P08 LNG-11 / feat-030 JS-TS 导航、悬浮和签名（Issue #431）
 
 - ABI 94 接通 tsserver 的位置与符号请求。复验路径别名、未保存调用、项目切换、焦点与返回历史，以及源定义降级。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsnav.md)

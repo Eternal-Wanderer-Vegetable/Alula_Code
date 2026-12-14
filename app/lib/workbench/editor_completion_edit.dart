@@ -17,7 +17,8 @@ class CompletionEdit {
   final CompletionCommand? command;
 }
 
-bool hasVersionedCompletionEdit(SuggestCandidate candidate) => const [
+bool hasVersionedCompletionEdit(SuggestCandidate candidate) =>
+    candidate.typeScript?.hasAction == true || const [
       'textEdit',
       'additionalTextEdits',
       'command'
@@ -30,6 +31,7 @@ CompletionEdit completionEdit(
   required CompletionRange fallback,
   required int caret,
   required bool replace,
+  List<Map<String, Object?>>? nativeAdditionalEdits,
 }) {
   int offset(Object? payload) {
     if (payload case {'line': final int line, 'character': final int column}
@@ -86,8 +88,8 @@ CompletionEdit completionEdit(
     }
   }
   final additional = <CompletionTextEdit>[];
-  if (metadata.containsKey('additionalTextEdits')) {
-    final edits = metadata['additionalTextEdits'];
+  if (nativeAdditionalEdits != null || metadata.containsKey('additionalTextEdits')) {
+    final edits = nativeAdditionalEdits ?? metadata['additionalTextEdits'];
     if (edits is! List || edits.length > 64) {
       throw const CompletionApplyException('附加补全编辑数量或格式无效');
     }
