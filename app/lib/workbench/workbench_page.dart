@@ -256,6 +256,7 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_typescript_projects.dart';
+part 'workbench_typescript_sdk.dart';
 
 /// 语法 token 颜色（VS Code Dark+ 风格）。
 const Map<String, Color> _tokenColors = {
@@ -4529,6 +4530,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _typescript.restart, enablement: 'workspaceOpen');
     reg('typescript.openTsServerLog', 'TypeScript', '打开 TS 服务器日志',
         _typescript.openLog, enablement: 'workspaceOpen');
+    reg('typescript.selectTypeScriptVersion', 'TypeScript', '选择 TypeScript 版本',
+        _typescript.pickSdk, enablement: 'workspaceOpen');
     reg('typescript.goToProjectConfig', 'TypeScript', '转到项目配置',
         _typescript.openProjectConfig, enablement: 'workspaceOpen');
     reg('javascript.goToProjectConfig', 'JavaScript', '转到项目配置',
@@ -36270,6 +36273,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String _languageStatusLabel(OpenDoc doc) =>
       _languageLabelFor(_documentLanguage(doc));
 
+  void _typeScriptSdkStatusChanged() {
+    if (mounted && !_disposing && !_closingWorkbenchWindow) setState(() {});
+  }
+
   String _languageLabelFor(String id) =>
       BundledLanguageAssociations.instance.modes
           .where((mode) => mode.id == id)
@@ -45954,6 +45961,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       null => null,
                     },
                     onLanguageTap: _active == null ? null : _pickDocumentLanguage,
+                    typeScriptVersion: _typescript.sdkFor(_active)?.version,
+                    typeScriptServerPath: _typescript.sdkFor(_active)?.serverPath,
+                    onTypeScriptVersionTap: () => unawaited(_typescript.pickSdk()),
                     detectedLanguageTooltip: switch (_visibleLanguageDetectionHint) {
                       final id? => '接受检测到的语言（${_languageLabelFor(id)}）${_sc(_detectLanguageCommandId)}',
                       null => null,

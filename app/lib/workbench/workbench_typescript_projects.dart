@@ -1,17 +1,23 @@
 part of 'workbench_page.dart';
 
 extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
-  Map<String, Object?> _inferredCompilerOptions() {
+  Map<String, Object?> _inferredCompilerOptions([String? version]) {
     final settings =
         _workbench._currentExplorerSettings.configuration.forResource();
     const prefix = 'js/ts.implicitProjectConfig.';
     final checkJs = settings.inspect('${prefix}checkJs');
+    final target = settings.inspect('${prefix}target');
+    final modern = _typeScriptAtLeast(version, 5, 4);
     return {
-      'module': settings.getValue('${prefix}module') ?? 'Preserve',
-      'moduleResolution': 'Bundler',
-      'target': settings.getValue('${prefix}target') ?? 'ES2022',
-      'jsx': 'react-jsx',
-      'allowImportingTsExtensions': true,
+      'module': settings.getValue('${prefix}module') ??
+          (modern ? 'Preserve' : 'ESNext'),
+      'moduleResolution': modern ? 'Bundler' : 'Node',
+      'target': target.source == ConfigurationLayer.defaults &&
+              !_typeScriptAtLeast(version, 5, 7)
+          ? 'ES2022'
+          : target.value ?? 'ES2022',
+      'jsx': _typeScriptAtLeast(version, 4, 1) ? 'react-jsx' : 'Preserve',
+      if (_typeScriptAtLeast(version, 5, 0)) 'allowImportingTsExtensions': true,
       if (checkJs.source != ConfigurationLayer.defaults &&
           checkJs.value is bool)
         'checkJs': checkJs.value,
@@ -148,7 +154,23 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
             .where((doc) => _binding(doc)?.root == root)
             .firstOrNull;
     if (doc == null) return;
-    final response = await _projectRequest(doc, 'reloadProjects');
+    final bridge = _bridge;
+    if (bridge == null) return;
+    await _refreshing;
+    if (!_available || _attached[doc.id]?.root != root) return;
+    try {
+      bridge.reloadProjects(doc.id);
+    } on AlulaException {
+      _projectMessage('项目重载失败，请重试。');
+      return;
+    }
+    // Older SDKs handle reloadProjects without an acknowledgement. The
+    // subsequent ordered query provides a response after the reload runs.
+    final response = await _projectRequest(
+      doc,
+      'projectInfo',
+      arguments: {'needFileNameList': false},
+    );
     if (!_available || _binding(doc)?.root != root) return;
     if (response == null) {
       _projectMessage('项目重载失败，请重试。');
@@ -178,9 +200,10 @@ extension _WorkbenchTypeScriptProjects on _WorkbenchTypeScript {
               await _workbench._openFileAndFocus(path);
               return;
             }
-            final options = _inferredCompilerOptions()
-              ..remove('allowNonTsExtensions')
-              ..remove('allowImportingTsExtensions');
+            final options =
+                _inferredCompilerOptions(_sdkStates[binding.root]?.version)
+                  ..remove('allowNonTsExtensions')
+                  ..remove('allowImportingTsExtensions');
             if (isJavaScript) options.remove('sourceMap');
             final content = const JsonEncoder.withIndent('  ').convert({
               'compilerOptions': options,

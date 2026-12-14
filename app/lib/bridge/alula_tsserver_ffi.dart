@@ -18,6 +18,7 @@ final class AlulaTsServerFfi {
   late final _start = _requestSymbol('alula_tsserver_request');
   late final _detach = _documentSymbol('alula_tsserver_detach');
   late final _stop = _documentSymbol('alula_tsserver_stop');
+  late final _reload = _documentSymbol('alula_tsserver_reload');
   late final _status = _documentSymbol('alula_tsserver_status');
   late final _trace = _documentSymbol('alula_tsserver_trace');
   late final _events = _documentSymbol('alula_tsserver_take_events');
@@ -60,6 +61,7 @@ final class AlulaTsServerFfi {
   String start(int id, String request) => _call(_start, id, request);
   String detach(int id) => _take(_detach(id));
   String stop(int id) => _take(_stop(id));
+  String reloadProjects(int id) => _take(_reload(id));
   String status(int id) => _take(_status(id));
   String trace(int id) => _take(_trace(id));
   String takeEvents(int id) => _take(_events(id));

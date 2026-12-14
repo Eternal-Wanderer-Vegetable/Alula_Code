@@ -11,6 +11,7 @@ struct Attach {
     file: String,
     language: String,
     runtime: String,
+    sdk_directory: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -63,10 +64,15 @@ pub unsafe extern "C" fn alula_tsserver_attach(id: u64, request: *const c_char) 
             &attach.root,
             &attach.file,
             Path::new(&attach.runtime),
+            attach.sdk_directory.as_deref().map(Path::new),
         ) {
             Ok(server) => server,
             Err(error) => return failed(error),
         };
+        if let Err(error) = server.confirm_protocol_version() {
+            server.shutdown();
+            return failed(error);
+        }
         let status = server.status();
         match registry_lock().attach_typescript(id, server, attach.file, kind) {
             Ok(()) => answer(json!({"ok":true,"status":status})),
@@ -95,6 +101,20 @@ pub extern "C" fn alula_tsserver_stop(id: u64) -> *mut c_char {
         answer(json!({"ok":true,"stopped":stopped}))
     }))
     .unwrap_or_else(|_| failed("panic stopping TypeScript workspace"))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_tsserver_reload(id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let Some(service) = server(id) else {
+            return failed("no TypeScript service attached");
+        };
+        match service.reload_projects() {
+            Ok(()) => answer(json!({"ok":true})),
+            Err(error) => failed(error),
+        }
+    }))
+    .unwrap_or_else(|_| failed("panic reloading TypeScript workspace projects"))
 }
 
 #[no_mangle]

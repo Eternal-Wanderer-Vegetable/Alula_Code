@@ -470,3 +470,101 @@ fn native_projects_use_nested_configs_and_isolate_reload_between_roots() {
     );
     println!("nested configuration, path mapping to {library_file:?}, inferred JS, reload, and TS5023 at {}", diagnostic["start"]);
 }
+
+#[test]
+#[ignore = "requires scripts/install_tsserver.py and scripts/install_tsserver_test_sdk.py"]
+fn native_workspace_sdk_switch_checks_the_reported_version_and_reaps_failed_startup() {
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path().join("SDK😀");
+    std::fs::create_dir(&root).unwrap();
+    write_config(
+        &root.join("tsconfig.json"),
+        json!({"compilerOptions":{"module":"Preserve"},"files":["main.ts"]}),
+    );
+    let owner = alula_tsserver_new_owner();
+    let file = root.join("main.ts");
+    let (doc, version, bundled) = project_doc(
+        428_001,
+        owner,
+        &root,
+        &file,
+        "typescript",
+        "export const value = 1;\n",
+    );
+    let sdk = std::path::absolute(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/native/tsserver-test-sdk/lib"),
+    )
+    .unwrap();
+    let runtime = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/native/tsserver");
+    let attach_options = |directory: &Path| {
+        encoded(json!({
+            "owner":owner,"root":root,"file":file,"language":"typescript","runtime":runtime,
+            "sdk_directory":directory,
+        }))
+    };
+    let published = |metadata: &Value| {
+        assert_eq!(
+            project_reply(&doc, version, "status", json!({}))["version"],
+            metadata["version"],
+        );
+        // Wait for the open request to build the project before reading diagnostics.
+        project_info(&doc, version);
+        let events = reply(alula_tsserver_config_events(doc.0));
+        events["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|event| event["diagnostics"].as_array())
+            .flatten()
+            .any(|diagnostic| diagnostic["code"] == 6046)
+    };
+    assert_eq!(bundled["version"], "6.0.3");
+    assert!(!published(&bundled));
+    let old_options = attach_options(&sdk);
+    // An active root cannot be silently rebound by a second attach.
+    let error = unsafe { alula_tsserver_attach(doc.0, old_options.as_ptr()) };
+    let text = unsafe { CStr::from_ptr(error) }
+        .to_string_lossy()
+        .into_owned();
+    unsafe { ffi::alula_string_free(error) };
+    assert!(
+        text.contains("close the current TypeScript SDK session"),
+        "{text}"
+    );
+    reply(alula_tsserver_detach(doc.0));
+    let historical =
+        reply(unsafe { alula_tsserver_attach(doc.0, old_options.as_ptr()) })["status"].clone();
+    assert_eq!(historical["version"], "5.3.3", "{historical}");
+    assert_eq!(
+        historical["serverPath"],
+        sdk.join("tsserver.js").to_str().unwrap()
+    );
+    assert_ne!(historical["pid"], bundled["pid"]);
+    assert!(published(&historical));
+    reply(alula_tsserver_detach(doc.0));
+
+    let broken_dir = root.join("broken/lib");
+    std::fs::create_dir_all(&broken_dir).unwrap();
+    write_config(
+        &root.join("broken/package.json"),
+        json!({"version":"5.3.3"}),
+    );
+    std::fs::write(broken_dir.join("tsserver.js"), "process.exit(17);").unwrap();
+    let broken_options = attach_options(&broken_dir);
+    let error = unsafe { alula_tsserver_attach(doc.0, broken_options.as_ptr()) };
+    let text = unsafe { CStr::from_ptr(error) }
+        .to_string_lossy()
+        .into_owned();
+    unsafe { ffi::alula_string_free(error) };
+    assert!(text.contains("before reporting its SDK version"), "{text}");
+    let active = editor_process::ProcessSupervisor::global()
+        .snapshot()
+        .unwrap();
+    assert!(active
+        .iter()
+        .all(|row| row.workspace.as_deref() != root.to_str()));
+    let restored = attach(&doc, owner, &root, &file, "typescript");
+    assert_eq!(restored["version"], "6.0.3");
+    assert!(!published(&restored));
+    println!("Native status and process paths for 6.0.3 and 5.3.3 matched; TS6046 occurred only with 5.3.3; failed SDK left no process");
+}
