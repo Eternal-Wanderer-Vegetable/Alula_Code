@@ -23,6 +23,7 @@ import '../bridge/alula_core.dart';
 import 'bundled_language_editing.dart';
 import 'editor_native_text_drag_drop.dart';
 import 'editor_code_lens.dart';
+import 'editor_inlay_hints.dart';
 import 'editor_folding.dart';
 import 'editor_rendering.dart';
 import 'editor_scroll_controller.dart';
@@ -54,6 +55,8 @@ class _SyntaxTextEditingController extends TextEditingController {
     double? tabLetterSpacing,
   })? inlineGap;
   Map<int, ({int end, TextStyle style})> codeLensBreaks = const {};
+  Map<int, EditorInlayGlyph> inlayGlyphs = const {};
+  InlineSpan Function(EditorInlayGlyph, String, TextStyle, BuildContext)? buildInlayGlyph;
 
   void configureSyntax({
     required List<Map<String, Object?>> tokens,
@@ -153,7 +156,11 @@ class _SyntaxTextEditingController extends TextEditingController {
     final lensBreaks = text == _windowText && (!value.composing.isValid || value.composing.isCollapsed)
         ? codeLensBreaks
         : const <int, ({int end, TextStyle style})>{};
-    if (visible.isEmpty && foldedRanges.isEmpty && gap == null && lensBreaks.isEmpty) {
+    final inlays = text == _windowText && (!value.composing.isValid || value.composing.isCollapsed)
+        ? inlayGlyphs
+        : const <int, EditorInlayGlyph>{};
+    if (visible.isEmpty && foldedRanges.isEmpty && gap == null &&
+        lensBreaks.isEmpty && inlays.isEmpty) {
       return super.buildTextSpan(
         context: context,
         style: style,
@@ -210,6 +217,11 @@ class _SyntaxTextEditingController extends TextEditingController {
         ..add(entry.key)
         ..add(entry.value.end);
       if (entry.value.end - entry.key > 1) boundaries.remove(entry.key + 1);
+    }
+    for (final offset in inlays.keys) {
+      boundaries
+        ..add(offset)
+        ..add(offset + 1);
     }
     final sortedBoundaries = boundaries.toList()..sort();
     final spans = <InlineSpan>[];
@@ -270,6 +282,15 @@ class _SyntaxTextEditingController extends TextEditingController {
               ? segmentStyle
               : (segmentStyle ?? const TextStyle())
                   .copyWith(letterSpacing: spacing),
+        ));
+        continue;
+      }
+      if (inlays[start] case final inlay? when !isFolded && !isComposing) {
+        spans.add(buildInlayGlyph!(
+          inlay,
+          text.substring(start, end),
+          style?.merge(segmentStyle) ?? segmentStyle ?? const TextStyle(),
+          context,
         ));
         continue;
       }
@@ -421,6 +442,7 @@ class RustTextInputField extends StatefulWidget {
     this.onOpenFileLink,
     this.caretOverlay,
     this.codeLensProvider,
+    this.inlayHintProvider,
     this.codeLensFontSize,
     this.codeLensFontFamily,
     this.caretOverlayAnchorUtf16,
@@ -482,6 +504,7 @@ class RustTextInputField extends StatefulWidget {
   /// visible editor viewport.
   final Widget? caretOverlay;
   final EditorCodeLensProvider? codeLensProvider;
+  final EditorInlayProvider? inlayHintProvider;
   final double? codeLensFontSize;
   final String? codeLensFontFamily;
 
@@ -537,6 +560,12 @@ typedef ColumnSelectionDragChanged = void Function(
 class RustTextInputFieldState extends State<RustTextInputField> {
   late _SyntaxTextEditingController _controller;
   EditorCodeLensController? _codeLenses;
+  EditorInlayController? _inlayHints;
+  ScrollController? _inlayScroll;
+  bool _inlayKeyboardBound = false;
+  bool _inlayViewportScheduled = false;
+  bool _inlayToggleChord = false;
+  bool _inlayNavigationModifier = false;
   late TextEditingValue _lastAcceptedValue;
   late FocusNode _focusNode;
   late ScrollController _horizontalScrollController;
@@ -1133,6 +1162,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   void _handlePointerDown(PointerDownEvent event) {
     _stopMouseDrag();
     _stopColumnDrag();
+    if (_inlayHints?.pointerDown(event, navigate: _inlayNavigationModifier) == true) {
+      return;
+    }
     final keyboard = HardwareKeyboard.instance;
     if (widget.onColumnSelectionDrag != null &&
         event.kind == PointerDeviceKind.mouse &&
@@ -1260,6 +1292,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   }
 
   void _handlePointerUp(PointerUpEvent event) {
+    if (_inlayHints?.pointerUp(event) == true) return;
     if (_columnDragPointer == event.pointer) {
       if (_columnDragMoved) _updateColumnSelectionDrag(event.position);
       _stopColumnDrag();
@@ -1268,6 +1301,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   }
 
   void _handlePointerCancel(PointerCancelEvent event) {
+    _inlayHints?.cancelPointer(event.pointer);
     if (_columnDragPointer == event.pointer) _stopColumnDrag();
     if (_mouseDragPointer == event.pointer) _stopMouseDrag();
   }
@@ -1813,6 +1847,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   void initState() {
     super.initState();
     _configureCodeLenses();
+    _configureInlayHints();
     _controller = _SyntaxTextEditingController.fromValue(
       widget.inputWindow.initialValue,
     )
@@ -1831,6 +1866,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   void didUpdateWidget(covariant RustTextInputField oldWidget) {
     super.didUpdateWidget(oldWidget);
     _configureCodeLenses();
+    _configureInlayHints();
     if (oldWidget.languageId != widget.languageId ||
         oldWidget.preferStructuralFolds != widget.preferStructuralFolds ||
         oldWidget.tabSize != widget.tabSize) {
@@ -3014,6 +3050,209 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     }
   }
 
+  bool inlayHintAt(Offset globalPosition) =>
+      _inlayHints?.containsPoint(globalPosition) ?? false;
+
+  void _configureInlayHints() {
+    final provider = widget.inlayHintProvider;
+    if (provider == null) {
+      _disposeInlayHints();
+      return;
+    }
+    final controller = _inlayHints ??= EditorInlayController(
+      onChanged: () {
+        if (mounted) setState(() {});
+      },
+    );
+    controller.configure(provider);
+    if (_inlayScroll != widget.scrollController) {
+      _inlayScroll?.removeListener(_scheduleInlayViewport);
+      _inlayScroll = widget.scrollController;
+      _inlayScroll?.addListener(_scheduleInlayViewport);
+    }
+    if (!_inlayKeyboardBound) {
+      _inlayKeyboardBound = true;
+      HardwareKeyboard.instance.addHandler(_inlayModifiersChanged);
+    }
+    final (toggle, navigation) = _inlayModifiers(provider);
+    _inlayToggleChord = toggle;
+    _inlayNavigationModifier = navigation;
+  }
+
+  (bool, bool) _inlayModifiers(EditorInlayProvider provider) {
+    final keyboard = HardwareKeyboard.instance;
+    final toggle =
+        keyboard.isControlPressed &&
+        keyboard.isAltPressed &&
+        !keyboard.isShiftPressed &&
+        !keyboard.isMetaPressed;
+    final navigation = provider.navigationWithAlt
+        ? keyboard.isAltPressed
+        : defaultTargetPlatform == TargetPlatform.macOS
+        ? keyboard.isMetaPressed
+        : keyboard.isControlPressed;
+    return (toggle, navigation);
+  }
+
+  bool _inlayModifiersChanged(KeyEvent event) {
+    final provider = widget.inlayHintProvider;
+    if (!mounted || provider == null) return false;
+    final (toggle, navigation) = _inlayModifiers(provider);
+    if (toggle != _inlayToggleChord || navigation != _inlayNavigationModifier) {
+      setState(() {
+        _inlayToggleChord = toggle;
+        _inlayNavigationModifier = navigation;
+      });
+    }
+    return false;
+  }
+
+  void _disposeInlayHints() {
+    _inlayHints?.dispose();
+    _inlayHints = null;
+    _inlayScroll?.removeListener(_scheduleInlayViewport);
+    _inlayScroll = null;
+    if (_inlayKeyboardBound) {
+      HardwareKeyboard.instance.removeHandler(_inlayModifiersChanged);
+      _inlayKeyboardBound = false;
+    }
+    _inlayToggleChord = false;
+    _inlayNavigationModifier = false;
+  }
+
+  void _scheduleInlayViewport() {
+    if (_inlayHints == null || _inlayViewportScheduled) return;
+    _inlayViewportScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _inlayViewportScheduled = false;
+      if (!mounted || _inlayHints == null) return;
+      final window = widget.inputWindow;
+      if (window.version != window.document.version ||
+          window.pendingText != null ||
+          window.hasComposition ||
+          _controller.text != window.text) {
+        return;
+      }
+      final viewport = _editorOverlayStackKey.currentContext
+          ?.findRenderObject();
+      final editable = _findEditableRenderObject(context);
+      if (viewport is! RenderBox ||
+          !viewport.hasSize ||
+          editable == null ||
+          !editable.hasSize) {
+        return;
+      }
+
+      final top = viewport.localToGlobal(Offset.zero);
+      final x = editable.localToGlobal(Offset.zero).dx;
+      final firstOffset = editable
+          .getPositionForPoint(Offset(x, top.dy + 1))
+          .offset;
+      final lastOffset = editable
+          .getPositionForPoint(
+            Offset(x, top.dy + math.max(1, viewport.size.height - 1)),
+          )
+          .offset;
+      final lines = editorLogicalLines(window.text);
+      int lineAt(int offset) {
+        var low = 0;
+        var high = lines.length;
+        while (low + 1 < high) {
+          final middle = (low + high) ~/ 2;
+          if (lines[middle].startUtf16 <= offset) {
+            low = middle;
+          } else {
+            high = middle;
+          }
+        }
+        return low;
+      }
+
+      const bucket = 24;
+      final first = (lineAt(firstOffset) ~/ bucket) * bucket;
+      final last = math.min(
+        lines.length - 1,
+        ((lineAt(lastOffset) ~/ bucket) + 1) * bucket,
+      );
+      _inlayHints?.setViewport((
+        window.startUtf16 + lines[first].startUtf16,
+        window.startUtf16 + lines[last].contentEndUtf16,
+      ));
+    });
+  }
+
+  void _layoutInlayHints(
+    TextEditingValue value,
+    TextScaler scaler,
+    double viewportWidth,
+  ) {
+    final provider = widget.inlayHintProvider;
+    final hints = _inlayHints;
+    final visible = switch (provider?.mode) {
+      EditorInlayMode.on => true,
+      EditorInlayMode.onUnlessPressed => !_inlayToggleChord,
+      EditorInlayMode.offUnlessPressed => _inlayToggleChord,
+      _ => false,
+    };
+    _controller.inlayGlyphs = const {};
+    _controller.buildInlayGlyph = null;
+    if (!visible ||
+        provider == null ||
+        hints == null ||
+        hints.items.isEmpty ||
+        widget.inputWindow.pendingText != null ||
+        value.text != widget.inputWindow.text) {
+      return;
+    }
+    final window = widget.inputWindow;
+    final candidates = <int>{};
+    for (final hint in hints.items) {
+      final offset = hint.offset - window.startUtf16;
+      if (offset >= 0 && offset <= value.text.length) {
+        candidates
+          ..add(offset - 1)
+          ..add(offset);
+      }
+    }
+    if (candidates.isEmpty) return;
+    final target = candidates.reduce(
+      (left, right) => left > right ? left : right,
+    );
+    final legal = <int>{};
+    var offset = 0;
+    for (final cluster in value.text.characters) {
+      if (offset > target) break;
+      if (candidates.contains(offset) &&
+          cluster.length == 1 &&
+          cluster.codeUnitAt(0) > 0x1f &&
+          cluster != '﻿') {
+        legal.add(offset);
+      }
+      offset += cluster.length;
+    }
+    final glyphs = <int, EditorInlayGlyph>{};
+    for (final hint in hints.items) {
+      final offset = hint.offset - window.startUtf16;
+      if (legal.contains(offset - 1)) {
+        glyphs.putIfAbsent(offset - 1, EditorInlayGlyph.new).after.add(hint);
+      } else if (legal.contains(offset)) {
+        glyphs.putIfAbsent(offset, EditorInlayGlyph.new).before.add(hint);
+      }
+    }
+    _controller.inlayGlyphs = glyphs;
+    _controller.buildInlayGlyph = (glyph, source, style, context) =>
+        glyph.buildSpan(
+          glyph: source,
+          sourceStyle: style,
+          context: context,
+          provider: provider,
+          controller: hints,
+          navigationModifier: _inlayNavigationModifier,
+          scaler: scaler,
+          viewportWidth: viewportWidth,
+        );
+  }
+
   void _configureCodeLenses() {
     final provider = widget.codeLensProvider;
     if (provider == null) {
@@ -3161,6 +3400,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   Widget build(BuildContext context) {
     _updateLineMetadata();
     _syncFoldSymbols();
+    _scheduleInlayViewport();
     final foldLayout = _buildFoldLayout(_controller.text);
     _lastFoldLayout = foldLayout;
     _reportFoldRanges();
@@ -3320,6 +3560,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
               return ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _controller,
                 builder: (context, editingValue, _) {
+                  _layoutInlayHints(editingValue, textScaler, editorWidth);
                   final lensRows = _codeLensLines(editingValue, foldLayout);
                   final textSize = textStyle.fontSize ?? 14;
                   final lensFontSize = widget.codeLensFontSize ?? textSize * 0.9;
@@ -3335,6 +3576,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                       ? editorWidth
                       : editorUnwrappedTextWidth(
                           text: editingValue.text,
+                          textSpan: _controller.inlayGlyphs.isEmpty ? null
+                              : _controller.buildTextSpan(context: context, style: textStyle, withComposing: true),
                           style: textStyle,
                           textScaler: textScaler,
                           textDirection: textDirection,
@@ -3864,6 +4107,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   void dispose() {
     _detachFileLinkHover(widget.scrollController);
     _codeLenses?.dispose();
+    _disposeInlayHints();
     _stopMouseDrag();
     _stopColumnDrag();
     _listenedCaretVerticalScrollController

@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 84;
+const int expectedAbiVersion = 85;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1017,6 +1017,7 @@ typedef DocumentSymbolSnapshot = ({
 enum _CodeActionOperation { list, prepare, execute }
 
 enum CodeLensOperation { list, resolve, execute }
+enum InlayHintOperation { list, resolve, execute }
 
 /// LSP / 语法能力的语义封装，见 docs/02 §2.2。
 class AlulaLsp {
@@ -1298,6 +1299,61 @@ class AlulaLsp {
         },
       }),
     );
+    return _pollInlineLanguageRequest(
+      raw,
+      (request) => ffi.codeLensPollJson(request, operation.index),
+      (request) => ffi.cancelCodeLens(request, operation.index),
+      cancelSignal,
+    );
+  }
+
+  ({int generation, int revision, bool resolve})? inlayHintStatus(int id) {
+    final raw = _core._ffi.inlayHintStatusJson(id);
+    _check(raw);
+    final reply = jsonDecode(raw) as Map<String, Object?>;
+    final source = reply['source'] as Map<String, Object?>?;
+    if (source == null) return null;
+    return (
+      generation: source['generation'] as int,
+      revision: source['revision'] as int,
+      resolve: source['resolve'] as bool,
+    );
+  }
+
+  Future<Map<String, Object?>?> inlayHintRequest(
+    int id,
+    InlayHintOperation operation, {
+    required int version,
+    required int generation,
+    required int revision,
+    required Future<void> cancelSignal,
+    required Map<String, Object?> arguments,
+  }) {
+    final ffi = _core._ffi;
+    final raw = ffi.inlayHintStartJson(
+      id,
+      jsonEncode({
+        'operation': operation.name,
+        'version': version,
+        'generation': generation,
+        'revision': revision,
+        ...arguments,
+      }),
+    );
+    return _pollInlineLanguageRequest(
+      raw,
+      (request) => ffi.inlayHintPollJson(request, operation.index),
+      (request) => ffi.cancelInlayHint(request, operation.index),
+      cancelSignal,
+    );
+  }
+
+  Future<Map<String, Object?>?> _pollInlineLanguageRequest(
+    String raw,
+    String Function(int) poll,
+    void Function(int) cancel,
+    Future<void> cancelSignal,
+  ) async {
     _check(raw);
     final start = jsonDecode(raw) as Map<String, Object?>;
     final request = start['requestId'];
@@ -1305,7 +1361,7 @@ class AlulaLsp {
     final completed = Completer<Map<String, Object?>?>();
     final timer = Timer.periodic(const Duration(milliseconds: 20), (timer) {
       try {
-        final raw = ffi.codeLensPollJson(request, operation.index);
+        final raw = poll(request);
         _check(raw);
         final reply = jsonDecode(raw) as Map<String, Object?>;
         switch (reply['status']) {
@@ -1316,7 +1372,7 @@ class AlulaLsp {
           case 'stale' || 'timeout' || 'cancelled':
             completed.complete(null);
           default:
-            throw StateError('未知 CodeLens 请求状态');
+            throw StateError('未知行内语言服务请求状态');
         }
       } catch (error, stack) {
         completed.completeError(error, stack);
@@ -1335,7 +1391,7 @@ class AlulaLsp {
       return await completed.future;
     } finally {
       timer.cancel();
-      ffi.cancelCodeLens(request, operation.index);
+      cancel(request);
     }
   }
 

@@ -553,6 +553,30 @@ class AlulaFfi {
         Pointer<Utf8> Function(int, int)
       >('alula_code_lens_cancel');
 
+  late final Pointer<Utf8> Function(int) _inlayHintStatus = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64),
+        Pointer<Utf8> Function(int)
+      >('alula_inlay_hint_status');
+
+  late final Pointer<Utf8> Function(int, Pointer<Utf8>) _inlayHintStart = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+        Pointer<Utf8> Function(int, Pointer<Utf8>)
+      >('alula_inlay_hint_start');
+
+  late final Pointer<Utf8> Function(int, int) _inlayHintPoll = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_inlay_hint_poll');
+
+  late final Pointer<Utf8> Function(int, int) _inlayHintCancel = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint8),
+        Pointer<Utf8> Function(int, int)
+      >('alula_inlay_hint_cancel');
+
   late final int Function(int) codeActionHasProvider = lib
       .lookupFunction<Uint8 Function(Uint64), int Function(int)>(
         'alula_code_action_has_provider',
@@ -1314,6 +1338,24 @@ class AlulaFfi {
 
   void cancelCodeLens(int request, int operation) {
     _takeJson(_codeLensCancel(request, operation));
+  }
+
+  String inlayHintStatusJson(int id) => _takeJson(_inlayHintStatus(id));
+
+  String inlayHintStartJson(int id, String request) {
+    final data = request.toNativeUtf8();
+    try {
+      return _takeJson(_inlayHintStart(id, data));
+    } finally {
+      malloc.free(data);
+    }
+  }
+
+  String inlayHintPollJson(int request, int operation) =>
+      _takeJson(_inlayHintPoll(request, operation));
+
+  void cancelInlayHint(int request, int operation) {
+    _takeJson(_inlayHintCancel(request, operation));
   }
 
   String codeActionStartJson(int id, String request) {

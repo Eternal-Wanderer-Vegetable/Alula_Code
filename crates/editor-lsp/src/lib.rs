@@ -34,8 +34,10 @@ mod document_sync;
 mod formatting;
 pub use formatting::{FormattingOptions, FormattingTarget};
 mod hover;
+mod inlay_hints;
 pub use document_symbols::extract_document_symbols;
 pub use hover::extract_hover;
+pub use inlay_hints::MAX_INLAY_HINT_ITEM_BYTES;
 mod signature_help;
 pub use signature_help::{extract_signature_help, signature_help_context};
 mod positions;
@@ -465,6 +467,7 @@ struct Shared {
     documents: Mutex<Documents>,
     document_updates: Mutex<()>,
     code_lens_revision: AtomicU64,
+    inlay_hint_revision: AtomicU64,
 }
 
 impl Shared {
@@ -477,6 +480,7 @@ impl Shared {
             documents: Mutex::new(Documents::new()),
             document_updates: Mutex::new(()),
             code_lens_revision: AtomicU64::new(0),
+            inlay_hint_revision: AtomicU64::new(0),
         }
     }
 
@@ -817,6 +821,12 @@ impl LspServer {
         params["capabilities"]["textDocument"]["codeLens"] =
             serde_json::json!({"dynamicRegistration": false});
         params["capabilities"]["workspace"]["codeLens"] =
+            serde_json::json!({"refreshSupport": true});
+        params["capabilities"]["textDocument"]["inlayHint"] = serde_json::json!({
+            "dynamicRegistration": false,
+            "resolveSupport": {"properties": ["tooltip", "textEdits", "label.tooltip", "label.location", "label.command"]}
+        });
+        params["capabilities"]["workspace"]["inlayHint"] =
             serde_json::json!({"refreshSupport": true});
         params["capabilities"]["workspace"]["workspaceEdit"] = serde_json::json!({
             "documentChanges": true,
@@ -1615,8 +1625,14 @@ fn reader_loop<R: Read + Send + 'static>(stdout: R, shared: Arc<Shared>) {
         // MVP 统一回 null（workspace/diagnostic/refresh、client/registerCapability
         // 等以 null/空 为接受语义的请求均可）。
         if msg.get("method").is_some() && msg.get("id").is_some() {
-            if msg["method"].as_str() == Some("workspace/codeLens/refresh") {
-                shared.code_lens_revision.fetch_add(1, Ordering::AcqRel);
+            match msg["method"].as_str() {
+                Some("workspace/codeLens/refresh") => {
+                    shared.code_lens_revision.fetch_add(1, Ordering::AcqRel);
+                }
+                Some("workspace/inlayHint/refresh") => {
+                    shared.inlay_hint_revision.fetch_add(1, Ordering::AcqRel);
+                }
+                _ => {}
             }
             let _ = shared.send(&serde_json::json!({
                 "jsonrpc": "2.0", "id": msg["id"], "result": null,

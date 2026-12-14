@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-09 的 #422 接通行内类型和参数提示、局部刷新及交互，ABI 85。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-inlay.md)
+
+- 核对 #422 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #423。
+- 关键入口为 app/lib/editor/editor_inlay_hints.dart、app/lib/editor/rust_text_input_field.dart、crates/editor-core/src/ffi_inlay_hints.rs 和 crates/editor-lsp/src/inlay_hints.rs。
+
 P08 / LNG-09 的 #421 接通可见范围的 CodeLens 解析及命令，ABI 84。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-lens.md)
 
-- 核对 #421 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #422。
+- #421 已由 [PR #511](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/511) 合入并关闭。
 - 关键入口为 app/lib/editor/editor_code_lens.dart、app/lib/editor/rust_text_input_field.dart、crates/editor-core/src/ffi_code_lens.rs 和 crates/editor-lsp/src/code_lens.rs。
 
 P08 / LNG-09 的 #420 接通输入触发格式化和保存参与者，ABI 83。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-save.md)
@@ -1700,7 +1705,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #421 合并及关闭后从最新 main 核对 #422 的直接前置。
+- 核对 #422 合并及关闭后从最新 main 核对 #423 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

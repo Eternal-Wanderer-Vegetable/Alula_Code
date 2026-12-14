@@ -396,6 +396,9 @@ fn main() {
     let symbol_navigation = option.as_deref() == Some(std::ffi::OsStr::new("symbol-navigation"));
     let mut symbol_root = String::new();
     let mut symbol_documents = HashMap::new();
+    let inlay_hints = option.as_deref() == Some(std::ffi::OsStr::new("inlay-hints"));
+    let mut inlay_documents = HashMap::<String, String>::new();
+    let mut inlay_revision = 0;
     let code_lens = option.as_deref() == Some(std::ffi::OsStr::new("code-lens"));
     let mut lens_documents = HashMap::<String, String>::new();
     let mut lens_revision = 0;
@@ -424,6 +427,12 @@ fn main() {
         let method = message.get("method").and_then(Value::as_str).unwrap_or("");
         match method {
             "initialize" => {
+                if inlay_hints
+                    && message.pointer("/params/capabilities/workspace/inlayHint/refreshSupport")
+                        == Some(&json!(true))
+                {
+                    trace(&trace_path, "inlayHint.refreshSupport");
+                }
                 if code_lens
                     && message.pointer("/params/capabilities/workspace/codeLens/refreshSupport")
                         == Some(&json!(true))
@@ -500,7 +509,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list || code_lens {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list || code_lens || inlay_hints {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -536,7 +545,125 @@ fn main() {
                     reply["result"]["capabilities"]["codeLensProvider"] =
                         json!({"resolveProvider":true});
                 }
+                if inlay_hints {
+                    reply["result"]["capabilities"]["inlayHintProvider"] =
+                        json!({"resolveProvider":true});
+                    reply["result"]["capabilities"]["executeCommandProvider"] =
+                        json!({"commands":["alula.fixture.inlayCommand"]});
+                }
                 send(reply);
+            }
+            "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose"
+                if inlay_hints =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                if method == "textDocument/didClose" {
+                    inlay_documents.remove(uri);
+                } else {
+                    let text = if method == "textDocument/didOpen" {
+                        &params["textDocument"]["text"]
+                    } else {
+                        &params["contentChanges"][0]["text"]
+                    }
+                    .as_str()
+                    .unwrap();
+                    inlay_documents.insert(uri.to_owned(), text.to_owned());
+                    if text.contains("// refresh hints") && inlay_revision == 0 {
+                        inlay_revision += 1;
+                        send(
+                            json!({"jsonrpc":"2.0","id":900002,"method":"workspace/inlayHint/refresh"}),
+                        );
+                    }
+                }
+            }
+            "textDocument/inlayHint" if inlay_hints => {
+                let params = &message["params"];
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                trace(&trace_path, &format!("{method} {params}"));
+                let first = params["range"]["start"]["line"].as_u64().unwrap() as usize;
+                let last = params["range"]["end"]["line"].as_u64().unwrap() as usize;
+                let source = inlay_documents.get(uri).map(String::as_str).unwrap_or("");
+                let target = source.lines().enumerate().find_map(|(line,text)| {
+                    text.find("fn add").map(|column| json!({
+                        "uri":uri,"range":symbol_range(line as u64,(column+3) as u64,(column+6) as u64)
+                    }))
+                });
+                let mut hints = Vec::new();
+                for (line, text) in source
+                    .lines()
+                    .enumerate()
+                    .skip(first)
+                    .take(last - first + 1)
+                {
+                    if let Some(column) = text.find("let value") {
+                        let character = column + "let value".len();
+                        hints.push(json!({
+                            "position":{"line":line,"character":character},
+                            "label": if inlay_revision == 0 {": i32"} else {": number"},
+                            "kind":1, "paddingLeft":true,
+                            "data":{"kind":"type","invalid":text.contains("invalid")}
+                        }));
+                    }
+                    if let Some(column) = text.find("add(41") {
+                        hints.push(json!({
+                            "position":{"line":line,"character":column+4},
+                            "label":[
+                                {"value":"argument","tooltip":"参数说明","location":target},
+                                {"value":":","command":{"title":"运行夹具命令",
+                                    "command":"alula.fixture.inlayCommand","arguments":[41]}}
+                            ],
+                            "kind":2, "paddingRight":true,
+                            "data":{"kind":"parameter"}
+                        }));
+                    }
+                    if let Some(column) = text.find("hint_row") {
+                        hints.push(json!({
+                            "position":{"line":line,"character":column},
+                            "label":format!("Row {line}"), "kind":1
+                        }));
+                    }
+                }
+                let id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                let delayed = first == 0 && source.contains("// hold initial hints");
+                thread::spawn(move || {
+                    if delayed {
+                        let release = trace_path.with_extension("inlay-release");
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "late inlay list");
+                    }
+                    send(json!({"jsonrpc":"2.0","id":id,"result":hints}));
+                });
+            }
+            "inlayHint/resolve" if inlay_hints => {
+                let mut hint = message["params"].clone();
+                trace(&trace_path, &format!("{method} {hint}"));
+                if hint["data"]["kind"] == "type" {
+                    let position = hint["position"].clone();
+                    let end = if hint["data"]["invalid"] == true {
+                        json!({"line":999999,"character":0})
+                    } else {
+                        position.clone()
+                    };
+                    hint["textEdits"] = json!([{
+                        "range":{"start":position,"end":end},
+                        "newText":": i32"
+                    }]);
+                    hint["tooltip"] = json!({"kind":"plaintext","value":"推断为 i32"});
+                }
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":hint}));
+            }
+            "workspace/executeCommand" if inlay_hints => {
+                trace(&trace_path, &format!("{method} {}", message["params"]));
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":null}));
+            }
+            "" if inlay_hints && message["id"] == 900002 && message.get("result").is_some() => {
+                trace(&trace_path, "inlayHint.refreshAck");
             }
             "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose"
                 if code_lens =>
