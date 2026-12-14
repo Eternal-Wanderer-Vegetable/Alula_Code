@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-09 / feat-030 可见范围的 CodeLens（Issue #421）
+
+- ABI 84 在工作台接入范围、按需命令解析和版本化执行。Windows 夹具核对 1,600 行的视口请求、折叠、键鼠、刷新、开关与释放，真实 rust-analyzer 接受列表请求并返回空结果。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-lens.md)
+
 ### P08 LNG-09 / feat-030 输入格式化与保存参与者（Issue #420）
 
 - ABI 83 接入输入触发、保存代码操作和格式化。Windows 夹具验证手动、延时和失焦、Git 改动行、哈希、dirty、超时、继续输入及单次撤销。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-save.md)

@@ -396,6 +396,9 @@ fn main() {
     let symbol_navigation = option.as_deref() == Some(std::ffi::OsStr::new("symbol-navigation"));
     let mut symbol_root = String::new();
     let mut symbol_documents = HashMap::new();
+    let code_lens = option.as_deref() == Some(std::ffi::OsStr::new("code-lens"));
+    let mut lens_documents = HashMap::<String, String>::new();
+    let mut lens_revision = 0;
     let save_list = option.as_deref() == Some(std::ffi::OsStr::new("save-participants"));
     let mut save_documents = HashMap::<String, String>::new();
     let format_list = option.as_deref() == Some(std::ffi::OsStr::new("format-list"));
@@ -421,6 +424,12 @@ fn main() {
         let method = message.get("method").and_then(Value::as_str).unwrap_or("");
         match method {
             "initialize" => {
+                if code_lens
+                    && message.pointer("/params/capabilities/workspace/codeLens/refreshSupport")
+                        == Some(&json!(true))
+                {
+                    trace(&trace_path, "codeLens.refreshSupport");
+                }
                 if symbol_navigation {
                     symbol_root = message["params"]["rootUri"]
                         .as_str()
@@ -464,7 +473,7 @@ fn main() {
                         "full": true,
                     })
                 });
-                send(json!({
+                let mut reply = json!({
                     "jsonrpc": "2.0",
                     "id": message["id"],
                     "result": {"capabilities": {
@@ -491,7 +500,7 @@ fn main() {
                         "declarationProvider": provide_symbol_locations,
                         "implementationProvider": implementation_provider,
                         "typeDefinitionProvider": provide_symbol_locations,
-                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list {"utf-8"} else {"utf-16"},
+                        "positionEncoding": if suggest_utf8 || apply_utf8 || resolve_list || hover_list || signature_list || navigation_list || reference_list || symbol_navigation || rename_list || action_list || format_list || save_list || code_lens {"utf-8"} else {"utf-16"},
                         "signatureHelpProvider": if signature_list {
                             json!({"triggerCharacters":["("],"retriggerCharacters":[",",")"]})
                         } else {
@@ -504,6 +513,8 @@ fn main() {
                             json!({"commands":["alula.fixture.afterCodeAction","alula.fixture.failingAction","alula.fixture.sourceAction"]})
                         } else if save_list {
                             json!({"commands":["alula.fixture.onSave"]})
+                        } else if code_lens {
+                            json!({"commands":["alula.fixture.runLens"]})
                         } else {
                             Value::Null
                         },
@@ -520,7 +531,109 @@ fn main() {
                             json!(false)
                         }
                     }},
-                }));
+                });
+                if code_lens {
+                    reply["result"]["capabilities"]["codeLensProvider"] =
+                        json!({"resolveProvider":true});
+                }
+                send(reply);
+            }
+            "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose"
+                if code_lens =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                if method == "textDocument/didClose" {
+                    lens_documents.remove(uri);
+                } else {
+                    let text = if method == "textDocument/didOpen" {
+                        &params["textDocument"]["text"]
+                    } else {
+                        &params["contentChanges"][0]["text"]
+                    };
+                    lens_documents.insert(uri.to_owned(), text.as_str().unwrap().to_owned());
+                }
+            }
+            "textDocument/codeLens" if code_lens => {
+                let params = &message["params"];
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                trace(&trace_path, &format!("{method} {params}"));
+                let mut lenses = Vec::new();
+                for (line, text) in lens_documents
+                    .get(uri)
+                    .into_iter()
+                    .flat_map(|doc| doc.lines())
+                    .enumerate()
+                {
+                    let mut push = |start, name: &str| {
+                        let label = if lens_revision == 0 {
+                            name.to_owned()
+                        } else {
+                            format!("Fresh {name}")
+                        };
+                        lenses.push(json!({
+                            "range":symbol_range(line as u64, start, start+1),
+                            "data":{"label":label,"name":name,"uri":uri,"revision":lens_revision,
+                                    "hold":text.contains("hold"),"fail":text.contains("fail")}
+                        }));
+                    };
+                    if let (Some(first), Some(second)) = (text.find("FIRST"), text.find("SECOND")) {
+                        // Reverse the provider order to exercise sorting by column.
+                        push(second as u64, "Second lens");
+                        push(first as u64, "First lens");
+                        if let Some(emoji) = text.find('😀') {
+                            push(emoji as u64 + 1, "Invalid UTF-8 lens");
+                        }
+                    } else if let Some(column) = text.find("lens_row") {
+                        push(column as u64, &format!("Row {line}"));
+                    } else if let Some(column) = text.find("lens_inside") {
+                        push(column as u64, "Inside lens");
+                    }
+                }
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":lenses}));
+            }
+            "codeLens/resolve" if code_lens => {
+                let mut item = message["params"].clone();
+                trace(&trace_path, &format!("{method} {item}"));
+                let id = message["id"].clone();
+                let trace_path = trace_path.clone();
+                thread::spawn(move || {
+                    if item["data"]["hold"] == true {
+                        let release = trace_path.with_extension("lens-release");
+                        let deadline = Instant::now() + Duration::from_secs(8);
+                        while !release.exists() && Instant::now() < deadline {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        trace(&trace_path, "late lens resolve");
+                    }
+                    if item["data"]["fail"] == true {
+                        send(
+                            json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":"resolve failed"}}),
+                        );
+                    } else {
+                        item["command"] = json!({
+                            "title":item["data"]["label"],
+                            "command":"alula.fixture.runLens",
+                            "arguments":[item["data"]["name"],item["data"]["uri"],item["data"]["revision"]]
+                        });
+                        send(json!({"jsonrpc":"2.0","id":id,"result":item}));
+                    }
+                });
+            }
+            "workspace/executeCommand" if code_lens => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":null}));
+                if params["arguments"][0] == "First lens" && lens_revision == 0 {
+                    lens_revision += 1;
+                    send(
+                        json!({"jsonrpc":"2.0","id":900001,"method":"workspace/codeLens/refresh"}),
+                    );
+                }
+            }
+            "" if code_lens && message["id"] == 900001 && message.get("result").is_some() => {
+                trace(&trace_path, "codeLens.refreshAck");
             }
             "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didSave"
                 if save_list =>

@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 83;
+const int expectedAbiVersion = 84;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1016,6 +1016,8 @@ typedef DocumentSymbolSnapshot = ({
 
 enum _CodeActionOperation { list, prepare, execute }
 
+enum CodeLensOperation { list, resolve, execute }
+
 /// LSP / 语法能力的语义封装，见 docs/02 §2.2。
 class AlulaLsp {
   final AlulaCore _core;
@@ -1256,6 +1258,84 @@ class AlulaLsp {
     } finally {
       finished = true;
       ffi.cancelFormatting(request);
+    }
+  }
+
+  ({int generation, int revision, bool resolve})? codeLensStatus(int id) {
+    final raw = _core._ffi.codeLensStatusJson(id);
+    _check(raw);
+    final reply = jsonDecode(raw) as Map<String, Object?>;
+    final source = reply['source'] as Map<String, Object?>?;
+    if (source == null) return null;
+    return (
+      generation: source['generation'] as int,
+      revision: source['revision'] as int,
+      resolve: source['resolve'] as bool,
+    );
+  }
+
+  Future<Map<String, Object?>?> codeLensRequest(
+    int id,
+    CodeLensOperation operation, {
+    required int version,
+    required int generation,
+    required int revision,
+    required Future<void> cancelSignal,
+    Map<String, Object?>? item,
+  }) async {
+    final ffi = _core._ffi;
+    final raw = ffi.codeLensStartJson(
+      id,
+      jsonEncode({
+        'operation': operation.name,
+        'version': version,
+        'generation': generation,
+        'revision': revision,
+        if (operation == CodeLensOperation.resolve) 'item': item,
+        if (operation == CodeLensOperation.execute) ...{
+          'command': item?['command'],
+          'arguments': item?['arguments'] ?? const [],
+        },
+      }),
+    );
+    _check(raw);
+    final start = jsonDecode(raw) as Map<String, Object?>;
+    final request = start['requestId'];
+    if (request is! int) return null;
+    final completed = Completer<Map<String, Object?>?>();
+    final timer = Timer.periodic(const Duration(milliseconds: 20), (timer) {
+      try {
+        final raw = ffi.codeLensPollJson(request, operation.index);
+        _check(raw);
+        final reply = jsonDecode(raw) as Map<String, Object?>;
+        switch (reply['status']) {
+          case 'pending':
+            return;
+          case 'completed':
+            completed.complete(reply);
+          case 'stale' || 'timeout' || 'cancelled':
+            completed.complete(null);
+          default:
+            throw StateError('未知 CodeLens 请求状态');
+        }
+      } catch (error, stack) {
+        completed.completeError(error, stack);
+      }
+      timer.cancel();
+    });
+    unawaited(
+      cancelSignal.then((_) {
+        if (!completed.isCompleted) {
+          timer.cancel();
+          completed.complete(null);
+        }
+      }),
+    );
+    try {
+      return await completed.future;
+    } finally {
+      timer.cancel();
+      ffi.cancelCodeLens(request, operation.index);
     }
   }
 
