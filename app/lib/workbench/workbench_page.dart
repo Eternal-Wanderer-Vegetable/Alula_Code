@@ -73,6 +73,8 @@ import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
 import '../editor/language_formatting.dart';
 import '../editor/language_provider_registry.dart';
+import '../editor/line_diff.dart';
+import '../editor/save_participants.dart';
 import '../editor/find_replace_history.dart';
 import '../editor/merge_result_session.dart';
 import '../editor/merge_editor_surface.dart';
@@ -1396,6 +1398,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       LanguageCapability<_LspHierarchyProvider>('typeHierarchy');
   late final _hierarchyProviders = _registerHierarchyProviders();
   late final _formatters = _registerFormatters();
+  OpenDoc? _autoSaveFocusedDoc;
   ({
     OpenDoc document,
     String? uri,
@@ -6283,6 +6286,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _clearPendingCommandChord();
     _localLockedScrollHold.cancel();
     _onMainWindowFocusChanged(false);
+    unawaited(_autoSaveOnWindowChange());
   }
 
   @override
@@ -10708,6 +10712,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             (doc.diskState == DiskDocumentState.missing ||
                 doc.diskState == DiskDocumentState.unavailable);
     _notifySearchBufferChanged();
+    _scheduleAutoSave(doc);
     if (publishToAuxiliary && _auxiliarySharedDocuments.containsKey(doc.id)) {
       _publishSharedDocumentChange(doc);
     }
@@ -18108,6 +18113,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool reconcileMergeSession = true,
     bool clearHistory = false,
     bool markSaved = false,
+    String? transactionId,
   }) {
     if (doc.doc.readOnly) return;
     _flushInput(doc, commitComposition: true);
@@ -18125,8 +18131,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         inverse: inverse,
         beforeCaret: oldSelection.baseOffset,
         afterCaret: selection.extentOffset,
-        coalesce: false,
+        coalesce: transactionId != null &&
+            doc.undoStack.peekOperationUndo()?.transactionId == transactionId,
         beforeSnapshot: before,
+        transactionId: transactionId,
       );
     }
     if (markSaved) doc.doc.setSavepoint(newText);
@@ -18625,6 +18633,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final isActiveOfFocused =
         owner.region == _focusedRegion && identical(owner.active, doc);
     final ops = delta.operations;
+    final saveCancellation = doc._shared.saveParticipantCancellation;
+    if (ops.isNotEmpty && saveCancellation != null && !saveCancellation.isCompleted) {
+      saveCancellation.complete();
+    }
     final hover = _editorHover;
     if (hover != null &&
         doc.sameDocumentAs(hover.editor) &&
@@ -18686,7 +18698,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       doc.replaceInputWindow(selection.extentOffset);
       if (mounted) setState(() {});
     }
-    if (isActiveOfFocused && mounted && !_disposing) _suggestAfterInput(doc, delta);
+    if (isActiveOfFocused && mounted && !_disposing) {
+      _suggestAfterInput(doc, delta);
+      _formatAfterTyping(doc, delta);
+    }
   }
 
   int _refreshSiblingViews(OpenDoc source, List<TextOp> operations) {
@@ -30403,6 +30418,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       warnings: counts.warnings + unopenedCounts.warnings,
       infos: counts.infos + unopenedCounts.infos,
     );
+    for (final doc in _allDocs) {
+      if (doc.isDirty &&
+          _languageEditingSetting(doc, 'files.autoSaveWhenNoErrors') == true) {
+        _scheduleAutoSave(doc);
+      }
+    }
     final detail = _diagnosticNavigation;
     if (detail == null) return;
     if (resetNavigation || !_isCurrentDiagnosticNavigation(_active)) {
@@ -33953,10 +33974,447 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
+  bool _canAutoSave(
+    OpenDoc doc,
+    EditorSaveReason reason, {
+    bool requireDirty = true,
+  }) {
+    if (!mounted ||
+        _disposing ||
+        _closingWorkbenchWindow ||
+        doc._shared.closed ||
+        doc.doc.readOnly ||
+        (requireDirty && !doc.isDirty) ||
+        doc.path == null ||
+        doc.diskState != DiskDocumentState.current) {
+      return false;
+    }
+    final mode = switch (reason) {
+      EditorSaveReason.afterDelay => 'afterDelay',
+      EditorSaveReason.focusChange => 'onFocusChange',
+      EditorSaveReason.windowChange => 'onWindowChange',
+      EditorSaveReason.explicit => null,
+    };
+    if (mode == null ||
+        _languageEditingSetting(doc, 'files.autoSave') != mode) {
+      return false;
+    }
+    if (_languageEditingSetting(doc, 'files.autoSaveWorkspaceFilesOnly') ==
+            true &&
+        _currentExplorerSettings.configuration.rootForResource(doc.uri) ==
+            null) {
+      return false;
+    }
+    if (_languageEditingSetting(doc, 'files.autoSaveWhenNoErrors') == true &&
+        _lspDiagnostics.any(
+          (item) =>
+              item['_documentId'] == doc.id &&
+              item['severity'] == 1 &&
+              (item['documentVersion'] == null ||
+                  item['documentVersion'] == doc.doc.version),
+        )) {
+      return false;
+    }
+    return true;
+  }
+
+  void _scheduleAutoSave(OpenDoc doc) {
+    final shared = doc._shared;
+    if (!_canAutoSave(doc, EditorSaveReason.afterDelay)) {
+      shared.autoSaveTimer?.cancel();
+      shared.autoSaveTimer = null;
+      shared.autoSaveVersion = null;
+      return;
+    }
+    if (shared.pendingSave != null || shared.autoSaveVersion == doc.doc.version) {
+      return;
+    }
+    shared.autoSaveTimer?.cancel();
+    shared.autoSaveVersion = doc.doc.version;
+    final setting = _languageEditingSetting(doc, 'files.autoSaveDelay');
+    final delay = setting is num && setting.isFinite
+        ? setting.clamp(0, 60000).toInt()
+        : 1000;
+    shared.autoSaveTimer = Timer(Duration(milliseconds: delay), () {
+      shared.autoSaveTimer = null;
+      unawaited(_autoSaveDoc(doc, EditorSaveReason.afterDelay));
+    });
+  }
+
+  Future<void> _autoSaveDoc(OpenDoc candidate, EditorSaveReason reason) async {
+    final doc = _allDocViews.where(candidate.sameDocumentAs).firstOrNull;
+    if (doc == null || !_canAutoSave(doc, reason)) return;
+    final path = doc.path!;
+    await _saveDocToPath(
+      doc,
+      path,
+      reason: reason,
+      isCurrent: () =>
+          doc.path == path && _canAutoSave(doc, reason, requireDirty: false),
+    );
+  }
+
+  Future<void> _autoSaveOnWindowChange() async {
+    final candidates = _allDocs.toList(growable: false);
+    for (final doc in candidates) {
+      await _autoSaveDoc(doc, EditorSaveReason.windowChange);
+    }
+  }
+
+  Future<List<FormattingSelection>?> _modifiedFormattingRanges(
+    OpenDoc doc,
+    String text,
+  ) async {
+    final path = doc.path;
+    if (path == null) return null;
+    final version = doc.doc.version;
+    final git = _timelineGitForDirectory(p.dirname(path));
+    try {
+      final root = await git.worktreeRoot();
+      if (root == null) return null;
+      final head = await git.historyHead();
+      if (head == null) return null;
+      final directory = await Directory(p.dirname(path)).resolveSymbolicLinks();
+      final canonicalRoot = await Directory(root).resolveSymbolicLinks();
+      final relative = p
+          .relative(p.join(directory, p.basename(path)), from: canonicalRoot)
+          .replaceAll(r'\', '/');
+      final bytes = await git.readFileVersion((
+        commit: head,
+        path: relative,
+        exists: true,
+      ), maxBytes: 1024 * 1024);
+      final before = utf8.decode(bytes).replaceAll(RegExp(r'\r\n?'), '\n');
+      final diff = computeLineDiff(
+        before,
+        text,
+        options: const LineDiffOptions(ignoreTrimWhitespace: false),
+      );
+      if (diff.isApproximate ||
+          doc._shared.closed ||
+          doc.doc.version != version) {
+        return null;
+      }
+      return [
+        for (final hunk in diff.hunks)
+          if (hunk.modifiedLineCount > 0)
+            (
+              start: doc.doc.lineOffset(hunk.modifiedStartLine - 1).offsetUtf16,
+              end: doc.doc
+                  .lineBoundary(
+                    doc.doc
+                        .lineOffset(hunk.modifiedEndLineExclusive - 2)
+                        .offsetUtf16,
+                  )
+                  .endUtf16,
+            ),
+      ];
+    } on GitError {
+      return null;
+    } on ProcessException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<({bool proceed, String? warning})> _runSaveParticipants(
+    OpenDoc doc,
+    EditorSaveReason reason, {
+    required bool Function() canSave,
+  }) async {
+    final trimWhitespace =
+        _languageEditingSetting(doc, 'files.trimTrailingWhitespace') == true &&
+        _languageEditingSetting(
+              doc,
+              'files.trimTrailingWhitespaceInRegexAndStrings',
+            ) !=
+            false;
+    final insertFinal =
+        _languageEditingSetting(doc, 'files.insertFinalNewline') == true;
+    final trimFinal =
+        _languageEditingSetting(doc, 'files.trimFinalNewlines') == true;
+    final formatOnSave =
+        reason != EditorSaveReason.afterDelay &&
+        _languageEditingSetting(doc, 'editor.formatOnSave') == true;
+    final actions = SaveCodeActionKinds(
+      _languageEditingSetting(doc, 'editor.codeActionsOnSave'),
+      reason,
+    );
+    if (!trimWhitespace &&
+        !insertFinal &&
+        !trimFinal &&
+        !formatOnSave &&
+        actions.requested.isEmpty) {
+      return (proceed: true, warning: null);
+    }
+
+    final cancel = Completer<void>();
+    doc._shared.saveParticipantCancellation = cancel;
+    var timedOut = false;
+    final timeout = Timer(const Duration(seconds: 2), () {
+      timedOut = true;
+      if (!cancel.isCompleted) cancel.complete();
+    });
+    var version = doc.doc.version;
+    final historyId = 'save-${doc.id}-${DateTime.now().microsecondsSinceEpoch}';
+    final resource = _formattingResource(doc);
+    final warnings = <String>[];
+    bool stillSameDocument() =>
+        canSave() &&
+        doc.doc.version == version &&
+        _viewsOf(doc).every((view) => view.inputWindow.pendingText == null);
+    bool current() => stillSameDocument() && !cancel.isCompleted;
+    Future<T?> within<T>(Future<T?> result) =>
+        Future.any([result, cancel.future.then<T?>((_) => null)]);
+
+    void applyText(String text, String before) {
+      if (text == before || !stillSameDocument()) return;
+      final edits = diffToOps(before, text);
+      final selections = [
+        for (final caret in doc.selectionSet)
+          caret.copyWith(
+            baseOffset: mapWorkspaceEditOffset(caret.baseOffset, edits),
+            extentOffset: mapWorkspaceEditOffset(caret.extentOffset, edits),
+          ),
+      ];
+      _applyProgrammaticEdit(
+        doc,
+        text,
+        selection: selections.first,
+        operations: edits,
+        transactionId: historyId,
+      );
+      _setDocSelections(doc, selections, recordHistory: false);
+      version = doc.doc.version;
+    }
+
+    void applyEdits(List<WorkspaceTextEdit> edits) {
+      if (edits.isEmpty || !current()) return;
+      _applyFormattingEdits(
+        doc,
+        _workspaceEditSnapshot(doc, uri: resource.toString()),
+        doc.selectionSet,
+        edits,
+        saveHistoryId: historyId,
+      );
+      version = doc.doc.version;
+    }
+
+    try {
+      if (trimWhitespace) {
+        final before = doc.text;
+        if (reason == EditorSaveReason.afterDelay) {
+          final protected = {
+            for (final selection in doc.selectionSet)
+              doc.doc.lineBoundary(selection.extentOffset).startUtf16,
+          };
+          var start = 0;
+          final lines = <String>[];
+          for (final line in before.split('\n')) {
+            lines.add(
+              protected.contains(start)
+                  ? line
+                  : line.replaceFirst(RegExp(r'[ \t]+$'), ''),
+            );
+            start += line.length + 1;
+          }
+          applyText(lines.join('\n'), before);
+        } else {
+          applyText(
+            before.replaceAll(RegExp(r'[ \t]+$', multiLine: true), ''),
+            before,
+          );
+        }
+      }
+
+      if (actions.requested.isNotEmpty && doc.lspAttached && current()) {
+        final lsp = doc.doc.core.lsp;
+        if (lsp.hasCodeActionProvider(doc.id)) {
+          final seen = <(String, String)>{};
+          var processed = 0;
+          for (final kind in actions.requested) {
+            while (current() && processed < 16) {
+              final listed = await within(
+                lsp.codeActions(
+                  doc.id,
+                  0,
+                  doc.inputWindow.totalUtf16Length,
+                  only: kind,
+                  automatic: true,
+                  cancelSignal: cancel.future,
+                ),
+              );
+              if (!current() || listed == null) break;
+              final generation = listed['languageGeneration'] as int;
+              final items = (listed['actions'] as List<Object?>)
+                  .cast<Map<String, Object?>>();
+              final candidates = items.where(
+                (choice) =>
+                    choice['disabled'] == null &&
+                    actions.allows(kind, choice['kind'] as String?) &&
+                    !seen.contains((
+                      choice['kind'] as String,
+                      choice['title'] as String,
+                    )),
+              );
+              if (candidates.isEmpty) break;
+              final startVersion = version;
+              for (final choice in candidates) {
+                if (!current() || processed >= 16) break;
+                seen.add((choice['kind'] as String, choice['title'] as String));
+                processed++;
+                try {
+                  final resolved = await within(
+                    lsp.prepareCodeAction(
+                      doc.id,
+                      version,
+                      generation,
+                      choice['action'] as String,
+                      cancelSignal: cancel.future,
+                    ),
+                  );
+                  if (!current() || resolved == null) break;
+                  final action = resolved['action'] as Map<String, Object?>;
+                  final editJson = action['edit'] as Map<String, Object?>?;
+                  if (editJson != null) {
+                    final edit = WorkspaceEdit.fromLspJson(editJson);
+                    final document = edit.documents.singleOrNull;
+                    final targetPath = document == null
+                        ? null
+                        : _pathFromFileUri(document.uri);
+                    if (edit.hasResourceChanges ||
+                        document == null ||
+                        targetPath == null ||
+                        doc.path == null ||
+                        !_pathsEqual(targetPath, doc.path!) ||
+                        document.version != null &&
+                            document.version != version ||
+                        document.edits.any(
+                          (item) => item.annotation?.needsConfirmation == true,
+                        )) {
+                      warnings.add('有保存时代码操作需手动预览');
+                      continue;
+                    }
+                    applyEdits(document.edits);
+                  }
+                  if (action['command'] case final Map<String, Object?> command
+                      when current()) {
+                    final name = command['command'];
+                    if (name is String) {
+                      final executed = await within(
+                        lsp.executeCodeActionCommand(
+                          doc.id,
+                          version,
+                          generation,
+                          name,
+                          (command['arguments'] as List<Object?>?) ?? const [],
+                          cancelSignal: cancel.future,
+                        ),
+                      );
+                      if (executed != true && current()) {
+                        warnings.add('保存时代码操作命令未完成');
+                      }
+                    }
+                  }
+                } on AlulaException catch (error) {
+                  warnings.add('保存时代码操作失败：${error.detail}');
+                } on WorkspaceEditException catch (error) {
+                  warnings.add('保存时代码操作返回无效编辑：${error.message}');
+                }
+                if (startVersion != version) break;
+              }
+              // Later actions must be refetched against any text changed by this pass.
+              if (startVersion == version || candidates.isEmpty) break;
+            }
+          }
+        }
+      }
+
+      if (formatOnSave && current()) {
+        final mode = FormatOnSaveMode.read(
+          _languageEditingSetting(doc, 'editor.formatOnSaveMode'),
+        );
+        final ranges = mode == FormatOnSaveMode.file
+            ? null
+            : await within(_modifiedFormattingRanges(doc, doc.text));
+        if (current() &&
+            (mode != FormatOnSaveMode.modifications || ranges != null) &&
+            (ranges == null || ranges.isNotEmpty)) {
+          final candidates = _availableFormatters(
+            doc,
+            selection: ranges != null,
+          );
+          final configured = _languageEditingSetting(
+            doc,
+            _defaultFormatterSetting,
+          );
+          final provider = configured is String
+              ? candidates
+                    .where((candidate) => candidate.id == configured)
+                    .firstOrNull
+              : candidates.singleOrNull;
+          if (provider != null && (ranges?.length ?? 0) <= 128) {
+            try {
+              final edits = await within(
+                provider.format(
+                  LanguageFormattingRequest(
+                    resource: resource,
+                    documentId: doc.id,
+                    version: version,
+                    text: doc.text,
+                    selections: ranges,
+                    options: _formattingOptions(doc),
+                    cancelSignal: cancel.future,
+                  ),
+                ),
+              );
+              if (edits != null && current()) applyEdits(edits);
+            } on AlulaException catch (error) {
+              warnings.add('保存时格式化失败：${error.detail}');
+            } on WorkspaceEditException catch (error) {
+              warnings.add('保存时格式化返回无效编辑：${error.message}');
+            }
+          }
+        }
+      }
+
+      if (stillSameDocument() && (insertFinal || trimFinal)) {
+        final before = doc.text;
+        var after = before;
+        if (insertFinal && after.trim().isNotEmpty && !after.endsWith('\n')) {
+          after += '\n';
+        }
+        if (trimFinal) {
+          final stripped = after.replaceFirst(RegExp(r'\n{2,}$'), '\n');
+          final protected = reason == EditorSaveReason.afterDelay
+              ? doc.selectionSet
+                    .map((selection) => selection.extentOffset)
+                    .fold<int>(0, math.max)
+              : 0;
+          after = stripped.length < protected
+              ? after.substring(0, protected.clamp(0, after.length).toInt())
+              : stripped;
+        }
+        applyText(after, before);
+      }
+      if (timedOut) warnings.add('保存参与者超时');
+      return (
+        proceed: stillSameDocument(),
+        warning: warnings.isEmpty ? null : warnings.toSet().join('、'),
+      );
+    } finally {
+      timeout.cancel();
+      if (!cancel.isCompleted) cancel.complete();
+      doc._shared.saveParticipantCancellation = null;
+    }
+  }
+
   Future<bool> _saveDocToPath(
     OpenDoc doc,
     String requestedPath, {
     TextFileOptions? options,
+    EditorSaveReason reason = EditorSaveReason.explicit,
     bool Function()? isCurrent,
   }) async {
     if (doc.doc.readOnly) return false;
@@ -33969,6 +34427,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.path == oldPath &&
         isCurrent?.call() != false;
 
+    if (!canSave()) return false;
+    if (doc._shared.pendingSave case final pending?) {
+      await pending;
+      if (!canSave()) return false;
+      if (!doc.isDirty && options == null && oldPath != null &&
+          _pathsEqual(oldPath, requestedPath)) {
+        return true;
+      }
+    }
     if (!canSave() || doc._shared.pendingSave != null) return false;
     for (final view in _viewsOf(doc).toList(growable: false)) {
       _flushInput(view, commitComposition: true);
@@ -33977,6 +34444,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final targetPath = File(requestedPath).absolute.path;
     final pathChanged = oldPath == null ||
         _canonicalPath(oldPath) != _canonicalPath(targetPath);
+    if (reason != EditorSaveReason.explicit &&
+        (pathChanged || doc.diskState != DiskDocumentState.current)) {
+      return false;
+    }
 
     final protectSettings = !pathChanged &&
         _configurationPaths.any((path) => _pathsEqual(path, targetPath));
@@ -33996,6 +34467,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return false;
     }
     if (!pathChanged && doc.diskState == DiskDocumentState.conflict) {
+      if (!mounted) return false;
       final action = await showDialog<_ConflictSaveAction>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -34043,6 +34515,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     if (pathChanged && File(targetPath).existsSync()) {
+      if (!mounted) return false;
       final overwrite = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -34066,6 +34539,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     if (!canSave() || doc._shared.pendingSave != null) return false;
+    if (identical(_locationRequest?.source._shared, doc._shared)) {
+      _cancelLocationRequest();
+    }
+    doc._shared.autoSaveTimer?.cancel();
+    doc._shared.autoSaveTimer = null;
     final pending = Completer<void>();
     setState(() {
       doc._shared.pendingSave = pending.future;
@@ -34078,6 +34556,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         for (final view in _viewsOf(doc).toList(growable: false)) {
           _flushInput(view, commitComposition: true);
         }
+      }
+      final initialDiskState = doc.diskState;
+      final participation = await _runSaveParticipants(doc, reason, canSave: canSave);
+      if (!canSave()) return false;
+      if (!participation.proceed) {
+        setState(() => _statusDetail = '保存期间文档已变化，修改仍在编辑器中');
+        return false;
+      }
+      if (initialDiskState == DiskDocumentState.current &&
+          doc.diskState != DiskDocumentState.current && !pathChanged) {
+        setState(() => _statusDetail = '保存期间磁盘版本已变化，修改仍在编辑器中');
+        return false;
       }
       final captureHistory = pathChanged ||
           doc.doc.isDirty ||
@@ -34117,8 +34607,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final savedStatus = lspWarning
             ? '已保存 ${doc.name}，语言服务未能重新打开文档'
             : '已原子保存 ${doc.name}（v${doc.doc.version}）';
-        _statusDetail =
-            mergeSessionOutOfSync ? '$savedStatus（合并会话需要同步）' : savedStatus;
+        _statusDetail = [
+          savedStatus,
+          if (mergeSessionOutOfSync) '合并会话需要同步',
+          if (participation.warning case final warning?) warning,
+        ].join(' · ');
       });
       _scheduleStateSave(); // 保存后 journal 里的 text 分支消失（转干净）
       _clearSaveFailureNotification(doc);
@@ -34141,6 +34634,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } finally {
       doc._shared.pendingSave = null;
       pending.complete();
+      if (mounted && !doc._shared.closed) _scheduleAutoSave(doc);
       if (mounted) setState(() {});
     }
   }
@@ -38075,8 +38569,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   );
   static const _defaultFormatterSetting = 'editor.defaultFormatter';
 
-  LanguageProviderRegistry<LanguageProviderContext> _registerFormatters() {
-    final registry = LanguageProviderRegistry<LanguageProviderContext>();
+  LanguageProviderRegistry<_FormattingProviderContext> _registerFormatters() {
+    final registry = LanguageProviderRegistry<_FormattingProviderContext>();
     final rustAnalyzer = LanguageFormatter(
       id: 'rust-lang.rust-analyzer',
       label: 'rust-analyzer',
@@ -38102,9 +38596,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           origin: LanguageProviderOrigin.additional,
           requiresTrust: formatter.requiresTrust,
           isEnabled: identical(formatter, rustAnalyzer)
-              ? (_) {
-                  final doc = _active;
-                  if (doc == null || !doc.lspAttached) return false;
+              ? (context) {
+                  final doc = context.document;
+                  if (!doc.lspAttached) return false;
                   final support = doc.doc.core.lsp.formattingProvider(doc.id);
                   return selection
                       ? support.selection
@@ -38130,7 +38624,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final capability = selection ? _selectionFormatting : _documentFormatting;
     final found = _formatters.ordered(
       capability,
-      LanguageProviderContext(
+      _FormattingProviderContext(
+        document: doc,
         resource: _formattingResource(doc),
         languageId: _documentLanguage(doc),
         workspaceTrusted: _isWorkspaceTrusted(
@@ -38372,7 +38867,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         status('格式化选区过多，请减少选区后重试');
         return;
       }
-      final indentation = _indentationFor(doc);
       final document = _workspaceEditSnapshot(doc, uri: resource.toString());
       final edits = await provider.format(
         LanguageFormattingRequest(
@@ -38381,18 +38875,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           version: request.version,
           text: document.text,
           selections: ranges == null ? null : List.unmodifiable(ranges),
-          options: {
-            'tabSize': indentation.tabSize,
-            'insertSpaces': indentation.insertSpaces,
-            'trimTrailingWhitespace':
-                _languageEditingSetting(doc, 'files.trimTrailingWhitespace') ==
-                true,
-            'insertFinalNewline':
-                _languageEditingSetting(doc, 'files.insertFinalNewline') ==
-                true,
-            'trimFinalNewlines':
-                _languageEditingSetting(doc, 'files.trimFinalNewlines') == true,
-          },
+          options: _formattingOptions(doc, includeFileOptions: true),
           cancelSignal: request.cancellation.future,
         ),
       );
@@ -38405,50 +38888,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return;
       }
 
-      final seen = <(int, int, int, int, String)>{};
-      final edit = WorkspaceEdit([
-        WorkspaceDocumentEdit(
-          uri: resource.toString(),
-          version: request.version,
-          edits: [
-            for (final edit in edits)
-              if (seen.add((
-                edit.range.start.line,
-                edit.range.start.character,
-                edit.range.end.line,
-                edit.range.end.character,
-                edit.newText,
-              )))
-                edit,
-          ],
-        ),
-      ]);
-      final change = const WorkspaceEditPlanner()
-          .plan(edit, [document])
-          .documents
-          .firstOrNull;
-      if (change == null || change.ops.isEmpty) {
+      if (!_applyFormattingEdits(doc, document, originalSelections, edits)) {
         status('文档已符合格式');
         return;
       }
-      final mapped = [
-        for (final previous in originalSelections)
-          previous.copyWith(
-            baseOffset: mapWorkspaceEditOffset(previous.baseOffset, change.ops),
-            extentOffset: mapWorkspaceEditOffset(
-              previous.extentOffset,
-              change.ops,
-            ),
-          ),
-      ];
-      _applyProgrammaticEdit(
-        doc,
-        change.after,
-        selection: mapped.first,
-        operations: change.ops,
-      );
-      _setDocSelections(doc, mapped, recordHistory: false);
-      _onFindTextChanged();
       _focusEditorAfterLayout(group, doc);
       status(selection ? '已格式化选区' : '已格式化文档');
     } on WorkspaceEditException catch (error) {
@@ -38463,6 +38906,151 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _cancelLocationRequest();
       }
     }
+  }
+
+  Map<String, Object> _formattingOptions(
+    OpenDoc doc, {
+    bool includeFileOptions = false,
+  }) {
+    final indentation = _indentationFor(doc);
+    return {
+      'tabSize': indentation.tabSize,
+      'insertSpaces': indentation.insertSpaces,
+      'trimTrailingWhitespace':
+          includeFileOptions &&
+          _languageEditingSetting(doc, 'files.trimTrailingWhitespace') == true,
+      'insertFinalNewline':
+          includeFileOptions &&
+          _languageEditingSetting(doc, 'files.insertFinalNewline') == true,
+      'trimFinalNewlines':
+          includeFileOptions &&
+          _languageEditingSetting(doc, 'files.trimFinalNewlines') == true,
+    };
+  }
+
+  bool _applyFormattingEdits(
+    OpenDoc doc,
+    WorkspaceDocumentSnapshot snapshot,
+    List<TextSelection> originalSelections,
+    List<WorkspaceTextEdit> edits, {
+    String? saveHistoryId,
+  }) {
+    final seen = <(int, int, int, int, String)>{};
+    final edit = WorkspaceEdit([
+      WorkspaceDocumentEdit(
+        uri: snapshot.uri,
+        version: snapshot.version,
+        edits: [
+          for (final edit in edits)
+            if (seen.add((
+              edit.range.start.line,
+              edit.range.start.character,
+              edit.range.end.line,
+              edit.range.end.character,
+              edit.newText,
+            )))
+              edit,
+        ],
+      ),
+    ]);
+    final change = const WorkspaceEditPlanner()
+        .plan(edit, [snapshot])
+        .documents
+        .firstOrNull;
+    if (change == null || change.ops.isEmpty) return false;
+    final mapped = [
+      for (final previous in originalSelections)
+        previous.copyWith(
+          baseOffset: mapWorkspaceEditOffset(previous.baseOffset, change.ops),
+          extentOffset: mapWorkspaceEditOffset(
+            previous.extentOffset,
+            change.ops,
+          ),
+        ),
+    ];
+    _applyProgrammaticEdit(
+      doc,
+      change.after,
+      selection: mapped.first,
+      operations: change.ops,
+      transactionId: saveHistoryId,
+    );
+    _setDocSelections(doc, mapped, recordHistory: false);
+    _onFindTextChanged();
+    return true;
+  }
+
+  void _formatAfterTyping(OpenDoc doc, RustTextInputDelta delta) {
+    if (doc._shared.pendingSave != null ||
+        doc.doc.readOnly ||
+        !doc.lspAttached ||
+        delta.composingWindow != null ||
+        _languageEditingSetting(doc, 'editor.formatOnType') != true ||
+        delta.operations.length != 1 ||
+        doc.additionalSelections.isNotEmpty) {
+      return;
+    }
+    final operation = delta.operations.single;
+    final text = operation.text;
+    final caret = delta.selection;
+    if (operation.type != OpType.insert ||
+        text == null ||
+        caret == null ||
+        !caret.isCollapsed) {
+      return;
+    }
+    final typedLength = caret.extentOffset - operation.offsetUtf16;
+    if (typedLength <= 0 || typedLength > text.length) return;
+    final typed = text.substring(0, typedLength);
+    if (typed.runes.length != 1) return;
+    final lsp = doc.doc.core.lsp;
+    if (!lsp.formattingTriggers(doc.id).contains(typed)) return;
+    unawaited(
+      Future<void>.microtask(() async {
+        if (!mounted ||
+            _disposing ||
+            !identical(_active, doc) ||
+            doc._shared.pendingSave != null ||
+            doc.doc.version != delta.version ||
+            doc.selection != caret) {
+          return;
+        }
+        final request = _beginLocationRequest(doc);
+        try {
+          final snapshot = _workspaceEditSnapshot(
+            doc,
+            uri: _formattingResource(doc).toString(),
+          );
+          final edits = await lsp.format(
+            doc.id,
+            request.version,
+            _formattingOptions(doc),
+            onType: (offset: caret.extentOffset, character: typed),
+            timeoutMs: 550,
+            cancelSignal: request.cancellation.future,
+          );
+          if (!_isCurrentLocationRequest(request) || edits == null) return;
+          final change = WorkspaceEdit.fromLspJson({
+            'changes': {snapshot.uri: edits['edits']},
+          });
+          _applyFormattingEdits(doc, snapshot, [
+            caret,
+          ], change.documents.expand((document) => document.edits).toList());
+        } on AlulaException catch (_) {
+          if (_isCurrentLocationRequest(request)) {
+            setState(() => _statusDetail = '输入时格式化失败，输入已保留');
+          }
+        } on WorkspaceEditException catch (_) {
+          if (_isCurrentLocationRequest(request)) {
+            setState(() => _statusDetail = '输入时格式化返回无效编辑，输入已保留');
+          }
+        } finally {
+          if (identical(_locationRequest?.cancellation, request.cancellation)) {
+            _cancelLocationRequest();
+          }
+        }
+      }),
+    );
   }
 
   bool _hasCodeActions(OpenDoc? source) =>
@@ -44903,6 +45491,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 null ||
             _editorFocusNodes.values.any((node) => node.hasFocus));
     if (!editorTextFocus && _signatureHelp != null) _dismissSignatureHelp();
+    final previousEditor = _autoSaveFocusedDoc;
+    _autoSaveFocusedDoc = editorTextFocus ? _active : null;
+    if (previousEditor != null &&
+        !identical(previousEditor._shared, _autoSaveFocusedDoc?._shared) &&
+        _canAutoSave(previousEditor, EditorSaveReason.focusChange)) {
+      unawaited(
+        Future<void>.microtask(
+          () => _autoSaveDoc(previousEditor, EditorSaveReason.focusChange),
+        ),
+      );
+    }
     final inputFocus = editorTextFocus ||
         focusContext?.mounted == true &&
             (focusContext!.widget is EditableText ||
@@ -58967,6 +59566,9 @@ class _SharedOpenDocState {
       indentationSource;
   DateTime? lastEditAt;
   Future<void>? pendingSave;
+  Timer? autoSaveTimer;
+  int? autoSaveVersion;
+  Completer<void>? saveParticipantCancellation;
   bool undoRedoBusy = false;
   int viewCount = 0;
   bool closed = false;
@@ -59151,6 +59753,9 @@ class _SharedOpenDocState {
     viewCount--;
     if (viewCount == 0) {
       closed = true;
+      autoSaveTimer?.cancel();
+      final cancellation = saveParticipantCancellation;
+      if (cancellation != null && !cancellation.isCompleted) cancellation.complete();
       autoClosedBracketMarkers.clear();
       mergeResultSession?.dispose();
       mergeResultSession = null;
@@ -59980,6 +60585,18 @@ class _CallHierarchyNode {
   bool expanded = false;
   int visibleChildren = _CallHierarchySession.pageSize;
   String? error;
+}
+
+class _FormattingProviderContext extends LanguageProviderContext {
+  const _FormattingProviderContext({
+    required this.document,
+    required super.resource,
+    required super.languageId,
+    required super.workspaceTrusted,
+    super.readSetting,
+  });
+
+  final OpenDoc document;
 }
 
 class _HierarchyProviderContext extends LanguageProviderContext {

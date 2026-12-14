@@ -44,6 +44,7 @@ impl LspServer {
         end_offset: usize,
         version: u64,
         only: Option<&str>,
+        automatic: bool,
     ) -> Result<Option<LspPendingRequest>, String> {
         if self.code_action_provider().is_none() {
             return Ok(None);
@@ -116,7 +117,8 @@ impl LspServer {
             .take(MAX_ACTION_DIAGNOSTICS)
             .collect::<Vec<_>>();
 
-        let mut context = json!({"diagnostics": diagnostics, "triggerKind": 1});
+        let mut context =
+            json!({"diagnostics": diagnostics, "triggerKind": if automatic {2} else {1}});
         if let Some(kind) = only {
             context["only"] = json!([kind]);
         }

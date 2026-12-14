@@ -30,7 +30,7 @@ mod diagnostic_navigation;
 mod document_symbols;
 mod document_sync;
 mod formatting;
-pub use formatting::FormattingOptions;
+pub use formatting::{FormattingOptions, FormattingTarget};
 mod hover;
 pub use document_symbols::extract_document_symbols;
 pub use hover::extract_hover;
@@ -791,7 +791,7 @@ impl LspServer {
                 }
             },
         });
-        for capability in ["formatting", "rangeFormatting"] {
+        for capability in ["formatting", "rangeFormatting", "onTypeFormatting"] {
             params["capabilities"]["textDocument"][capability] =
                 serde_json::json!({"dynamicRegistration": false});
         }

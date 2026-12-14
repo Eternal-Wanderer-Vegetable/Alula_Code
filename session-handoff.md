@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-09 的 #420 接通输入触发格式化和保存参与者，ABI 83。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-save.md)
+
+- 核对 #420 的关联 PR、最终提交 CI、合入与关闭，再从最新 main 进入 #421。
+- 关键入口为 app/lib/editor/save_participants.dart、app/lib/workbench/workbench_page.dart、crates/editor-core/src/ffi_formatting.rs 和 crates/editor-lsp/src/formatting.rs。
+
 P08 / LNG-09 的 #419 接通文档、选区与默认格式器，ABI 82。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-format.md)
 
-- 首步核对 #419 关联 PR、精确提交 CI、合并和关闭，再进入 #420。
+- #419 已由 [PR #509](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/509) 合入并关闭。
 - 关键入口为 app/lib/workbench/workbench_page.dart、app/lib/editor/language_formatting.dart、crates/editor-core/src/ffi_formatting.rs 和 crates/editor-lsp/src/formatting.rs。
 
 P08 / LNG-08 的 #418 接通快速修复、重构和源代码操作，ABI 81。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-action.md)
@@ -1689,6 +1694,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #420 合并及关闭后从最新 main 核对 #421 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

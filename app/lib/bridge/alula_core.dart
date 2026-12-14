@@ -25,7 +25,7 @@ import 'alula_merge.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 82;
+const int expectedAbiVersion = 83;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
@@ -1194,11 +1194,20 @@ class AlulaLsp {
     return (document: flags & 1 != 0, selection: flags & 2 != 0);
   }
 
+  List<String> formattingTriggers(int id) {
+    final result = _core._ffi.formattingTriggersJson(id);
+    _check(result);
+    final reply = jsonDecode(result) as Map<String, Object?>;
+    return (reply['triggers'] as List<Object?>).cast<String>();
+  }
+
   Future<Map<String, Object?>?> format(
     int id,
     int version,
     Map<String, Object> options, {
     (int, int)? range,
+    ({int offset, String character})? onType,
+    int? timeoutMs,
     int? generation,
     required Future<void> cancelSignal,
   }) async {
@@ -1209,6 +1218,9 @@ class AlulaLsp {
         'version': version,
         'generation': generation,
         'range': range == null ? null : [range.$1, range.$2],
+        if (onType != null)
+          'onType': {'offset': onType.offset, 'character': onType.character},
+        'timeoutMs': timeoutMs,
         'options': options,
       }),
     );
@@ -1255,11 +1267,13 @@ class AlulaLsp {
     int start,
     int end, {
     String? only,
+    bool automatic = false,
     required Future<void> cancelSignal,
   }) => _codeActionRequest(id, _CodeActionOperation.list, {
     'start': start,
     'end': end,
     'only': only,
+    'automatic': automatic,
   }, cancelSignal);
 
   Future<Map<String, Object?>?> prepareCodeAction(
