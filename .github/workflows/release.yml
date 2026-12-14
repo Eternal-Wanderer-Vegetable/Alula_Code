@@ -14,6 +14,7 @@ on:
       - 'tools/vscode-parity/verify-windows-offline-resources.ps1'
       - 'scripts/install_tsserver.py'
       - 'scripts/tsserver-runtime.lock.json'
+      - 'scripts/html-language-server/**'
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -149,6 +150,8 @@ jobs:
       - name: Stage pinned TypeScript runtime
         shell: bash
         run: python scripts/install_tsserver.py
+      - name: Stage pinned HTML language service
+        run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
       - name: Build desktop app
         working-directory: app
         shell: bash
@@ -162,11 +165,13 @@ jobs:
         run: |
           $bundle = 'app/build/windows/x64/runner/Release'
           Copy-Item app/native/alula_core.dll, LICENSE -Destination $bundle
-          Copy-Item app/native/tsserver -Destination $bundle -Recurse
+          Copy-Item app/native/tsserver, scripts/html-language-server -Destination $bundle -Recurse
           Compress-Archive -Path "$bundle/*" -DestinationPath $env:ARCHIVE
           $unpacked = Join-Path $env:RUNNER_TEMP 'alula-archive-smoke'
           Expand-Archive -LiteralPath $env:ARCHIVE -DestinationPath $unpacked
           python scripts/install_tsserver.py --verify --output (Join-Path $unpacked 'tsserver')
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & (Join-Path $unpacked 'tsserver/node.exe') (Join-Path $unpacked 'html-language-server/server.mjs') --verify
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = Join-Path $unpacked 'alula_app.exe'
           $core = (Resolve-Path (Join-Path $unpacked 'alula_core.dll')).Path
@@ -206,12 +211,13 @@ jobs:
         run: |
           release="app/build/linux/$TARGET_ARCH/release"
           cp app/native/libalula_core.so LICENSE "$release/bundle/"
-          cp -R app/native/tsserver "$release/bundle/"
+          cp -R app/native/tsserver scripts/html-language-server "$release/bundle/"
           tar -czf "$ARCHIVE" -C "$release" bundle
           unpacked=$(mktemp -d "$RUNNER_TEMP/alula-archive-smoke.XXXXXX")
           tar -xzf "$ARCHIVE" -C "$unpacked"
           cd "$unpacked/bundle"
           python3 "$GITHUB_WORKSPACE/scripts/install_tsserver.py" --verify --output tsserver
+          ./tsserver/node ./html-language-server/server.mjs --verify
           home=$(mktemp -d "$RUNNER_TEMP/alula-offline-home.XXXXXX")
           profile=$(mktemp -d "$RUNNER_TEMP/alula-offline-profile.XXXXXX")
           evidence="$RUNNER_TEMP/alula-resource-evidence"
@@ -304,6 +310,8 @@ jobs:
         run: bash scripts/build_core.sh
       - name: Stage pinned TypeScript runtime
         run: python3 scripts/install_tsserver.py
+      - name: Stage pinned HTML language service
+        run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
       - name: Build desktop app
         working-directory: app
         shell: bash
@@ -319,7 +327,7 @@ jobs:
           bundle=app/build/macos/Build/Products/Release/alula_app.app
           install -m 755 app/native/libalula_core.dylib "$bundle/Contents/MacOS/libalula_core.dylib"
           install -m 644 LICENSE "$bundle/Contents/Resources/LICENSE"
-          cp -R app/native/tsserver "$bundle/Contents/Resources/"
+          cp -R app/native/tsserver scripts/html-language-server "$bundle/Contents/Resources/"
           codesign --force --deep --sign - "$bundle"
           ditto -c -k --sequesterRsrc --keepParent "$bundle" "$ARCHIVE"
           scratch=$(mktemp -d "$RUNNER_TEMP/alula-archive-smoke.XXXXXX")
@@ -332,6 +340,7 @@ jobs:
           lipo "$core" -verify_arch "$MACH_ARCH"
           codesign --verify --deep --strict "$unpacked"
           python3 "$GITHUB_WORKSPACE/scripts/install_tsserver.py" --verify --output "$unpacked/Contents/Resources/tsserver"
+          "$unpacked/Contents/Resources/tsserver/node" "$unpacked/Contents/Resources/html-language-server/server.mjs" --verify
           printf 'ALULA_MACOS_UNPACKED=%s\n' "$unpacked" >> "$GITHUB_ENV"
 
       - name: Verify offline resources in the unpacked macOS executable

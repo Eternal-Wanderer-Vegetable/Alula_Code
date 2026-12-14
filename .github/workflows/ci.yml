@@ -56,6 +56,10 @@ jobs:
           python scripts/install_tsserver.py
           python scripts/install_tsserver_test_sdk.py
           cargo test -p editor-core --test p08_tsserver -- --ignored
+      - name: Pinned HTML language service
+        run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
+      - name: Real native HTML protocol
+        run: cargo test -p editor-core --test p08_html_service -- --ignored
       - name: Repeat async LSP workspace shutdown fixture on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -84,12 +88,14 @@ jobs:
         run: |
           python3 scripts/install_tsserver.py
           python3 scripts/install_tsserver_test_sdk.py
+      - name: Stage pinned HTML language service
+        run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
       # tar preserves the executable bit on the fake language server.
       - name: Archive native test dependencies
         run: >-
           tar -cf "$RUNNER_TEMP/flutter-test-native.tar"
           app/native/libalula_core.so app/native/tsserver app/native/tsserver-test-sdk
-          target/debug/async_completion_fake_lsp
+          scripts/html-language-server/node_modules target/debug/async_completion_fake_lsp
       - uses: actions/upload-artifact@v7
         with:
           name: flutter-test-native

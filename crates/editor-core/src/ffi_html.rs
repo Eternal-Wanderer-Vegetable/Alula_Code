@@ -1,0 +1,128 @@
+use super::*;
+use crate::language_services::{
+    attach_lsp_for_workspace, attach_running_lsp_for_workspace, lsp_workspace_status,
+    shutdown_service, ServiceFamily,
+};
+
+#[derive(Deserialize)]
+#[serde(tag = "action", rename_all = "camelCase")]
+enum WorkspaceAction {
+    Start { command: Vec<String> },
+    Shutdown,
+    Attach,
+    Status,
+}
+
+/// Start, attach, stop, or inspect the HTML service without modifying another
+/// language service at the same workspace root.
+///
+/// # Safety
+/// Both strings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_html_workspace(
+    id: u64,
+    root: *const c_char,
+    request: *const c_char,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let root = match read_c_str(root) {
+            Ok(root) => root,
+            Err(error) => return error,
+        };
+        let request = match read_c_str(request) {
+            Ok(request) => request,
+            Err(error) => return error,
+        };
+        let Ok(action) = serde_json::from_str::<WorkspaceAction>(request) else {
+            return err_json("InvalidArgument", json!("Invalid HTML workspace action"));
+        };
+        let family = ServiceFamily::Html;
+        match action {
+            WorkspaceAction::Start { command } => {
+                if registry_lock().version_of(id).is_none() {
+                    return to_c_ptr(json!({"ok": true, "attached": false}).to_string());
+                }
+                match attach_lsp_for_workspace(id, root, &command, family) {
+                    Ok(attached) => to_c_ptr(json!({"ok": true, "attached": attached}).to_string()),
+                    Err(error) => err_json("SpawnFailed", json!(error)),
+                }
+            }
+            WorkspaceAction::Shutdown => match shutdown_service(root, family) {
+                Ok(stopped) => to_c_ptr(json!({"ok": true, "stopped": stopped}).to_string()),
+                Err(error) => err_json("ShutdownFailed", json!(error)),
+            },
+            WorkspaceAction::Attach => {
+                let attached = attach_running_lsp_for_workspace(id, root, family);
+                to_c_ptr(json!({"ok": true, "attached": attached}).to_string())
+            }
+            WorkspaceAction::Status => {
+                let service = lsp_workspace_status(root, family);
+                to_c_ptr(json!({"ok": true, "service": service}).to_string())
+            }
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_html_workspace")))
+}
+
+/// # Safety
+/// Settings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_html_configure(id: u64, settings: *const c_char) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let settings = match read_c_str(settings) {
+            Ok(settings) if settings.len() <= 64 * 1024 => settings,
+            Ok(_) => return err_json("InvalidArgument", json!("HTML settings are too large")),
+            Err(error) => return error,
+        };
+        let Ok(settings @ serde_json::Value::Object(_)) = serde_json::from_str(settings) else {
+            return err_json("InvalidArgument", json!("Invalid HTML settings"));
+        };
+        let (uri, server) = {
+            let registry = registry_lock();
+            let (Some(uri), Some(server)) = (registry.uri_of(id), registry.lsp_of(id)) else {
+                return err_json("NoLsp", json!({"id": id}));
+            };
+            (uri, server)
+        };
+        match server.configure_html_document(&uri, settings) {
+            Ok(()) => to_c_ptr(json!({"ok": true}).to_string()),
+            Err(error) => err_json("SendFailed", json!(error)),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_html_configure")))
+}
+
+/// Runs off the UI isolate. The captured document and service generation
+/// must still match when the server returns link ranges.
+#[no_mangle]
+pub extern "C" fn alula_lsp_document_links(id: u64, version: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let stale = || to_c_ptr(json!({"ok": true, "links": null}).to_string());
+        let (uri, server, generation) = {
+            let registry = registry_lock();
+            if registry.version_of(id) != Some(version) {
+                return stale();
+            }
+            let (Some(uri), Some(server), Some(generation)) = (
+                registry.uri_of(id),
+                registry.lsp_of(id),
+                registry.language_generation(id),
+            ) else {
+                return stale();
+            };
+            (uri, server, generation)
+        };
+        let links = server.document_link_offsets(&uri, 1500);
+        let registry = registry_lock();
+        if registry.version_of(id) != Some(version)
+            || registry.language_generation(id) != Some(generation)
+        {
+            return stale();
+        }
+        match links {
+            Ok(links) => to_c_ptr(json!({"ok": true, "links": links}).to_string()),
+            Err(error) => err_json("DocumentLinksFailed", json!(error)),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_document_links")))
+}

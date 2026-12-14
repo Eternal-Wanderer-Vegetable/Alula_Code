@@ -441,6 +441,7 @@ class RustTextInputField extends StatefulWidget {
     this.rangeDecorations = const [],
     this.canHoverFileLink,
     this.onOpenFileLink,
+    this.documentLinkAt,
     this.caretOverlay,
     this.codeLensProvider,
     this.inlayHintProvider,
@@ -501,6 +502,7 @@ class RustTextInputField extends StatefulWidget {
   /// Enables file-link feedback for a host that also handles modifier-click.
   final bool Function(DocumentLink link)? canHoverFileLink;
   final ValueChanged<DocumentLink>? onOpenFileLink;
+  final DocumentLink? Function(int offsetUtf16)? documentLinkAt;
 
   /// Optional popup positioned beside the local caret and clamped to the
   /// visible editor viewport.
@@ -822,7 +824,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             cached.startUtf16 <= offset &&
             offset <= cached.endUtf16
         ? cached
-        : window.document.linkAt(offset);
+        : widget.documentLinkAt?.call(offset) ?? window.document.linkAt(offset);
     if (link == null || link.version != window.version) return null;
     final editable = _findEditableRenderObject(context);
     if (editable == null || !editable.attached) return null;

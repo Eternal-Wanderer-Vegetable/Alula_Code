@@ -30,28 +30,36 @@ part 'alula_tsserver_completion.dart';
 part 'alula_tsserver_code_actions.dart';
 part 'alula_tsserver_organize_imports.dart';
 part 'alula_tsserver_rename.dart';
+part 'alula_html.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 100;
+const int expectedAbiVersion = 101;
 
 Future<bool> startWorkspaceLanguageService(
   int documentId,
   String root,
-  List<String> command,
-) =>
+  List<String> command, {
+  bool html = false,
+}) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
-      final result = ffi.lspStartJson(documentId, root, jsonEncode(command));
+      final result = html
+          ? ffi.htmlWorkspaceJson(
+              documentId, root, jsonEncode({'action': 'start', 'command': command}))
+          : ffi.lspStartJson(documentId, root, jsonEncode(command));
       _check(result);
       return (jsonDecode(result) as Map<String, Object?>)['attached'] == true;
     });
 
-Future<void> stopWorkspaceLanguageService(String root) => Isolate.run(() {
+Future<void> stopWorkspaceLanguageService(String root, {bool html = false}) =>
+    Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
-      _check(ffi.lspShutdownWorkspaceJson(root));
+      _check(html
+          ? ffi.htmlWorkspaceJson(0, root, '{"action":"shutdown"}')
+          : ffi.lspShutdownWorkspaceJson(root));
     });
 
 typedef SyntaxViewRequest = ({
@@ -1050,14 +1058,18 @@ class AlulaLsp {
     _check(_core._ffi.lspShutdownWorkspaceJson(workspaceRoot));
   }
 
-  bool attachRunning(int id, String root) {
-    final result = _core._ffi.lspAttachRunningJson(id, root);
+  bool attachRunning(int id, String root, {bool html = false}) {
+    final result = html
+        ? _core._ffi.htmlWorkspaceJson(id, root, '{"action":"attach"}')
+        : _core._ffi.lspAttachRunningJson(id, root);
     _check(result);
     return (jsonDecode(result) as Map<String, Object?>)['attached'] == true;
   }
 
-  ({String state, int retryAfterMs}) workspaceStatus(String root) {
-    final result = _core._ffi.lspWorkspaceStatusJson(root);
+  ({String state, int retryAfterMs}) workspaceStatus(String root, {bool html = false}) {
+    final result = html
+        ? _core._ffi.htmlWorkspaceJson(0, root, '{"action":"status"}')
+        : _core._ffi.lspWorkspaceStatusJson(root);
     _check(result);
     final service = (jsonDecode(result) as Map<String, Object?>)['service']!
         as Map<String, Object?>;
