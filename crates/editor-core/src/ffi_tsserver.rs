@@ -26,12 +26,19 @@ struct Request {
     #[serde(default)]
     arguments: serde_json::Map<String, serde_json::Value>,
     workspace_symbol_options: Option<WorkspaceSymbolOptions>,
+    completion_options: Option<CompletionOptions>,
 }
 
 #[derive(Deserialize)]
 struct WorkspaceSymbolOptions {
     all_projects: bool,
     exclude_libraries: bool,
+}
+
+#[derive(Deserialize)]
+struct CompletionOptions {
+    preferences: serde_json::Map<String, serde_json::Value>,
+    format_options: serde_json::Map<String, serde_json::Value>,
 }
 
 fn answer(payload: serde_json::Value) -> *mut c_char {
@@ -289,7 +296,22 @@ pub unsafe extern "C" fn alula_tsserver_request(id: u64, request: *const c_char)
         let scope = (id, request.version);
         let command = request.command;
         let server = &doc.workspace.server;
-        let result = if let Some(options) = request.workspace_symbol_options {
+        let result = if let Some(options) = request.completion_options {
+            if request.workspace_symbol_options.is_some() {
+                return failed("conflicting TypeScript request options");
+            }
+            request.arguments.insert("file".to_owned(), json!(doc.file));
+            server.completion(
+                &command,
+                serde_json::Value::Object(request.arguments),
+                json!({
+                    "file": doc.file,
+                    "preferences": options.preferences,
+                    "formatOptions": options.format_options,
+                }),
+                scope,
+            )
+        } else if let Some(options) = request.workspace_symbol_options {
             if command != "navto" {
                 return failed("workspace symbol options require a navto request");
             }

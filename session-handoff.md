@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-11 的 #432 接通 JS-TS 自动导入和路径补全，ABI 95。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsimport.md)
+
+- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #433。
+- 关键入口为 app/lib/bridge/alula_tsserver_completion.dart、app/lib/workbench/workbench_typescript_completion.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_completion.rs。
+
 P08 / LNG-11 的 #431 接通 JS-TS 导航、悬浮和签名，ABI 94。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsnav.md)
 
-- 核对 #431 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #432。
+- #431 已由 [PR #521](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/521) 合入并关闭。
 - 关键入口为 app/lib/bridge/alula_tsserver_navigation.dart、app/lib/workbench/workbench_typescript_navigation.dart 和 crates/editor-core/tests/fixtures/p08_tsserver_navigation.rs。
 
 P08 / LNG-10 的 #430 接通 JavaScript 自动获取类型，ABI 93。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ata.md)
@@ -1240,6 +1245,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #432 已验证 Windows x64 原生候选和工作台。macOS 和 ARM64 实机、旧工作区 SDK 的偏好矩阵、同负载 Release 内存待复验。
+
 - #425 的 macOS 原生窗口和真实诊断服务的多根长期运行待复测。Windows 已核对双服务夹具和真实 CSS 服务的独立诊断统计。
 
 - #424 的 macOS 原生窗口、触控板及同场景 Release 内存待复测。Windows 验证包括真实 CSS 服务和工作台夹具。
@@ -1754,7 +1761,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #431 合并及关闭后从最新 main 核对 #432 的直接前置。
+- 核对 #432 合并及关闭后从最新 main 核对 #433 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

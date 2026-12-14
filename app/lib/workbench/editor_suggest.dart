@@ -20,6 +20,7 @@ class SuggestCandidate {
     this.isSnippet = false,
     this.metadata = const {},
     this.wordStart,
+    this.typeScript,
   });
 
   factory SuggestCandidate.lsp(LspCompletionCandidate candidate) {
@@ -44,6 +45,22 @@ class SuggestCandidate {
     );
   }
 
+  factory SuggestCandidate.typeScript(TypeScriptCompletionEntry entry) =>
+      SuggestCandidate(
+        label: entry.name,
+        insertText: entry.insertText,
+        source: entry.source,
+        kind: entry.kind,
+        isSnippet: entry.snippet,
+        detail: entry.metadata['detail'] as String?,
+        sortText: entry.metadata['sortText'] as String?,
+        filterText: entry.metadata['filterText'] as String?,
+        preselect: entry.metadata['preselect'] == true,
+        deprecated: entry.metadata['deprecated'] == true,
+        metadata: entry.metadata,
+        typeScript: entry,
+      );
+
   final String label;
   final String insertText;
   final String source;
@@ -57,6 +74,7 @@ class SuggestCandidate {
   final bool isSnippet;
   final Map<String, Object?> metadata;
   final int? wordStart;
+  final TypeScriptCompletionEntry? typeScript;
 }
 
 class SuggestOptions {

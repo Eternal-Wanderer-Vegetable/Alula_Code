@@ -634,6 +634,21 @@ impl TsServer {
         self.request("navto", arguments, Some(scope))
     }
 
+    /// Apply per-file preferences on the same protocol stream as completion.
+    pub fn completion(
+        &self,
+        command: &str,
+        arguments: Value,
+        configuration: Value,
+        scope: (u64, u64),
+    ) -> Result<u64, String> {
+        if !matches!(command, "completionInfo" | "completionEntryDetails") {
+            return Err("completion options require a completion request".into());
+        }
+        self.send("configure", configuration, false, None)?;
+        self.request(command, arguments, Some(scope))
+    }
+
     pub fn poll(&self, seq: u64, scope: Option<(u64, u64)>) -> RequestState {
         if !self.is_alive() {
             return RequestState::Disconnected;
