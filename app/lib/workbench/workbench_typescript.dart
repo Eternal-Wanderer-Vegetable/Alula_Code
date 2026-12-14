@@ -20,6 +20,7 @@ final class _WorkbenchTypeScript {
   int _epoch = 0;
   bool _dirty = false;
   Future<void>? _refreshing;
+  Timer? _closingTagTimer;
 
   AlulaTypeScript? get _bridge => _workbench._core?.typescript;
 
@@ -246,6 +247,8 @@ final class _WorkbenchTypeScript {
   }
 
   void close() {
+    _closingTagTimer?.cancel();
+    _closingTagTimer = null;
     ++_epoch;
     _dirty = false;
     for (final (_, subscription) in _exits.values) {
