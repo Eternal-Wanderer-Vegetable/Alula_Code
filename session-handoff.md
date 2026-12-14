@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-09 的 #424 接通文档色块、拾色器及颜色表示，ABI 87。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-09-picker.md)
+
+- 核对 #424 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #425。
+- 关键入口为 crates/editor-lsp/src/document_colors.rs、crates/editor-core/src/ffi_document_colors.rs、app/lib/editor/editor_document_colors.dart 和 app/lib/workbench/workbench_page.dart。
+
 P08 / LNG-09 的 #423 接通语义词元范围和增量，复用主题样式回退与检查器，ABI 86。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-semantic.md)
 
-- 核对 #423 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #424。
+- #423 已由 [PR #513](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/513) 合入并关闭。
 - 关键入口为 crates/editor-lsp/src/semantic_tokens.rs、crates/editor-core/src/ffi.rs、app/lib/bridge/alula_core.dart 和 app/lib/workbench/workbench_page.dart。
 
 P08 / LNG-09 的 #422 接通行内类型和参数提示、局部刷新及交互，ABI 85。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-inlay.md)
@@ -1200,6 +1205,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #424 的 macOS 原生窗口、触控板及同场景 Release 内存待复测。Windows 验证包括真实 CSS 服务和工作台夹具。
+
 - #409 的 Windows 自动化使用真实模拟语言服务子进程。macOS 实机、触控板与实际服务器的文档样式待复验。
 
 - #408 当前拒绝在多光标状态接受补全，普通输入继续可用。macOS 实机及实际语言服务器的命令组合待复验。
@@ -1710,7 +1717,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #423 合并及关闭后从最新 main 核对 #424 的直接前置。
+- 核对 #424 合并及关闭后从最新 main 核对 #425 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

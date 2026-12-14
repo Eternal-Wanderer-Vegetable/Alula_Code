@@ -364,22 +364,24 @@ final class EditorInlayController {
 final class EditorInlayGlyph {
   final List<EditorInlayHint> before = [];
   final List<EditorInlayHint> after = [];
+  Widget? leading;
+  double leadingWidth = 0;
 
   InlineSpan buildSpan({
     required String glyph,
     required TextStyle sourceStyle,
     required BuildContext context,
-    required EditorInlayProvider provider,
-    required EditorInlayController controller,
+    required EditorInlayProvider? provider,
+    required EditorInlayController? controller,
     required bool navigationModifier,
     required TextScaler scaler,
     required double viewportWidth,
   }) {
     final font = sourceStyle.fontSize ?? 14;
     final scale = math.max(0.01, scaler.scale(font) / font);
-    final hintSize = provider.fontSize ?? font * 0.9;
+    final hintSize = provider?.fontSize ?? font * 0.9;
     final labelStyle = TextStyle(
-      fontFamily: provider.fontFamily ?? sourceStyle.fontFamily,
+      fontFamily: provider?.fontFamily ?? sourceStyle.fontFamily,
       fontFamilyFallback: sourceStyle.fontFamilyFallback,
       fontSize: scaler.scale(hintSize) / scale,
       height: 1,
@@ -422,6 +424,7 @@ final class EditorInlayGlyph {
     final source = measured(glyph, charStyle);
     final availableWidth = viewportWidth / scale;
     void addHint(EditorInlayHint original) {
+      if (provider == null || controller == null) return;
       final display = controller.display(original);
       if (availableWidth - width < 12) return;
       if (display.paddingLeft) {
@@ -486,6 +489,10 @@ final class EditorInlayGlyph {
       }
     }
 
+    if (leading case final widget?) {
+      children.add(widget);
+      width += leadingWidth;
+    }
     before.forEach(addHint);
     children.add(source);
     after.forEach(addHint);

@@ -48,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 86;
+pub const ALULA_ABI_VERSION: u32 = 87;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -358,6 +358,12 @@ static PENDING_INLAY_HINT_RESOLVES: OnceLock<Mutex<HashMap<u64, PendingDefinitio
 static PENDING_INLAY_HINT_COMMANDS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
     OnceLock::new();
 
+#[path = "ffi_document_colors.rs"]
+mod document_colors;
+static PENDING_DOCUMENT_COLORS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_COLOR_PRESENTATIONS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
+    OnceLock::new();
+
 #[path = "ffi_formatting.rs"]
 mod formatting;
 static PENDING_FORMATTING: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
@@ -511,6 +517,8 @@ enum LocationQuery {
     InlayHintList,
     InlayHintResolve,
     InlayHintExecute,
+    DocumentColorList,
+    ColorPresentation,
     Formatting,
     References,
     Hierarchy,
@@ -578,6 +586,17 @@ impl LocationQuery {
                     .lock()
                     .unwrap_or_else(|poisoned| poisoned.into_inner())
             }
+            Self::DocumentColorList | Self::ColorPresentation => {
+                let store = if self == Self::DocumentColorList {
+                    &PENDING_DOCUMENT_COLORS
+                } else {
+                    &PENDING_COLOR_PRESENTATIONS
+                };
+                store
+                    .get_or_init(|| Mutex::new(HashMap::new()))
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+            }
             Self::Formatting => PENDING_FORMATTING
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
@@ -617,6 +636,7 @@ impl LocationQuery {
                 "InlayHintFailed"
             }
             Self::Formatting => "FormattingFailed",
+            Self::DocumentColorList | Self::ColorPresentation => "DocumentColorFailed",
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
@@ -663,6 +683,8 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::InlayHintList.cancel_matching(matches);
     LocationQuery::InlayHintResolve.cancel_matching(matches);
     LocationQuery::InlayHintExecute.cancel_matching(matches);
+    LocationQuery::DocumentColorList.cancel_matching(matches);
+    LocationQuery::ColorPresentation.cancel_matching(matches);
 }
 
 pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
@@ -686,6 +708,8 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::InlayHintList.cancel_matching(matches);
     LocationQuery::InlayHintResolve.cancel_matching(matches);
     LocationQuery::InlayHintExecute.cancel_matching(matches);
+    LocationQuery::DocumentColorList.cancel_matching(matches);
+    LocationQuery::ColorPresentation.cancel_matching(matches);
 }
 
 fn cancel_all_definitions() {
@@ -707,6 +731,8 @@ fn cancel_all_definitions() {
     LocationQuery::InlayHintList.cancel_matching(|_| true);
     LocationQuery::InlayHintResolve.cancel_matching(|_| true);
     LocationQuery::InlayHintExecute.cancel_matching(|_| true);
+    LocationQuery::DocumentColorList.cancel_matching(|_| true);
+    LocationQuery::ColorPresentation.cancel_matching(|_| true);
     LocationQuery::Hover.cancel_matching(|_| true);
 }
 
@@ -3912,6 +3938,8 @@ fn queue_location_request(
                 | LocationQuery::CodeLensResolve
                 | LocationQuery::InlayHintList
                 | LocationQuery::InlayHintResolve
+                | LocationQuery::DocumentColorList
+                | LocationQuery::ColorPresentation
         );
         let superseded = request.document_id == id && !shares_document;
         request.deadline > now && !superseded
@@ -4072,6 +4100,26 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                     }
                 }
                 LocationQuery::InlayHintExecute => {}
+                LocationQuery::DocumentColorList | LocationQuery::ColorPresentation => {
+                    let Some(uri) = registry_lock().uri_of(pending.document_id) else {
+                        return status("stale");
+                    };
+                    let (key, result) = if query == LocationQuery::DocumentColorList {
+                        (
+                            "colors",
+                            pending.server.document_colors_utf16(&uri, response),
+                        )
+                    } else {
+                        (
+                            "presentations",
+                            pending.server.color_presentations_utf16(&uri, response),
+                        )
+                    };
+                    match result {
+                        Ok(value) => reply[key] = value,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    }
+                }
                 LocationQuery::Formatting => {
                     let Some(uri) = registry_lock().uri_of(pending.document_id) else {
                         return status("stale");
@@ -5708,7 +5756,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 86);
+        assert_eq!(alula_abi_version(), 87);
     }
 
     #[test]

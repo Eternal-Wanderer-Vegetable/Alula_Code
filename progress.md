@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-09 / feat-030 文档色块与颜色表示（Issue #424）
+
+- ABI 87 接通文档颜色与表示，核对半透明、相邻同色、附加编辑和一次撤销。验证禁用、过期、只读和多视图刷新，真实 CSS 服务返回八种表示。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-09-picker.md)
+
 ### P08 LNG-09 / feat-030 语义词元范围、增量与回退（Issue #423）
 
 - ABI 86 补齐范围和增量结果，验证错误 delta 后重取整篇、主题和用户覆盖、检查器、禁用、退出与文档缓存隔离。真实 rust-analyzer 验证整篇和范围。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-09-semantic.md)
