@@ -127,6 +127,7 @@ class DiagnosticNavigationSnapshot {
   static const _identityFields = [
     '_documentId',
     'documentVersion',
+    'owner',
     'severity',
     'source',
     'code',

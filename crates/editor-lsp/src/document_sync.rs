@@ -207,7 +207,7 @@ impl LspServer {
                 .remove(&uri);
         }
         if let Ok(mut diagnostics) = self.shared.diagnostics.lock() {
-            diagnostics.discard(&uri);
+            diagnostics.reopen(&uri);
         }
         self.shared
             .documents
@@ -396,6 +396,9 @@ impl LspServer {
             .map_err(|_| "document sync lock poisoned")?
             .remove(&uri);
         self.forget_semantic_tokens(&uri);
+        if let (Some(document), Ok(mut cache)) = (&removed, self.shared.diagnostics.lock()) {
+            cache.close(&uri, document.version);
+        }
         if removed.is_some() && protocol.open_close {
             self.close_notification(&uri)?;
         }
