@@ -502,6 +502,29 @@ class AlulaFfi {
       Pointer<Utf8> Function(int)>('alula_references_cancel');
 
 
+  late final int Function(int) renameHasProvider =
+      lib.lookupFunction<Uint8 Function(Uint64), int Function(int)>(
+        'alula_rename_has_provider',
+      );
+
+  late final Pointer<Utf8> Function(int, int, int) _renamePrepareStart =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64, Uint64),
+          Pointer<Utf8> Function(int, int, int)>('alula_rename_prepare_start');
+
+  late final Pointer<Utf8> Function(int, int, Pointer<Utf8>, int)
+      _renameApplyStart = lib.lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint64, Pointer<Utf8>, Uint64),
+        Pointer<Utf8> Function(int, int, Pointer<Utf8>, int)
+      >('alula_rename_apply_start');
+
+  late final Pointer<Utf8> Function(int, int) _renamePoll =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint8),
+          Pointer<Utf8> Function(int, int)>('alula_rename_poll');
+
+  late final Pointer<Utf8> Function(int, int) _renameCancel =
+      lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint8),
+          Pointer<Utf8> Function(int, int)>('alula_rename_cancel');
+
   late final Pointer<Utf8> Function(int, Pointer<Utf8>, int)
       _workspaceSymbolsStart = lib.lookupFunction<
           Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Uint64),
@@ -1183,6 +1206,24 @@ class AlulaFfi {
 
   String definitionCancelJson(int requestId) =>
       _takeJson(_definitionCancel(requestId));
+
+  String renameStartJson(int id, int offset, String? newName, int timeoutMs) {
+    if (newName == null) {
+      return _takeJson(_renamePrepareStart(id, offset, timeoutMs));
+    }
+    final name = newName.toNativeUtf8();
+    try {
+      return _takeJson(_renameApplyStart(id, offset, name, timeoutMs));
+    } finally {
+      malloc.free(name);
+    }
+  }
+
+  String renamePollJson(int request, bool prepare) =>
+      _takeJson(_renamePoll(request, prepare ? 1 : 0));
+
+  String renameCancelJson(int request, bool prepare) =>
+      _takeJson(_renameCancel(request, prepare ? 1 : 0));
 
   String referencesStartJson(
     int id,

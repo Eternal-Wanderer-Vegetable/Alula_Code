@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-08 / feat-030 语义改名（Issue #417）
+
+- F2 准备、校验及预览通过 Windows 工作台与 UTF-8 协议夹具。验证别名、遮蔽、跨文件单次撤销、Unicode、过期和不落盘。另实测 rust-analyzer 的版本化编辑及别名拒绝，ABI 80。[验收与复测](diagnostics/2026-12-12-p08/parity-lng-08-rename.md)
+
 ### P08 LNG-08 / feat-030 工作区文件编辑（Issue #416）
 
 - Windows 原生与双根工作台验证创建、改名、删除与编辑交错、覆盖跳过、拒绝、失败回滚和撤销重做。重命名保留现有标签 ID 和未保存草稿，ABI 79。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-08-files.md)

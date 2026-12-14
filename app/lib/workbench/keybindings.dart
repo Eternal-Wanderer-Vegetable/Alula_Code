@@ -641,6 +641,7 @@ class KeybindingSet {
     'deleteWordLeft': 'ctrl+backspace',
     'deleteWordRight': 'ctrl+delete',
     'view.panelCompletions': 'f2',
+    'editor.action.rename': 'f2',
     'view.panelSyntax': 'f3',
   };
 
@@ -691,6 +692,8 @@ class KeybindingSet {
     'editor.action.goToImplementation': 'editorTextFocus',
     'editor.action.peekImplementation': 'editorTextFocus',
     'editor.action.goToReferences': 'editorTextFocus',
+    'editor.action.rename':
+        'editorHasRenameProvider && editorTextFocus && !editorReadonly',
     'togglePeekWidgetFocus': 'peekWidgetVisible && editorTextFocus',
     'goToNextReference': 'referenceSearchVisible && editorTextFocus',
     'goToPreviousReference': 'referenceSearchVisible && editorTextFocus',
