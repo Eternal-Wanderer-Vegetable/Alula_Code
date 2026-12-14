@@ -687,6 +687,29 @@ impl TsServer {
         self.configure_then_request(command, arguments, configuration, scope)
     }
 
+    pub fn code_action(
+        &self,
+        command: &str,
+        file: &str,
+        mut arguments: Value,
+        configuration: Value,
+        scope: (u64, u64),
+    ) -> Result<u64, String> {
+        if !matches!(
+            command,
+            "getCodeFixes"
+                | "getCombinedCodeFix"
+                | "getApplicableRefactors"
+                | "getEditsForRefactor"
+        ) {
+            return Err("code action options require a code action request".into());
+        }
+        if command == "getCombinedCodeFix" {
+            arguments["scope"] = json!({"type":"file","args":{"file":file}});
+        }
+        self.configure_then_request(command, arguments, configuration, scope)
+    }
+
     fn configure_then_request(
         &self,
         command: &str,

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-11 / feat-030 JS-TS 快速修复与重构（Issue #435）
+
+- ABI 98 接通真实诊断修复和重构。复验原生拒绝原因、提取前命名、预览取消、版本失效和一次撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsfix.md)
+
 ### P08 LNG-11 / feat-030 JS-TS 符号改名与移动时更新导入（Issue #434）
 
 - ABI 97 接通原生符号和路径编辑。复验别名、重导出、未保存文档、三种移动策略、并发改动、冲突、保存和关联撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsrename.md)
