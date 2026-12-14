@@ -1159,6 +1159,13 @@ class AlulaFfi {
       Pointer<Utf8> Function(Uint64, Uint64),
       Pointer<Utf8> Function(int, int)>('alula_lsp_document_links');
 
+  late final _htmlEditing = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint64, UintPtr, Uint8),
+      Pointer<Utf8> Function(int, int, int, int)>('alula_lsp_html_editing');
+
+  String htmlEditingJson(int id, int version, int offset, int operation) =>
+      _takeJson(_htmlEditing(id, version, offset, operation));
+
   String htmlWorkspaceJson(int id, String root, String request) {
     final rootPointer = root.toNativeUtf8();
     final requestPointer = request.toNativeUtf8();

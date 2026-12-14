@@ -4,9 +4,14 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-12 的 #439 接通 HTML 配对编辑、闭合与格式化，ABI 102。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-htmledit.md)
+
+- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 核对 #440 的前置。
+- 关键入口为 app/lib/workbench/workbench_html_editing.dart、crates/editor-lsp/src/html_editing.rs 和 scripts/html-language-server/server.mjs。
+
 P08 / LNG-12 的 #438 接通 HTML 补全、悬浮和文档链接，ABI 101。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-html.md)
 
-- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 核对 #439 的前置。
+- #438 已由 [PR #528](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/528) 合入并关闭。
 - 关键入口为 app/lib/workbench/workbench_html.dart、crates/editor-core/src/ffi_html.rs 和 scripts/html-language-server/server.mjs。
 
 P08 / LNG-11 的 #437 接通原生格式化与语义装饰，ABI 100。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsdecor.md)
@@ -1275,6 +1280,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #439 的 macOS 桌面、ARM64 和同负载 Release 内存待复验。
+
 - #438 的 macOS、ARM64 和同负载 Release 桌面采样待复验。自定义数据本次覆盖磁盘本地来源。
 
 - #437 的旧 SDK 完整设置矩阵、macOS 桌面、ARM64 实机及同负载 Release 内存待复验。
@@ -1803,7 +1810,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #438 合并及关闭后从最新 main 核对 #439 的直接前置。
+- 核对 #439 合并及关闭后从最新 main 核对 #440 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

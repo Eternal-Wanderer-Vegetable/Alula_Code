@@ -95,6 +95,9 @@ connection.onInitialize(async params => {
         ? { completionProvider: { triggerCharacters: ['.', ':', '<', '"', '=', '/'] } }
         : {}),
       hoverProvider: true,
+      linkedEditingRangeProvider: true,
+      documentFormattingProvider: true,
+      documentRangeFormattingProvider: true,
       documentLinkProvider: { resolveProvider: false },
     },
   };
@@ -229,6 +232,96 @@ connection.onHover(({ textDocument, position }) => {
 connection.onDocumentLinks(({ textDocument }) => {
   const doc = documents.get(textDocument.uri);
   return doc ? service.findDocumentLinks(doc, contextFor(doc.uri)) : [];
+});
+
+connection.languages.onLinkedEditingRange(({ textDocument, position }) => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc || position.character === 0) return null;
+  const ranges = service.findLinkedEditingRanges(doc, position, parsedDocument(doc));
+  return ranges ? { ranges } : null;
+});
+
+connection.onRequest('html/autoInsert', ({ textDocument, position, kind }) => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc || kind !== 'autoClose') return null;
+  const settings = optionsByDocument.get(doc.uri) ?? {};
+  if (settings.autoClosingTags === false) return null;
+  const preceding = doc.getText().charAt(doc.offsetAt(position) - 1);
+  if (preceding !== '>' && preceding !== '/') return null;
+  return service.doTagComplete(doc, position, parsedDocument(doc));
+});
+
+function insideCharacter(text, offset) {
+  const unit = text.charCodeAt(offset);
+  return (unit >= 0xdc00 && unit <= 0xdfff) ||
+    (text[offset] === '\n' && text[offset - 1] === '\r');
+}
+
+function trimFormattingEdit(doc, edit) {
+  const original = doc.getText(edit.range);
+  const replacement = edit.newText;
+  if (original === replacement) return null;
+  const limit = Math.min(original.length, replacement.length);
+  let prefix = 0;
+  while (prefix < limit && original[prefix] === replacement[prefix]) prefix++;
+  if (insideCharacter(original, prefix) || insideCharacter(replacement, prefix)) prefix--;
+  let suffix = 0;
+  while (suffix < limit - prefix &&
+    original[original.length - 1 - suffix] === replacement[replacement.length - 1 - suffix]) {
+    suffix++;
+  }
+  if (insideCharacter(original, original.length - suffix) ||
+    insideCharacter(replacement, replacement.length - suffix)) suffix--;
+
+  const offset = doc.offsetAt(edit.range.start);
+  return {
+    range: {
+      start: doc.positionAt(offset + prefix),
+      end: doc.positionAt(offset + original.length - suffix),
+    },
+    newText: replacement.slice(prefix, replacement.length - suffix),
+  };
+}
+
+function formatHtml(doc, range, options) {
+  const configuration = optionsByDocument.get(doc.uri)?.format ?? {};
+  if (configuration.enable === false) return [];
+  const content = doc.getText();
+  const endOffset = doc.offsetAt(range.end);
+  if (range.end.character === 0 && range.end.line > 0 && endOffset !== content.length) {
+    const previousLine = doc.offsetAt({ line: range.end.line - 1, character: 0 });
+    let end = endOffset;
+    while (end > previousLine && (content[end - 1] === '\r' || content[end - 1] === '\n')) {
+      end--;
+    }
+    range = { start: range.start, end: doc.positionAt(end) };
+  }
+
+  // The HTML formatter leaves script content for the embedded formatter.
+  const contentUnformatted = configuration.contentUnformatted
+    ? configuration.contentUnformatted + ',script' : 'script';
+  const edits = service.format(doc, range, { ...configuration, ...options, contentUnformatted });
+  if (options.insertFinalNewline && endOffset === content.length &&
+      !TextDocument.applyEdits(doc, edits).endsWith('\n')) {
+    const end = doc.positionAt(content.length);
+    edits.push({ range: { start: end, end }, newText: '\n' });
+  }
+  // The formatter returns broad replacements. Keep unchanged boundaries so
+  // the editor can map a range selection through the actual changed text.
+  return edits.map((edit) => trimFormattingEdit(doc, edit)).filter(Boolean);
+}
+
+connection.onDocumentFormatting(({ textDocument, options }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? formatHtml(doc, {
+    start: { line: 0, character: 0 },
+    end: doc.positionAt(doc.getText().length),
+  }, options) : [];
+});
+
+connection.onDocumentRangeFormatting(({ textDocument, range, options }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? formatHtml(doc, range, options) : [];
 });
 
 documents.listen(connection);

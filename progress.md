@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-12 / feat-030 HTML 配对编辑与格式化（Issue #439）
+
+- ABI 102 核对原生标签配对、粘贴、自动闭合、整篇和选区格式化，验证过期响应、选区和撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-htmledit.md)
+
 ### P08 LNG-12 / feat-030 HTML 标签、属性和链接语言服务（Issue #438）
 
 - ABI 101 接入锁定的 HTML 语言服务，核对标准和自定义标签、属性及值、片段、悬浮、相对链接、数据刷新和进程回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-12-html.md)

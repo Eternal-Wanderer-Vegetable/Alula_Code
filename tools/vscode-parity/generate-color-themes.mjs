@@ -51,12 +51,21 @@ quickInput.background quickInput.foreground quickInputList.focusBackground quick
 input.background input.foreground input.border input.placeholderForeground inputValidation.infoForeground inputValidation.warningForeground inputValidation.errorForeground
 list.activeSelectionBackground list.activeSelectionForeground list.inactiveSelectionBackground list.inactiveSelectionForeground list.hoverBackground list.hoverForeground list.focusBackground list.focusForeground list.focusOutline list.focusAndSelectionOutline list.inactiveFocusOutline list.highlightForeground
 toolbar.hoverBackground toolbar.hoverOutline toolbar.activeBackground
-editor.background editor.foreground editor.selectionBackground editor.inactiveSelectionBackground editorCursor.foreground editorMultiCursor.secondary.foreground editorGutter.background editorLineNumber.foreground editorIndentGuide.background1 editorWhitespace.foreground
+editor.background editor.foreground editor.selectionBackground editor.inactiveSelectionBackground editor.linkedEditingBackground editorCursor.foreground editorMultiCursor.secondary.foreground editorGutter.background editorLineNumber.foreground editorIndentGuide.background1 editorWhitespace.foreground
 editorGroup.border editorGroup.emptyBackground editorGroup.focusedEmptyBorder editorGroupHeader.tabsBackground editorGroupHeader.tabsBorder editorGroupHeader.noTabsBackground
 tab.activeBackground tab.activeForeground tab.inactiveBackground tab.inactiveForeground tab.unfocusedActiveBackground tab.unfocusedActiveForeground tab.unfocusedInactiveBackground tab.unfocusedInactiveForeground tab.selectedBackground tab.selectedForeground tab.selectedBorderTop tab.activeBorderTop tab.unfocusedActiveBorderTop tab.activeBorder tab.unfocusedActiveBorder tab.border
 breadcrumb.background breadcrumb.foreground breadcrumb.focusForeground breadcrumb.activeSelectionForeground
 icon.foreground minimap.background minimap.foregroundOpacity minimapSlider.background
 `.trim().split(/\s+/);
+// The pinned linked-editing contribution depends on the browser. Register its
+// palette role for this headless generator before resolving packaged themes.
+const linkedEditing = Color.fromHex('#ff0000').transparent(0.3);
+getColorRegistry().registerColor('editor.linkedEditingBackground', {
+  light: linkedEditing,
+  dark: linkedEditing,
+  hcDark: linkedEditing,
+  hcLight: Color.white,
+}, 'Linked editing background');
 const registered = new Map(getColorRegistry().getColors().map(({ id, defaults }) => [id, defaults]));
 const schemes = ['light', 'dark', 'hcDark', 'hcLight'];
 const defaultRecipes = new Map();

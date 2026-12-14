@@ -126,3 +126,47 @@ pub extern "C" fn alula_lsp_document_links(id: u64, version: u64) -> *mut c_char
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_document_links")))
 }
+
+/// Read paired-name ranges or a closing-tag insertion off the UI isolate.
+#[no_mangle]
+pub extern "C" fn alula_lsp_html_editing(
+    id: u64,
+    version: u64,
+    offset: usize,
+    operation: u8,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let unavailable = || to_c_ptr(json!({"ok":true,"result":null}).to_string());
+        let (uri, server, buffer, generation) = {
+            let registry = registry_lock();
+            if registry.version_of(id) != Some(version) {
+                return unavailable();
+            }
+            let (Some(uri), Some(server), Some(buffer), Some(generation)) = (
+                registry.uri_of(id),
+                registry.lsp_of(id),
+                registry.text_buffer(id),
+                registry.language_generation(id),
+            ) else {
+                return unavailable();
+            };
+            (uri, server, buffer.clone(), generation)
+        };
+        let response = match operation {
+            0 => server.html_linked_editing(&uri, &buffer, offset),
+            1 => server.html_closing_tag(&uri, &buffer, offset),
+            _ => return err_json("InvalidArgument", json!("Unknown HTML editing operation")),
+        };
+        let registry = registry_lock();
+        if registry.version_of(id) != Some(version)
+            || registry.language_generation(id) != Some(generation)
+        {
+            return unavailable();
+        }
+        match response {
+            Ok(result) => to_c_ptr(json!({"ok":true,"result":result}).to_string()),
+            Err(error) => err_json("HtmlEditingFailed", json!(error)),
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_html_editing")))
+}

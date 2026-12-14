@@ -74,6 +74,25 @@ extension _WorkbenchHtml on _WorkbenchPageState {
         for (final source in sources) {'base': source.base, 'name': source.name}
       ],
       'autoClosingTags': settings.getValue('html.autoClosingTags') == true,
+      'format': {
+        for (final name in const [
+          'enable',
+          'wrapLineLength',
+          'unformatted',
+          'contentUnformatted',
+          'indentInnerHtml',
+          'preserveNewLines',
+          'maxPreserveNewLines',
+          'indentHandlebars',
+          'endWithNewline',
+          'extraLiners',
+          'wrapAttributes',
+          'wrapAttributesIndentSize',
+          'templating',
+          'unformattedContentDelimiter',
+        ])
+          name: settings.getValue('html.format.$name'),
+      },
       'attributeDefaultValue':
           settings.getValue('html.completion.attributeDefaultValue'),
       'suggest': {
