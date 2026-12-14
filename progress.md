@@ -3,7 +3,11 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-14 更新）
+## Current State（当前状态，2026-12-15 更新）
+
+### P08 LNG-11 / feat-030 JS-TS 符号改名与移动时更新导入（Issue #434）
+
+- ABI 97 接通原生符号和路径编辑。复验别名、重导出、未保存文档、三种移动策略、并发改动、冲突、保存和关联撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-11-tsrename.md)
 
 ### P08 LNG-11 / feat-030 JS-TS 整理导入与保存操作（Issue #433）
 
