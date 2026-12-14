@@ -656,6 +656,24 @@ class AlulaFfi {
       lib.lookupFunction<Pointer<Utf8> Function(Uint64),
           Pointer<Utf8> Function(int)>('alula_document_symbols_cancel');
 
+  late final Pointer<Utf8> Function(int) _semanticTokensStatus = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64),
+        Pointer<Utf8> Function(int)
+      >('alula_semantic_tokens_status');
+
+  late final Pointer<Utf8> Function(int, int, int, int, int)
+  _semanticTokensViewStart = lib
+      .lookupFunction<
+        Pointer<Utf8> Function(Uint64, Uint64, Uint64, Uint8, Uint64),
+        Pointer<Utf8> Function(int, int, int, int, int)
+      >('alula_semantic_tokens_view_start');
+
+  late final void Function(int) clearSemanticTokens = lib
+      .lookupFunction<Void Function(Uint64), void Function(int)>(
+        'alula_semantic_tokens_clear',
+      );
+
   late final Pointer<Utf8> Function(int, int) _semanticTokensStart =
       lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64),
           Pointer<Utf8> Function(int, int)>('alula_semantic_tokens_start');
@@ -1477,6 +1495,11 @@ class AlulaFfi {
 
   String documentSymbolsCancelJson(int requestId) =>
       _takeJson(_documentSymbolsCancel(requestId));
+
+  String semanticTokensStatusJson(int id) => _takeJson(_semanticTokensStatus(id));
+
+  String semanticTokensViewStartJson(int id, int start, int end, int timeoutMs) =>
+      _takeJson(_semanticTokensViewStart(id, start, end, 1, timeoutMs));
 
   String semanticTokensStartJson(int id, int timeoutMs) =>
       _takeJson(_semanticTokensStart(id, timeoutMs));

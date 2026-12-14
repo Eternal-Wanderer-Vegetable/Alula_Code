@@ -30,11 +30,12 @@ use editor_lang::{
     inspect_editing, plan_configured_lines, ConfiguredLinePlan, EditingRules, MAX_EDITING_UTF16,
 };
 use editor_lsp::{
-    completion_candidates, decode_semantic_tokens, extract_completion_labels,
+    completion_candidates, decode_semantic_token_words, extract_completion_labels,
     extract_definition_targets, extract_document_symbols, extract_hierarchy_entries,
-    extract_reference_targets, extract_workspace_symbols, CompletionTrigger, HierarchyDirection,
-    HierarchyKind, LspPendingRequest, LspRequestOutcome, LspServer, SemanticToken,
-    SemanticTokenLegend, SymbolLocationKind, MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE,
+    extract_reference_targets, extract_workspace_symbols, semantic_token_payload,
+    CompletionTrigger, HierarchyDirection, HierarchyKind, LspPendingRequest, LspRequestOutcome,
+    LspServer, SemanticToken, SemanticTokenLegend, SemanticTokenQuery, SymbolLocationKind,
+    MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE,
 };
 use editor_merge::{
     combine_conflict, CombinationError, CombinationLimits, InputSide, MergeError, MergeProjection,
@@ -47,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 85;
+pub const ALULA_ABI_VERSION: u32 = 86;
 
 const MAX_CASE_TRANSFORM_INPUT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_CASE_TRANSFORM_OUTPUT_BYTES: usize = 16 * 1024 * 1024;
@@ -61,7 +62,6 @@ const MAX_TRIM_TRAILING_WHITESPACE_OUTPUT_BYTES: usize = 1024 * 1024;
 const MAX_PENDING_COMPLETIONS: usize = 32;
 static NEXT_COMPLETION_ID: AtomicU64 = AtomicU64::new(1);
 const MAX_PENDING_SEMANTIC_TOKENS: usize = 16;
-const MAX_SEMANTIC_TOKENS_PER_DOCUMENT: usize = 100_000;
 static NEXT_SEMANTIC_TOKENS_ID: AtomicU64 = AtomicU64::new(1);
 const MAX_PENDING_DEFINITIONS: usize = 16;
 const MAX_HIERARCHY_ITEM_JSON_BYTES: usize = 64 * 1024;
@@ -283,6 +283,9 @@ struct PendingSemanticTokens {
     language_generation: u64,
     server: Arc<LspServer>,
     legend: SemanticTokenLegend,
+    uri: String,
+    revision: u64,
+    query: SemanticTokenQuery,
     request: LspPendingRequest,
     deadline: Instant,
 }
@@ -3111,9 +3114,52 @@ pub unsafe extern "C" fn alula_lsp_diagnostics_unsubscribe(handle: *mut std::ffi
     }
 }
 
-/// Start one cancellable full semantic-token request for a Rust document.
+/// Read semantic-token capabilities with the current document attachment.
+#[no_mangle]
+pub extern "C" fn alula_semantic_tokens_status(id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let registry = registry_lock();
+        let provider = registry.lsp_of(id).and_then(|server| {
+            let source = server.semantic_token_capabilities()?;
+            let generation = registry.language_generation(id)?;
+            Some(json!({
+                "full": source.full, "range": source.range, "delta": source.delta,
+                "generation": generation, "revision": source.revision,
+            }))
+        });
+        to_c_ptr(json!({"ok":true,"source":provider}).to_string())
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_semantic_tokens_status")))
+}
+
 #[no_mangle]
 pub extern "C" fn alula_semantic_tokens_start(id: u64, timeout_ms: u64) -> *mut c_char {
+    begin_semantic_tokens(id, timeout_ms, None, false)
+}
+
+#[no_mangle]
+pub extern "C" fn alula_semantic_tokens_view_start(
+    id: u64,
+    start: u64,
+    end: u64,
+    prefer_range: u8,
+    timeout_ms: u64,
+) -> *mut c_char {
+    let (Ok(start), Ok(end)) = (usize::try_from(start), usize::try_from(end)) else {
+        return err_json("InvalidArgument", json!("semantic view is too large"));
+    };
+    if start > end {
+        return err_json("InvalidArgument", json!("invalid semantic range"));
+    }
+    begin_semantic_tokens(id, timeout_ms, Some((start, end)), prefer_range != 0)
+}
+
+fn begin_semantic_tokens(
+    id: u64,
+    timeout_ms: u64,
+    window: Option<(usize, usize)>,
+    prefer_range: bool,
+) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
         let (uri, server, version, language_generation) = {
             let reg = registry_lock();
@@ -3133,10 +3179,12 @@ pub extern "C" fn alula_semantic_tokens_start(id: u64, timeout_ms: u64) -> *mut 
                 reg.language_generation(id).unwrap_or_default(),
             )
         };
-        let Some(legend) = server.semantic_token_legend() else {
-            return to_c_ptr(json!({ "ok": true, "supported": false }).to_string());
+        let (Some(source), Some(legend)) = (
+            server.semantic_token_capabilities(),
+            server.semantic_token_legend(),
+        ) else {
+            return to_c_ptr(json!({"ok":true,"supported":false}).to_string());
         };
-
         let deadline = language_deadline(timeout_ms);
         let mut pending = pending_semantic_tokens_lock();
         let now = Instant::now();
@@ -3146,11 +3194,11 @@ pub extern "C" fn alula_semantic_tokens_start(id: u64, timeout_ms: u64) -> *mut 
         }
         let registry = registry_lock();
         if !language_request_is_current(&registry, id, version, language_generation) {
-            return to_c_ptr(json!({"ok": true, "status": "stale"}).to_string());
+            return to_c_ptr(json!({"ok":true,"status":"stale"}).to_string());
         }
-        let request = match server.semantic_tokens_async(&uri) {
+        let (query, request) = match server.semantic_tokens_view_async(&uri, window, prefer_range) {
             Ok(Some(request)) => request,
-            Ok(None) => return to_c_ptr(json!({ "ok": true, "supported": false }).to_string()),
+            Ok(None) => return to_c_ptr(json!({"ok":true,"supported":false}).to_string()),
             Err(error) => return lsp_issue_error("SemanticTokensFailed", error),
         };
         request.set_deadline(deadline);
@@ -3163,151 +3211,149 @@ pub extern "C" fn alula_semantic_tokens_start(id: u64, timeout_ms: u64) -> *mut 
                 language_generation,
                 server,
                 legend,
+                uri,
+                revision: source.revision,
+                query,
                 request,
                 deadline,
             },
         );
         to_c_ptr(
-            json!({ "ok": true, "supported": true, "requestId": request_id, "version": version })
+            json!({"ok":true,"supported":true,"requestId":request_id,"version":version})
                 .to_string(),
         )
     }))
-    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_semantic_tokens_start")))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in semantic token start")))
 }
 
-/// Poll a semantic-token request and convert LSP relative UTF-16 positions to
-/// absolute Rust-document UTF-16 offsets only if the captured version is current.
+/// Poll a request and publish data only for its current document and provider.
 #[no_mangle]
 pub extern "C" fn alula_semantic_tokens_poll(request_id: u64) -> *mut c_char {
-    enum PollResult {
-        Pending,
-        Timeout(PendingSemanticTokens),
-        Complete(PendingSemanticTokens, serde_json::Value),
-        Failed(String),
-    }
-
     catch_unwind(AssertUnwindSafe(|| {
-        let result = {
+        let status =
+            |name| to_c_ptr(json!({"ok":true,"status":name,"requestId":request_id}).to_string());
+        let (pending, response) = {
             let mut requests = pending_semantic_tokens_lock();
             let Some(mut pending) = requests.remove(&request_id) else {
-                return to_c_ptr(
-                    json!({ "ok": true, "status": "cancelled", "requestId": request_id })
-                        .to_string(),
-                );
+                return status("cancelled");
             };
             if Instant::now() >= pending.deadline {
-                PollResult::Timeout(pending)
-            } else {
-                match pending.request.try_recv() {
-                    Ok(Some(response)) => PollResult::Complete(pending, response),
-                    Ok(None) => {
-                        requests.insert(request_id, pending);
-                        PollResult::Pending
-                    }
-                    Err(error) => PollResult::Failed(error),
+                let _ = pending.request.cancel();
+                return status("timeout");
+            }
+            let outcome = match pending.request.try_recv_outcome() {
+                Ok(None) => {
+                    requests.insert(request_id, pending);
+                    return status("pending");
                 }
+                other => other,
+            };
+            (pending, outcome)
+        };
+        let reg = registry_lock();
+        if !language_request_is_current(
+            &reg,
+            pending.document_id,
+            pending.document_version,
+            pending.language_generation,
+        ) || !pending
+            .server
+            .semantic_token_capabilities()
+            .is_some_and(|source| source.revision == pending.revision)
+        {
+            return status("stale");
+        }
+        let version = pending.document_version;
+        let failure = |code, error: String| {
+            if matches!(pending.query, SemanticTokenQuery::Delta(_)) {
+                pending.server.forget_semantic_tokens(&pending.uri);
+                status("retryFull")
+            } else {
+                err_json(code, json!(error))
             }
         };
-
-        match result {
-            PollResult::Pending => to_c_ptr(
-                json!({ "ok": true, "status": "pending", "requestId": request_id }).to_string(),
-            ),
-            PollResult::Timeout(mut pending) => {
-                let _ = pending.request.cancel();
-                to_c_ptr(
-                    json!({ "ok": true, "status": "timeout", "requestId": request_id }).to_string(),
-                )
-            }
-            PollResult::Failed(error) => err_json("SemanticTokensFailed", json!(error)),
-            PollResult::Complete(pending, response) => {
-                let (version, tokens) = {
-                    let reg = registry_lock();
-                    let Some(version) = reg.version_of(pending.document_id) else {
-                        return to_c_ptr(
-                            json!({ "ok": true, "status": "stale", "requestId": request_id })
-                                .to_string(),
-                        );
-                    };
-                    if !language_request_is_current(
-                        &reg,
-                        pending.document_id,
-                        pending.document_version,
-                        pending.language_generation,
-                    ) {
-                        return to_c_ptr(
-                            json!({ "ok": true, "status": "stale", "requestId": request_id })
-                                .to_string(),
-                        );
-                    }
-                    let token_count = response
-                        .get("data")
-                        .and_then(serde_json::Value::as_array)
-                        .map(|data| data.len() / 5);
-                    if token_count.is_some_and(|count| count > MAX_SEMANTIC_TOKENS_PER_DOCUMENT) {
-                        return err_json(
-                            "SemanticTokensTooLarge",
-                            json!({
-                                "count": token_count,
-                                "limit": MAX_SEMANTIC_TOKENS_PER_DOCUMENT,
-                            }),
-                        );
-                    }
-                    let mut decoded = match decode_semantic_tokens(&response, &pending.legend) {
-                        Ok(decoded) => decoded,
-                        Err(error) => return err_json("InvalidSemanticTokens", json!(error)),
-                    };
-                    if decoded.len() > MAX_SEMANTIC_TOKENS_PER_DOCUMENT {
-                        return err_json(
-                            "SemanticTokensTooLarge",
-                            json!({
-                                "count": decoded.len(),
-                                "limit": MAX_SEMANTIC_TOKENS_PER_DOCUMENT,
-                            }),
-                        );
-                    }
-                    let encoding = pending.server.position_encoding();
-                    if encoding != editor_buffer::PositionEncoding::Utf16 {
-                        let Some(buffer) = reg.text_buffer(pending.document_id) else {
-                            return err_json("UnknownDoc", json!(pending.document_id));
-                        };
-                        for token in &mut decoded {
-                            if normalize_semantic_token(token, buffer, encoding).is_none() {
-                                return err_json(
-                                    "InvalidSemanticTokens",
-                                    json!("invalid encoded token position"),
-                                );
-                            }
-                        }
-                    }
-                    let absolute = match semantic_token_ranges(&decoded, version, |line| {
-                        reg.line_offset_utf16(pending.document_id, line)
-                    }) {
-                        Ok(tokens) => tokens,
-                        Err(error) if error.contains("version changed") => {
-                            return to_c_ptr(
-                                json!({ "ok": true, "status": "stale", "requestId": request_id })
-                                    .to_string(),
-                            );
-                        }
-                        Err(error) => return err_json("InvalidSemanticTokens", json!(error)),
-                    };
-                    (version, absolute)
-                };
-                to_c_ptr(
-                    json!({
-                        "ok": true,
-                        "status": "completed",
-                        "requestId": request_id,
-                        "version": version,
-                        "tokens": tokens,
-                    })
-                    .to_string(),
-                )
+        let payload = match response {
+            Ok(Some(LspRequestOutcome::Result(value))) => value,
+            Ok(Some(LspRequestOutcome::ContentModified)) => return status("stale"),
+            Ok(Some(LspRequestOutcome::Cancelled)) => return status("cancelled"),
+            Ok(None) => return status("pending"),
+            Err(error) => return failure("SemanticTokensFailed", error),
+        };
+        let (words, result_id) = match semantic_token_payload(&payload, &pending.query) {
+            Ok(result) => result,
+            Err(error) => return failure("InvalidSemanticTokens", error),
+        };
+        let mut decoded = match decode_semantic_token_words(&words, &pending.legend) {
+            Ok(decoded) => decoded,
+            Err(error) => return failure("InvalidSemanticTokens", error),
+        };
+        let Some(buffer) = reg.text_buffer(pending.document_id) else {
+            return status("stale");
+        };
+        let encoding = pending.server.position_encoding();
+        for token in &mut decoded {
+            if normalize_semantic_token(token, buffer, encoding).is_none() {
+                return failure(
+                    "InvalidSemanticTokens",
+                    "invalid encoded token position".into(),
+                );
             }
         }
+        let mut tokens = match semantic_token_ranges(&decoded, version, |line| {
+            reg.line_offset_utf16(pending.document_id, line)
+        }) {
+            Ok(tokens) => tokens,
+            Err(error) => return failure("InvalidSemanticTokens", error),
+        };
+        let (source, range) = match pending.query {
+            SemanticTokenQuery::Range { start, end } => {
+                tokens.retain(|token| {
+                    token["start_utf16"]
+                        .as_u64()
+                        .is_some_and(|offset| offset < end as u64)
+                        && token["end_utf16"]
+                            .as_u64()
+                            .is_some_and(|offset| offset > start as u64)
+                });
+                ("range", json!([start, end]))
+            }
+            kind => {
+                pending.server.remember_semantic_tokens(
+                    &pending.uri,
+                    pending.revision,
+                    result_id,
+                    words,
+                );
+                let source = if matches!(kind, SemanticTokenQuery::Delta(_))
+                    && payload.get("edits").is_some()
+                {
+                    "delta"
+                } else {
+                    "full"
+                };
+                (source, serde_json::Value::Null)
+            }
+        };
+        to_c_ptr(
+            json!({
+                "ok":true,"status":"completed","requestId":request_id,
+                "version":version,"tokens":tokens,"source":source,"range":range,
+            })
+            .to_string(),
+        )
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_semantic_tokens_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_semantic_tokens_clear(id: u64) {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        cancel_semantic_tokens_for_doc(id);
+        let registry = registry_lock();
+        if let (Some(uri), Some(server)) = (registry.uri_of(id), registry.lsp_of(id)) {
+            server.forget_semantic_tokens(&uri);
+        }
+    }));
 }
 
 /// Cancel a pending semantic-token request.
@@ -5662,7 +5708,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 85);
+        assert_eq!(alula_abi_version(), 86);
     }
 
     #[test]

@@ -390,6 +390,14 @@ fn main() {
         option.as_deref() == Some(std::ffi::OsStr::new("semantic-legend-invalid"));
     let scripted_semantics = option.as_deref() == Some(std::ffi::OsStr::new("semantic-overlay"));
     let mut semantic_sequence = 0;
+    let wire_semantics = matches!(
+        option.as_deref().and_then(std::ffi::OsStr::to_str),
+        Some("semantic-delta" | "semantic-range")
+    );
+    let range_only = option.as_deref() == Some(std::ffi::OsStr::new("semantic-range"));
+    let mut semantic_documents = HashMap::<String, String>::new();
+    let mut semantic_bases = HashMap::<String, (String, usize)>::new();
+    let mut semantic_wire_revision = 0;
     let hold_first_completion =
         option.as_deref() == Some(std::ffi::OsStr::new("completion-cancel"));
     let mut completion_sequence = 0;
@@ -545,6 +553,14 @@ fn main() {
                     reply["result"]["capabilities"]["codeLensProvider"] =
                         json!({"resolveProvider":true});
                 }
+                if wire_semantics {
+                    reply["result"]["capabilities"]["positionEncoding"] = json!("utf-8");
+                    reply["result"]["capabilities"]["semanticTokensProvider"] = json!({
+                        "legend":{"tokenTypes":["function","property"],"tokenModifiers":["readonly","static"]},
+                        "full": if range_only {json!(false)} else {json!({"delta":true})},
+                        "range": true,
+                    });
+                }
                 if inlay_hints {
                     reply["result"]["capabilities"]["inlayHintProvider"] =
                         json!({"resolveProvider":true});
@@ -552,6 +568,109 @@ fn main() {
                         json!({"commands":["alula.fixture.inlayCommand"]});
                 }
                 send(reply);
+            }
+            "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose"
+                if wire_semantics =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                if method == "textDocument/didClose" {
+                    semantic_documents.remove(uri);
+                    semantic_bases.remove(uri);
+                } else {
+                    let text = if method == "textDocument/didOpen" {
+                        &params["textDocument"]["text"]
+                    } else {
+                        &params["contentChanges"][0]["text"]
+                    }
+                    .as_str()
+                    .unwrap();
+                    semantic_documents.insert(uri.to_owned(), text.to_owned());
+                    if text.contains("// refresh semantic") {
+                        send(
+                            json!({"jsonrpc":"2.0","id":900003,"method":"workspace/semanticTokens/refresh"}),
+                        );
+                    }
+                }
+            }
+            "" if wire_semantics && message["id"] == 900003 && message.get("result").is_some() => {
+                trace(&trace_path, "semantic.refreshAck");
+            }
+            "textDocument/semanticTokens/full"
+            | "textDocument/semanticTokens/full/delta"
+            | "textDocument/semanticTokens/range"
+                if wire_semantics =>
+            {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let uri = params["textDocument"]["uri"].as_str().unwrap();
+                let text = semantic_documents
+                    .get(uri)
+                    .map(String::as_str)
+                    .unwrap_or("");
+                let first = params
+                    .pointer("/range/start/line")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+                let last = params
+                    .pointer("/range/end/line")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(u64::MAX);
+                let mut data = Vec::new();
+                let mut previous_line = 0;
+                for (line, source) in text.lines().enumerate() {
+                    let line = line as u64;
+                    if line < first || line > last {
+                        continue;
+                    }
+                    if let Some(column) = source.find("alpha") {
+                        data.extend([
+                            line - previous_line,
+                            column as u64,
+                            5,
+                            u64::from(text.contains("// property")),
+                            3,
+                        ]);
+                        previous_line = line;
+                    } else if let Some(column) = source.find("beta") {
+                        data.extend([line - previous_line, column as u64, 4, 1, 1]);
+                        previous_line = line;
+                    }
+                }
+                semantic_wire_revision += 1;
+                let result_id = format!(
+                    "{}:{semantic_wire_revision}",
+                    uri.rsplit('/').next().unwrap()
+                );
+                if method == "textDocument/semanticTokens/range" {
+                    send(json!({"jsonrpc":"2.0","id":message["id"],"result":{"data":data}}));
+                    continue;
+                }
+                let result = if method == "textDocument/semanticTokens/full/delta" {
+                    let previous = semantic_bases.get(uri);
+                    let supplied = params["previousResultId"].as_str();
+                    if previous.map(|(id, _)| id.as_str()) != supplied
+                        || text.contains("// stale id")
+                    {
+                        send(
+                            json!({"jsonrpc":"2.0","id":message["id"],"error":{"code":-32602,"message":"unknown semantic result id"}}),
+                        );
+                        continue;
+                    }
+                    if text.contains("// bad delta") {
+                        send(json!({"jsonrpc":"2.0","id":message["id"],"result":{
+                            "resultId":"invalid-delta","edits":[{"start":999999,"deleteCount":1}]
+                        }}));
+                        continue;
+                    }
+                    let (_, previous_words) = previous.unwrap();
+                    json!({"resultId":result_id,"edits":[{"start":0,"deleteCount":previous_words,"data":data}]})
+                } else {
+                    json!({"resultId":result_id,"data":data})
+                };
+                semantic_bases.insert(uri.to_owned(), (result_id, data.len()));
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":result}));
             }
             "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose"
                 if inlay_hints =>

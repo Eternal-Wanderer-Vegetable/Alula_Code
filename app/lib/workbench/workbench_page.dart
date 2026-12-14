@@ -1502,6 +1502,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _editorHighlightLayers = EditorHighlightLayers();
   GlobalKey<RustTextInputFieldState>? _tokenInspectorField;
   Map<int, int> _semanticTokensVersionByDoc = {};
+  final _semanticQueries = Expando<_SemanticViewQuery>();
+  final _completedSemanticQueries = Expando<_SemanticViewQuery>();
   final Map<int, Timer> _syntaxRefreshTimers = {};
   Timer? _pollTimer;
   LspDiagnosticSubscription? _idleDiagnosticSubscription;
@@ -30574,41 +30576,88 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  _SemanticViewQuery? _semanticQueryFor(OpenDoc view) {
+    if (!view.lspAttached ||
+        view._shared.closed ||
+        _languageEditingSetting(view, semanticHighlightingEnabledKey) ==
+            false ||
+        view.inputWindow.pendingText != null ||
+        view.inputWindow.version != view.doc.version ||
+        view._shared.languageOverride != null &&
+            _documentLanguage(view) != _languageIdOf(view.path ?? view.name)) {
+      return null;
+    }
+    final source = view.doc.core.lsp.semanticTokensStatus(view.id);
+    if (source == null) return null;
+    final bounded = view.inputWindow.totalUtf16Length > maxDocReadRangeUtf16;
+    final window = source.range && (!source.full || bounded)
+        ? (view.inputWindow.startUtf16, view.inputWindow.endUtf16)
+        : null;
+    return (
+      version: view.doc.version,
+      generation: source.generation,
+      revision: source.revision,
+      window: window,
+    );
+  }
+
   Future<void> _refreshSemanticTokens(int docId) async {
-    final doc = _allDocs.where((item) => item.id == docId).firstOrNull;
-    if (doc == null || !doc.lspAttached) return;
-    final requestedVersion = doc.doc.version;
+    final active = _active;
+    final doc = active?.id == docId
+        ? active
+        : _allDocs.where((item) => item.id == docId).firstOrNull;
+    if (doc == null || !mounted || _disposing) return;
+    final query = _semanticQueryFor(doc);
+    if (query == null || _semanticQueries[doc._shared] == query) return;
     final requestedUri = doc.uri;
+    _semanticQueries[doc._shared] = query;
+
+    bool isCurrent() =>
+        mounted &&
+        !_disposing &&
+        !doc._shared.closed &&
+        doc.lspAttached &&
+        doc.doc.version == query.version &&
+        doc.uri == requestedUri &&
+        _semanticQueries[doc._shared] == query &&
+        (query.window == null ||
+            (doc.inputWindow.startUtf16, doc.inputWindow.endUtf16) ==
+                query.window);
+
+    SemanticTokensResult? result;
     try {
-      final result = await doc.doc.core.lsp.semanticTokens(
+      result = await doc.doc.core.lsp.semanticTokens(
         docId,
         timeoutMs: 8000,
+        window: query.window,
+        isCurrent: isCurrent,
       );
-      if (!mounted || result == null || result.version != requestedVersion) {
-        return;
-      }
-      final current = _allDocs.where((item) => item.id == docId).firstOrNull;
-      if (current == null ||
-          !current.lspAttached ||
-          current.uri != requestedUri ||
-          current.doc.version != requestedVersion ||
-          current.inputWindow.version != requestedVersion ||
-          current.inputWindow.pendingText != null) {
-        return;
-      }
-      setState(() {
-        _semanticTokensByDoc = {
-          ..._semanticTokensByDoc,
-          docId: result.tokens,
-        };
-        _semanticTokensVersionByDoc = {
-          ..._semanticTokensVersionByDoc,
-          docId: result.version,
-        };
-      });
-    } catch (error) {
+    } on AlulaException catch (error) {
       debugPrint('语义令牌刷新失败（doc=$docId）：$error');
     }
+    if (!isCurrent() || _semanticQueryFor(doc) != query) {
+      if (_semanticQueries[doc._shared] == query) {
+        _semanticQueries[doc._shared] = null;
+      }
+      return;
+    }
+    if (result == null || result.version != query.version) {
+      setState(() {
+        _semanticTokensByDoc.remove(docId);
+        _semanticTokensVersionByDoc.remove(docId);
+        _completedSemanticQueries[doc._shared] = null;
+      });
+      return;
+    }
+    final tokens = result.tokens;
+    setState(() {
+      _completedSemanticQueries[doc._shared] = query;
+      _semanticTokensByDoc = {..._semanticTokensByDoc, docId: tokens};
+      _semanticTokensVersionByDoc = {
+        ..._semanticTokensVersionByDoc,
+        docId: query.version,
+      };
+    });
   }
 
   SettingsDocumentScope? _settingsDocumentScope(OpenDoc doc) {
@@ -54544,9 +54593,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final localSyntaxTokens = snapshot ?? const <Map<String, Object?>>[];
     final localSyntaxVersion = snapshot == null ? -1 : syntaxRequest!.version;
     // Semantic providers are attached to the file's original language.
-    final semanticTokens = active._shared.languageOverride == null ||
-            language == _languageIdOf(active.path ?? active.name)
-        ? _semanticTokensByDoc[active.id] ?? const []
+    final semanticQuery = _semanticQueryFor(active);
+    if (semanticQuery != null &&
+        (semanticQuery.window == null || identical(_active, active)) &&
+        _semanticQueries[active._shared] != semanticQuery &&
+        !_syntaxRefreshTimers.containsKey(active.id)) {
+      _scheduleSyntaxRefresh(active.id);
+    } else if (_languageEditingSetting(active, semanticHighlightingEnabledKey) == false &&
+        _semanticQueries[active._shared] != _completedSemanticQueries[active._shared]) {
+      _semanticQueries[active._shared] = _completedSemanticQueries[active._shared];
+      _syntaxRefreshTimers.remove(active.id)?.cancel();
+      active.doc.core.lsp.clearSemanticTokens(active.id);
+    }
+    final semanticTokens = semanticQuery != null &&
+            _completedSemanticQueries[active._shared] == semanticQuery
+        ? _semanticTokensByDoc[active.id] ?? const <Map<String, Object?>>[]
         : const <Map<String, Object?>>[];
     final semanticVersion = _semanticTokensVersionByDoc[active.id] ?? -1;
     final syntaxTheme = localSyntaxTokens.isNotEmpty || semanticTokens.isNotEmpty
@@ -61150,6 +61211,13 @@ typedef _DiagnosticNavigationDetail = ({
   int ordinal,
   int total,
   bool currentFileOnly,
+});
+
+typedef _SemanticViewQuery = ({
+  int version,
+  int generation,
+  int revision,
+  (int, int)? window,
 });
 
 typedef _LocationVersions =
