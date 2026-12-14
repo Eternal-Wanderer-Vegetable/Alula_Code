@@ -20,6 +20,7 @@ use editor_lsp::{normalize_uri, LspServer};
 pub mod ffi;
 mod file_links;
 mod language_services;
+mod typescript_services;
 pub use language_services::{lsp_shutdown_for_workspace, lsp_start_for_workspace};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -90,6 +91,7 @@ pub struct DocRegistry {
     textmate: TextMateCache,
     uris: HashMap<u64, String>,
     lsp: HashMap<u64, Arc<LspServer>>,
+    typescript: HashMap<u64, typescript_services::TsDocument>,
     language_generations: HashMap<u64, u64>,
     next_language_generation: u64,
 }
@@ -102,6 +104,7 @@ impl DocRegistry {
             textmate: TextMateCache::default(),
             uris: HashMap::new(),
             lsp: HashMap::new(),
+            typescript: HashMap::new(),
             language_generations: HashMap::new(),
             next_language_generation: 1,
         }
@@ -109,6 +112,7 @@ impl DocRegistry {
 
     pub fn open(&mut self, id: u64, content: &str) -> u64 {
         self.textmate.release(id);
+        self.detach_typescript(id);
         let buf = TextBuffer::open(content);
         let version = buf.version();
         self.docs.insert(id, buf);
@@ -127,10 +131,17 @@ impl DocRegistry {
         let mut candidate = buf.clone();
         candidate.apply_ops(ops)?;
         let version = candidate.version();
-        *buf = candidate;
+        let before = std::mem::replace(buf, candidate);
         if let (Some(uri), Some(lsp)) = (self.uris.get(&id), self.lsp.get(&id)) {
             // Language service failures must leave committed editor text intact.
             let _ = lsp.did_change_document(uri, base_version, buf, ops);
+        }
+        if self
+            .typescript
+            .get(&id)
+            .is_some_and(|ts| ts.change(&before, buf, ops).is_err())
+        {
+            self.detach_typescript(id);
         }
         Ok(version)
     }
@@ -169,9 +180,13 @@ impl DocRegistry {
         }
 
         let mut versions = Vec::with_capacity(staged.len());
+        let mut typescript_before = HashMap::new();
         for (id, candidate) in staged {
             versions.push((id, candidate.version()));
-            self.docs.insert(id, candidate);
+            let previous = self.docs.insert(id, candidate);
+            if self.typescript.contains_key(&id) {
+                typescript_before.insert(id, previous.expect("staged document is registered"));
+            }
         }
 
         for (id, before, ops) in edits {
@@ -179,6 +194,15 @@ impl DocRegistry {
                 (self.uris.get(id), self.lsp.get(id), self.docs.get(id))
             {
                 let _ = lsp.did_change_document(uri, *before, buffer, ops);
+            }
+            if let (Some(before), Some(ts), Some(buffer)) = (
+                typescript_before.get(id),
+                self.typescript.get(id),
+                self.docs.get(id),
+            ) {
+                if ts.change(before, buffer, ops).is_err() {
+                    self.detach_typescript(*id);
+                }
             }
         }
 
@@ -544,6 +568,7 @@ impl DocRegistry {
         self.additional_views.remove(&id);
         self.textmate.release(id);
         self.detach_lsp(id);
+        self.detach_typescript(id);
         self.uris.remove(&id);
         self.docs.remove(&id).is_some()
     }

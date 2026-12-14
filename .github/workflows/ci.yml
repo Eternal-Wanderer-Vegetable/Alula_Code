@@ -50,6 +50,11 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests
         run: cargo test --workspace
+      - name: Real native TypeScript protocol
+        shell: bash
+        run: |
+          python scripts/install_tsserver.py
+          cargo test -p editor-core --test p08_tsserver -- --ignored
       - name: Repeat async LSP workspace shutdown fixture on Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -74,11 +79,13 @@ jobs:
       # core_sync_test loads the real shared library from app/native/.
       - name: Build Rust core (libalula_core.so)
         run: bash scripts/build_core.sh
+      - name: Stage pinned TypeScript runtime
+        run: python3 scripts/install_tsserver.py
       # tar preserves the executable bit on the fake language server.
       - name: Archive native test dependencies
         run: >-
           tar -cf "$RUNNER_TEMP/flutter-test-native.tar"
-          app/native/libalula_core.so target/debug/async_completion_fake_lsp
+          app/native/libalula_core.so app/native/tsserver target/debug/async_completion_fake_lsp
       - uses: actions/upload-artifact@v7
         with:
           name: flutter-test-native

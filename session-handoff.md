@@ -4,9 +4,14 @@ Last Updated: 2026-12-14
 
 ## Current Objective
 
+P08 / LNG-10 的 #426 接通随附 TypeScript 原生协议与生命周期，ABI 89。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ts.md)
+
+- 核对 #426 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #427。
+- 关键入口为 crates/editor-tsserver/src/lib.rs、crates/editor-core/src/ffi_tsserver.rs、app/lib/workbench/workbench_typescript.dart 和 scripts/tsserver-runtime.lock.json。
+
 P08 / LNG-18 的 #425 接通诊断所有者、URI、版本及跨根分页，ABI 88。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-markers.md)
 
-- 核对 #425 的关联 PR、最终提交 CI、合入和关闭，再从最新 main 进入 #426。
+- #425 已由 [PR #515](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/515) 合入并关闭。
 - 关键入口为 crates/editor-lsp/src/diagnostic_navigation.rs、crates/editor-lsp/src/lib.rs、crates/editor-core/src/ffi.rs 和 app/lib/workbench/workbench_page.dart。
 
 P08 / LNG-09 的 #424 接通文档色块、拾色器及颜色表示，ABI 87。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-09-picker.md)
@@ -1724,7 +1729,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #425 合并及关闭后从最新 main 核对 #426 的直接前置。
+- 核对 #426 合并及关闭后从最新 main 核对 #427 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 

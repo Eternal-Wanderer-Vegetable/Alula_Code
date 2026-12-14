@@ -13,6 +13,7 @@ name = "alula_core"
 [dependencies]
 editor-buffer.workspace = true
 editor-lsp.workspace = true
+editor-tsserver.workspace = true
 editor-lang.workspace = true
 editor-workspace.workspace = true
 editor-doc.workspace = true

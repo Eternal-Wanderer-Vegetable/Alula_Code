@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-14 更新）
 
+### P08 LNG-10 / feat-030 随附运行时与原生 tsserver（Issue #426）
+
+- ABI 89 锁定 TypeScript 6.0.3 和 Node.js 24.22.1；Windows 核对四种脚本、Unicode 原生编辑、请求取消、崩溃恢复、重启、日志和回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-10-ts.md)
+
 ### P08 LNG-18 / feat-030 多来源诊断与版本（Issue #425）
 
 - ABI 88 合并两个来源的文档及跨文件诊断。Windows 核对 300 条分页、清空、重命名、关根与重启，真实 CSS 服务验证两个来源的统计。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-markers.md)
