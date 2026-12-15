@@ -495,6 +495,10 @@ class AlulaFfi {
       lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64, Uint8, Uint64),
           Pointer<Utf8> Function(int, int, int, int)>('alula_references_start');
 
+  late final _markdownFileReferencesStart = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint64),
+      Pointer<Utf8> Function(int, int)>('alula_markdown_file_references_start');
+
   late final Pointer<Utf8> Function(int) _referencesPoll = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64), Pointer<Utf8> Function(int)>(
     'alula_references_poll',
@@ -1167,6 +1171,10 @@ class AlulaFfi {
       Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Pointer<Utf8>),
       Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>)>(
       'alula_lsp_json_workspace');
+  late final _markdownWorkspace = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>)>(
+      'alula_lsp_markdown_workspace');
   late final _jsonConfigure = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
       Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_json_configure');
@@ -1189,6 +1197,9 @@ class AlulaFfi {
 
   String jsonWorkspaceJson(int id, String root, String request) =>
       _scopedWorkspaceJson(_jsonWorkspace, id, root, request);
+
+  String markdownWorkspaceJson(int id, String root, String request) =>
+      _scopedWorkspaceJson(_markdownWorkspace, id, root, request);
 
   String _scopedWorkspaceJson(
     Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>) call,
@@ -1557,6 +1568,9 @@ class AlulaFfi {
         _referencesStart(
             id, offsetUtf16, includeDeclaration ? 1 : 0, timeoutMs),
       );
+
+  String markdownFileReferencesStartJson(int id, int timeoutMs) =>
+      _takeJson(_markdownFileReferencesStart(id, timeoutMs));
 
   String referencesPollJson(int requestId) =>
       _takeJson(_referencesPoll(requestId));

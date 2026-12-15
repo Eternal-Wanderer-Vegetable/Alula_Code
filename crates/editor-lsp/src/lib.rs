@@ -1481,6 +1481,30 @@ impl LspServer {
         .map(Some)
     }
 
+    /// Find incoming links to the whole Markdown file, independent of the cursor.
+    pub fn markdown_file_references_async(
+        &self,
+        uri: &str,
+    ) -> Result<Option<LspPendingRequest>, String> {
+        let supported = self
+            .shared
+            .server_capabilities
+            .lock()
+            .map_err(|_| "capabilities lock poisoned")?
+            .as_ref()
+            .and_then(|result| result.pointer("/capabilities/experimental/markdownFileReferences"))
+            .is_some_and(|provider| provider == true);
+        if !supported {
+            return Ok(None);
+        }
+        self.send_request(
+            "markdown/getReferencesToFileInWorkspace",
+            serde_json::json!({ "uri": normalize_uri(uri) }),
+            true,
+        )
+        .map(Some)
+    }
+
     /// 发送异步补全请求。返回值可立即轮询或取消。
     pub fn completion_async(
         &self,

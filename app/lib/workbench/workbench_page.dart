@@ -4583,6 +4583,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('typescript.findAllFileReferences', 'TypeScript', '查找所有文件引用',
         () => _gotoReferences(peek: true, fileReferences: true),
         enablement: 'tsSupportsFileReferences && editorActive');
+    reg('markdown.findAllFileReferences', 'Markdown', '查找所有文件引用',
+        () => _gotoReferences(peek: true, fileReferences: true),
+        enablement: 'markdownFileReferences && editorActive');
     reg('typescript.goToProjectConfig', 'TypeScript', '转到项目配置',
         _typescript.openProjectConfig, enablement: 'workspaceOpen');
     reg('javascript.goToProjectConfig', 'JavaScript', '转到项目配置',
@@ -6232,6 +6235,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _commands.context.setValues({
       'editorActive': active != null,
       'editorReadonly': active?.doc.readOnly ?? false,
+      'markdownFileReferences': active?._shared.lspRoot?.markdown == true,
       'editorHasDocumentFormattingProvider':
           _availableFormatters(active, selection: false).isNotEmpty,
       'editorHasDocumentSelectionFormattingProvider':
@@ -20117,6 +20121,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final path = roots.primary;
     final primaryChanged = _workspaceRoot != path;
     final restartPrimary = primaryChanged || refreshPrimary;
+    final rootsChanged = !listEquals(roots.paths, _workspaceRoots.paths);
     _unavailableWorkspaceRoots
         .removeWhere((root) => !roots.paths.contains(root));
     final centeredWorkspaceChanged =
@@ -20137,12 +20142,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         FindReplaceHistoryStore.workspaceIdentity(path);
     if (historyWorkspaceChanged) _flushFindHistory();
     for (final root in _languageRootsAttempted.toList()) {
-      if (!roots.paths.contains(root.path)) _retireLanguageService(root);
+      if (!roots.paths.contains(root.path) || root.markdown && rootsChanged) {
+        _retireLanguageService(root);
+      }
     }
     if (restartPrimary) {
       _resetPrimaryWorkspaceServices(stopLanguageServices: refreshPrimary);
-    } else if (!listEquals(roots.paths, _workspaceRoots.paths) ||
-        roots.isUntitled != _workspaceRoots.isUntitled) {
+    } else if (rootsChanged || roots.isUntitled != _workspaceRoots.isUntitled) {
       _resetWorkspaceSearch();
     }
     setState(() {
@@ -20181,6 +20187,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _configureHtmlDocuments();
       _configureStylesheetDocuments();
       _configureJsonDocuments();
+      final active = _active;
+      if (rootsChanged &&
+          active != null &&
+          _languageRootFor(active)?.markdown == true) {
+        unawaited(_ensureLanguageService(active, allowStart: false));
+      }
     }
     _loadFindHistoryForWorkspace(path);
     _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
@@ -30155,10 +30167,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'html' || 'handlebars' => WorkspaceLspFamily.html,
       'css' || 'scss' || 'less' => WorkspaceLspFamily.stylesheet,
       'json' || 'jsonc' => WorkspaceLspFamily.json,
+      'markdown' || 'prompt' || 'instructions' || 'chatagent' || 'skill' =>
+        WorkspaceLspFamily.markdown,
       _ => null,
     };
     if (family == null) return null;
-    final root = containingWorkspaceRoot(_workspaceRoots, path) ??
+    final folder = containingWorkspaceRoot(_workspaceRoots, path);
+    if (family == WorkspaceLspFamily.markdown) {
+      final primary = _workspaceRoot;
+      return primary == null ||
+              folder == null ||
+              _unavailableWorkspaceRoots.contains(folder) ||
+              _unavailableWorkspaceRoots.contains(primary)
+          ? null
+          : (path: primary, family: family);
+    }
+    final root = folder ??
         (family == WorkspaceLspFamily.json && _hasScopedJsonSchema(doc)
             ? _workspaceRoot ?? p.dirname(path)
             : null);
@@ -30235,6 +30259,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       WorkspaceLspFamily.stylesheet =>
         _bundledLanguageServerCommand('stylesheet_server.mjs'),
       WorkspaceLspFamily.json => _bundledLanguageServerCommand('json_server.mjs'),
+      WorkspaceLspFamily.markdown => _markdownServerCommand(),
     };
     if (command == null) return;
     final name = root.label;
@@ -41143,6 +41168,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final targetVersions = _locationTargetVersions();
     final version = request.version;
     final provider = fileReferences ? null : widget.referencesRequest;
+    final markdownFile =
+        fileReferences && active._shared.lspRoot?.markdown == true;
     final typeScript = _typescript.navigationKey(active);
     bool current() => _isCurrentLocationRequest(request) &&
         (typeScript == null || _typescript.navigationKey(active) == typeScript);
@@ -41166,6 +41193,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return active.doc.core.lsp.references(
         active.id,
         offset,
+        markdownFile: markdownFile,
         includeDeclaration: includeDeclaration,
         timeoutMs: timeoutMs,
         cancelSignal: cancelSignal,
@@ -41173,7 +41201,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     try {
-      if (provider == null && typeScript == null && (!active.lspAttached || fileReferences)) {
+      if (provider == null &&
+          typeScript == null &&
+          (!active.lspAttached || fileReferences && !markdownFile)) {
         setState(() => _statusDetail = '没有可用的引用提供程序');
         return;
       }
@@ -41197,7 +41227,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return;
       }
       if (result.version != version) return;
-      final referenceSymbol = typeScript == null && result.targets.any(
+      final referenceSymbol = !fileReferences && typeScript == null && result.targets.any(
         (target) => target.line == 0 && target.endLine == 0,
       )
           ? _referenceSymbolAt(active, offset, result.targets)
@@ -43228,10 +43258,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _focusEditorAfterLayout(_focused, source);
       return true;
     }
+    var resolved = link;
+    final root = source._shared.lspRoot;
+    if (root?.markdown == true &&
+        source._shared.nativeDocumentLinks.contains(link)) {
+      // An anchor can move when a different document changes, even when
+      // the Markdown source still has the same version and link range.
+      try {
+        final links = await readLspDocumentLinks(source.id, link.version);
+        if (!mounted ||
+            _disposing ||
+            !identical(_active, source) ||
+            source._shared.lspRoot != root ||
+            link.version != source.doc.version) {
+          return false;
+        }
+        final current = links
+            ?.where((candidate) =>
+                !candidate.isWeb &&
+                candidate.startUtf16 == link.startUtf16 &&
+                candidate.endUtf16 == link.endUtf16)
+            .firstOrNull;
+        if (current == null) return false;
+        resolved = current;
+      } on AlulaException catch (error) {
+        debugPrint('无法定位 Markdown 链接：$error');
+        return false;
+      }
+    }
     var invalidUri = false;
     final target = _localFileLinkPath(
       source,
-      link,
+      resolved,
       onInvalidUri: () => invalidUri = true,
     );
     if (invalidUri) {

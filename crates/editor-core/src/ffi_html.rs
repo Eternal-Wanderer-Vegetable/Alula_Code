@@ -53,6 +53,19 @@ pub unsafe extern "C" fn alula_lsp_json_workspace(
     scoped_workspace_action(id, root, request, ServiceFamily::Json)
 }
 
+/// Manage the Markdown language service at a workspace root.
+///
+/// # Safety
+/// Both strings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_markdown_workspace(
+    id: u64,
+    root: *const c_char,
+    request: *const c_char,
+) -> *mut c_char {
+    scoped_workspace_action(id, root, request, ServiceFamily::Markdown)
+}
+
 unsafe fn scoped_workspace_action(
     id: u64,
     root: *const c_char,
