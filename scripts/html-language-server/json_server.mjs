@@ -5,6 +5,7 @@ import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-la
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getLanguageService } from 'vscode-json-languageservice';
 import { URI, Utils } from 'vscode-uri';
+import { packageSchemas, projectConfigurationSchemas } from './configuration_schemas.mjs';
 import { createLocalSchemaFiles } from './json_schema_files.mjs';
 import { createRemoteSchemas } from './json_remote_schema.mjs';
 
@@ -111,7 +112,10 @@ function invalidateSchemas(uris) {
 }
 
 function configureSchemas(configuration, force = false) {
-  const schemas = schemaConfigurations(configuration.schemas);
+  const schemas = [
+    ...packageSchemas(configuration.packageSchemas !== false),
+    ...schemaConfigurations(configuration.schemas),
+  ];
   const key = JSON.stringify([schemas, configuration.remoteSchemas]);
   if (!force && provider?.key === key) return;
   provider?.close();
@@ -223,18 +227,19 @@ function scheduleValidation(doc) {
 }
 
 function configurationKey(configuration) {
-  const { key, uri, schema } = configuration ?? {};
+  const { key, uri, schema, kind, contributions } = configuration ?? {};
   if (typeof key !== 'string' || key.length > 128 ||
     typeof uri !== 'string' || !uri.startsWith('vscode://schemas/') ||
-    !schema || typeof schema !== 'object' || Array.isArray(schema)) return undefined;
+    (!(kind === 'tasks' || kind === 'launch') &&
+      (!schema || typeof schema !== 'object' || Array.isArray(schema)))) return undefined;
   // Windows sharing a root can observe the same profile revision at different times.
-  const digest = createHash('sha256').update(JSON.stringify([uri, schema])).digest('hex');
+  const digest = createHash('sha256').update(JSON.stringify([uri, schema, kind, contributions])).digest('hex');
   const identity = key + ':' + digest;
   if (!configurationServices.has(identity)) {
     const service = getLanguageService({ clientCapabilities: capabilities });
     service.configure({
       validate: true, allowComments: true,
-      schemas: [{ uri, fileMatch: ['*'], schema }],
+      schemas: projectConfigurationSchemas(kind, uri, schema, contributions),
     });
     configurationServices.set(identity, service);
   }

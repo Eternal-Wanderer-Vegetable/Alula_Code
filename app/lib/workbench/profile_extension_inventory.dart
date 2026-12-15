@@ -18,6 +18,10 @@ const _pickerByteLimit = 8 * _snippetLimit;
 const _pickerItemLimit = 2048;
 
 typedef _SnippetContribution = ({String path, String? language});
+typedef ProfileJsonConfiguration = ({
+  Map<String, Map<String, Object?>> settings,
+  Map<String, Object?> schemas,
+});
 
 class ProfileExtensionInstallation {
   const ProfileExtensionInstallation._({
@@ -30,6 +34,8 @@ class ProfileExtensionInstallation {
     List<_SnippetContribution> snippets = const [],
     this.productIconThemes = const [],
     this.configuration = const {},
+    this.taskDefinitions = const [],
+    this.debuggers = const [],
     this.root,
   }) : _snippets = snippets;
 
@@ -44,6 +50,8 @@ class ProfileExtensionInstallation {
   final List<_SnippetContribution> _snippets;
   final List<ProductIconThemeContribution> productIconThemes;
   final Map<String, Map<String, Object?>> configuration;
+  final List<Map<String, Object?>> taskDefinitions;
+  final List<Map<String, Object?>> debuggers;
   final String? root;
 
   bool get canShare => !bundled && !defaultApplicationScoped;
@@ -190,7 +198,7 @@ List<ProductIconThemeContribution> _productIconThemes(String root, Object? contr
   return themes;
 }
 
-Future<Map<String, Map<String, Object?>>> readLocalExtensionConfiguration(
+Future<ProfileJsonConfiguration> readLocalExtensionConfiguration(
     String directory, ProfileExtensionState state) {
   final selected = {
     for (final id in state.ids)
@@ -198,22 +206,59 @@ Future<Map<String, Map<String, Object?>>> readLocalExtensionConfiguration(
           state.isEnabled(id))
         id: state.selection(id)?.version,
   };
-  if (selected.isEmpty) return Future.value(const {});
+  final disabledBuiltIns = [
+    for (final MapEntry(:key, :value) in pinnedBuiltinExtensionVersions.entries)
+      if (!state.isEnabled(key, builtIn: true) ||
+          (state.selection(key)?.version != null &&
+              state.selection(key)?.version != value))
+        key,
+  ];
+  if (selected.isEmpty) {
+    return Future.value((
+      settings: const <String, Map<String, Object?>>{},
+      schemas: <String, Object?>{
+        if (disabledBuiltIns.isNotEmpty) 'disabledBuiltIns': disabledBuiltIns
+      },
+    ));
+  }
   return Isolate.run(() async {
     final settings = <String, Map<String, Object?>>{};
+    final tasks = <Map<String, Object?>>[];
+    final debuggers = <Map<String, Object?>>[];
     var remainingBytes = _manifestLimit;
+
+    bool reserve(Object value) {
+      final size = utf8.encode(jsonEncode(value)).length;
+      if (size > remainingBytes) return false;
+      remainingBytes -= size;
+      return true;
+    }
+
     for (final extension in await _readLocalExtensions(directory,
         configurationSelections: selected)) {
       for (final MapEntry(:key, :value) in extension.configuration.entries) {
-        if (settings.length == 256) return settings;
-        if (settings.containsKey(key)) continue;
-        final size = utf8.encode(jsonEncode({key: value})).length;
-        if (size > remainingBytes) continue;
-        settings[key] = value;
-        remainingBytes -= size;
+        if (settings.length == 256) break;
+        if (!settings.containsKey(key) && reserve({key: value})) {
+          settings[key] = value;
+        }
+      }
+      for (final task in extension.taskDefinitions) {
+        if (tasks.length == 64) break;
+        if (reserve(task)) tasks.add(task);
+      }
+      for (final debugger in extension.debuggers) {
+        if (debuggers.length == 48) break;
+        if (reserve(debugger)) debuggers.add(debugger);
       }
     }
-    return settings;
+    return (
+      settings: settings,
+      schemas: {
+        if (disabledBuiltIns.isNotEmpty) 'disabledBuiltIns': disabledBuiltIns,
+        if (tasks.isNotEmpty) 'tasks': tasks,
+        if (debuggers.isNotEmpty) 'debuggers': debuggers,
+      },
+    );
   });
 }
 
@@ -295,6 +340,10 @@ Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
           );
           final configuration =
               contributions is Map ? contributions['configuration'] : null;
+          final taskDefinitions =
+              contributions is Map ? contributions['taskDefinitions'] : null;
+          final debuggers =
+              contributions is Map ? contributions['debuggers'] : null;
           final selectedVersion = configurationSelections[id];
           final includeConfiguration =
               configurationSelections.containsKey(id) &&
@@ -312,13 +361,24 @@ Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
             available: snippets.isNotEmpty ||
                 productIcons.isNotEmpty ||
                 configuration is Map ||
-                configuration is List,
+                configuration is List ||
+                taskDefinitions is List ||
+                debuggers is List,
             defaultApplicationScoped: applicationScoped,
             snippets: snippets,
             productIconThemes: productIcons,
             configuration: includeConfiguration
                 ? _configurationProperties(configuration)
                 : const {},
+            taskDefinitions: includeConfiguration && taskDefinitions is List
+                ? taskDefinitions
+                    .whereType<Map<String, Object?>>()
+                    .take(64)
+                    .toList()
+                : const [],
+            debuggers: includeConfiguration && debuggers is List
+                ? debuggers.whereType<Map<String, Object?>>().take(48).toList()
+                : const [],
             root: local,
           );
           // A deterministic result if more than one folder claims the same ID.
