@@ -77,6 +77,41 @@ class SuggestCandidate {
   final TypeScriptCompletionEntry? typeScript;
 }
 
+/// Preserve native resolve metadata when Emmet offers the very same snippet.
+/// A label alone is insufficient. Different replacement ranges are distinct.
+Iterable<SuggestCandidate> mergeEmmetSuggestions(
+  Iterable<SuggestCandidate> native,
+  List<SuggestCandidate> emmet,
+) sync* {
+  final seen = <(String, String, int, int, int, int)>{};
+  (String, String, int, int, int, int)? key(SuggestCandidate item) {
+    if (!item.isSnippet) return null;
+    if (item.metadata['textEdit']
+        case {
+          'newText': final String text,
+          'range': {
+            'start': {'line': final int a, 'character': final int b},
+            'end': {'line': final int c, 'character': final int d},
+          }
+        }) {
+      return (item.label, text, a, b, c, d);
+    }
+    return null;
+  }
+
+  for (final item in native) {
+    if (emmet.isNotEmpty) {
+      final edit = key(item);
+      if (edit != null) seen.add(edit);
+    }
+    yield item;
+  }
+  for (final item in emmet) {
+    final edit = key(item);
+    if (edit == null || seen.add(edit)) yield item;
+  }
+}
+
 class SuggestOptions {
   SuggestOptions.fromConfiguration(Object? Function(String) read)
       : triggerCharacters = read('editor.suggestOnTriggerCharacters') != false,
