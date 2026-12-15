@@ -73,6 +73,7 @@ pub(crate) enum ServiceFamily {
     Default,
     Html,
     Stylesheet,
+    Json,
 }
 
 type ServiceKey = (ServiceFamily, String);

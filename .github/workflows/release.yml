@@ -173,6 +173,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & (Join-Path $unpacked 'tsserver/node.exe') (Join-Path $unpacked 'html-language-server/server.mjs') --verify
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & (Join-Path $unpacked 'tsserver/node.exe') (Join-Path $unpacked 'html-language-server/json_server.mjs') --verify
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = Join-Path $unpacked 'alula_app.exe'
           $core = (Resolve-Path (Join-Path $unpacked 'alula_core.dll')).Path
           $log = Join-Path $env:RUNNER_TEMP 'alula-smoke-stderr.log'
@@ -218,6 +220,7 @@ jobs:
           cd "$unpacked/bundle"
           python3 "$GITHUB_WORKSPACE/scripts/install_tsserver.py" --verify --output tsserver
           ./tsserver/node ./html-language-server/server.mjs --verify
+          ./tsserver/node ./html-language-server/json_server.mjs --verify
           home=$(mktemp -d "$RUNNER_TEMP/alula-offline-home.XXXXXX")
           profile=$(mktemp -d "$RUNNER_TEMP/alula-offline-profile.XXXXXX")
           evidence="$RUNNER_TEMP/alula-resource-evidence"
@@ -341,6 +344,7 @@ jobs:
           codesign --verify --deep --strict "$unpacked"
           python3 "$GITHUB_WORKSPACE/scripts/install_tsserver.py" --verify --output "$unpacked/Contents/Resources/tsserver"
           "$unpacked/Contents/Resources/tsserver/node" "$unpacked/Contents/Resources/html-language-server/server.mjs" --verify
+          "$unpacked/Contents/Resources/tsserver/node" "$unpacked/Contents/Resources/html-language-server/json_server.mjs" --verify
           printf 'ALULA_MACOS_UNPACKED=%s\n' "$unpacked" >> "$GITHUB_ENV"
 
       - name: Verify offline resources in the unpacked macOS executable

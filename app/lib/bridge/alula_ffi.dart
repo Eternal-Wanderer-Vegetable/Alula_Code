@@ -1163,6 +1163,13 @@ class AlulaFfi {
       Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
       Pointer<Utf8> Function(int, Pointer<Utf8>)>(
       'alula_lsp_stylesheet_configure');
+  late final _jsonWorkspace = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>)>(
+      'alula_lsp_json_workspace');
+  late final _jsonConfigure = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_json_configure');
   late final _documentLinks = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64, Uint64),
       Pointer<Utf8> Function(int, int)>('alula_lsp_document_links');
@@ -1179,6 +1186,9 @@ class AlulaFfi {
 
   String stylesheetWorkspaceJson(int id, String root, String request) =>
       _scopedWorkspaceJson(_stylesheetWorkspace, id, root, request);
+
+  String jsonWorkspaceJson(int id, String root, String request) =>
+      _scopedWorkspaceJson(_jsonWorkspace, id, root, request);
 
   String _scopedWorkspaceJson(
     Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>) call,
@@ -1201,6 +1211,9 @@ class AlulaFfi {
 
   String stylesheetConfigureJson(int id, String settings) =>
       _scopedConfigureJson(_stylesheetConfigure, id, settings);
+
+  String jsonConfigureJson(int id, String settings) =>
+      _scopedConfigureJson(_jsonConfigure, id, settings);
 
   String _scopedConfigureJson(
     Pointer<Utf8> Function(int, Pointer<Utf8>) call,

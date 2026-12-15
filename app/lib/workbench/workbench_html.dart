@@ -5,11 +5,13 @@ typedef _LanguageServiceKey = ({String path, WorkspaceLspFamily family});
 extension _LanguageServiceKeyProperties on _LanguageServiceKey {
   bool get html => family == WorkspaceLspFamily.html;
   bool get stylesheet => family == WorkspaceLspFamily.stylesheet;
+  bool get jsonLanguage => family == WorkspaceLspFamily.json;
   bool get supportsNativeDocumentLinks => html || stylesheet;
   String get label => switch (family) {
         WorkspaceLspFamily.standard => 'rust-analyzer',
         WorkspaceLspFamily.html => 'HTML',
         WorkspaceLspFamily.stylesheet => 'CSS',
+        WorkspaceLspFamily.json => 'JSON',
       };
 }
 
