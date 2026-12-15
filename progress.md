@@ -5,9 +5,14 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-14 / feat-030 JSON、JSONC 和本地 schema（Issue #444）
+
+- ABI 104 验证方言切换、多个本地关联、循环与缺失引用、后台诊断刷新、双根范围及编码保持。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-json.md)
+
 ### P08 LNG-13 / feat-030 样式格式化和颜色编辑（Issue #443）
 
 - 逐方言验证文档与选区格式化、透明颜色、原生表示、资源设置、过期响应、一次撤销与保存字节。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-cssedit.md)
+- [PR #533](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/533) 已合入并关闭 #443，[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49432629827) 首轮全部 11 项通过。五个独立发布预览平台重现既有语法目录资源摘要不匹配。[发布预览](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49432630117)
 
 ### P08 LNG-13 / feat-030 样式定义、引用和重命名（Issue #442）
 

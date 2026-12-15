@@ -1,0 +1,308 @@
+import { realpath } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
+import { TextDocument } from 'vscode-languageserver-textdocument';
+import { getLanguageService } from 'vscode-json-languageservice';
+import { URI, Utils } from 'vscode-uri';
+import { createLocalSchemaFiles } from './json_schema_files.mjs';
+
+if (process.argv[2] === '--verify') {
+  if (typeof getLanguageService({}).doValidation !== 'function') {
+    throw new Error('The JSON language service is incomplete');
+  }
+  process.exit(0);
+}
+
+const connection = createConnection(process.stdin, process.stdout);
+const documents = new TextDocuments(TextDocument);
+const defaultSettings = Object.freeze({});
+const maximumCachedSchemaResources = 128;
+const settingsByDocument = new Map();
+const models = new Map();
+const pendingValidation = new Map();
+const queuedValidation = new Set();
+const pendingSchemaChanges = new Set();
+const published = new Map();
+let workspace;
+let capabilities;
+let provider;
+let revision = 0;
+let schemaQueue = Promise.resolve();
+let schemaRefreshQueued = false;
+let closed = false;
+
+function enqueueSchema(operation) {
+  const next = schemaQueue.then(operation);
+  schemaQueue = next.then(() => {}, () => {});
+  return next;
+}
+
+function expandMatch(pattern, folder) {
+  if (!folder) return pattern;
+  const exclusion = pattern.startsWith('!') ? '!' : '';
+  const value = pattern.slice(exclusion.length);
+  const variable = '$' + '{workspaceFolder}/';
+  if (!value.startsWith(variable)) return pattern;
+  const prefix = URI.parse(folder).path
+    .replace(/^\/[A-Z]:/, drive => drive.toLowerCase())
+    .replace(/[#?]/g, value => encodeURIComponent(value))
+    .replace(/\/$/, '')
+    // The schema service's glob parser preserves hexadecimal regex escapes.
+    .replace(/[*?{}[\],\\]/g, value => '\\x' + value.charCodeAt(0).toString(16));
+  return exclusion + prefix + '/' + value.slice(variable.length);
+}
+
+function schemaConfigurations(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.slice(0, 32).flatMap((entry, index) => {
+    if (!entry || typeof entry !== 'object') return [];
+    const schema = entry.schema;
+    const hasSchema = typeof schema === 'boolean' ||
+      (schema && typeof schema === 'object' && !Array.isArray(schema));
+    const uri = typeof entry.url === 'string' && entry.url
+      ? entry.url
+      : hasSchema
+        ? typeof schema?.id === 'string'
+          ? schema.id
+          : 'vscode://schemas/custom/' + index
+        : undefined;
+    if (!uri) return [];
+    const folder = typeof entry.workspaceFolder === 'string' ? entry.workspaceFolder : undefined;
+    const fileMatch = Array.isArray(entry.fileMatch)
+      ? entry.fileMatch.filter(pattern => typeof pattern === 'string')
+        .map(pattern => expandMatch(pattern, folder))
+      : undefined;
+    return [{
+      uri,
+      fileMatch,
+      folderUri: typeof entry.folderUri === 'string' ? entry.folderUri : undefined,
+      ...(hasSchema ? { schema } : {}),
+    }];
+  });
+}
+
+function invalidateSchemas(uris) {
+  if (closed || !uris.length) return;
+  for (const uri of uris) {
+    if (pendingSchemaChanges.size === 128) break;
+    pendingSchemaChanges.add(uri);
+  }
+  revision++;
+  if (schemaRefreshQueued) return;
+  schemaRefreshQueued = true;
+  void enqueueSchema(() => {
+    schemaRefreshQueued = false;
+    if (closed) return;
+    // Resolving references can mutate the native schema tree. Reset cached
+    // schemas between operations so combined and explicit schemas see the same values.
+    for (const uri of pendingSchemaChanges) provider.service.resetSchema(uri);
+    pendingSchemaChanges.clear();
+    for (const doc of documents.all()) scheduleValidation(doc);
+  }).catch(error => connection.console.error(error.message));
+}
+
+function configureSchemas(entries) {
+  const schemas = schemaConfigurations(entries);
+  const key = JSON.stringify(schemas);
+  if (provider?.key === key) return;
+  provider?.files.close();
+  const files = createLocalSchemaFiles(workspace, schemas, invalidateSchemas);
+  const service = getLanguageService({
+    schemaRequestService: files.getContent,
+    workspaceContext: {
+      resolveRelativePath(reference, source) {
+        return Utils.resolvePath(Utils.dirname(URI.parse(source)), reference).toString();
+      },
+    },
+    clientCapabilities: capabilities,
+  });
+  service.configure({ validate: true, allowComments: true, schemas: structuredClone(schemas) });
+  provider = { key, files, service, schemas, resources: new Set() };
+  revision++;
+}
+
+connection.onInitialize(async params => {
+  if (!params.rootUri) throw new Error('The JSON language service requires a workspace folder');
+  workspace = await realpath(fileURLToPath(params.rootUri));
+  capabilities = params.capabilities;
+  configureSchemas([]);
+  return {
+    capabilities: {
+      positionEncoding: 'utf-16',
+      textDocumentSync: TextDocumentSyncKind.Incremental,
+      ...(capabilities.textDocument?.completion?.completionItem?.snippetSupport
+        ? { completionProvider: { resolveProvider: false, triggerCharacters: ['"', ':'] } }
+        : {}),
+      hoverProvider: true,
+      documentFormattingProvider: true,
+      documentRangeFormattingProvider: true,
+    },
+  };
+});
+
+function parsedDocument(doc, service) {
+  const cached = models.get(doc.uri);
+  if (cached?.version === doc.version) return cached.model;
+  const model = service.parseJSONDocument(doc);
+  if (models.size >= 10) models.delete(models.keys().next().value);
+  models.set(doc.uri, { version: doc.version, model });
+  return model;
+}
+
+function prepareSchema(doc, service) {
+  const model = parsedDocument(doc, service);
+  const ids = service.getLanguageStatus(doc, model).schemas;
+  const resource = ids.length > 1 ? doc.uri : ids[0];
+  if (resource && !provider.resources.has(resource)) {
+    if (provider.resources.size === maximumCachedSchemaResources) {
+      // The native service retains combined schema handles for visited resources.
+      service.configure({
+        validate: true, allowComments: true, schemas: structuredClone(provider.schemas),
+      });
+      provider.resources.clear();
+    }
+    provider.resources.add(resource);
+  }
+  return model;
+}
+
+function documentState(uri) {
+  const document = documents.get(uri);
+  if (closed || !document || (document.languageId !== 'json' && document.languageId !== 'jsonc')) {
+    return null;
+  }
+  const settings = settingsByDocument.get(uri) ?? defaultSettings;
+  const version = document.version;
+  const generation = revision;
+  return {
+    document,
+    settings,
+    version,
+    service: provider.service,
+    current: () => documents.get(uri) === document && document.version === version &&
+      revision === generation && (settingsByDocument.get(uri) ?? defaultSettings) === settings,
+  };
+}
+
+function scheduleValidation(doc) {
+  clearTimeout(pendingValidation.get(doc.uri));
+  const timer = setTimeout(() => {
+    pendingValidation.delete(doc.uri);
+    if (queuedValidation.has(doc.uri)) return;
+    queuedValidation.add(doc.uri);
+    void enqueueSchema(async () => {
+      queuedValidation.delete(doc.uri);
+      await validate(doc.uri);
+    }).catch(error => connection.console.error(error.message));
+  }, 170);
+  pendingValidation.set(doc.uri, timer);
+}
+
+async function validate(uri) {
+  const state = documentState(uri);
+  if (!state) return;
+  const { document, settings, service, version } = state;
+  const jsonc = document.languageId === 'jsonc';
+  const diagnostics = settings.validate === false || document.getText().length === 0
+    ? []
+    : await service.doValidation(document, prepareSchema(document, service), {
+      comments: jsonc ? 'ignore' : 'error',
+      trailingCommas: jsonc ? 'warning' : 'error',
+    });
+  if (!state.current()) return;
+  const signature = JSON.stringify([version, diagnostics]);
+  if (published.get(uri) === signature) return;
+  published.set(uri, signature);
+  await connection.sendDiagnostics({ uri, version, diagnostics });
+}
+
+connection.onDidChangeConfiguration(({ settings }) => {
+  const document = typeof settings?.uri === 'string' ? documents.get(settings.uri) : undefined;
+  if (!document) return;
+  const previous = provider;
+  const configuration = settings.json ?? defaultSettings;
+  settingsByDocument.set(document.uri, configuration);
+  configureSchemas(configuration.schemas);
+  if (provider === previous) scheduleValidation(document);
+  else for (const doc of documents.all()) scheduleValidation(doc);
+});
+
+connection.onDidChangeWatchedFiles(({ changes }) =>
+  invalidateSchemas(changes.map(change => change.uri)));
+
+documents.onDidChangeContent(({ document }) => scheduleValidation(document));
+documents.onDidClose(({ document }) => {
+  const uri = document.uri;
+  clearTimeout(pendingValidation.get(uri));
+  pendingValidation.delete(uri);
+  settingsByDocument.delete(uri);
+  models.delete(uri);
+  if (published.delete(uri)) void connection.sendDiagnostics({ uri, diagnostics: [] });
+  if (documents.all().length === 0) {
+    provider.files.close();
+    provider = undefined;
+    configureSchemas([]);
+  }
+});
+
+function readSchemaFeature(uri, token, request) {
+  const state = documentState(uri);
+  if (!state) return null;
+  const current = () => !closed && state.current() && !token.isCancellationRequested;
+  return enqueueSchema(async () => {
+    if (!current()) return null;
+    const { document, service } = state;
+    const result = await request(service, document, prepareSchema(document, service));
+    return current() ? result : null;
+  });
+}
+
+connection.onCompletion(({ textDocument, position }, token) =>
+  readSchemaFeature(textDocument.uri, token, (service, doc, model) =>
+    service.doComplete(doc, position, model)));
+
+connection.onHover(({ textDocument, position }, token) =>
+  readSchemaFeature(textDocument.uri, token, (service, doc, model) =>
+    service.doHover(doc, position, model)));
+
+function formatJson(textDocument, range, options) {
+  const state = documentState(textDocument.uri);
+  if (!state || state.settings.format === false) return [];
+  const { document, service } = state;
+  const target = range ?? {
+    start: { line: 0, character: 0 },
+    end: document.positionAt(document.getText().length),
+  };
+  const edits = service.format(document, target, {
+    ...options,
+    keepLines: state.settings.keepLines === true,
+  });
+  return edits.length <= 10000 ? edits : [{
+    range: {
+      start: { line: 0, character: 0 },
+      end: document.positionAt(document.getText().length),
+    },
+    newText: TextDocument.applyEdits(document, edits),
+  }];
+}
+
+connection.onDocumentFormatting(({ textDocument, options }) =>
+  formatJson(textDocument, undefined, options));
+connection.onDocumentRangeFormatting(({ textDocument, range, options }) =>
+  formatJson(textDocument, range, options));
+
+connection.onShutdown(() => {
+  closed = true;
+  revision++;
+  provider?.files.close();
+  queuedValidation.clear();
+  pendingSchemaChanges.clear();
+  for (const timer of pendingValidation.values()) clearTimeout(timer);
+  pendingValidation.clear();
+  settingsByDocument.clear();
+  models.clear();
+  published.clear();
+});
+
+documents.listen(connection);
+connection.listen();

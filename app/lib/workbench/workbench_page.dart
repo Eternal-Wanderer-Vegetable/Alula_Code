@@ -258,6 +258,7 @@ part 'workbench_typescript.dart';
 part 'workbench_html.dart';
 part 'workbench_document_links.dart';
 part 'workbench_stylesheet.dart';
+part 'workbench_json.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
@@ -20177,6 +20178,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } else {
       _configureHtmlDocuments();
       _configureStylesheetDocuments();
+      _configureJsonDocuments();
     }
     _loadFindHistoryForWorkspace(path);
     _applyZenConfiguration(workspaceChanged: centeredWorkspaceChanged);
@@ -23316,6 +23318,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _typescript.refresh();
     _configureHtmlDocuments();
     _configureStylesheetDocuments();
+    _configureJsonDocuments();
     _htmlEditing.refresh(_active);
     _scheduleLanguageDetection(_active);
     _applyZenConfiguration();
@@ -30141,6 +30144,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'rust' => WorkspaceLspFamily.standard,
       'html' || 'handlebars' => WorkspaceLspFamily.html,
       'css' || 'scss' || 'less' => WorkspaceLspFamily.stylesheet,
+      'json' || 'jsonc' => WorkspaceLspFamily.json,
       _ => null,
     };
     if (family == null) return null;
@@ -30216,6 +30220,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       WorkspaceLspFamily.html => _htmlServerCommand,
       WorkspaceLspFamily.stylesheet =>
         _bundledLanguageServerCommand('stylesheet_server.mjs'),
+      WorkspaceLspFamily.json => _bundledLanguageServerCommand('json_server.mjs'),
     };
     if (command == null) return;
     final name = root.label;
@@ -30300,6 +30305,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       doc._shared.lspRoot = root;
       if (root.html) _configureHtmlDocument(doc, force: true);
       if (root.stylesheet) _configureStylesheetDocument(doc, force: true);
+      if (root.jsonLanguage) _configureJsonDocument(doc, force: true);
       _scheduleSyntaxRefresh(doc.id);
       _updateLanguageServicePolling();
       return true;
@@ -36541,7 +36547,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _semanticTokensVersionByDoc.remove(doc.id);
     final attached = doc._shared.lspRoot;
     if (attached != null &&
-        (_languageRootFor(doc) != attached || attached.stylesheet)) {
+        (_languageRootFor(doc) != attached ||
+            attached.stylesheet ||
+            attached.jsonLanguage)) {
       doc.doc.core.lsp.stop(doc.id);
       doc._shared.lspRoot = null;
     }
@@ -39167,10 +39175,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       requiresTrust: true,
       format: _formatWithStylesheet,
     );
+    final json = LanguageFormatter(
+      id: 'vscode.json-language-features',
+      label: 'JSON 和 JSONC 语言功能',
+      selectors: [
+        LanguageDocumentSelector(languageId: 'json', scheme: 'file'),
+        LanguageDocumentSelector(languageId: 'jsonc', scheme: 'file'),
+      ],
+      supportsSelection: true,
+      requiresTrust: true,
+      format: _formatWithJson,
+    );
     for (final formatter in [
-      rustAnalyzer, typeScript, html, stylesheet, ...widget.formattingProviders,
+      rustAnalyzer, typeScript, html, stylesheet, json,
+      ...widget.formattingProviders,
     ]) {
       final isStylesheet = identical(formatter, stylesheet);
+      final isJson = identical(formatter, json);
       for (final (selection, capability) in [
         (false, _documentFormatting),
         (true, _selectionFormatting),
@@ -39188,7 +39209,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           requiresTrust: formatter.requiresTrust,
           isEnabled: identical(formatter, rustAnalyzer) ||
                   identical(formatter, html) ||
-                  isStylesheet
+                  isStylesheet ||
+                  isJson
               ? (context) {
                   final doc = context.document;
                   if (!doc.lspAttached) return false;
@@ -39203,6 +39225,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           context.readSetting?.call(
                                 '${context.languageId}.format.enable',
                               ) ==
+                              false)) {
+                    return false;
+                  }
+                  if (isJson &&
+                      (doc._shared.lspRoot?.jsonLanguage != true ||
+                          context.readSetting?.call('json.format.enable') ==
                               false)) {
                     return false;
                   }

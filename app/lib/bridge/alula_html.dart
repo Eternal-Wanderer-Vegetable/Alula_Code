@@ -10,6 +10,11 @@ extension AlulaStylesheetLanguage on AlulaLsp {
       _check(_core._ffi.stylesheetConfigureJson(id, settingsJson));
 }
 
+extension AlulaJsonLanguage on AlulaLsp {
+  void configureJson(int id, String settingsJson) =>
+      _check(_core._ffi.jsonConfigureJson(id, settingsJson));
+}
+
 Future<List<DocumentLink>?> readLspDocumentLinks(int id, int version) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
