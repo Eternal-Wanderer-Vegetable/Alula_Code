@@ -34,6 +34,7 @@ final class _WorkbenchEmmet {
 
   final _WorkbenchPageState _workbench;
   _EmmetSession? _session;
+  final _balance = _EmmetBalanceHistory();
   Future<void>? stopping;
 
   bool get _available =>
@@ -135,9 +136,13 @@ final class _WorkbenchEmmet {
     return null;
   }
 
-  List<Map<String, int>> _ranges(List<TextSelection> selections) => [
+  List<Map<String, Object>> _ranges(List<TextSelection> selections) => [
         for (final range in selections)
-          {'start': range.start, 'end': range.end},
+          {
+            'start': range.start,
+            'end': range.end,
+            if (range.baseOffset > range.extentOffset) 'reversed': true,
+          },
       ];
 
   Future<List<Map<String, Object?>>> _request(
@@ -295,6 +300,7 @@ final class _WorkbenchEmmet {
   }
 
   void close() {
+    _balance.reset();
     final previous = _session;
     _session = null;
     if (previous == null) return;
@@ -565,4 +571,101 @@ class _EmmetPromptState extends State<_EmmetPrompt> {
               child: const Text('确定')),
         ],
       );
+}
+
+// Retain only ranges. Neither a closed view nor a document is held by history.
+final class _EmmetBalanceHistory {
+  WeakReference<OpenDoc>? _view;
+  int? _version;
+  List<TextSelection> _last = const [];
+  final _stack = <List<TextSelection>>[];
+
+  void reset() {
+    _view = null;
+    _last = const [];
+    _version = null;
+    _stack.clear();
+  }
+
+  List<TextSelection>? previous(
+      OpenDoc doc, List<TextSelection> current, String action) {
+    if (!action.startsWith('balance') ||
+        !identical(doc, _view?.target) ||
+        _version != doc.doc.version ||
+        !listEquals(_last, current)) {
+      reset();
+    }
+    if (action != 'balanceIn' || _stack.isEmpty) return null;
+    return _last = _stack.removeLast();
+  }
+
+  void record(
+      OpenDoc doc, List<TextSelection> before, List<TextSelection> after) {
+    _view = WeakReference(doc);
+    _version = doc.doc.version;
+    if (_stack.length == 64) _stack.removeAt(0);
+    _stack.add(List.unmodifiable(before));
+    _last = List.unmodifiable(after);
+  }
+}
+
+extension _EmmetNavigation on _WorkbenchEmmet {
+  Future<void> navigate(String action) async {
+    final page = _workbench;
+    final doc = page._active;
+    if (doc == null ||
+        !_eligible(doc) ||
+        doc.inputWindow.hasComposition ||
+        doc.columnSelection != null) {
+      return;
+    }
+    page._flushInput(doc);
+    final group = page._focused;
+    final selections = doc.selectionSet;
+    final version = doc.doc.version;
+    final generation = page._quickOpenWorkspaceGeneration;
+    final language = page._documentLanguage(doc);
+    final uri = doc.uri;
+    bool current() =>
+        _available &&
+        _eligible(doc) &&
+        identical(page._active, doc) &&
+        identical(page._focused, group) &&
+        page._quickOpenWorkspaceGeneration == generation &&
+        doc.doc.version == version &&
+        doc.uri == uri &&
+        page._documentLanguage(doc) == language &&
+        !doc.inputWindow.hasComposition &&
+        listEquals(doc.selectionSet, selections);
+    if (page._workspaceTrust == null) await page._initialWorkspaceTrust;
+    if (!current() || selections.length > 64) return;
+    var next = _balance.previous(doc, selections, action);
+    if (next == null) {
+      final rows = await _request(doc, action, selections, current);
+      if (!current() || rows.isEmpty || rows.length > selections.length) return;
+      final ranges = <TextSelection>[];
+      for (final row in rows) {
+        final start = row['start'];
+        final end = row['end'];
+        if (start is! int ||
+            end is! int ||
+            start < 0 ||
+            end < start ||
+            end > doc.inputWindow.totalUtf16Length) {
+          return;
+        }
+        final reversed = row['reversed'] == true;
+        ranges.add(TextSelection(
+          baseOffset: reversed ? end : start,
+          extentOffset: reversed ? start : end,
+        ));
+      }
+      next = normalizeSelectionSet(ranges);
+    }
+    if (next.isEmpty || listEquals(next, selections)) return;
+    if (action == 'balanceOut') _balance.record(doc, selections, next);
+    page._dismissSuggestions();
+    page._setDocSelections(doc, next);
+    page._focusEditorAfterLayout(group, doc);
+  }
 }

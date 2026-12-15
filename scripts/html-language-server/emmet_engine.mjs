@@ -5,6 +5,7 @@ import htmlMatcher from '@emmetio/html-matcher';
 import helper from '@vscode/emmet-helper';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { URI } from 'vscode-uri';
+import { isNavigation, navigateEmmet } from './emmet_navigation.mjs';
 import { planTagActions } from './emmet_tags.mjs';
 
 const builtInMappings = { handlebars: 'html', php: 'html' };
@@ -243,6 +244,7 @@ export async function executeEmmet(request) {
     if (!selections.every(selection => validSelection(selection, source))) return [];
     const { syntax } = languageMode;
     try {
+      if (isNavigation(mode)) return navigateEmmet(request, doc, syntax);
       return planTagActions(request, doc, syntax, configuration(syntax, settings), childAt);
     } catch {
       // Incomplete markup and invalid abbreviations cannot produce partial edits.

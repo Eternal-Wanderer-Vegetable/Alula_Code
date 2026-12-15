@@ -167,3 +167,59 @@ test('no changes in scripts, malformed tags, mixed regions or excluded languages
   assert.equal(await transform('updateTag', template, [caret(31)], 'b'),
     '<script type="text/template"><b>x</b></script>');
 });
+
+test('matching tags preserves position in UTF-16 and skips text and empty elements', async () => {
+  const source = '\ufeff😀\r\n<div><div>nested</div><br/></div>';
+  const open = source.lastIndexOf('<div>') + 1;
+  const close = source.indexOf('</div>') + 2;
+  const match = selections => executeEmmet({ source, selections, language: 'html', mode: 'matchTag' });
+  const targets = await match([caret(open), caret(close), caret(source.indexOf('br')), caret(source.indexOf('sted'))]);
+  assert.deepEqual(targets.map(r => [r.start, r.end]), [[close, close], [open, open]]);
+  assert.equal((await match([caret(source.length)]))[0].start, source.indexOf('<div>') + 1);
+  assert.deepEqual(await match([caret(0)]), []);
+  const template = '<script type="text/template"><a>link</a></script>';
+  const [inner] = await executeEmmet({ source: template, language: 'html', mode: 'matchTag',
+    selections: [caret(template.indexOf('<a>') + 1)] });
+  assert.equal(inner.start, template.indexOf('</a>') + 2);
+});
+
+test('balance from the closing tag is directed and empty nodes stop at their outer range', async () => {
+  const source = '<a> <a>é</a> <br/> </a>';
+  const selections = [caret(source.indexOf('</a>') + 2), caret(source.indexOf('br'))];
+  const [pair, empty] = await executeEmmet({ source, selections, mode: 'balanceOut', language: 'html' });
+  assert.equal(pair.reversed, true);
+  assert.equal(source.slice(pair.start, pair.end), '<a>é</a>');
+  assert.equal(source.slice(empty.start, empty.end), '<br/>');
+  const [unchanged] = await executeEmmet({ source, selections: [empty], mode: 'balanceIn', language: 'html' });
+  assert.deepEqual(unchanged, empty);
+});
+
+test('edit points start at the anchor and stay at the limit across CRLF', async () => {
+  const source = '<p id=""></p>\r\n  \r\nend';
+  const next = async range => (await executeEmmet({ mode: 'nextEditPoint', language: 'html',
+    source, selections: [range] }))[0];
+  const first = await next(caret(0));
+  assert.equal(first.start, source.indexOf('""') + 1);
+  const second = await next({ start: 0, end: first.start, reversed: true });
+  assert.equal(second.start, source.indexOf('><') + 1);
+  const third = await next(second);
+  assert.equal(third.start, source.lastIndexOf('\r'));
+  assert.deepEqual(await next(third), third);
+});
+
+test('item traversal visits full values and individual words in both directions', async () => {
+  for (const [source, language, words] of [
+    ['<p class="a b">hi</p>', 'html', ['p', 'class="a b"', 'a b', 'a', 'b']],
+    ['.x { margin: 1px 2px; }', 'css', ['.x', 'margin: 1px 2px;', '1px 2px', '1px', '2px']],
+  ]) {
+    for (const forward of [true, false]) {
+      let selection = caret(forward ? 1 : source.length - 1);
+      for (const word of forward ? words : words.toReversed()) {
+        [selection] = await executeEmmet({
+          language, source, selections: [selection], mode: forward ? 'selectNextItem' : 'selectPrevItem',
+        });
+        assert.equal(source.slice(selection.start, selection.end), word);
+      }
+    }
+  }
+});

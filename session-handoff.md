@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-17 的 #456 交付Emmet 平衡选择与编辑点导航。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-balance.md)
+
+- 入口为 scripts/html-language-server/emmet_navigation.mjs、app/lib/workbench/workbench_emmet.dart、crates/editor-core/src/ffi_emmet.rs。
+- 三平台桌面轨迹和长文档跨窗选区仍待复验。合入并确认关闭后按 #457 继续。
+- [#455](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/455) 已由 [PR #545](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/545) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49593204863) 通过。
+
 P08 LNG-17 的 #455 交付Emmet 包裹、拆合与标签变换。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-tags.md)
 
 - 入口为 scripts/html-language-server/emmet_tags.mjs、app/lib/workbench/workbench_emmet.dart、crates/editor-core/src/ffi_emmet.rs。

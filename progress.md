@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-17 / feat-030 Emmet 平衡选择与编辑点导航（Issue #456）
+
+- ABI 112 保留选区方向，接入七项导航命令。固定版 10 组 139 个检查点通过，Windows 复验选区回退、历史重置、继续编辑和撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-balance.md)
+- [#455](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/455) 已由 [PR #545](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/545) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49593204863) 通过。
+
 ### P08 LNG-17 / feat-030 Emmet 包裹、拆合与标签变换（Issue #455）
 
 - ABI 111 接入六项命令。固定版 65 组首次编辑全文一致，Windows 实测预览取消、多光标、一次撤销与工作区关闭。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-tags.md)
