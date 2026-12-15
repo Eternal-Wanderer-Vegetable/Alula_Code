@@ -39156,9 +39156,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       requiresTrust: true,
       format: _formatWithLanguageServer,
     );
+    final stylesheet = LanguageFormatter(
+      id: 'vscode.css-language-features',
+      label: 'CSS、SCSS 和 LESS 语言功能',
+      selectors: [
+        for (final language in const ['css', 'scss', 'less'])
+          LanguageDocumentSelector(languageId: language, scheme: 'file'),
+      ],
+      supportsSelection: true,
+      requiresTrust: true,
+      format: _formatWithStylesheet,
+    );
     for (final formatter in [
-      rustAnalyzer, typeScript, html, ...widget.formattingProviders,
+      rustAnalyzer, typeScript, html, stylesheet, ...widget.formattingProviders,
     ]) {
+      final isStylesheet = identical(formatter, stylesheet);
       for (final (selection, capability) in [
         (false, _documentFormatting),
         (true, _selectionFormatting),
@@ -39175,13 +39187,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           origin: LanguageProviderOrigin.additional,
           requiresTrust: formatter.requiresTrust,
           isEnabled: identical(formatter, rustAnalyzer) ||
-                  identical(formatter, html)
+                  identical(formatter, html) ||
+                  isStylesheet
               ? (context) {
                   final doc = context.document;
                   if (!doc.lspAttached) return false;
                   if (identical(formatter, html) &&
                       (doc._shared.lspRoot?.html != true ||
                           context.readSetting?.call('html.format.enable') ==
+                              false)) {
+                    return false;
+                  }
+                  if (isStylesheet &&
+                      (doc._shared.lspRoot?.stylesheet != true ||
+                          context.readSetting?.call(
+                                '${context.languageId}.format.enable',
+                              ) ==
                               false)) {
                     return false;
                   }

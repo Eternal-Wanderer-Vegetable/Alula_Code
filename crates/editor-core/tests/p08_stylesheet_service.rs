@@ -409,3 +409,143 @@ fn native_stylesheet_navigation_mirrors_provider_scopes_and_rejects_conflicts() 
     }
     server.shutdown().unwrap();
 }
+
+#[test]
+#[ignore = "requires the pinned stylesheet language service in scripts/html-language-server"]
+fn native_stylesheet_formatting_and_colors_follow_dialect_and_resource() {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let node =
+        repo.join("app/native/tsserver")
+            .join(if cfg!(windows) { "node.exe" } else { "node" });
+    let script = repo.join("scripts/html-language-server/stylesheet_server.mjs");
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path();
+    let server = LspServer::spawn(
+        root.to_str().unwrap(),
+        &[
+            node.to_string_lossy().into_owned(),
+            script.to_string_lossy().into_owned(),
+        ],
+    )
+    .unwrap();
+    assert!(server.formatting_provider(false));
+    assert!(server.formatting_provider(true));
+    assert!(server.supports_document_colors());
+
+    let cases = [
+        (
+            "css",
+            ".card,.tile{color:rgba(34,51,68,.5);}",
+            "rgba(34,51,68,.5)",
+            "#22334480",
+        ),
+        ("scss", ".card{.nested{color:#1234;}}", "#1234", "#11223344"),
+        (
+            "less",
+            ".card{.nested{color:rgba(34,51,68,.5);}}",
+            "rgba(34,51,68,.5)",
+            "#22334480",
+        ),
+    ];
+    for (dialect, block, color, hex) in cases {
+        let text = format!(".before{{margin:0;}}\r\n/*😀*/{block}\r\n.after{{padding:0;}}\r\n");
+        let uri = normalize_uri(
+            &path_to_uri(root.join(format!("fixture.{dialect}")).to_str().unwrap()).unwrap(),
+        );
+        server.did_open(&uri, dialect, 1, &text).unwrap();
+        let configure = |enabled, brace| {
+            server
+                .configure_document_language(
+                    &uri,
+                    "stylesheet",
+                    json!({"format":{"enable":enabled,"braceStyle":brace}}),
+                )
+                .unwrap();
+        };
+        let request = |method, params| server.request(method, params, 3000).unwrap();
+        let document = json!({"uri":uri});
+        let options = json!({"tabSize":2,"insertSpaces":true});
+        configure(true, "expand");
+        let full = request(
+            "textDocument/formatting",
+            json!({"textDocument":document,"options":options}),
+        );
+        let formatted_text = apply_stylesheet_format_edit(&text, &full);
+        assert!(
+            formatted_text.contains(".before\n{\n  margin: 0;\n}"),
+            "{dialect}"
+        );
+        assert!(formatted_text.contains("/*😀*/"));
+        let partial_params = json!({
+            "textDocument":document,
+            "options":options,
+            "range":{"start":{"line":1,"character":0},"end":position(&text,"\r\n.after",0)}
+        });
+        let partial = request("textDocument/rangeFormatting", partial_params.clone());
+        let partial_text = apply_stylesheet_format_edit(&text, &partial);
+        assert!(partial_text.starts_with(".before{margin:0;}\r\n/*😀*/\n"));
+        assert!(partial_text.ends_with("\r\n.after{padding:0;}\r\n"));
+        if dialect != "css" {
+            assert!(partial_text.contains("  .nested\n  {\n    color: "));
+        }
+
+        let colors = request(
+            "textDocument/documentColor",
+            json!({"textDocument":document}),
+        );
+        assert_eq!(colors.as_array().unwrap().len(), 1);
+        assert!(colors[0]["color"]["alpha"].as_f64().unwrap() < 1.0);
+        assert_eq!(
+            colors[0]["range"],
+            json!({"start":position(&text,color,0),"end":position(&text,color,color.len())})
+        );
+        let presentations = request(
+            "textDocument/colorPresentation",
+            json!({"textDocument":document,"color":colors[0]["color"],"range":colors[0]["range"]}),
+        );
+        let entries = presentations.as_array().unwrap();
+        assert_eq!(entries.len(), 8, "{dialect}");
+        assert_eq!(entries[1]["label"], hex);
+        assert_eq!(entries[1]["textEdit"]["newText"], hex);
+        assert_eq!(entries[1]["textEdit"]["range"], colors[0]["range"]);
+
+        configure(false, "collapse");
+        assert_eq!(
+            request("textDocument/rangeFormatting", partial_params.clone()),
+            json!([])
+        );
+        assert_eq!(
+            request(
+                "textDocument/documentColor",
+                json!({"textDocument":document})
+            ),
+            colors
+        );
+        configure(true, "collapse");
+        let collapsed = request("textDocument/rangeFormatting", partial_params);
+        assert!(apply_stylesheet_format_edit(&text, &collapsed).contains(" {\n"));
+        server.did_close(&uri).unwrap();
+    }
+    server.shutdown().unwrap();
+    assert!(!server.is_alive());
+}
+
+fn apply_stylesheet_format_edit(source: &str, edits: &Value) -> String {
+    assert_eq!(edits.as_array().unwrap().len(), 1);
+    let edit = &edits[0];
+    let buffer = TextBuffer::open(source);
+    let offset = |value: &Value| {
+        buffer
+            .offset_at_encoded_position(
+                value["line"].as_u64().unwrap(),
+                value["character"].as_u64().unwrap(),
+                PositionEncoding::Utf16,
+            )
+            .unwrap()
+    };
+    let start = offset(&edit["range"]["start"]);
+    let end = offset(&edit["range"]["end"]);
+    let mut units: Vec<_> = source.encode_utf16().collect();
+    units.splice(start..end, edit["newText"].as_str().unwrap().encode_utf16());
+    String::from_utf16(&units).unwrap()
+}

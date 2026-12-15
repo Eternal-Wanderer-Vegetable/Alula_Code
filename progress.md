@@ -5,9 +5,15 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-13 / feat-030 样式格式化和颜色编辑（Issue #443）
+
+- 逐方言验证文档与选区格式化、透明颜色、原生表示、资源设置、过期响应、一次撤销与保存字节。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-cssedit.md)
+
 ### P08 LNG-13 / feat-030 样式定义、引用和重命名（Issue #442）
 
 - 接通原生三方言定义、引用和链接，验证作用域、无目标空态、冲突改名与撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-cssnav.md)
+- [PR #532](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/532) 已合入并关闭 #442。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49423053315)复跑通过全部 11 项。首轮失败出现在已有的补全详情面板夹具。
+- #442 的独立发布预览在 Windows x64、Linux x64 和 Linux ARM64 的语法目录资源摘要处复现既有失败。[发布预览](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49423053396)
 
 ### P08 LNG-13 / feat-030 CSS、SCSS、LESS 样式服务（Issue #441）
 

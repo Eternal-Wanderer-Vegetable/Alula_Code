@@ -4,9 +4,13 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-13 的 #443 接通样式格式化和颜色编辑。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-cssedit.md)
+
+- 关键入口为 scripts/html-language-server/stylesheet_server.mjs、scripts/html-language-server/formatting_edits.mjs 和 app/lib/workbench/workbench_stylesheet.dart。
+
 P08 / LNG-13 的 #442 接通样式定义、引用、链接和重命名。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-cssnav.md)
 
-- 核对关联 PR、最终提交 CI、合入和关闭，再从最新 main 核对 #443 的前置。
+- #442 已由 [PR #532](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/532) 合入并关闭。
 - 关键入口为 scripts/html-language-server/stylesheet_navigation.mjs 和 app/lib/workbench/workbench_document_links.dart。
 
 P08 / LNG-13 的 #441 接通 CSS、SCSS、LESS 样式服务，ABI 103。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-13-css.md)
@@ -1295,6 +1299,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #443 的 macOS 桌面、ARM64 实机、同负载 Release 内存和拾色器视觉对拍待复验。
+
 - #442 的 macOS 桌面、ARM64 实机、同负载 Release 内存及完整 Sass 包链接组合待复验。
 
 - #441 的 macOS 桌面、ARM64 实机、同负载 Release 内存和完整 lint 组合待复验。
@@ -1374,6 +1380,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- #443 涉及工作台格式器注册、样式配置与原生格式化和颜色协议，夹具在 app/test/parity_lng_13_cssedit_workbench_test.dart 和 crates/editor-core/tests/p08_stylesheet_service.rs。
 
 - #409 涉及 `app/lib/workbench/editor_suggest_details.dart`、`app/lib/workbench/workbench_page.dart`、Rust/Dart 解析桥接及 [验收记录](docs/diagnostics/2026-12-12-p08/parity-lng-06-resolve.md)。
 
@@ -1831,7 +1839,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #442 合并及关闭后从最新 main 核对 #443 的直接前置。
+- 核对 #443 的关联 PR、最终提交 CI、合入与关闭，再从最新 main 核对 #444 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 
