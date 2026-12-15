@@ -24720,12 +24720,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  String? get _watchedProfileCatalog =>
-      widget.windowProfiles?.current.isDefault == false
-          ? _profileStore.catalogPath
-          : null;
+  String get _watchedProfileCatalog => _profileStore.catalogPath;
 
   Future<void> _reloadProfileResources() async {
+    if (_allDocs.any(_usesProfileJsonSchema)) {
+      unawaited(_refreshJsonSettingsCatalog(afterPending: true));
+    }
     final profiles = widget.windowProfiles;
     if (profiles == null || profiles.current.isDefault) return;
     final generation = ++_profileResourceReloadGeneration;
@@ -24747,9 +24747,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       profiles.updateCurrent(profile);
       if (nameChanged) setState(() {});
       widget.keybindingsStore.updateProfile(profile);
-      if (_allDocs.any((doc) => _settingsDocumentScope(doc) != null)) {
-        unawaited(_refreshJsonSettingsCatalog());
-      }
       final settingsChanged = !_pathsEqual(previousSettings, _userSettingsPath);
       final keysChanged = !_pathsEqual(previousKeys, _userKeybindingsPath);
       final snippetsChanged = !_pathsEqual(previousSnippets, _userSnippetsDirectory);
@@ -24768,6 +24765,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _explorerSettings = null;
         _reloadExplorerSettings();
         _offerTitleBarRestart();
+      } else if (tasksChanged) {
+        _configureJsonDocuments();
       }
       if (keysChanged) {
         _keybindingsReloadGeneration++;
@@ -30160,7 +30159,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     };
     if (family == null) return null;
     final root = containingWorkspaceRoot(_workspaceRoots, path) ??
-        (family == WorkspaceLspFamily.json && _settingsDocumentScope(doc) != null
+        (family == WorkspaceLspFamily.json && _hasScopedJsonSchema(doc)
             ? _workspaceRoot ?? p.dirname(path)
             : null);
     return root == null || _unavailableWorkspaceRoots.contains(root)
@@ -30214,7 +30213,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _disposing ||
         _closingWorkbenchWindow ||
         (!_workspaceRoots.paths.contains(root.path) &&
-            !(root.jsonLanguage && doc != null && _settingsDocumentScope(doc) != null)) ||
+            !(root.jsonLanguage && doc != null && _hasScopedJsonSchema(doc))) ||
         (doc != null && _languageRootFor(doc) != root) ||
         !_languageServicesTrusted) {
       return;
@@ -30263,7 +30262,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!attached ||
           !_languageServicesTrusted ||
           (!_workspaceRoots.paths.contains(root.path) &&
-              !(root.jsonLanguage && doc != null && _settingsDocumentScope(doc) != null)) ||
+              !(root.jsonLanguage && doc != null && _hasScopedJsonSchema(doc))) ||
           (doc != null &&
               !_allDocs.any((candidate) => _languageRootFor(candidate) == root))) {
         _retireLanguageService(root);
@@ -44702,14 +44701,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Iterable<String> get _reloadableConfigurationPaths sync* {
     yield* _configurationPaths;
     yield _userKeybindingsPath;
-    if (_watchedProfileCatalog case final path?) yield path;
+    yield _watchedProfileCatalog;
     if (_profileUiStatePath case final path?) yield path;
   }
 
   Iterable<String> get _externalConfigurationPaths => [
         ..._userConfigurationPaths,
         _userKeybindingsPath,
-        if (_watchedProfileCatalog case final path?) path,
+        _watchedProfileCatalog,
         if (_profileUiStatePath case final path?) path,
         if (_workspaceFile case final file?) file.path,
       ].where((path) => containingWorkspaceRoot(_workspaceRoots, path) == null);

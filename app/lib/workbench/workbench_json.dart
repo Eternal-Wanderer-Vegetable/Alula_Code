@@ -7,11 +7,13 @@ const _jsonSchemaCacheSlots = 64;
 class _JsonSettingsCatalog {
   String? profile;
   int revision = 0;
-  String encoded = '{}';
+  String encoded = '[{},{}]';
   Map<String, Map<String, Object?>> contributed = const {};
+  Map<String, Object?> extensionSchemas = const {};
   final projections = <SettingsDocumentScope, Map<String, Object?>>{};
   Future<void>? pending;
   String? pendingProfile;
+  bool refreshAfterPending = false;
 }
 
 extension _WorkbenchJson on _WorkbenchPageState {
@@ -30,13 +32,15 @@ extension _WorkbenchJson on _WorkbenchPageState {
     );
   }
 
-  Future<void> _refreshJsonSettingsCatalog() {
+  Future<void> _refreshJsonSettingsCatalog({bool afterPending = false}) {
     final catalog = _jsonSettingsCatalog;
     final profile = _activeProfileId;
     if (catalog.pendingProfile == profile && catalog.pending != null) {
+      if (afterPending) catalog.refreshAfterPending = true;
       return catalog.pending!;
     }
     catalog.pendingProfile = profile;
+    catalog.refreshAfterPending = false;
     final future = () async {
       final extensions = await _snippetExtensionState();
       final contributed = await readLocalExtensionConfiguration(
@@ -44,19 +48,21 @@ extension _WorkbenchJson on _WorkbenchPageState {
         extensions,
       );
       if (!mounted || _disposing || profile != _activeProfileId) return;
-      final encoded = jsonEncode(contributed);
+      final encoded = jsonEncode([contributed.settings, contributed.schemas]);
       final changed = catalog.encoded != encoded ||
-          (catalog.profile != profile && contributed.isNotEmpty);
+          (catalog.profile != profile &&
+              (contributed.settings.isNotEmpty ||
+                  contributed.schemas.isNotEmpty));
       catalog
         ..profile = profile
         ..encoded = encoded
-        ..contributed = contributed;
+        ..contributed = contributed.settings
+        ..extensionSchemas = contributed.schemas;
       if (!changed) return;
       catalog.revision++;
       catalog.projections.clear();
       for (final doc in _allDocs) {
-        if (doc._shared.lspRoot?.jsonLanguage == true &&
-            _settingsDocumentScope(doc) != null) {
+        if (doc._shared.lspRoot?.jsonLanguage == true) {
           _configureJsonDocument(doc);
         }
       }
@@ -64,8 +70,35 @@ extension _WorkbenchJson on _WorkbenchPageState {
     }();
     catalog.pending = future;
     return future.whenComplete(() {
-      if (identical(catalog.pending, future)) catalog.pending = null;
+      if (!identical(catalog.pending, future)) return;
+      catalog.pending = null;
+      if (catalog.refreshAfterPending && mounted && !_disposing) {
+        unawaited(_refreshJsonSettingsCatalog());
+      }
     });
+  }
+
+  String? _configurationSchemaKind(OpenDoc doc) {
+    final path = doc.path;
+    if (path == null) return null;
+    if (_pathsEqual(path, _userTasksPath)) return 'tasks';
+    final root = containingWorkspaceRoot(_workspaceRoots, path);
+    if (root == null) return null;
+    final directory = p.join(root, '.vscode');
+    if (_pathsEqual(path, p.join(directory, 'tasks.json'))) return 'tasks';
+    if (_pathsEqual(path, p.join(directory, 'launch.json'))) return 'launch';
+    return null;
+  }
+
+  bool _hasScopedJsonSchema(OpenDoc doc) =>
+      _settingsDocumentScope(doc) != null ||
+      _configurationSchemaKind(doc) != null;
+
+  bool _usesProfileJsonSchema(OpenDoc doc) {
+    final name = p.basename(doc.path ?? '');
+    return _hasScopedJsonSchema(doc) ||
+        name == 'package.json' ||
+        name == 'bower.json';
   }
 
   Future<List<SettingsCompletion>> _nativeSettingsCompletions(
@@ -151,13 +184,13 @@ extension _WorkbenchJson on _WorkbenchPageState {
   }
 
   void _configureJsonDocuments() {
-    if (_allDocs.any((doc) => _settingsDocumentScope(doc) != null)) {
+    if (_allDocs.any(_usesProfileJsonSchema)) {
       unawaited(_refreshJsonSettingsCatalog());
     }
     for (final doc in _allDocs) {
       if (doc._shared.lspRoot?.jsonLanguage == true) {
         _configureJsonDocument(doc);
-      } else if (_settingsDocumentScope(doc) != null) {
+      } else if (_hasScopedJsonSchema(doc)) {
         unawaited(_ensureLanguageService(doc, allowStart: true));
       }
     }
@@ -172,12 +205,19 @@ extension _WorkbenchJson on _WorkbenchPageState {
     final configuration = _currentExplorerSettings.configuration;
     final settings = configuration.forResource(doc.uri);
     final scope = _settingsDocumentScope(doc);
+    final kind = scope == SettingsDocumentScope.workspaceFile
+        ? 'workspace'
+        : _configurationSchemaKind(doc);
     final catalog = _jsonSettingsCatalog;
     final profile = _activeProfileId;
-    if (scope != null && catalog.profile != profile) {
+    if (_usesProfileJsonSchema(doc) && catalog.profile != profile) {
       catalog.projections.clear();
       unawaited(_refreshJsonSettingsCatalog());
     }
+    final extensionSchemas = catalog.profile == profile
+        ? catalog.extensionSchemas
+        : const <String, Object?>{};
+    final disabled = extensionSchemas['disabledBuiltIns'];
     final validate = settings.getValue('json.validate.enable') != false;
     final options = <String, Object?>{
       'schemas': _jsonSchemaAssociations(
@@ -187,6 +227,7 @@ extension _WorkbenchJson on _WorkbenchPageState {
       'validate': validate,
       'format': settings.getValue('json.format.enable') != false,
       'keepLines': settings.getValue('json.format.keepLines') == true,
+      'packageSchemas': disabled is! List || !disabled.contains('vscode.npm'),
       'remoteSchemas': {
         'enabled': settings.getValue('json.schemaDownload.enable') != false,
         'trusted': _languageServicesTrusted,
@@ -196,19 +237,26 @@ extension _WorkbenchJson on _WorkbenchPageState {
         'cacheDirectory': _jsonSchemaCacheDirectory,
       },
     };
+    final schemaName = kind ?? scope?.name;
     final schemaKey =
-        scope == null ? null : '${scope.name}-${catalog.revision}-$profile';
+        schemaName == null ? null : '$schemaName-${catalog.revision}-$profile';
     final signature = jsonEncode([options, schemaKey]);
     if (!force && _jsonResourceSettings[doc._shared] == signature) return;
-    if (scope != null) {
-      final uri = scope == SettingsDocumentScope.workspaceFile
-          ? 'vscode://schemas/workspaceConfig'
-          : 'vscode://schemas/settings/${scope.name}';
+    if (schemaKey != null) {
+      final uri = switch (kind) {
+        'workspace' => 'vscode://schemas/workspaceConfig',
+        'tasks' || 'launch' => 'vscode://schemas/$kind',
+        _ => 'vscode://schemas/settings/$schemaName',
+      };
       options['configurationSchema'] = {
         'key': schemaKey,
         'uri': uri,
-        'schema': catalog.projections.putIfAbsent(
-            scope, () => _projectedSettingsSchema(scope).nativeSchema()),
+        if (kind != null) 'kind': kind,
+        if (kind != null && extensionSchemas.isNotEmpty)
+          'contributions': extensionSchemas,
+        if (scope != null)
+          'schema': catalog.projections.putIfAbsent(
+              scope, () => _projectedSettingsSchema(scope).nativeSchema()),
       };
     }
     try {

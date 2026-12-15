@@ -66,7 +66,7 @@ void main() {
         '  "folders": [{"path":"left"}, {"path":"right","na":"second"}],\n'
         '  "settings": {"editor.tabSize": "wide"},\n'
         '  "extensions": {"recommendations": [7]},\n'
-        '  "tasks": {"version": 7, "editor.tabSize": "unrelated"},\n'
+        '  "tasks": {"version": "9.0.0", "editor.tabSize": "unrelated"},\n'
         '  "launch": {"configurations": false},\n  "futureSection": true,\n}\n';
     final workspace = write(
         p.join(scratch.path, 'fixture.code-workspace'), disk(workspaceSource));

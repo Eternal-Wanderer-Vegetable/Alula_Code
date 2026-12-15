@@ -5,9 +5,14 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-14 / feat-030 任务、调试与包清单架构（Issue #447）
+
+- 固定版任务、调试与包清单匹配已接入原生 JSON 服务。验证工作区和用户任务、平台覆盖、档案贡献的启停、包清单字段、悬浮、格式化与保存。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-schemas.md)
+
 ### P08 LNG-14 / feat-030 动态 Settings 和多根 JSONC（Issue #446）
 
 - 原生 JSONC 验证各设置作用域、档案配置贡献、工作区兄弟段、类型范围、诊断去重与编码保持。检查切换工作区根和 Profile 后的架构刷新。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-settings.md)
+- [PR #536](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/536) 已合入并关闭 #446。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49461047601) 首轮全部 11 项通过。独立发布预览的 Windows、Linux x64、Linux ARM64 和 macOS x64 日志记录解包 JSON 模块加载后复现既有语法目录摘要不匹配。[独立发布预览](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49461047657)
 
 ### P08 LNG-14 / feat-030 远程 JSON schema（Issue #445）
 
