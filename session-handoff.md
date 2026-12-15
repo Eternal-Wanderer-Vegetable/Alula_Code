@@ -1,8 +1,14 @@
 # Session Handoff
 
-Last Updated: 2026-12-15
+Last Updated: 2026-12-16
 
 ## Current Objective
+
+P08 LNG-17 的 #455 交付Emmet 包裹、拆合与标签变换。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-tags.md)
+
+- 入口为 scripts/html-language-server/emmet_tags.mjs、app/lib/workbench/workbench_emmet.dart、crates/editor-core/src/ffi_emmet.rs。
+- 包裹预览位于输入框下方，原位预览和三平台原生视觉仍待复验。合入并确认关闭后按 #456 继续。
+- [#454](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/454) 已由 [PR #544](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/544) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49577059583) 通过。
 
 P08 LNG-17 的 #454 接通固定版 Emmet 缩写、建议、命令与 Tab，ABI 110。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-emmet.md)
 

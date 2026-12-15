@@ -5,6 +5,7 @@ import htmlMatcher from '@emmetio/html-matcher';
 import helper from '@vscode/emmet-helper';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { URI } from 'vscode-uri';
+import { planTagActions } from './emmet_tags.mjs';
 
 const builtInMappings = { handlebars: 'html', php: 'html' };
 const mappedTargets = new Set('html jade slim haml xml xsl css scss sass less stylus javascriptreact typescriptreact'.split(' '));
@@ -238,6 +239,16 @@ export async function executeEmmet(request) {
   }
 
   const doc = TextDocument.create('untitled:emmet', language, 0, source);
+  if (!completion && mode !== 'expand') {
+    if (!selections.every(selection => validSelection(selection, source))) return [];
+    const { syntax } = languageMode;
+    try {
+      return planTagActions(request, doc, syntax, configuration(syntax, settings), childAt);
+    } catch {
+      // Incomplete markup and invalid abbreviations cannot produce partial edits.
+      return [];
+    }
+  }
   const results = [];
   for (const selection of selections) {
     if (!validSelection(selection, source)) continue;

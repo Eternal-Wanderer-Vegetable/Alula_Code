@@ -34,6 +34,121 @@ void main() {
   )).existsSync();
   final runtime = node && helper;
 
+  const actions = 'editor.emmet.action.';
+  const input = ValueKey('emmet-tag-input');
+  const preview = ValueKey('emmet-wrap-preview');
+  const windows = TargetPlatformVariant({TargetPlatform.windows});
+
+  testWidgets(
+      'LNG-17 tag edits are atomic across carets, cancellation and undo',
+      (tester) async {
+    const original = '<p>👩‍💻</p>\n<p>é</p>\n';
+    final fixture =
+        await _Fixture.open(tester, filename: '多行.html', text: original);
+    Future<void> prepare() async {
+      await fixture.caret(2);
+      await fixture.execute('editor.addCursorBelow');
+    }
+
+    Future<void> verify(String expected) async {
+      await fixture.until(() => fixture.text == expected, 'both nodes updated');
+      await fixture.execute('editor.undo');
+      await fixture.until(() => fixture.text == original, 'single undo');
+    }
+
+    await prepare();
+    final before = fixture.selection;
+    final pending = fixture.commands.execute('${actions}updateTag');
+    await fixture.until(
+        () => find.byKey(input).evaluate().isNotEmpty, 'prompt');
+    expect(tester.widget<TextField>(find.byKey(input)).controller!.text, 'p');
+    await tester.enterText(find.byKey(input), 'section');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(await pending, CommandExecutionStatus.executed);
+    expect(fixture.text, original);
+    expect(fixture.selection, before);
+    final rename = fixture.commands.execute('${actions}updateTag');
+    await fixture.until(
+        () => find.byKey(input).evaluate().isNotEmpty, 'rename again');
+    await tester.enterText(find.byKey(input), 'b');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await fixture.until(() => fixture.text != original, 'applied rename');
+    expect(await rename, CommandExecutionStatus.executed);
+    await verify('<b>👩‍💻</b>\n<b>é</b>\n');
+    for (final entry in const {
+      'removeTag': '👩‍💻\né\n',
+      'splitJoinTag': '<p/>\n<p/>\n',
+      'toggleComment': '<!-- <p>👩‍💻</p> -->\n<!-- <p>é</p> -->\n',
+    }.entries) {
+      await prepare();
+      await fixture.execute(actions + entry.key);
+      await verify(entry.value);
+    }
+  }, skip: !runtime, variant: windows);
+
+  testWidgets('LNG-17 wrap preview never mutates the document on cancel',
+      (tester) async {
+    const original = '  one\n  two\n';
+    final fixture =
+        await _Fixture.open(tester, filename: 'wrap.html', text: original);
+    await fixture.caret(2);
+    await fixture.execute('editor.action.selectAll');
+    final before = fixture.selection;
+    final version = fixture.document.version;
+    for (final accept in [false, true]) {
+      final pending =
+          fixture.commands.execute('${actions}wrapWithAbbreviation');
+      await fixture.until(
+          () => find.byKey(input).evaluate().isNotEmpty, 'wrap');
+      await tester.enterText(find.byKey(input), 'ul>li*');
+      await tester.pump(const Duration(milliseconds: 150));
+      await fixture.until(
+          () => find.byKey(preview).evaluate().isNotEmpty, 'preview');
+      expect(tester.widget<Text>(find.byKey(preview)).data,
+          '<ul>\n    <li>one</li>\n    <li>two</li>\n  </ul>');
+      expect(fixture.text, original);
+      expect(fixture.document.version, version);
+      await tester.tap(find.text(accept ? '确定' : '取消').last);
+      await tester.pumpAndSettle();
+      if (accept) {
+        await fixture.until(
+            () =>
+                fixture.text ==
+                '  <ul>\n    <li>one</li>\n    <li>two</li>\n  </ul>\n',
+            'apply wrap');
+        await fixture.execute('editor.undo');
+        await fixture.until(() => fixture.text == original, 'undo wrap');
+      } else {
+        expect(fixture.selection, before);
+        expect(fixture.document.version, version);
+      }
+      expect(await pending, CommandExecutionStatus.executed);
+    }
+  }, skip: !runtime, variant: windows);
+
+  testWidgets('LNG-17 merge lines respects node bounds and ignores scripts',
+      (tester) async {
+    const original =
+        '<main>\n  <i>😀</i>\n</main>\n<script>const s = "<b>";</script>\n<bad';
+    final fixture =
+        await _Fixture.open(tester, filename: 'bounds.html', text: original);
+    for (final offset in [original.indexOf('const'), original.length]) {
+      await fixture.caret(offset);
+      final selection = fixture.selection;
+      await fixture.execute('${actions}removeTag');
+      expect(fixture.text, original);
+      expect(fixture.selection, selection);
+    }
+    await fixture.caret(2);
+    await fixture.execute('${actions}mergeLines');
+    expect(fixture.text,
+        original.replaceFirst('>\n  <i>😀</i>\n<', '><i>😀</i><'));
+    await fixture.execute('editor.undo');
+    await fixture.until(() => fixture.text == original, 'undo merge');
+  }, skip: !runtime, variant: windows);
+
   testWidgets('Emmet command, completion and Tab share the snippet transaction',
       (tester) async {
     const original = '<!-- 😀 -->\n  ul>li*2\n';

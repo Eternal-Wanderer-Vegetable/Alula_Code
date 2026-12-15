@@ -3,7 +3,13 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-15 更新）
+## Current State（当前状态，2026-12-16 更新）
+
+### P08 LNG-17 / feat-030 Emmet 包裹、拆合与标签变换（Issue #455）
+
+- ABI 111 接入六项命令。固定版 65 组首次编辑全文一致，Windows 实测预览取消、多光标、一次撤销与工作区关闭。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-tags.md)
+- 下一步单独跟踪 #544 的 Release 离线校验。五个打包任务均报 `assets/bundled_grammars/catalog.json` 摘要不符，#455 保持语法目录及发布证据不变。
+- [#454](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/454) 已由 [PR #544](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/544) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49577059583) 通过。
 
 ### P08 LNG-17 / feat-030 Emmet 缩写、建议与语言映射（Issue #454）
 

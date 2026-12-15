@@ -1810,6 +1810,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _emmetStatus(String text) => setState(() => _statusDetail = text);
+
   /// 命令注册（W3-1）：菜单/键位/命令面板统一入口。
   void _registerCommands() {
     void reg(
@@ -1852,6 +1854,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       enablement: 'editorActive && !editorReadonly',
       showInPalette: false,
     );
+    for (final action in const {
+      'wrapWithAbbreviation': '用缩写包裹',
+      'updateTag': '更新标签',
+      'removeTag': '移除标签',
+      'splitJoinTag': '切换自闭合标签',
+      'mergeLines': '合并行',
+      'toggleComment': '切换注释',
+    }.entries) {
+      reg(
+        'editor.emmet.action.${action.key}',
+        'Emmet',
+        action.value,
+        () => _emmet.tagAction(action.key),
+        runWithArguments: (args) => _emmet.tagAction(action.key, args),
+        when: 'editorActive && !editorReadonly',
+      );
+    }
     reg(
       'workbench.action.showEmmetCommands',
       'Emmet',
