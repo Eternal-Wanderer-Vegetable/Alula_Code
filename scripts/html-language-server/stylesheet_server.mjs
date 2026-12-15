@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { URI } from 'vscode-uri';
+import { trimFormattingEdit } from './formatting_edits.mjs';
 import { workspaceDocumentContext, workspaceFileSystem } from './workspace_files.mjs';
 import {
   prepareStylesheetRename, renameStylesheetTarget, stylesheetReferences,
@@ -55,6 +56,9 @@ connection.onInitialize(async params => {
       referencesProvider: true,
       renameProvider: { prepareProvider: true },
       documentLinkProvider: { resolveProvider: false },
+      documentFormattingProvider: true,
+      documentRangeFormattingProvider: true,
+      colorProvider: {},
     },
   };
 });
@@ -231,6 +235,39 @@ connection.onDocumentLinks(({ textDocument }) => {
   const doc = documents.get(textDocument.uri);
   return doc ? withStylesheet(doc, (service, sheet) =>
     service.findDocumentLinks2(doc, sheet, workspaceDocumentContext(doc.uri, workspaceUri))) : [];
+});
+
+function formatStylesheet(textDocument, range, options) {
+  const doc = documents.get(textDocument.uri);
+  if (!doc) return [];
+  return withStylesheet(doc, (service, _stylesheet, settings) => {
+    const configuration = settings.format ?? {};
+    if (configuration.enable === false) return [];
+    const target = range ?? {
+      start: { line: 0, character: 0 },
+      end: doc.positionAt(doc.getText().length),
+    };
+    const edits = service.format(doc, target, { ...configuration, ...options });
+    return edits.map(edit => trimFormattingEdit(doc, edit)).filter(Boolean);
+  });
+}
+
+connection.onDocumentFormatting(({ textDocument, options }) =>
+  formatStylesheet(textDocument, undefined, options));
+
+connection.onDocumentRangeFormatting(({ textDocument, range, options }) =>
+  formatStylesheet(textDocument, range, options));
+
+connection.onDocumentColor(({ textDocument }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet) =>
+    service.findDocumentColors(doc, sheet)) : [];
+});
+
+connection.onColorPresentation(({ textDocument, range, color }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet) =>
+    service.getColorPresentations(doc, sheet, color, range)) : [];
 });
 
 documents.listen(connection);
