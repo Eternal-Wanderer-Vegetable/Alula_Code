@@ -5,6 +5,7 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getLanguageService } from 'vscode-json-languageservice';
 import { URI, Utils } from 'vscode-uri';
 import { createLocalSchemaFiles } from './json_schema_files.mjs';
+import { createRemoteSchemas } from './json_remote_schema.mjs';
 
 if (process.argv[2] === '--verify') {
   if (typeof getLanguageService({}).doValidation !== 'function') {
@@ -101,23 +102,36 @@ function invalidateSchemas(uris) {
   }).catch(error => connection.console.error(error.message));
 }
 
-function configureSchemas(entries) {
-  const schemas = schemaConfigurations(entries);
-  const key = JSON.stringify(schemas);
-  if (provider?.key === key) return;
-  provider?.files.close();
+function configureSchemas(configuration, force = false) {
+  const schemas = schemaConfigurations(configuration.schemas);
+  const key = JSON.stringify([schemas, configuration.remoteSchemas]);
+  if (!force && provider?.key === key) return;
+  provider?.close();
   const files = createLocalSchemaFiles(workspace, schemas, invalidateSchemas);
+  const remote = createRemoteSchemas(configuration.remoteSchemas, schemas, () => {
+    if (closed) return;
+    configureSchemas(configuration, true);
+    for (const doc of documents.all()) scheduleValidation(doc);
+  });
   const service = getLanguageService({
-    schemaRequestService: files.getContent,
+    schemaRequestService: uri => /^https?:/i.test(uri)
+      ? remote.getContent(uri) : files.getContent(uri),
     workspaceContext: {
       resolveRelativePath(reference, source) {
+        if (/^https?:/i.test(source)) return remote.resolveRelativePath(reference, source) ?? reference;
         return Utils.resolvePath(Utils.dirname(URI.parse(source)), reference).toString();
       },
     },
     clientCapabilities: capabilities,
   });
   service.configure({ validate: true, allowComments: true, schemas: structuredClone(schemas) });
-  provider = { key, files, service, schemas, resources: new Set() };
+  provider = {
+    key, service, schemas, remote, resources: new Set(),
+    close() {
+      files.close();
+      remote.close();
+    },
+  };
   revision++;
 }
 
@@ -125,7 +139,7 @@ connection.onInitialize(async params => {
   if (!params.rootUri) throw new Error('The JSON language service requires a workspace folder');
   workspace = await realpath(fileURLToPath(params.rootUri));
   capabilities = params.capabilities;
-  configureSchemas([]);
+  configureSchemas(defaultSettings);
   return {
     capabilities: {
       positionEncoding: 'utf-16',
@@ -153,16 +167,17 @@ function prepareSchema(doc, service) {
   const model = parsedDocument(doc, service);
   const ids = service.getLanguageStatus(doc, model).schemas;
   const resource = ids.length > 1 ? doc.uri : ids[0];
-  if (resource && !provider.resources.has(resource)) {
-    if (provider.resources.size === maximumCachedSchemaResources) {
-      // The native service retains combined schema handles for visited resources.
-      service.configure({
-        validate: true, allowComments: true, schemas: structuredClone(provider.schemas),
-      });
-      provider.resources.clear();
-    }
-    provider.resources.add(resource);
+  const newResource = resource && !provider.resources.has(resource);
+  if (provider.remote.refreshNeeded ||
+    (newResource && provider.resources.size === maximumCachedSchemaResources)) {
+    // Rotate native schema handles and their redirect bases between operations.
+    service.configure({
+      validate: true, allowComments: true, schemas: structuredClone(provider.schemas),
+    });
+    provider.resources.clear();
+    provider.remote.resetResolved();
   }
+  if (resource) provider.resources.add(resource);
   return model;
 }
 
@@ -203,13 +218,16 @@ async function validate(uri) {
   if (!state) return;
   const { document, settings, service, version } = state;
   const jsonc = document.languageId === 'jsonc';
-  const diagnostics = settings.validate === false || document.getText().length === 0
+  let diagnostics = settings.validate === false || document.getText().length === 0
     ? []
     : await service.doValidation(document, prepareSchema(document, service), {
       comments: jsonc ? 'ignore' : 'error',
       trailingCommas: jsonc ? 'warning' : 'error',
     });
   if (!state.current()) return;
+  if (settings.remoteSchemas?.enabled === false) {
+    diagnostics = diagnostics.filter(diagnostic => !(Number.isInteger(diagnostic.code) && diagnostic.code >= 65536));
+  }
   const signature = JSON.stringify([version, diagnostics]);
   if (published.get(uri) === signature) return;
   published.set(uri, signature);
@@ -222,13 +240,16 @@ connection.onDidChangeConfiguration(({ settings }) => {
   const previous = provider;
   const configuration = settings.json ?? defaultSettings;
   settingsByDocument.set(document.uri, configuration);
-  configureSchemas(configuration.schemas);
+  configureSchemas(configuration);
   if (provider === previous) scheduleValidation(document);
   else for (const doc of documents.all()) scheduleValidation(doc);
 });
 
 connection.onDidChangeWatchedFiles(({ changes }) =>
   invalidateSchemas(changes.map(change => change.uri)));
+connection.onNotification('json/schemaContent', uri => {
+  if (typeof uri === 'string' && /^https?:/i.test(uri)) invalidateSchemas([uri]);
+});
 
 documents.onDidChangeContent(({ document }) => scheduleValidation(document));
 documents.onDidClose(({ document }) => {
@@ -239,9 +260,9 @@ documents.onDidClose(({ document }) => {
   models.delete(uri);
   if (published.delete(uri)) void connection.sendDiagnostics({ uri, diagnostics: [] });
   if (documents.all().length === 0) {
-    provider.files.close();
+    provider.close();
     provider = undefined;
-    configureSchemas([]);
+    configureSchemas(defaultSettings);
   }
 });
 
@@ -294,7 +315,7 @@ connection.onDocumentRangeFormatting(({ textDocument, range, options }) =>
 connection.onShutdown(() => {
   closed = true;
   revision++;
-  provider?.files.close();
+  provider?.close();
   queuedValidation.clear();
   pendingSchemaChanges.clear();
   for (const timer of pendingValidation.values()) clearTimeout(timer);

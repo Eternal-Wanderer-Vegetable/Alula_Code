@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "jsonc-parser": "4.0.0-next.1",
     "vscode-css-languageservice": "7.0.0-next.2",
     "vscode-html-languageservice": "6.0.0-next.2",
     "vscode-json-languageservice": "6.0.0-next.4",
