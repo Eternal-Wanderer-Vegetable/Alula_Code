@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-15 / feat-030 Markdown 源文件插入、粘贴与拖放（Issue #451）
+
+- 复用 EDT-11 的粘贴选项、选区版本和撤销，接通工作区链接与图片多选命令、智能 URL 粘贴、Explorer 和系统文件拖放。验证同名文件存在、只读、取消、连续切换格式、相对路径和 Emoji 文本。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdinsert.md)
+
+- [PR #540](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/540) 已合入并关闭 #450。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49495297883) 的 11 项检查全部通过，Linux 工作台三种策略通过。独立发布预览五个平台通过 Markdown 模块验证后重现语法目录资源摘要问题。[独立发布预览](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49495297932)
+
 ### P08 LNG-15 / feat-030 Markdown 改名与移动链接（Issue #450）
 
 - 原生标题、引用标签改名和图片、目录移动更新经 ABI 107 与工作区资源事务接入。固定版服务器四组、14 处编辑逐字段一致；工作台复测选择性应用、冲突、并发变化、取消、撤销和未保存内容。夹具供 P12 MDK-07 共用。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdrename.md)

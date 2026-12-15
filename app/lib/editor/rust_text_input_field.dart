@@ -470,6 +470,7 @@ class RustTextInputField extends StatefulWidget {
     this.onTextDragDrop,
     this.onTextDragCompleted,
     this.onExternalTextDrop,
+    this.acceptExternalFileDrop = false,
     this.onDelta,
     this.onError,
     this.onPresentationChanged,
@@ -542,6 +543,7 @@ class RustTextInputField extends StatefulWidget {
   final ValueChanged<EditorTextDragDropRequest>? onTextDragDrop;
   final EditorTextDragCompleted? onTextDragCompleted;
   final ValueChanged<EditorExternalTextDropRequest>? onExternalTextDrop;
+  final bool acceptExternalFileDrop;
   final ValueChanged<RustTextInputDelta>? onDelta;
   final ValueChanged<Object>? onError;
   final VoidCallback? onPresentationChanged;
@@ -1132,6 +1134,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       operation: operation,
     );
   }
+
+  EditorExternalTextDropTarget? externalTextDropTargetAt(Offset globalPosition) =>
+      _buildExternalTextDropTarget(globalPosition);
 
   EditorExternalTextDropTarget? _buildExternalTextDropTarget(
     Offset globalPosition,
@@ -3903,6 +3908,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             : _buildExternalTextDropTarget,
                     onExternalTextDrop: (request) =>
                         widget.onExternalTextDrop?.call(request),
+                    acceptExternalFiles: widget.acceptExternalFileDrop,
                     child: editorViewport,
                   );
                   Widget buildGutterContents() {

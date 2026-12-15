@@ -151,10 +151,12 @@ class EditorExternalTextDropRequest {
   const EditorExternalTextDropRequest({
     required this.externalTextTarget,
     required this.plainText,
+    this.fileUris = const [],
   });
 
   final EditorExternalTextDropTarget externalTextTarget;
   final String plainText;
+  final List<Uri> fileUris;
 }
 
 @immutable

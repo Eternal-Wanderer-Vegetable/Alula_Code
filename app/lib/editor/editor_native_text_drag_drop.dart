@@ -40,6 +40,7 @@ class EditorNativeTextDragDrop extends StatefulWidget {
     required this.onDragCompleted,
     this.editorExternalTextDropTargetAt,
     this.onExternalTextDrop,
+    this.acceptExternalFiles = false,
     required this.child,
   });
 
@@ -50,6 +51,7 @@ class EditorNativeTextDragDrop extends StatefulWidget {
   final EditorTextDragCompleted onDragCompleted;
   final EditorExternalTextDropTargetBuilder? editorExternalTextDropTargetAt;
   final ValueChanged<EditorExternalTextDropRequest>? onExternalTextDrop;
+  final bool acceptExternalFiles;
   final Widget child;
 
   @override
@@ -156,13 +158,21 @@ class _EditorNativeTextDragDropState extends State<EditorNativeTextDragDrop> {
     return item;
   }
 
-  Future<String?> _readPlainText(DropItem item) async {
-    final reader = item.dataReader;
-    if (reader == null || !reader.canProvide(Formats.plainText)) return null;
+  bool _hasExternalFiles(DropSession session) =>
+      widget.acceptExternalFiles &&
+      session.items.isNotEmpty &&
+      session.items.length <= 100 &&
+      session.items.every((item) =>
+          !_isAlulaLocalItem(item) && item.canProvide(Formats.fileUri));
 
-    final completer = Completer<String?>();
-    final progress = reader.getValue<String>(
-      Formats.plainText,
+  Future<T?> _readValue<T extends Object>(
+      DropItem item, ValueFormat<T> format) async {
+    final reader = item.dataReader;
+    if (reader == null || !reader.canProvide(format)) return null;
+
+    final completer = Completer<T?>();
+    final progress = reader.getValue<T>(
+      format,
       (value) {
         if (!completer.isCompleted) completer.complete(value);
       },
@@ -197,8 +207,15 @@ class _EditorNativeTextDragDropState extends State<EditorNativeTextDragDrop> {
 
     if (widget.onExternalTextDrop == null ||
         widget.editorExternalTextDropTargetAt == null ||
-        _externalPlainTextItem(event.session) == null ||
         widget.editorExternalTextDropTargetAt!(event.position.global) == null) {
+      return DropOperation.none;
+    }
+    if (_hasExternalFiles(event.session)) {
+      return event.session.allowedOperations.contains(DropOperation.copy)
+          ? DropOperation.copy
+          : DropOperation.none;
+    }
+    if (_externalPlainTextItem(event.session) == null) {
       return DropOperation.none;
     }
     return _chooseExternalPlainTextDropOperation(
@@ -225,12 +242,26 @@ class _EditorNativeTextDragDropState extends State<EditorNativeTextDragDrop> {
       return;
     }
 
-    final item = _externalPlainTextItem(event.session);
     final target = widget.editorExternalTextDropTargetAt?.call(
       event.position.global,
     );
-    if (item == null || target == null || operation == null) return;
-    final text = await _readPlainText(item);
+    if (target == null || operation == null) return;
+    if (_hasExternalFiles(event.session)) {
+      if (operation != EditorTextDropOperation.copy) return;
+      final uris = await Future.wait(
+        event.session.items.map((item) => _readValue(item, Formats.fileUri)),
+      );
+      if (!mounted || uris.any((uri) => uri == null)) return;
+      widget.onExternalTextDrop?.call(EditorExternalTextDropRequest(
+        externalTextTarget: target,
+        plainText: '',
+        fileUris: List.unmodifiable(uris.cast<Uri>()),
+      ));
+      return;
+    }
+    final item = _externalPlainTextItem(event.session);
+    if (item == null) return;
+    final text = await _readValue(item, Formats.plainText);
     if (text == null) return;
     widget.onExternalTextDrop?.call(
       EditorExternalTextDropRequest(
@@ -251,7 +282,10 @@ class _EditorNativeTextDragDropState extends State<EditorNativeTextDragDrop> {
         child: DropRegion(
           formats: widget.onExternalTextDrop != null &&
                   widget.editorExternalTextDropTargetAt != null
-              ? const [Formats.plainText]
+              ? [
+                  Formats.plainText,
+                  if (widget.acceptExternalFiles) Formats.fileUri
+                ]
               : const [],
           hitTestBehavior: HitTestBehavior.opaque,
           onDropOver: _onDropOver,

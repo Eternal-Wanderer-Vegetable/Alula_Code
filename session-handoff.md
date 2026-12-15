@@ -4,6 +4,12 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-15 的 #451 接通源编辑器的 Markdown 链接、图片、URL 粘贴及拖放。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdinsert.md)
+
+- 入口为 app/lib/editor/markdown_insert.dart、app/lib/workbench/workbench_markdown_insert.dart，以及现有 paste_as.dart 和 editor_native_text_drag_drop.dart。
+- P12 MDK-07 负责资源复制、目标路径选择与预览。真实桌面文件拖放、macOS、ARM64、同负载 Release 内存与像素待复验。
+- #450 已由 [PR #540](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/540) 合入并关闭。
+
 P08 / LNG-15 的 #450 接通 Markdown 标题和引用标签改名、预览前的移动链接计算及既有资源事务，ABI 107。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdrename.md)
 
 - 入口为 scripts/html-language-server/markdown_file_moves.mjs、markdown_server.mjs、app/lib/workbench/workbench_markdown_rename.dart 以及 workbench_typescript_rename.dart 的共享 Explorer 事务。
@@ -1887,6 +1893,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #451 关联 PR 的合入、issue 关闭及最终提交检查，再从最新 main 核对 #452 的直接依赖与验收要求。
 
 - 核对 #450 关联 PR 的合入、issue 关闭及最终提交检查，再从最新 main 核对 #451 的直接依赖与验收要求。
 

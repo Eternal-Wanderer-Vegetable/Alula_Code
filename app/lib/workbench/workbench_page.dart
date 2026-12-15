@@ -90,6 +90,7 @@ import '../editor/navigation_history.dart';
 import '../editor/multi_selection.dart';
 import '../editor/occurrence_search.dart';
 import '../editor/paste_as.dart';
+import '../editor/markdown_insert.dart';
 import '../editor/rich_text_clipboard.dart';
 import '../editor/rust_text_input_field.dart';
 import '../editor/rust_string_context.dart';
@@ -257,6 +258,7 @@ import '../theme/workbench_typography.dart';
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
 part 'workbench_markdown_links.dart';
+part 'workbench_markdown_insert.dart';
 part 'workbench_markdown_rename.dart';
 part 'workbench_document_links.dart';
 part 'workbench_stylesheet.dart';
@@ -406,6 +408,7 @@ class _PasteAsSession {
     required this.afterSelections,
     required this.providerId,
     required this.wasCrossWindow,
+    this.options,
   });
 
   final int documentId;
@@ -415,6 +418,7 @@ class _PasteAsSession {
   final List<TextSelection> afterSelections;
   final String providerId;
   final bool wasCrossWindow;
+  final List<PasteAsOption>? options;
 }
 
 Color _tokenColor(String kind) {
@@ -850,6 +854,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final CommandService _commands = CommandService(
     registry: CommandRegistry(aliases: _workbenchCommandAliases),
     context: ContextKeyService(booleanReaders: {
+      'editorCanInsertMarkdownResource': () => _canInsertMarkdownResource(_active),
       'editorTabsMultiple': () => _editorTabMode.value == EditorTabMode.multiple,
       'editorHasCallHierarchyProvider': () =>
           _hasActiveHierarchyProvider(HierarchyKind.call),
@@ -1826,6 +1831,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: true));
     reg('json.clearCache', 'JSON', '清理架构缓存', _clearJsonSchemaCache);
+    for (final image in [false, true]) {
+      reg(
+        image ? _insertMarkdownImageCommand : _insertMarkdownLinkCommand,
+        'Markdown',
+        image ? '从工作区插入图片…' : '从工作区插入链接…',
+        () => _insertMarkdownResources(image),
+        when: 'editorCanInsertMarkdownResource',
+        enablement: 'editorCanInsertMarkdownResource',
+        runWithArguments: (arguments) => _insertMarkdownResources(image, arguments),
+      );
+    }
     reg(
       toggleKeybindingsLogCommandId,
       '开发人员',
@@ -16584,14 +16600,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool automatic = false,
     PasteAsConfiguration? configuration,
   }) {
+    final markdown = _isMarkdownInsertDocument(doc) && configuration?.enabled != false
+        ? _markdownPasteOptions(doc, payload)
+        : null;
     final options = buildPasteAsOptions(
       plainText: payload.hasPlainText ? payload.text : null,
       html: payload.html,
-      uriList: payload.uriList,
+      uriList: markdown?.plainUrl == true ? null : payload.uriList,
       workspaceRoot: _workspaceRoot,
       workspaceRootForResource:
           _currentExplorerSettings.configuration.rootForResource,
       preferences: (configuration ?? _pasteConfigurationFor(doc)).preferences,
+      languageOptions: markdown?.options ?? const [],
     );
     return automatic
         ? options.where((option) => option.id != 'html').toList(growable: false)
@@ -16608,10 +16628,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return null;
   }
 
-  List<TextSelection> _pasteSelectionSnapshot(OpenDoc doc) =>
-      doc.crossWindowSelection == null
-          ? normalizeSelectionSet([doc.selection, ...doc.additionalSelections])
-          : [doc.crossWindowSelection!];
+  List<TextSelection> _pasteSelectionSnapshot(OpenDoc doc) {
+    if (doc.crossWindowSelection case final selection?) return [selection];
+    final window = doc.inputWindow;
+    final field = doc.inputFieldKey.currentState;
+    var selection = doc.selection;
+    if (field != null && !identical(field.widget.inputWindow, window)) {
+      // A paste can replace the input window before the next widget frame.
+      final local = window.initialValue.selection;
+      selection = local.copyWith(
+        baseOffset: window.startUtf16 + local.baseOffset,
+        extentOffset: window.startUtf16 + local.extentOffset,
+      );
+    }
+    return normalizeSelectionSet([selection, ...doc.additionalSelections]);
+  }
 
   bool _pasteSelectionSnapshotMatches(
     OpenDoc doc,
@@ -16624,7 +16655,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     return doc.crossWindowSelection == null &&
         listEquals(
-          normalizeSelectionSet([doc.selection, ...doc.additionalSelections]),
+          _pasteSelectionSnapshot(doc),
           expected,
         );
   }
@@ -16659,7 +16690,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final options = _pasteAsOptions(doc, payload);
     if (providerId case final requested?) {
       final option = options
-          .where((item) => item.id == requested || item.kind == requested)
+          .where((item) => item.id == requested || item.kind == requested ||
+              item.kind.startsWith('$requested.'))
           .firstOrNull;
       if (option != null) {
         await _applyPasteAsOption(
@@ -16669,6 +16701,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           expectedVersion: expectedVersion,
           selections: selections,
           wasCrossWindow: wasCrossWindow,
+          options: _isMarkdownInsertDocument(doc) ? options : null,
         );
       }
       return;
@@ -16769,14 +16802,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         )) {
       return;
     }
-    final options = _pasteAsOptions(
-      doc,
-      payload,
-      automatic: true,
-      configuration: configuration,
-    );
-    if (options.isEmpty) return;
-    if (overtype && options.first.kind == 'text.plain') {
+    final options = _pasteAsOptions(doc, payload, configuration: configuration);
+    final automatic = options.where((option) => option.id != 'html').firstOrNull;
+    if (automatic == null) return;
+    if (overtype && automatic.kind == 'text.plain') {
       await _pasteOvertype(
         doc,
         clipboardSnapshot: EditorClipboardPayload(
@@ -16788,11 +16817,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     await _applyPasteAsOption(
       doc,
-      options.first,
+      automatic,
       payload: payload,
       expectedVersion: expectedVersion,
       selections: selections,
       wasCrossWindow: wasCrossWindow,
+      options: _isMarkdownInsertDocument(doc) ? options : null,
     );
   }
 
@@ -16827,6 +16857,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     expectedVersion: expectedVersion,
                     selections: selections,
                     wasCrossWindow: wasCrossWindow,
+                    options: _isMarkdownInsertDocument(doc) ? options : null,
                   );
                 }
               },
@@ -16845,6 +16876,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required int expectedVersion,
     required List<TextSelection> selections,
     required bool wasCrossWindow,
+    List<PasteAsOption>? options,
   }) async {
     _flushInput(doc, commitComposition: true);
     if (!mounted ||
@@ -16882,14 +16914,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         afterSelections: after,
         providerId: option.id,
         wasCrossWindow: true,
+        options: options,
       );
     }
 
     final normalized = normalizeSelectionSet(selections);
     if (normalized.isEmpty) return null;
+    final customTexts = option.selectionTexts;
+    if (customTexts != null &&
+        (customTexts.length != normalized.length ||
+            customTexts.any((text) => text.length > maxPasteAsPlainTextUtf16))) {
+      return null;
+    }
     final multiCursorText =
         option.id == 'text' ? payload.metadata?.multiCursorText : null;
-    final pasteTexts = distributeClipboardPasteText(
+    final pasteTexts = customTexts ?? distributeClipboardPasteText(
       clipboardText: option.text,
       selectionCount: normalized.length,
       multiCursorText: multiCursorText,
@@ -17028,6 +17067,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       afterSelections: afterSelections,
       providerId: option.id,
       wasCrossWindow: false,
+      options: options,
     );
   }
 
@@ -17049,11 +17089,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await _pasteAs(providerId: providerId);
       return;
     }
-    final options = _pasteAsOptions(doc, session.payload);
+    final options = session.options ?? _pasteAsOptions(doc, session.payload);
     if (options.isEmpty) return;
     if (providerId case final requested?) {
       final option = options
-          .where((item) => item.id == requested || item.kind == requested)
+          .where((item) => item.id == requested || item.kind == requested ||
+              item.kind.startsWith('$requested.'))
           .firstOrNull;
       if (option != null) await _changePasteAsProvider(session, option);
       return;
@@ -17109,6 +17150,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       expectedVersion: doc.doc.version,
       selections: session.beforeSelections,
       wasCrossWindow: session.wasCrossWindow,
+      options: session.options,
     );
   }
 
@@ -17132,23 +17174,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return false;
     }
 
-    final field = doc.inputFieldKey.currentState;
-    final window = doc.inputWindow;
-    if (field != null && !identical(field.widget.inputWindow, window)) {
-      // The paste widget can rebuild before its editor binds the new window.
-      final local = window.initialValue.selection;
-      final selection = local.copyWith(
-        baseOffset: window.startUtf16 + local.baseOffset,
-        extentOffset: window.startUtf16 + local.extentOffset,
-      );
-      if (doc.crossWindowSelection != null ||
-          !listEquals(
-            normalizeSelectionSet([selection, ...doc.additionalSelections]),
-            session.afterSelections,
-          )) {
-        return false;
-      }
-    } else if (!_pasteSelectionSnapshotMatches(
+    if (!_pasteSelectionSnapshotMatches(
       doc,
       session.afterSelections,
       crossWindow: false,
@@ -17156,14 +17182,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return false;
     }
     final configuration = _pasteConfigurationFor(doc);
+    final options = session.options?.where((option) => option.id != 'html');
     return configuration.enabled &&
         configuration.showPasteSelector == 'afterPaste' &&
-        _pasteAsOptions(
+        (options ?? _pasteAsOptions(
           doc,
           session.payload,
           automatic: true,
           configuration: configuration,
-        ).length > 1;
+        )).length > 1;
   }
 
   Future<void> _pasteCrossWindowSelection(OpenDoc doc) async {
@@ -18670,6 +18697,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         view.inputWindow.version != target.targetDocumentVersion) {
       return;
     }
+    final insert = _isMarkdownInsertDocument(view)
+        ? _markdownDroppedText(view, request)
+        : request.plainText;
+    if (insert == null) return;
     final plan = planEditorExternalPlainTextDrop(
       targetDocumentId: target.targetDocumentId,
       targetDocumentVersion: target.targetDocumentVersion,
@@ -18677,7 +18708,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       currentDocumentVersion: document.version,
       targetDocumentLengthUtf16: view.inputWindow.totalUtf16Length,
       targetOffsetUtf16: target.targetOffsetUtf16,
-      text: request.plainText,
+      text: insert,
     );
     if (plan == null) return;
 
@@ -56216,6 +56247,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   }
                                   if (identical(_editorHover?.editor, active)) _dismissEditorHover();
                                 },
+                                child: _markdownExplorerDropTarget(
+                                active,
                                 child: RustTextInputField(
                                 key: active.inputFieldKey,
                                 inputWindow: active.inputWindow,
@@ -56494,6 +56527,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                               request,
                                             )
                                         : null,
+                                acceptExternalFileDrop:
+                                    _canReceiveExternalTextDrop(active) &&
+                                        _allowsMarkdownFileDrop(active),
                                 onTextDragCompleted: (payload, operation) =>
                                     _onEditorTextDragCompleted(
                                   active,
@@ -56541,6 +56577,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 ),
                                 fitTextViewport: true,
                                 decoration: workbenchEditorDecoration,
+                              ),
                               ),
                               ),
                             ),
