@@ -4,6 +4,12 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 LNG-16 的 #452 接通 PHP 随附符号资料、补全、悬浮和参数提示，ABI 108。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-16-php.md)
+
+- 入口为 scripts/html-language-server/php_server.mjs、php_symbols.json、app/lib/workbench/workbench_php.dart 和 crates/editor-core/src/ffi_html.rs。
+- PHP 验证使用独立路径。macOS 桌面、ARM64 实机与同负载 Release 内存待验证。
+- #451 已由 [PR #541](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/541) 合入并关闭。
+
 P08 / LNG-15 的 #451 接通源编辑器的 Markdown 链接、图片、URL 粘贴及拖放。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdinsert.md)
 
 - 入口为 app/lib/editor/markdown_insert.dart、app/lib/workbench/workbench_markdown_insert.dart，以及现有 paste_as.dart 和 editor_native_text_drag_drop.dart。
@@ -1893,6 +1899,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #452 的关联 PR、提交检查、合入及 issue 关闭后从最新 main 核对 #453 的范围和前置条件。
 
 - 核对 #451 关联 PR 的合入、issue 关闭及最终提交检查，再从最新 main 核对 #452 的直接依赖与验收要求。
 

@@ -34,9 +34,9 @@ part 'alula_html.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 107;
+const int expectedAbiVersion = 108;
 
-enum WorkspaceLspFamily { standard, html, stylesheet, json, markdown }
+enum WorkspaceLspFamily { standard, html, stylesheet, json, markdown, php }
 
 WorkspaceLspFamily _workspaceLspFamily(WorkspaceLspFamily? family, bool html) =>
     family ?? (html ? WorkspaceLspFamily.html : WorkspaceLspFamily.standard);
@@ -55,6 +55,7 @@ String _scopedWorkspaceRequest(
       WorkspaceLspFamily.json => ffi.jsonWorkspaceJson(id, root, request),
       WorkspaceLspFamily.markdown =>
         ffi.markdownWorkspaceJson(id, root, request),
+      WorkspaceLspFamily.php => ffi.phpWorkspaceJson(id, root, request),
       WorkspaceLspFamily.standard =>
         throw ArgumentError.value(family, 'family', 'Expected a scoped service'),
     };

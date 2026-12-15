@@ -14,6 +14,7 @@ extension _LanguageServiceKeyProperties on _LanguageServiceKey {
         WorkspaceLspFamily.stylesheet => 'CSS',
         WorkspaceLspFamily.json => 'JSON',
         WorkspaceLspFamily.markdown => 'Markdown',
+        WorkspaceLspFamily.php => 'PHP',
       };
 }
 

@@ -258,6 +258,7 @@ import '../theme/workbench_typography.dart';
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
 part 'workbench_markdown_links.dart';
+part 'workbench_php.dart';
 part 'workbench_markdown_insert.dart';
 part 'workbench_markdown_rename.dart';
 part 'workbench_document_links.dart';
@@ -20221,6 +20222,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _configureStylesheetDocuments();
       _configureJsonDocuments();
       _configureMarkdownDocuments();
+      _configurePhpDocuments();
       final active = _active;
       if (rootsChanged &&
           active != null &&
@@ -23368,6 +23370,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _configureStylesheetDocuments();
     _configureJsonDocuments();
     _configureMarkdownDocuments();
+    _configurePhpDocuments();
     _htmlEditing.refresh(_active);
     _scheduleLanguageDetection(_active);
     _applyZenConfiguration();
@@ -30202,6 +30205,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'html' || 'handlebars' => WorkspaceLspFamily.html,
       'css' || 'scss' || 'less' => WorkspaceLspFamily.stylesheet,
       'json' || 'jsonc' => WorkspaceLspFamily.json,
+      'php' => WorkspaceLspFamily.php,
       'markdown' || 'prompt' || 'instructions' || 'chatagent' || 'skill' =>
         WorkspaceLspFamily.markdown,
       _ => null,
@@ -30295,6 +30299,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _bundledLanguageServerCommand('stylesheet_server.mjs'),
       WorkspaceLspFamily.json => _bundledLanguageServerCommand('json_server.mjs'),
       WorkspaceLspFamily.markdown => _markdownServerCommand(),
+      WorkspaceLspFamily.php => _bundledLanguageServerCommand('php_server.mjs'),
     };
     if (command == null) return;
     final name = root.label;
@@ -30382,6 +30387,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (root.stylesheet) _configureStylesheetDocument(doc, force: true);
       if (root.jsonLanguage) _configureJsonDocument(doc, force: true);
       if (root.markdown) _configureMarkdownDocument(doc, force: true);
+      if (root.family == WorkspaceLspFamily.php) _configurePhpDocument(doc, force: true);
       _scheduleSyntaxRefresh(doc.id);
       _updateLanguageServicePolling();
       return true;
