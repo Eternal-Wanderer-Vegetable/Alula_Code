@@ -40,6 +40,79 @@ void main() {
   const windows = TargetPlatformVariant({TargetPlatform.windows});
 
   testWidgets(
+      'LNG-17 directional balance restores exact ranges and resets on movement',
+      (tester) async {
+    const source = '<div> <div a="">😀text</div> <br/> </div>\n';
+    final fixture =
+        await _Fixture.open(tester, filename: 'balance.html', text: source);
+    final first = source.indexOf('<div a');
+    final last = source.indexOf('</div>');
+    final inner = source.indexOf('😀');
+    await fixture.caret(last + 2);
+    final before = fixture.document.version;
+    Future<void> step(String mode, int anchor, int active) async {
+      await fixture.execute(actions + mode);
+      expect(fixture.selection.baseOffset, anchor, reason: mode);
+      expect(fixture.selection.extentOffset, active, reason: mode);
+      expect(fixture.document.version, before);
+    }
+
+    await step('matchTag', first + 1, first + 1);
+    await step('matchTag', last + 2, last + 2);
+    await step('balanceOut', last + 6, first);
+    await step('balanceOut', 5, source.lastIndexOf('</div>'));
+    await step('balanceIn', last + 6, first);
+    await step('balanceIn', last + 2, last + 2);
+    await fixture.caret(inner + 2);
+    await step('balanceOut', inner, last);
+    await fixture.caret(first + 2);
+    await step('balanceIn', inner, last);
+    await fixture.caret(source.indexOf('br'));
+    await step('matchTag', source.indexOf('br'), source.indexOf('br'));
+    expect(await fixture.commands.execute('editor.undo'),
+        CommandExecutionStatus.disabled);
+    expect(fixture.text, source);
+    expect(fixture.document.version, before);
+    await fixture.caret(first);
+    await step(
+        'nextEditPoint', source.indexOf('""') + 1, source.indexOf('""') + 1);
+    await step(
+        'prevEditPoint', source.indexOf('""') + 1, source.indexOf('""') + 1);
+    final value = tester.widget<EditableText>(fixture.input).controller.value;
+    final at = value.selection.extentOffset;
+    tester.testTextInput.updateEditingValue(value.copyWith(
+      text: value.text.replaceRange(at, at, 'X'),
+      selection: TextSelection.collapsed(offset: at + 1),
+    ));
+    await fixture.until(() => fixture.text == source.replaceFirst('""', '"X"'),
+        'edit at target');
+    await fixture.execute('editor.undo');
+    await fixture.until(
+        () => fixture.text == source, 'only insertion is undone');
+  }, skip: !runtime, variant: windows);
+
+  testWidgets(
+      'LNG-17 CSS items traverse selector, property, value and words both ways',
+      (tester) async {
+    const source = '.box { margin: 2px 4px; }\n';
+    final fixture =
+        await _Fixture.open(tester, filename: 'items.css', text: source);
+    await fixture.caret(0);
+    final before = fixture.document.version;
+    const items = ['.box', 'margin: 2px 4px;', '2px 4px', '2px', '4px'];
+    for (final direction in ['selectNextItem', 'selectPrevItem']) {
+      final forward = direction == 'selectNextItem';
+      if (!forward) await fixture.caret(source.length);
+      for (final expected in forward ? items : items.reversed) {
+        await fixture.execute(actions + direction);
+        expect(fixture.selection.textInside(source), expected);
+      }
+      expect(fixture.document.version, before);
+      expect(fixture.text, source);
+    }
+  }, skip: !runtime, variant: windows);
+
+  testWidgets(
       'LNG-17 tag edits are atomic across carets, cancellation and undo',
       (tester) async {
     const original = '<p>👩‍💻</p>\n<p>é</p>\n';

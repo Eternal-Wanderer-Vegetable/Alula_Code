@@ -11,6 +11,8 @@ const MAX_SELECTIONS: usize = 64;
 struct Selection {
     start: usize,
     end: usize,
+    #[serde(default)]
+    reversed: bool,
 }
 
 #[derive(Deserialize)]
@@ -39,6 +41,13 @@ enum AbbreviationMode {
     SplitJoinTag,
     MergeLines,
     ToggleComment,
+    MatchTag,
+    BalanceIn,
+    BalanceOut,
+    PrevEditPoint,
+    NextEditPoint,
+    SelectPrevItem,
+    SelectNextItem,
 }
 
 /// Manage the bundled abbreviation provider separately from a document's
@@ -145,12 +154,20 @@ mod tests {
             "splitJoinTag",
             "mergeLines",
             "toggleComment",
+            "matchTag",
+            "balanceIn",
+            "balanceOut",
+            "prevEditPoint",
+            "nextEditPoint",
+            "selectPrevItem",
+            "selectNextItem",
         ] {
             let message = json!({
                 "doc": 12, "version": 1, "language": "html", "mode": mode,
-                "settings": {}, "input": "span", "selections": [{"start": 3, "end": 5}]
+                "settings": {}, "input": "span", "selections": [{"start": 3, "end": 5, "reversed": true}]
             });
             let request: AbbreviationRequest = serde_json::from_value(message).unwrap();
+            assert!(request.selections[0].reversed);
             assert_eq!(json!(request.mode), mode);
             assert_eq!(request.input.as_deref(), Some("span"));
         }

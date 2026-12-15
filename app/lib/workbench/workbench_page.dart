@@ -1871,6 +1871,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         when: 'editorActive && !editorReadonly',
       );
     }
+    for (final action in const {
+      'matchTag': '跳转到配对标签',
+      'balanceOut': '向外平衡选择',
+      'balanceIn': '向内平衡选择',
+      'nextEditPoint': '下一个编辑点',
+      'prevEditPoint': '上一个编辑点',
+      'selectNextItem': '选择下一项',
+      'selectPrevItem': '选择上一项',
+    }.entries) {
+      reg(
+        'editor.emmet.action.${action.key}',
+        'Emmet',
+        action.value,
+        () => _emmet.navigate(action.key),
+        when: 'editorActive && !editorReadonly',
+      );
+    }
     reg(
       'workbench.action.showEmmetCommands',
       'Emmet',
