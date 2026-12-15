@@ -1,0 +1,17 @@
+{
+  "files": {
+    "guide.md": "\ufeff# Guide\r\n\r\n😀 [chapter](./manual/chapters/Target%20%E6%96%87.md#old-heading)\r\n![scan](./pictures/Image%20%E5%9B%BE.png)\r\n[open][reference label]\r\n[reference label]: ./manual/chapters/Target%20%E6%96%87.md#old-heading\r\n",
+    "manual/chapters/Target 文.md": "# Old Heading\r\n\r\n[home](../../guide.md#guide)\r\n",
+    "docs/other.md": "[chapter](../manual/chapters/Target%20%E6%96%87.md#old-heading)\r\n![scan](../pictures/Image%20%E5%9B%BE.png)\r\n",
+    "pictures/Image 图.png": "fixture",
+    "archive/deep/keep.txt": "",
+    "media/deep/keep.txt": ""
+  },
+  "guide": "guide.md",
+  "chapter": "manual/chapters/Target 文.md",
+  "other": "docs/other.md",
+  "heading": { "line": 0, "character": 4, "newName": "Fresh Heading" },
+  "label": { "line": 4, "character": 10, "newName": "different label" },
+  "imageMove": { "from": "pictures/Image 图.png", "to": "media/deep/New 图.png" },
+  "chapterMove": { "from": "manual/chapters", "to": "archive/deep/chapters" }
+}

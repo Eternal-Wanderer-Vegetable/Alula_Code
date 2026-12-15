@@ -18,7 +18,7 @@ use std::time::{Duration, Instant};
 use editor_buffer::TextBuffer;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, SupervisedChild};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{json, Value};
 
 mod code_actions;
 pub use code_actions::MAX_CODE_ACTION_BYTES;
@@ -1479,6 +1479,26 @@ impl LspServer {
             true,
         )
         .map(Some)
+    }
+
+    /// Compute Markdown edits before the workbench changes any paths on disk.
+    pub fn markdown_file_move_async(
+        &self,
+        params: Value,
+    ) -> Result<Option<LspPendingRequest>, String> {
+        let supported = self
+            .shared
+            .server_capabilities
+            .lock()
+            .map_err(|_| "capabilities lock poisoned")?
+            .as_ref()
+            .and_then(|result| result.pointer("/capabilities/experimental/markdownFileMoves"))
+            .is_some_and(|provider| provider == true);
+        if !supported {
+            return Ok(None);
+        }
+        self.send_request("workspace/willRenameFiles", params, true)
+            .map(Some)
     }
 
     /// Find incoming links to the whole Markdown file, independent of the cursor.

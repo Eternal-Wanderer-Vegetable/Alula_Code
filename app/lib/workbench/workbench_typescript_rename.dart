@@ -271,8 +271,9 @@ extension _WorkbenchTypeScriptRename on _WorkbenchTypeScript {
       await _workbench._initialWorkspaceTrust;
     }
     if (!identical(originalRoots, _workbench._workspaceRoots)) return true;
+    final markdown = _workbench._markdownMoveOptions;
     if (!_available ||
-        _runtime == null ||
+        (_runtime == null && markdown == null) ||
         moves.isEmpty ||
         moves.any(
             (move) => _workbench._pathsEqual(move.source, move.destination))) {
@@ -288,14 +289,15 @@ extension _WorkbenchTypeScriptRename on _WorkbenchTypeScript {
       },
     };
     for (final doc in _workbench._allDocViews.toList(growable: false)) {
-      if (_binding(doc) != null) {
+      if (_binding(doc) != null ||
+          (markdown != null &&
+              _workbench._languageRootFor(doc)?.markdown == true)) {
         _workbench._flushInput(doc, commitComposition: true);
       }
     }
     final versions = _workbench._locationTargetVersions();
     final texts = <String, List<WorkspaceTextEdit>>{};
     final changedPaths = <String>{};
-    final blocked = <String>[];
     var prompt = false;
     bool current() =>
         _available &&
@@ -311,6 +313,49 @@ extension _WorkbenchTypeScriptRename on _WorkbenchTypeScript {
             (path) => _workbench._locationTargetIsCurrent(path, versions));
 
     for (final move in moves) {
+      final existing = stamps[move.destination]!.type;
+      if (existing != FileSystemEntityType.notFound &&
+          existing != replacements[move.destination]) {
+        _workbench._finishWorkspaceResourceEdit('目标位置已存在同名文件或文件夹');
+        return true;
+      }
+    }
+
+    bool acceptEdits(List<WorkspaceDocumentEdit> changes) {
+      for (final change in changes) {
+        final path = _workbench._pathFromFileUri(change.uri);
+        if (path == null ||
+            !roots.paths.any(
+                (root) => _workbench._isStrictWorkspaceChild(root, path))) {
+          return false;
+        }
+        final stat = FileStat.statSync(path);
+        if (stat.type != FileSystemEntityType.file ||
+            stat.modified.isAfter(requestStarted) ||
+            !_workbench._locationTargetIsCurrent(path, versions)) {
+          return false;
+        }
+        stamps.putIfAbsent(path, () => stat);
+        changedPaths.add(path);
+        texts.putIfAbsent(path, () => []).addAll(change.edits);
+      }
+      return true;
+    }
+
+    var markdownChanges = false;
+    String? blocked;
+    if (markdown != null && current()) {
+      final edits =
+          await _workbench._markdownFileMoveEdits(moves, markdown, current);
+      if (edits == null || !acceptEdits(edits)) {
+        blocked = '无法核对 Markdown 链接更新';
+      } else {
+        markdownChanges = edits.isNotEmpty;
+        prompt = markdownChanges && markdown.prompt;
+      }
+    }
+    for (final move
+        in _runtime != null && blocked == null ? moves : <_ExplorerMove>[]) {
       String? representative;
       try {
         representative = await _representativeForMove(move.source);
@@ -327,12 +372,6 @@ extension _WorkbenchTypeScriptRename on _WorkbenchTypeScript {
       final sourceRoot = containingWorkspaceRoot(roots, move.source);
       final targetRoot = containingWorkspaceRoot(roots, move.destination);
       if (sourceRoot == null || targetRoot == null) return false;
-      final existing = stamps[move.destination]!.type;
-      final approved = replacements[move.destination];
-      if (existing != FileSystemEntityType.notFound && existing != approved) {
-        _workbench._finishWorkspaceResourceEdit('目标位置已存在同名文件或文件夹');
-        return true;
-      }
       if (!current()) break;
       final edits = await explorerFileMoveEdits(
         move,
@@ -342,33 +381,19 @@ extension _WorkbenchTypeScriptRename on _WorkbenchTypeScript {
         current,
       );
       if (!current()) break;
-      if (edits == null) {
-        blocked.add(move.source);
+      if (edits == null || !acceptEdits(edits)) {
+        blocked = '无法核对 TypeScript 导入路径：${move.source}';
         break;
       }
       if (edits.isNotEmpty && policy == _TypeScriptMovePolicy.prompt) {
         prompt = true;
       }
-      for (final change in edits) {
-        final path = _workbench._pathFromFileUri(change.uri)!;
-        final stat = FileStat.statSync(path);
-        if (stat.type != FileSystemEntityType.file ||
-            stat.modified.isAfter(requestStarted) ||
-            !_workbench._locationTargetIsCurrent(path, versions)) {
-          blocked.add(path);
-          break;
-        }
-        stamps.putIfAbsent(path, () => stat);
-        changedPaths.add(path);
-        texts.putIfAbsent(path, () => []).addAll(change.edits);
-      }
-      if (blocked.isNotEmpty) break;
     }
-    if (!current() || blocked.isNotEmpty) {
+    if (!current() || blocked != null) {
       if (_available && identical(roots, _workbench._workspaceRoots)) {
-        _workbench._finishWorkspaceResourceEdit(blocked.isEmpty
-            ? '移动目标已变化，未应用导入路径更新'
-            : '无法核对 TypeScript 导入路径：${blocked.first}');
+        _workbench._finishWorkspaceResourceEdit(
+          blocked ?? '移动目标已变化，未应用链接或导入路径更新',
+        );
       }
       return true;
     }
@@ -391,14 +416,15 @@ extension _WorkbenchTypeScriptRename on _WorkbenchTypeScript {
           overwrite: replacements[move.destination] != null,
         ),
     ];
+    final update = markdownChanges ? '链接' : '导入路径';
     final applied = prompt
         ? await _workbench.reviewWorkspaceEdit(
             textEdits,
             isCurrent: current,
             afterTextOperations: resources,
             title: moves.length == 1
-                ? '移动 ${p.basename(moves.single.source)} 并更新导入路径'
-                : '移动 ${moves.length} 项资源并更新导入路径',
+                ? '移动 ${p.basename(moves.single.source)} 并更新$update'
+                : '移动 ${moves.length} 项资源并更新$update',
           )
         : await _workbench._reviewWorkspaceResourceEdit(
             WorkspaceEdit.ordered([...textEdits.orderedChanges, ...resources]),

@@ -34,7 +34,7 @@ part 'alula_html.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 106;
+const int expectedAbiVersion = 107;
 
 enum WorkspaceLspFamily { standard, html, stylesheet, json, markdown }
 
@@ -1617,10 +1617,30 @@ class AlulaLsp {
     int offset,
     String? newName,
     Future<void>? cancelSignal,
+  ) =>
+      _pollRename(
+        _core._ffi.renameStartJson(id, offset, newName, 8000),
+        newName == null,
+        cancelSignal,
+      );
+
+  Future<Map<String, Object?>?> planMarkdownFileMoves(
+    int workspaceDoc,
+    String options, {
+    required Future<void> cancelSignal,
+  }) =>
+      _pollRename(
+        _core._ffi.markdownMoveStartJson(workspaceDoc, options, 12000),
+        false,
+        cancelSignal,
+      );
+
+  Future<Map<String, Object?>?> _pollRename(
+    String reply,
+    bool prepare,
+    Future<void>? cancelSignal,
   ) async {
     final ffi = _core._ffi;
-    final prepare = newName == null;
-    final reply = ffi.renameStartJson(id, offset, newName, 8000);
     _check(reply);
     final start = jsonDecode(reply) as Map<String, Object?>;
     if (start['status'] == 'completed') return start;

@@ -257,6 +257,7 @@ import '../theme/workbench_typography.dart';
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
 part 'workbench_markdown_links.dart';
+part 'workbench_markdown_rename.dart';
 part 'workbench_document_links.dart';
 part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
@@ -40935,6 +40936,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           location?['placeholder'] as String? ??
           _readDocumentRange(source, range.start, range.end);
       final fileRename = native?.fileToRename != null;
+      final markdownRename = source._shared.lspRoot?.markdown == true;
       if (!mounted) return;
       final newName = await QuickInput.input(
         context,
@@ -40949,10 +40951,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               QuickInputValidationSeverity.error,
             );
           }
-          if (name.isEmpty ||
+          if (name.trim().isEmpty ||
               (fileRename
                   ? p.basename(name) != name || _explorerCreatePath(name) != name
-                  : name.contains(RegExp(r'[\s\x00-\x1f\x7f]'))) ||
+                  : name.contains(RegExp(markdownRename
+                      ? r'[\x00-\x1f\x7f]'
+                      : r'[\s\x00-\x1f\x7f]'))) ||
               utf8.encode(name).length > 4096) {
             return const QuickInputValidationMessage(
               '请输入有效的非空符号名。',
