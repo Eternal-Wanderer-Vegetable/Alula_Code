@@ -3,6 +3,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
+import { URI } from 'vscode-uri';
+import { workspaceDocumentContext, workspaceFileSystem } from './workspace_files.mjs';
+import {
+  prepareStylesheetRename, renameStylesheetTarget, stylesheetReferences,
+} from './stylesheet_navigation.mjs';
 import {
   getCSSLanguageService, getLESSLanguageService, getSCSSLanguageService, newCSSDataProvider,
 } from 'vscode-css-languageservice';
@@ -20,13 +25,19 @@ const fileCache = new Map();
 const pendingValidation = new Map();
 const publishedDiagnostics = new Map();
 let workspace;
+let workspaceUri;
 let services;
 let activeProviders;
 let providerQueue = Promise.resolve();
 
 connection.onInitialize(async params => {
-  workspace = params.rootUri ? await realpath(fileURLToPath(params.rootUri)) : undefined;
-  const options = { clientCapabilities: params.capabilities };
+  workspaceUri = params.rootUri ? URI.parse(params.rootUri) : undefined;
+  workspace = workspaceUri?.scheme === 'file'
+    ? await realpath(fileURLToPath(workspaceUri.toString())) : undefined;
+  const options = {
+    clientCapabilities: params.capabilities,
+    fileSystemProvider: workspaceFileSystem(workspace),
+  };
   services = {
     css: getCSSLanguageService(options),
     scss: getSCSSLanguageService(options),
@@ -40,6 +51,10 @@ connection.onInitialize(async params => {
         ? { completionProvider: { resolveProvider: false, triggerCharacters: ['/', '-', ':'] } }
         : {}),
       hoverProvider: true,
+      definitionProvider: true,
+      referencesProvider: true,
+      renameProvider: { prepareProvider: true },
+      documentLinkProvider: { resolveProvider: false },
     },
   };
 });
@@ -142,7 +157,9 @@ function withStylesheet(doc, action) {
       publishedDiagnostics.set(doc.uri, state);
       await connection.sendDiagnostics({ uri: doc.uri, version, diagnostics });
     }
-    return current() && action ? action(service, stylesheet, settings) : null;
+    if (!current() || !action) return null;
+    const result = await action(service, stylesheet, settings);
+    return current() ? result : null;
   });
   providerQueue = next.then(() => {}, () => {});
   return next;
@@ -184,6 +201,36 @@ connection.onHover(({ textDocument, position }) => {
   const doc = documents.get(textDocument.uri);
   return doc ? withStylesheet(doc, (service, sheet, settings) =>
     service.doHover(doc, position, sheet, settings.hover)) : null;
+});
+
+connection.onDefinition(({ textDocument, position }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet) =>
+    service.findDefinition(doc, position, sheet)) : null;
+});
+
+connection.onReferences(({ textDocument, position, context }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet) =>
+    stylesheetReferences(doc, position, service, sheet, context?.includeDeclaration !== false)) : [];
+});
+
+connection.onPrepareRename(({ textDocument, position }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet) =>
+    prepareStylesheetRename(doc, position, service, sheet)) : null;
+});
+
+connection.onRenameRequest(({ textDocument, position, newName }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet) =>
+    renameStylesheetTarget(doc, position, newName, service, sheet)) : null;
+});
+
+connection.onDocumentLinks(({ textDocument }) => {
+  const doc = documents.get(textDocument.uri);
+  return doc ? withStylesheet(doc, (service, sheet) =>
+    service.findDocumentLinks2(doc, sheet, workspaceDocumentContext(doc.uri, workspaceUri))) : [];
 });
 
 documents.listen(connection);

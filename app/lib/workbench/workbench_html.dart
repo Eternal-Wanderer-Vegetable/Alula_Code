@@ -5,6 +5,7 @@ typedef _LanguageServiceKey = ({String path, WorkspaceLspFamily family});
 extension _LanguageServiceKeyProperties on _LanguageServiceKey {
   bool get html => family == WorkspaceLspFamily.html;
   bool get stylesheet => family == WorkspaceLspFamily.stylesheet;
+  bool get supportsNativeDocumentLinks => html || stylesheet;
   String get label => switch (family) {
         WorkspaceLspFamily.standard => 'rust-analyzer',
         WorkspaceLspFamily.html => 'HTML',
@@ -141,59 +142,5 @@ extension _WorkbenchHtml on _WorkbenchPageState {
     } on AlulaException catch (error) {
       debugPrint('无法更新 HTML 语言设置：$error');
     }
-  }
-
-  DocumentLink? _htmlLinkAt(OpenDoc doc, int offset) {
-    final source = doc._shared.htmlLinksSource;
-    if (doc._shared.lspRoot?.html != true ||
-        source == null ||
-        source.uri != doc.uri ||
-        source.version != doc.doc.version) {
-      return null;
-    }
-    return doc._shared.htmlLinks
-        .where((link) => link.startUtf16 <= offset && offset < link.endUtf16)
-        .firstOrNull;
-  }
-
-  Future<void> _refreshHtmlLinks(OpenDoc doc) {
-    final root = doc._shared.lspRoot;
-    final uri = doc.uri;
-    if (!mounted ||
-        _disposing ||
-        doc._shared.closed ||
-        root?.html != true ||
-        uri == null) {
-      return Future<void>.value();
-    }
-    final shared = doc._shared;
-    final source = (uri: uri, version: doc.doc.version);
-    if (shared.htmlLinksSource == source) return Future<void>.value();
-    if (shared.htmlLinkRequest case final existing?) return existing;
-
-    bool current() =>
-        mounted &&
-        !_disposing &&
-        !shared.closed &&
-        shared.lspRoot == root &&
-        doc.uri == uri;
-    Future<void> read() async {
-      try {
-        final links = await readLspDocumentLinks(doc.id, source.version);
-        if (links != null && current() && doc.doc.version == source.version) {
-          shared.htmlLinks = links;
-          shared.htmlLinksSource = source;
-        }
-      } on AlulaException catch (error) {
-        if (current()) debugPrint('HTML 文档链接：$error');
-      } finally {
-        shared.htmlLinkRequest = null;
-        if (current() && doc.doc.version != source.version) {
-          _scheduleSyntaxRefresh(doc.id);
-        }
-      }
-    }
-
-    return shared.htmlLinkRequest = read();
   }
 }

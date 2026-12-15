@@ -1,11 +1,12 @@
-import { open, opendir, realpath, stat } from 'node:fs/promises';
+import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCSSLanguageService } from 'vscode-css-languageservice';
-import { FileType, getLanguageService, newHTMLDataProvider } from 'vscode-html-languageservice';
-import { URI, Utils } from 'vscode-uri';
+import { getLanguageService, newHTMLDataProvider } from 'vscode-html-languageservice';
+import { URI } from 'vscode-uri';
+import { within, workspaceDocumentContext, workspaceFileSystem } from './workspace_files.mjs';
 import { getDocumentRegions } from './embedded_regions.mjs';
 import {
   resolveScriptCompletion, scriptCompletions, scriptDiagnostics, verifyEmbeddedJavaScript,
@@ -36,71 +37,18 @@ let cssService;
 let activeProviders;
 let configureQueue = Promise.resolve();
 
-function within(candidate, parent) {
-  const relative = path.relative(parent, candidate);
-  return relative === '' || (!path.isAbsolute(relative) &&
-    relative !== '..' && !relative.startsWith('..' + path.sep));
-}
-
-async function workspaceFile(uri) {
-  const candidate = await realpath(fileURLToPath(uri));
-  if (!workspacePath || !within(candidate, workspacePath)) {
-    throw new Error('Path is outside the HTML workspace folder');
-  }
-  return candidate;
-}
-
-function fileType(info) {
-  if (info.isDirectory()) return FileType.Directory;
-  if (info.isFile()) return FileType.File;
-  if (info.isSymbolicLink()) return FileType.SymbolicLink;
-  return FileType.Unknown;
-}
-
-const fileSystemProvider = {
-  async stat(uri) {
-    try {
-      const info = await stat(await workspaceFile(uri));
-      return { type: fileType(info), ctime: info.ctimeMs, mtime: info.mtimeMs, size: info.size };
-    } catch {
-      return { type: FileType.Unknown, ctime: 0, mtime: 0, size: 0 };
-    }
-  },
-  async readDirectory(uri) {
-    try {
-      const directory = await opendir(await workspaceFile(uri));
-      const entries = [];
-      for await (const entry of directory) {
-        entries.push([entry.name, fileType(entry)]);
-        if (entries.length === 4096) break;
-      }
-      return entries;
-    } catch {
-      return [];
-    }
-  },
-};
-
 function contextFor(uri) {
-  return {
-    resolveReference(reference, base = uri) {
-      if (/^[\w][\w\d+.-]*:/.test(reference)) return reference;
-      if (reference.startsWith('/') && !reference.startsWith('//') && workspaceUri) {
-        return Utils.resolvePath(workspaceUri, reference.slice(1)).toString(true);
-      }
-      if (reference.startsWith('//')) return new URL(reference, base).toString();
-      const parsed = URI.parse(base);
-      return Utils.resolvePath(parsed.path.endsWith('/') ? parsed : Utils.dirname(parsed), reference)
-        .toString(true);
-    },
-  };
+  return workspaceDocumentContext(uri, workspaceUri);
 }
 
 connection.onInitialize(async params => {
   workspaceUri = params.rootUri ? URI.parse(params.rootUri) : undefined;
   workspacePath = workspaceUri?.scheme === 'file'
     ? await realpath(fileURLToPath(workspaceUri.toString())) : undefined;
-  const serviceOptions = { clientCapabilities: params.capabilities, fileSystemProvider };
+  const serviceOptions = {
+    clientCapabilities: params.capabilities,
+    fileSystemProvider: workspaceFileSystem(workspacePath),
+  };
   service = getLanguageService(serviceOptions);
   cssService = getCSSLanguageService(serviceOptions);
   return {

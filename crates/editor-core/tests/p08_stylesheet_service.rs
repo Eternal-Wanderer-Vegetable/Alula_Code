@@ -224,3 +224,188 @@ fn native_stylesheets_keep_dialects_lint_and_custom_data_separate() {
     server.shutdown().unwrap();
     assert!(!server.is_alive());
 }
+
+#[test]
+#[ignore = "requires the pinned stylesheet language service in scripts/html-language-server"]
+fn native_stylesheet_navigation_mirrors_provider_scopes_and_rejects_conflicts() {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let node =
+        repo.join("app/native/tsserver")
+            .join(if cfg!(windows) { "node.exe" } else { "node" });
+    let script = repo.join("scripts/html-language-server/stylesheet_server.mjs");
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path();
+    fs::write(root.join("child.css"), ":root { --across: red; }").unwrap();
+    fs::write(root.join("_palette.scss"), "$across: red;").unwrap();
+    fs::write(root.join("vars.less"), "@across: red;").unwrap();
+    let server = LspServer::spawn(
+        root.to_str().unwrap(),
+        &[
+            node.to_string_lossy().into_owned(),
+            script.to_string_lossy().into_owned(),
+        ],
+    )
+    .unwrap();
+    assert_eq!(server.rename_provider(), Some(true));
+
+    let examples = [
+        (
+            "css",
+            concat!(
+                ":root { --ink: red; --occupied: blue; }\r\n",
+                "/*😀*/.card { color: var(--ink); }\r\n",
+                ".card:hover { color: var(--missing); }\r\n",
+                "@import \"./child.css\";\r\n",
+                ".external { color: var(--across); }",
+            ),
+            ("var(--ink)", 6),
+            "--tone",
+            "--occupied",
+            &[0, 1][..],
+            "child.css",
+            "./child.css",
+        ),
+        (
+            "scss",
+            concat!(
+                "$tone: red;\r\n@mixin tone($color) {color: $color;}\r\n",
+                "/*😀*/.outer { $tone: blue; $taken: green; color: $tone; ",
+                ".inner { @include tone($tone); } }\r\n",
+                ".second { color: $tone; }\r\n@use \"./palette\";",
+            ),
+            ("color: $tone", 9),
+            "$local",
+            "$taken",
+            &[2, 2, 2][..],
+            "_palette.scss",
+            "./palette",
+        ),
+        (
+            "less",
+            concat!(
+                "@ink: red;\r\n",
+                "/*😀*/.outer { @ink: blue; @taken: blue; color: @ink; }\r\n",
+                ".second { color: @ink; }\r\n@import \"./vars.less\";",
+            ),
+            ("color: @ink", 9),
+            "@local",
+            "@taken",
+            &[1, 1][..],
+            "vars.less",
+            "./vars.less",
+        ),
+    ];
+    for (language, text, (anchor, offset), name, conflict, expected_lines, link_file, link_text) in
+        examples
+    {
+        let uri = normalize_uri(
+            &path_to_uri(root.join(format!("demo.{language}")).to_str().unwrap()).unwrap(),
+        );
+        server.did_open(&uri, language, 1, text).unwrap();
+        let request = |method, params| server.request(method, params, 3000).unwrap();
+        let at = position(text, anchor, offset);
+        let location = json!({"textDocument":{"uri":uri},"position":at});
+        let definition = request("textDocument/definition", location.clone());
+        assert_eq!(definition["uri"], uri);
+        assert_eq!(definition["range"]["start"]["line"], expected_lines[0]);
+
+        let references = |include_declaration| {
+            request(
+                "textDocument/references",
+                json!({
+                    "textDocument":{"uri":uri},
+                    "position":at,
+                    "context":{"includeDeclaration":include_declaration}
+                }),
+            )
+        };
+        let all_refs = references(true);
+        let collect_lines = |locations: &Value| {
+            locations
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|item| {
+                    assert_eq!(item["uri"], uri);
+                    item["range"]["start"]["line"].as_u64().unwrap()
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(collect_lines(&all_refs), expected_lines);
+        assert_eq!(collect_lines(&references(false)), expected_lines[1..]);
+        let selected = request("textDocument/prepareRename", location.clone());
+        assert_eq!(
+            selected, all_refs[1]["range"],
+            "{language}: the prepared range must identify the chosen use",
+        );
+
+        let rename = |new_name| {
+            request(
+                "textDocument/rename",
+                json!({"textDocument":{"uri":uri},"position":at,"newName":new_name}),
+            )
+        };
+        let refactor = rename(name);
+        let document = &refactor["documentChanges"][0];
+        assert_eq!(document["textDocument"], json!({"uri":uri,"version":1}));
+        let edits = document["edits"].as_array().unwrap();
+        assert_eq!(edits.len(), expected_lines.len());
+        for (edit, reference) in edits.iter().zip(all_refs.as_array().unwrap()) {
+            assert_eq!(edit["range"], reference["range"]);
+            assert_eq!(edit["newText"], name);
+        }
+        assert_eq!(rename(conflict), Value::Null, "{language}: name collision");
+
+        let links =
+            serde_json::to_value(server.document_link_offsets(&uri, 3000).unwrap()).unwrap();
+        assert_eq!(links.as_array().unwrap().len(), 1);
+        assert!(links[0]["uri"]
+            .as_str()
+            .unwrap()
+            .ends_with(&format!("/{link_file}")));
+        let offset = text.split_once(link_text).unwrap().0.encode_utf16().count() - 1;
+        assert_eq!(links[0]["startUtf16"], offset);
+        assert_eq!(links[0]["endUtf16"], offset + link_text.len() + 2);
+
+        if language == "css" {
+            for missing in ["var(--missing)", "var(--across)"] {
+                let params = json!({
+                    "textDocument":{"uri":uri},
+                    "position":position(text,missing,6),
+                    "context":{"includeDeclaration":true}
+                });
+                assert_eq!(
+                    request("textDocument/definition", params.clone()),
+                    Value::Null
+                );
+                assert_eq!(
+                    request("textDocument/references", params.clone()),
+                    json!([])
+                );
+                assert_eq!(request("textDocument/prepareRename", params), Value::Null);
+            }
+            let selector = position(text, ".card {", 2);
+            let result = request(
+                "textDocument/rename",
+                json!({"textDocument":{"uri":uri},"position":selector,"newName":".tile"}),
+            );
+            assert_eq!(
+                result["documentChanges"][0]["edits"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                2
+            );
+        } else if language == "scss" {
+            let mixin = position(text, "@include tone", 11);
+            let result = request(
+                "textDocument/rename",
+                json!({"textDocument":{"uri":uri},"position":mixin,"newName":"shade"}),
+            );
+            let edits = result["documentChanges"][0]["edits"].as_array().unwrap();
+            assert_eq!(edits.len(), 2);
+            assert!(edits.iter().all(|edit| edit["newText"] == "shade"));
+        }
+    }
+    server.shutdown().unwrap();
+}
