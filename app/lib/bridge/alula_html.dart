@@ -20,6 +20,11 @@ extension AlulaMarkdownLanguage on AlulaLsp {
       _check(_core._ffi.markdownConfigureJson(id, settingsJson));
 }
 
+extension AlulaPhpLanguage on AlulaLsp {
+  void configurePhp(int id, String settingsJson) =>
+      _check(_core._ffi.phpConfigureJson(id, settingsJson));
+}
+
 Future<List<DocumentLink>?> readLspDocumentLinks(int id, int version) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());

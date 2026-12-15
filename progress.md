@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-16 / feat-030 PHP 随附补全、悬浮与参数提示（Issue #452）
+
+- ABI 108 将固定版 PHP 符号资料接入补全、悬浮和签名面板。独立对照 18 组。工作台验证配置热更新、缺解释器、相对 UTF-16 范围、参数高亮与进程回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-16-php.md)
+
+- [PR #541](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/541) 已合入并关闭 #451。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49506400277) 的 11 项检查通过，合入树与本地完整测试的文件树一致。
+
 ### P08 LNG-15 / feat-030 Markdown 源文件插入、粘贴与拖放（Issue #451）
 
 - 复用 EDT-11 的粘贴选项、选区版本和撤销，接通工作区链接与图片多选命令、智能 URL 粘贴、Explorer 和系统文件拖放。验证同名文件存在、只读、取消、连续切换格式、相对路径和 Emoji 文本。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdinsert.md)

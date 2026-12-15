@@ -11,3 +11,8 @@ It retains its original Apache-2.0 notice. See
 
 The server uses the application's separately bundled TypeScript runtime.
 The NPM lockfile identifies the dependencies installed alongside this server.
+
+`php_symbols.json` contains the built-in PHP symbol records from the MIT-licensed
+Code-OSS PHP language features extension at the same commit. The source commit
+and SHA-256 of both input files are recorded in the catalog. See
+[LICENSE-Code-OSS.txt](LICENSE-Code-OSS.txt).

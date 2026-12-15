@@ -1182,6 +1182,13 @@ class AlulaFfi {
       Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
       Pointer<Utf8> Function(int, Pointer<Utf8>)>(
       'alula_lsp_markdown_configure');
+  late final _phpWorkspace = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>)>(
+      'alula_lsp_php_workspace');
+  late final _phpConfigure = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_php_configure');
   late final _documentLinks = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64, Uint64),
       Pointer<Utf8> Function(int, int)>('alula_lsp_document_links');
@@ -1204,6 +1211,9 @@ class AlulaFfi {
 
   String markdownWorkspaceJson(int id, String root, String request) =>
       _scopedWorkspaceJson(_markdownWorkspace, id, root, request);
+
+  String phpWorkspaceJson(int id, String root, String request) =>
+      _scopedWorkspaceJson(_phpWorkspace, id, root, request);
 
   String _scopedWorkspaceJson(
     Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>) call,
@@ -1232,6 +1242,9 @@ class AlulaFfi {
 
   String markdownConfigureJson(int id, String settings) =>
       _scopedConfigureJson(_markdownConfigure, id, settings);
+
+  String phpConfigureJson(int id, String settings) =>
+      _scopedConfigureJson(_phpConfigure, id, settings);
 
   String _scopedConfigureJson(
     Pointer<Utf8> Function(int, Pointer<Utf8>) call,

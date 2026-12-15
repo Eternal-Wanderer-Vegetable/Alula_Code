@@ -316,7 +316,7 @@
 | LNG-13 / parity-lng-13 | CSS-SCSS-LESS语言服务 | 补全/诊断/导航/rename/颜色/格式/数据配置与Emmet联动一致 [#441 CSS、SCSS、LESS 补全与规则诊断](diagnostics/2026-12-12-p08/parity-lng-13-css.md) [#442 样式定义、引用和重命名](diagnostics/2026-12-12-p08/parity-lng-13-cssnav.md) [#443 样式格式化和颜色编辑](diagnostics/2026-12-12-p08/parity-lng-13-cssedit.md) |
 | LNG-14 / parity-lng-14 | JSON-JSONC与配置编辑 | schema本地远程/关联/缓存/补全/验证/格式、settings/tasks/launch/package配置支持 [#444 JSON 与 JSONC 及本地 schema](diagnostics/2026-12-12-p08/parity-lng-14-json.md) [#445 远程 schema、重验与清理](diagnostics/2026-12-12-p08/parity-lng-14-remote.md) [#446 动态 Settings 与多根工作区](diagnostics/2026-12-12-p08/parity-lng-14-settings.md) [#447 任务、调试与包清单](diagnostics/2026-12-12-p08/parity-lng-14-schemas.md) |
 | LNG-15 / parity-lng-15 | Markdown语言服务 | 符号/链接路径/补全/验证/rename/update links/file references与配置一致 [#448 Markdown 符号与文件引用](diagnostics/2026-12-12-p08/parity-lng-15-md.md) [#449 Markdown 路径补全与链接验证](diagnostics/2026-12-12-p08/parity-lng-15-mdlinks.md) [#450 Markdown 改名与移动链接](diagnostics/2026-12-12-p08/parity-lng-15-mdrename.md) [#451 Markdown 源编辑器的插入、粘贴与拖放](diagnostics/2026-12-12-p08/parity-lng-15-mdinsert.md) |
-| LNG-16 / parity-lng-16 | PHP默认有限能力 | 按上游注册补全/hover/signature及php lint；不冒称完整PHP LSP/调试 |
+| LNG-16 / parity-lng-16 | PHP默认有限能力 | 按上游注册补全/hover/signature及php lint；不冒称完整PHP LSP/调试 [#452 PHP 随附补全、悬浮和签名](diagnostics/2026-12-12-p08/parity-lng-16-php.md) |
 | LNG-17 / parity-lng-17 | Emmet完整非AI能力 | 缩写/展开/包裹/平衡/拆合标签/编辑点/计算等命令和配置逐项对拍 |
 | LNG-18 / parity-lng-18 | Problems面板 | 文件分组/筛选/严重性/source/code/相关信息/复制/定位/状态栏与内联显示一致 [#425 诊断所有者、版本和分页](diagnostics/2026-12-12-p08/parity-lng-18-markers.md) |
 | LNG-19 / parity-lng-19 | References和层级视图 | 默认references-view、调用/类型层级有provider时真实可用，无provider正确空态 |
