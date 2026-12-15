@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-18 / feat-030 多来源 Problems 分组、排序和刷新（Issue #458）
+
+- 按固定版区分树分组与表格严重性排序，读取默认视图并区分双根同名文件。实测 JS、TS、JSON 共 133 条诊断，分页、键盘复制、折叠、修复和删除后重算通过。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problems.md)
+- [#457](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/457) 已由 [PR #547](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/547) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49612451994) 通过。
+
 ### P08 LNG-17 / feat-030 Emmet 数值、图片、CSS 同步与命令清单（Issue #457）
 
 - ABI 113 增加表达式、相对路径与内嵌图片尺寸、同规则 CSS 值同步，核对六种步长、23 条扩展命令及四种语言的原生与 Emmet 建议。固定版 13 组全文对拍通过。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-math.md)

@@ -1358,7 +1358,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _problemsPageSearching = false;
   final Set<int> _visibleProblemSeverities = {1, 2, 3};
   bool _problemsActiveFileOnly = false;
-  bool _problemsTableMode = false;
+  bool? _preferredProblemsTableMode;
+  bool get _problemsTableMode =>
+      _preferredProblemsTableMode ??
+      _currentExplorerSettings.configuration.forResource().getValue(
+        'problems.defaultViewMode',
+      ) == 'table';
   bool _problemsContextMenuOpen = false;
   final _collapsedProblemGroups = Expando<bool>();
   final _collapsedUnopenedProblemGroups = <String>{};
@@ -10201,7 +10206,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'openEditorsCollapsed': _openEditorsCollapsed,
         if (_legacyOpenEditorsSortOrder case final order?)
           'openEditorsSortOrder': order.name,
-        'problemsViewMode': _problemsTableMode ? 'table' : 'tree',
+        if (_preferredProblemsTableMode case final table?)
+          'problemsViewMode': table ? 'table' : 'tree',
         'problemsDefaultSingleLine': _problemsMessageLines.defaultSingleLine,
         'workbench.editor.useModal': _modalEditorUseMode.value,
         'zenMode': _zenMode,
@@ -10468,7 +10474,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       data['preventPinnedEditorClose'],
     );
     _openEditorsCollapsed = data['openEditorsCollapsed'] == true;
-    _problemsTableMode = data['problemsViewMode'] == 'table';
+    _preferredProblemsTableMode = switch (data['problemsViewMode']) {
+      'table' => true,
+      'tree' => false,
+      _ => null,
+    };
     _problemsMessageLines.defaultSingleLine =
         data['problemsDefaultSingleLine'] == true;
     if (data.containsKey('openEditorsSortOrder')) {
@@ -58703,7 +58713,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _toggleProblemsViewMode() {
     final restoreFocus = _prepareProblemsResultsFocus();
     final tableMode = !_problemsTableMode;
-    setState(() => _problemsTableMode = tableMode);
+    setState(() => _preferredProblemsTableMode = tableMode);
     _scheduleStateSave();
     if (restoreFocus) _restoreProblemsResultsFocus();
   }
@@ -58966,7 +58976,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final page = _problemsActiveFileOnly
             ? null
             : _unopenedProblemsSummary?.page;
-        final allProblems = [..._diagnostics, ...?page?.diagnostics];
+        final allProblems = orderProblemRows(
+          [..._diagnostics, ...?page?.diagnostics],
+          table: _problemsTableMode,
+        );
         final activeId = _active?.id;
         final inScope = allProblems.where(
           (diagnostic) =>
@@ -59270,7 +59283,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final treeLineHeight =
         math.max(22.0, MediaQuery.textScalerOf(context).scale(22));
     final documentsById = {for (final doc in _allDocs) doc.id: doc};
-    final workspace = _workspaceRoot;
+    final roots = _workspaceRoots;
     final groups = <({
       Object? identity,
       Object? document,
@@ -59298,10 +59311,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       String? directory;
       if (path != null) {
         directory = p.dirname(path);
-        if (workspace != null &&
-            (p.equals(workspace, directory) ||
-                p.isWithin(workspace, directory))) {
-          directory = p.relative(directory, from: workspace);
+        final root = containingWorkspaceRoot(roots, path);
+        if (root != null) {
+          directory = p.relative(directory, from: root);
+          if (roots.paths.length > 1) {
+            final label = roots.label(root);
+            directory = directory == '.' ? label : p.join(label, directory);
+          }
         }
         directory = directory == '.' ? null : directory.replaceAll('\\', '/');
       }
@@ -59495,7 +59511,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final focused = focusRenderedResult(
         !tableMode && withinGroup == 0
             ? groupKey
-            : ValueKey((groupKey, withinGroup + (tableMode ? 1 : 0))),
+            : ValueKey((groupKey, tableMode ? item + 1 : withinGroup)),
         forward
             ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
             : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
@@ -60035,7 +60051,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final location = position == null
             ? null
             : '[Ln ${position.line}, Col ${position.column}]';
-        final rowKey = ValueKey((groupKey, rowNumber));
+        final rowKey = ValueKey((groupKey, tableMode ? i + 1 : rowNumber));
         final menuRowKey = ValueKey(selectionRows[i]);
         final colors = Theme.of(context).colorScheme;
         Iterable<Map<String, Object?>> getMarkers() =>
@@ -60634,18 +60650,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     if (selection.hasState) {
       if (tableMode) {
+        // Severity ordering can split a file across several table runs.
+        final selectedFiles = <Object, List<Object>>{};
         for (var i = 0; i < groups.length; i++) {
           final key = groupKeyAt(i);
           if (!selection.contains(key)) continue;
           final group = groups[i];
-          selection.replaceSelectedGroup(
-            key,
-            diagnosticKeys.getRange(
-              group.firstDiagnostic,
-              group.firstDiagnostic + group.count,
-            ),
-          );
+          (selectedFiles[key] ??= []).addAll(diagnosticKeys.getRange(
+            group.firstDiagnostic,
+            group.firstDiagnostic + group.count,
+          ));
         }
+        selectedFiles.forEach(selection.replaceSelectedGroup);
       }
       if (!_problemsPageSearching) selection.retainVisible(selectionRows);
     }

@@ -6,6 +6,56 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 
+/// Order just the current snapshot. Preserve publication order for exact ties
+/// and the original marker objects used by navigation and clipboard selection.
+List<Map<String, Object?>> orderProblemRows(
+  List<Map<String, Object?>> rows, {
+  required bool table,
+}) {
+  if (rows.length < 2) return rows;
+  int severity(Map<String, Object?> row) => row['severity'] as int? ?? 3;
+  final firstSeverity = <Object?, int>{};
+  final indexed = rows.indexed.map((entry) {
+    final row = entry.$2;
+    final resource = ProblemsResultSelection.resourceKey(row);
+    final level = severity(row);
+    if (!table && level < (firstSeverity[resource] ?? 5)) {
+      firstSeverity[resource] = level;
+    }
+    return (
+      index: entry.$1,
+      row: row,
+      resource: resource,
+      path: (row['_resourcePath'] ?? resource).toString(),
+      level: level
+    );
+  }).toList();
+  indexed.sort((a, b) {
+    final left = table ? a.level : firstSeverity[a.resource] ?? a.level;
+    final right = table ? b.level : firstSeverity[b.resource] ?? b.level;
+    if (left != right) return left.compareTo(right);
+    final path = a.path.compareTo(b.path);
+    if (path != 0) return path;
+    if (a.resource != b.resource) {
+      final resource = a.resource.toString().compareTo(b.resource.toString());
+      if (resource != 0) return resource;
+    }
+    if (a.level != b.level) return a.level.compareTo(b.level);
+    for (final field in const [
+      'line',
+      'character',
+      'endLine',
+      'endCharacter'
+    ]) {
+      final first = a.row[field] as int? ?? 0;
+      final second = b.row[field] as int? ?? 0;
+      if (first != second) return first.compareTo(second);
+    }
+    return a.index.compareTo(b.index);
+  });
+  return [for (final item in indexed) item.row];
+}
+
 class ProblemsTable extends StatefulWidget {
   const ProblemsTable({super.key, required this.child});
 
