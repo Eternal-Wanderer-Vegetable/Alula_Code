@@ -1,6 +1,7 @@
 part of 'workbench_page.dart';
 
 final _jsonResourceSettings = Expando<String>();
+const _jsonSchemaCacheSlots = 64;
 
 extension _WorkbenchJson on _WorkbenchPageState {
   Future<List<WorkspaceTextEdit>?> _formatWithJson(
@@ -43,6 +44,14 @@ extension _WorkbenchJson on _WorkbenchPageState {
           settings.getValue('json.validate.enable') != false,
       'format': settings.getValue('json.format.enable') != false,
       'keepLines': settings.getValue('json.format.keepLines') == true,
+      'remoteSchemas': {
+        'enabled': settings.getValue('json.schemaDownload.enable') != false,
+        'trusted': _languageServicesTrusted,
+        'domains': settings.getValue('json.schemaDownload.trustedDomains'),
+        'proxy': settings.getValue('http.proxy'),
+        'proxySupport': settings.getValue('http.proxySupport'),
+        'cacheDirectory': _jsonSchemaCacheDirectory,
+      },
     });
     if (!force && _jsonResourceSettings[doc._shared] == options) return;
     try {
@@ -50,6 +59,45 @@ extension _WorkbenchJson on _WorkbenchPageState {
       _jsonResourceSettings[doc._shared] = options;
     } on AlulaException catch (error) {
       debugPrint('无法更新 JSON 语言设置：$error');
+    }
+  }
+
+  String get _jsonSchemaCacheDirectory =>
+      p.join(p.dirname(_userSettingsPath), 'cache', 'json-schemas');
+
+  Future<void> _clearJsonSchemaCache() async {
+    final directory = Directory(_jsonSchemaCacheDirectory);
+    try {
+      await directory.create(recursive: true);
+      for (var slot = 0; slot < _jsonSchemaCacheSlots; slot++) {
+        final suffix = slot.toRadixString(16).padLeft(2, '0');
+        final cached = File(p.join(directory.path, 'slot-$suffix.json'));
+        try {
+          await cached.delete();
+        } on PathNotFoundException {
+          // Another window may have cleared the same profile cache.
+        }
+      }
+      final generation = '${DateTime.now().microsecondsSinceEpoch}-$pid';
+      await File(p.join(directory.path, 'generation'))
+          .writeAsString(generation, flush: true);
+      if (mounted && !_disposing) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.info,
+          message: '已清理 JSON 架构缓存',
+          source: 'JSON',
+          sourceId: 'json.clearCache',
+        );
+      }
+    } on FileSystemException catch (error) {
+      if (mounted && !_disposing) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.error,
+          message: '清理 JSON 架构缓存失败：${error.message}',
+          source: 'JSON',
+          sourceId: 'json.clearCache',
+        );
+      }
     }
   }
 

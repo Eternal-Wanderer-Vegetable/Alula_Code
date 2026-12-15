@@ -5,9 +5,14 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-14 / feat-030 远程 JSON schema（Issue #445）
+
+- 验证工作区信任、下载设置、重定向相对引用、有界下载、ETag 更新、Profile 清理、故障诊断及暂扣响应期间保存。公开 JSON Schema 2020-12 元架构已实测。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-remote.md)
+
 ### P08 LNG-14 / feat-030 JSON、JSONC 和本地 schema（Issue #444）
 
 - ABI 104 验证方言切换、多个本地关联、循环与缺失引用、后台诊断刷新、双根范围及编码保持。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-json.md)
+- [PR #534](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/534) 已合入并关闭 #444。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49441866003) 复跑通过全部 11 项。首轮失败出现在已有的 TypeScript 自动导入夹具。[独立发布预览](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49441865971) 的已取日志重现语法目录资源摘要不匹配。
 
 ### P08 LNG-13 / feat-030 样式格式化和颜色编辑（Issue #443）
 

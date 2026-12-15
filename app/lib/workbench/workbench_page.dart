@@ -1822,6 +1822,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () async => _replayWorkspaceResourceEdit(redo: false));
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: true));
+    reg('json.clearCache', 'JSON', '清理架构缓存', _clearJsonSchemaCache);
     reg(
       toggleKeybindingsLogCommandId,
       '开发人员',
