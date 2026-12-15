@@ -48,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 104;
+pub const ALULA_ABI_VERSION: u32 = 105;
 
 #[path = "ffi_tsserver.rs"]
 pub mod tsserver;
@@ -538,6 +538,7 @@ enum LocationRequest<'a> {
     Rename(Option<&'a str>),
     Symbol(SymbolLocationKind),
     References { include_declaration: bool },
+    FileReferences,
     Hierarchy(HierarchyKind),
     Hover,
     SignatureHelp(&'a serde_json::Value),
@@ -3884,7 +3885,9 @@ fn start_location_query(
     let query = match kind {
         LocationRequest::Rename(None) => LocationQuery::RenamePrepare,
         LocationRequest::Rename(Some(_)) => LocationQuery::RenameApply,
-        LocationRequest::References { .. } => LocationQuery::References,
+        LocationRequest::References { .. } | LocationRequest::FileReferences => {
+            LocationQuery::References
+        }
         LocationRequest::Hierarchy(_) => LocationQuery::Hierarchy,
         LocationRequest::SignatureHelp(_) => LocationQuery::SignatureHelp,
         LocationRequest::Hover => LocationQuery::Hover,
@@ -3952,6 +3955,7 @@ fn start_location_query(
             LocationRequest::References {
                 include_declaration,
             } => server.references_async(&uri, line, character, include_declaration),
+            LocationRequest::FileReferences => server.markdown_file_references_async(&uri),
             LocationRequest::Hierarchy(kind) => {
                 server.prepare_hierarchy_async(kind, &uri, line, character)
             }
@@ -4635,6 +4639,25 @@ pub extern "C" fn alula_references_start(
         )
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_references_start")))
+}
+
+/// Start the Markdown file reference query using the normal reference queue.
+#[no_mangle]
+pub extern "C" fn alula_markdown_file_references_start(id: u64, timeout_ms: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        start_location_query(
+            id,
+            0,
+            timeout_ms.min(60_000),
+            LocationRequest::FileReferences,
+        )
+    }))
+    .unwrap_or_else(|_| {
+        err_json(
+            "Internal",
+            json!("panic in alula_markdown_file_references_start"),
+        )
+    })
 }
 
 #[no_mangle]
@@ -5829,7 +5852,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 104);
+        assert_eq!(alula_abi_version(), 105);
     }
 
     #[test]

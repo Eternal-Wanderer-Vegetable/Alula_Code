@@ -4,6 +4,12 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-15 的 #448 接入 Markdown 符号、定义、锚点链接与文件引用，ABI 105。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-md.md)
+
+- 入口为 scripts/html-language-server/markdown_server.mjs、markdown_workspace.mjs、crates/editor-core/src/ffi_html.rs 和 app/lib/workbench/workbench_page.dart。
+- macOS 原生桌面、ARM64 实机、同负载 Release 内存与控件像素对拍待验证。#448 合入后读取 #449 的依赖和验收要求。
+- #447 已由 [PR #537](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/537) 合入并关闭。
+
 P08 / LNG-14 的 #447 接通任务、调试和包清单的配置架构。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-schemas.md)
 
 - 关键入口为 scripts/html-language-server/configuration_schemas.mjs、tools/vscode-parity/export-lng-14-config-schemas.mjs 和 app/lib/workbench/workbench_json.dart。

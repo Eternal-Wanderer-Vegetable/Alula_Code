@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-15 / feat-030 Markdown 符号、定义与文件引用（Issue #448）
+
+- 固定版服务接通 Outline、标题与引用定义跳转、链接和文件引用。核对双根重名、跨根相对路径、UTF-16、未打开文件、取消和关根；Windows 原生工作进程峰值 85.5 MiB，收尾为零进程。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-md.md)
+
+- [PR #537](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/537) 已合入并关闭 #447。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49468272748) 首轮全部 11 项通过。独立发布预览五个平台记录解包 JSON 模块加载后复现语法目录资源摘要不匹配。[独立发布预览](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49468272802)
+
 ### P08 LNG-14 / feat-030 任务、调试与包清单架构（Issue #447）
 
 - 固定版任务、调试与包清单匹配已接入原生 JSON 服务。验证工作区和用户任务、平台覆盖、档案贡献的启停、包清单字段、悬浮、格式化与保存。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-schemas.md)

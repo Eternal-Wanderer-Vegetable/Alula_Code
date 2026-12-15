@@ -6,18 +6,27 @@ extension _LanguageServiceKeyProperties on _LanguageServiceKey {
   bool get html => family == WorkspaceLspFamily.html;
   bool get stylesheet => family == WorkspaceLspFamily.stylesheet;
   bool get jsonLanguage => family == WorkspaceLspFamily.json;
-  bool get supportsNativeDocumentLinks => html || stylesheet;
+  bool get markdown => family == WorkspaceLspFamily.markdown;
+  bool get supportsNativeDocumentLinks => html || stylesheet || markdown;
   String get label => switch (family) {
         WorkspaceLspFamily.standard => 'rust-analyzer',
         WorkspaceLspFamily.html => 'HTML',
         WorkspaceLspFamily.stylesheet => 'CSS',
         WorkspaceLspFamily.json => 'JSON',
+        WorkspaceLspFamily.markdown => 'Markdown',
       };
 }
 
 extension _WorkbenchHtml on _WorkbenchPageState {
   List<String>? get _htmlServerCommand =>
       _bundledLanguageServerCommand('server.mjs');
+
+  List<String>? _markdownServerCommand() {
+    final command = _bundledLanguageServerCommand('markdown_server.mjs');
+    return command == null
+        ? null
+        : [...command, jsonEncode(_workspaceRoots.paths)];
+  }
 
   List<String>? _bundledLanguageServerCommand(String entryPoint) {
     final runtime = _typescript._runtime;

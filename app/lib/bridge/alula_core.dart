@@ -34,9 +34,9 @@ part 'alula_html.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 104;
+const int expectedAbiVersion = 105;
 
-enum WorkspaceLspFamily { standard, html, stylesheet, json }
+enum WorkspaceLspFamily { standard, html, stylesheet, json, markdown }
 
 WorkspaceLspFamily _workspaceLspFamily(WorkspaceLspFamily? family, bool html) =>
     family ?? (html ? WorkspaceLspFamily.html : WorkspaceLspFamily.standard);
@@ -53,6 +53,8 @@ String _scopedWorkspaceRequest(
       WorkspaceLspFamily.stylesheet =>
         ffi.stylesheetWorkspaceJson(id, root, request),
       WorkspaceLspFamily.json => ffi.jsonWorkspaceJson(id, root, request),
+      WorkspaceLspFamily.markdown =>
+        ffi.markdownWorkspaceJson(id, root, request),
       WorkspaceLspFamily.standard =>
         throw ArgumentError.value(family, 'family', 'Expected a scoped service'),
     };
@@ -1207,12 +1209,15 @@ class AlulaLsp {
     int id,
     int offsetUtf16, {
     bool includeDeclaration = true,
+    bool markdownFile = false,
     int timeoutMs = 8000,
     Future<void>? cancelSignal,
   }) async {
     final ffi = _core._ffi;
-    final startJson =
-        ffi.referencesStartJson(id, offsetUtf16, includeDeclaration, timeoutMs);
+    final startJson = markdownFile
+        ? ffi.markdownFileReferencesStartJson(id, timeoutMs)
+        : ffi.referencesStartJson(
+            id, offsetUtf16, includeDeclaration, timeoutMs);
     _check(startJson);
     final start = jsonDecode(startJson) as Map<String, Object?>;
     if (start['supported'] != true) return null;
