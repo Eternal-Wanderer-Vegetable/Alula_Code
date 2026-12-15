@@ -3,11 +3,12 @@ import { setImmediate as yieldToRequests } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import {
-  createConnection, LSPErrorCodes, ResponseError, TextDocuments, TextDocumentSyncKind,
+  CancellationToken, createConnection, LSPErrorCodes, ResponseError, TextDocuments, TextDocumentSyncKind,
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { createLanguageService, githubSlugifier } from 'vscode-markdown-languageservice';
 import { URI } from 'vscode-uri';
+import { markdownLinkOptions } from './markdown_link_options.mjs';
 import { createMarkdownWorkspace, markdownExtensions, markdownLanguages } from './markdown_workspace.mjs';
 
 const tokenizer = new MarkdownIt({ html: true });
@@ -45,11 +46,17 @@ if (process.platform === 'win32') {
 
 const connection = createConnection(process.stdin, process.stdout);
 const documents = new TextDocuments(TextDocument);
+const linkOptions = new Map();
+const defaultLinks = markdownLinkOptions();
+const maximumQueries = 4;
 let roots;
 let revision = 0;
 let stopping = false;
 let activeQueries = 0;
 let searching = false;
+let validationTimer;
+let validationPending = false;
+let validating = false;
 
 connection.onInitialize(async params => {
   const root = URI.parse(params.rootUri);
@@ -72,15 +79,100 @@ connection.onInitialize(async params => {
       textDocumentSync: TextDocumentSyncKind.Incremental,
       documentSymbolProvider: true,
       documentLinkProvider: { resolveProvider: false },
+      completionProvider: { triggerCharacters: ['.', '/', '#'] },
       definitionProvider: true,
       referencesProvider: true,
       experimental: { markdownFileReferences: true },
     },
   };
 });
-documents.onDidChangeContent(() => { revision++; });
-documents.onDidClose(() => { revision++; });
-connection.onShutdown(() => { stopping = true; });
+function scheduleValidation() {
+  if (!validationPending || stopping || validating || validationTimer ||
+      activeQueries >= maximumQueries) return;
+  validationTimer = setTimeout(validateDocuments, 120);
+}
+
+function invalidateLinks() {
+  revision++;
+  if ([...linkOptions.values()].some(options => options.validateLinks)) {
+    validationPending = true;
+    scheduleValidation();
+  }
+}
+
+async function publishDiagnostics(uri, version, diagnostics) {
+  try {
+    await connection.sendDiagnostics({ uri, version, diagnostics });
+  } catch (error) {
+    if (!stopping) connection.console.warn('Unable to publish Markdown diagnostics: ' + error.message);
+  }
+}
+
+async function validateDocuments() {
+  validationTimer = undefined;
+  if (stopping || activeQueries >= maximumQueries) return;
+  validationPending = false;
+  validating = true;
+  const batchRevision = revision;
+  try {
+    for (const document of documents.all()) {
+      if (stopping || batchRevision !== revision) break;
+      const options = linkOptions.get(document.uri);
+      if (!options?.validateLinks) continue;
+      if (activeQueries >= maximumQueries) {
+        validationPending = true;
+        break;
+      }
+      const version = document.version;
+      try {
+        const diagnostics = await request(document.uri, CancellationToken.None, false,
+          (service, doc) => service.computeDiagnostics(doc, options.diagnostics, CancellationToken.None));
+        if (!stopping && batchRevision === revision && documents.get(document.uri) === document) {
+          await publishDiagnostics(document.uri, version, diagnostics ?? []);
+        }
+      } catch (error) {
+        if (!stopping && error.code !== LSPErrorCodes.RequestCancelled) {
+          connection.console.warn('Markdown link validation failed: ' + error.message);
+        }
+      }
+    }
+  } finally {
+    validating = false;
+    scheduleValidation();
+  }
+}
+
+documents.onDidChangeContent(invalidateLinks);
+documents.onDidClose(({ document }) => {
+  const previous = linkOptions.get(document.uri);
+  linkOptions.delete(document.uri);
+  invalidateLinks();
+  if (previous?.validateLinks && !stopping) {
+    void publishDiagnostics(document.uri, undefined, []);
+  }
+});
+
+connection.onDidChangeConfiguration(async ({ settings }) => {
+  const doc = documents.get(settings?.uri);
+  const markdown = settings?.markdown;
+  if (!doc || !markdown || stopping) return;
+  if (markdown.refresh === true) {
+    invalidateLinks();
+    return;
+  }
+  const previous = linkOptions.get(doc.uri);
+  const options = markdownLinkOptions(markdown);
+  linkOptions.set(doc.uri, options);
+  invalidateLinks();
+  if (previous?.validateLinks && !options.validateLinks) {
+    await publishDiagnostics(doc.uri, doc.version, []);
+  }
+});
+
+connection.onShutdown(() => {
+  stopping = true;
+  clearTimeout(validationTimer);
+});
 
 function cancelled() {
   return new ResponseError(LSPErrorCodes.RequestCancelled, 'Markdown request cancelled');
@@ -88,7 +180,7 @@ function cancelled() {
 
 async function request(uri, token, search, action) {
   if (!documents.get(uri) || stopping) return null;
-  if (activeQueries >= 4 || (search && searching)) {
+  if (activeQueries >= maximumQueries || (search && searching)) {
     throw new ResponseError(LSPErrorCodes.ServerCancelled, 'Markdown workspace request limit reached');
   }
   activeQueries++;
@@ -106,7 +198,11 @@ async function request(uri, token, search, action) {
     const document = await workspace.openMarkdownDocument(URI.parse(uri));
     if (!current()) throw cancelled();
     if (!document) return null;
-    service = createLanguageService({ workspace, parser, logger, markdownFileExtensions: markdownExtensions });
+    const options = linkOptions.get(uri) ?? defaultLinks;
+    service = createLanguageService({
+      workspace, parser, logger, markdownFileExtensions: markdownExtensions,
+      preferredMdPathExtensionStyle: options.preferredMdPathExtensionStyle,
+    });
     const result = await action(service, document, current);
     if (!current()) throw cancelled();
     if (workspace.exhausted) throw new Error('Markdown workspace snapshot exceeds its file or byte limit');
@@ -115,6 +211,7 @@ async function request(uri, token, search, action) {
     service?.dispose();
     if (search) searching = false;
     activeQueries--;
+    scheduleValidation();
   }
 }
 
@@ -125,6 +222,17 @@ connection.onDocumentSymbol((params, token) =>
 connection.onDefinition((params, token) =>
   request(params.textDocument.uri, token, false, (service, doc) =>
     service.getDefinition(doc, params.position, token)));
+
+connection.onCompletion((params, token) => {
+  const uri = params.textDocument.uri;
+  const options = linkOptions.get(uri) ?? defaultLinks;
+  if (!options.suggestPaths) return [];
+  return request(uri, token, true, (service, doc) =>
+    service.getCompletionItems(doc, params.position, {
+      ...params.context,
+      includeWorkspaceHeaderCompletions: options.includeWorkspaceHeaderCompletions,
+    }, token));
+});
 
 connection.onReferences((params, token) =>
   request(params.textDocument.uri, token, true, (service, doc) =>

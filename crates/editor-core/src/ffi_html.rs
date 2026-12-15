@@ -143,6 +143,16 @@ pub unsafe extern "C" fn alula_lsp_json_configure(id: u64, settings: *const c_ch
     configure_scoped_document(id, settings, "json")
 }
 
+/// # Safety
+/// Settings must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_lsp_markdown_configure(
+    id: u64,
+    settings: *const c_char,
+) -> *mut c_char {
+    configure_scoped_document(id, settings, "markdown")
+}
+
 unsafe fn configure_scoped_document(
     id: u64,
     settings: *const c_char,

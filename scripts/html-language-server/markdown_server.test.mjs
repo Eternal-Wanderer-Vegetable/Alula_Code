@@ -153,3 +153,167 @@ test('native Markdown symbols, links, definitions and reference sets survive fil
       await rm(fixture, { recursive: true, force: true });
     }
   });
+
+test('native Markdown link edits and diagnostics follow settings, overlays, and disk',
+  { timeout: 20000 }, async t => {
+    const fixture = await mkdtemp(path.join(os.tmpdir(), 'alula-md-links-'));
+    let workerConnection;
+    try {
+      const left = path.join(fixture, 'left');
+      const right = path.join(fixture, 'right');
+      await mkdir(left);
+      await mkdir(right);
+      const note = path.join(left, 'note.md');
+      const other = path.join(right, 'note.md');
+      const target = path.join(left, 'Same File.md');
+      const missing = path.join(left, 'missing.md');
+      const reference = '[manual]: ./Same%20File.md';
+      const text = [
+        '# Current', '', '😀 [file](./Same%20File.md#second)',
+        '[missing](./missing.md)', '[fragment](#no-heading)',
+        '[unbound][unknown]', '[ignored](ignore-this.md)',
+        '[remote](https://127.0.0.1:9/path#absent)', reference,
+        '[jump][manual]', '', '😀 [path](./Sa)', '![img](./Sc)',
+        '[heading](<./Same File.md#Sa>)', '[label][ma]',
+        '[remote-completion](https://127.0.0.1:9/pa)',
+        '[duplicate]: ./Same%20File.md', '[duplicate]: ./Same%20File.md',
+      ].join('\r\n');
+      const source = uri(note);
+      const otherSource = uri(other);
+      await writeFile(target, '\ufeff# Same\r\n# Same\r\n');
+      await writeFile(path.join(right, 'Same File.md'), '# Right Only\r\n');
+      await writeFile(path.join(left, 'Scan Photo.png'), 'image fixture');
+      await writeFile(path.join(right, 'Scratch.md'), '# Wrong root file\r\n');
+      await writeFile(path.join(left, 'Special (left%name.md'), '# Escaped path target\r\n');
+      workerConnection = await start(t, left, [right]);
+      const lsp = workerConnection.connection;
+      const publishes = new Map();
+      lsp.onNotification('textDocument/publishDiagnostics', message => {
+        const history = publishes.get(message.uri) ?? [];
+        history.push(message);
+        publishes.set(message.uri, history);
+      });
+      await open(lsp, note, text);
+      await open(lsp, other, '# Other\r\n[missing](./missing.md)\r\n');
+      const configure = (uri, markdown) => lsp.sendNotification('workspace/didChangeConfiguration',
+        { settings: { uri, markdown } });
+      const completions = (line, character) => lsp.sendRequest('textDocument/completion', {
+        textDocument: { uri: source }, position: { line, character },
+      });
+      const line = index => text.split('\r\n')[index];
+      async function candidate(index, marker, predicate) {
+        const matches = await completions(index, line(index).indexOf(marker) + marker.length);
+        const match = matches.find(predicate);
+        assert.ok(match, JSON.stringify(matches));
+        return match;
+      }
+
+      assert.equal(publishes.size, 0, 'validation is off by default');
+      const pathItem = await candidate(11, './Sa', item => item.label.includes('Same File'));
+      const pathEdit = pathItem.textEdit.replace ?? pathItem.textEdit.range;
+      assert.equal(pathEdit.start.line, 11);
+      assert.ok(pathItem.textEdit.newText.includes('Same%20File'), JSON.stringify(pathItem));
+      assert.equal(pathEdit.start.character, line(11).indexOf('Sa'));
+      const image = await candidate(12, './Sc', item => item.label.includes('Scan Photo'));
+      assert.ok(image.textEdit.newText.includes('Scan%20Photo'));
+      const anchor = await candidate(13, '#Sa', item => item.label === '#same-1');
+      assert.equal(anchor.textEdit.newText, '#same-1');
+      assert.equal(anchor.textEdit.range?.start.character ?? anchor.textEdit.replace.start.character,
+        line(13).indexOf('#Sa'));
+      const referenceItem = await candidate(14, '[ma', item => item.label === 'manual');
+      assert.equal(referenceItem.textEdit.newText, 'manual');
+      assert.deepEqual(await completions(15, line(15).indexOf('/pa') + 3), []);
+      const local = await completions(11, line(11).indexOf('./Sa') + 4);
+      assert.ok(!local.some(item => item.label.includes('Scratch')));
+      await configure(source, { preferredMdPathExtensionStyle: 'removeExtension' });
+      const withoutExtension = await candidate(11, './Sa', item => item.label === 'Same File');
+      assert.equal(withoutExtension.textEdit.newText, 'Same%20File');
+      await configure(source, {});
+      const angleText = text + '\r\n[escaped](<./Sp>)\r\n[encoded](./Sp)\r\n[workspace](##)';
+      await lsp.sendNotification('textDocument/didChange', {
+        textDocument: { uri: source, version: 2 }, contentChanges: [{ text: angleText }],
+      });
+      const special = (await completions(18, '[escaped](<./Sp'.length))
+        .find(item => item.label.includes('Special'));
+      assert.ok(special, 'path containing a parenthesis and literal percent is suggested');
+      assert.equal(special.textEdit.newText, 'Special (left%25name.md');
+      const encoded = (await completions(19, '[encoded](./Sp'.length))
+        .find(item => item.label.includes('Special'));
+      assert.equal(encoded?.textEdit.newText, 'Special%20\\(left%25name.md');
+      const inWorkspace = () => completions(20, '[workspace](##'.length);
+      assert.ok((await inWorkspace()).some(item => item.label === '#right-only'));
+      const missingCandidate = async () => (await completions(3, '[missing](./mi'.length))
+        .some(item => item.label === 'missing.md');
+      assert.equal(await missingCandidate(), false);
+
+      function latest(resource) {
+        return publishes.get(resource)?.at(-1)?.diagnostics ?? [];
+      }
+      async function waitFor(resource, after, predicate) {
+        const started = Date.now();
+        while (Date.now() - started < 4500) {
+          if ((publishes.get(resource)?.length ?? 0) > after && predicate(latest(resource))) return;
+          await new Promise(resolve => setTimeout(resolve, 15));
+        }
+        assert.fail('unexpected diagnostics for ' + resource + ': ' + JSON.stringify(latest(resource)));
+      }
+      const tracked = resource => publishes.get(resource)?.length ?? 0;
+      const options = {
+        'suggest.paths.includeWorkspaceHeaderCompletions': 'never',
+        'validate.enabled': true,
+        'validate.fileLinks.enabled': 'error',
+        'validate.fragmentLinks.enabled': 'warning',
+        'validate.referenceLinks.enabled': 'error',
+        'validate.ignoredLinks': ['ignore-*'],
+      };
+      await configure(source, options);
+      await configure(otherSource, { 'validate.enabled': true, 'validate.fileLinks.enabled': 'ignore' });
+      await waitFor(source, 0, items => items.some(item => item.code === 'link.no-such-file'));
+      await waitFor(otherSource, 0, items => items.length === 0);
+      assert.ok(!(await inWorkspace()).some(item => item.label === '#right-only'));
+      const diagnostic = (code, number) => latest(source)
+        .find(item => item.code === code && item.range.start.line === number);
+      assert.equal(diagnostic('link.no-such-header-in-file', 2)?.severity, 2);
+      assert.equal(diagnostic('link.no-such-file', 3)?.severity, 1);
+      assert.equal(diagnostic('link.no-such-header-in-own-file', 4)?.severity, 2);
+      assert.equal(diagnostic('link.no-such-reference', 5)?.severity, 1);
+      assert.ok(!latest(source).some(item => [6, 7].includes(item.range.start.line)), JSON.stringify(latest(source)));
+      assert.ok(latest(source).some(item => item.code === 'link.duplicate-definition'));
+
+      let before = tracked(source);
+      await writeFile(missing, '# Found\r\n');
+      await configure(source, { refresh: true });
+      await waitFor(source, before, items => !items.some(item =>
+        item.code === 'link.no-such-file' && item.range.start.line === 3));
+      assert.equal(await missingCandidate(), true);
+      const otherBefore = tracked(otherSource);
+      await configure(otherSource, { 'validate.enabled': true, 'validate.fileLinks.enabled': 'warning' });
+      await waitFor(otherSource, otherBefore,
+        items => items.some(item => item.code === 'link.no-such-file' && item.severity === 2));
+      await configure(otherSource, { 'validate.enabled': true, 'validate.fileLinks.enabled': 'ignore' });
+
+      before = tracked(source);
+      await open(lsp, target, '# Second\r\n# Same\r\n# Same\r\n');
+      await waitFor(source, before, items => !items.some(item =>
+        item.code === 'link.no-such-header-in-file' && item.range.start.line === 2));
+      assert.match((await candidate(13, '#Sa', item => item.label === '#same-1')).textEdit.newText, /same-1/);
+
+      before = tracked(source);
+      await rm(missing);
+      await configure(source, { ...options, 'validate.fileLinks.enabled': 'warning' });
+      await waitFor(source, before, items => items.some(item =>
+        item.code === 'link.no-such-file' && item.range.start.line === 3 && item.severity === 2));
+      assert.equal(await missingCandidate(), false);
+      await configure(source, { ...options, 'suggest.paths.enabled': false });
+      assert.deepEqual(await completions(11, line(11).indexOf('./Sa') + 4), []);
+      assert.deepEqual(latest(otherSource), []);
+
+      before = tracked(source);
+      await configure(source, {});
+      await waitFor(source, before, items => items.length === 0);
+      assert.ok((await completions(11, line(11).indexOf('./Sa') + 4)).length > 0);
+    } finally {
+      if (workerConnection) await workerConnection.close();
+      await rm(fixture, { recursive: true, force: true });
+    }
+  });
