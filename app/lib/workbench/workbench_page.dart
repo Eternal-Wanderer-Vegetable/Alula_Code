@@ -256,6 +256,7 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
+part 'workbench_markdown_links.dart';
 part 'workbench_document_links.dart';
 part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
@@ -20187,6 +20188,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _configureHtmlDocuments();
       _configureStylesheetDocuments();
       _configureJsonDocuments();
+      _configureMarkdownDocuments();
       final active = _active;
       if (rootsChanged &&
           active != null &&
@@ -23333,6 +23335,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _configureHtmlDocuments();
     _configureStylesheetDocuments();
     _configureJsonDocuments();
+    _configureMarkdownDocuments();
     _htmlEditing.refresh(_active);
     _scheduleLanguageDetection(_active);
     _applyZenConfiguration();
@@ -30346,6 +30349,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (root.html) _configureHtmlDocument(doc, force: true);
       if (root.stylesheet) _configureStylesheetDocument(doc, force: true);
       if (root.jsonLanguage) _configureJsonDocument(doc, force: true);
+      if (root.markdown) _configureMarkdownDocument(doc, force: true);
       _scheduleSyntaxRefresh(doc.id);
       _updateLanguageServicePolling();
       return true;
@@ -32327,6 +32331,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     int languageGeneration,
     CompletionCommand command,
   ) async {
+    final root = doc._shared.lspRoot;
+    if (root?.markdown == true &&
+        command.name == 'editor.action.triggerSuggest' &&
+        command.arguments.isEmpty) {
+      final session = _languageSessions[root];
+      final uri = doc.uri;
+      // Let the current completion transaction finish before opening its
+      // folder's suggestions at the resulting caret.
+      await Future<void>.value();
+      if (mounted &&
+          !_disposing &&
+          identical(_active, doc) &&
+          doc.uri == uri &&
+          doc._shared.lspRoot == root &&
+          doc.doc.version == version &&
+          session != null &&
+          identical(_languageSessions[root], session)) {
+        await _requestCompletion();
+      }
+      return;
+    }
     try {
       final executed = await doc.doc.core.lsp.executeCompletionCommand(
         doc.id,
@@ -45064,6 +45089,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     await _checkExternalChanges(affects: changes.affects);
     _typescript._diagnostics.schedule(root, force: true);
+    if (mounted && !_disposing && _workspaceRoots.paths.contains(root)) {
+      _refreshMarkdownLinks();
+    }
   }
 
   /// Reload affected listings and keep cached nodes and their expanded state.

@@ -1178,6 +1178,10 @@ class AlulaFfi {
   late final _jsonConfigure = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
       Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_json_configure');
+  late final _markdownConfigure = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>)>(
+      'alula_lsp_markdown_configure');
   late final _documentLinks = lib.lookupFunction<
       Pointer<Utf8> Function(Uint64, Uint64),
       Pointer<Utf8> Function(int, int)>('alula_lsp_document_links');
@@ -1225,6 +1229,9 @@ class AlulaFfi {
 
   String jsonConfigureJson(int id, String settings) =>
       _scopedConfigureJson(_jsonConfigure, id, settings);
+
+  String markdownConfigureJson(int id, String settings) =>
+      _scopedConfigureJson(_markdownConfigure, id, settings);
 
   String _scopedConfigureJson(
     Pointer<Utf8> Function(int, Pointer<Utf8>) call,
