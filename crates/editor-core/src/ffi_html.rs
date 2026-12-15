@@ -136,8 +136,14 @@ unsafe fn configure_scoped_document(
     section: &str,
 ) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
+        // The JSON profile schema can contain the complete desktop setting catalog.
+        let maximum_bytes = if section == "json" {
+            2 * 1024 * 1024
+        } else {
+            64 * 1024
+        };
         let settings = match read_c_str(settings) {
-            Ok(settings) if settings.len() <= 64 * 1024 => settings,
+            Ok(settings) if settings.len() <= maximum_bytes => settings,
             Ok(_) => {
                 return err_json(
                     "InvalidArgument",
