@@ -46,12 +46,16 @@ class PasteAsOption {
     required this.kind,
     required this.label,
     required this.text,
+    this.selectionTexts,
+    this.preferByDefault = false,
   });
 
   final String id;
   final String kind;
   final String label;
   final String text;
+  final List<String>? selectionTexts;
+  final bool preferByDefault;
 }
 
 /// Produces bounded built-in Paste As edits from clipboard MIME snapshots.
@@ -64,8 +68,9 @@ List<PasteAsOption> buildPasteAsOptions({
   required String? workspaceRoot,
   String? Function(String uri)? workspaceRootForResource,
   List<String> preferences = const [],
+  List<PasteAsOption> languageOptions = const [],
 }) {
-  final options = <PasteAsOption>[];
+  final options = <PasteAsOption>[...languageOptions];
   final uris = parsePasteAsUriList(uriList);
   if (uris.isNotEmpty) {
     final fileUriCount = uris.where((uri) => uri.scheme == 'file').length;
@@ -78,7 +83,8 @@ List<PasteAsOption> buildPasteAsOptions({
           : (uris.length > 1 ? 'Insert Paths' : 'Insert Path'),
       text: uris.map(_absoluteUriText).join(' '),
     ));
-    final relative = _relativeUris(uris, workspaceRoot, workspaceRootForResource);
+    final relative =
+        _relativeUris(uris, workspaceRoot, workspaceRootForResource);
     if (relative.isNotEmpty) {
       options.add(PasteAsOption(
         id: 'relativeUri',
@@ -109,7 +115,13 @@ List<PasteAsOption> buildPasteAsOptions({
     ));
   }
 
-  const defaultOrder = ['text', 'uri', 'relativeUri', 'html'];
+  final defaultOrder = [
+    'text',
+    'uri',
+    'relativeUri',
+    'html',
+    ...languageOptions.map((option) => option.id),
+  ];
   final preferenceOrder = preferences.take(16).toList(growable: false);
   int preferenceIndex(PasteAsOption option) {
     for (var index = 0; index < preferenceOrder.length; index++) {
@@ -125,6 +137,9 @@ List<PasteAsOption> buildPasteAsOptions({
     ..sort((a, b) {
       final byPreference = preferenceIndex(a).compareTo(preferenceIndex(b));
       if (byPreference != 0) return byPreference;
+      if (a.preferByDefault != b.preferByDefault) {
+        return a.preferByDefault ? -1 : 1;
+      }
       return defaultOrder.indexOf(a.id).compareTo(defaultOrder.indexOf(b.id));
     });
   return List.unmodifiable(ordered);
@@ -164,7 +179,8 @@ List<String> _relativeUris(
   final result = <String>[];
   for (final uri in uris) {
     if (uri.scheme != 'file') continue;
-    final root = workspaceRootForResource?.call(uri.toString()) ?? workspaceRoot;
+    final root =
+        workspaceRootForResource?.call(uri.toString()) ?? workspaceRoot;
     if (root == null || root.isEmpty) continue;
     final normalizedRoot = _normalizePath(Directory(root).absolute.path);
     final rootPrefix =
