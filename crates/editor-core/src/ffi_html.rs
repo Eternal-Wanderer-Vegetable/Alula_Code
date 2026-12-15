@@ -79,7 +79,7 @@ pub unsafe extern "C" fn alula_lsp_php_workspace(
     scoped_workspace_action(id, root, request, ServiceFamily::Php)
 }
 
-unsafe fn scoped_workspace_action(
+pub(super) unsafe fn scoped_workspace_action(
     id: u64,
     root: *const c_char,
     request: *const c_char,

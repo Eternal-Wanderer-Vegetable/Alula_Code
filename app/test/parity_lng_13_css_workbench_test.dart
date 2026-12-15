@@ -38,6 +38,7 @@ void main() {
           ..writeAsStringSync(content);
     File json(String relative, Object content) =>
         write(relative, jsonEncode(content));
+    json('profile/settings.json', {'emmet.showExpandedAbbreviation': 'never'});
     Map<String, Object> custom(String property, String value) => {
           'version': 1.1,
           'properties': [

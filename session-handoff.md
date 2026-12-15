@@ -4,6 +4,12 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 LNG-17 的 #454 接通固定版 Emmet 缩写、建议、命令与 Tab，ABI 110。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-emmet.md)
+
+- 入口为 scripts/html-language-server/emmet_engine.mjs、emmet_server.mjs、app/lib/workbench/workbench_emmet.dart 和 crates/editor-core/src/ffi_emmet.rs。
+- macOS 原生桌面、ARM64 实机与同负载 Release 窗口内存待复验。
+- #453 已由 [PR #543](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/543) 合入并关闭。
+
 P08 LNG-16 的 #453 接通 PHP CLI 语法验证，ABI 109。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-16-lint.md)
 
 - 入口为 app/lib/workbench/workbench_php_lint.dart、app/lib/bridge/alula_php_lint.dart、crates/editor-core/src/ffi_php_lint.rs 和 php_validation.rs。
@@ -1905,6 +1911,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #454 的关联 PR 与同一提交的检查。按用户约定在 #454 合入后暂停本批目标。恢复后从最新 main 读取 #455 的依赖与验收。
 
 - 核对 #453 的关联 PR、提交检查及合入。等 #453 关闭后从最新 main 读取 #454 的依赖、固定版 Emmet 贡献与验收要求。
 

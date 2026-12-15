@@ -32,10 +32,11 @@ part 'alula_tsserver_organize_imports.dart';
 part 'alula_tsserver_rename.dart';
 part 'alula_html.dart';
 part 'alula_php_lint.dart';
+part 'alula_emmet.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 109;
+const int expectedAbiVersion = 110;
 
 enum WorkspaceLspFamily { standard, html, stylesheet, json, markdown, php }
 

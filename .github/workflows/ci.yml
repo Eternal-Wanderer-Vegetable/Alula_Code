@@ -58,12 +58,12 @@ jobs:
           cargo test -p editor-core --test p08_tsserver -- --ignored
       - name: Pinned HTML language service
         run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
-      - name: JSON schema, Markdown and PHP protocols
+      - name: JSON schema, Markdown, PHP and Emmet protocols
         shell: bash
         run: |
           runtime=app/native/tsserver/node
           if [[ "$RUNNER_OS" == Windows ]]; then runtime+=.exe; fi
-          "$runtime" --test scripts/html-language-server/json_remote_schema.test.mjs scripts/html-language-server/configuration_schemas.test.mjs scripts/html-language-server/markdown_server.test.mjs scripts/html-language-server/php_server.test.mjs
+          "$runtime" --test scripts/html-language-server/json_remote_schema.test.mjs scripts/html-language-server/configuration_schemas.test.mjs scripts/html-language-server/markdown_server.test.mjs scripts/html-language-server/php_server.test.mjs scripts/html-language-server/emmet_engine.test.mjs
       - name: Real native HTML, stylesheet, and JSON protocols
         run: cargo test -p editor-core --test p08_html_service --test p08_stylesheet_service --test p08_json_service -- --ignored
       - name: Repeat async LSP workspace shutdown fixture on Windows
