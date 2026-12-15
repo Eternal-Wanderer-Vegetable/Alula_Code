@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
@@ -14,11 +15,18 @@ if (process.argv[2] === '--verify') {
   process.exit(0);
 }
 
+// Windows holds a process's working directory open. Resolve workspace files
+// from the initialized root without holding a settings or workspace folder.
+if (process.platform === 'win32') {
+  process.chdir(fileURLToPath(new URL('.', import.meta.url)));
+}
+
 const connection = createConnection(process.stdin, process.stdout);
 const documents = new TextDocuments(TextDocument);
 const defaultSettings = Object.freeze({});
 const maximumCachedSchemaResources = 128;
 const settingsByDocument = new Map();
+const configurationServices = new Map();
 const models = new Map();
 const pendingValidation = new Map();
 const queuedValidation = new Set();
@@ -165,6 +173,7 @@ function parsedDocument(doc, service) {
 
 function prepareSchema(doc, service) {
   const model = parsedDocument(doc, service);
+  if (service !== provider.service) return model;
   const ids = service.getLanguageStatus(doc, model).schemas;
   const resource = ids.length > 1 ? doc.uri : ids[0];
   const newResource = resource && !provider.resources.has(resource);
@@ -193,7 +202,7 @@ function documentState(uri) {
     document,
     settings,
     version,
-    service: provider.service,
+    service: configurationServices.get(settings.configurationKey) ?? provider.service,
     current: () => documents.get(uri) === document && document.version === version &&
       revision === generation && (settingsByDocument.get(uri) ?? defaultSettings) === settings,
   };
@@ -213,16 +222,43 @@ function scheduleValidation(doc) {
   pendingValidation.set(doc.uri, timer);
 }
 
+function configurationKey(configuration) {
+  const { key, uri, schema } = configuration ?? {};
+  if (typeof key !== 'string' || key.length > 128 ||
+    typeof uri !== 'string' || !uri.startsWith('vscode://schemas/') ||
+    !schema || typeof schema !== 'object' || Array.isArray(schema)) return undefined;
+  // Windows sharing a root can observe the same profile revision at different times.
+  const digest = createHash('sha256').update(JSON.stringify([uri, schema])).digest('hex');
+  const identity = key + ':' + digest;
+  if (!configurationServices.has(identity)) {
+    const service = getLanguageService({ clientCapabilities: capabilities });
+    service.configure({
+      validate: true, allowComments: true,
+      schemas: [{ uri, fileMatch: ['*'], schema }],
+    });
+    configurationServices.set(identity, service);
+  }
+  return identity;
+}
+
+function pruneConfigurationServices() {
+  const active = new Set([...settingsByDocument.values()].map(settings => settings.configurationKey));
+  for (const key of configurationServices.keys()) {
+    if (!active.has(key)) configurationServices.delete(key);
+  }
+}
+
 async function validate(uri) {
   const state = documentState(uri);
   if (!state) return;
   const { document, settings, service, version } = state;
   const jsonc = document.languageId === 'jsonc';
+  const settingsSchema = settings.configurationKey !== undefined;
   let diagnostics = settings.validate === false || document.getText().length === 0
     ? []
     : await service.doValidation(document, prepareSchema(document, service), {
-      comments: jsonc ? 'ignore' : 'error',
-      trailingCommas: jsonc ? 'warning' : 'error',
+      comments: jsonc || settingsSchema ? 'ignore' : 'error',
+      trailingCommas: settingsSchema ? 'ignore' : jsonc ? 'warning' : 'error',
     });
   if (!state.current()) return;
   if (settings.remoteSchemas?.enabled === false) {
@@ -238,9 +274,11 @@ connection.onDidChangeConfiguration(({ settings }) => {
   const document = typeof settings?.uri === 'string' ? documents.get(settings.uri) : undefined;
   if (!document) return;
   const previous = provider;
-  const configuration = settings.json ?? defaultSettings;
-  settingsByDocument.set(document.uri, configuration);
-  configureSchemas(configuration);
+  const { configurationSchema, ...configuration } = settings.json ?? defaultSettings;
+  const key = configurationKey(configurationSchema);
+  settingsByDocument.set(document.uri, { ...configuration, configurationKey: key });
+  pruneConfigurationServices();
+  if (!key) configureSchemas(configuration);
   if (provider === previous) scheduleValidation(document);
   else for (const doc of documents.all()) scheduleValidation(doc);
 });
@@ -257,6 +295,7 @@ documents.onDidClose(({ document }) => {
   clearTimeout(pendingValidation.get(uri));
   pendingValidation.delete(uri);
   settingsByDocument.delete(uri);
+  pruneConfigurationServices();
   models.delete(uri);
   if (published.delete(uri)) void connection.sendDiagnostics({ uri, diagnostics: [] });
   if (documents.all().length === 0) {
@@ -321,6 +360,7 @@ connection.onShutdown(() => {
   for (const timer of pendingValidation.values()) clearTimeout(timer);
   pendingValidation.clear();
   settingsByDocument.clear();
+  configurationServices.clear();
   models.clear();
   published.clear();
 });

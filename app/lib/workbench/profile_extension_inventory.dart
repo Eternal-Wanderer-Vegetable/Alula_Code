@@ -29,6 +29,7 @@ class ProfileExtensionInstallation {
     this.defaultApplicationScoped = false,
     List<_SnippetContribution> snippets = const [],
     this.productIconThemes = const [],
+    this.configuration = const {},
     this.root,
   }) : _snippets = snippets;
 
@@ -42,6 +43,7 @@ class ProfileExtensionInstallation {
   final bool defaultApplicationScoped;
   final List<_SnippetContribution> _snippets;
   final List<ProductIconThemeContribution> productIconThemes;
+  final Map<String, Map<String, Object?>> configuration;
   final String? root;
 
   bool get canShare => !bundled && !defaultApplicationScoped;
@@ -188,8 +190,57 @@ List<ProductIconThemeContribution> _productIconThemes(String root, Object? contr
   return themes;
 }
 
+Future<Map<String, Map<String, Object?>>> readLocalExtensionConfiguration(
+    String directory, ProfileExtensionState state) {
+  final selected = {
+    for (final id in state.ids)
+      if (!pinnedBuiltinExtensionVersions.containsKey(id) &&
+          state.isEnabled(id))
+        id: state.selection(id)?.version,
+  };
+  if (selected.isEmpty) return Future.value(const {});
+  return Isolate.run(() async {
+    final settings = <String, Map<String, Object?>>{};
+    var remainingBytes = _manifestLimit;
+    for (final extension in await _readLocalExtensions(directory,
+        configurationSelections: selected)) {
+      for (final MapEntry(:key, :value) in extension.configuration.entries) {
+        if (settings.length == 256) return settings;
+        if (settings.containsKey(key)) continue;
+        final size = utf8.encode(jsonEncode({key: value})).length;
+        if (size > remainingBytes) continue;
+        settings[key] = value;
+        remainingBytes -= size;
+      }
+    }
+    return settings;
+  });
+}
+
+Map<String, Map<String, Object?>> _configurationProperties(Object? value) {
+  final nodes = value is List ? value.take(32) : [value];
+  final settings = <String, Map<String, Object?>>{};
+  for (final node in nodes) {
+    if (node is! Map || node['properties'] is! Map) continue;
+    for (final MapEntry(:key, :value) in (node['properties'] as Map).entries) {
+      if (settings.length == 128) return settings;
+      if (key is! String ||
+          key.isEmpty ||
+          key.length > 256 ||
+          key.startsWith('[') ||
+          key == r'$schema' ||
+          value is! Map<String, Object?>) {
+        continue;
+      }
+      settings.putIfAbsent(key, () => {'scope': 'window', ...value});
+    }
+  }
+  return settings;
+}
+
 Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
-    String directory) async {
+    String directory,
+    {Map<String, String?> configurationSelections = const {}}) async {
   final root = Directory(directory);
   final installations = <String, ProfileExtensionInstallation>{};
   if (!await root.exists()) return const [];
@@ -242,6 +293,12 @@ Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
             local,
             contributions is Map ? contributions['productIconThemes'] : null,
           );
+          final configuration =
+              contributions is Map ? contributions['configuration'] : null;
+          final selectedVersion = configurationSelections[id];
+          final includeConfiguration =
+              configurationSelections.containsKey(id) &&
+                  (selectedVersion == null || selectedVersion == version);
           final displayName = manifest['displayName'];
           final applicationScoped = contributions is Map &&
               contributions['localizations'] is List &&
@@ -252,10 +309,16 @@ Future<List<ProfileExtensionInstallation>> _readLocalExtensions(
             displayName: displayName is String && displayName.length <= 256
                 ? displayName
                 : null,
-            available: snippets.isNotEmpty || productIcons.isNotEmpty,
+            available: snippets.isNotEmpty ||
+                productIcons.isNotEmpty ||
+                configuration is Map ||
+                configuration is List,
             defaultApplicationScoped: applicationScoped,
             snippets: snippets,
             productIconThemes: productIcons,
+            configuration: includeConfiguration
+                ? _configurationProperties(configuration)
+                : const {},
             root: local,
           );
           // A deterministic result if more than one folder claims the same ID.

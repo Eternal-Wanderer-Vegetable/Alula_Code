@@ -16,6 +16,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'helpers/file_paths.dart';
+
 const _defaults = 'workbench.action.openRawDefaultSettings';
 const _user = 'workbench.action.openSettingsJson';
 const _workspace = 'workbench.action.openWorkspaceSettingsFile';
@@ -502,7 +504,7 @@ class _Fixture {
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-      directory.deleteSync(recursive: true);
+      await tester.runAsync(() => deleteWatchedFixture(directory));
     });
   }
 

@@ -1495,6 +1495,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _settingsDiagnosticsCache = Expando<({
     int version,
     SettingsDocumentScope scope,
+    int schemaRevision,
     Set<String> sharedProfileKeys,
     List<Map<String, Object?>> markers,
   })>();
@@ -24746,6 +24747,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       profiles.updateCurrent(profile);
       if (nameChanged) setState(() {});
       widget.keybindingsStore.updateProfile(profile);
+      if (_allDocs.any((doc) => _settingsDocumentScope(doc) != null)) {
+        unawaited(_refreshJsonSettingsCatalog());
+      }
       final settingsChanged = !_pathsEqual(previousSettings, _userSettingsPath);
       final keysChanged = !_pathsEqual(previousKeys, _userKeybindingsPath);
       final snippetsChanged = !_pathsEqual(previousSnippets, _userSnippetsDirectory);
@@ -29563,6 +29567,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       welcome.index--;
     }
     owner.docs.remove(doc);
+    final languageRoot = doc._shared.lspRoot;
+    if (isLastView && languageRoot?.jsonLanguage == true &&
+        !_workspaceRoots.paths.contains(languageRoot!.path) &&
+        !_allDocs.any((candidate) => _languageRootFor(candidate) == languageRoot)) {
+      _retireLanguageService(languageRoot);
+    }
     final recentInput = wasActive ? owner.recentDocIds.firstOrNull : null;
     final nextWelcome = wasActive && welcome != null &&
             (recentInput == welcome.id || owner.docs.isEmpty)
@@ -30149,7 +30159,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _ => null,
     };
     if (family == null) return null;
-    final root = containingWorkspaceRoot(_workspaceRoots, path);
+    final root = containingWorkspaceRoot(_workspaceRoots, path) ??
+        (family == WorkspaceLspFamily.json && _settingsDocumentScope(doc) != null
+            ? _workspaceRoot ?? p.dirname(path)
+            : null);
     return root == null || _unavailableWorkspaceRoots.contains(root)
         ? null
         : (path: root, family: family);
@@ -30200,7 +30213,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted ||
         _disposing ||
         _closingWorkbenchWindow ||
-        !_workspaceRoots.paths.contains(root.path) ||
+        (!_workspaceRoots.paths.contains(root.path) &&
+            !(root.jsonLanguage && doc != null && _settingsDocumentScope(doc) != null)) ||
         (doc != null && _languageRootFor(doc) != root) ||
         !_languageServicesTrusted) {
       return;
@@ -30248,7 +30262,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       if (!attached ||
           !_languageServicesTrusted ||
-          !_workspaceRoots.paths.contains(root.path) ||
+          (!_workspaceRoots.paths.contains(root.path) &&
+              !(root.jsonLanguage && doc != null && _settingsDocumentScope(doc) != null)) ||
           (doc != null &&
               !_allDocs.any((candidate) => _languageRootFor(candidate) == root))) {
         _retireLanguageService(root);
@@ -30707,19 +30722,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final counts = unopened?.openCounts ??
         ProblemsStatusCounts.fromDiagnostics(diagnostics);
     final unopenedCounts = unopened?.counts ?? const ProblemsStatusCounts();
+    const settingValueCodes = {'syntax', 'type', 'enum', 'range', 'pattern'};
+    Object diagnosticRange(Map<String, Object?> diagnostic) => (
+      diagnostic['_documentId'],
+      diagnostic['documentVersion'],
+      diagnostic['line'],
+      diagnostic['character'],
+      diagnostic['endLine'],
+      diagnostic['endCharacter'],
+    );
+    final localRanges = {
+      for (final diagnostic in _localSettingsDiagnostics)
+        if (settingValueCodes.contains(diagnostic['code'])) diagnosticRange(diagnostic),
+    };
+    final overlaps = <Map<String, Object?>>[];
     final snapshotChanged = _unopenedProblemsSummary?.snapshot != unopened?.snapshot;
     _lspDiagnostics
       ..clear()
-      ..addAll(diagnostics);
+      ..addAll(diagnostics.where((diagnostic) {
+        if (!localRanges.contains(diagnosticRange(diagnostic))) return true;
+        overlaps.add(diagnostic);
+        return false;
+      }));
     _unopenedProblemsSummary = unopened;
     if (resetNavigation) {
       _pendingProblemsOpen = null;
       _collapsedUnopenedProblemGroups.clear();
     }
+    final duplicates = ProblemsStatusCounts.fromDiagnostics(overlaps);
     _lspProblemsStatusCounts = ProblemsStatusCounts(
-      errors: counts.errors + unopenedCounts.errors,
-      warnings: counts.warnings + unopenedCounts.warnings,
-      infos: counts.infos + unopenedCounts.infos,
+      errors: counts.errors + unopenedCounts.errors - duplicates.errors,
+      warnings: counts.warnings + unopenedCounts.warnings - duplicates.warnings,
+      infos: counts.infos + unopenedCounts.infos - duplicates.infos,
     );
     for (final doc in _allDocs) {
       if (doc.isDirty &&
@@ -31003,7 +31037,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     for (final root in _workspaceRoots.paths) {
       if (_pathsEqual(path, p.join(root, '.vscode', 'settings.json'))) {
-        return _workspaceRoots.isUntitled
+        return _workspaceRoots.isUntitled || _workspaceFile != null
             ? SettingsDocumentScope.folder
             : SettingsDocumentScope.workspace;
       }
@@ -31018,6 +31052,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _settingsSchemaDidChange() {
+    if (mounted && !_disposing) setState(() {});
+  }
+
   List<Map<String, Object?>> _settingsDiagnosticsFor(OpenDoc doc) {
     final scope = _settingsDocumentScope(doc);
     final window = doc.inputWindow;
@@ -31029,18 +31067,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             !_pathsEqual(doc.path!, _defaultProfileSettingsPath)
         ? _currentExplorerSettings.sharedProfileKeys
         : const <String>{};
+    final catalog = _jsonSettingsCatalog;
+    final schemaRevision = catalog.profile == _activeProfileId ? catalog.revision : -1;
     final cached = _settingsDiagnosticsCache[doc.doc];
     if (cached != null &&
         cached.version == window.version &&
         cached.scope == scope &&
+        cached.schemaRevision == schemaRevision &&
         setEquals(cached.sharedProfileKeys, sharedProfileKeys)) {
       return cached.markers;
     }
     if (window.pendingText != null) return const [];
     final snapshot = doc.doc.resync();
-    final schema = SettingsJsonSchema(
+    final schema = _projectedSettingsSchema(
       scope,
-      ConfigurationDefaults.current,
       sharedProfileKeys: sharedProfileKeys,
     );
     final markers = schema.diagnostics(snapshot.content).map((marker) {
@@ -31067,6 +31107,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         (
           version: snapshot.version,
           scope: scope,
+          schemaRevision: schemaRevision,
           sharedProfileKeys: sharedProfileKeys,
           markers: markers,
         );
@@ -31085,8 +31126,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final snapshot = doc.doc.resync();
     final selection = doc.selection;
     if (!selection.isValid || !selection.isCollapsed) return;
-    final completions = SettingsJsonSchema(scope, ConfigurationDefaults.current)
-        .complete(snapshot.content, selection.extentOffset);
+    final profile = _activeProfileId;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        isCurrent() &&
+        _activeProfileId == profile &&
+        doc.doc.version == snapshot.version &&
+        doc.selection == selection &&
+        _settingsDocumentScope(doc) == scope &&
+        doc.inputWindow.pendingText == null;
+    final schemaRevision = _jsonSettingsCatalog.revision;
+    bool schemaCurrent() =>
+        current() && schemaRevision == _jsonSettingsCatalog.revision;
+    final caret = selection.extentOffset;
+    final local = _projectedSettingsSchema(scope).complete(snapshot.content, caret);
+    final completions = local.isNotEmpty
+        ? local
+        : await _nativeSettingsCompletions(doc, snapshot.version, caret, schemaCurrent);
+    if (!schemaCurrent() || !pickerContext.mounted) return;
     SettingsCompletion? picked;
     await QuickInput.show(
       pickerContext,
@@ -31100,10 +31158,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       emptyMessage: '当前位置没有设置补全',
     );
     final item = picked;
-    if (item == null || !mounted || !isCurrent() ||
-        doc.doc.version != snapshot.version || doc.selection != selection ||
-        _settingsDocumentScope(doc) != scope ||
-        doc.inputWindow.pendingText != null) {
+    if (item == null || !schemaCurrent()) {
       return;
     }
 

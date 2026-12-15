@@ -50,14 +50,25 @@ const _workspaceProperties = <String, _Schema>{
 
 class SettingsJsonSchema {
   const SettingsJsonSchema(this.scope, this.defaults,
-      {this.sharedProfileKeys = const {}});
+      {this.sharedProfileKeys = const {}, this.contributed = const {}});
 
   final SettingsDocumentScope scope;
   final ConfigurationDefaults defaults;
   final Set<String> sharedProfileKeys;
+  final Map<String, Map<String, Object?>> contributed;
+
+  Iterable<String> get _keys => defaults.keys.followedBy(
+      contributed.keys.where((key) => defaults.lookup(key) == null));
+
+  ConfigurationSetting? _lookup(String key) =>
+      defaults.lookup(key) ??
+      (switch (contributed[key]) {
+        final schema? => (type: schema['type'], value: schema['default']),
+        null => null,
+      });
 
   String? _scopeError(String key, {required bool override}) {
-    final scopeName = settingSchema(key)['scope'];
+    final scopeName = _schemaFor(key)['scope'];
     if (override && scopeName != 'language-overridable') {
       return '此设置未注册为语言覆盖设置。';
     }
@@ -71,7 +82,119 @@ class SettingsJsonSchema {
     };
   }
 
-  _Schema _schemaFor(String key) => settingSchema(key);
+  _Schema _schemaFor(String key) => defaults.lookup(key) != null
+      ? settingSchema(key)
+      : contributed[key] ?? const {};
+
+  Map<String, Object?> nativeSchema() {
+    Map<String, Object?> properties({bool override = false}) => {
+          for (final key in _keys)
+            if (!_overrideKey.hasMatch(key) &&
+                _scopeError(key, override: override) == null)
+              key: _nativeSetting(key),
+        };
+    final settings = {
+      'type': 'object',
+      'properties': {
+        ...properties(),
+        for (final key in defaults.keys.where(_overrideKey.hasMatch))
+          key: {r'$ref': '#/definitions/languageOverrides'},
+      },
+      'patternProperties': {
+        _overrideKey.pattern: {r'$ref': '#/definitions/languageOverrides'},
+      },
+    };
+    final definitions = {
+      'languageOverrides': {
+        'type': 'object',
+        'properties': properties(override: true)
+      },
+    };
+    if (scope != SettingsDocumentScope.workspaceFile) {
+      return {
+        ...settings,
+        'definitions': definitions,
+        'allowComments': true,
+        'allowTrailingCommas': true,
+      };
+    }
+    const stringArray = {
+      'type': 'array',
+      'items': {'type': 'string'}
+    };
+    return {
+      'type': 'object',
+      'allowComments': true,
+      'allowTrailingCommas': true,
+      'definitions': definitions,
+      'required': ['folders'],
+      'properties': {
+        ..._workspaceProperties,
+        'folders': {
+          'type': 'array',
+          'uniqueItems': true,
+          'items': {
+            'type': 'object',
+            'properties': {
+              'path': {'type': 'string'},
+              'uri': {'type': 'string'},
+              'name': {'type': 'string'},
+            },
+            'oneOf': [
+              {
+                'required': ['path']
+              },
+              {
+                'required': ['uri']
+              },
+            ],
+          },
+        },
+        'settings': settings,
+        'extensions': {
+          'type': 'object',
+          'properties': {
+            'recommendations': stringArray,
+            'unwantedRecommendations': stringArray,
+          },
+        },
+        'tasks': {
+          ..._workspaceProperties['tasks']!,
+          'properties': {
+            'version': {'type': 'string'},
+            'tasks': {
+              'type': 'array',
+              'items': {'type': 'object'}
+            },
+          },
+        },
+        'launch': {
+          ..._workspaceProperties['launch']!,
+          'properties': {
+            'configurations': {
+              'type': 'array',
+              'items': {'type': 'object'}
+            },
+            'compounds': {
+              'type': 'array',
+              'items': {'type': 'object'}
+            },
+          },
+        },
+      },
+    };
+  }
+
+  _Schema _nativeSetting(String key) {
+    final metadata = _schemaFor(key);
+    final entry = _lookup(key)!;
+    return {
+      ...metadata,
+      if (entry.type != null) 'type': entry.type,
+      'default': entry.value,
+      if (metadata.containsKey('deprecationMessage')) 'doNotSuggest': true,
+    }..remove('deprecationMessage');
+  }
 
   List<SettingsDiagnostic> diagnostics(String source) {
     if (source.length > settingsJsonMaxLength) return const [];
@@ -130,7 +253,7 @@ class SettingsJsonSchema {
           }
           continue;
         }
-        final entry = defaults.lookup(key);
+        final entry = _lookup(key);
         if (entry == null || _overrideKey.hasMatch(key)) {
           report('unknown', '未知配置项 $key', 4, property.key.start, value.end);
           continue;
@@ -293,7 +416,7 @@ class SettingsJsonSchema {
 
     final keys = workspaceRoot
         ? _workspaceProperties.keys
-        : defaults.keys.where((key) => _overrideKey.hasMatch(key)
+        : _keys.where((key) => _overrideKey.hasMatch(key)
             ? !override
             : _scopeError(key, override: override) == null &&
                 _schemaFor(key)['deprecationMessage'] == null);
@@ -308,7 +431,7 @@ class SettingsJsonSchema {
       final value = switch ((workspaceRoot, _overrideKey.hasMatch(key))) {
         (true, _) => _workspaceProperties[key]?['default'],
         (false, true) => const <String, Object?>{},
-        (false, false) => defaults.lookup(key)?.value,
+        (false, false) => _lookup(key)?.value,
       };
       final valueText = jsonEncode(value);
       final before = wrap
@@ -345,7 +468,7 @@ class SettingsJsonSchema {
         value != null && (value.kind == '{' || value.kind == '[')) {
       return const [];
     }
-    final entry = defaults.lookup(key);
+    final entry = _lookup(key);
     if (!workspaceRoot &&
         (entry == null || _scopeError(key, override: override) != null)) {
       return const [];

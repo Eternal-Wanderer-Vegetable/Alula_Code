@@ -1,9 +1,140 @@
 part of 'workbench_page.dart';
 
 final _jsonResourceSettings = Expando<String>();
+final _jsonSettingsCatalogs = Expando<_JsonSettingsCatalog>();
 const _jsonSchemaCacheSlots = 64;
 
+class _JsonSettingsCatalog {
+  String? profile;
+  int revision = 0;
+  String encoded = '{}';
+  Map<String, Map<String, Object?>> contributed = const {};
+  final projections = <SettingsDocumentScope, Map<String, Object?>>{};
+  Future<void>? pending;
+  String? pendingProfile;
+}
+
 extension _WorkbenchJson on _WorkbenchPageState {
+  _JsonSettingsCatalog get _jsonSettingsCatalog =>
+      _jsonSettingsCatalogs[this] ??= _JsonSettingsCatalog();
+
+  SettingsJsonSchema _projectedSettingsSchema(SettingsDocumentScope scope,
+      {Set<String> sharedProfileKeys = const {}}) {
+    final catalog = _jsonSettingsCatalog;
+    return SettingsJsonSchema(
+      scope,
+      ConfigurationDefaults.current,
+      sharedProfileKeys: sharedProfileKeys,
+      contributed:
+          catalog.profile == _activeProfileId ? catalog.contributed : const {},
+    );
+  }
+
+  Future<void> _refreshJsonSettingsCatalog() {
+    final catalog = _jsonSettingsCatalog;
+    final profile = _activeProfileId;
+    if (catalog.pendingProfile == profile && catalog.pending != null) {
+      return catalog.pending!;
+    }
+    catalog.pendingProfile = profile;
+    final future = () async {
+      final extensions = await _snippetExtensionState();
+      final contributed = await readLocalExtensionConfiguration(
+        _profileStore.localExtensionsDirectory,
+        extensions,
+      );
+      if (!mounted || _disposing || profile != _activeProfileId) return;
+      final encoded = jsonEncode(contributed);
+      final changed = catalog.encoded != encoded ||
+          (catalog.profile != profile && contributed.isNotEmpty);
+      catalog
+        ..profile = profile
+        ..encoded = encoded
+        ..contributed = contributed;
+      if (!changed) return;
+      catalog.revision++;
+      catalog.projections.clear();
+      for (final doc in _allDocs) {
+        if (doc._shared.lspRoot?.jsonLanguage == true &&
+            _settingsDocumentScope(doc) != null) {
+          _configureJsonDocument(doc);
+        }
+      }
+      _settingsSchemaDidChange();
+    }();
+    catalog.pending = future;
+    return future.whenComplete(() {
+      if (identical(catalog.pending, future)) catalog.pending = null;
+    });
+  }
+
+  Future<List<SettingsCompletion>> _nativeSettingsCompletions(
+    OpenDoc doc,
+    int version,
+    int caret,
+    bool Function() current,
+  ) async {
+    if (doc._shared.lspRoot?.jsonLanguage != true || !current()) {
+      return const [];
+    }
+    CompletionResult? result;
+    try {
+      result = await doc.doc.core.lsp.completion(
+        doc.id,
+        caret,
+        timeoutMs: 1200,
+        isCurrent: current,
+      );
+    } on AlulaException {
+      return const [];
+    }
+    if (result == null || result.version != version || !current()) {
+      return const [];
+    }
+    final items = <SettingsCompletion>[];
+    final knownLabels = <String>{};
+    for (final row in result.candidates) {
+      if (!current()) return const [];
+      if (knownLabels.contains(row.label)) continue;
+      final candidate = SuggestCandidate.lsp(row);
+      try {
+        final edit = completionEdit(
+          candidate,
+          doc.doc,
+          version: version,
+          fallback: (start: caret, end: caret),
+          caret: caret,
+          replace: true,
+        );
+        if (edit.additional.isNotEmpty || edit.command != null) continue;
+        final expansion = candidate.isSnippet
+            ? await expandSnippetTemplate(edit.main.text)
+            : null;
+        final text = expansion?.text ?? edit.main.text;
+        final tabstop = expansion?.tabstopOrder.firstOrNull;
+        final position = tabstop == null
+            ? text.length
+            : expansion?.rangesFor(tabstop).firstOrNull?.startUtf16 ??
+                text.length;
+        if (!knownLabels.add(row.label)) continue;
+        items.add((
+          label: row.label,
+          text: text,
+          start: edit.main.range.start,
+          end: edit.main.range.end,
+          caret: edit.main.range.start + position,
+        ));
+      } on CompletionApplyException {
+        continue;
+      } on SnippetTemplateException {
+        continue;
+      } on AlulaException {
+        return const [];
+      }
+    }
+    return items;
+  }
+
   Future<List<WorkspaceTextEdit>?> _formatWithJson(
     LanguageFormattingRequest request,
   ) async {
@@ -20,9 +151,14 @@ extension _WorkbenchJson on _WorkbenchPageState {
   }
 
   void _configureJsonDocuments() {
+    if (_allDocs.any((doc) => _settingsDocumentScope(doc) != null)) {
+      unawaited(_refreshJsonSettingsCatalog());
+    }
     for (final doc in _allDocs) {
       if (doc._shared.lspRoot?.jsonLanguage == true) {
         _configureJsonDocument(doc);
+      } else if (_settingsDocumentScope(doc) != null) {
+        unawaited(_ensureLanguageService(doc, allowStart: true));
       }
     }
     if (_active?._shared.lspRoot?.jsonLanguage == true) {
@@ -35,13 +171,20 @@ extension _WorkbenchJson on _WorkbenchPageState {
     if (root == null) return;
     final configuration = _currentExplorerSettings.configuration;
     final settings = configuration.forResource(doc.uri);
-    final options = jsonEncode({
+    final scope = _settingsDocumentScope(doc);
+    final catalog = _jsonSettingsCatalog;
+    final profile = _activeProfileId;
+    if (scope != null && catalog.profile != profile) {
+      catalog.projections.clear();
+      unawaited(_refreshJsonSettingsCatalog());
+    }
+    final validate = settings.getValue('json.validate.enable') != false;
+    final options = <String, Object?>{
       'schemas': _jsonSchemaAssociations(
         settings.inspect('json.schemas').layerValues,
         root,
       ),
-      'validate': _settingsDocumentScope(doc) == null &&
-          settings.getValue('json.validate.enable') != false,
+      'validate': validate,
       'format': settings.getValue('json.format.enable') != false,
       'keepLines': settings.getValue('json.format.keepLines') == true,
       'remoteSchemas': {
@@ -52,11 +195,25 @@ extension _WorkbenchJson on _WorkbenchPageState {
         'proxySupport': settings.getValue('http.proxySupport'),
         'cacheDirectory': _jsonSchemaCacheDirectory,
       },
-    });
-    if (!force && _jsonResourceSettings[doc._shared] == options) return;
+    };
+    final schemaKey =
+        scope == null ? null : '${scope.name}-${catalog.revision}-$profile';
+    final signature = jsonEncode([options, schemaKey]);
+    if (!force && _jsonResourceSettings[doc._shared] == signature) return;
+    if (scope != null) {
+      final uri = scope == SettingsDocumentScope.workspaceFile
+          ? 'vscode://schemas/workspaceConfig'
+          : 'vscode://schemas/settings/${scope.name}';
+      options['configurationSchema'] = {
+        'key': schemaKey,
+        'uri': uri,
+        'schema': catalog.projections.putIfAbsent(
+            scope, () => _projectedSettingsSchema(scope).nativeSchema()),
+      };
+    }
     try {
-      doc.doc.core.lsp.configureJson(doc.id, options);
-      _jsonResourceSettings[doc._shared] = options;
+      doc.doc.core.lsp.configureJson(doc.id, jsonEncode(options));
+      _jsonResourceSettings[doc._shared] = signature;
     } on AlulaException catch (error) {
       debugPrint('无法更新 JSON 语言设置：$error');
     }

@@ -4,8 +4,13 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-14 的 #446 将动态设置和多根工作区各段接入原生 JSONC 服务。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-settings.md)
+
+- 关键入口为 app/lib/workbench/settings_json_schema.dart、app/lib/workbench/workbench_json.dart、app/lib/workbench/profile_extension_inventory.dart 和 scripts/html-language-server/json_server.mjs。
+
 P08 / LNG-14 的 #445 接通远程 JSON schema、下载授权和 Profile 缓存。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-remote.md)
 
+- #445 已由 [PR #535](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/535) 合入并关闭。
 - 关键入口为 scripts/html-language-server/json_remote_schema.mjs、scripts/html-language-server/json_schema_cache.mjs、scripts/html-language-server/json_server.mjs 和 app/lib/workbench/workbench_json.dart。
 
 P08 / LNG-14 的 #444 接通 JSON、JSONC 和本地 schema。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-14-json.md)
@@ -1310,6 +1315,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #446 的 macOS 额外运行时元数据、原生桌面和同负载 Release 采样待复验。
+
 - #445 的企业代理、macOS 桌面、ARM64 实机和同负载 Release 内存待复验。
 
 - #444 的 macOS 桌面、ARM64 实机及同负载 Release 内存待复验。下一独立切片验证远程 schema 下载与缓存。
@@ -1856,7 +1863,7 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 
 ## Next Session First Step
 
-- 核对 #445 的关联 PR、最终提交 CI、合入与关闭，再从最新 main 核对 #446 的直接前置。
+- 核对 #446 的关联 PR、最终提交 CI、合入与关闭，再从最新 main 核对 #447 的直接前置。
 
 - 核对 #409 的关联 PR 与提交，确认合并及 issue 关闭后从最新 main 开始 #410。
 
