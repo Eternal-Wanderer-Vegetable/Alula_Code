@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-18 的 #458 交付多来源 Problems 分组、排序和刷新。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problems.md)
+
+- 入口为 app/lib/workbench/problems_table.dart、app/lib/workbench/workbench_page.dart、app/test/parity_lng_18_problems_workbench_test.dart。
+- 仅对当前装载的诊断排序，三平台原生视觉与跨页全局排序待复验。合入核实关闭后按 #459 继续。
+- [#457](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/457) 已由 [PR #547](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/547) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49612451994) 通过。
+
 P08 LNG-17 的 #457 交付Emmet 数值、图片、CSS 同步与命令清单。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-math.md)
 
 - 入口为 scripts/html-language-server/emmet_utilities.mjs、app/lib/workbench/workbench_emmet.dart、editor_suggest.dart、crates/editor-core/src/ffi_emmet.rs。
