@@ -31,6 +31,17 @@ impl WorkspaceMarkerSource {
         Ok(())
     }
 
+    pub fn publish(&self, uri: &str, diagnostics: Vec<Diagnostic>) {
+        if let Ok(mut cache) = self.0.lock() {
+            let uri = normalize_uri(uri);
+            if diagnostics.is_empty() {
+                cache.discard(&uri);
+            } else {
+                cache.publish(uri, None, diagnostics);
+            }
+        }
+    }
+
     pub fn clear(&self) {
         if let Ok(mut cache) = self.0.lock() {
             if !cache.by_uri.is_empty() {

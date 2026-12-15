@@ -48,7 +48,10 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 108;
+pub const ALULA_ABI_VERSION: u32 = 109;
+
+#[path = "ffi_php_lint.rs"]
+pub mod php_lint;
 
 #[path = "ffi_tsserver.rs"]
 pub mod tsserver;
@@ -3078,13 +3081,15 @@ pub unsafe extern "C" fn alula_lsp_next_unopened_diagnostic(
         };
         let servers = diagnostic_servers(id, &query.owner_document_ids);
         let sources = typescript_marker_sources(id, &query.owner_document_ids);
-        if servers.is_empty() && sources.is_empty() {
+        let php = php_lint::marker_sources(id, &query.owner_document_ids);
+        if servers.is_empty() && sources.is_empty() && php.is_empty() {
             return err_json("NoLsp", json!({ "id": id }));
         }
         let servers = servers.iter().map(Arc::as_ref).collect::<Vec<_>>();
         let markers = sources
             .iter()
             .map(|source| &source.markers)
+            .chain(php.iter().map(Arc::as_ref))
             .collect::<Vec<_>>();
         let candidate = LspServer::next_workspace_marker(
             &servers,
@@ -3131,13 +3136,15 @@ pub unsafe extern "C" fn alula_lsp_unopened_diagnostics_page(
         };
         let servers = diagnostic_servers(id, &request.owner_document_ids);
         let sources = typescript_marker_sources(id, &request.owner_document_ids);
-        if servers.is_empty() && sources.is_empty() {
+        let php = php_lint::marker_sources(id, &request.owner_document_ids);
+        if servers.is_empty() && sources.is_empty() && php.is_empty() {
             return err_json("NoLsp", json!({ "id": id }));
         }
         let servers = servers.iter().map(Arc::as_ref).collect::<Vec<_>>();
         let markers = sources
             .iter()
             .map(|source| &source.markers)
+            .chain(php.iter().map(Arc::as_ref))
             .collect::<Vec<_>>();
         match LspServer::workspace_markers_page(&servers, &markers, request.page) {
             Ok(page) => to_c_ptr(json!({ "ok": true, "page": page }).to_string()),
@@ -5897,7 +5904,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 108);
+        assert_eq!(alula_abi_version(), 109);
     }
 
     #[test]

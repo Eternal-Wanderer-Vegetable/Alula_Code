@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-16 / feat-030 PHP CLI 语法验证（Issue #453）
+
+- ABI 109 按信任状态和 PHP 验证设置调度语法检查。Windows PHP 8.6.0 覆盖 Unicode 路径、打开、保存、输入、Problems 范围和修复清空。Rust 与工作台夹具验证超时、取消及进程树回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-16-lint.md)
+
+- [PR #542](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/542) 已合入并关闭 #452。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49539303308) 的 11 项检查通过，合入树与本地完整测试的文件树一致。[发布预检](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49539303220) 的五个平台通过 PHP 模块验证后均遇到现有 bundled grammar catalog 哈希不一致。
+
 ### P08 LNG-16 / feat-030 PHP 随附补全、悬浮与参数提示（Issue #452）
 
 - ABI 108 将固定版 PHP 符号资料接入补全、悬浮和签名面板。独立对照 18 组。工作台验证配置热更新、缺解释器、相对 UTF-16 范围、参数高亮与进程回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-16-php.md)
