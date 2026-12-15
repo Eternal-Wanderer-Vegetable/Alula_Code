@@ -23,6 +23,8 @@ struct AbbreviationRequest {
     selections: Vec<Selection>,
     settings: Value,
     #[serde(default)]
+    input: Option<String>,
+    #[serde(default)]
     symbols: Vec<String>,
 }
 
@@ -31,6 +33,12 @@ struct AbbreviationRequest {
 enum AbbreviationMode {
     Complete,
     Expand,
+    WrapWithAbbreviation,
+    UpdateTag,
+    RemoveTag,
+    SplitJoinTag,
+    MergeLines,
+    ToggleComment,
 }
 
 /// Manage the bundled abbreviation provider separately from a document's
@@ -68,7 +76,13 @@ pub unsafe extern "C" fn alula_lsp_emmet_abbreviation(
             Err(error) => return err_json("InvalidArgument", json!(error.to_string())),
         };
         let empty = || to_c_ptr(json!({"ok": true, "items": []}).to_string());
-        if request.selections.is_empty() || request.selections.len() > MAX_SELECTIONS {
+        if request.selections.is_empty()
+            || request.selections.len() > MAX_SELECTIONS
+            || request
+                .input
+                .as_ref()
+                .is_some_and(|input| input.len() > 4096)
+        {
             return empty();
         }
         let (server, source) = {
@@ -94,6 +108,7 @@ pub unsafe extern "C" fn alula_lsp_emmet_abbreviation(
 
         let payload = json!({
             "mode": request.mode,
+            "input": request.input,
             "language": request.language,
             "selections": request.selections,
             "settings": request.settings,
@@ -115,4 +130,30 @@ pub unsafe extern "C" fn alula_lsp_emmet_abbreviation(
         }
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_lsp_emmet_abbreviation")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tag_actions_use_the_bounded_emmet_request() {
+        for mode in [
+            "wrapWithAbbreviation",
+            "updateTag",
+            "removeTag",
+            "splitJoinTag",
+            "mergeLines",
+            "toggleComment",
+        ] {
+            let message = json!({
+                "doc": 12, "version": 1, "language": "html", "mode": mode,
+                "settings": {}, "input": "span", "selections": [{"start": 3, "end": 5}]
+            });
+            let request: AbbreviationRequest = serde_json::from_value(message).unwrap();
+            assert_eq!(json!(request.mode), mode);
+            assert_eq!(request.input.as_deref(), Some("span"));
+        }
+        assert!(serde_json::from_value::<AbbreviationMode>(json!("unknown")).is_err());
+    }
 }

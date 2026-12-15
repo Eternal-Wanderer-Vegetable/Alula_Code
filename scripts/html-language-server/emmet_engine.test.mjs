@@ -88,3 +88,82 @@ test('filters JavaScript member lookalikes from suggestions', async () => {
   const expanded = await at('const value = 1;\nul>li|', 'javascript', 'complete', settings);
   assert(expanded.some(item => item.label === 'ul>li'));
 });
+
+async function transform(mode, source, selections, input, language = 'html', settings = {}) {
+  const edits = await executeEmmet({ mode, source, selections, input, language, settings });
+  let result = source;
+  let limit = source.length;
+  for (const row of edits.toReversed()) {
+    assert(row.start >= 0 && row.start <= row.end && row.end <= limit);
+    result = result.slice(0, row.start) + (row.text ?? row.template) + result.slice(row.end);
+    limit = row.start;
+  }
+  return result;
+}
+
+const caret = start => ({ start, end: start });
+
+test('tags use exact UTF-16 name ranges and deduplicate carets on a pair', async () => {
+  const source = '\ufeff👩‍💻\r\n<x-a id="😀"><b>é</b></x-a>';
+  const selections = [caret(source.indexOf('x-a')), caret(source.lastIndexOf('x-a'))];
+  const rows = await executeEmmet({ source, selections, language: 'html', mode: 'updateTag', input: 'section' });
+  assert.deepEqual(rows, selections.map(({ start }) => ({ start, end: start + 3, text: 'section' })));
+  assert.equal(await transform('updateTag', source, selections, 'section'), source.replaceAll('x-a', 'section'));
+  assert.equal(await transform('updateTag', source, selections, 'a>'), source);
+  assert.equal(await transform('removeTag', source, selections), '\ufeff👩‍💻\r\n<b>é</b>');
+});
+
+test('removing a wrapper drops exterior blank lines and one level of indentation', async () => {
+  const source = '  <ul>\r\n\r\n    <li>😀</li>\r\n    <li>2</li>\r\n\r\n  </ul>';
+  assert.equal(await transform('removeTag', source, [caret(4)]), '  <li>😀</li>\r\n  <li>2</li>');
+  assert.equal(await transform('removeTag', '<pre>  </pre>', [caret(1)]), '  ');
+  assert.equal(await transform('removeTag', '<p>  </p>', [caret(1)]), '');
+});
+
+test('join discards contents, split keeps attributes and merge stays in range', async () => {
+  assert.equal(await transform('splitJoinTag', '<a>old</a> <b id="hi" />', [caret(1), caret(13)]),
+    '<a/> <b id="hi"></b>');
+  assert.equal(await transform('splitJoinTag', '<Box></Box>', [caret(1)], null, 'typescriptreact'), '<Box />');
+  assert.equal(await transform('mergeLines', '<a>\n  1\n</a>!\n<b>\n2\n</b>', [caret(1), caret(15)]),
+    '<a>1</a>!\n<b>2</b>');
+});
+
+test('wrap respects overlapping ranges, filters, mappings, indentation and invalid input', async () => {
+  const source = '  one\n  two\n';
+  const selections = [{ start: 0, end: source.length }, caret(3)];
+  assert.equal(await transform('wrapWithAbbreviation', source, selections, 'ul>li*', 'plaintext', {
+    indentation: '  ', includeLanguages: { plaintext: 'html' },
+  }), '  <ul>\n    <li>one</li>\n    <li>two</li>\n  </ul>\n');
+  for (const input of ['', 'div]', 'ul*10000>li*10000']) {
+    assert.equal(await transform('wrapWithAbbreviation', source, selections, input), source);
+  }
+});
+
+test('toggle comment uses sibling bounds, uncomments descendants and respects CSS spacing', async () => {
+  const source = '<div><!-- inner --><p>ok</p></div>';
+  const wrapped = await transform('toggleComment', source, [caret(1), caret(23)]);
+  assert.equal(wrapped, '<!-- <div>inner<p>ok</p></div> -->');
+  assert.equal(await transform('toggleComment', wrapped, [caret(10)]), '<div>inner<p>ok</p></div>');
+  const css = '.a { color: red; width: 1px; }';
+  const result = await transform('toggleComment', css, [caret(8)], null, 'css', { insertSpace: false });
+  assert.equal(result, '.a { /*color: red;*/ width: 1px; }');
+  assert.equal(await transform('toggleComment', result, [caret(8)], null, 'css'), css);
+  const style = '<style>' + css + '</style>';
+  assert.equal(await transform('toggleComment', style, [caret(15)]),
+    '<style>.a { /* color: red; */ width: 1px; }</style>');
+});
+
+test('no changes in scripts, malformed tags, mixed regions or excluded languages', async () => {
+  const source = '<p>one</p><script>let a = "<p>";</script><p>two</p>';
+  const across = [{ start: 1, end: source.lastIndexOf('two') }];
+  for (const mode of ['updateTag', 'removeTag', 'wrapWithAbbreviation', 'splitJoinTag', 'mergeLines', 'toggleComment']) {
+    assert.equal(await transform(mode, source, across, 'div'), source);
+    assert.equal(await transform(mode, source, [caret(22)], 'div'), source);
+    assert.equal(await transform(mode, '<broken', [caret(1)], 'div'), '<broken');
+    assert.equal(await transform(mode, '<x>', [caret(1)], 'div'), '<x>');
+    assert.equal(await transform(mode, source, [caret(1)], 'div', 'html', { excludeLanguages: ['html'] }), source);
+  }
+  const template = '<script type="text/template"><i>x</i></script>';
+  assert.equal(await transform('updateTag', template, [caret(31)], 'b'),
+    '<script type="text/template"><b>x</b></script>');
+});

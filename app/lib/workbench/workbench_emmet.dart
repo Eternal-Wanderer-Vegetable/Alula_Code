@@ -144,8 +144,9 @@ final class _WorkbenchEmmet {
     OpenDoc doc,
     String mode,
     List<TextSelection> selections,
-    bool Function() current,
-  ) async {
+    bool Function() current, {
+    String? input,
+  }) async {
     try {
       final session = await _service(doc);
       if (session == null || !current()) return const [];
@@ -155,6 +156,7 @@ final class _WorkbenchEmmet {
         'doc': doc.id,
         'version': doc.doc.version,
         'mode': mode,
+        if (input != null) 'input': input,
         'language': language,
         'selections': _ranges(selections),
         'settings': {
@@ -171,6 +173,9 @@ final class _WorkbenchEmmet {
             'optimizeStylesheetParsing',
           ])
             key: config.getValue('emmet.$key', languageId: language),
+          if (mode == 'toggleComment')
+            'insertSpace': config.getValue('editor.comments.insertSpace',
+                languageId: language),
           'workspaceRoots': _workbench._workspaceRoots.paths,
           'indentation': doc.insertSpaces
               ? ' ' * doc._shared.indentation.indentSize
@@ -318,4 +323,246 @@ final class _WorkbenchEmmet {
     }
     await stop();
   }
+}
+
+extension _EmmetTagActions on _WorkbenchEmmet {
+  Future<void> tagAction(String action, [Object? arguments]) async {
+    final page = _workbench;
+    final doc = page._active;
+    if (doc == null || doc.doc.readOnly || doc.inputWindow.hasComposition) {
+      return;
+    }
+    final group = page._focused;
+    void status(String message) {
+      if (page.mounted && !page._disposing && identical(page._active, doc)) {
+        page._emmetStatus(message);
+      }
+    }
+
+    const unavailable = 'Emmet：当前位置没有可操作的节点';
+    if (!_eligible(doc) ||
+        doc.columnSelection != null ||
+        doc.crossWindowSelection != null ||
+        action != 'toggleComment' &&
+            _WorkbenchEmmet._stylesheets.contains(_language(doc))) {
+      status(unavailable);
+      return;
+    }
+    page._flushInput(doc);
+    final selections = doc.selectionSet;
+    final version = doc.doc.version;
+    final generation = page._quickOpenWorkspaceGeneration;
+    final language = page._documentLanguage(doc);
+    final uri = doc.uri;
+    if (page._workspaceTrust == null) await page._initialWorkspaceTrust;
+    bool current() =>
+        _available &&
+        _eligible(doc) &&
+        identical(page._active, doc) &&
+        identical(page._focused, group) &&
+        page._quickOpenWorkspaceGeneration == generation &&
+        doc.doc.version == version &&
+        doc.uri == uri &&
+        page._documentLanguage(doc) == language &&
+        !doc.inputWindow.hasComposition &&
+        listEquals(doc.selectionSet, selections);
+    if (!current()) {
+      status('Emmet：工作区不可用或编辑状态已变化');
+      return;
+    }
+
+    final wrap = action == 'wrapWithAbbreviation';
+    final rename = action == 'updateTag';
+    Future<List<Map<String, Object?>>> query(String? value) =>
+        _request(doc, action, selections, current, input: value);
+    String? input;
+    if (arguments is String) {
+      input = arguments;
+    } else if (arguments is Map) {
+      final value = arguments[wrap ? 'abbreviation' : 'tagName'];
+      if (value is String) input = value;
+    }
+    if ((wrap || rename) && input == null) {
+      String initial = '';
+      if (rename) {
+        final names = (await query(null)).map((row) => row['name']).toSet();
+        if (!current()) return;
+        if (names.isEmpty) {
+          status(unavailable);
+          return;
+        }
+        if (names.length == 1) initial = names.single as String;
+      }
+      input = await page._emmetPrompt(
+          initial,
+          wrap
+              ? (value) async {
+                  final rows = await query(value);
+                  final preview = StringBuffer();
+                  for (final row in rows) {
+                    if (preview.length > 4096) break;
+                    if (preview.isNotEmpty) preview.write('\n…\n');
+                    final expansion =
+                        await expandSnippetTemplate(row['template'] as String);
+                    preview.write(expansion.text);
+                  }
+                  final result = preview.toString();
+                  return result.length > 4096
+                      ? '${result.substring(0, 4096)}…'
+                      : result;
+                }
+              : null);
+      if (!current()) return;
+      page._focusEditorAfterLayout(group, doc);
+      if (input == null || input.isEmpty) return;
+    }
+
+    final rows = await query(input);
+    if (!current()) return;
+    if (rows.isEmpty) {
+      status(unavailable);
+      return;
+    }
+    page._dismissSuggestions();
+    if (wrap) {
+      final replacements = [
+        for (final row in rows)
+          (
+            range: TextSelection(
+                baseOffset: row['start'] as int,
+                extentOffset: row['end'] as int),
+            template: row['template'] as String,
+          ),
+      ];
+      await page._insertSnippetTemplateAtSelections(
+          doc, replacements.first.template,
+          language: language,
+          isSourceCurrent: current,
+          replacements: replacements);
+      return;
+    }
+
+    WorkspaceTextPosition position(int offset) {
+      final value = doc.doc.positionAt(offset);
+      if (value.version != version || value.offsetUtf16 != offset) {
+        throw const WorkspaceEditException('范围已失效');
+      }
+      return WorkspaceTextPosition(value.line, value.character);
+    }
+
+    try {
+      final edits = [
+        for (final row in rows)
+          WorkspaceTextEdit(
+            range: WorkspaceTextRange(
+                start: position(row['start'] as int),
+                end: position(row['end'] as int)),
+            newText: row['text'] as String,
+          ),
+      ];
+      page._applyFormattingEdits(
+          doc,
+          WorkspaceDocumentSnapshot(
+            id: doc.id,
+            uri: uri ?? 'untitled:emmet-$version',
+            version: version,
+            text: doc.text,
+          ),
+          selections,
+          edits,
+          skipEquivalent: true);
+      page._focusEditorAfterLayout(group, doc);
+    } on WorkspaceEditException catch (error) {
+      status('Emmet：$error');
+    } on AlulaException catch (error) {
+      status('Emmet：$error');
+    }
+  }
+}
+
+extension _EmmetInput on _WorkbenchPageState {
+  Future<String?> _emmetPrompt(
+          String initial, Future<String> Function(String)? preview) =>
+      showDialog<String>(
+          context: context, builder: (_) => _EmmetPrompt(initial, preview));
+}
+
+class _EmmetPrompt extends StatefulWidget {
+  const _EmmetPrompt(this.initial, this.preview);
+  final String initial;
+  final Future<String> Function(String)? preview;
+
+  @override
+  State<_EmmetPrompt> createState() => _EmmetPromptState();
+}
+
+class _EmmetPromptState extends State<_EmmetPrompt> {
+  late final _controller = TextEditingController(text: widget.initial)
+    ..selection =
+        TextSelection(baseOffset: 0, extentOffset: widget.initial.length);
+  Timer? _debounce;
+  int _revision = 0;
+  String _preview = '';
+
+  void _change(String value) {
+    final load = widget.preview;
+    if (load == null) return;
+    _debounce?.cancel();
+    final revision = ++_revision;
+    setState(() => _preview = '');
+    if (value.trim().isEmpty) return;
+    _debounce = Timer(const Duration(milliseconds: 120), () async {
+      String result;
+      try {
+        result = await load(value);
+      } on SnippetTemplateException {
+        result = '';
+      }
+      if (mounted && revision == _revision) {
+        setState(() => _preview = result.isEmpty ? '无法展开此缩写' : result);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(widget.preview == null ? '更新标签' : '用缩写包裹'),
+        content: SizedBox(
+            width: 460,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  key: const ValueKey('emmet-tag-input'),
+                  decoration: InputDecoration(
+                      labelText: widget.preview == null ? '输入标签名' : '输入缩写'),
+                  controller: _controller,
+                  autofocus: true,
+                  onChanged: _change,
+                  onSubmitted: (value) => Navigator.pop(context, value),
+                ),
+                if (_preview.isNotEmpty)
+                  Flexible(
+                      child: SingleChildScrollView(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(_preview,
+                              key: const ValueKey('emmet-wrap-preview')))),
+              ],
+            )),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context), child: const Text('取消')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, _controller.text),
+              child: const Text('确定')),
+        ],
+      );
 }
