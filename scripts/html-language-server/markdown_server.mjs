@@ -6,8 +6,11 @@ import {
   CancellationToken, createConnection, LSPErrorCodes, ResponseError, TextDocuments, TextDocumentSyncKind,
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { createLanguageService, githubSlugifier } from 'vscode-markdown-languageservice';
+import {
+  createLanguageService, githubSlugifier, RenameNotSupportedAtLocationError,
+} from 'vscode-markdown-languageservice';
 import { URI } from 'vscode-uri';
+import { projectMarkdownMoves } from './markdown_file_moves.mjs';
 import { markdownLinkOptions } from './markdown_link_options.mjs';
 import { createMarkdownWorkspace, markdownExtensions, markdownLanguages } from './markdown_workspace.mjs';
 
@@ -82,7 +85,8 @@ connection.onInitialize(async params => {
       completionProvider: { triggerCharacters: ['.', '/', '#'] },
       definitionProvider: true,
       referencesProvider: true,
-      experimental: { markdownFileReferences: true },
+      renameProvider: { prepareProvider: true },
+      experimental: { markdownFileReferences: true, markdownFileMoves: true },
     },
   };
 });
@@ -178,8 +182,8 @@ function cancelled() {
   return new ResponseError(LSPErrorCodes.RequestCancelled, 'Markdown request cancelled');
 }
 
-async function request(uri, token, search, action) {
-  if (!documents.get(uri) || stopping) return null;
+async function request(uri, token, search, action, project) {
+  if ((uri !== undefined && !documents.get(uri)) || stopping) return null;
   if (activeQueries >= maximumQueries || (search && searching)) {
     throw new ResponseError(LSPErrorCodes.ServerCancelled, 'Markdown workspace request limit reached');
   }
@@ -195,15 +199,18 @@ async function request(uri, token, search, action) {
     if (!current()) throw cancelled();
     const workspace = createMarkdownWorkspace(roots,
       documents.all().filter(doc => markdownLanguages.has(doc.languageId)), current);
-    const document = await workspace.openMarkdownDocument(URI.parse(uri));
+    const document = uri === undefined ? undefined : await workspace.openMarkdownDocument(URI.parse(uri));
+    const projection = project ? await project(workspace) : undefined;
     if (!current()) throw cancelled();
-    if (!document) return null;
+    if (uri !== undefined && !document) return null;
+    if (projection && !projection.moves.length) return { documentChanges: [] };
     const options = linkOptions.get(uri) ?? defaultLinks;
     service = createLanguageService({
-      workspace, parser, logger, markdownFileExtensions: markdownExtensions,
+      workspace: projection?.workspace ?? workspace, parser, logger,
+      markdownFileExtensions: markdownExtensions,
       preferredMdPathExtensionStyle: options.preferredMdPathExtensionStyle,
     });
-    const result = await action(service, document, current);
+    const result = await action(service, document, current, projection);
     if (!current()) throw cancelled();
     if (workspace.exhausted) throw new Error('Markdown workspace snapshot exceeds its file or byte limit');
     return result;
@@ -240,6 +247,26 @@ connection.onReferences((params, token) =>
 
 connection.onRequest('markdown/getReferencesToFileInWorkspace', (params, token) =>
   request(params.uri, token, true, (service, doc) => service.getFileReferences(URI.parse(doc.uri), token)));
+
+connection.onPrepareRename((params, token) =>
+  request(params.textDocument.uri, token, true, async (service, doc) => {
+    try {
+      return await service.prepareRename(doc, params.position, token);
+    } catch (error) {
+      if (error instanceof RenameNotSupportedAtLocationError) return null;
+      throw error;
+    }
+  }));
+
+connection.onRenameRequest((params, token) =>
+  request(params.textDocument.uri, token, true, (service, doc) =>
+    service.getRenameEdit(doc, params.position, params.newName, token)));
+
+connection.onRequest('workspace/willRenameFiles', (params, token) =>
+  request(undefined, token, true, async (service, _, _current, projection) => {
+    const result = await service.getRenameFilesInWorkspaceEdit(projection.moves, token);
+    return result && projection.restoreEditPaths(result.edit);
+  }, workspace => projectMarkdownMoves(workspace, params)));
 
 connection.onDocumentLinks((params, token) =>
   request(params.textDocument.uri, token, false, async (service, doc, current) => {

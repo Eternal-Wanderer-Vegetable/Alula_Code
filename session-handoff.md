@@ -4,6 +4,12 @@ Last Updated: 2026-12-15
 
 ## Current Objective
 
+P08 / LNG-15 的 #450 接通 Markdown 标题和引用标签改名、预览前的移动链接计算及既有资源事务，ABI 107。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdrename.md)
+
+- 入口为 scripts/html-language-server/markdown_file_moves.mjs、markdown_server.mjs、app/lib/workbench/workbench_markdown_rename.dart 以及 workbench_typescript_rename.dart 的共享 Explorer 事务。
+- Markdown 工作台和上游对拍已采集。macOS 原生桌面、ARM64 实机、同负载 Release 和控件像素待复验。
+- #449 已由 [PR #539](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/539) 合入并关闭。
+
 P08 / LNG-15 的 #449 接入 Markdown 路径、图片、标题、引用补全和链接验证，ABI 106。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdlinks.md)
 
 - 入口为 scripts/html-language-server/markdown_link_options.mjs、markdown_server.mjs、app/lib/workbench/workbench_markdown_links.dart 和 crates/editor-core/src/ffi_html.rs。
@@ -1881,6 +1887,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 核对 #450 关联 PR 的合入、issue 关闭及最终提交检查，再从最新 main 核对 #451 的直接依赖与验收要求。
 
 - 核对 #447 的关联 PR 与最终提交 CI，合入后从最新 main 核对 #448 的直接前置。
 

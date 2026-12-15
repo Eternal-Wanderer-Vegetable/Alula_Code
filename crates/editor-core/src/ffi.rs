@@ -42,13 +42,13 @@ use editor_merge::{
 };
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor, ResourcePressureMonitor};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{json, Value};
 
 use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 106;
+pub const ALULA_ABI_VERSION: u32 = 107;
 
 #[path = "ffi_tsserver.rs"]
 pub mod tsserver;
@@ -4379,6 +4379,51 @@ pub unsafe extern "C" fn alula_rename_apply_start(
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_rename_apply_start")))
 }
 
+/// Start a versioned link edit request on the Markdown workspace lease.
+///
+/// # Safety
+/// The request must be valid NUL-terminated UTF-8.
+#[no_mangle]
+pub unsafe extern "C" fn alula_markdown_move_start(
+    id: u64,
+    request: *const c_char,
+    timeout: u64,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let input = match read_c_str(request) {
+            Ok(value) if value.len() <= 64 * 1024 => value,
+            Ok(_) => return err_json("InvalidArgument", json!("Markdown moves are too large")),
+            Err(error) => return error,
+        };
+        let Ok(input @ Value::Object(_)) = serde_json::from_str::<Value>(input) else {
+            return err_json("InvalidArgument", json!("Invalid Markdown moves"));
+        };
+        let (server, version, generation) = {
+            let registry = registry_lock();
+            let (Some(server), Some(version), Some(generation)) = (
+                registry.lsp_of(id),
+                registry.version_of(id),
+                registry.language_generation(id),
+            ) else {
+                return to_c_ptr(json!({"ok": true, "supported": false}).to_string());
+            };
+            (server, version, generation)
+        };
+        match queue_location_request(
+            LocationQuery::RenameApply,
+            (id, version, generation),
+            timeout.min(60_000),
+            None,
+            &server,
+            || server.markdown_file_move_async(input),
+        ) {
+            Ok(request_id) => to_c_ptr(json!({"ok": true, "requestId": request_id}).to_string()),
+            Err(reply) => reply,
+        }
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_markdown_move_start")))
+}
+
 #[no_mangle]
 pub extern "C" fn alula_rename_poll(id: u64, prepare: u8) -> *mut c_char {
     let query = if prepare == 0 {
@@ -5852,7 +5897,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 106);
+        assert_eq!(alula_abi_version(), 107);
     }
 
     #[test]

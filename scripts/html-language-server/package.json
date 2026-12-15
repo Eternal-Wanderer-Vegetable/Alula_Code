@@ -6,6 +6,7 @@
   "dependencies": {
     "jsonc-parser": "4.0.0-next.1",
     "markdown-it": "14.3.2",
+    "picomatch": "2.3.2",
     "vscode-css-languageservice": "7.0.0-next.2",
     "vscode-html-languageservice": "6.0.0-next.2",
     "vscode-json-languageservice": "6.0.0-next.4",

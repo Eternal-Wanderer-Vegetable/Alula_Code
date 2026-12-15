@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -9,9 +9,101 @@ import { fileURLToPath } from 'node:url';
 import {
   CancellationTokenSource, createMessageConnection, LSPErrorCodes, StreamMessageReader, StreamMessageWriter,
 } from 'vscode-languageserver/node';
+import { TextDocument } from 'vscode-languageserver-textdocument';
 import { URI } from 'vscode-uri';
 
 const worker = fileURLToPath(new URL('./markdown_server.mjs', import.meta.url));
+
+test('Markdown rename and pre-move links preserve UTF-16 text, scope, and disk',
+  { timeout: 20000 }, async t => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'alula-md-rename-'));
+    const fixture = JSON.parse(await readFile(new URL('./fixtures/markdown_link_moves.json', import.meta.url), 'utf8'));
+    const source = relative => path.join(root, relative);
+    const resource = relative => uri(source(relative));
+    let session;
+    try {
+      for (const [relative, text] of Object.entries(fixture.files)) {
+        await mkdir(path.dirname(source(relative)), { recursive: true });
+        await writeFile(source(relative), text);
+      }
+      session = await start(t, root);
+      const lsp = session.connection;
+      const texts = new Map(Object.entries(fixture.files).map(([name, text]) =>
+        [resource(name), text.replace(/^\ufeff/, '')]));
+      const guide = resource(fixture.guide);
+      const chapter = resource(fixture.chapter);
+      const other = resource(fixture.other);
+      const originalGuide = texts.get(guide);
+      const unsaved = originalGuide + '\r\n[unsaved](./manual/chapters/Target%20%E6%96%87.md#old-heading)\r\n';
+      await open(lsp, source(fixture.guide), unsaved);
+      await open(lsp, source(fixture.chapter), texts.get(chapter));
+      texts.set(guide, unsaved);
+
+      const prepare = (uri, { line, character }) =>
+        lsp.sendRequest('textDocument/prepareRename',
+          { textDocument: { uri }, position: { line, character } });
+      const rename = (uri, { line, character, newName }) =>
+        lsp.sendRequest('textDocument/rename',
+          { textDocument: { uri }, position: { line, character }, newName });
+      const move = (entry, options = {}, token) => {
+        const params = {
+          files: [{ oldUri: resource(entry.from), newUri: resource(entry.to) }],
+          include: ['**/*.{md,png}'], includeDirectories: true, ...options,
+        };
+        return token
+          ? lsp.sendRequest('workspace/willRenameFiles', params, token)
+          : lsp.sendRequest('workspace/willRenameFiles', params);
+      };
+      const apply = edit => Object.fromEntries(edit.documentChanges.map(({ textDocument, edits }) => {
+        const original = texts.get(textDocument.uri);
+        assert.equal(typeof original, 'string', textDocument.uri);
+        return [textDocument.uri,
+          TextDocument.applyEdits(TextDocument.create(textDocument.uri, 'markdown', 1, original), edits)];
+      }));
+
+      const heading = await prepare(chapter, fixture.heading);
+      assert.equal(heading.placeholder, 'Old Heading');
+      assert.equal(await prepare(guide, { line: 2, character: 0 }), null);
+      const headings = apply(await rename(chapter, fixture.heading));
+      assert.match(headings[chapter], /^# Fresh Heading\r\n/);
+      assert.equal(headings[guide].match(/#fresh-heading/g).length, 3);
+      assert.match(headings[guide], /😀 \[chapter\]/u);
+      assert.match(headings[other], /#fresh-heading/);
+
+      const label = await prepare(guide, fixture.label);
+      assert.equal(label.placeholder, 'reference label');
+      const labels = apply(await rename(guide, fixture.label));
+      assert.deepEqual(Object.keys(labels), [guide]);
+      assert.match(labels[guide], /\[open\]\[different label\]\r\n\[different label\]:/);
+      assert.match(labels[guide], /#old-heading/);
+
+      const images = apply(await move(fixture.imageMove));
+      assert.match(images[guide], /!\[scan\]\(<\.\/media\/deep\/New 图\.png>\)/u);
+      assert.match(images[other], /!\[scan\]\(<\.\.\/media\/deep\/New 图\.png>\)/u);
+      assert.match(images[guide], /\[unsaved\]/);
+      assert.deepEqual(await move(fixture.imageMove, { include: ['**/*.md'] }), { documentChanges: [] });
+
+      const directory = apply(await move(fixture.chapterMove));
+      assert.match(directory[guide], /<\.\/archive\/deep\/chapters\/Target 文\.md#old-heading>/u);
+      assert.match(directory[other], /<\.\.\/archive\/deep\/chapters\/Target 文\.md#old-heading>/u);
+      assert.match(directory[chapter], /\(\.\.\/\.\.\/\.\.\/guide\.md#guide\)/);
+      assert.deepEqual(await move(fixture.chapterMove, { includeDirectories: false }), { documentChanges: [] });
+
+      const cancel = new CancellationTokenSource();
+      const pending = move(fixture.imageMove, {}, cancel.token);
+      cancel.cancel();
+      await assert.rejects(pending, { code: LSPErrorCodes.RequestCancelled });
+      cancel.dispose();
+      assert.deepEqual(apply(await move(fixture.imageMove)), images);
+      await assert.rejects(move({ ...fixture.imageMove, to: '../Outside.png' }), /outside the workspace/);
+      assert.equal(await readFile(source(fixture.guide), 'utf8'), fixture.files[fixture.guide]);
+      assert.ok(await stat(source(fixture.imageMove.from)));
+      await assert.rejects(stat(source(fixture.imageMove.to)), { code: 'ENOENT' });
+    } finally {
+      await session?.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 const fileReferencesMethod = 'markdown/getReferencesToFileInWorkspace';
 const uri = path => URI.file(path).toString();
 const definition = (connection, source, line, character) => connection.sendRequest(

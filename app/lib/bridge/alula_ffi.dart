@@ -1559,6 +1559,20 @@ class AlulaFfi {
     }
   }
 
+  late final _markdownMoveStart = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Uint64),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, int)>(
+      'alula_markdown_move_start');
+
+  String markdownMoveStartJson(int id, String request, int timeoutMs) {
+    final pointer = request.toNativeUtf8();
+    try {
+      return _takeJson(_markdownMoveStart(id, pointer, timeoutMs));
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
   String renamePollJson(int request, bool prepare) =>
       _takeJson(_renamePoll(request, prepare ? 1 : 0));
 

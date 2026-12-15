@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-15 / feat-030 Markdown 改名与移动链接（Issue #450）
+
+- 原生标题、引用标签改名和图片、目录移动更新经 ABI 107 与工作区资源事务接入。固定版服务器四组、14 处编辑逐字段一致；工作台复测选择性应用、冲突、并发变化、取消、撤销和未保存内容。夹具供 P12 MDK-07 共用。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdrename.md)
+
+- [PR #539](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/539) 已合入并关闭 #449。[同一提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49485619297/attempts/2) 的 11 项检查通过。首轮 Ubuntu 的既有停读压力测试超时，同提交定向复跑与托管重跑均通过。独立发布预览五个平台通过 Markdown 模块校验后，重现既有语法目录资源摘要错误。[独立发布预览](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49485619282)
+
 ### P08 LNG-15 / feat-030 Markdown 路径补全与链接验证（Issue #449）
 
 - 接通随附 Markdown provider 的路径、图片、锚点和引用补全，接受目录后继续请求下级候选。文件增删、未保存目标和每根设置热更新后重算标记。八种补全及十一条诊断与独立运行的固定版服务器一致。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-15-mdlinks.md)
