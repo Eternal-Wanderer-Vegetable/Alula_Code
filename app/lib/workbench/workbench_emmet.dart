@@ -108,8 +108,11 @@ final class _WorkbenchEmmet {
           ? Directory.current.absolute.path
           : p.dirname(doc.path!));
 
-  Future<_EmmetSession?> _service(OpenDoc doc) async {
-    if (!_enabled(doc)) return null;
+  Future<_EmmetSession?> _service(OpenDoc doc, {bool math = false}) async {
+    bool allowed() =>
+        _available &&
+        (math ? !doc._shared.closed && !doc.doc.readOnly : _eligible(doc));
+    if (!allowed()) return null;
     final root = _rootFor(doc);
     if (_session case final session? when session.root == root) {
       return await session.started && identical(_session, session)
@@ -118,8 +121,8 @@ final class _WorkbenchEmmet {
     }
     if (_session != null) close();
     if (stopping case final stopped?) await stopped;
-    if (!_enabled(doc) || root != _rootFor(doc)) return null;
-    if (_session != null) return _service(doc);
+    if (!allowed() || root != _rootFor(doc)) return null;
+    if (_session != null) return _service(doc, math: math);
     final command =
         _workbench._bundledLanguageServerCommand('emmet_server.mjs');
     final core = _workbench._core;
@@ -153,7 +156,8 @@ final class _WorkbenchEmmet {
     String? input,
   }) async {
     try {
-      final session = await _service(doc);
+      final session =
+          await _service(doc, math: mode == 'evaluateMathExpression');
       if (session == null || !current()) return const [];
       final language = _workbench._documentLanguage(doc);
       final config = _settings(doc);
@@ -181,6 +185,7 @@ final class _WorkbenchEmmet {
           if (mode == 'toggleComment')
             'insertSpace': config.getValue('editor.comments.insertSpace',
                 languageId: language),
+          if (mode == 'updateImageSize') 'documentPath': doc.path,
           'workspaceRoots': _workbench._workspaceRoots.paths,
           'indentation': doc.insertSpaces
               ? ' ' * doc._shared.indentation.indentSize
@@ -346,10 +351,18 @@ extension _EmmetTagActions on _WorkbenchEmmet {
     }
 
     const unavailable = 'Emmet：当前位置没有可操作的节点';
-    if (!_eligible(doc) ||
+    bool eligible() => action == 'evaluateMathExpression'
+        ? !doc._shared.closed && !doc.doc.readOnly
+        : _eligible(doc);
+    if (!eligible() ||
         doc.columnSelection != null ||
         doc.crossWindowSelection != null ||
-        action != 'toggleComment' &&
+        !const {
+              'toggleComment',
+              'evaluateMathExpression',
+              'updateImageSize',
+              'reflectCSSValue'
+            }.contains(action) &&
             _WorkbenchEmmet._stylesheets.contains(_language(doc))) {
       status(unavailable);
       return;
@@ -363,7 +376,7 @@ extension _EmmetTagActions on _WorkbenchEmmet {
     if (page._workspaceTrust == null) await page._initialWorkspaceTrust;
     bool current() =>
         _available &&
-        _eligible(doc) &&
+        eligible() &&
         identical(page._active, doc) &&
         identical(page._focused, group) &&
         page._quickOpenWorkspaceGeneration == generation &&

@@ -6,6 +6,7 @@ import helper from '@vscode/emmet-helper';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { URI } from 'vscode-uri';
 import { isNavigation, navigateEmmet } from './emmet_navigation.mjs';
+import { calculate, styleEdits } from './emmet_utilities.mjs';
 import { planTagActions } from './emmet_tags.mjs';
 
 const builtInMappings = { handlebars: 'html', php: 'html' };
@@ -221,6 +222,10 @@ export async function executeEmmet(request) {
       !Array.isArray(selections) || selections.length === 0 || selections.length > 64 ||
       (completion && selections.length !== 1)) return [];
 
+  if (mode === 'evaluateMathExpression') {
+    return selections.every(selection => validSelection(selection, source))
+      ? calculate(source, selections) : [];
+  }
   const languageMode = syntaxFor(language, settings);
   if (!languageMode || completion && (settings.showExpandedAbbreviation === 'never' ||
       (languageMode.mapped || languageMode.syntax === 'jsx') &&
@@ -244,6 +249,9 @@ export async function executeEmmet(request) {
     if (!selections.every(selection => validSelection(selection, source))) return [];
     const { syntax } = languageMode;
     try {
+      if (mode === 'updateImageSize' || mode === 'reflectCSSValue') {
+        return await styleEdits(request, helper.isStyleSheet(syntax), childAt);
+      }
       if (isNavigation(mode)) return navigateEmmet(request, doc, syntax);
       return planTagActions(request, doc, syntax, configuration(syntax, settings), childAt);
     } catch {

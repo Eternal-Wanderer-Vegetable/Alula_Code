@@ -48,6 +48,10 @@ enum AbbreviationMode {
     NextEditPoint,
     SelectPrevItem,
     SelectNextItem,
+    EvaluateMathExpression,
+    UpdateImageSize,
+    #[serde(rename = "reflectCSSValue")]
+    ReflectCssValue,
 }
 
 /// Manage the bundled abbreviation provider separately from a document's
@@ -161,6 +165,9 @@ mod tests {
             "nextEditPoint",
             "selectPrevItem",
             "selectNextItem",
+            "evaluateMathExpression",
+            "updateImageSize",
+            "reflectCSSValue",
         ] {
             let message = json!({
                 "doc": 12, "version": 1, "language": "html", "mode": mode,

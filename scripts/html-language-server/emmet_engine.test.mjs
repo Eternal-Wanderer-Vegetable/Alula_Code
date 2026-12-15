@@ -223,3 +223,91 @@ test('item traversal visits full values and individual words in both directions'
     }
   }
 });
+
+test('evaluate math uses explicit selections or the expression ending at the caret', async () => {
+  const mode = 'evaluateMathExpression';
+  for (const [source, start, end, expected] of [
+    ['1 + 2', 0, 5, '3'], ['test1 + 2test', 4, 9, 'test3test'],
+    ['test3 1+2', 6, 9, 'test3 3'], ['1 + 2', 5, 5, '3'],
+    ['1 + 2', 1, 1, '1 + 2'], ['test1 + 3test', 9, 9, 'test4test'],
+    ['1+abc', 0, 5, '1+abc'],
+  ]) {
+    assert.equal(await transform(mode, source, [{ start, end }], null, 'plaintext'), expected);
+  }
+  const source = '\ufeff😀\r\nx: -1.5*3px; y: 5+6em';
+  assert.equal(await transform(mode, source, [
+    caret(source.indexOf('px')), { start: source.indexOf('5+'), end: source.indexOf('em'), reversed: true },
+  ]), '\ufeff😀\r\nx: -4.5px; y: 11em');
+});
+
+test('reflect the active property only within its rule and vendor family', async () => {
+  const mode = 'reflectCSSValue';
+  const source = '.a{-moz-flex: 1;flex: 2;-webkit-flex: 3;-ms-flex: 4;-o-flex: 5;flex-grow: 6}.b{flex: 7}';
+  for (const language of ['css', 'less', 'scss', 'html']) {
+    const text = language === 'html' ? '<style>' + source + '</style>' : source;
+    const start = text.indexOf('3;');
+    assert.equal(await transform(mode, text, [{ start, end: text.length, reversed: true }], null, language),
+      text.replace(/flex: [1245]/g, 'flex: 3'));
+  }
+});
+
+test('update local images only, respecting quotes, CSS separators, scale and URL bounds', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'image-'));
+  const settings = { documentPath: join(folder, 'index.html'), workspaceRoots: [folder] };
+  const mode = 'updateImageSize';
+  try {
+    await writeFile(join(folder, 'icon@2x.svg'), '<svg width="37" height="26"></svg>');
+    const html = '\ufeff😀\r\n<img src=\'./icon@2x.svg\' width="0" />';
+    assert.equal(await transform(mode, html, [caret(7), caret(8)], null, 'html', settings),
+      html.replace('width="0"', 'width="18" height=\'13\''));
+    for (const language of ['css', 'less', 'scss', 'html']) {
+      const css = '.a {\r\n  width: 9em;\r\n  background: url("./icon@2x.svg?v=1")\r\n}';
+      const source = language === 'html' ? '<style>' + css + '</style>' : css;
+      assert.equal(await transform(mode, source, [caret(source.indexOf('icon'))], null, language, settings),
+        source.replace('9em', '18px').replace(')', ');\r\n  height: 13px;'));
+      assert.equal(await transform(mode, source, [caret(source.indexOf('background'))], null, language, settings), source);
+    }
+    for (const url of ['missing.png', 'https://invalid.test/image.jpg', '/icon@2x.svg', 'data:image/png,abc']) {
+      assert.deepEqual(await at('<im|g src="' + url + '">', 'html', mode, settings), []);
+    }
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
+test('completion is unique per edit and disabled independently in markup and stylesheets', async () => {
+  for (const language of ['html', 'css', 'less', 'scss']) {
+    const source = language === 'html' ? 'ul>li|' : '.a { m10| }';
+    const items = await at(source, language, 'complete');
+    assert.ok(items.length);
+    assert.equal(new Set(items.map(row => JSON.stringify([row.label, row.textEdit]))).size, items.length);
+    for (const settings of [{ showExpandedAbbreviation: 'never' }, { excludeLanguages: [language] }]) {
+      assert.deepEqual(await at(source, language, 'complete', settings), []);
+    }
+  }
+});
+
+test('pinned language providers and Emmet offer complementary edits at the same position', async () => {
+  const { TextDocument } = await import('vscode-languageserver-textdocument');
+  const { getLanguageService } = await import('vscode-html-languageservice');
+  const { getCSSLanguageService, getLESSLanguageService, getSCSSLanguageService } =
+    await import('vscode-css-languageservice');
+  const providers = {
+    html: getLanguageService(), css: getCSSLanguageService(),
+    less: getLESSLanguageService(), scss: getSCSSLanguageService(),
+  };
+  for (const [language, service] of Object.entries(providers)) {
+    const html = language === 'html';
+    for (const source of html ? ['<di', '<div>di'] : ['.a { m']) {
+      const doc = TextDocument.create('file:///example.' + language, language, 1, source);
+      const model = html ? service.parseHTMLDocument(doc) : service.parseStylesheet(doc);
+      const native = service.doComplete(doc, doc.positionAt(source.length), model).items;
+      const emmet = await at(source + '|', language, 'complete');
+      assert.equal(native.some(row => row.label === (html ? 'div' : 'margin')), source !== '<div>di');
+      assert.equal(emmet.some(row => row.label === (html ? 'div' : 'margin: ;')), source !== '<di');
+      assert.deepEqual(await at(source + '|', language, 'complete', { showExpandedAbbreviation: 'never' }), []);
+      assert.deepEqual(service.doComplete(doc, doc.positionAt(source.length), model).items.map(row => row.label),
+        native.map(row => row.label));
+    }
+  }
+});

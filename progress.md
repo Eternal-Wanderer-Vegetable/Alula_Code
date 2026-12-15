@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-17 / feat-030 Emmet 数值、图片、CSS 同步与命令清单（Issue #457）
+
+- ABI 113 增加表达式、相对路径与内嵌图片尺寸、同规则 CSS 值同步，核对六种步长、23 条扩展命令及四种语言的原生与 Emmet 建议。固定版 13 组全文对拍通过。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-math.md)
+- [#456](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/456) 已由 [PR #546](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/546) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49602878476) 通过。
+
 ### P08 LNG-17 / feat-030 Emmet 平衡选择与编辑点导航（Issue #456）
 
 - ABI 112 保留选区方向，接入七项导航命令。固定版 10 组 139 个检查点通过，Windows 复验选区回退、历史重置、继续编辑和撤销。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-balance.md)

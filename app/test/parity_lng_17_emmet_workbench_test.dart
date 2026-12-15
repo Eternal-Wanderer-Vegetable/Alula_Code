@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:alula_app/bridge/alula_core.dart';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
+import 'package:alula_app/workbench/editor_suggest.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
@@ -159,6 +160,150 @@ void main() {
       await fixture.execute(actions + entry.key);
       await verify(entry.value);
     }
+  }, skip: !runtime, variant: windows);
+
+  test(
+      'native edits win exact ties while distinct Emmet snippets use normal ranking',
+      () {
+    SuggestCandidate candidate(
+            String label, String source, String text, int kind) =>
+        SuggestCandidate(
+            label: label,
+            source: source,
+            insertText: text,
+            isSnippet: true,
+            kind: kind,
+            metadata: {
+              'textEdit': {
+                'newText': text,
+                'range': {
+                  'start': {'line': 0, 'character': 0},
+                  'end': {'line': 0, 'character': 1}
+                },
+              }
+            });
+    for (final label in ['div', 'margin', 'padding', 'border']) {
+      final native = candidate(label, 'LSP', 'original', 10);
+      final duplicate = candidate(label, 'Emmet', 'original', 15);
+      final emmet = candidate(label, 'Emmet', 'expanded', 15);
+      final merged = mergeEmmetSuggestions([native], [duplicate, emmet, emmet]);
+      for (final order in ['top', 'bottom', 'none']) {
+        final options = SuggestOptions.fromConfiguration(
+            (key) => key == 'editor.snippetSuggestions' ? order : null);
+        final rows =
+            rankSuggestions(merged, label, options, selectInitial: true);
+        expect(
+            rows.items,
+            switch (order) {
+              'top' => [emmet, native],
+              'bottom' => [native, emmet],
+              _ => [native],
+            });
+      }
+      expect(mergeEmmetSuggestions([native], []), [native]);
+    }
+  });
+
+  testWidgets('LNG-17 all six number commands preserve the unit and undo once',
+      (tester) async {
+    const original = '/* 😀 */ .a { left: -1.5rem; }';
+    final fixture =
+        await _Fixture.open(tester, filename: 'test.scss', text: original);
+    for (final entry in const {
+      'incrementNumberByOneTenth': '-1.4',
+      'incrementNumberByOne': '-0.5',
+      'incrementNumberByTen': '8.5',
+      'decrementNumberByOneTenth': '-1.6',
+      'decrementNumberByOne': '-2.5',
+      'decrementNumberByTen': '-11.5',
+    }.entries) {
+      await fixture.caret(original.indexOf('1.5'));
+      await fixture.execute(actions + entry.key);
+      expect(fixture.text, original.replaceFirst('-1.5', entry.value));
+      await fixture.execute('editor.undo');
+      expect(fixture.text, original);
+    }
+  }, skip: !runtime, variant: windows);
+
+  testWidgets(
+      'LNG-17 math, CSS and image commands use versioned undoable edits',
+      (tester) async {
+    const original = '😀\n<style>.a{-webkit-flex: 0;flex: 4}</style>\n'
+        '<img src="图@2x.svg"> <img src="missing.png"> -1.5*3px';
+    final fixture =
+        await _Fixture.open(tester, filename: '工具.html', text: original);
+    File(p.join(fixture.workspace.path, '图@2x.svg'))
+        .writeAsStringSync('<svg width="32" height="13"></svg>');
+    final publicActions = fixture.commands.all
+        .where((c) => c.id.startsWith(actions) && c.showInPalette);
+    // The editor contributes expandAbbreviation in addition to the extension manifest.
+    expect(
+        publicActions.map((c) => c.id.substring(actions.length)),
+        unorderedEquals([
+          'expandAbbreviation',
+          'wrapWithAbbreviation',
+          'removeTag',
+          'updateTag',
+          'matchTag',
+          'balanceIn',
+          'balanceOut',
+          'prevEditPoint',
+          'nextEditPoint',
+          'mergeLines',
+          'selectPrevItem',
+          'selectNextItem',
+          'splitJoinTag',
+          'toggleComment',
+          'evaluateMathExpression',
+          'updateImageSize',
+          'incrementNumberByOneTenth',
+          'incrementNumberByOne',
+          'incrementNumberByTen',
+          'decrementNumberByOneTenth',
+          'decrementNumberByOne',
+          'decrementNumberByTen',
+          'reflectCSSValue',
+        ]));
+    for (final command
+        in publicActions.where((c) => !c.id.endsWith('expandAbbreviation'))) {
+      expect(command.when, 'editorActive && !editorReadonly',
+          reason: command.id);
+    }
+    expect(fixture.commands.byId('emmet.expandAbbreviation')!.showInPalette,
+        isFalse);
+    expect(
+        fixture.commands
+            .byId('workbench.action.showEmmetCommands')!
+            .showInPalette,
+        isTrue);
+    Future<void> verify(
+        String mode, String anchor, String before, String after) async {
+      await fixture.caret(original.indexOf(anchor));
+      await fixture.execute(actions + mode);
+      expect(fixture.text, original.replaceFirst(before, after));
+      await fixture.execute('editor.undo');
+      expect(fixture.text, original);
+    }
+
+    await verify('evaluateMathExpression', 'px', '-1.5*3', '-4.5');
+    await verify('reflectCSSValue', '4}', 'flex: 0', 'flex: 4');
+    await verify('updateImageSize', '图', 'svg"', 'svg" width="16" height="6"');
+    await fixture.caret(original.indexOf('missing'));
+    await fixture.execute('${actions}updateImageSize');
+    expect(fixture.text, original);
+    await fixture.execute('workbench.action.showEmmetCommands');
+    await tester.pumpAndSettle();
+    final filter = find.descendant(
+        of: find.byKey(const ValueKey('quick-input')),
+        matching: find.byType(TextField));
+    expect(
+        tester.widget<TextField>(filter).controller!.text, contains('Emmet'));
+    await tester.enterText(filter, 'Emmet: 计算数学表达式');
+    await tester.pumpAndSettle();
+    expect(find.text('Emmet: 计算数学表达式'), findsWidgets);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(fixture.text, original);
   }, skip: !runtime, variant: windows);
 
   testWidgets('LNG-17 wrap preview never mutates the document on cancel',

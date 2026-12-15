@@ -1861,6 +1861,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'splitJoinTag': '切换自闭合标签',
       'mergeLines': '合并行',
       'toggleComment': '切换注释',
+      'evaluateMathExpression': '计算数学表达式',
+      'updateImageSize': '更新图像大小',
+      'reflectCSSValue': '映射 CSS 值',
     }.entries) {
       reg(
         'editor.emmet.action.${action.key}',
@@ -4511,42 +4514,42 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'Emmet',
       '增加 0.1',
       () => _adjustEmmetNumber(100),
-      enablement: 'editorActive',
+      when: 'editorActive && !editorReadonly',
     );
     reg(
       'editor.emmet.action.incrementNumberByOne',
       'Emmet',
       '增加 1',
       () => _adjustEmmetNumber(1000),
-      enablement: 'editorActive',
+      when: 'editorActive && !editorReadonly',
     );
     reg(
       'editor.emmet.action.incrementNumberByTen',
       'Emmet',
       '增加 10',
       () => _adjustEmmetNumber(10000),
-      enablement: 'editorActive',
+      when: 'editorActive && !editorReadonly',
     );
     reg(
       'editor.emmet.action.decrementNumberByOneTenth',
       'Emmet',
       '减少 0.1',
       () => _adjustEmmetNumber(-100),
-      enablement: 'editorActive',
+      when: 'editorActive && !editorReadonly',
     );
     reg(
       'editor.emmet.action.decrementNumberByOne',
       'Emmet',
       '减少 1',
       () => _adjustEmmetNumber(-1000),
-      enablement: 'editorActive',
+      when: 'editorActive && !editorReadonly',
     );
     reg(
       'editor.emmet.action.decrementNumberByTen',
       'Emmet',
       '减少 10',
       () => _adjustEmmetNumber(-10000),
-      enablement: 'editorActive',
+      when: 'editorActive && !editorReadonly',
     );
     reg(
       'editor.action.transposeLetters',
@@ -31680,8 +31683,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ..items = [
         if (jsDoc != null) jsDoc,
         ...?ts?.entries.map(SuggestCandidate.typeScript),
-        ...?lsp?.candidates.map(SuggestCandidate.lsp),
-        ...emmet,
+        ...mergeEmmetSuggestions(
+          lsp?.candidates.map(SuggestCandidate.lsp) ?? const [],
+          emmet,
+        ),
         ...snippets,
       ];
     _showSuggestionRows(session, position, options, trigger);
