@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-15 更新）
 
+### P08 LNG-17 / feat-030 Emmet 缩写、建议与语言映射（Issue #454）
+
+- ABI 110 接入固定版 Emmet 引擎、命令、Tab 和现有片段事务。六组固定版对照，Windows 验证候选、语言映射、快捷键优先级、多光标、撤销和工作区进程回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-17-emmet.md)
+
+- [PR #543](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/543) 已合入并关闭 #453。[精确提交主 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49559337481) 的 11 项检查通过，合入树与本地验收树一致。
+
 ### P08 LNG-16 / feat-030 PHP CLI 语法验证（Issue #453）
 
 - ABI 109 按信任状态和 PHP 验证设置调度语法检查。Windows PHP 8.6.0 覆盖 Unicode 路径、打开、保存、输入、Problems 范围和修复清空。Rust 与工作台夹具验证超时、取消及进程树回收。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-16-lint.md)

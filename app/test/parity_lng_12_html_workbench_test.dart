@@ -39,6 +39,8 @@ void main() {
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(value);
     File writeJson(String name, Object value) => write(name, jsonEncode(value));
+    writeJson(
+        'profile/settings.json', {'emmet.showExpandedAbbreviation': 'never'});
     Map<String, Object> custom(String tag) => {
           'version': 1.1,
           'tags': [

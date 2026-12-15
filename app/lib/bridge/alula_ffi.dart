@@ -847,6 +847,28 @@ class AlulaFfi {
     }
   }
 
+  late final _emmetWorkspace = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, Pointer<Utf8>)>(
+    'alula_lsp_emmet_workspace',
+  );
+
+  late final _emmetAbbreviation = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_lsp_emmet_abbreviation');
+
+  String emmetWorkspaceJson(int id, String root, String request) =>
+      _scopedWorkspaceJson(_emmetWorkspace, id, root, request);
+
+  String emmetAbbreviationJson(int id, String request) {
+    final input = request.toNativeUtf8();
+    try {
+      return _takeJson(_emmetAbbreviation(id, input));
+    } finally {
+      malloc.free(input);
+    }
+  }
+
   AlulaFfi(this.lib);
 
   /// 读取返回的 JSON 字符串并立即释放 Rust 侧内存。

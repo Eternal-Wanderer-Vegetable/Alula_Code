@@ -257,6 +257,7 @@ import '../theme/workbench_typography.dart';
 
 part 'workbench_typescript.dart';
 part 'workbench_html.dart';
+part 'workbench_emmet.dart';
 part 'workbench_markdown_links.dart';
 part 'workbench_php.dart';
 part 'workbench_php_lint.dart';
@@ -808,6 +809,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     with TickerProviderStateMixin, WidgetsBindingObserver, WindowListener {
   late final _WorkbenchTypeScript _typescript = _WorkbenchTypeScript(this);
   late final _phpLint = _WorkbenchPhpLint(this);
+  late final _emmet = _WorkbenchEmmet(this);
   static const _untitledId = 1;
   static const _findBarInitialWidth = 419.0;
   static const _maxExplorerCompareUtf16 = 2000000;
@@ -1835,6 +1837,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: true));
     reg('json.clearCache', 'JSON', '清理架构缓存', _clearJsonSchemaCache);
+    reg(
+      _WorkbenchEmmet.command,
+      'Emmet',
+      '展开缩写',
+      _emmet.expandActive,
+      enablement: 'editorActive && !editorReadonly',
+    );
+    reg(
+      'emmet.expandAbbreviation',
+      'Emmet',
+      '展开缩写',
+      _emmet.expandActive,
+      enablement: 'editorActive && !editorReadonly',
+      showInPalette: false,
+    );
+    reg(
+      'workbench.action.showEmmetCommands',
+      'Emmet',
+      '显示 Emmet 命令',
+      () async => _showCommandPalette(initialValue: 'Emmet'),
+    );
     for (final image in [false, true]) {
       reg(
         image ? _insertMarkdownImageCommand : _insertMarkdownLinkCommand,
@@ -30873,6 +30896,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _updateLanguageServicePolling() {
     _typescript.refresh();
     _phpLint.reconcile();
+    _emmet.reconcile();
     final shouldPoll =
         _lspReady && _allDocs.any((doc) => doc.lspAttached && !doc.isUntitled);
     if (!shouldPoll) {
@@ -31403,9 +31427,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         options.triggerCharacters &&
         typedCharacter &&
         insert!.offsetUtf16 + text.length == position.caret &&
-        (nativeTypeScript
-            ? _typescript.triggersCompletion(doc, position, text)
-            : provider?.characters.contains(text) == true);
+        (_emmet.isTrigger(doc, text) ||
+            (nativeTypeScript
+                ? _typescript.triggersCompletion(doc, position, text)
+                : provider?.characters.contains(text) == true));
     final session = _suggestSessionFor(doc, position);
     final continuing = identical(previous, session);
     _suggestTimer?.cancel();
@@ -31455,6 +31480,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final hasQuickSource = nativeTypeScript || provider?.supported == true ||
+        _emmet.hasSuggestions(doc) ||
         options.allowsDocumentWords ||
         options.allowsSnippets;
     if ((continuing && session.manual) ||
@@ -31586,6 +31612,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
 
+    final emmetRequest = _emmet.completions(doc, position.caret, current);
     final pending = typeScript == null ? requestLsp() : null;
     final native = typeScript == null || triggerCharacter == '*'
         ? null
@@ -31599,6 +31626,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final lsp = await pending;
     final ts = await native;
     final jsDoc = await documentation;
+    final emmet = await emmetRequest;
     if (session.pendingRequest == serial) session.pendingRequest = null;
     if (!current()) return;
     if (lsp != null && lsp.version != version) return;
@@ -31608,8 +31636,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     session
       ..loaded = true
-      ..incomplete = ts?.incomplete ?? lsp?.isIncomplete ?? false
-      ..lspVersion = typeScript == null ? lsp?.version : version
+      ..incomplete = emmet.isNotEmpty || (ts?.incomplete ?? lsp?.isIncomplete ?? false)
+      ..lspVersion = typeScript != null || emmet.isNotEmpty ? version : lsp?.version
       ..lspGeneration = lsp?.languageGeneration
       ..canResolve = lsp?.canResolve ?? false
       ..typeScript = typeScript
@@ -31617,6 +31645,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (jsDoc != null) jsDoc,
         ...?ts?.entries.map(SuggestCandidate.typeScript),
         ...?lsp?.candidates.map(SuggestCandidate.lsp),
+        ...emmet,
         ...snippets,
       ];
     _showSuggestionRows(session, position, options, trigger);
@@ -33494,13 +33523,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String template, {
     String? language,
     bool Function()? isSourceCurrent,
+    List<_EmmetInsertion>? replacements,
   }) async {
     _flushInput(doc);
     final window = doc.inputWindow;
     final field = doc.inputFieldKey.currentState;
     final value = doc.editingValue;
     final primarySelection = doc.selection;
-    final selections = doc.selectionSet;
+    final originalSelections = doc.selectionSet;
+    final selections = replacements?.map((item) => item.range).toList() ?? originalSelections;
+    final templates = replacements?.map((item) => item.template).toList() ??
+        List<String>.filled(selections.length, template);
     final additionalSelections = List<TextSelection>.of(
       doc.additionalSelections,
     );
@@ -33545,7 +33578,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           currentWindow.text == windowText &&
           doc.editingValue == value &&
           doc.selection == primarySelection &&
-          listEquals(doc.selectionSet, selections) &&
+          listEquals(doc.selectionSet, originalSelections) &&
           listEquals(doc.additionalSelections, additionalSelections) &&
           doc.crossWindowSelection == null &&
           doc.columnSelection == null &&
@@ -33553,7 +33586,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final clipboardVariables = <String, String>{};
-    if (snippetTemplateUsesVariable(template, 'CLIPBOARD')) {
+    bool usesVariable(String name) =>
+        templates.any((body) => snippetTemplateUsesVariable(body, name));
+    if (usesVariable('CLIPBOARD')) {
       try {
         final clipboard = await EditorClipboard.read().timeout(
           const Duration(seconds: 6),
@@ -33589,24 +33624,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         windows: Platform.isWindows,
         userHome: Platform.environment[homeVariable],
       ),
-      if (snippetTemplateUsesVariable(template, 'RELATIVE_FILEPATH'))
+      if (usesVariable('RELATIVE_FILEPATH'))
         ...snippetRelativeFilePathVariables(
           doc.uri == null ? null : doc.path,
           _workspaceRoot,
           windows: Platform.isWindows,
           userHome: Platform.environment[homeVariable],
         ),
-      if (snippetTemplateUsesVariable(template, 'WORKSPACE_NAME') ||
-          snippetTemplateUsesVariable(template, 'WORKSPACE_FOLDER'))
+      if (usesVariable('WORKSPACE_NAME') ||
+          usesVariable('WORKSPACE_FOLDER'))
         ...snippetWorkspaceVariables(
           _workspaceRoot,
           windows: Platform.isWindows,
         ),
     };
     final needsCurrentLine =
-        snippetTemplateUsesVariable(template, 'TM_CURRENT_LINE');
+        usesVariable('TM_CURRENT_LINE');
     final needsCurrentWord =
-        snippetTemplateUsesVariable(template, 'TM_CURRENT_WORD');
+        usesVariable('TM_CURRENT_WORD');
 
     Map<String, String> variablesForSelection(TextSelection selection) {
       final localStart = selection.start - windowStart;
@@ -33725,7 +33760,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final expansions = <SnippetExpansion>[];
     final deadline = DateTime.now().add(_snippetMultiCursorExpansionTimeout);
     try {
-      for (final selection in selections) {
+      for (final (index, selection) in selections.indexed) {
         final remaining = deadline.difference(DateTime.now());
         if (remaining <= Duration.zero) {
           throw TimeoutException('multi-cursor snippet expansion timed out');
@@ -33736,7 +33771,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ..._snippetCommentVariables(language ?? _documentLanguage(doc)),
         };
         final expansion = await expandSnippetTemplate(
-          template,
+          templates[index],
           variables: variables,
         ).timeout(remaining);
         if (!isCurrentSnapshot()) {
@@ -33763,11 +33798,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (mounted) setState(() => _statusDetail = '片段插入未应用：编辑状态已变化');
       return;
     }
+    final singleSession = replacements != null && templates.toSet().length > 1;
     final expectedTabstops = expansions.first.tabstopOrder;
     var placeholderCount = 0;
     final transformsByTabstop = <int, int>{};
     for (final expansion in expansions) {
-      if (!listEquals(expansion.tabstopOrder, expectedTabstops)) {
+      if (!singleSession && !listEquals(expansion.tabstopOrder, expectedTabstops)) {
         if (mounted) setState(() => _statusDetail = '片段各选区展开结果不一致，未应用任何更改');
         return;
       }
@@ -33880,11 +33916,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _clearSnippetSession(clearSecondarySelections: false);
 
-    final session = expectedTabstops.isEmpty
+    final sessionPlans = singleSession ? [orderedPlans.first] : plansBySelection;
+    final session = sessionPlans.first.expansion.tabstopOrder.isEmpty
         ? null
         : SnippetSession.fromInsertions(
             insertions: [
-              for (final plan in plansBySelection)
+              for (final plan in sessionPlans)
                 (
                   expansion: plan.expansion,
                   documentOffsetUtf16: plan.mappedStartUtf16,
@@ -33895,7 +33932,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
     final afterSelections = session?.currentSelections ??
         [
-          for (final plan in plansBySelection)
+          for (final plan in sessionPlans)
             TextSelection.collapsed(
               offset: plan.mappedStartUtf16 + plan.expansion.text.length,
             ),
@@ -37304,10 +37341,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         if (active != null && !activeHasComposition) {
           if (!ctrl && !meta && !alt && key == LogicalKeyboardKey.tab) {
-            unawaited(_applyIndentation(
-              outdent: shift,
-              tabOperation: true,
-            ));
+            if (!shift && _emmet.isTabEnabled(active)) {
+              unawaited(_emmet.expand(active, fromTab: true));
+            } else {
+              unawaited(_applyIndentation(
+                outdent: shift,
+                tabOperation: true,
+              ));
+            }
             return KeyEventResult.handled;
           }
         }
@@ -46610,6 +46651,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         await Future.wait([
           ..._languageStops.values,
           if (_phpLint.pending case final pending?) pending,
+          if (_emmet.stopping case final emmetStop?) emmetStop,
         ]);
         await nativeClose();
         nativeCloseRequested = true;
@@ -46670,6 +46712,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _shutdownLspWorkspace() {
     _typescript.close();
     _phpLint.close();
+    _emmet.close();
     _htmlEditing.close();
     for (final root in _languageRootsAttempted.toList()) {
       _retireLanguageService(root);
