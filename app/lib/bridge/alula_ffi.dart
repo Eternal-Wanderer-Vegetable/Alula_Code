@@ -834,6 +834,19 @@ class AlulaFfi {
     'alula_string_free',
   );
 
+  late final _phpLint = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>),
+      Pointer<Utf8> Function(int, Pointer<Utf8>)>('alula_php_lint');
+
+  String phpLintJson(int owner, String request) {
+    final input = request.toNativeUtf8();
+    try {
+      return _takeJson(_phpLint(owner, input));
+    } finally {
+      malloc.free(input);
+    }
+  }
+
   AlulaFfi(this.lib);
 
   /// 读取返回的 JSON 字符串并立即释放 Rust 侧内存。

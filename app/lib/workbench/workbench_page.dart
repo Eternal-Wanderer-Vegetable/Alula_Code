@@ -259,6 +259,7 @@ part 'workbench_typescript.dart';
 part 'workbench_html.dart';
 part 'workbench_markdown_links.dart';
 part 'workbench_php.dart';
+part 'workbench_php_lint.dart';
 part 'workbench_markdown_insert.dart';
 part 'workbench_markdown_rename.dart';
 part 'workbench_document_links.dart';
@@ -806,6 +807,7 @@ enum _WorkbenchFocusPart {
 class _WorkbenchPageState extends State<WorkbenchPage>
     with TickerProviderStateMixin, WidgetsBindingObserver, WindowListener {
   late final _WorkbenchTypeScript _typescript = _WorkbenchTypeScript(this);
+  late final _phpLint = _WorkbenchPhpLint(this);
   static const _untitledId = 1;
   static const _findBarInitialWidth = 419.0;
   static const _maxExplorerCompareUtf16 = 2000000;
@@ -1495,6 +1497,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   AlulaDoc? get _workspaceDiagnosticRequestDoc =>
       _workspaceSymbolRequestDoc ??
       _typescript._diagnostics.requestDocument ??
+      _phpLint.requestDocument ??
       _languageSessions.values.where((session) => session.ready).firstOrNull?.requestDoc;
 
   String _lspStatus = 'LSP 未启动';
@@ -20813,6 +20816,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
     _typescript.refresh();
+    _phpLint.reconcile();
     return snapshot;
   }
 
@@ -30645,6 +30649,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final session in _languageSessions.values)
       if (session.ready) session.requestDoc.id,
     ..._typescript._diagnostics.ownerDocumentIds,
+    if (_phpLint.requestDocument case final owner?) owner.id,
   ];
 
   _ProblemsWorkspacePage _projectProblemsPage(
@@ -30867,6 +30872,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _updateLanguageServicePolling() {
     _typescript.refresh();
+    _phpLint.reconcile();
     final shouldPoll =
         _lspReady && _allDocs.any((doc) => doc.lspAttached && !doc.isUntitled);
     if (!shouldPoll) {
@@ -30932,6 +30938,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         doc.path?.endsWith('.json') == true) {
       _typescript._diagnostics._queueProblemsRefresh();
     }
+    if (doc != null) _phpLint.observe(doc);
     if (doc == null || (!doc.lspAttached && tsRoot == null)) return;
     _syntaxRefreshTimers.remove(docId)?.cancel();
     _syntaxRefreshTimers[docId] = Timer(const Duration(milliseconds: 80), () {
@@ -35285,6 +35292,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       });
       _scheduleStateSave(); // 保存后 journal 里的 text 分支消失（转干净）
       _clearSaveFailureNotification(doc);
+      _phpLint.observe(doc, saved: true);
       if (doc.lspAttached && _lspReady) {
         try {
           doc.doc.core.lsp.didSave(doc.id);
@@ -44466,6 +44474,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _refreshSiblingViews(document, ops);
     _updateDirty(document);
     _scheduleSyntaxRefresh(document.id);
+    if (!document.isDirty) _phpLint.observe(document, saved: true);
     if (!document.isDirty && document.lspAttached && _lspReady) {
       try {
         document.doc.core.lsp.didSave(document.id);
@@ -46598,7 +46607,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         await _profileUiStateWrites;
         if (!mounted || _disposing) return;
         _shutdownLspWorkspace();
-        await Future.wait(_languageStops.values.toList());
+        await Future.wait([
+          ..._languageStops.values,
+          if (_phpLint.pending case final pending?) pending,
+        ]);
         await nativeClose();
         nativeCloseRequested = true;
       }
@@ -46657,6 +46669,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _shutdownLspWorkspace() {
     _typescript.close();
+    _phpLint.close();
     _htmlEditing.close();
     for (final root in _languageRootsAttempted.toList()) {
       _retireLanguageService(root);
@@ -57722,9 +57735,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     bool matches(OpenDoc view) =>
         view.id == id && view.doc.version == version &&
-        (diagnostic['source'] == 'alula.settings'
-            ? _settingsDiagnosticsFor(view).contains(diagnostic)
-            : view.lspAttached);
+        switch (diagnostic['source']) {
+          'alula.settings' => _settingsDiagnosticsFor(view).contains(diagnostic),
+          'php' => _phpLint.hasResultFor(view) || view.lspAttached,
+          _ => view.lspAttached,
+        };
 
     final current = _active;
     if (current != null && matches(current)) return current;

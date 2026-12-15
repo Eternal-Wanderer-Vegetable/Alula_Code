@@ -20,6 +20,7 @@ use editor_lsp::{normalize_uri, LspServer};
 pub mod ffi;
 mod file_links;
 mod language_services;
+mod php_validation;
 mod typescript_diagnostics;
 mod typescript_services;
 pub use language_services::{lsp_shutdown_for_workspace, lsp_start_for_workspace};

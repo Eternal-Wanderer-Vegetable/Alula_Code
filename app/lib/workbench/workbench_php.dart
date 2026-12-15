@@ -4,6 +4,7 @@ final _phpBasicSuggestions = Expando<bool>();
 
 extension _WorkbenchPhp on _WorkbenchPageState {
   void _configurePhpDocuments() {
+    _phpLint.reconcile();
     for (final doc in _allDocs) {
       if (doc._shared.lspRoot?.family == WorkspaceLspFamily.php) {
         _configurePhpDocument(doc);
