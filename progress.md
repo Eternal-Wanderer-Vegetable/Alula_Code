@@ -3,7 +3,14 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-16 更新）
+## Current State（当前状态，2026-12-17 更新）
+
+### P08 / feat-030 语言能力与 Problems 阶段复核（#470、#380）
+
+- [验收账本](docs/diagnostics/2026-12-12-p08/p08-stage-exit.md) 和 [逐项索引](docs/diagnostics/2026-12-12-p08/p08-delivery.md) 覆盖 LNG-01～21。89 个功能项分别由独立 PR 关闭，89 个 head 的 CI 通过，27 个有 Release 任务的 head 中 24 个失败。#561 合并树上的五种打包组合通过，按历史分别记账。
+- 在 main 60f513b9 复跑固定参考，识别 74/74，原文和编辑后各 89/89 条声明通过。Windows 真实服务 20 项、文件与进程 7 项、工作台 21 项、Debug 桌面 2 项、Node 42 项通过。补充[能力探针](tools/vscode-parity/p08-provider-capabilities.mjs)与[逐键结果](docs/diagnostics/2026-12-12-p08/p08-provider-capabilities.json)。HTML、样式、JSON 和 Markdown 的静态 provider 共有键分别为 7/16、9/15、5/11、5/11。
+- 阶段进入 in-progress。P04 已完成，P06/P07 仍在进行，三平台完整行 0/21。Windows 初次基线 3 项失败，三个文件共 7 项隔离复测通过。两次全量分组各失败 1 项。隔离目录后从头执行 `bash init.sh` 通过，Rust 272 通过、22 忽略，Flutter 506 个文件共 3,275 通过、9 跳过。格式、Clippy、构建、Flutter 分析通过，Harness 100/100。各轮配置与失败记录见账本 N.2。
+- 下一步按 #562、#563、#564、#565 分别跟踪服务声明差异、固定版行为、原生桌面与恢复、Windows 并发稳定性。
 
 ### GitHub Actions / feat-029 THM-10 离线资源回归（Issue #560）
 

@@ -297,6 +297,8 @@
 
 ## LNG · 默认语言能力与Problems（P08，B）
 
+[#470 逐行复核](diagnostics/2026-12-12-p08/p08-stage-exit.md) · [#380 交付、夹具与 CI](diagnostics/2026-12-12-p08/p08-delivery.md) · [89 条语法两轮对拍](diagnostics/2026-12-12-p08/p08-colorize.md)。已有记录的行仍按 docs/03 N.2 验收。
+
 当前基础：Rust-only tree-sitter/RA原型可保留。上游：[extensions](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/extensions)，[src/vs/workbench/contrib/markers](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/workbench/contrib/markers)，[src/vs/workbench/contrib/languageDetection](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/workbench/contrib/languageDetection)，[src/vs/editor/contrib/suggest](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/editor/contrib/suggest)；[官方行为文档](https://github.com/microsoft/vscode-docs/blob/da213552439825628e0ab958dbde1e413dbc36bf/docs/languages/overview.md)。
 
 | ID / case前缀 | 功能 | 必须验收的结果 |
@@ -317,11 +319,11 @@
 | LNG-14 / parity-lng-14 | JSON-JSONC与配置编辑 | schema本地远程/关联/缓存/补全/验证/格式、settings/tasks/launch/package配置支持 [#444 JSON 与 JSONC 及本地 schema](diagnostics/2026-12-12-p08/parity-lng-14-json.md) [#445 远程 schema、重验与清理](diagnostics/2026-12-12-p08/parity-lng-14-remote.md) [#446 动态 Settings 与多根工作区](diagnostics/2026-12-12-p08/parity-lng-14-settings.md) [#447 任务、调试与包清单](diagnostics/2026-12-12-p08/parity-lng-14-schemas.md) |
 | LNG-15 / parity-lng-15 | Markdown语言服务 | 符号/链接路径/补全/验证/rename/update links/file references与配置一致 [#448 Markdown 符号与文件引用](diagnostics/2026-12-12-p08/parity-lng-15-md.md) [#449 Markdown 路径补全与链接验证](diagnostics/2026-12-12-p08/parity-lng-15-mdlinks.md) [#450 Markdown 改名与移动链接](diagnostics/2026-12-12-p08/parity-lng-15-mdrename.md) [#451 Markdown 源编辑器的插入、粘贴与拖放](diagnostics/2026-12-12-p08/parity-lng-15-mdinsert.md) |
 | LNG-16 / parity-lng-16 | PHP默认有限能力 | 按上游注册补全/hover/signature及php lint；不冒称完整PHP LSP/调试 [#452 PHP 随附补全、悬浮和签名](diagnostics/2026-12-12-p08/parity-lng-16-php.md) [#453 PHP CLI 工作台语法验证](diagnostics/2026-12-12-p08/parity-lng-16-lint.md) |
-| LNG-17 / parity-lng-17 | Emmet完整非AI能力 | 缩写/展开/包裹/平衡/拆合标签/编辑点/计算等命令和配置逐项对拍 [#454 Emmet 缩写、建议与 Tab](diagnostics/2026-12-12-p08/parity-lng-17-emmet.md) |
-| LNG-18 / parity-lng-18 | Problems面板 | 文件分组/筛选/严重性/source/code/相关信息/复制/定位/状态栏与内联显示一致 [#425 诊断所有者、版本和分页](diagnostics/2026-12-12-p08/parity-lng-18-markers.md) |
-| LNG-19 / parity-lng-19 | References和层级视图 | 默认references-view、调用/类型层级有provider时真实可用，无provider正确空态 |
-| LNG-20 / parity-lng-20 | 其他内置开发辅助 | npm/extension-editing/configuration-editing/reference/search-result包非AI命令全部映射 |
-| LNG-21 / parity-lng-21 | 非AI Inline Suggestions通用宿主 | ghost text/多行/逐词逐行接受/下一建议/取消/快捷键/无provider空态用协议fixture验证；不虚构默认内联provider |
+| LNG-17 / parity-lng-17 | Emmet完整非AI能力 | 缩写/展开/包裹/平衡/拆合标签/编辑点/计算等命令和配置逐项对拍 [#454 Emmet 缩写、建议与 Tab](diagnostics/2026-12-12-p08/parity-lng-17-emmet.md) [#455 Emmet 包裹、拆合与标签变换](diagnostics/2026-12-12-p08/parity-lng-17-tags.md) [#456 Emmet 平衡选择与编辑点导航](diagnostics/2026-12-12-p08/parity-lng-17-balance.md) [#457 Emmet 数值、图片、CSS 同步与命令清单](diagnostics/2026-12-12-p08/parity-lng-17-math.md) |
+| LNG-18 / parity-lng-18 | Problems面板 | 文件分组/筛选/严重性/source/code/相关信息/复制/定位/状态栏与内联显示一致 [#425 诊断所有者、版本和分页](diagnostics/2026-12-12-p08/parity-lng-18-markers.md) [#458 多来源 Problems 分组、排序和刷新](diagnostics/2026-12-12-p08/parity-lng-18-problems.md) [#459 诊断关联位置与修复导航](diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md) |
+| LNG-19 / parity-lng-19 | References和层级视图 | 默认references-view、调用/类型层级有provider时真实可用，无provider正确空态 [#460 References 侧栏和历史](diagnostics/2026-12-12-p08/parity-lng-19-refview.md) [#461 调用层级侧栏与多调用点](diagnostics/2026-12-12-p08/parity-lng-19-calls.md) [#462 真实能力驱动的双向类型层级](diagnostics/2026-12-12-p08/parity-lng-19-types.md) |
+| LNG-20 / parity-lng-20 | 其他内置开发辅助 | npm/extension-editing/configuration-editing/reference/search-result包非AI命令全部映射 [#463 npm 清单编辑与脚本参数预览](diagnostics/2026-12-12-p08/parity-lng-20-npm.md) [#464 扩展清单贡献点、本地化导航与诊断](diagnostics/2026-12-12-p08/parity-lng-20-ext.md) [#465 配置文件动态补全与调试目标导航](diagnostics/2026-12-12-p08/parity-lng-20-config.md) [#466 Search Result 语言与搜索编辑器职责](diagnostics/2026-12-12-p08/parity-lng-20-search.md) [#467 引用、调用与类型树命令和菜单](diagnostics/2026-12-12-p08/parity-lng-20-refmap.md) |
+| LNG-21 / parity-lng-21 | 非AI Inline Suggestions通用宿主 | ghost text/多行/逐词逐行接受/下一建议/取消/快捷键/无provider空态用协议fixture验证；不虚构默认内联provider [#468 非 AI 内联建议预览与切换](diagnostics/2026-12-12-p08/parity-lng-21-ghost.md) [#469 内联建议完整、逐词与逐行接受](diagnostics/2026-12-12-p08/parity-lng-21-accept.md) |
 
 ## GIT · Git与源代码管理（P09，B/C）
 

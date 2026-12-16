@@ -1,0 +1,134 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "initializationOptions": {
+    "provideFormatter": true,
+    "handledSchemaProtocols": [
+      "file"
+    ]
+  },
+  "client": {
+    "textDocument": {
+      "completion": {
+        "completionItem": {
+          "snippetSupport": true
+        }
+      },
+      "colorProvider": {
+        "dynamicRegistration": false
+      },
+      "diagnostic": {},
+      "publishDiagnostics": {
+        "versionSupport": true
+      },
+      "typeHierarchy": {
+        "dynamicRegistration": false
+      }
+    }
+  },
+  "results": {
+    "html": {
+      "shared": [
+        "colorProvider",
+        "completionProvider",
+        "documentFormattingProvider",
+        "documentLinkProvider",
+        "documentRangeFormattingProvider",
+        "hoverProvider",
+        "linkedEditingRangeProvider"
+      ],
+      "upstreamOnly": [
+        "definitionProvider",
+        "diagnosticProvider",
+        "documentHighlightProvider",
+        "documentSymbolProvider",
+        "foldingRangeProvider",
+        "referencesProvider",
+        "renameProvider",
+        "selectionRangeProvider",
+        "signatureHelpProvider"
+      ],
+      "alulaOnly": []
+    },
+    "css": {
+      "shared": [
+        "colorProvider",
+        "completionProvider",
+        "definitionProvider",
+        "documentFormattingProvider",
+        "documentLinkProvider",
+        "documentRangeFormattingProvider",
+        "hoverProvider",
+        "referencesProvider",
+        "renameProvider"
+      ],
+      "upstreamOnly": [
+        "codeActionProvider",
+        "diagnosticProvider",
+        "documentHighlightProvider",
+        "documentSymbolProvider",
+        "foldingRangeProvider",
+        "selectionRangeProvider"
+      ],
+      "alulaOnly": []
+    },
+    "json": {
+      "shared": [
+        "codeActionProvider",
+        "completionProvider",
+        "documentFormattingProvider",
+        "documentRangeFormattingProvider",
+        "hoverProvider"
+      ],
+      "upstreamOnly": [
+        "colorProvider",
+        "diagnosticProvider",
+        "documentLinkProvider",
+        "documentSymbolProvider",
+        "foldingRangeProvider",
+        "selectionRangeProvider"
+      ],
+      "alulaOnly": [
+        "definitionProvider",
+        "referencesProvider"
+      ]
+    },
+    "markdown": {
+      "shared": [
+        "definitionProvider",
+        "documentLinkProvider",
+        "documentSymbolProvider",
+        "referencesProvider",
+        "renameProvider"
+      ],
+      "upstreamOnly": [
+        "codeActionProvider",
+        "diagnosticProvider",
+        "foldingRangeProvider",
+        "hoverProvider",
+        "selectionRangeProvider",
+        "workspaceSymbolProvider"
+      ],
+      "alulaOnly": [
+        "completionProvider"
+      ]
+    },
+    "php": {
+      "alula": [
+        "completionProvider",
+        "hoverProvider",
+        "signatureHelpProvider"
+      ]
+    },
+    "emmet": {
+      "alula": []
+    }
+  },
+  "tsserver": {
+    "version": "6.0.3",
+    "hierarchy": [
+      "prepareCallHierarchy",
+      "provideCallHierarchyIncomingCalls",
+      "provideCallHierarchyOutgoingCalls"
+    ]
+  }
+}
