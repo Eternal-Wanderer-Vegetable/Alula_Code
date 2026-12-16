@@ -216,9 +216,20 @@ void main() {
     await execute(
         'workbench.actions.table.workbench.panel.markers.view.viewAsTree');
     expect(tester.widget<Focus>(results).focusNode!.hasFocus, isTrue);
+    expect(table, findsNothing);
+    // Switching views can overlap a project refresh. Collapse the two
+    // published groups, not an intermediate tree missing the second root.
+    await until(
+        () =>
+            total() == 133 &&
+            row('leftProblem').evaluate().isNotEmpty &&
+            row('rightProblem').evaluate().isNotEmpty,
+        'both JS groups republished in the tree');
     await execute(
         'workbench.actions.treeView.workbench.panel.markers.view.collapseAll');
+    expect(row('leftProblem'), findsNothing);
     expect(row('rightProblem'), findsNothing);
+    expect(tester.widget<Focus>(results).focusNode!.hasFocus, isTrue);
     await query('leftProblem');
     await ctrl(LogicalKeyboardKey.arrowDown);
     expect(row('leftProblem'), findsOneWidget);

@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-18 的 #459 交付诊断关联位置与修复导航。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md)
+
+- 入口为 typescript_diagnostics.rs、workbench_diagnostic_actions.dart、workbench_page.dart 和 diagnostic_navigation_peek.dart。
+- 未验三平台原生桌面、IME 和视觉。合入并核实关闭后按 #460 继续，#470 留待单独审查。
+- [#458](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/458) 已由 [PR #548](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/548) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49676514579) 通过。
+
 P08 LNG-18 的 #458 交付多来源 Problems 分组、排序和刷新。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problems.md)
 
 - 入口为 app/lib/workbench/problems_table.dart、app/lib/workbench/workbench_page.dart、app/test/parity_lng_18_problems_workbench_test.dart。
