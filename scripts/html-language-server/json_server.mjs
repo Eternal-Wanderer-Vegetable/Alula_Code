@@ -1,3 +1,7 @@
+import {
+  activationFixes, extensionAssociations, extensionCompletions,
+  extensionDiagnostics, extensionSchema, localization,
+} from './extension_editing.mjs';
 import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -114,6 +118,7 @@ function invalidateSchemas(uris) {
 function configureSchemas(configuration, force = false) {
   const schemas = [
     ...packageSchemas(configuration.packageSchemas !== false),
+    ...extensionAssociations(),
     ...schemaConfigurations(configuration.schemas),
   ];
   const key = JSON.stringify([schemas, configuration.remoteSchemas]);
@@ -127,7 +132,7 @@ function configureSchemas(configuration, force = false) {
   });
   const service = getLanguageService({
     schemaRequestService: uri => /^https?:/i.test(uri)
-      ? remote.getContent(uri) : files.getContent(uri),
+      ? remote.getContent(uri) : Promise.resolve(extensionSchema(uri) ?? files.getContent(uri)),
     workspaceContext: {
       resolveRelativePath(reference, source) {
         if (/^https?:/i.test(source)) return remote.resolveRelativePath(reference, source) ?? reference;
@@ -160,6 +165,9 @@ connection.onInitialize(async params => {
         ? { completionProvider: { resolveProvider: false, triggerCharacters: ['"', ':'] } }
         : {}),
       hoverProvider: true,
+      definitionProvider: true,
+      referencesProvider: true,
+      codeActionProvider: { codeActionKinds: ['quickfix'] },
       documentFormattingProvider: true,
       documentRangeFormattingProvider: true,
     },
@@ -269,6 +277,7 @@ async function validate(uri) {
   if (settings.remoteSchemas?.enabled === false) {
     diagnostics = diagnostics.filter(diagnostic => !(Number.isInteger(diagnostic.code) && diagnostic.code >= 65536));
   }
+  diagnostics = diagnostics.concat(extensionDiagnostics(document));
   const signature = JSON.stringify([version, diagnostics]);
   if (published.get(uri) === signature) return;
   published.set(uri, signature);
@@ -323,8 +332,24 @@ function readSchemaFeature(uri, token, request) {
 }
 
 connection.onCompletion(({ textDocument, position }, token) =>
-  readSchemaFeature(textDocument.uri, token, (service, doc, model) =>
-    service.doComplete(doc, position, model)));
+  readSchemaFeature(textDocument.uri, token, async (service, doc, model) =>
+    extensionCompletions(doc, position, await service.doComplete(doc, position, model))));
+
+async function packageLocations(params, token, mode) {
+  const state = documentState(params.textDocument.uri);
+  if (!state || token.isCancellationRequested) return [];
+  const results = await localization(state.document, params.position, [workspace], documents, mode,
+    params.context?.includeDeclaration);
+  return state.current() && !token.isCancellationRequested ? results : [];
+}
+
+connection.onDefinition((params, token) => packageLocations(params, token, 'definition'));
+connection.onReferences((params, token) => packageLocations(params, token, 'references'));
+connection.onCodeAction(({textDocument, range, context}, token) => {
+  const state = documentState(textDocument.uri);
+  if (!state || token.isCancellationRequested || context.only?.every(kind => kind !== 'quickfix')) return [];
+  return activationFixes(state.document, range);
+});
 
 connection.onHover(({ textDocument, position }, token) =>
   readSchemaFeature(textDocument.uri, token, (service, doc, model) =>
