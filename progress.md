@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-21 / feat-030 非 AI 内联建议预览与切换（Issue #468）
+
+- 基于可取消的行末插入协议复放六个候选，固定版 Code-OSS 两种模式 12/12 校验。覆盖单行、多行、切换、禁用、焦点、IME、普通建议和过期结果。默认无提供方，预览保持版本、选区、dirty 和磁盘字节不变。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-ghost.md)
+- [#467](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/467) 已由 [PR #557](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/557) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49756591971) 通过。
+
 ### P08 LNG-20 / feat-030 引用、调用与类型树命令和菜单（Issue #467）
 
 - 固定版清单 21 条命令、40 个菜单条件、4 个键位逐项核对，桌面入口实测 23 / 24 条注册。补齐历史定位、设置驱动的位置输入、层级树菜单与前后导航，真实 TS 和 clangd 双根验证。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-refmap.md)
@@ -3697,6 +3702,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- #467 的 CI 49756591971 首轮在 Problems 分页断言间歇失败，Windows 单文件复测 2/2 和原 SHA 重跑 11/11 通过。保留断言，若再现应核对根目录发布与分页时序。
 
 - #466 为 Linux CI 补齐搜索依赖，实际运行时发现 SRC-06 夹具把含查询的 session.json 写进搜索目录。已隔离测试工作区并用延迟启动探针验证 499/500/501 边界，见 #466 记录。
 
