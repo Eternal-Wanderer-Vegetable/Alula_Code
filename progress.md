@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-19 / feat-030 真实能力驱动的双向类型层级（Issue #462）
+
+- 逐个检查默认服务，未发现类型层级声明。额外 clangd 20.1.8 在受信任双根工作区验证父类、接口、同名子类型、跨文件 UTF-16 选区与重定位，协议夹具另验多根和晚到。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-types.md)
+- [#461](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/461) 已由 [PR #551](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/551) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49696371354) 通过。
+
 ### P08 LNG-19 / feat-030 调用层级侧栏与多调用点（Issue #461）
 
 - TS 3.8+ 调用层级接入侧栏与 Peek，保留 Rust LSP。实测传入与传出、跨文件多调用点、递归、分页、移除与重定位。协议夹具另验迟到响应与取消。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-calls.md)

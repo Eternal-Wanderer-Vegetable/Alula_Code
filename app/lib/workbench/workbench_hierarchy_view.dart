@@ -3,15 +3,29 @@ part of 'workbench_page.dart';
 extension _WorkbenchHierarchyView on _WorkbenchPageState {
   void _registerHierarchyViewCommands() {
     void register(String id, String title, Future<void> Function() run,
-        {bool palette = false}) {
+        {bool palette = false, String? when, String? enabled}) {
       _commands.register(Command(
           id: 'references-view.$id',
           title: title,
           category: '引用',
           showInPalette: palette,
+          when: when,
+          enablement: enabled,
           run: run));
     }
 
+    const tree = 'references-view.typeTree && typeHierarchyHasRoots';
+    register('showTypeHierarchy', '在侧栏显示类型层级',
+        () => _showCallHierarchy(kind: HierarchyKind.type, sidebar: true),
+        palette: true, when: 'editorHasTypeHierarchyProvider');
+    register('showSupertypes', '显示父类型',
+        () => _changeCallHierarchyDirection(HierarchyDirection.supertypes),
+        enabled: '$tree && !typeHierarchySupertypes');
+    register('showSubtypes', '显示子类型',
+        () => _changeCallHierarchyDirection(HierarchyDirection.subtypes),
+        enabled: '$tree && typeHierarchySupertypes');
+    register('removeTypeItem', '移除类型', () async => _removeHierarchyItem(),
+        enabled: tree);
     register('showCallHierarchy', '在侧栏显示调用层级',
         () => _showCallHierarchy(sidebar: true),
         palette: true);

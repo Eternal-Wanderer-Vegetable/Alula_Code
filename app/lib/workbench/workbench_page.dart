@@ -6376,6 +6376,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'callHierarchyIncoming': hierarchy?.incoming ?? false,
       'callHierarchyStablePeek': callHierarchyVisible && stableHierarchy,
       'typeHierarchyVisible': typeHierarchyVisible,
+      'references-view.typeHierarchyMode': typeHierarchyVisible && hierarchy!.sidebar
+          ? hierarchy.direction.name
+          : '',
+      'references-view.typeTree': typeHierarchyVisible && hierarchy!.sidebar,
       'typeHierarchyHasRoots': typeHierarchyVisible && hierarchyHasRoots,
       'typeHierarchySupertypes':
           hierarchy?.direction == HierarchyDirection.supertypes,
@@ -56001,7 +56005,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       registry.register(
         capability: _hierarchyCapability(kind),
         implementation: provider,
-        selector: [LanguageDocumentSelector(languageId: 'rust', scheme: 'file')],
+        // The attached server's initialize response determines type support.
+        // This selector never starts a service or changes its language mode.
+        selector: [
+          LanguageDocumentSelector(
+            languageId: kind == HierarchyKind.type ? null : 'rust',
+            scheme: 'file',
+          ),
+        ],
         origin: LanguageProviderOrigin.additional,
         requiresTrust: true,
         isEnabled: (context) => provider.isAvailable(context.document),
@@ -56085,6 +56096,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final (kind, command, title) in const [
         (HierarchyKind.call, 'editor.showCallHierarchy', '速览调用层级'),
         (HierarchyKind.type, 'editor.showTypeHierarchy', '速览类型层级'),
+        (HierarchyKind.type, 'references-view.showTypeHierarchy', '在侧栏显示类型层级'),
       ]) {
         if (_hierarchyProviderFor(doc, kind) == null) continue;
         buttons.add(ContextMenuButtonItem(
@@ -62911,11 +62923,14 @@ class _CallHierarchySession {
           parentIndex: parent,
           name: node.item.name,
           sites: node.sites.length,
-          detail:
-              node.error ??
-              node.item.detail ??
-              Uri.tryParse(node.item.uri)?.pathSegments.lastOrNull ??
-              '',
+          detail: node.error ?? (sidebar && kind == HierarchyKind.type
+              ? [
+                  if (node.item.detail case final detail? when detail.isNotEmpty) detail,
+                  Uri.tryParse(node.item.uri)?.pathSegments.lastOrNull ?? node.item.uri,
+                ].join(' · ')
+              : node.item.detail ??
+                  Uri.tryParse(node.item.uri)?.pathSegments.lastOrNull ??
+                  ''),
           depth: node.depth,
           expanded: children?.isEmpty == true ? null : node.expanded,
           loading: node.expansion != null,
