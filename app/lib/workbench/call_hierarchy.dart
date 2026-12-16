@@ -17,6 +17,7 @@ class CallHierarchyRow {
     this.expanded,
     this.more = false,
     this.loading = false,
+    this.sites = 0,
   });
 
   final Object id;
@@ -26,6 +27,7 @@ class CallHierarchyRow {
   final int? parentIndex;
   final bool? expanded;
   final bool more;
+  final int sites;
   final bool loading;
 }
 
@@ -45,6 +47,10 @@ class CallHierarchyPeek extends StatefulWidget {
     this.onSelection,
     required this.onClose,
     required this.onCommandKey,
+    this.sidebar = false,
+    this.onRemove,
+    this.onRefocus,
+    this.onSite,
   });
 
   final List<CallHierarchyRow> rows;
@@ -60,6 +66,10 @@ class CallHierarchyPeek extends StatefulWidget {
   final ValueChanged<int?>? onSelection;
   final VoidCallback onClose;
   final KeyEventResult Function(KeyEvent) onCommandKey;
+  final bool sidebar;
+  final VoidCallback? onRemove;
+  final VoidCallback? onRefocus;
+  final void Function(int index, int site)? onSite;
 
   @override
   State<CallHierarchyPeek> createState() => _CallHierarchyPeekState();
@@ -221,7 +231,9 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.arrowDown) {
+    if (key == LogicalKeyboardKey.delete && widget.onRemove != null) {
+      widget.onRemove!();
+    } else if (key == LogicalKeyboardKey.arrowDown) {
       _select(_selected + 1);
     } else if (key == LogicalKeyboardKey.arrowUp) {
       _select(_selected - 1);
@@ -303,6 +315,35 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                       height: 11,
                       child: CircularProgressIndicator(strokeWidth: 1),
                     ),
+                  ),
+                if (row.sites > 0 && widget.onSite != null)
+                  InkWell(
+                    key: ValueKey('$_keyPrefix-sites-$index'),
+                    onTap: () async {
+                      final show = widget.onSite;
+                      final site = await showDialog<int>(
+                        context: context,
+                        builder: (context) => SimpleDialog(
+                          title: const Text('跳转到调用点'),
+                          children: [
+                            SizedBox(
+                              width: 260,
+                              height: math.min(320.0, row.sites * 36.0),
+                              child: ListView.builder(
+                                itemCount: row.sites,
+                                itemExtent: 36,
+                                itemBuilder: (context, i) => SimpleDialogOption(
+                                  onPressed: () => Navigator.pop(context, i),
+                                  child: Text('调用点 ${i + 1}'),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (mounted && site != null) show?.call(index, site);
+                    },
+                    child: Text('×${row.sites}  '),
                   ),
                 Expanded(
                   child: Text.rich(
@@ -402,7 +443,7 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
         autofocus: true,
         onKeyEvent: _key,
         child: SizedBox(
-          height: 234,
+          height: widget.sidebar ? null : 234,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -418,6 +459,22 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (widget.onRefocus != null && widget.rows.isNotEmpty)
+                      IconButton(
+                        tooltip: '以所选项为根',
+                        iconSize: 16,
+                        constraints: const BoxConstraints.tightFor(width: 28),
+                        icon: const Icon(Icons.center_focus_strong),
+                        onPressed: widget.onRefocus,
+                      ),
+                    if (widget.onRemove != null && widget.rows.isNotEmpty)
+                      IconButton(
+                        tooltip: '移除所选项',
+                        iconSize: 16,
+                        constraints: const BoxConstraints.tightFor(width: 28),
+                        icon: const Icon(Icons.remove),
+                        onPressed: widget.onRemove,
+                      ),
                     IconButton(
                       key: ValueKey('$_keyPrefix-direction'),
                       tooltip: switchLabel,
@@ -436,6 +493,8 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                 ),
               ),
               Divider(height: 1, color: colors.outlineVariant),
+              if (widget.sidebar && widget.message != null && widget.rows.isNotEmpty)
+                Text(widget.message!, maxLines: 2, overflow: TextOverflow.ellipsis),
               Expanded(
                 child: widget.loading
                     ? Center(child: Text('正在查询$hierarchy…'))
@@ -444,7 +503,7 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                         : LayoutBuilder(
                             builder: (context, constraints) => Row(
                               children: [
-                                if (constraints.maxWidth >= 420) ...[
+                                if (!widget.sidebar && constraints.maxWidth >= 420) ...[
                                   Expanded(
                                     flex: 7,
                                     child: widget.message == null

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-19 / feat-030 调用层级侧栏与多调用点（Issue #461）
+
+- TS 3.8+ 调用层级接入侧栏与 Peek，保留 Rust LSP。实测传入与传出、跨文件多调用点、递归、分页、移除与重定位。协议夹具另验迟到响应与取消。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-calls.md)
+- [#460](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/460) 已由 [PR #550](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/550) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49691055446) 通过。
+
 ### P08 LNG-19 / feat-030 References 侧栏和历史（Issue #460）
 
 - Shift+Alt+F12 在主侧栏分组展示引用，实现查询和历史重查复用版本校验，支持复制、移除、清空与 F4。真实 TS 跨文件 4 处引用与 1 处实现通过，另验取消、无结果、512 条滚动、文件移除和工作区隔离。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-refview.md)

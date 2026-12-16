@@ -341,3 +341,73 @@ Future<DocumentSymbolSnapshot?> typeScriptDocumentSymbols(
     }
   });
 }
+
+/// Translate the tsserver item or edge response into the existing hierarchy
+/// contract. Both protocols count UTF-16 units, tsserver starts at one.
+HierarchyResult typeScriptHierarchyResult(int version, Object? body,
+    {HierarchyDirection? direction}) {
+  Map<String, Object?>? range(Object? value) {
+    if (value is! Map) return null;
+    final span = _tsSpan(value['start'], value['end']);
+    if (span == null) return null;
+    return {
+      'start': {'line': span.line, 'character': span.column},
+      'end': {'line': span.endLine, 'character': span.endColumn}
+    };
+  }
+
+  final entries = <Map<String, Object?>>[];
+  var remainingSites = 16384;
+  for (final record in (body is List ? body : [body]).take(4096)) {
+    if (record is! Map) continue;
+    final item = direction == null
+        ? record
+        : record[direction == HierarchyDirection.incoming ? 'from' : 'to'];
+    if (item is! Map) continue;
+    final file = item['file'];
+    final name = item['name'];
+    final span = range(item['span']);
+    final selection = range(item['selectionSpan']);
+    if (file is! String ||
+        file.contains('\u0000') ||
+        name is! String ||
+        span == null ||
+        selection == null) {
+      continue;
+    }
+    final uri = Uri.file(file, windows: Platform.isWindows);
+    if (!uri.hasScheme) continue;
+    final sites = <Map<String, Object?>>[];
+    if (record['fromSpans'] case final List spans) {
+      for (final value in spans.take(remainingSites)) {
+        if (range(value) case final site?) sites.add(site);
+      }
+      remainingSites -= sites.length;
+    }
+    final script = item['kind'] == 'script' ||
+        item['kind'] == 'module' &&
+            item['selectionSpan']['start']['line'] == 1 &&
+            item['selectionSpan']['start']['offset'] == 1;
+    entries.add({
+      'item': {
+        'uri': uri.toString(),
+        'name': script ? uri.pathSegments.last : name,
+        'kind': switch (item['kind']) {
+          'script' => 1,
+          'module' => 2,
+          'class' => 5,
+          'method' => 6,
+          'constructor' => 9,
+          'interface' => 11,
+          'var' || 'const' || 'let' => 13,
+          _ => 12,
+        },
+        'detail': item['containerName'],
+        'range': span,
+        'selectionRange': selection,
+      },
+      'fromRanges': sites,
+    });
+  }
+  return HierarchyResult._fromJson({'version': version, 'entries': entries});
+}

@@ -133,6 +133,9 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
   }
 
   void _revealReferenceView() {
+    if (_callHierarchy?.sidebar == true) {
+      _closeCallHierarchy(restoreFocus: false);
+    }
     final v = _references;
     v.visible = true;
     _layout.showRegion('sidebar');
