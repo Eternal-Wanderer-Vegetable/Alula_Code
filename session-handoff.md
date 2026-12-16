@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-20 的 #465 交付配置文件动态补全与调试目标导航。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-config.md)
+
+- 入口为 configuration_proposals.dart、workbench_configuration_editing.dart、workbench_page.dart 与 tools/vscode-parity/export-lng-20-config.cjs。
+- 桌面几何和真实 GitHub 配置传输未验。PR 合入并确认 #465 关闭后再推进 #466。
+- [#464](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/464) 已由 [PR #554](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/554) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49719294501) 通过。
+
 P08 LNG-20 的 #464 交付扩展清单贡献点、本地化导航与诊断。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-ext.md)
 
 - 入口为 extension_editing.mjs、json_server.mjs、markdown_server.mjs、export-lng-20-extension-schemas.mjs、生成数据和 parity_lng_20_ext_workbench_test.dart。

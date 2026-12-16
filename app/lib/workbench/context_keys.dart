@@ -534,3 +534,19 @@ class _ContextExpressionParser {
     return prefix == null ? double.nan : double.tryParse(prefix) ?? double.nan;
   }
 }
+
+/// Names and types for configuration-editing. Never invoke a context reader
+/// or expose its current value to an editable document.
+extension ConfigurationContextKeys on ContextKeyService {
+  Map<String, String> get completionTypes => {
+        for (final key in _booleanReaders.keys) key: 'boolean',
+        for (final entry in _values.entries)
+          entry.key: switch (entry.value) {
+            bool() => 'boolean',
+            num() => 'number',
+            String() => 'string',
+            List() => 'array',
+            _ => 'context key',
+          },
+      };
+}
