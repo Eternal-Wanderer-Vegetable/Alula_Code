@@ -6,6 +6,7 @@ typedef _ReferenceQuery = ({
   int column,
   String word,
   bool implementations,
+  HierarchyDirection? direction,
 });
 
 typedef _ReferenceRow = ({String path, DefinitionPeekEntry? entry});
@@ -84,13 +85,18 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
   void _registerReferenceCommands() {
     final v = _references;
     void command(String name, String title, Future<void> Function() run,
-        {bool palette = false, String? enabled}) {
+        {bool palette = false,
+        String? enabled,
+        Future<void> Function(Object?)? argument}) {
       final id = 'references-view.$name';
       _commands.register(Command(
           id: id,
           category: '引用',
           title: title,
           run: run,
+          runWithArguments: argument == null
+              ? null
+              : (arg) => arg == null ? run() : argument(arg),
           showInPalette: palette,
           shortcut: _keybindings.shortcutFor(id),
           enablement: enabled));
@@ -101,16 +107,25 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
     command('findImplementations', '查找所有实现',
         () => _findInReferencesView(implementations: true),
         palette: true);
-    command('clear', '清除结果', () async => _clearReferences());
+    command('clear', '清除结果', () async => _clearSidebarInput(), palette: true);
     command(
-        'clearHistory', '清除历史记录', () async => _clearReferences(history: true));
-    command('refresh', '刷新', () async {
-      if (v.query case final query?) await _rerunReferences(query);
-    });
+        'clearHistory', '清除历史记录', () async => _clearSidebarInput(history: true),
+        palette: true);
+    command('refresh', '刷新', _refreshSidebarInput, palette: true);
     command('refind', '重新查找', () async {
       final item = v.query ?? v.history.firstOrNull;
       if (item != null) await _rerunReferences(item);
+    }, argument: (arg) async {
+      final item = _referenceHistoryAnchor(arg);
+      if (item != null) await _rerunReferences(item);
     });
+    _commands.register(Command(
+        id: '_references-view.showHistoryItem',
+        category: '引用',
+        title: '打开历史位置',
+        showInPalette: false,
+        run: () async {},
+        runWithArguments: _openHistoryAnchor));
     command('pickFromHistory', '从历史记录中选择', _pickReferenceHistory,
         palette: true);
     command('copy', '复制', _copyReferences);
@@ -121,9 +136,9 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
       }
     });
     command('removeReferenceItem', '移除', () async => _removeReference());
-    command('next', '下一个引用', () => _stepReference(1),
+    command('next', '下一个引用', () => _moveSidebarItem(1),
         enabled: 'references-view.canNavigate');
-    command('prev', '上一个引用', () => _stepReference(-1),
+    command('prev', '上一个引用', () => _moveSidebarItem(-1),
         enabled: 'references-view.canNavigate');
     _commands.register(Command(
         id: 'references-view.tree.focus',
@@ -158,8 +173,8 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
     _refreshReferenceView();
   }
 
-  _ReferenceQuery _referenceQuery(
-      OpenDoc doc, int offset, bool implementations) {
+  _ReferenceQuery _referenceQuery(OpenDoc doc, int offset, bool implementations,
+      {HierarchyDirection? direction}) {
     final position = doc.doc.positionAt(offset);
     final line = doc.doc
         .readLines(
@@ -180,7 +195,8 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
       line: position.line,
       column: position.character,
       word: word ?? '${position.line + 1}:${position.character + 1}',
-      implementations: implementations
+      implementations: implementations,
+      direction: direction
     );
   }
 
@@ -347,8 +363,18 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
       return;
     }
     final offset = doc.doc.positionOffset(item.line, item.column).offsetUtf16;
-    await _findInReferencesView(
-        implementations: item.implementations, at: offset);
+    if (item.direction case final direction?) {
+      final call = direction == HierarchyDirection.incoming ||
+          direction == HierarchyDirection.outgoing;
+      await _showCallHierarchy(
+          sidebar: true,
+          kind: call ? HierarchyKind.call : HierarchyKind.type,
+          at: offset,
+          direction: direction);
+    } else {
+      await _findInReferencesView(
+          implementations: item.implementations, at: offset);
+    }
   }
 
   Future<void> _pickReferenceHistory() async {
@@ -385,8 +411,13 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
         : relative;
   }
 
-  String _referenceDescription(_ReferenceQuery q) =>
-      '${q.implementations ? "实现" : "引用"} · ${_referencePath(q.path)}:${q.line + 1}';
+  String _referenceDescription(_ReferenceQuery q) => '${switch (q.direction) {
+        HierarchyDirection.incoming => '传入调用',
+        HierarchyDirection.outgoing => '传出调用',
+        HierarchyDirection.supertypes => '父类型',
+        HierarchyDirection.subtypes => '子类型',
+        null => q.implementations ? "实现" : "引用"
+      }} · ${_referencePath(q.path)}:${q.line + 1}';
 
   void _revealReferenceRow() {
     final v = _references;
@@ -630,11 +661,13 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
               context: context,
               position: RelativeRect.fromLTRB(
                   pt.dx, pt.dy, size.width - pt.dx, size.height - pt.dy),
-              items: const [
-                PopupMenuItem(value: 'copy', child: Text('复制')),
-                PopupMenuItem(value: 'copyAll', child: Text('复制全部')),
-                PopupMenuItem(value: 'copyPath', child: Text('复制路径')),
-                PopupMenuItem(value: 'removeReferenceItem', child: Text('移除')),
+              items: [
+                const PopupMenuItem(
+                    value: 'removeReferenceItem', child: Text('移除')),
+                const PopupMenuItem(value: 'copy', child: Text('复制')),
+                if (entry == null)
+                  const PopupMenuItem(value: 'copyPath', child: Text('复制路径')),
+                const PopupMenuItem(value: 'copyAll', child: Text('复制全部')),
               ]);
           if (epoch == v.epoch && action != null) run(action);
         },
@@ -682,11 +715,37 @@ extension _WorkbenchReferencesView on _WorkbenchPageState {
               Text(v.history.isEmpty ? '尚未查找引用' : '历史记录'),
             if (v.request == null)
               for (final item in v.history)
-                ListTile(
-                    dense: true,
-                    title: Text(item.word),
-                    subtitle: Text(_referenceDescription(item)),
-                    onTap: () => _rerunReferences(item)),
+                GestureDetector(
+                    onSecondaryTapDown: (details) async {
+                      final point = details.globalPosition;
+                      final size = MediaQuery.sizeOf(context);
+                      final selected = await showMenu<bool>(
+                          context: context,
+                          position: RelativeRect.fromLTRB(point.dx, point.dy,
+                              size.width - point.dx, size.height - point.dy),
+                          items: const [
+                            PopupMenuItem(value: true, child: Text('重新查找'))
+                          ]);
+                      if (selected == true &&
+                          mounted &&
+                          v.history.contains(item)) {
+                        await _commands.execute('references-view.refind',
+                            arguments: item);
+                      }
+                    },
+                    child: ListTile(
+                        dense: true,
+                        title: Text(item.word),
+                        subtitle: Text(_referenceDescription(item)),
+                        onTap: () => _commands.execute(
+                            '_references-view.showHistoryItem',
+                            arguments: item),
+                        trailing: IconButton(
+                            tooltip: '重新查找',
+                            icon: const Icon(Icons.refresh, size: 16),
+                            onPressed: () => _commands.execute(
+                                'references-view.refind',
+                                arguments: item)))),
           ]);
     return Focus(
         key: const ValueKey('references-view.tree'),

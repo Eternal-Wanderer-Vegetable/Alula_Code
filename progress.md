@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-20 / feat-030 引用、调用与类型树命令和菜单（Issue #467）
+
+- 固定版清单 21 条命令、40 个菜单条件、4 个键位逐项核对，桌面入口实测 23 / 24 条注册。补齐历史定位、设置驱动的位置输入、层级树菜单与前后导航，真实 TS 和 clangd 双根验证。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-refmap.md)
+- [#466](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/466) 已由 [PR #556](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/556) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49742083156) 通过。
+
 ### P08 LNG-20 / feat-030 Search Result 语言与搜索编辑器职责（Issue #466）
 
 - 固定版入口实测四项独占提供器、零独立命令。启用 text.searchResult 语法、前缀样式、行号默认值、补全、链接、符号和定义导航。复用 #118 与 #119 的保存、重开和重搜，验证多行 Unicode、无效路径、结果过期和空结果恢复。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-search.md)

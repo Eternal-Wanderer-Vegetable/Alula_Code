@@ -242,6 +242,20 @@ void main() {
       expect(tester.widget<Focus>(view).focusNode!.hasFocus, isTrue);
       expect(row('entry.ts'), findsOneWidget);
       expect(row('lib.ts'), findsOneWidget);
+      expect(commands.context['reference-list.source'],
+          'vscode.executeReferenceProvider');
+      await tester.tap(row('entry.ts'), buttons: 2);
+      await tester.pumpAndSettle();
+      expect(find.text('复制路径'), findsOneWidget);
+      await tester.tapAt(const Offset(1200, 900));
+      await tester.pumpAndSettle();
+      await tester.tap(row('1, ${_script.indexOf('TaskPort') + 1}:'),
+          buttons: 2);
+      await tester.pumpAndSettle();
+      expect(find.text('复制路径'), findsNothing);
+      expect(find.text('复制全部'), findsOneWidget);
+      await tester.tapAt(const Offset(1200, 900));
+      await tester.pumpAndSettle();
       await action('copyPath');
       expect(copied, p.normalize(inputFile.path));
       await action('copy');
@@ -271,6 +285,8 @@ void main() {
       expect(row('1 处引用'), findsOneWidget);
       await action('findImplementations');
       expect(row('1 处实现'), findsOneWidget);
+      expect(commands.context['reference-list.source'],
+          'vscode.executeImplementationProvider');
       await action('clear');
       expect(row('TaskPort'), findsNWidgets(2));
       final history = commands.execute('references-view.pickFromHistory');

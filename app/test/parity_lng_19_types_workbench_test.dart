@@ -192,6 +192,17 @@ void main() {
       expect(view().sidebar, true);
       expect(view().direction, HierarchyDirection.subtypes);
       expect(names(), ['Service', 'Twin', 'Twin'], reason: view().message);
+      expect(commands.context['reference-list.source'], 'typeHierarchy');
+      expect(commands.context['reference-list.hasHistory'], true);
+      expect(commands.isEnabled('references-view.next'), true);
+      expect(commands.isEnabled('references-view.removeCallItem'), false);
+      await tester.tap(find.byKey(const ValueKey('type-hierarchy-row-1')),
+          buttons: 2);
+      await tester.pumpAndSettle();
+      expect(find.text('显示父类型'), findsOneWidget);
+      expect(find.text('显示子类型'), findsOneWidget);
+      await tester.tapAt(const Offset(1200, 900));
+      await tester.pumpAndSettle();
       expect(view().rows[1].detail, contains('west.cpp'));
       expect(view().rows[2].detail, contains('east.cpp'));
       expect(commands.isEnabled(up), true);
@@ -235,6 +246,16 @@ void main() {
       await execute('editor.closeTypeHierarchy');
       await execute(open);
       expect(view().direction, HierarchyDirection.supertypes);
+      expect(names(), ['Service', 'Interface', 'Base']);
+      await execute('references-view.refresh');
+      expect(names(), ['Service', 'Interface', 'Base']);
+      await execute('references-view.next');
+      expect(controller().selection.textInside(controller().text), 'Base');
+      await execute('references-view.prev');
+      expect(controller().selection.textInside(controller().text), 'Interface');
+      await execute('references-view.clear');
+      expect(commands.isEnabled('references-view.next'), false);
+      await execute('references-view.refind');
       expect(names(), ['Service', 'Interface', 'Base']);
       await execute('editor.closeTypeHierarchy');
       lsp.shutdownWorkspace(root.path);
