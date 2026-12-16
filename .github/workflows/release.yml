@@ -136,12 +136,32 @@ jobs:
           SCRIPT
           chmod +x "$tools_dir/unzip"
           cygpath -wa "$tools_dir" >> "$GITHUB_PATH"
-      - uses: subosito/flutter-action@v2
-        if: matrix.arch == 'x64'
+      # A PR-scoped SDK upload cannot warm other PRs. Resolve the action's
+      # own key and restore only. Linux x64 shares the warm CI cache.
+      - &preview-sdk
+        name: Resolve preview SDK cache
+        if: github.event_name == 'pull_request' && runner.os != 'Linux'
+        id: preview-sdk
+        uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.8
+          flutter-version: &flutter-version '3.47.8'
           channel: stable
-          cache: true
+          dry-run: true
+      - &restore-sdk
+        name: Restore preview SDK without a post-job upload
+        if: github.event_name == 'pull_request' && runner.os != 'Linux'
+        uses: actions/cache/restore@v5
+        with:
+          key: ${{ steps.preview-sdk.outputs.CACHE-KEY }}
+          path: ${{ steps.preview-sdk.outputs.CACHE-PATH }}
+      - &install-flutter
+        uses: subosito/flutter-action@v2
+        if: runner.os != 'Linux' || matrix.arch == 'x64'
+        with:
+          flutter-version: *flutter-version
+          channel: stable
+          cache: ${{ github.event_name != 'pull_request' || runner.os == 'Linux' }}
+          pub-cache: true
       - name: Set up Flutter SDK for ARM64 host
         if: matrix.arch == 'arm64'
         shell: bash
@@ -324,11 +344,9 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.8
-          channel: stable
-          cache: true
+      - *preview-sdk
+      - *restore-sdk
+      - *install-flutter
       - *stage-desktop
       - name: Build desktop app
         working-directory: app
