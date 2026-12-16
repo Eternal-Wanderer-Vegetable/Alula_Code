@@ -9,11 +9,13 @@ import 'workbench_markdown.dart';
 typedef EditorHoverRange = ({int start, int end});
 
 class EditorHoverPart {
-  const EditorHoverPart(this.range, this.contents, {this.label});
+  const EditorHoverPart(this.range, this.contents,
+      {this.label, this.actions = const {}});
 
   final EditorHoverRange range;
   final List<HoverContent> contents;
   final String? label;
+  final Map<String, VoidCallback> actions;
 
   bool contains(int offset) => range.start <= offset && offset <= range.end;
 }
@@ -209,6 +211,15 @@ class EditorHoverPopup extends StatelessWidget {
                                         )
                                       else
                                         Text(fragment.text),
+                                    if (part.actions.isNotEmpty)
+                                      Wrap(children: [
+                                        for (final action
+                                            in part.actions.entries)
+                                          TextButton(
+                                            onPressed: action.value,
+                                            child: Text(action.key),
+                                          ),
+                                      ]),
                                   ],
                                   if (loading) const Text('正在读取悬停内容…'),
                                 ],

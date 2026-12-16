@@ -182,7 +182,15 @@ void main() {
           reason: 'completion at $part');
     }
 
-    Finder row(String name) => find.widgetWithText(ListTile, name);
+    // A resolved path can repeat the label in the subtitle. Count each
+    // candidate by its title, even when details arrive before the first pump.
+    Finder row(String name) => find.byWidgetPredicate(
+          (widget) =>
+              widget is ListTile &&
+              widget.title is Text &&
+              (widget.title! as Text).data == name,
+          description: 'completion row titled $name',
+        );
     Finder from(String name, String origin) => find.ancestor(
           of: find.descendant(of: row(name), matching: find.text(origin)),
           matching: find.byType(ListTile),

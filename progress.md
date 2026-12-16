@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-20 / feat-030 npm 清单编辑与脚本参数预览（Issue #463）
+
+- 映射 8 个静态、3 个运行时命令，双根验证脚本定位、依赖悬停与离线版本插入，锁文件与覆盖项对拍固定版函数。任务、安装和调试仅预览参数，执行归 P11。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-npm.md)
+- [#462](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/462) 已由 [PR #552](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/552) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49701034153) 通过。
+- #462 以及 #463 首轮 CI 的 TS 导入测试偶发重复匹配。Windows 延迟详情探针确认一个控件被标题和副标题重复命中，改按 ListTile 标题查找，仍断言唯一候选。详见 #463 记录。
+
 ### P08 LNG-19 / feat-030 真实能力驱动的双向类型层级（Issue #462）
 
 - 逐个检查默认服务，未发现类型层级声明。额外 clangd 20.1.8 在受信任双根工作区验证父类、接口、同名子类型、跨文件 UTF-16 选区与重定位，协议夹具另验多根和晚到。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-types.md)
