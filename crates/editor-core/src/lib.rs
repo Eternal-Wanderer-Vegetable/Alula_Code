@@ -630,6 +630,7 @@ fn textmate_scope(uri: Option<&String>) -> Option<&'static str> {
     let (_, extension) = uri.rsplit_once('.')?;
     match extension.to_ascii_lowercase().as_str() {
         "jsonc" => Some("source.json.comments"),
+        "code-search" => Some("text.searchResult"),
         "rs" => Some("source.rust"),
         "html" | "htm" | "shtml" | "xhtml" | "xht" | "mdoc" | "jsp" | "asp" | "aspx" | "jshtm"
         | "volt" | "ejs" | "rhtml" => Some("text.html.derivative"),
@@ -710,6 +711,7 @@ pub fn syntax_tokens_for_view(
     let scope = match language {
         "rust" => "source.rust",
         "jsonc" => "source.json.comments",
+        "search-result" => "text.searchResult",
         "html" => "text.html.derivative",
         "markdown" => "text.html.markdown",
         _ => return Some(Vec::new()),

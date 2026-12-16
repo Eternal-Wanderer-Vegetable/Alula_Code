@@ -170,6 +170,21 @@ void main() {
     expect(reopened.settings.exclude, exclude);
     expect(reopened.settings.useExcludes, isFalse);
     expect(reopened.body, body);
+    expect(view().languageId, 'search-result');
+    expect(view().showLineNumbers, isFalse);
+    await waitFor(() => view().syntaxTokens.isNotEmpty);
+    final tokens = view().syntaxTokens;
+    expect((tokens.first['scopes'] as List).first, 'text.searchResult');
+    for (final prefix in ['matchLinePrefix', 'contextLinePrefix']) {
+      final token = tokens.firstWhere((token) => (token['scopes'] as List)
+          .contains('meta.resultLinePrefix.$prefix.search'));
+      expect(view().syntaxTokenStyle!(token)?.fontWeight, FontWeight.bold);
+    }
+    final header = generated.indexOf('$name:');
+    final link = view().documentLinkAt!(header)!;
+    expect([link.startUtf16, link.endUtf16], [header, header + name.length + 1]);
+    expect(Uri.parse(link.uri).toFilePath(), p.join(root.path, name));
+    expect(view().documentLinkAt!(generated.indexOf('prefix Needle')), isNull);
     await tester.tap(locations);
     await waitFor(() => panel.evaluate().isNotEmpty);
     final first = find.byKey(const ValueKey('qi-prefix Needle😀'));
