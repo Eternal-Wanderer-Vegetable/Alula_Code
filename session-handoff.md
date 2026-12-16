@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-20 的 #466 交付Search Result 语言与搜索编辑器职责。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-search.md)
+
+- 入口为 bundled_textmate.rs、search_result_language.dart、workbench_search_result.dart、workbench_page.dart 与 tools/vscode-parity/parity-lng-20-search.cjs。
+- 原生设备几何与外部 URI 未验。PR 合入并核实 #466 关闭后继续 #467。
+- [#465](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/465) 已由 [PR #555](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/555) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49725236474) 通过。
+
 P08 LNG-20 的 #465 交付配置文件动态补全与调试目标导航。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-config.md)
 
 - 入口为 configuration_proposals.dart、workbench_configuration_editing.dart、workbench_page.dart 与 tools/vscode-parity/export-lng-20-config.cjs。

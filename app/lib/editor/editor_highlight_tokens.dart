@@ -6,8 +6,13 @@ import 'package:flutter/foundation.dart';
 import '../bridge/alula_core.dart';
 
 /// The roots already enabled by the native TextMate engine.
-bool supportsLocalEditorSyntax(String language) =>
-    const {'rust', 'jsonc', 'html', 'markdown'}.contains(language);
+bool supportsLocalEditorSyntax(String language) => const {
+      'rust',
+      'jsonc',
+      'html',
+      'markdown',
+      'search-result'
+    }.contains(language);
 
 /// One completed range per live view and one native read at a time.
 class EditorSyntaxRequests {

@@ -2,6 +2,7 @@ part of 'workbench_page.dart';
 
 extension _WorkbenchDocumentLinks on _WorkbenchPageState {
   DocumentLink? _nativeDocumentLinkAt(OpenDoc doc, int offset) {
+    if (_searchLanguage(doc)) return _searchResultLink(doc, offset);
     final source = doc._shared.nativeDocumentLinksSource;
     if (doc._shared.lspRoot?.supportsNativeDocumentLinks != true ||
         source == null ||

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-20 / feat-030 Search Result 语言与搜索编辑器职责（Issue #466）
+
+- 固定版入口实测四项独占提供器、零独立命令。启用 text.searchResult 语法、前缀样式、行号默认值、补全、链接、符号和定义导航。复用 #118 与 #119 的保存、重开和重搜，验证多行 Unicode、无效路径、结果过期和空结果恢复。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-search.md)
+- [#465](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/465) 已由 [PR #555](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/555) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49725236474) 通过。
+
 ### P08 LNG-20 / feat-030 配置文件动态补全与调试目标导航（Issue #465）
 
 - 执行固定版配置辅助包并记录七项补全、Launch Targets 与 GitHub 配置处理器。按语言、文件名及 JSON 路径组合变量、上下文键和扩展清单，与现有 Schema 合并去重。空窗及双根验证写入、撤销和同名文件。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-config.md)
@@ -3687,6 +3692,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- #466 为 Linux CI 补齐搜索依赖，实际运行时发现 SRC-06 夹具把含查询的 session.json 写进搜索目录。已隔离测试工作区并用延迟启动探针验证 499/500/501 边界，见 #466 记录。
 
 - #464 的 [Release 49719294283](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49719294283) 仍有五个平台阻于既有 bundled_grammars/catalog.json 包校验。与 PR #554 的 CI 分开记录，待独立修复。
 

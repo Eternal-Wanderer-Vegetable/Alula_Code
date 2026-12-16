@@ -170,10 +170,12 @@ void main() {
   testWidgets('workspace flags both an exact limit and a truncated result',
       (tester) async {
     mockNativeDragDrop();
-    final root = Directory.systemTemp.createTempSync('alula-src06-');
+    // Session persistence includes the query. Keep it out of ripgrep's input.
+    final profile = Directory.systemTemp.createTempSync('alula-src06-');
+    final root = Directory(p.join(profile.path, 'workspace'))..createSync();
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      root.deleteSync(recursive: true);
+      profile.deleteSync(recursive: true);
     });
     final exact = List.filled(500, 'exact').join(' ');
     final extra = List.filled(501, 'extra').join(' ');
@@ -186,10 +188,11 @@ void main() {
         home: WorkbenchPage(
           autoFolder: root.path,
           autoLsp: false,
-          layoutStore: LayoutStore(path: p.join(root.path, 'layout.json')),
-          sessionStore: SessionStore(path: p.join(root.path, 'session.json')),
+          layoutStore: LayoutStore(path: p.join(profile.path, 'layout.json')),
+          sessionStore:
+              SessionStore(path: p.join(profile.path, 'session.json')),
           keybindingsStore:
-              KeybindingsStore(path: p.join(root.path, 'keys.json')),
+              KeybindingsStore(path: p.join(profile.path, 'keys.json')),
           onCommandServiceReady: (value) => commands = value,
         ),
       ));

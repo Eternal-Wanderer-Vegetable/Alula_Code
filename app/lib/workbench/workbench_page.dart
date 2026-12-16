@@ -111,6 +111,7 @@ import '../git/git_diff_patch_view.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_editor_document.dart';
+import '../search/search_result_language.dart';
 import '../search/search_editor_controls.dart';
 import '../search/search_replace_plan.dart';
 import '../search/search_replace_transaction.dart';
@@ -270,6 +271,7 @@ part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_configuration_editing.dart';
+part 'workbench_search_result.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
@@ -31557,7 +31559,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         options.triggerCharacters &&
         typedCharacter &&
         insert!.offsetUtf16 + text.length == position.caret &&
-        (_emmet.isTrigger(doc, text) ||
+        ((text == '#' && _searchLanguage(doc)) ||
+            _emmet.isTrigger(doc, text) ||
             (nativeTypeScript
                 ? _typescript.triggersCompletion(doc, position, text)
                 : provider?.characters.contains(text) == true));
@@ -31760,7 +31763,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final jsDoc = await documentation;
     final emmet = await emmetRequest;
     final npm = await npmRequest;
-    final configuration = await configurationRequest;
+    final configuration = _searchLanguage(doc) && current()
+        ? _searchResultCompletions(doc, position.caret)
+        : await configurationRequest;
     if (session.pendingRequest == serial) session.pendingRequest = null;
     if (!current()) return;
     if (lsp != null && lsp.version != version) return;
@@ -38951,7 +38956,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (doc == null) return null;
     final remote =
         ((doc.lspAttached || _typescript.supportsNavigation(doc) ||
-                _launchTargetDocument(doc)) &&
+                _launchTargetDocument(doc) || _searchLanguage(doc)) &&
             (visible || _breadcrumbsEnabled)) ||
         (visible &&
             doc.path != null &&
@@ -39066,6 +39071,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Future<void> cancelSignal,
   ) async {
     final doc = target.doc;
+    if (_searchLanguage(doc)) {
+      return doc.doc.version == target.version ? _searchSymbols(doc) : null;
+    }
     if (_launchTargetDocument(doc) &&
         doc.inputWindow.totalUtf16Length <= configurationProposalLimit) {
       final source = doc.doc.resync();
@@ -41305,7 +41313,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     try {
       DefinitionResult? definition;
-      if (provider != null) {
+      if (_searchLanguage(active) && kind == LocationPeekKind.definition && !sourceDefinition) {
+        try {
+          definition = await _searchResultDefinition(active, offset, targetVersions, current);
+        } on FormatException catch (error) {
+          if (current()) setState(() => _statusDetail = error.message);
+          return;
+        }
+      } else if (provider != null) {
         definition = await provider(active.id, offset, request.version);
       } else if (typeScript != null) {
         definition = await _typescript.navigationDefinition(
@@ -49278,21 +49293,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   String? _resolveSearchEditorResource(String label, OpenDoc doc) {
-    final native = label.replaceAll('\\', p.separator).replaceAll('/', p.separator);
-    final roots = _workspaceRoots.paths.isNotEmpty
-        ? _workspaceRoots.paths
-        : [doc.path == null ? Directory.current.path : p.dirname(doc.path!)];
-    final candidates = <String>{};
-    for (final root in roots) {
-      final prefix = _workspaceRoots.duplicateLabelDescription(root) ?? _workspaceRoots.label(root);
-      final normalizedPrefix = prefix.replaceAll('\\', p.separator).replaceAll('/', p.separator);
-      final relative = native.startsWith('$normalizedPrefix${p.separator}')
-          ? native.substring(normalizedPrefix.length + 1)
-          : native;
-      final path = p.normalize(p.isAbsolute(relative) ? relative : p.join(root, relative));
-      if (p.isWithin(root, path) && File(path).existsSync()) candidates.add(path);
-    }
-    return candidates.length == 1 ? candidates.single : null;
+    final path = _searchFilePath(label, doc);
+    return path != null && File(path).existsSync() ? path : null;
   }
 
   Future<void> _openSearchEditorLocation(
@@ -56389,7 +56391,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : highlight.tokens;
     final syntaxTokenStyle = usesSemanticTokens
         ? semanticTheme?.styleForLanguage(language, layered: true)
-        : textMateTheme?.styleForToken;
+        : language == 'search-result'
+            ? _searchStyle(textMateTheme?.styleForToken)
+            : textMateTheme?.styleForToken;
     final findDecorations = _findDecorationsFor(active);
     final diagnosticDecorations = _diagnosticDecorationsFor(active);
     final workspaceSearchDecorations = _workspaceSearchDecorationsFor(active);
@@ -56551,7 +56555,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     _buildEditorHierarchyContextMenu(active, state),
                                 tabSize: active.tabSize,
                                 showLineNumbers:
-                                    !_zenMode || !_zenSettings.hideLineNumbers,
+                                    (!_zenMode || !_zenSettings.hideLineNumbers) &&
+                                    (language != 'search-result' ||
+                                        _languageEditingSetting(active, 'editor.lineNumbers') != 'off'),
                                 syntaxTokens: syntaxTokens,
                                 syntaxVersion: syntaxVersion,
                                 enableCodeFolding:

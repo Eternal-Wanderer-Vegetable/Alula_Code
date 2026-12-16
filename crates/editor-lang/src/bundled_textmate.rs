@@ -11,6 +11,7 @@ include!(concat!(env!("OUT_DIR"), "/textmate_assets.rs"));
 
 pub(super) const HTML: &str = "text.html.derivative";
 pub(super) const MARKDOWN: &str = "text.html.markdown";
+static SEARCH_GRAMMAR: OnceLock<Option<Bundle>> = OnceLock::new();
 static HTML_GRAMMAR: OnceLock<Option<Bundle>> = OnceLock::new();
 static MARKDOWN_GRAMMAR: OnceLock<Option<Bundle>> = OnceLock::new();
 
@@ -72,6 +73,7 @@ pub(super) fn bundled(scope: &str) -> Option<&'static Bundle> {
     let cache = match scope {
         HTML => &HTML_GRAMMAR,
         MARKDOWN => &MARKDOWN_GRAMMAR,
+        "text.searchResult" => &SEARCH_GRAMMAR,
         _ => return None,
     };
     cache.get_or_init(|| compile(scope, None)).as_ref()
