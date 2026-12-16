@@ -5,6 +5,13 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### GitHub Actions / feat-029 THM-10 离线资源回归（Issue #560）
+
+- `9b713217` 为六个 scope 登记 `captureOnlyIncludes`。用 Code OSS `4bda7217` 运行 `generate-bundled-grammars.mjs --check`，核对 89 条声明和 4 份 notice。用相同检出和 Flutter 3.47.8 执行 `offline-release-resources.py generate` 后仅语法目录摘要变化，复跑 `generate --check` 通过。
+- CI 与 Release 预检运行 `python tools/vscode-parity/offline-release-resources.py check`。252 个源资源通过。临时副本中把语法目录换成 CRLF 仍通过，仅追加换行时报告该文件摘要差异并退出 1。归档解包、渲染和启动验证仍由 Release 执行。
+- 本地执行工作流的分片命令，12 片各 42–43 个测试文件，506 个文件无重漏。两份工作流通过 actionlint。预览和用时对照见关联 PR。
+- 下一步单独复查 Windows 的混合大小写临时目录。基线的代码操作、标记、分页和未打开文件诊断共 7 项在 `E:\AlulaTmp` 失败，换到 `E:\temp\alula560` 后 7 项通过。此处未改诊断逻辑。
+
 ### P08 LNG-21 / feat-030 内联建议完整、逐词与逐行接受（Issue #469）
 
 - 复用版本化补全事务，按上下文分流 Tab 和逐词快捷键。固定版对照 19 步，逐项复测已接受范围、剩余候选、光标、回调、撤销与保存。首次 ZWJ 回调按 UTF-16 报告 7，固定版为 5。取消后复制和保存不含剩余预览。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-accept.md)

@@ -179,6 +179,15 @@ def git_blob(repository, revision, path):
     return subprocess.check_output(["git", "-C", str(repository), "show", f"{revision}:{path}"])
 
 
+def source_assets():
+    return {
+        path.relative_to(APP).as_posix()
+        for directory in AUDITED_DIRECTORIES
+        for path in (APP / directory).rglob("*")
+        if path.is_file()
+    }
+
+
 def build_catalog(reference, flutter):
     pinned = json.loads(PIN_FILE.read_text(encoding="utf-8"))
     pin = pinned["sourceRef"]
@@ -328,12 +337,7 @@ def build_catalog(reference, flutter):
         sourceSha256=digest((flutter_source / "materialicons_license.txt").read_bytes()),
     )
 
-    present = {
-        path.relative_to(APP).as_posix()
-        for directory in AUDITED_DIRECTORIES
-        for path in (APP / directory).rglob("*")
-        if path.is_file()
-    }
+    present = source_assets()
     assert present == set(entries), (present - set(entries), set(entries) - present)
 
     # Every locked package path is covered by an explicit pubspec asset, an
@@ -483,9 +487,38 @@ def verify_archive(assets, evidence, license_path, platform):
     print(json.dumps(summary, indent=2))
 
 
+def check_sources():
+    """Check the committed catalog without downloading Code OSS or Flutter."""
+    catalog = source_json(CATALOG)
+    pin = json.loads(PIN_FILE.read_bytes())["sourceRef"]
+    for name in (CATALOG, COLOR_CATALOG, ICON_CATALOG, GRAMMAR_CATALOG):
+        if source_json(name)["sourceRef"] != pin:
+            raise SystemExit(f"Wrong Code OSS revision in {name}, expected {pin}")
+
+    present = source_assets()
+    for row in catalog["resources"]:
+        name = row["asset"]
+        if name not in present:
+            raise SystemExit(f"Missing, duplicate or unexpected resource: {name}")
+        present.remove(name)
+        if row["encoding"] not in ("binary", "text-lf"):
+            raise SystemExit(f"Unknown encoding for {name}")
+        actual = digest(read_source(name), row["encoding"])
+        if actual != row["sha256"]:
+            raise SystemExit(
+                f"Stale {CATALOG} for {name}: expected {row['sha256']}, got {actual}. "
+                "Review the source and run offline-release-resources.py generate "
+                "<pinned-code-oss> <flutter-sdk>."
+            )
+    if present:
+        raise SystemExit(f"Missing from {CATALOG}: {sorted(present)}")
+    print(f"Verified {len(catalog['resources'])} offline resources at {pin}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
+    actions.add_parser("check")
     generate = actions.add_parser("generate")
     generate.add_argument("reference", type=Path)
     generate.add_argument("flutter", type=Path)
@@ -496,7 +529,9 @@ def main():
     verify.add_argument("license", type=Path)
     verify.add_argument("platform", choices=["windows", "linux", "macos"])
     options = parser.parse_args()
-    if options.action == "generate":
+    if options.action == "check":
+        check_sources()
+    elif options.action == "generate":
         generated = json.dumps(build_catalog(options.reference, options.flutter), indent=2, ensure_ascii=False) + "\n"
         path = APP / CATALOG
         if options.check:

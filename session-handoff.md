@@ -4,6 +4,10 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+#560 聚焦 CI 分片、Release 打包和 THM-10 清单同步。生成依据、回归和复跑入口见 [progress.md](progress.md)。P07 父项保持 in-progress，#470 另行安排。
+
+### 上一轮
+
 P08 LNG-21 的 #469 交付内联建议完整、逐词与逐行接受。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-accept.md)
 
 - 入口为 `inline_suggestions.dart`、`workbench_inline_suggestions.dart`、`keybindings.dart`、`tools/vscode-parity/lng-21-accept.mjs` 和 `parity_lng_21_accept_workbench_test.dart`。
@@ -1452,6 +1456,8 @@ Issue #8 对应 P05.494 / feat-546，已完成。独立分支 `codex/issue-8-ope
 
 ## Blockers / Limits
 
+- #560 的源清单检查不能替代归档实测。Windows 混合大小写临时目录下的诊断测试差异另行跟踪。
+
 - #447 的 macOS 桌面、ARM64 实机、同负载 Release 内存以及跨根复合调试引用运行待复验。
 
 - #446 的 macOS 额外运行时元数据、原生桌面和同负载 Release 采样待复验。
@@ -1541,6 +1547,8 @@ P05.181 的 macOS 托管首轮 Flutter 正则替换测试失败，Platform Avail
 macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样本。三种位置的 Windows 实机验证已完成。P05.108 已校准固定版本的三处锚点和 toast 间距。中心总高、标题栏按钮横向顺序仍有视觉差异。单条更多操作已通过本地、Windows 实机与托管验收。复制文本已通过本地、Windows 菜单与托管验证。全局请勿打扰已通过本地、Windows 固定版对照和托管验证。按来源请勿打扰已通过本地、Windows 实机与托管验证。显式通知优先级已通过本地、Windows 实机与托管验证。中心、toast 与未读生命周期已通过本地、Windows 固定版实机对照与托管验证。通知显隐命令与焦点恢复已通过本地、Windows 固定版实机对照与托管验证。toast 键盘焦点导航和可见描边已通过本地、Windows 固定版实机对照与托管验证。通知展开折叠与持留规则已通过本地、Windows 固定版实机对照与托管验证。通知主操作执行与收起已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知铃铛状态、后台进度与可见标记已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。清除全部和全局勿扰固定命令及兼容性已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心默认密度已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。通知中心勿扰配置菜单已通过本地、Windows 固定版实机对照、Linux Xvfb 与托管验证。P05.123 规范命令验证已完成。P05.125 默认无障碍组合键通过 Linux Xvfb 和 Windows Release 原生状态桥验证。P05.124 已在恢复输入后的 Windows 桌面验证自定义键位及 Narrator 默认键，P05.126 已在固定版、Linux Xvfb 和 Windows 实机验收滚动条。通知无障碍视图按 docs/11 ACC-02 归 P14。
 
 ## Files
+
+- #560 涉及 `.github/workflows/{ci,release}.yml`、`tools/vscode-parity/offline-release-resources.py` 和 `app/assets/release_resources/catalog.json`。
 
 - #444 涉及 JSON 原生服务、schema 文件监听、工作台语言入口和 ABI 104。夹具在 crates/editor-core/tests/p08_json_service.rs 和 app/test/parity_lng_14_json_workbench_test.dart。
 
@@ -2001,6 +2009,8 @@ macOS 实机验收暂缓。固定版实机对照覆盖默认右下与深色样�
 `app/lib/workbench/notification_widgets.dart`、`app/lib/workbench/notifications.dart`、`app/lib/workbench/workbench_page.dart`、`app/lib/workbench/keybindings.dart` 和 [P05.122 证据](docs/diagnostics/2026-11-20-p05/p05.122-notification-filter-menu.md)。
 
 ## Next Session First Step
+
+- 查看 #560 关联 PR 最新提交的 CI 和 Release。核对五个目标的解包、离线资源与启动证据。PR 预览不发布版本。
 
 - 核对 #454 的关联 PR 与同一提交的检查。按用户约定在 #454 合入后暂停本批目标。恢复后从最新 main 读取 #455 的依赖与验收。
 

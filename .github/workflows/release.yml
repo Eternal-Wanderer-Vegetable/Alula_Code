@@ -29,7 +29,7 @@ permissions:
 
 concurrency:
   group: release-${{ github.event_name }}-${{ inputs.source_tag || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   prepare:
@@ -43,8 +43,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source_tag && format('refs/tags/{0}', inputs.source_tag) || github.sha }}
-          fetch-depth: 0
+          # Only tags and manual builds need the default branch ancestry.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 1 || 0 }}
           persist-credentials: false
+      - name: Check offline resource catalog before starting native builds
+        # Older manually selected tags may predate the source checker.
+        if: github.event_name != 'workflow_dispatch'
+        run: python3 tools/vscode-parity/offline-release-resources.py check
       - name: Check tag, app version and source
         id: version
         shell: bash
@@ -144,14 +149,19 @@ jobs:
           git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$HOME/flutter"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
           "$HOME/flutter/bin/flutter" --version
-      - name: Build Rust core
+      - &stage-desktop
+        name: Build Rust core and stage pinned language services
         shell: bash
-        run: bash scripts/build_core.sh
-      - name: Stage pinned TypeScript runtime
-        shell: bash
-        run: python scripts/install_tsserver.py
-      - name: Stage pinned HTML language service
-        run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
+        run: |
+          python=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then python=python; fi
+          "$python" scripts/install_tsserver.py &
+          typescript=$!
+          npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund &
+          html=$!
+          bash scripts/build_core.sh
+          wait "$typescript"
+          wait "$html"
       - name: Build desktop app
         working-directory: app
         shell: bash
@@ -281,6 +291,7 @@ jobs:
         with:
           name: release-${{ matrix.platform }}-${{ matrix.arch }}
           path: ${{ env.ARCHIVE }}
+          compression-level: 0
           if-no-files-found: error
           retention-days: 14
           overwrite: true
@@ -318,17 +329,16 @@ jobs:
           flutter-version: 3.47.8
           channel: stable
           cache: true
-      - name: Build Rust core
-        run: bash scripts/build_core.sh
-      - name: Stage pinned TypeScript runtime
-        run: python3 scripts/install_tsserver.py
-      - name: Stage pinned HTML language service
-        run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
+      - *stage-desktop
       - name: Build desktop app
         working-directory: app
         shell: bash
         run: |
           flutter pub get --enforce-lockfile
+          # The core and Node runtime are native to this runner. Build only
+          # that slice of the app, Flutter AOT code and CocoaPods as well.
+          export XCODE_XCCONFIG_FILE="$RUNNER_TEMP/alula-arch.xcconfig"
+          echo "ARCHS = $MACH_ARCH" > "$XCODE_XCCONFIG_FILE"
           flutter build macos --release --no-pub
           git diff --exit-code -- ../Cargo.lock pubspec.lock
       - name: Create and verify macOS archive
@@ -444,6 +454,7 @@ jobs:
         with:
           name: release-macos-${{ matrix.arch }}
           path: ${{ env.ARCHIVE }}
+          compression-level: 0
           if-no-files-found: error
           retention-days: 14
           overwrite: true

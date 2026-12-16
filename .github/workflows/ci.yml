@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Check offline resource catalog against source assets
+        run: python3 tools/vscode-parity/offline-release-resources.py check
       - run: node --test tools/vscode-parity/parity-lng-01-catalog.test.mjs
       - run: node tools/vscode-parity/parity-lng-01-catalog.mjs --check
       - run: node tools/vscode-parity/parity-lng-01-assoc.mjs --check
@@ -85,48 +87,54 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: .
-      - name: Build fake LSP fixture for real-FFI tests
-        run: cargo build -p editor-core --bin async_completion_fake_lsp
-      # core_sync_test loads the real shared library from app/native/.
-      - name: Build Rust core (libalula_core.so)
-        run: bash scripts/build_core.sh
-      - name: Stage pinned TypeScript runtime
+      - name: Stage test dependencies while building the Rust core
+        shell: bash
         run: |
-          python3 scripts/install_tsserver.py
-          python3 scripts/install_tsserver_test_sdk.py
-      - name: Stage pinned HTML language service
-        run: npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund
-      # tar preserves the executable bit on the fake language server.
+          # Fetch once for all shards on the same Ubuntu image.
+          (
+            if ! command -v rg >/dev/null; then
+              sudo apt-get update -qq
+              sudo apt-get install -y --no-install-recommends ripgrep
+            fi
+            install -D "$(command -v rg)" target/test-tools/rg
+          ) &
+          search=$!
+          (
+            python3 scripts/install_tsserver.py
+            python3 scripts/install_tsserver_test_sdk.py
+          ) &
+          typescript=$!
+          npm ci --prefix scripts/html-language-server --ignore-scripts --no-audit --no-fund &
+          html=$!
+          cargo build -p editor-core --bin async_completion_fake_lsp
+          bash scripts/build_core.sh
+          wait "$search"
+          wait "$typescript"
+          wait "$html"
+      # Preserve executable bits and compress once before the fan-out.
       - name: Archive native test dependencies
         run: >-
-          tar -cf "$RUNNER_TEMP/flutter-test-native.tar"
+          tar --zstd -cf "$RUNNER_TEMP/flutter-test-native.tar.zst"
           app/native/libalula_core.so app/native/tsserver app/native/tsserver-test-sdk
           scripts/html-language-server/node_modules target/debug/async_completion_fake_lsp
+          target/test-tools/rg
       - uses: actions/upload-artifact@v7
         with:
           name: flutter-test-native
-          path: ${{ runner.temp }}/flutter-test-native.tar
+          path: ${{ runner.temp }}/flutter-test-native.tar.zst
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7
           overwrite: true
 
   flutter:
-    name: Flutter Shard ${{ matrix.shard }} (${{ matrix.coverage }})
+    name: Flutter Shard ${{ matrix.shard }}
     needs: flutter-native
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # Coverage labels highlight representative suites in each round-robin group.
-        include:
-          - shard: 0
-            coverage: Editing, Search, and Diffs
-          - shard: 1
-            coverage: Git, Sessions, and Symbol Navigation
-          - shard: 2
-            coverage: Window Layout, Explorer, and FFI
-          - shard: 3
-            coverage: Clipboard, Snippets, and Workbench Commands
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     defaults:
       run:
         working-directory: app
@@ -136,16 +144,12 @@ jobs:
         with:
           name: flutter-test-native
           path: ${{ runner.temp }}
-      - name: Install ripgrep for Search Editor integration tests
-        run: |
-          if ! command -v rg >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends ripgrep
-          fi
-          rg --version
       - name: Restore native test dependencies
         working-directory: .
-        run: tar -xf "$RUNNER_TEMP/flutter-test-native.tar"
+        run: |
+          tar --zstd -xf "$RUNNER_TEMP/flutter-test-native.tar.zst"
+          target/test-tools/rg --version
+          echo "$PWD/target/test-tools" >> "$GITHUB_PATH"
       - uses: subosito/flutter-action@v2
         with:
           # Match the other workflows until the material_ui migration is complete.
@@ -165,16 +169,21 @@ jobs:
           npm_config_offline: 'true'
           XDG_CACHE_HOME: ${{ runner.temp }}/alula-flutter-cache
         run: |
-          # Keep each Dart test suite intact, including its native mock setup.
-          mapfile -d '' -t test_files < <(find test -type f -name '*_test.dart' -print0 | LC_ALL=C sort -z)
+          # Spread large suites across runners and start them first. Keep each
+          # file intact, including native mock setup. Break size ties by path.
+          find test -type f -name '*_test.dart' -printf '%s %p\0' |
+            LC_ALL=C sort -zrn | cut -z -d ' ' -f2- > "$RUNNER_TEMP/test-files"
+          mapfile -d '' -t test_files < "$RUNNER_TEMP/test-files"
+          # Give shard 0 (analysis and collation) the lightest position.
           shard_files=()
-          for ((i = SHARD_INDEX; i < ${#test_files[@]}; i += SHARD_COUNT)); do
+          for ((i = SHARD_COUNT - 1 - SHARD_INDEX; i < ${#test_files[@]}; i += SHARD_COUNT)); do
             shard_files+=("${test_files[i]}")
           done
           if ((${#shard_files[@]} == 0)); then
             echo "No Flutter test files assigned to shard $SHARD_INDEX" >&2
             exit 1
           fi
+          echo "Running ${#shard_files[@]} of ${#test_files[@]} suites"
           flutter test --no-pub "${shard_files[@]}"
       - name: Verify native locale-aware Open Editors collation
         if: matrix.shard == 0
