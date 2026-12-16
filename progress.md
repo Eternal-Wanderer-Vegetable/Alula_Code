@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-20 / feat-030 扩展清单贡献点、本地化导航与诊断（Issue #464）
+
+- 固定版桌面入口实测六个提供器注册。接入五类文件 Schema、贡献点验证、隐式事件修复、语言覆盖补全、NLS 定义与引用以及 README / CHANGELOG 图片检查。编辑与撤销通过，未运行第三方扩展。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-ext.md)
+- [#463](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/463) 已由 [PR #553](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/553) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49713939862) 通过。
+
 ### P08 LNG-20 / feat-030 npm 清单编辑与脚本参数预览（Issue #463）
 
 - 映射 8 个静态、3 个运行时命令，双根验证脚本定位、依赖悬停与离线版本插入，锁文件与覆盖项对拍固定版函数。任务、安装和调试仅预览参数，执行归 P11。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-npm.md)

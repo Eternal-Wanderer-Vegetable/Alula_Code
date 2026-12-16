@@ -1,3 +1,6 @@
+import { watch } from 'node:fs';
+import path from 'node:path';
+import { extensionMarkdown, markdownIssues } from './extension_editing.mjs';
 import { realpath } from 'node:fs/promises';
 import { setImmediate as yieldToRequests } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -96,9 +99,34 @@ function scheduleValidation() {
   validationTimer = setTimeout(validateDocuments, 120);
 }
 
+const manifestWatchers = new Map();
+
+function updateManifestWatchers() {
+  const folders = new Set(documents.all().filter(extensionMarkdown)
+    .map(doc => path.dirname(fileURLToPath(doc.uri))).slice(0, 32));
+  for (const [folder, watcher] of manifestWatchers) {
+    if (folders.has(folder)) continue;
+    watcher.close();
+    manifestWatchers.delete(folder);
+  }
+  for (const folder of folders) {
+    if (manifestWatchers.has(folder)) continue;
+    try {
+      const watcher = watch(folder, { persistent:false }, (_, name) => {
+        if (!name || name === 'package.json') invalidateLinks();
+      });
+      watcher.on('error', () => {
+        watcher.close();
+        manifestWatchers.delete(folder);
+      });
+      manifestWatchers.set(folder, watcher);
+    } catch { /* The directory may have been removed while the editor was open. */ }
+  }
+}
+
 function invalidateLinks() {
   revision++;
-  if ([...linkOptions.values()].some(options => options.validateLinks)) {
+  if (documents.all().some(extensionMarkdown) || [...linkOptions.values()].some(options => options.validateLinks)) {
     validationPending = true;
     scheduleValidation();
   }
@@ -122,17 +150,18 @@ async function validateDocuments() {
     for (const document of documents.all()) {
       if (stopping || batchRevision !== revision) break;
       const options = linkOptions.get(document.uri);
-      if (!options?.validateLinks) continue;
+      if (!options?.validateLinks && !extensionMarkdown(document)) continue;
       if (activeQueries >= maximumQueries) {
         validationPending = true;
         break;
       }
       const version = document.version;
       try {
-        const diagnostics = await request(document.uri, CancellationToken.None, false,
-          (service, doc) => service.computeDiagnostics(doc, options.diagnostics, CancellationToken.None));
+        const diagnostics = options?.validateLinks ? await request(document.uri, CancellationToken.None, false,
+          (service, doc) => service.computeDiagnostics(doc, options.diagnostics, CancellationToken.None)) : [];
+        const images = await markdownIssues(document, roots.map(root => root.physicalPath), tokenizer);
         if (!stopping && batchRevision === revision && documents.get(document.uri) === document) {
-          await publishDiagnostics(document.uri, version, diagnostics ?? []);
+          await publishDiagnostics(document.uri, version, [...(diagnostics ?? []), ...images]);
         }
       } catch (error) {
         if (!stopping && error.code !== LSPErrorCodes.RequestCancelled) {
@@ -146,12 +175,14 @@ async function validateDocuments() {
   }
 }
 
+documents.onDidOpen(updateManifestWatchers);
 documents.onDidChangeContent(invalidateLinks);
 documents.onDidClose(({ document }) => {
   const previous = linkOptions.get(document.uri);
   linkOptions.delete(document.uri);
+  updateManifestWatchers();
   invalidateLinks();
-  if (previous?.validateLinks && !stopping) {
+  if ((previous?.validateLinks || extensionMarkdown(document)) && !stopping) {
     void publishDiagnostics(document.uri, undefined, []);
   }
 });
@@ -176,6 +207,8 @@ connection.onDidChangeConfiguration(async ({ settings }) => {
 connection.onShutdown(() => {
   stopping = true;
   clearTimeout(validationTimer);
+  for (const watcher of manifestWatchers.values()) watcher.close();
+  manifestWatchers.clear();
 });
 
 function cancelled() {

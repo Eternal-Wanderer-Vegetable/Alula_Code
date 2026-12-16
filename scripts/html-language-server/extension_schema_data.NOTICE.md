@@ -1,0 +1,5 @@
+# Extension editing data
+
+`extension_schema_data.json` and `extension_when.generated.mjs` are derived from [Code-OSS 4bda721](https://github.com/microsoft/vscode/tree/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e) and the repository's pinned language and configuration inventories. They include the registered schemas, contribution descriptors and compiled when-clause validator. Copyright (c) Microsoft Corporation. Distributed under the [MIT License](../../app/assets/bundled_grammars/VSCode-LICENSE.txt).
+
+The [exporter](../../tools/vscode-parity/export-lng-20-extension-schemas.mjs) takes a compiled checkout of that revision and an optional local Chromium executable. Run `node tools/vscode-parity/export-lng-20-extension-schemas.mjs <checkout> [chromium]` after building Code-OSS with its locked dependencies. Playwright loads the bundled registration modules in a headless page with external requests blocked. The built-in settings projection is taken from CFG-01 and does not require user or workspace settings.

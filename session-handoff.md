@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-20 的 #464 交付扩展清单贡献点、本地化导航与诊断。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-ext.md)
+
+- 入口为 extension_editing.mjs、json_server.mjs、markdown_server.mjs、export-lng-20-extension-schemas.mjs、生成数据和 parity_lng_20_ext_workbench_test.dart。
+- P13 安装管理、原生视觉未验。合并核实关闭后继续 #465，#470 留待单独审查。
+- [#463](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/463) 已由 [PR #553](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/553) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49713939862) 通过。
+
 P08 LNG-20 的 #463 交付npm 清单编辑与脚本参数预览。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-npm.md)
 
 - 入口为 npm_manifest.dart、workbench_npm.dart、workbench_page.dart、editor_hover.dart 和 parity_lng_20_npm_workbench_test.dart。
