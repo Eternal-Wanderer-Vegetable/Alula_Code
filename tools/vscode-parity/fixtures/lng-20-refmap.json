@@ -1,0 +1,395 @@
+{
+  "revision": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "tree": "references-view.tree",
+  "contexts": {
+    "references-view.callHierarchyMode": "showIncoming",
+    "references-view.typeHierarchyMode": "subtypes"
+  },
+  "peek": [
+    "_references-view.showHistoryItem",
+    "references-view.clear",
+    "references-view.clearHistory",
+    "references-view.copy",
+    "references-view.copyAll",
+    "references-view.copyPath",
+    "references-view.find",
+    "references-view.findImplementations",
+    "references-view.findReferences",
+    "references-view.next",
+    "references-view.pickFromHistory",
+    "references-view.prev",
+    "references-view.refind",
+    "references-view.refresh",
+    "references-view.removeCallItem",
+    "references-view.removeReferenceItem",
+    "references-view.removeTypeItem",
+    "references-view.showCallHierarchy",
+    "references-view.showIncomingCalls",
+    "references-view.showOutgoingCalls",
+    "references-view.showSubtypes",
+    "references-view.showSupertypes",
+    "references-view.showTypeHierarchy"
+  ],
+  "view": [
+    "_references-view.showHistoryItem",
+    "editor.action.showReferences",
+    "references-view.clear",
+    "references-view.clearHistory",
+    "references-view.copy",
+    "references-view.copyAll",
+    "references-view.copyPath",
+    "references-view.find",
+    "references-view.findImplementations",
+    "references-view.findReferences",
+    "references-view.next",
+    "references-view.pickFromHistory",
+    "references-view.prev",
+    "references-view.refind",
+    "references-view.refresh",
+    "references-view.removeCallItem",
+    "references-view.removeReferenceItem",
+    "references-view.removeTypeItem",
+    "references-view.showCallHierarchy",
+    "references-view.showIncomingCalls",
+    "references-view.showOutgoingCalls",
+    "references-view.showSubtypes",
+    "references-view.showSupertypes",
+    "references-view.showTypeHierarchy"
+  ],
+  "rows": [
+    {
+      "command": "references-view.findReferences",
+      "menus": [
+        {
+          "menu": "editor/context",
+          "when": "editorHasReferenceProvider",
+          "group": "0_navigation@1"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "editorHasReferenceProvider"
+        }
+      ],
+      "keys": [
+        {
+          "key": "shift+alt+f12",
+          "when": "editorHasReferenceProvider"
+        }
+      ]
+    },
+    {
+      "command": "references-view.findImplementations",
+      "menus": [
+        {
+          "menu": "editor/context",
+          "when": "editorHasImplementationProvider",
+          "group": "0_navigation@2"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.clearHistory",
+      "menus": [
+        {
+          "menu": "view/title",
+          "when": "view == references-view.tree && reference-list.hasHistory && !reference-list.hasResult",
+          "group": "navigation@3"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "reference-list.isActive && !reference-list.hasResult"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.clear",
+      "menus": [
+        {
+          "menu": "view/title",
+          "when": "view == references-view.tree && reference-list.hasResult",
+          "group": "navigation@3"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "reference-list.hasResult"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.refresh",
+      "menus": [
+        {
+          "menu": "view/title",
+          "when": "view == references-view.tree && reference-list.hasResult",
+          "group": "navigation@2"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "reference-list.hasResult"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.pickFromHistory",
+      "menus": [
+        {
+          "menu": "commandPalette",
+          "when": "reference-list.isActive"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.removeReferenceItem",
+      "menus": [
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == file-item || view == references-view.tree && viewItem == reference-item",
+          "group": "inline"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == file-item || view == references-view.tree && viewItem == reference-item",
+          "group": "1"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.copy",
+      "menus": [
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == file-item || view == references-view.tree && viewItem == reference-item",
+          "group": "2@1"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.copyAll",
+      "menus": [
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == file-item || view == references-view.tree && viewItem == reference-item",
+          "group": "2@3"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.copyPath",
+      "menus": [
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == file-item",
+          "group": "2@2"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.refind",
+      "menus": [
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == history-item",
+          "group": "inline"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == history-item",
+          "group": "1"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.showCallHierarchy",
+      "menus": [
+        {
+          "menu": "editor/context",
+          "when": "editorHasCallHierarchyProvider",
+          "group": "0_navigation@3"
+        }
+      ],
+      "keys": [
+        {
+          "key": "shift+alt+h",
+          "when": "editorHasCallHierarchyProvider"
+        }
+      ]
+    },
+    {
+      "command": "references-view.showOutgoingCalls",
+      "menus": [
+        {
+          "menu": "view/title",
+          "when": "view == references-view.tree && reference-list.hasResult && reference-list.source == callHierarchy &&  references-view.callHierarchyMode == showIncoming",
+          "group": "navigation@1"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == call-item",
+          "group": "1"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.showIncomingCalls",
+      "menus": [
+        {
+          "menu": "view/title",
+          "when": "view == references-view.tree && reference-list.hasResult && reference-list.source == callHierarchy &&  references-view.callHierarchyMode == showOutgoing",
+          "group": "navigation@1"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == call-item",
+          "group": "1"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.removeCallItem",
+      "menus": [
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == call-item",
+          "group": "inline"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == call-item",
+          "group": "1"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.next",
+      "enablement": "references-view.canNavigate",
+      "menus": [
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": [
+        {
+          "key": "f4",
+          "when": "reference-list.hasResult"
+        }
+      ]
+    },
+    {
+      "command": "references-view.prev",
+      "enablement": "references-view.canNavigate",
+      "menus": [
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": [
+        {
+          "key": "shift+f4",
+          "when": "reference-list.hasResult"
+        }
+      ]
+    },
+    {
+      "command": "references-view.showTypeHierarchy",
+      "menus": [
+        {
+          "menu": "editor/context",
+          "when": "editorHasTypeHierarchyProvider",
+          "group": "0_navigation@4"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.showSupertypes",
+      "menus": [
+        {
+          "menu": "view/title",
+          "when": "view == references-view.tree && reference-list.hasResult && reference-list.source == typeHierarchy &&  references-view.typeHierarchyMode != supertypes",
+          "group": "navigation@1"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == type-item",
+          "group": "1"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.showSubtypes",
+      "menus": [
+        {
+          "menu": "view/title",
+          "when": "view == references-view.tree && reference-list.hasResult && reference-list.source == typeHierarchy &&  references-view.typeHierarchyMode != subtypes",
+          "group": "navigation@1"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == type-item",
+          "group": "1"
+        }
+      ],
+      "keys": []
+    },
+    {
+      "command": "references-view.removeTypeItem",
+      "menus": [
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == type-item",
+          "group": "inline"
+        },
+        {
+          "menu": "view/item/context",
+          "when": "view == references-view.tree && viewItem == type-item",
+          "group": "1"
+        },
+        {
+          "menu": "commandPalette",
+          "when": "never"
+        }
+      ],
+      "keys": []
+    }
+  ]
+}

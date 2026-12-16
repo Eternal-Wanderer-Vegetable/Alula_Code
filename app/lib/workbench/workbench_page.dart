@@ -271,6 +271,7 @@ part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_configuration_editing.dart';
+part 'workbench_reference_actions.dart';
 part 'workbench_search_result.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
@@ -6334,6 +6335,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final callHierarchyVisible = hierarchy?.kind == HierarchyKind.call;
     final typeHierarchyVisible = hierarchy?.kind == HierarchyKind.type;
     final hierarchyHasRoots = hierarchy?.roots.isNotEmpty ?? false;
+    final sidebarTree = hierarchy?.sidebar == true;
+    final preferSidebar = _syncShowReferences();
+    final canNavigate = sidebarTree ? hierarchyHasRoots : _references.hasResult;
     final stableHierarchy = hierarchy?.stablePeek ?? false;
     final recentTarget = active == null
         ? null
@@ -6406,10 +6410,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorHasReferenceProvider': active != null &&
           (widget.referencesRequest != null || active.lspAttached ||
               _typescript.supportsNavigation(active)),
-      'reference-list.hasResult': _references.hasResult,
+      'editorHasImplementationProvider': active != null &&
+          (active.lspAttached || _typescript.supportsNavigation(active)),
+      'references-view.preferSidebar': preferSidebar,
+      'references-view.callHierarchyMode': sidebarTree && callHierarchyVisible
+          ? (hierarchy!.incoming ? 'showIncoming' : 'showOutgoing') : '',
+      'references-view.callTree': sidebarTree && callHierarchyVisible,
+      'reference-list.source': sidebarTree
+          ? (callHierarchyVisible ? 'callHierarchy' : 'typeHierarchy')
+          : _references.query == null ? '' : _references.query!.implementations
+              ? 'vscode.executeImplementationProvider' : 'vscode.executeReferenceProvider',
+      'reference-list.hasResult': canNavigate,
       'reference-list.hasHistory': _references.history.isNotEmpty,
-      'reference-list.isActive': _references.visible,
-      'references-view.canNavigate': _references.hasResult,
+      'reference-list.isActive': _references.visible || sidebarTree,
+      'references-view.canNavigate': canNavigate,
       'editorCanUndo': active?.undoStack.canUndo ?? false,
       'editorCanRedo': active?.undoStack.canRedo ?? false,
       'cursorCanUndo': active?.selectionHistory.canUndo ?? false,
@@ -7663,6 +7677,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final available = [
       for (final c in _commands.all)
         if (c.showInPalette &&
+            _referencePaletteVisible(c.id) &&
             c.id != 'breadcrumbs.toggleToOn' &&
             c.id != copyActiveFilePathCommandId &&
             c.id != exitZenModeCommandId &&
@@ -41717,6 +41732,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _showCallHierarchy({
     HierarchyKind kind = HierarchyKind.call,
     bool sidebar = false,
+    int? at,
+    HierarchyDirection? direction,
   }) async {
     final source = _active;
     if (source == null) return;
@@ -41733,9 +41750,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ts: implementation?.typescript == true ? _typescript.navigationKey(source) : null,
       workspace: _workspaceRoot,
       version: source.doc.version,
-      offset: math.max(0, source.selection.baseOffset),
+      offset: at ?? math.max(0, source.selection.baseOffset),
       kind: kind,
-      direction: _unsavedHierarchyDirections[kind] ??
+      direction: direction ?? _unsavedHierarchyDirections[kind] ??
           widget.layoutStore.loadHierarchyDirection(kind) ??
           (kind == HierarchyKind.call
               ? HierarchyDirection.incoming
@@ -41793,6 +41810,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final entry in result.entries) _CallHierarchyNode.root(entry.item),
     ]..sort(_CallHierarchySession.compareNodes);
     session.retainedCount = session.roots.length;
+    _rememberSidebarQuery(session);
     session.loading = false;
     _syncCommandContext();
     await _expandCallHierarchyNode(
@@ -41903,6 +41921,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     setState(() => session.resetDirection(direction));
+    _rememberSidebarQuery(session);
     _syncCommandContext();
     final root = session.roots.first;
     if (root.children == null) {
@@ -41964,6 +41983,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _CallHierarchySession session,
     _CallHierarchyTarget row, {
     bool refocus = false,
+    HierarchyDirection? direction,
   }) async {
     if (!_isCurrentCallHierarchy(session) || !session.targets.contains(row)) {
       return;
@@ -42025,13 +42045,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         version: target.doc.version,
         offset: target.selection.baseOffset,
         kind: session.kind,
-        direction: session.direction,
+        direction: direction ?? session.direction,
         stablePeek: session.stablePeek,
       )
         ..roots = [root]
         ..retainedCount = 1
         ..loading = false;
       setState(() => _callHierarchy = replacement);
+      _rememberSidebarQuery(replacement);
       _syncCommandContext();
       await _expandCallHierarchyNode(replacement, root, focusFirstChild: true);
       return;
@@ -42041,7 +42062,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   KeyEventResult _handleCallHierarchyKey(KeyEvent event) {
-    const allowed = {
+    final allowed = {
+      if (_callHierarchy?.sidebar == true) ...['references-view.next', 'references-view.prev'],
       'editor.showIncomingCalls',
       'editor.showOutgoingCalls',
       'editor.closeCallHierarchy',
@@ -42084,6 +42106,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return CallHierarchyPeek(
       key: ObjectKey(session),
       sidebar: sidebar,
+      onClear: sidebar ? () => _runCommand('references-view.clear') : null,
+      onRefresh: sidebar && session.roots.isNotEmpty ? () => _runCommand('references-view.refresh') : null,
+      onAnchor: sidebar ? (index, direction) {
+        if (index < targets.length && session.targets.contains(targets[index])) {
+          unawaited(_openCallHierarchyItem(session, targets[index],
+              refocus: true, direction: direction));
+        }
+      } : null,
       onRemove: sidebar ? _removeHierarchyItem : null,
       onRefocus: sidebar ? () => unawaited(_refocusCallHierarchy()) : null,
       onSite: (index, site) {
@@ -42100,7 +42130,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       message: session.message,
       loadPreview: (index) => _loadCallHierarchyPreview(targets[index]),
       onDirection:
-          session.roots.isEmpty ? null : () => _runCommand(switchDirection),
+          session.roots.isEmpty ? null : () => _runCommand(sidebar
+              ? 'references-view.${switchDirection.substring(7)}' : switchDirection),
       onOpen: (index) =>
           unawaited(_openCallHierarchyItem(session, targets[index])),
       onToggle: (index) => _toggleCallHierarchyNode(session, targets[index]),
@@ -56155,10 +56186,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ));
     }
     if (identical(_active, doc) && _callHierarchy == null) {
+      for (final (provider, command, title) in const [
+        ('editorHasReferenceProvider', 'references-view.findReferences', '查找所有引用'),
+        ('editorHasImplementationProvider', 'references-view.findImplementations', '查找所有实现'),
+        ('editorHasCallHierarchyProvider', 'references-view.showCallHierarchy', '在侧栏显示调用层级'),
+        ('editorHasTypeHierarchyProvider', 'references-view.showTypeHierarchy', '在侧栏显示类型层级'),
+      ]) {
+        if (_commands.context[provider] != true) continue;
+        buttons.add(ContextMenuButtonItem(label: title, onPressed: () {
+          editableText.hideToolbar();
+          if (identical(_active, doc) && _commands.context[provider] == true) {
+            _runCommand(command);
+          }
+        }));
+      }
       for (final (kind, command, title) in const [
         (HierarchyKind.call, 'editor.showCallHierarchy', '速览调用层级'),
         (HierarchyKind.type, 'editor.showTypeHierarchy', '速览类型层级'),
-        (HierarchyKind.type, 'references-view.showTypeHierarchy', '在侧栏显示类型层级'),
       ]) {
         if (_hierarchyProviderFor(doc, kind) == null) continue;
         buttons.add(ContextMenuButtonItem(

@@ -608,6 +608,7 @@ class KeybindingSet {
     'references-view.prev': 'shift+f4',
     'editor.action.revealDefinition': 'f12',
     'editor.showCallHierarchy': 'alt+shift+h',
+    'references-view.showCallHierarchy': 'shift+alt+h',
     'editor.action.revealDefinitionAside': 'ctrl+k f12',
     'editor.action.goToReferences': 'shift+f12',
     'workbench.action.navigateBack': 'alt+arrowleft',
@@ -677,8 +678,11 @@ class KeybindingSet {
     'editor.action.marker.prevInFiles': 'editorTextFocus',
     'editor.action.marker.next': 'editorTextFocus',
     'editor.action.marker.prev': 'editorTextFocus',
+    'references-view.showCallHierarchy':
+        'editorHasCallHierarchyProvider && !callHierarchyVisible && '
+            '!typeHierarchyVisible && (references-view.preferSidebar || !editorTextFocus)',
     'editor.showCallHierarchy':
-        'editorTextFocus && editorHasCallHierarchyProvider && '
+        'editorTextFocus && !references-view.preferSidebar && editorHasCallHierarchyProvider && '
             '!callHierarchyVisible && !typeHierarchyVisible',
     'editor.showIncomingCalls':
         'callHierarchyHasRoots && !callHierarchyIncoming',

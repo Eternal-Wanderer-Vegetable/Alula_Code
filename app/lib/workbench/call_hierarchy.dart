@@ -48,6 +48,9 @@ class CallHierarchyPeek extends StatefulWidget {
     required this.onClose,
     required this.onCommandKey,
     this.sidebar = false,
+    this.onClear,
+    this.onRefresh,
+    this.onAnchor,
     this.onRemove,
     this.onRefocus,
     this.onSite,
@@ -67,6 +70,9 @@ class CallHierarchyPeek extends StatefulWidget {
   final VoidCallback onClose;
   final KeyEventResult Function(KeyEvent) onCommandKey;
   final bool sidebar;
+  final VoidCallback? onClear;
+  final VoidCallback? onRefresh;
+  final void Function(int index, HierarchyDirection direction)? onAnchor;
   final VoidCallback? onRemove;
   final VoidCallback? onRefocus;
   final void Function(int index, int site)? onSite;
@@ -85,9 +91,11 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
   Future<List<DefinitionPeekLine>>? _preview;
 
   String get _keyPrefix => switch (widget.direction) {
-        HierarchyDirection.incoming || HierarchyDirection.outgoing =>
+        HierarchyDirection.incoming ||
+        HierarchyDirection.outgoing =>
           'call-hierarchy',
-        HierarchyDirection.supertypes || HierarchyDirection.subtypes =>
+        HierarchyDirection.supertypes ||
+        HierarchyDirection.subtypes =>
           'type-hierarchy',
       };
 
@@ -285,6 +293,51 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
             _select(index);
             if (row.more) widget.onOpen(index);
           },
+          onSecondaryTapDown: widget.onAnchor == null || row.more
+              ? null
+              : (details) async {
+                  _resultsFocus.requestFocus();
+                  _select(index);
+                  final position = details.globalPosition;
+                  final size = MediaQuery.sizeOf(context);
+                  final type =
+                      widget.direction == HierarchyDirection.supertypes ||
+                          widget.direction == HierarchyDirection.subtypes;
+                  final direction = widget.direction;
+                  final action = await showMenu<Object>(
+                      context: context,
+                      position: RelativeRect.fromLTRB(position.dx, position.dy,
+                          size.width - position.dx, size.height - position.dy),
+                      items: [
+                        const PopupMenuItem(value: 'remove', child: Text('移除')),
+                        if (type) ...const [
+                          PopupMenuItem(
+                              value: HierarchyDirection.supertypes,
+                              child: Text('显示父类型')),
+                          PopupMenuItem(
+                              value: HierarchyDirection.subtypes,
+                              child: Text('显示子类型')),
+                        ] else ...const [
+                          PopupMenuItem(
+                              value: HierarchyDirection.incoming,
+                              child: Text('显示传入调用')),
+                          PopupMenuItem(
+                              value: HierarchyDirection.outgoing,
+                              child: Text('显示传出调用')),
+                        ],
+                      ]);
+                  if (!mounted ||
+                      direction != widget.direction ||
+                      index != _selected ||
+                      index >= widget.rows.length ||
+                      widget.rows[index].id != row.id) {
+                    return;
+                  }
+                  if (action == 'remove') widget.onRemove?.call();
+                  if (action is HierarchyDirection) {
+                    widget.onAnchor?.call(index, action);
+                  }
+                },
           onDoubleTap: row.more ? null : () => widget.onOpen(index),
           child: Container(
             padding: EdgeInsets.only(left: indent, right: 6),
@@ -361,6 +414,15 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (selected && widget.onRemove != null && !row.more)
+                  IconButton(
+                      tooltip: '移除',
+                      padding: EdgeInsets.zero,
+                      iconSize: 14,
+                      constraints:
+                          const BoxConstraints.tightFor(width: 18, height: 18),
+                      onPressed: widget.onRemove,
+                      icon: const Icon(Icons.close)),
               ],
             ),
           ),
@@ -425,15 +487,32 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final (hierarchy, relation, switchLabel, switchIcon) = switch (widget.direction) {
-      HierarchyDirection.incoming =>
-        ('调用层级', '传入调用', '显示传出调用', Icons.call_made),
-      HierarchyDirection.outgoing =>
-        ('调用层级', '传出调用', '显示传入调用', Icons.call_received),
-      HierarchyDirection.supertypes =>
-        ('类型层级', '父类型', '显示子类型', Icons.account_tree_outlined),
-      HierarchyDirection.subtypes =>
-        ('类型层级', '子类型', '显示父类型', Icons.vertical_align_top),
+    final (hierarchy, relation, switchLabel, switchIcon) =
+        switch (widget.direction) {
+      HierarchyDirection.incoming => (
+          '调用层级',
+          '传入调用',
+          '显示传出调用',
+          Icons.call_made
+        ),
+      HierarchyDirection.outgoing => (
+          '调用层级',
+          '传出调用',
+          '显示传入调用',
+          Icons.call_received
+        ),
+      HierarchyDirection.supertypes => (
+          '类型层级',
+          '父类型',
+          '显示子类型',
+          Icons.account_tree_outlined
+        ),
+      HierarchyDirection.subtypes => (
+          '类型层级',
+          '子类型',
+          '显示父类型',
+          Icons.vertical_align_top
+        ),
     };
     return Material(
       color: colors.surfaceContainer,
@@ -467,6 +546,20 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                         icon: const Icon(Icons.center_focus_strong),
                         onPressed: widget.onRefocus,
                       ),
+                    if (widget.onRefresh != null)
+                      IconButton(
+                          tooltip: '刷新',
+                          iconSize: 16,
+                          constraints: const BoxConstraints.tightFor(width: 28),
+                          icon: const Icon(Icons.refresh),
+                          onPressed: widget.onRefresh),
+                    if (widget.onClear != null && widget.rows.isNotEmpty)
+                      IconButton(
+                          tooltip: '清除结果',
+                          iconSize: 16,
+                          constraints: const BoxConstraints.tightFor(width: 28),
+                          icon: const Icon(Icons.clear_all),
+                          onPressed: widget.onClear),
                     if (widget.onRemove != null && widget.rows.isNotEmpty)
                       IconButton(
                         tooltip: '移除所选项',
@@ -493,8 +586,11 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                 ),
               ),
               Divider(height: 1, color: colors.outlineVariant),
-              if (widget.sidebar && widget.message != null && widget.rows.isNotEmpty)
-                Text(widget.message!, maxLines: 2, overflow: TextOverflow.ellipsis),
+              if (widget.sidebar &&
+                  widget.message != null &&
+                  widget.rows.isNotEmpty)
+                Text(widget.message!,
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
               Expanded(
                 child: widget.loading
                     ? Center(child: Text('正在查询$hierarchy…'))
@@ -503,7 +599,8 @@ class _CallHierarchyPeekState extends State<CallHierarchyPeek> {
                         : LayoutBuilder(
                             builder: (context, constraints) => Row(
                               children: [
-                                if (!widget.sidebar && constraints.maxWidth >= 420) ...[
+                                if (!widget.sidebar &&
+                                    constraints.maxWidth >= 420) ...[
                                   Expanded(
                                     flex: 7,
                                     child: widget.message == null

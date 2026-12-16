@@ -11,6 +11,7 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -56,6 +57,7 @@ void main() {
           profile,
           'settings.json',
           jsonEncode({
+            'references.preferredLocation': 'view',
             'editor.quickSuggestions': false,
             'editor.tabSize': 2,
             'js/ts.tsserver.automaticTypeAcquisition.enabled': false,
@@ -156,12 +158,41 @@ void main() {
         await openView();
         expect(view().message, '没有可用的调用层级提供程序');
         expect(view().rows, isEmpty);
+        expect(commands.isEnabled('references-view.next'), false);
+        expect(commands.isEnabled('references-view.removeCallItem'), false);
+        expect(commands.context['reference-list.hasHistory'], false);
         return;
       }
       await until(
           () => commands.context['editorHasCallHierarchyProvider'] == true,
           'native call hierarchy');
-      await openView();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyH);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await until(() => names().length >= 3, 'sidebar via Shift Alt H');
+      expect(view().sidebar, isTrue);
+      expect(commands.context['reference-list.source'], 'callHierarchy');
+      expect(commands.context['references-view.callHierarchyMode'],
+          'showIncoming');
+      expect(commands.context['reference-list.hasHistory'], true);
+      expect(commands.isEnabled('references-view.next'), true);
+      expect(commands.isEnabled('references-view.showIncomingCalls'), false);
+      expect(commands.isEnabled('references-view.showOutgoingCalls'), true);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f4);
+      await until(
+          () =>
+              controller().selection.textInside(controller().text) == 'invoke',
+          'F4 advances from recursive child');
+      await execute('references-view.prev');
+      await until(
+          () =>
+              controller().selection.textInside(controller().text) ==
+              'coreTask',
+          'previous sibling');
+      await execute('references-view.refresh');
+      await tester.pumpAndSettle();
       expect(view().direction, HierarchyDirection.incoming);
       expect(names().take(3), ['coreTask', 'coreTask', 'invoke']);
       expect(view().rows[2].sites, 2);
@@ -223,6 +254,29 @@ void main() {
       expect(names(), ['ping', 'coreTask']);
       expect(view().rows.last.sites, 2);
       await execute('editor.closeCallHierarchy');
+      await openView();
+      await execute('references-view.clear');
+      await tester.pumpAndSettle();
+      expect(hierarchy, findsNothing);
+      expect(commands.context['reference-list.hasHistory'], true);
+      await execute('references-view.refind');
+      await tester.pumpAndSettle();
+      expect(view().sidebar, isTrue);
+      expect(commands.context['reference-list.source'], 'callHierarchy');
+      await tester.tap(find.byKey(const ValueKey('call-hierarchy-row-1')),
+          buttons: 2);
+      await tester.pumpAndSettle();
+      expect(find.text('显示传出调用'), findsOneWidget);
+      expect(find.text('显示传入调用'), findsOneWidget);
+      await tester.tap(find.text('显示传出调用'));
+      await until(
+          () =>
+              view().direction == HierarchyDirection.outgoing &&
+              names().first == 'coreTask',
+          'reroot selected item');
+      await execute('references-view.clear');
+      await execute('references-view.clearHistory');
+      expect(commands.context['reference-list.hasHistory'], false);
       expect(inputFile.readAsBytesSync(), utf8.encode(disk(_script)));
     },
         skip: mode == 'ts' && !runtime,

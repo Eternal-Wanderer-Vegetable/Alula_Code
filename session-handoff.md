@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-20 的 #467 交付引用、调用与类型树命令和菜单。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-refmap.md)
+
+- 入口为 workbench_reference_actions.dart、workbench_references_view.dart、workbench_hierarchy_view.dart、call_hierarchy.dart 和 tools/vscode-parity/parity-lng-20-refmap.cjs。
+- 快捷键冲突按 preferredLocation 分流，原生跨设备行为待验。合入并核实 #467 关闭后再做 #468。
+- [#466](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/466) 已由 [PR #556](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/556) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49742083156) 通过。
+
 P08 LNG-20 的 #466 交付Search Result 语言与搜索编辑器职责。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-search.md)
 
 - 入口为 bundled_textmate.rs、search_result_language.dart、workbench_search_result.dart、workbench_page.dart 与 tools/vscode-parity/parity-lng-20-search.cjs。

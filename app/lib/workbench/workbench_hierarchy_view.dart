@@ -8,34 +8,38 @@ extension _WorkbenchHierarchyView on _WorkbenchPageState {
           id: 'references-view.$id',
           title: title,
           category: '引用',
+          shortcut: _keybindings.shortcutFor('references-view.$id'),
           showInPalette: palette,
           when: when,
           enablement: enabled,
           run: run));
     }
 
+    const calls = 'references-view.callTree && callHierarchyHasRoots';
     const tree = 'references-view.typeTree && typeHierarchyHasRoots';
     register('showTypeHierarchy', '在侧栏显示类型层级',
         () => _showCallHierarchy(kind: HierarchyKind.type, sidebar: true),
         palette: true, when: 'editorHasTypeHierarchyProvider');
     register('showSupertypes', '显示父类型',
         () => _changeCallHierarchyDirection(HierarchyDirection.supertypes),
-        enabled: '$tree && !typeHierarchySupertypes');
+        palette: true, enabled: '$tree && !typeHierarchySupertypes');
     register('showSubtypes', '显示子类型',
         () => _changeCallHierarchyDirection(HierarchyDirection.subtypes),
-        enabled: '$tree && typeHierarchySupertypes');
+        palette: true, enabled: '$tree && typeHierarchySupertypes');
     register('removeTypeItem', '移除类型', () async => _removeHierarchyItem(),
         enabled: tree);
     register('showCallHierarchy', '在侧栏显示调用层级',
         () => _showCallHierarchy(sidebar: true),
         palette: true);
     register('showIncomingCalls', '显示传入调用',
-        () => _changeCallHierarchyDirection(HierarchyDirection.incoming));
+        () => _changeCallHierarchyDirection(HierarchyDirection.incoming),
+        palette: true, enabled: '$calls && !callHierarchyIncoming');
     register('showOutgoingCalls', '显示传出调用',
-        () => _changeCallHierarchyDirection(HierarchyDirection.outgoing));
+        () => _changeCallHierarchyDirection(HierarchyDirection.outgoing),
+        palette: true, enabled: '$calls && callHierarchyIncoming');
     register('removeCallItem', '移除调用', () async {
       if (_callHierarchy?.kind == HierarchyKind.call) _removeHierarchyItem();
-    });
+    }, enabled: calls);
   }
 
   Future<HierarchyResult?> _typescriptCalls(_CallHierarchySession session,
