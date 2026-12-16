@@ -29,6 +29,10 @@ Windows x64，固定 [Code-OSS 4bda7217 / search-result 10.0.0](https://github.c
 
 本地导航限制在工作区根内的文件路径，空窗用已保存搜索文档的父目录。未覆盖 settings、untitled、家目录、外部 URI、虚拟文件系统或跨根同名歧义的完整矩阵。未验证 Linux/macOS 原生桌面、IME、像素、故障压力和全部嵌入语法。P08 阶段状态保留。
 
+## Linux 运行器依赖
+
+[首轮 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49732189373) 的分片 0 在三个重搜恢复用例超时，同批 SRC-03 的 ripgrep 探测明确跳过。CI 原先未提供 rg，夹具目录也没有 Git 仓库可回退。Flutter 分片增加按需安装和版本检查，保留所有断言，支持轮转分片后继续执行真实重搜。通过 YAML 结构对比确认仅增加该步骤，本机执行 Bash 语法与已有 rg 的分支。实际 Linux 安装与回归以修复提交上的 GitHub CI 为准。
+
 ## 提交前验证
 
 Windows x64 首轮 Clippy 指出新测试用 to_string 进行比较的分配，改用直接比较。重跑 cargo fmt --check、cargo test --workspace、Clippy 全目标 -D warnings、build_core、flutter analyze 和 bash init.sh 均通过。Flutter 单独跑四项 TS 用例，其余 502 个文件分四批，合计 3251 通过、10 跳过。见 E:/temp/alula466 下 initial.log、build.log、analyze-final.log、final.log、remaining0.log 至 remaining3.log、harness.log（100/100）与 GitNexus graph.json。
