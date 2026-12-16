@@ -75,3 +75,42 @@ class InlineGhostText extends StatelessWidget {
   Widget get continuation =>
       _line(text.substring(text.indexOf('\n') + 1), 'inline-ghost-rest');
 }
+
+enum InlineAcceptKind { word, line, full }
+
+/// The original insertion identifies the candidate across partial accepts.
+/// [startUtf16, endUtf16) covers this edit, acceptedLength is cumulative.
+typedef InlineAcceptance = ({
+  String? uri,
+  int requestVersion,
+  String candidate,
+  InlineAcceptKind kind,
+  int startUtf16,
+  int endUtf16,
+  int acceptedLength,
+});
+
+/// Match the language's first word, or accept the punctuation before it.
+/// A whitespace run can end an earlier step. Don't bisect a grapheme even
+/// when the language regex matches a single code unit.
+int inlineAcceptLength(String text, InlineAcceptKind kind, RegExp wordPattern) {
+  if (kind == InlineAcceptKind.full) return text.length;
+  if (kind == InlineAcceptKind.line) {
+    final newline = text.indexOf('\n');
+    return newline < 0 ? text.length : newline + 1;
+  }
+  final match = wordPattern.firstMatch(text);
+  var end = match == null
+      ? text.length
+      : match.start == 0
+          ? match.end
+          : match.start;
+  final space = RegExp(r'\s+').firstMatch(text);
+  if (space != null && space.end < end) end = space.end;
+  var offset = 0;
+  for (final cluster in text.characters) {
+    offset += cluster.length;
+    if (offset >= end) break;
+  }
+  return offset;
+}

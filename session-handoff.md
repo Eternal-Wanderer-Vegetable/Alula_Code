@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-21 的 #469 交付内联建议完整、逐词与逐行接受。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-accept.md)
+
+- 入口为 `inline_suggestions.dart`、`workbench_inline_suggestions.dart`、`keybindings.dart`、`tools/vscode-parity/lng-21-accept.mjs` 和 `parity_lng_21_accept_workbench_test.dart`。
+- 本批次止于 #469。核实本项关联 PR、CI、合入与关闭后停止，#470 的阶段审查另行安排。保留 macOS、Linux 原生交互和视觉未验。
+- [#468](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/468) 已由 [PR #558](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/558) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49766254940) 通过。
+
 P08 LNG-21 的 #468 交付非 AI 内联建议预览与切换。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-ghost.md)
 
 - 入口为 `inline_suggestions.dart`、`workbench_inline_suggestions.dart`、`rust_text_input_field.dart`、`tools/vscode-parity/lng-21-ghost.mjs` 和 `parity_lng_21_ghost_workbench_test.dart`。

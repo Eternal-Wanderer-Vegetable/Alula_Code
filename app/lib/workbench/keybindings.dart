@@ -663,6 +663,11 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    'editor.action.inlineSuggest.commit':
+        'inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && '
+        '!editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible',
+    'editor.action.inlineSuggest.acceptNextWord':
+        'cursorBeforeGhostText && inlineSuggestionVisible && !accessibilityModeEnabled && !editorReadonly',
     'editor.action.inlineSuggest.showNext': 'inlineSuggestionVisible && !editorReadonly',
     'editor.action.inlineSuggest.showPrevious': 'inlineSuggestionVisible && !editorReadonly',
     'editor.action.inlineSuggest.hide': 'editorTextFocus && inlineSuggestionVisible',
@@ -771,6 +776,9 @@ class KeybindingSet {
 
   /// Platform-specific defaults with an explicit Merge Editor context.
   static Map<String, String> contextualDefaultsFor(TargetPlatform platform) => {
+        'editor.action.inlineSuggest.commit': 'tab',
+        'editor.action.inlineSuggest.acceptNextWord':
+            platform == TargetPlatform.macOS ? 'cmd+arrowright' : 'ctrl+arrowright',
         'editor.action.inlineSuggest.showNext': 'alt+bracketright',
         'editor.action.inlineSuggest.showPrevious': 'alt+bracketleft',
         'editor.action.inlineSuggest.hide': 'escape',

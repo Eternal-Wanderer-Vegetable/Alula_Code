@@ -549,6 +549,7 @@ class WorkbenchPage extends StatefulWidget {
     this.definitionRequest,
     this.referencesRequest,
     this.inlineSuggestionProvider,
+    this.onInlineSuggestionAccepted,
     this.workspaceSymbolRequest,
     this.documentSymbolRequest,
     this.savedCompareFileStat,
@@ -624,6 +625,7 @@ class WorkbenchPage extends StatefulWidget {
   /// Optional override for deterministic reference-navigation tests.
   final ReferencesRequest? referencesRequest;
   final InlineSuggestionProvider? inlineSuggestionProvider;
+  final ValueChanged<InlineAcceptance>? onInlineSuggestionAccepted;
 
   /// Deterministic workspace-symbol provider fixture; production uses attached LSP.
   final Future<List<Map<String, Object?>>?> Function(
@@ -1866,6 +1868,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ));
     }
 
+    reg('editor.action.inlineSuggest.commit', '编辑器', '接受内联建议',
+        () async => _acceptInline(InlineAcceptKind.full),
+        enablement: 'inlineSuggestionVisible && !editorReadonly');
+    reg('editor.action.inlineSuggest.acceptNextWord', '编辑器', '接受内联建议的下一个词',
+        () async => _acceptInline(InlineAcceptKind.word),
+        enablement: 'inlineSuggestionVisible && !editorReadonly');
+    reg('editor.action.inlineSuggest.acceptNextLine', '编辑器', '接受内联建议的下一行',
+        () async => _acceptInline(InlineAcceptKind.line),
+        enablement: 'inlineSuggestionVisible && !editorReadonly');
     reg('editor.action.inlineSuggest.trigger', '编辑器', '触发内联建议',
         _triggerInline, enablement: 'editorActive && !editorReadonly');
     reg('editor.action.inlineSuggest.showNext', '编辑器', '显示下一条内联建议',
@@ -37400,6 +37411,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return KeyEventResult.handled;
         }
         if (!activeHasComposition && identical(_inline?.doc, doc)) {
+          if (!ctrl && !meta && !alt && key == LogicalKeyboardKey.tab &&
+              _commands.context['editorTabMovesFocus'] == true) {
+            return KeyEventResult.ignored;
+          }
           if (plainEscape && _inline?.current == null) {
             _cancelInline();
             return KeyEventResult.handled;
