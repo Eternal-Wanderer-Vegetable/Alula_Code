@@ -81,6 +81,8 @@ jobs:
   flutter-native:
     name: Flutter native test dependencies
     runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -111,13 +113,52 @@ jobs:
           wait "$search"
           wait "$typescript"
           wait "$html"
+      - name: Name Flutter shards from their largest test suites
+        id: plan
+        working-directory: app
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          # Largest first, descending path for ties. Shard 0 also runs analysis
+          # and collation, so it takes the lightest position in each round.
+          count = 12
+          suites = sorted(
+              ((p.stat().st_size, p.as_posix()) for p in Path("test").rglob("*_test.dart") if p.is_file()),
+              reverse=True,
+          )
+          acronyms = {"ui", "mru", "ffi", "lsp", "json", "api", "html", "css"}
+          shards = []
+          for index in range(count):
+              files = [path for _, path in suites[count - 1 - index::count]]
+              if not files:
+                  raise SystemExit(f"No Flutter test files assigned to shard {index}")
+              labels = []
+              for path in files[:3]:
+                  suite = Path(path).name.removesuffix("_test.dart").removeprefix("workbench_")
+                  words = suite.split("_")
+                  if suite.startswith("parity_") and len(words) > 3:
+                      words = [f"{words[1].upper()}-{words[2]}", *words[3:]]
+                  labels.append(" ".join(w.upper() if w in acronyms else w[:1].upper() + w[1:] for w in words))
+              coverage = ", ".join(labels)
+              if len(files) > len(labels):
+                  coverage += f" +{len(files) - len(labels)} more"
+              if index == 0:
+                  coverage = "Analyze, Collation, " + coverage
+              shards.append({"shard": index, "coverage": coverage})
+              manifest = Path(f"../target/test-tools/shard-{index}")
+              manifest.write_bytes(b"\0".join(map(os.fsencode, files)) + b"\0")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("shards=" + json.dumps(shards), file=output)
       # Preserve executable bits and compress once before the fan-out.
       - name: Archive native test dependencies
         run: >-
           tar --zstd -cf "$RUNNER_TEMP/flutter-test-native.tar.zst"
           app/native/libalula_core.so app/native/tsserver app/native/tsserver-test-sdk
           scripts/html-language-server/node_modules target/debug/async_completion_fake_lsp
-          target/test-tools/rg
+          target/test-tools/rg target/test-tools/shard-*
       - uses: actions/upload-artifact@v7
         with:
           name: flutter-test-native
@@ -128,13 +169,13 @@ jobs:
           overwrite: true
 
   flutter:
-    name: Flutter Shard ${{ matrix.shard }}
+    name: Flutter Shard ${{ matrix.shard }} (${{ matrix.coverage }})
     needs: flutter-native
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        include: ${{ fromJSON(needs.flutter-native.outputs.shards) }}
     defaults:
       run:
         working-directory: app
@@ -164,26 +205,15 @@ jobs:
       - name: Tests
         shell: bash
         env:
-          SHARD_COUNT: ${{ strategy.job-total }}
           SHARD_INDEX: ${{ matrix.shard }}
           npm_config_offline: 'true'
           XDG_CACHE_HOME: ${{ runner.temp }}/alula-flutter-cache
         run: |
-          # Spread large suites across runners and start them first. Keep each
-          # file intact, including native mock setup. Break size ties by path.
-          find test -type f -name '*_test.dart' -printf '%s %p\0' |
-            LC_ALL=C sort -zrn | cut -z -d ' ' -f2- > "$RUNNER_TEMP/test-files"
-          mapfile -d '' -t test_files < "$RUNNER_TEMP/test-files"
-          # Give shard 0 (analysis and collation) the lightest position.
-          shard_files=()
-          for ((i = SHARD_COUNT - 1 - SHARD_INDEX; i < ${#test_files[@]}; i += SHARD_COUNT)); do
-            shard_files+=("${test_files[i]}")
-          done
-          if ((${#shard_files[@]} == 0)); then
-            echo "No Flutter test files assigned to shard $SHARD_INDEX" >&2
-            exit 1
-          fi
-          echo "Running ${#shard_files[@]} of ${#test_files[@]} suites"
+          mapfile -d '' -t shard_files < "../target/test-tools/shard-$SHARD_INDEX"
+          ((${#shard_files[@]} > 0))
+          echo "::group::${#shard_files[@]} test files in shard $SHARD_INDEX"
+          printf '  %q\n' "${shard_files[@]}"
+          echo "::endgroup::"
           flutter test --no-pub "${shard_files[@]}"
       - name: Verify native locale-aware Open Editors collation
         if: matrix.shard == 0
