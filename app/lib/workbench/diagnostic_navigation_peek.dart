@@ -14,6 +14,8 @@ class DiagnosticNavigationPeek extends StatelessWidget {
     this.code,
     this.isStale = false,
     this.reservedHeightInEditorLines,
+    this.onQuickFix,
+    this.related = const [],
   });
 
   final String fileName;
@@ -22,6 +24,8 @@ class DiagnosticNavigationPeek extends StatelessWidget {
   final int severity;
   final String message;
   final VoidCallback onClose;
+  final VoidCallback? onQuickFix;
+  final List<Widget> related;
   final String? source;
   final String? code;
   final bool isStale;
@@ -84,6 +88,14 @@ class DiagnosticNavigationPeek extends StatelessWidget {
                             ? '已过期 · $ordinal / $total'
                             : '$ordinal / $total',
                         style: TextStyle(color: colors.onSurfaceVariant)),
+                    if (!isStale && onQuickFix != null)
+                      IconButton(
+                        tooltip: '快速修复',
+                        iconSize: 16,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onQuickFix,
+                        icon: const Icon(Icons.lightbulb_outline),
+                      ),
                     IconButton(
                       tooltip: '关闭诊断详情',
                       iconSize: 16,
@@ -97,6 +109,7 @@ class DiagnosticNavigationPeek extends StatelessWidget {
                 if (origin.isNotEmpty)
                   Text(origin,
                       style: TextStyle(color: colors.onSurfaceVariant)),
+                if (!isStale) ...related,
               ],
             ),
           ),

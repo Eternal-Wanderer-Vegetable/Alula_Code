@@ -238,7 +238,16 @@ fn add_publication(
             if rows.contains(&marker) {
                 continue;
             }
-            let bytes = uri.len() + marker.message.len();
+            let bytes = uri.len()
+                + marker.message.len()
+                + marker
+                    .related_information
+                    .iter()
+                    .map(|link| {
+                        link["message"].as_str().map_or(0, str::len)
+                            + link["location"]["uri"].as_str().map_or(0, str::len)
+                    })
+                    .sum::<usize>();
             if budget.spent() || budget.bytes + bytes > MAX_TEXT_BYTES {
                 break;
             }
@@ -287,6 +296,32 @@ fn marker(
     marker.workspace_config = configuration.then_some(true);
     marker.source = Some("ts".to_owned());
     marker.code = code.map(DiagnosticCode::Integer);
+    // tsserver returns 1-based UTF-16 spans even for a related file.
+    // Reuse the existing LSP diagnostic shape and per-item limits.
+    marker.related_information = item["relatedInformation"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(32)
+        .filter_map(|related| {
+            let span = &related["span"];
+            let file = span["file"].as_str()?;
+            let message = related["message"].as_str()?;
+            if !Path::new(file).is_absolute() || file.len() + message.len() > 16 * 1024 {
+                return None;
+            }
+            let uri = marker_uri(file).ok()?;
+            let start = coordinates(&span["start"])?;
+            let end = coordinates(&span["end"])?;
+            if start > end || uri.len() + message.len() > 16 * 1024 {
+                return None;
+            }
+            Some(json!({"message":message,"location":{"uri":uri,"range":{
+                "start":{"line":start.0,"character":start.1},
+                "end":{"line":end.0,"character":end.1}
+            }}}))
+        })
+        .collect();
     if item["reportsUnnecessary"] == true {
         marker.tags.push(1);
     }
@@ -344,5 +379,66 @@ fn file_validation(path: &str, languages: &Languages) -> Validation {
         "ts" | "mts" | "cts" => languages.typescript,
         "tsx" => languages.typescriptreact,
         _ => Validation::default(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn related_spans_keep_utf16_ranges_and_respect_publication_limits() {
+        let file = std::env::temp_dir().join("模型 😀.ts");
+        let path = file.to_str().unwrap();
+        let text = "\u{feff}// 😀\r\n/*😀*/ name";
+        let col = text.split_once("\r\n").unwrap().1.find("name").unwrap();
+        let units = text.split_once("\r\n").unwrap().1[..col]
+            .encode_utf16()
+            .count();
+        let span = json!({"file":path,"start":{"line":2,"offset":units+1},
+            "end":{"line":2,"offset":units+5}});
+        let mut item = json!({"code":2322,"message":"bad type","category":"error",
+            "startLocation":{"line":1,"offset":1},"endLocation":{"line":1,"offset":4},
+            "relatedInformation":[{"message":"no location"},
+            {"message":"declared here","span":span},
+            {"message":"too long".repeat(4096),"span":span}]});
+        let row = marker(&item, Some(8), false, true).unwrap();
+        assert_eq!(row.document_version, Some(8));
+        assert_eq!(
+            row.related_information,
+            vec![json!({"message":"declared here",
+            "location":{"uri":marker_uri(path).unwrap(),"range":{
+                "start":{"line":1,"character":7},"end":{"line":1,"character":11}}}})]
+        );
+        let mut invalid = item.clone();
+        invalid["relatedInformation"][1]["span"]["start"]["line"] = json!(0);
+        assert!(marker(&invalid, None, false, true)
+            .unwrap()
+            .related_information
+            .is_empty());
+        item["relatedInformation"] =
+            json!(vec![json!({"message":"declared here","span":span}); 40]);
+        assert_eq!(
+            marker(&item, None, false, true)
+                .unwrap()
+                .related_information
+                .len(),
+            32
+        );
+        let mut budget = MarkerBudget {
+            rows: 0,
+            bytes: MAX_TEXT_BYTES - marker_uri(path).unwrap().len() - 8,
+        };
+        let mut out = Vec::new();
+        add_publication(
+            &mut out,
+            &mut budget,
+            path,
+            None,
+            [json!([item])],
+            false,
+            true,
+        );
+        assert!(out.is_empty());
     }
 }

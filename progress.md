@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-18 / feat-030 诊断关联位置与修复导航（Issue #459）
+
+- 跨文件 TS 诊断的关联位置保留 UTF-16 范围，Problems、F8 与行内装饰共享版本校验。实测项目刷新淘汰旧操作，磁盘只读可定位，导入和修改字段后两个视图同步清除错误，计数 2 → 1 → 0。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md)
+- [#458](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/458) 已由 [PR #548](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/548) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49676514579) 通过。
+
 ### P08 LNG-18 / feat-030 多来源 Problems 分组、排序和刷新（Issue #458）
 
 - 按固定版区分树分组与表格严重性排序，读取默认视图并区分双根同名文件。实测 JS、TS、JSON 共 133 条诊断，分页、键盘复制、折叠、修复和删除后重算通过。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problems.md)

@@ -270,6 +270,7 @@ part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
 part 'workbench_typescript_completion.dart';
+part 'workbench_diagnostic_actions.dart';
 part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_decorations.dart';
 part 'workbench_typescript_editing.dart';
@@ -3063,6 +3064,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     reg(customizeLayoutCommandId, '查看', '自定义布局…',
         () async => _toggleLayoutCustomization());
+    reg(
+      'problems.action.showQuickFixes',
+      '问题',
+      '显示快速修复',
+      () async {
+        final context = _problemsResultsFocus.context;
+        if (context != null && _problemsResultsFocus.hasFocus) {
+          Actions.maybeInvoke(context, const _ProblemQuickFixIntent());
+        }
+      },
+      showInPalette: false,
+    );
     reg(
       'workbench.actions.view.problems',
       '查看',
@@ -30913,6 +30926,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final snapshot = detail.snapshot.reconcile(_diagnostics);
+    if (snapshot.isStale && detail.snapshot.diagnostic['source'] == 'ts') {
+      _diagnosticNavigation = null;
+      _commands.context.setValue('markersNavigationVisible', false);
+      return;
+    }
     if (identical(snapshot, detail.snapshot) && !snapshotChanged) return;
     final position = snapshot.isStale
         ? null
@@ -40626,7 +40644,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _showCodeActions({String? only, String title = '代码操作'}) async {
+  Future<void> _showCodeActions({
+    String? only,
+    String title = '代码操作',
+    bool Function()? diagnosticCurrent,
+  }) async {
     final source = _active;
     if (source == null || source.doc.readOnly) return;
     final native = _typescript.importActions(source, only);
@@ -40644,7 +40666,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var ownedRequest = request;
     final targetVersions = _locationTargetVersions();
     final cancelSignal = request.cancellation.future;
-    bool current() => _isCurrentLocationRequest(request);
+    bool current() => _isCurrentLocationRequest(request) &&
+        (diagnosticCurrent == null || diagnosticCurrent());
     bool nativeCurrent() => current() && _typescript.navigationKey(source) == typeScript;
     bool sameEditor() =>
         mounted &&
@@ -57822,6 +57845,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  void _diagnosticStatus(String message) =>
+      setState(() => _statusDetail = message);
+
   OpenDoc? _diagnosticEditor(Map<String, Object?> diagnostic) {
     final id = diagnostic['_documentId'];
     final version = diagnostic['documentVersion'];
@@ -57832,6 +57858,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         switch (diagnostic['source']) {
           'alula.settings' => _settingsDiagnosticsFor(view).contains(diagnostic),
           'php' => _phpLint.hasResultFor(view) || view.lspAttached,
+          'ts' => _typescript._attached.containsKey(view.id) ||
+              diagnostic['workspaceConfig'] == true || view.lspAttached,
           _ => view.lspAttached,
         };
 
@@ -58013,13 +58041,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         unopenedPath: unopened.path,
       );
     }
+    final byPosition = _currentExplorerSettings.configuration
+        .forResource().getValue('problems.sortOrder') == 'position';
     return markers..sort((a, b) {
       var order = a.uri.compareTo(b.uri);
-      if (order == 0) order = a.severity.compareTo(b.severity);
+      if (order == 0 && !byPosition) order = a.severity.compareTo(b.severity);
       if (order == 0) order = a.line.compareTo(b.line);
       if (order == 0) order = a.character.compareTo(b.character);
       if (order == 0) order = a.endLine.compareTo(b.endLine);
       if (order == 0) order = a.endCharacter.compareTo(b.endCharacter);
+      if (order == 0 && byPosition) order = a.severity.compareTo(b.severity);
       return order;
     });
   }
@@ -58294,6 +58325,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Map<String, Object?> marker, {
     required bool preserveFocus,
     required bool pinPreview,
+    bool quickFix = false,
   }) async {
     final providerUri = marker['_providerUri'] as String;
     final path = marker['_resourcePath'] as String;
@@ -58352,6 +58384,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final group = _ownerOfView(target);
     if (group == null) return;
     _pendingProblemsOpen = (
+      quickFix: quickFix,
       request: request,
       workspaceGeneration: workspaceGeneration,
       target: target,
@@ -58400,6 +58433,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     if (published == null) return;
     _pendingProblemsOpen = null;
+    if (pending.quickFix) {
+      unawaited(_fixProblem(published));
+      return;
+    }
     _openDiagnostic(
       published,
       origin: pending.origin,
@@ -58529,6 +58566,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final detail = _diagnosticNavigation;
     if (detail == null || !_isCurrentDiagnosticNavigation(active)) return null;
     final diagnostic = detail.snapshot.diagnostic;
+    final current = detail.snapshot.isStale
+        ? null
+        : _matchingCurrentDiagnostic(active, detail.version, diagnostic);
     final code = diagnostic['code'];
     return DiagnosticNavigationPeek(
       fileName: active.name,
@@ -58540,6 +58580,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       code: code is String || code is int ? code.toString() : null,
       isStale: detail.snapshot.isStale,
       reservedHeightInEditorLines: detail.snapshot.heightInEditorLines,
+      related: current == null ? const [] : _relatedDiagnosticLinks(current, peek: true),
+      onQuickFix: current != null && _canFixDiagnostic(current)
+          ? () => unawaited(_fixProblem(current))
+          : null,
       onClose: _closeDiagnosticNavigation,
     );
   }
@@ -60321,10 +60365,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           },
           child: rememberFocus(row),
         );
+        final links = tableMode ? const <Widget>[] : _relatedDiagnosticLinks(d, peek: false);
         return CallbackShortcuts(
           key: listKey(resultKey),
           bindings: {
             ...clipboardShortcuts(openMenu, getMarkers),
+            SingleActivator(LogicalKeyboardKey.period,
+                control: !macPlatform, meta: macPlatform, includeRepeats: false):
+                () => unawaited(_commands.execute('problems.action.showQuickFixes')),
             const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
               if (!tableMode) {
                 focusFileGroup(
@@ -60337,16 +60385,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             },
             const SingleActivator(LogicalKeyboardKey.arrowRight): () {},
           },
-          child: messageToggle == null
+          child: links.isEmpty && messageToggle == null
               ? resultTile
               : Stack(
                   children: [
-                    resultTile,
-                    PositionedDirectional(
-                      top: 0,
-                      end: 16,
-                      child: messageToggle,
-                    ),
+                    if (links.isEmpty)
+                      resultTile
+                    else
+                      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        resultTile,
+                        for (final link in links)
+                          Padding(padding: const EdgeInsetsDirectional.only(start: 48), child: link),
+                      ]),
+                    if (messageToggle != null)
+                      PositionedDirectional(top: 0, end: 16, child: messageToggle),
                   ],
                 ),
         );
@@ -60628,6 +60680,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       return Actions(
         actions: {
+          _ProblemQuickFixIntent:
+              CallbackAction<_ProblemQuickFixIntent>(onInvoke: (_) {
+            final index = currentResultIndex();
+            if (index == null) return null;
+            final group = groups[groupIndexAtItem(index)];
+            if (!tableMode && index == group.firstItem) return null;
+            final marker = diagnostics[tableMode
+                ? index
+                : group.firstDiagnostic + index - group.firstItem - 1];
+            unawaited(_fixProblem(marker));
+            return null;
+          }),
           _FocusProblemsResultsIntent:
               CallbackAction<_FocusProblemsResultsIntent>(onInvoke: (intent) {
             focusResultsFromFilter(
@@ -62795,6 +62859,7 @@ typedef _UnopenedProblemsSummary = ({
 });
 
 typedef _PendingProblemsOpen = ({
+  bool quickFix,
   int request,
   int workspaceGeneration,
   OpenDoc target,
