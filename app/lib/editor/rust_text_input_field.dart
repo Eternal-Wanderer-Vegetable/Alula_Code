@@ -28,6 +28,7 @@ import 'editor_inlay_hints.dart';
 import 'editor_folding.dart';
 import 'editor_rendering.dart';
 import 'editor_scroll_controller.dart';
+import 'inline_suggestions.dart';
 import 'language_document_rules.dart';
 import 'multi_selection.dart';
 import 'occurrence_search.dart' show defaultMultiCursorLimit;
@@ -2996,6 +2997,10 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     TextStyle textStyle,
     double scale,
   ) {
+    if (widget.caretOverlay case final InlineGhostText ghost) {
+      final height = _inlineOverlayLineHeight(textStyle, scale) * ghost.extraLines;
+      return height > 0 ? height : null;
+    }
     var availableHeight = viewportHeight - 56;
     var requestedHeight = 132.0;
     if (widget.caretOverlayHeightInLines case final lines?) {
@@ -4056,7 +4061,19 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             ),
                           ),
                         ),
-                      if (widget.caretOverlay case final overlay?)
+                      if (widget.caretOverlay case final InlineGhostText ghost) ...[
+                        if (_caretRectInOverlay case final caret?)
+                          ...ghost.layout(
+                            caret: caret,
+                            gap: _inlineOverlayRect,
+                            gutter: gutterWidth,
+                            origin: padding.left - editorScrollOffset(_horizontalScrollController),
+                            style: textStyle.copyWith(
+                              color: (textStyle.color ?? theme.colorScheme.onSurface)
+                                  .withValues(alpha: 0.53),
+                            ),
+                          ),
+                      ] else if (widget.caretOverlay case final overlay?)
                         if (_inlineOverlayRect case final rect?)
                           Positioned(
                             key: const ValueKey('rust-editor-inline-overlay'),

@@ -663,6 +663,9 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    'editor.action.inlineSuggest.showNext': 'inlineSuggestionVisible && !editorReadonly',
+    'editor.action.inlineSuggest.showPrevious': 'inlineSuggestionVisible && !editorReadonly',
+    'editor.action.inlineSuggest.hide': 'editorTextFocus && inlineSuggestionVisible',
     focusNextSearchResultCommandId: 'workspaceSearchHasResults',
     focusPreviousSearchResultCommandId: 'workspaceSearchHasResults',
     findInExplorerFolderCommandId: 'explorerFolderFocused',
@@ -768,6 +771,9 @@ class KeybindingSet {
 
   /// Platform-specific defaults with an explicit Merge Editor context.
   static Map<String, String> contextualDefaultsFor(TargetPlatform platform) => {
+        'editor.action.inlineSuggest.showNext': 'alt+bracketright',
+        'editor.action.inlineSuggest.showPrevious': 'alt+bracketleft',
+        'editor.action.inlineSuggest.hide': 'escape',
         'goToNextReference': 'f12',
         'editor.showIncomingCalls': 'alt+shift+h',
         'editor.showOutgoingCalls': 'alt+shift+h',

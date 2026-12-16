@@ -1,0 +1,17 @@
+{
+  "initial": "😀á👩‍💻\r\nnext\r\n",
+  "offsetUtf16": 9,
+  "items": [
+    "tail",
+    " {\r\n\tone\r\n}",
+    "\n  child",
+    "\n  child",
+    "",
+    "tail"
+  ],
+  "atBlank": [
+    "    full",
+    "  half",
+    "\tindented"
+  ]
+}

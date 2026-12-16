@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-21 的 #468 交付非 AI 内联建议预览与切换。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-ghost.md)
+
+- 入口为 `inline_suggestions.dart`、`workbench_inline_suggestions.dart`、`rust_text_input_field.dart`、`tools/vscode-parity/lng-21-ghost.mjs` 和 `parity_lng_21_ghost_workbench_test.dart`。
+- Windows 工作台夹具已测。原生视觉、系统输入法和 macOS 设备未验。核实 #468 合入关闭后继续 #469。
+- [#467](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/467) 已由 [PR #557](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/557) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49756591971) 通过。
+
 P08 LNG-20 的 #467 交付引用、调用与类型树命令和菜单。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-refmap.md)
 
 - 入口为 workbench_reference_actions.dart、workbench_references_view.dart、workbench_hierarchy_view.dart、call_hierarchy.dart 和 tools/vscode-parity/parity-lng-20-refmap.cjs。

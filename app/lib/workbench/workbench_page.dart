@@ -92,6 +92,7 @@ import '../editor/occurrence_search.dart';
 import '../editor/paste_as.dart';
 import '../editor/markdown_insert.dart';
 import '../editor/rich_text_clipboard.dart';
+import '../editor/inline_suggestions.dart';
 import '../editor/rust_text_input_field.dart';
 import '../editor/rust_string_context.dart';
 import '../editor/rust_text_input_window.dart';
@@ -271,6 +272,7 @@ part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_configuration_editing.dart';
+part 'workbench_inline_suggestions.dart';
 part 'workbench_reference_actions.dart';
 part 'workbench_search_result.dart';
 part 'workbench_html_editing.dart';
@@ -546,6 +548,7 @@ class WorkbenchPage extends StatefulWidget {
     this.windowControls = false,
     this.definitionRequest,
     this.referencesRequest,
+    this.inlineSuggestionProvider,
     this.workspaceSymbolRequest,
     this.documentSymbolRequest,
     this.savedCompareFileStat,
@@ -620,6 +623,7 @@ class WorkbenchPage extends StatefulWidget {
 
   /// Optional override for deterministic reference-navigation tests.
   final ReferencesRequest? referencesRequest;
+  final InlineSuggestionProvider? inlineSuggestionProvider;
 
   /// Deterministic workspace-symbol provider fixture; production uses attached LSP.
   final Future<List<Map<String, Object?>>?> Function(
@@ -1585,6 +1589,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool Function() isCurrent,
     bool showDetails,
   })? _completionSnapshot;
+  _InlineSession? _inline;
+  void _refreshInline() {
+    _commands.context.setValues(_inlineContext());
+    setState(() {});
+  }
+
   _EditorSuggestSession? _activeSuggestSession;
   final _suggestScrollController = ScrollController();
   static const _suggestRowExtent = 62.0;
@@ -1856,6 +1866,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ));
     }
 
+    reg('editor.action.inlineSuggest.trigger', '编辑器', '触发内联建议',
+        _triggerInline, enablement: 'editorActive && !editorReadonly');
+    reg('editor.action.inlineSuggest.showNext', '编辑器', '显示下一条内联建议',
+        () async => _cycleInline(1), enablement: 'inlineSuggestionVisible && !editorReadonly');
+    reg('editor.action.inlineSuggest.showPrevious', '编辑器', '显示上一条内联建议',
+        () async => _cycleInline(-1), enablement: 'inlineSuggestionVisible && !editorReadonly');
+    reg('editor.action.inlineSuggest.hide', '编辑器', '隐藏内联建议',
+        () async => _cancelInline(), enablement: 'inlineSuggestionVisible');
     _registerReferenceCommands();
     _registerHierarchyViewCommands();
     _registerNpmCommands();
@@ -6358,6 +6376,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : _mergeConflictAtSelection(active);
     _commands.context.setValues({
       'editorActive': active != null,
+      ..._inlineContext(),
       'editorReadonly': active?.doc.readOnly ?? false,
       'markdownFileReferences': active?._shared.lspRoot?.markdown == true,
       'editorHasDocumentFormattingProvider':
@@ -18957,6 +18976,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         owner.region == _focusedRegion && identical(owner.active, doc);
     final ops = delta.operations;
     final saveCancellation = doc._shared.saveParticipantCancellation;
+    if (identical(_inline?.doc, doc)) _cancelInline();
     if (ops.isNotEmpty && saveCancellation != null && !saveCancellation.isCompleted) {
       saveCancellation.complete();
     }
@@ -19023,6 +19043,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     if (isActiveOfFocused && mounted && !_disposing) {
       _suggestAfterInput(doc, delta);
+      if (widget.inlineSuggestionProvider != null && ops.isNotEmpty &&
+          delta.composingWindow == null && !_applyingSuggestion) {
+        unawaited(_triggerInline(explicit: false));
+      }
       _formatAfterTyping(doc, delta);
       _typescript.scheduleClosingTag(doc, delta, owner);
       _htmlEditing.afterInput(doc, delta, owner);
@@ -23494,6 +23518,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (identical(settings, previous)) return;
     setState(() {
       _explorerSettings = settings;
+      if (_inline != null) _commands.context.setValues(_inlineContext());
       _localHistoryRevision++;
       _explorerNestCache = Expando<_ExplorerSiblingNests>();
       _explorerOrderCache = Expando<List<TreeNode>>();
@@ -31480,6 +31505,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _requestCompletion() async {
     final active = _active;
     if (active == null || active.inputWindow.hasComposition) return;
+    _cancelInline();
     if (_toggleSuggestionDetails()) return;
     final settingsScope = _settingsDocumentScope(active);
     if (settingsScope != null) {
@@ -31998,6 +32024,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       if (rows.items.isNotEmpty) _panelTab.index = 1;
     });
+    if (rows.items.isNotEmpty) _cancelInline();
+    _commands.context.setValue('suggestWidgetVisible', rows.items.isNotEmpty);
     if (rows.items.isEmpty) {
       _restoreSuggestPanel();
     } else {
@@ -32046,6 +32074,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _activeSuggestSession = null;
     final hadSnapshot = _completionSnapshot != null;
     _completionSnapshot = null;
+    if (hadSnapshot && !_disposing) _commands.context.setValue('suggestWidgetVisible', false);
     _restoreSuggestPanel();
     if (hadSnapshot && mounted && !_disposing) setState(() {});
   }
@@ -37369,6 +37398,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     _completionSnapshot?.isCurrent() == true))) {
           _dismissSuggestions();
           return KeyEventResult.handled;
+        }
+        if (!activeHasComposition && identical(_inline?.doc, doc)) {
+          if (plainEscape && _inline?.current == null) {
+            _cancelInline();
+            return KeyEventResult.handled;
+          }
+          final binding = _keybindings.bindingForChord(
+            _commandChordForEvent(event), matchesWhen: _matchesKeybindingContext,
+          );
+          if (binding != null && binding.commandId.startsWith('editor.action.inlineSuggest.') &&
+              _commands.isEnabled(binding.commandId)) {
+            _runCommand(binding.commandId, arguments: binding.arguments);
+            return KeyEventResult.handled;
+          }
         }
         if (plainEscape && _htmlEditing.dismiss(doc)) {
           setState(() {});
@@ -46671,6 +46714,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _cancelInline(repaint: false);
     _discardWorkspaceResourceHistory((_) => true);
     _dismissSuggestions();
     _dismissEditorHover();
@@ -47561,6 +47605,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _onWorkbenchFocusChanged() {
     if (!mounted || _disposing) return;
+    if (_inline != null && !_isCurrentInline(_inline!)) _cancelInline();
     if (_activeSuggestSession != null &&
         !identical(_active, _activeSuggestSession?.editor)) {
       _dismissSuggestions();
@@ -56510,6 +56555,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _buildCallHierarchy(active) ??
         choiceOverlay ??
         _buildDiagnosticNavigation(active) ??
+        _ghostFor(active) ??
         _buildCodeActionLightBulb(active, diagnosticDecorations);
     return _EditorViewportPadding(
       child: Column(
@@ -56641,7 +56687,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 },
                                 caretOverlay: caretOverlay,
                                 reserveCaretOverlayLineSpace:
-                                    caretOverlay is DiagnosticNavigationPeek,
+                                    caretOverlay is DiagnosticNavigationPeek ||
+                                    caretOverlay is InlineGhostText && caretOverlay.extraLines > 0,
                                 caretOverlayHeightInLines:
                                     caretOverlay is DiagnosticNavigationPeek
                                         ? caretOverlay.preferredHeightInEditorLines
@@ -56649,7 +56696,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 caretOverlayAnchorUtf16:
                                     caretOverlay is DiagnosticNavigationPeek
                                         ? _diagnosticNavigation?.anchorUtf16
-                                        : null,
+                                        : caretOverlay is InlineGhostText
+                                            ? caretOverlay.offsetUtf16
+                                            : null,
                                 focusNode: _focusNodeFor(g, active),
                                 scrollController: active.editorScrollController,
                                 inputFormatter:
