@@ -1,0 +1,97 @@
+[
+  {
+    "initial": "😀",
+    "suggestion": "👩‍💻á 名字\r\n\twork();\r\nend",
+    "steps": [
+      [
+        "word",
+        "👩‍💻á",
+        5
+      ],
+      [
+        "word",
+        " "
+      ],
+      [
+        "line",
+        "名字\n"
+      ],
+      [
+        "line",
+        "\twork();\n"
+      ],
+      [
+        "word",
+        "end"
+      ]
+    ]
+  },
+  {
+    "initial": "",
+    "suggestion": "  alpha.beta()\n  next",
+    "steps": [
+      [
+        "word",
+        "  "
+      ],
+      [
+        "word",
+        "alpha"
+      ],
+      [
+        "word",
+        "."
+      ],
+      [
+        "word",
+        "beta"
+      ],
+      [
+        "word",
+        "()\n  "
+      ],
+      [
+        "line",
+        "next"
+      ]
+    ]
+  },
+  {
+    "initial": "start",
+    "suggestion": "\n\tfoo + 3.14px !",
+    "steps": [
+      [
+        "line",
+        "\n"
+      ],
+      [
+        "word",
+        "\t"
+      ],
+      [
+        "word",
+        "foo"
+      ],
+      [
+        "word",
+        " "
+      ],
+      [
+        "word",
+        "+ "
+      ],
+      [
+        "word",
+        "3.14px"
+      ],
+      [
+        "word",
+        " "
+      ],
+      [
+        "word",
+        "!"
+      ]
+    ]
+  }
+]

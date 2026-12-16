@@ -36,6 +36,7 @@ class InlineHost {
 
   Future<void> open(String text,
       {InlineSuggestionProvider? provider,
+      ValueChanged<InlineAcceptance>? onAccepted,
       Map<String, Object?> config = const {},
       bool bom = false}) async {
     mockNativeDragDrop();
@@ -67,6 +68,7 @@ class InlineHost {
       autoFolder: workspace.path,
       useDesktopStartupEditor: true,
       inlineSuggestionProvider: provider,
+      onInlineSuggestionAccepted: onAccepted,
       layoutStore: LayoutStore(path: p.join(profile.path, 'layout.json')),
       sessionStore: session,
       keybindingsStore:

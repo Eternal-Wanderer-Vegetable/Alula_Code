@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-21 / feat-030 内联建议完整、逐词与逐行接受（Issue #469）
+
+- 复用版本化补全事务，按上下文分流 Tab 和逐词快捷键。固定版对照 19 步，逐项复测已接受范围、剩余候选、光标、回调、撤销与保存。首次 ZWJ 回调按 UTF-16 报告 7，固定版为 5。取消后复制和保存不含剩余预览。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-accept.md)
+- [#468](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/468) 已由 [PR #558](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/558) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49766254940) 通过。
+
 ### P08 LNG-21 / feat-030 非 AI 内联建议预览与切换（Issue #468）
 
 - 基于可取消的行末插入协议复放六个候选，固定版 Code-OSS 两种模式 12/12 校验。覆盖单行、多行、切换、禁用、焦点、IME、普通建议和过期结果。默认无提供方，预览保持版本、选区、dirty 和磁盘字节不变。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-ghost.md)
@@ -3702,6 +3707,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- #468 的 CI 49766254940 首次运行又遇到 Problems 第 250 行未找到首页按钮。本地单文件 2/2 和相同 SHA 重跑 11/11 通过。读取分页响应时快照变化会回到首页，失败日志未记录快照版本，原因待核实。另见该项 Windows 本地 JSON 缓存文件计数间歇失败，整组复跑通过。
 
 - #467 的 CI 49756591971 首轮在 Problems 分页断言间歇失败，Windows 单文件复测 2/2 和原 SHA 重跑 11/11 通过。保留断言，若再现应核对根目录发布与分页时序。
 
