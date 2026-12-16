@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-19 的 #461 交付调用层级侧栏与多调用点。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-calls.md)
+
+- 入口为 ffi_tsserver.rs、alula_tsserver_navigation.dart、workbench_hierarchy_view.dart、workbench_page.dart、call_hierarchy.dart 及 parity_lng_19_calls_workbench_test.dart。
+- 原生视觉与真实 rust-analyzer 保持未验。合入并核实关闭后按 #462 继续，#470 留待单独审查。
+- [#460](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/460) 已由 [PR #550](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/550) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49691055446) 通过。
+
 P08 LNG-19 的 #460 交付References 侧栏和历史。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-refview.md)
 
 - 入口为 workbench_references_view.dart、workbench_page.dart、keybindings.dart 及 parity_lng_19_refview_workbench_test.dart。

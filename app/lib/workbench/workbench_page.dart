@@ -272,6 +272,7 @@ part 'workbench_typescript_code_lens.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
+part 'workbench_hierarchy_view.dart';
 part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_decorations.dart';
 part 'workbench_typescript_editing.dart';
@@ -1849,6 +1850,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     _registerReferenceCommands();
+    _registerHierarchyViewCommands();
     reg('workbench.action.undoWorkspaceResourceEdit', '文件', '撤销工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: false));
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
@@ -20368,6 +20370,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pollTimer = null;
     _quickOpenWorkspaceGeneration++;
     _references.reset();
+    _discardCallHierarchy();
     _git = null;
     _gitReady = false;
     _gitEntries = [];
@@ -41600,14 +41603,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       mounted &&
       !_disposing &&
       identical(_callHierarchy, session) &&
-      identical(_active, session.source) &&
+      (session.sidebar || identical(_active, session.source)) &&
       _workspaceRoot == session.workspace &&
       session.source.doc.version == session.version &&
       _hasCurrentHierarchyProvider(session);
 
   bool _hasCurrentHierarchyProvider(_CallHierarchySession session) {
     final provider = session.provider;
-    return provider.doc.version == session.providerVersion &&
+    return (session.ts == null || _typescript.navigationKey(provider) == session.ts) &&
+        provider.doc.version == session.providerVersion &&
         (identical(_active, provider) ||
             _allDocViews.any(provider.sameDocumentAs)) &&
         (session.languageProvider == null ||
@@ -41645,6 +41649,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _showCallHierarchy({
     HierarchyKind kind = HierarchyKind.call,
+    bool sidebar = false,
   }) async {
     final source = _active;
     if (source == null) return;
@@ -41657,6 +41662,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       provider: source,
       providerVersion: source.doc.version,
       languageProvider: implementation,
+      sidebar: sidebar,
+      ts: implementation?.typescript == true ? _typescript.navigationKey(source) : null,
       workspace: _workspaceRoot,
       version: source.doc.version,
       offset: math.max(0, source.selection.baseOffset),
@@ -41672,6 +41679,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       session.loading = false;
       session.message = '没有可用的${session.title}提供程序';
     }
+    if (sidebar) {
+      _clearReferences();
+      _references.visible = false;
+      _layout.showRegion('sidebar');
+    }
     setState(() {
       _discardCallHierarchy();
       _callHierarchy = session;
@@ -41681,11 +41693,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     HierarchyResult? result;
     try {
-      result = await implementation.prepare(
-        source,
-        session.offset,
-        session.closed.future,
-      );
+      result = session.ts != null
+          ? await _typescriptCalls(session, null, () => _isCurrentCallHierarchy(session))
+          : await implementation.prepare(
+              source,
+              session.offset,
+              session.closed.future,
+            );
     } catch (error) {
       if (_isCurrentCallHierarchy(session)) {
         setState(() {
@@ -41747,13 +41761,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     HierarchyResult? result;
     String? failure;
     try {
-      result = await session.provider.doc.core.lsp.expandHierarchy(
-        session.provider.id,
-        session.providerVersion,
-        session.direction,
-        node.item,
-        cancelSignal: request.future,
-      );
+      result = session.ts != null
+          ? await _typescriptCalls(session, node, current)
+          : await session.provider.doc.core.lsp.expandHierarchy(
+              session.provider.id,
+              session.providerVersion,
+              session.direction,
+              node.item,
+              cancelSignal: request.future,
+            );
       if (result?.version != session.providerVersion) {
         failure = '查询已结束';
       }
@@ -41764,7 +41780,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     if (!current()) return;
     final entries = result?.entries ?? const <HierarchyEntry>[];
-    if (failure == null && !session.reserveNodes(entries.length)) {
+    final sites = entries.fold<int>(0, (n, edge) => n + edge.fromRanges.length);
+    if (failure == null && !session.reserveNodes(entries.length, sites: sites)) {
       failure = '已达到${session.title}节点上限';
     }
     setState(() {
@@ -41786,6 +41803,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       node.children = children;
       node.expanded = children.isNotEmpty;
       session.retainedCount += children.length;
+      session.retainedSites += sites;
       if (node.depth == 0 && session.roots.length == 1 && children.isEmpty) {
         final name = node.item.name;
         session.message = switch (session.direction) {
@@ -41898,11 +41916,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final item = node.item;
     if (_pathFromFileUri(item.uri) == null) return;
+    if (session.sidebar && !refocus) {
+      await _navigateHierarchyRange(session, item.uri, item.selectionRange);
+      return;
+    }
     final revision = ++_hierarchyNavigationRevision;
     _closeCallHierarchy(restoreFocus: false);
     final opened = await _navigateToDefinition(
-      session.source,
-      session.offset,
+      session.sidebar ? _active ?? session.source : session.source,
+      session.sidebar ? _active?.selection.extentOffset ?? session.offset : session.offset,
       _hierarchyTarget(item.uri, item.selectionRange),
       selectRange: !refocus,
       navigationLabel: session.title,
@@ -41930,6 +41952,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         provider: session.provider,
         providerVersion: session.providerVersion,
         languageProvider: session.languageProvider,
+        sidebar: session.sidebar,
+        ts: session.ts,
         workspace: session.workspace,
         version: target.doc.version,
         offset: target.selection.baseOffset,
@@ -41976,10 +42000,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return KeyEventResult.handled;
   }
 
-  Widget? _buildCallHierarchy(OpenDoc active) {
+  Widget? _buildCallHierarchy(OpenDoc? active, {bool sidebar = false}) {
     final session = _callHierarchy;
-    if (session == null ||
-        !identical(session.source, active) ||
+    if (session == null || session.sidebar != sidebar ||
+        (!sidebar && !identical(session.source, active)) ||
         !_isCurrentCallHierarchy(session)) {
       return null;
     }
@@ -41992,6 +42016,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     };
     return CallHierarchyPeek(
       key: ObjectKey(session),
+      sidebar: sidebar,
+      onRemove: sidebar ? _removeHierarchyItem : null,
+      onRefocus: sidebar ? () => unawaited(_refocusCallHierarchy()) : null,
+      onSite: (index, site) {
+        final node = targets[index].node;
+        if (session.targets.contains(targets[index])) {
+          unawaited(_navigateHierarchyRange(session, node.previewUri, node.sites[site]));
+        }
+      },
       rows: session.rows,
       preferredSelection: session.preferredSelection,
       viewIdentity: session.viewIdentity,
@@ -45689,7 +45722,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _selectSidebarView(String view, {bool toggleIfVisible = true}) {
     final location = _layout.sidebarViewLocation(view);
-    if (location == primarySidebarViewLocation && _references.visible) {
+    if (location == primarySidebarViewLocation &&
+        (_references.visible || _callHierarchy?.sidebar == true)) {
+      if (_callHierarchy?.sidebar == true) _closeCallHierarchy(restoreFocus: false);
       _references.visible = false;
       toggleIfVisible = false;
     }
@@ -49827,8 +49862,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 侧栏：资源管理器 ----------
 
   Widget _buildSidebarBody(String location, String? container) {
-    if (location == primarySidebarViewLocation && _references.visible) {
-      return _buildReferenceView();
+    if (location == primarySidebarViewLocation) {
+      final hierarchy = _buildCallHierarchy(_active, sidebar: true);
+      if (hierarchy != null) return hierarchy;
+      if (_references.visible) return _buildReferenceView();
     }
     if (container == null) return _buildSidebarViewRegion(location, null);
     final before = _layout.groupedSidebarViews(container, before: true);
@@ -56021,11 +56058,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   _LspHierarchyProvider? _hierarchyProviderFor(
     OpenDoc doc,
     HierarchyKind kind,
-  ) =>
-      _hierarchyProviders
-          .ordered(_hierarchyCapability(kind), _hierarchyProviderContext(doc))
-          .firstOrNull
-          ?.implementation;
+  ) {
+    if (kind == HierarchyKind.call &&
+        _typescript.supportsNavigation(doc) &&
+        _typeScriptAtLeast(_typescript.sdkFor(doc)?.version, 3, 8)) {
+      return const _LspHierarchyProvider(HierarchyKind.call, typescript: true);
+    }
+    return _hierarchyProviders
+        .ordered(_hierarchyCapability(kind), _hierarchyProviderContext(doc))
+        .firstOrNull
+        ?.implementation;
+  }
 
   bool _hasActiveHierarchyProvider(HierarchyKind kind) {
     if (!mounted || _disposing) return false;
@@ -62627,7 +62670,8 @@ typedef _CallHierarchyTarget = ({_CallHierarchyNode node, bool more});
 
 class _CallHierarchyNode {
   _CallHierarchyNode.root(this.item)
-    : previewUri = item.uri,
+    : sites = const [],
+      previewUri = item.uri,
       previewRange = item.selectionRange,
       depth = 0;
 
@@ -62636,6 +62680,7 @@ class _CallHierarchyNode {
     required _CallHierarchyNode parent,
     required bool incoming,
   }) : item = edge.item,
+       sites = edge.fromRanges,
        previewUri = !incoming && edge.fromRanges.isNotEmpty
            ? parent.item.uri
            : edge.item.uri,
@@ -62645,6 +62690,7 @@ class _CallHierarchyNode {
   final HierarchyItem item;
   final String previewUri;
   final HierarchyRange previewRange;
+  final List<HierarchyRange> sites;
   final int depth;
   List<_CallHierarchyNode>? children;
   Completer<void>? expansion;
@@ -62678,7 +62724,9 @@ class _HierarchyProviderContext extends LanguageProviderContext {
 }
 
 class _LspHierarchyProvider {
-  const _LspHierarchyProvider(this.kind);
+  const _LspHierarchyProvider(this.kind, {this.typescript = false});
+
+  final bool typescript;
 
   final HierarchyKind kind;
 
@@ -62704,6 +62752,8 @@ class _CallHierarchySession {
     required this.provider,
     required this.providerVersion,
     required this.languageProvider,
+    required this.ts,
+    required this.sidebar,
     required this.workspace,
     required this.version,
     required this.offset,
@@ -62719,6 +62769,8 @@ class _CallHierarchySession {
   final OpenDoc provider;
   final int providerVersion;
   final _LspHierarchyProvider? languageProvider;
+  final _TypeScriptNavigationKey? ts;
+  final bool sidebar;
   final String? workspace;
   final int version;
   final int offset;
@@ -62735,10 +62787,12 @@ class _CallHierarchySession {
   bool loading = true;
   String? message;
   int retainedCount = 0;
+  int retainedSites = 0;
   Object viewIdentity = Object();
   ({
     List<_CallHierarchyNode> roots,
     int retainedCount,
+    int retainedSites,
     Object? selection,
     String? message,
     Object identity,
@@ -62785,6 +62839,7 @@ class _CallHierarchySession {
     _inactiveView = (
       roots: roots,
       retainedCount: retainedCount,
+      retainedSites: retainedSites,
       selection: selection == null
           ? null
           : selection.more
@@ -62797,6 +62852,7 @@ class _CallHierarchySession {
     roots = previous?.roots ??
         [for (final root in roots) _CallHierarchyNode.root(root.item)];
     retainedCount = previous?.retainedCount ?? roots.length;
+    retainedSites = previous?.retainedSites ?? 0;
     message = previous?.message;
     viewIdentity = previous?.identity ?? Object();
     selectedTarget = null;
@@ -62804,11 +62860,14 @@ class _CallHierarchySession {
     rebuildRows(select: previous?.selection);
   }
 
-  bool reserveNodes(int count) {
+  bool reserveNodes(int count, {int sites = 0}) {
+    const siteLimit = 32768;
     final total = retainedCount + count;
-    if (total > nodeLimit) return false;
+    final siteTotal = retainedSites + sites;
+    if (total > nodeLimit || siteTotal > siteLimit) return false;
     // Evict the inactive direction when the two views exceed the session cap.
-    if (total + (_inactiveView?.retainedCount ?? 0) > nodeLimit) {
+    if (total + (_inactiveView?.retainedCount ?? 0) > nodeLimit ||
+        siteTotal + (_inactiveView?.retainedSites ?? 0) > siteLimit) {
       _inactiveView = null;
     }
     return true;
@@ -62851,6 +62910,7 @@ class _CallHierarchySession {
           id: node,
           parentIndex: parent,
           name: node.item.name,
+          sites: node.sites.length,
           detail:
               node.error ??
               node.item.detail ??

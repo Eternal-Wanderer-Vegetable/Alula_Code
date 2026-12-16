@@ -396,7 +396,17 @@ pub unsafe extern "C" fn alula_tsserver_request(id: u64, request: *const c_char)
                 scope,
             )
         } else {
-            request.arguments.insert("file".to_owned(), json!(doc.file));
+            // Expansions refer to the selected hierarchy node, which can be
+            // in another file of the source document's project.
+            let Some(file) = hierarchy_target_file(
+                &command,
+                &doc.file,
+                &doc.workspace.root,
+                request.arguments.get("file"),
+            ) else {
+                return failed("invalid TypeScript call hierarchy target");
+            };
+            request.arguments.insert("file".to_owned(), json!(file));
             server.request(
                 &command,
                 serde_json::Value::Object(request.arguments),
@@ -496,4 +506,51 @@ pub unsafe extern "C" fn alula_tsserver_unsubscribe(subscription: *mut std::ffi:
             drop(unsafe { Box::from_raw(subscription.cast::<TsExitSubscription>()) });
         }
     }));
+}
+
+fn hierarchy_target_file<'a>(
+    command: &str,
+    source: &'a str,
+    root: &str,
+    target: Option<&'a serde_json::Value>,
+) -> Option<&'a str> {
+    if !matches!(
+        command,
+        "provideCallHierarchyIncomingCalls" | "provideCallHierarchyOutgoingCalls"
+    ) {
+        return Some(source);
+    }
+    let file = target?.as_str()?;
+    (!file.contains('\0') && crate::typescript_diagnostics::within_root(file, root)).then_some(file)
+}
+
+#[cfg(test)]
+mod hierarchy_tests {
+    use super::*;
+
+    #[test]
+    fn only_call_expansions_can_address_sibling_files() {
+        let root = std::env::temp_dir().join("调用 😀");
+        let path = root.to_str().unwrap();
+        let source = root.join("entry.ts");
+        let source = source.to_str().unwrap();
+        let other = json!(root.join("other.ts"));
+        let file = |command: &str, target: &serde_json::Value| {
+            hierarchy_target_file(command, source, path, Some(target)).map(str::to_owned)
+        };
+        assert_eq!(
+            file("prepareCallHierarchy", &other).as_deref(),
+            Some(source)
+        );
+        assert_eq!(file("references", &other).as_deref(), Some(source));
+        for command in [
+            "provideCallHierarchyIncomingCalls",
+            "provideCallHierarchyOutgoingCalls",
+        ] {
+            assert_eq!(file(command, &other).as_deref(), other.as_str());
+            assert!(file(command, &json!("relative.ts")).is_none());
+            assert!(file(command, &json!(root.join("../other.ts"))).is_none());
+            assert!(file(command, &json!(root.with_extension("other").join("a.ts"))).is_none());
+        }
+    }
 }
