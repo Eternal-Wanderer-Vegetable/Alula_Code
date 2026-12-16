@@ -597,11 +597,15 @@ class KeybindingSet {
     'editor.action.blockComment': 'alt+shift+a',
     'editor.action.trimTrailingWhitespace': 'ctrl+k ctrl+x',
     'togglePeekWidgetFocus': 'ctrl+k f2',
+    'references-view.findReferences': 'shift+alt+f12',
     'goToNextReference': 'f4',
     'goToPreviousReference': 'shift+f4',
     // Workbench search result bindings have higher weight than Peek on F4.
     focusNextSearchResultCommandId: 'f4',
     focusPreviousSearchResultCommandId: 'shift+f4',
+    // The built-in References view takes precedence over search and Peek.
+    'references-view.next': 'f4',
+    'references-view.prev': 'shift+f4',
     'editor.action.revealDefinition': 'f12',
     'editor.showCallHierarchy': 'alt+shift+h',
     'editor.action.revealDefinitionAside': 'ctrl+k f12',
@@ -709,6 +713,11 @@ class KeybindingSet {
     'editor.action.organizeImports':
         'editorHasCodeActionsProvider && editorTextFocus && !editorReadonly',
     'togglePeekWidgetFocus': 'peekWidgetVisible && editorTextFocus',
+    'references-view.findReferences': 'editorHasReferenceProvider',
+    'references-view.next':
+        'reference-list.hasResult && references-view.canNavigate',
+    'references-view.prev':
+        'reference-list.hasResult && references-view.canNavigate',
     'goToNextReference': 'referenceSearchVisible && editorTextFocus',
     'goToPreviousReference': 'referenceSearchVisible && editorTextFocus',
     'openReferenceToSide': openReferenceToSideWhen,

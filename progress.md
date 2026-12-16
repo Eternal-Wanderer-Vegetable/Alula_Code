@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-19 / feat-030 References 侧栏和历史（Issue #460）
+
+- Shift+Alt+F12 在主侧栏分组展示引用，实现查询和历史重查复用版本校验，支持复制、移除、清空与 F4。真实 TS 跨文件 4 处引用与 1 处实现通过，另验取消、无结果、512 条滚动、文件移除和工作区隔离。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-refview.md)
+- [#459](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/459) 已由 [PR #549](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/549) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49685366643) 通过。
+
 ### P08 LNG-18 / feat-030 诊断关联位置与修复导航（Issue #459）
 
 - 跨文件 TS 诊断的关联位置保留 UTF-16 范围，Problems、F8 与行内装饰共享版本校验。实测项目刷新淘汰旧操作，磁盘只读可定位，导入和修改字段后两个视图同步清除错误，计数 2 → 1 → 0。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md)

@@ -96,7 +96,25 @@ void main() {
       expect(catalog['unbound'], contains(_openDefaults));
       expect(bound.shortcutFor(_openDefaults), isNull);
       expect(declaredCommands, isNot(contains(_openDefaults)));
-      expect(declaredCommands, isNot(contains(_referencesNext)));
+      for (final id in [
+        'references-view.findReferences',
+        _referencesNext,
+        'references-view.prev',
+      ]) {
+        final pinned = rows.singleWhere((row) => row['command'] == id);
+        expect(
+            defaults,
+            contains(allOf(
+              containsPair('command', id),
+              containsPair('key', pinned['key']),
+              containsPair('when', pinned['when']),
+            )));
+      }
+      expect(
+          bound
+              .bindingForChord(parseChord('f4')!, matchesWhen: (_) => true)
+              ?.commandId,
+          _referencesNext);
       expect(rows.singleWhere((row) => row['command'] == _referencesNext),
           containsPair('weight', 301));
       expect(
