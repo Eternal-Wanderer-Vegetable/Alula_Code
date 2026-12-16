@@ -33,6 +33,10 @@ Windows x64，固定 [Code-OSS 4bda7217 / search-result 10.0.0](https://github.c
 
 [首轮 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49732189373) 的分片 0 在三个重搜恢复用例超时，同批 SRC-03 的 ripgrep 探测明确跳过。CI 原先未提供 rg，夹具目录也没有 Git 仓库可回退。Flutter 分片增加按需安装和版本检查，保留所有断言，支持轮转分片后继续执行真实重搜。通过 YAML 结构对比确认仅增加该步骤，本机执行 Bash 语法与已有 rg 的分支。实际 Linux 安装与回归以修复提交上的 GitHub CI 为准。
 
+[第二轮 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49734644028) 的三个恢复场景通过。启用 rg 后 SRC-06 的边界测试读到 2 个文件共 500 个匹配。Windows 临时将 rg --json 启动推迟 700 ms，确认 limits.txt 的 499 次之外，session.json 持久化查询贡献了第 500 次（delay6.log）。测试改用单独的 workspace 子目录，布局、会话和按键文件保留在父目录。相同延迟下三次只搜到 limits.txt（499、500、501），详见 after6.log。提交前移除诊断日志和延迟，保留原断言。
+
 ## 提交前验证
 
 Windows x64 首轮 Clippy 指出新测试用 to_string 进行比较的分配，改用直接比较。重跑 cargo fmt --check、cargo test --workspace、Clippy 全目标 -D warnings、build_core、flutter analyze 和 bash init.sh 均通过。Flutter 单独跑四项 TS 用例，其余 502 个文件分四批，合计 3251 通过、10 跳过。见 E:/temp/alula466 下 initial.log、build.log、analyze-final.log、final.log、remaining0.log 至 remaining3.log、harness.log（100/100）与 GitNexus graph.json。
+
+SRC-06 隔离后的完整门禁同样通过（3251 通过、10 跳过）。第三批首次运行已有 TS 组织导入的 timeout 场景未等到保存快照，见 remaining2-first-pass.log。保留断言，以并发 4 重跑全批得到 966 通过、1 跳过。
