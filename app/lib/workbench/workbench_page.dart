@@ -271,6 +271,7 @@ part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
+part 'workbench_references_view.dart';
 part 'workbench_typescript_diagnostics.dart';
 part 'workbench_typescript_decorations.dart';
 part 'workbench_typescript_editing.dart';
@@ -1453,6 +1454,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   })? _lastHierarchyProviderContext;
   bool _steppingPeekReference = false;
   _LocationRequest? _locationRequest;
+  final _references = _ReferenceView();
+
+  void _refreshReferenceView() {
+    if (!mounted || _disposing) return;
+    setState(() {});
+    _syncCommandContext();
+  }
   static const _resourceUndoLimit = 4;
   final _workspaceResourceHistory = <_WorkspaceResourceHistory>[];
   final Map<int, ({OpenDoc view, List<TextSelection> selections})>
@@ -1840,6 +1848,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ));
     }
 
+    _registerReferenceCommands();
     reg('workbench.action.undoWorkspaceResourceEdit', '文件', '撤销工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: false));
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
@@ -6381,6 +6390,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorHasSignatureHelpProvider': _signatureProvider(active)?.supported == true,
       'tsSupportsSourceDefinition': _typescript.supportsSourceDefinition(active),
       'tsSupportsFileReferences': _typescript.supportsFileReferences(active),
+      'editorHasReferenceProvider': active != null &&
+          (widget.referencesRequest != null || active.lspAttached ||
+              _typescript.supportsNavigation(active)),
+      'reference-list.hasResult': _references.hasResult,
+      'reference-list.hasHistory': _references.history.isNotEmpty,
+      'reference-list.isActive': _references.visible,
+      'references-view.canNavigate': _references.hasResult,
       'editorCanUndo': active?.undoStack.canUndo ?? false,
       'editorCanRedo': active?.undoStack.canRedo ?? false,
       'cursorCanUndo': active?.selectionHistory.canUndo ?? false,
@@ -7397,6 +7413,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             'editor.action.goToReferences',
             restoreFocus: false,
           ),
+          action('查找所有引用', 'references-view.findReferences', restoreFocus: false),
+          action('查找所有实现', 'references-view.findImplementations', restoreFocus: false),
           separator,
           action(
             '转到行/列…(&&L)',
@@ -20349,6 +20367,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pollTimer?.cancel();
     _pollTimer = null;
     _quickOpenWorkspaceGeneration++;
+    _references.reset();
     _git = null;
     _gitReady = false;
     _gitEntries = [];
@@ -40050,6 +40069,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final (line, column, _) = item.range;
         final offset = doc.doc.positionOffset(line, column);
         if (offset.version != version) return;
+        if (_currentExplorerSettings.configuration.forResource()
+            .getValue('references.preferredLocation') == 'view') {
+          _presentLensReferences(doc, offset.offsetUtf16, entries, targetVersions,
+              implementations: item.json['typeScriptKind'] != 'references');
+          return;
+        }
         _showLocationPeek(
           source: doc,
           sourceVersion: version,
@@ -45664,6 +45689,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _selectSidebarView(String view, {bool toggleIfVisible = true}) {
     final location = _layout.sidebarViewLocation(view);
+    if (location == primarySidebarViewLocation && _references.visible) {
+      _references.visible = false;
+      toggleIfVisible = false;
+    }
     if (location == panelSidebarViewLocation) {
       _showPanelHostedView(view);
       return;
@@ -46511,6 +46540,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _dismissEditorHover();
     _dismissSignatureHelp();
     _editorHoverFocus.dispose();
+    _references.dispose();
     _suggestScrollController.dispose();
     _cancelRequestedLanguageDetection();
     _languageDetection.cancel();
@@ -49797,6 +49827,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- 侧栏：资源管理器 ----------
 
   Widget _buildSidebarBody(String location, String? container) {
+    if (location == primarySidebarViewLocation && _references.visible) {
+      return _buildReferenceView();
+    }
     if (container == null) return _buildSidebarViewRegion(location, null);
     final before = _layout.groupedSidebarViews(container, before: true);
     final after = _layout.groupedSidebarViews(container, before: false);

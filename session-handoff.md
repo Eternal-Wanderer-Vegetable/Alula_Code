@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-19 的 #460 交付References 侧栏和历史。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-refview.md)
+
+- 入口为 workbench_references_view.dart、workbench_page.dart、keybindings.dart 及 parity_lng_19_refview_workbench_test.dart。
+- 未验原生桌面视觉、跨窗口拖放或独立扩展宿主。合入并核实关闭后按 #461 继续，#470 留待单独审查。
+- [#459](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/459) 已由 [PR #549](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/549) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49685366643) 通过。
+
 P08 LNG-18 的 #459 交付诊断关联位置与修复导航。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md)
 
 - 入口为 typescript_diagnostics.rs、workbench_diagnostic_actions.dart、workbench_page.dart 和 diagnostic_navigation_peek.dart。
