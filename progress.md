@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-20 / feat-030 npm 清单编辑与脚本参数预览（Issue #463）
+
+- 映射 8 个静态、3 个运行时命令，双根验证脚本定位、依赖悬停与离线版本插入，锁文件与覆盖项对拍固定版函数。任务、安装和调试仅预览参数，执行归 P11。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-npm.md)
+- [#462](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/462) 已由 [PR #552](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/552) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49701034153) 通过。
+
 ### P08 LNG-19 / feat-030 真实能力驱动的双向类型层级（Issue #462）
 
 - 逐个检查默认服务，未发现类型层级声明。额外 clangd 20.1.8 在受信任双根工作区验证父类、接口、同名子类型、跨文件 UTF-16 选区与重定位，协议夹具另验多根和晚到。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-types.md)
@@ -3671,6 +3676,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- #462 的 [CI 49701034153](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49701034153) 在同一提交第 3 次通过。前两次 Linux TS import 第 181 行分别对 beta 和 feature 找到两个匹配的 ListTile。Flutter 祖先查找可因标题和副标题同文而重复返回同一行，日志不足以确认是否确有重复候选。Windows 独立四变体及 #463 联合复测均通过。后续可采集元素身份与标题、详情，保留唯一性断言。
 
 - Release 预览的 packaged grammar catalog 校验失败已在 #394 和 #409 复现。#409 保持语法目录和校验脚本原样，主 CI 通过。[#394 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49083048246/job/150982222008) · [#409 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49149074133/job/151191626732)
 

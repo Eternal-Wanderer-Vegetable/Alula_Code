@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-20 的 #463 交付npm 清单编辑与脚本参数预览。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-npm.md)
+
+- 入口为 npm_manifest.dart、workbench_npm.dart、workbench_page.dart、editor_hover.dart 和 parity_lng_20_npm_workbench_test.dart。
+- 在线仓库、任务执行、原生视觉未验。合并核实关闭后继续 #464，#470 留待单独审查。
+- [#462](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/462) 已由 [PR #552](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/552) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49701034153) 通过。
+
 P08 LNG-19 的 #462 交付真实能力驱动的双向类型层级。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-types.md)
 
 - 入口为 workbench_hierarchy_view.dart、workbench_page.dart 和 parity_lng_19_types_workbench_test.dart。

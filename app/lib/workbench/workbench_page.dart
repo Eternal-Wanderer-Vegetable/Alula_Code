@@ -195,6 +195,7 @@ import 'settings_json.dart';
 import 'settings_json_schema.dart';
 import 'settings_jsonc_tree.dart';
 import 'jsonc_edit.dart';
+import 'npm_manifest.dart';
 import 'layout_controller.dart';
 import 'layout_customization_picker.dart';
 import 'layout_grid.dart';
@@ -266,6 +267,7 @@ part 'workbench_markdown_rename.dart';
 part 'workbench_document_links.dart';
 part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
+part 'workbench_npm.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
@@ -1851,6 +1853,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     _registerReferenceCommands();
     _registerHierarchyViewCommands();
+    _registerNpmCommands();
     reg('workbench.action.undoWorkspaceResourceEdit', '文件', '撤销工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: false));
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
@@ -23972,6 +23975,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       position: menuPosition,
       items: [
         ..._explorerCreateMenuItems,
+        if (node.isDir && _npmOptions(node.path).fromFolder)
+          const PopupMenuItem(
+            value: 'npm.runScriptFromFolder',
+            child: Text('从文件夹运行脚本'),
+          ),
         PopupMenuItem(
           value: 'explorer.open',
           enabled: !node.isDir,
@@ -24039,6 +24047,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ],
     );
     if (!mounted || action == null) return;
+    if (action == 'npm.runScriptFromFolder') {
+      if (generation == _quickOpenWorkspaceGeneration) {
+        await _commands.execute(action, arguments: Uri.file(node.path));
+      }
+      return;
+    }
     if (action == findInExplorerFolderCommandId) {
       if (identical(_workspaceRoots, rootsSnapshot) &&
           generation == _quickOpenWorkspaceGeneration) {
@@ -31705,6 +31719,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
 
+    final npmRequest = _npmCompletions(doc, position.caret);
     final emmetRequest = _emmet.completions(doc, position.caret, current);
     final pending = typeScript == null ? requestLsp() : null;
     final native = typeScript == null || triggerCharacter == '*'
@@ -31720,6 +31735,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final ts = await native;
     final jsDoc = await documentation;
     final emmet = await emmetRequest;
+    final npm = await npmRequest;
     if (session.pendingRequest == serial) session.pendingRequest = null;
     if (!current()) return;
     if (lsp != null && lsp.version != version) return;
@@ -31729,12 +31745,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     session
       ..loaded = true
-      ..incomplete = emmet.isNotEmpty || (ts?.incomplete ?? lsp?.isIncomplete ?? false)
+      ..incomplete = npm.isNotEmpty || emmet.isNotEmpty || (ts?.incomplete ?? lsp?.isIncomplete ?? false)
       ..lspVersion = typeScript != null || emmet.isNotEmpty ? version : lsp?.version
       ..lspGeneration = lsp?.languageGeneration
       ..canResolve = lsp?.canResolve ?? false
       ..typeScript = typeScript
       ..items = [
+        ...npm,
         if (jsDoc != null) jsDoc,
         ...?ts?.entries.map(SuggestCandidate.typeScript),
         ...mergeEmmetSuggestions(
@@ -43351,6 +43368,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current()) return;
     }
     final doc = hover.editor;
+    final npm = await _npmHover(hover);
+    if (!current()) return;
+    if (npm != null) hover.parts = [...hover.parts, npm];
     if (hover.parts.isNotEmpty && current()) _publishEditorHover(hover);
     HoverResult? result;
     if ((doc.lspAttached || hover.typeScriptProvider != null) && current()) {
@@ -56092,6 +56112,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     EditableTextState editableText,
   ) {
     final buttons = [...editableText.contextMenuButtonItems];
+    if (identical(_active, doc) && p.basename(doc.path ?? '') == 'package.json') {
+      buttons.add(ContextMenuButtonItem(
+        label: '运行所选脚本',
+        onPressed: () {
+          editableText.hideToolbar();
+          if (identical(_active, doc)) _runCommand('npm.runSelectedScript');
+        },
+      ));
+    }
     if (identical(_active, doc) && _callHierarchy == null) {
       for (final (kind, command, title) in const [
         (HierarchyKind.call, 'editor.showCallHierarchy', '速览调用层级'),
