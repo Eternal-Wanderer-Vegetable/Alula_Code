@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-16 更新）
 
+### P08 LNG-20 / feat-030 配置文件动态补全与调试目标导航（Issue #465）
+
+- 执行固定版配置辅助包并记录七项补全、Launch Targets 与 GitHub 配置处理器。按语言、文件名及 JSON 路径组合变量、上下文键和扩展清单，与现有 Schema 合并去重。空窗及双根验证写入、撤销和同名文件。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-config.md)
+- [#464](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/464) 已由 [PR #554](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/554) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49719294501) 通过。
+
 ### P08 LNG-20 / feat-030 扩展清单贡献点、本地化导航与诊断（Issue #464）
 
 - 固定版桌面入口实测六个提供器注册。接入五类文件 Schema、贡献点验证、隐式事件修复、语言覆盖补全、NLS 定义与引用以及 README / CHANGELOG 图片检查。编辑与撤销通过，未运行第三方扩展。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-ext.md)
@@ -3682,6 +3687,8 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
+
+- #464 的 [Release 49719294283](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49719294283) 仍有五个平台阻于既有 bundled_grammars/catalog.json 包校验。与 PR #554 的 CI 分开记录，待独立修复。
 
 - Release 预览的 packaged grammar catalog 校验失败已在 #394 和 #409 复现。#409 保持语法目录和校验脚本原样，主 CI 通过。[#394 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49083048246/job/150982222008) · [#409 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49149074133/job/151191626732)
 

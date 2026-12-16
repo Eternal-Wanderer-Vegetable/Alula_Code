@@ -159,6 +159,7 @@ import 'definition_peek.dart';
 import 'diagnostic_navigation_peek.dart';
 import 'command_history_store.dart';
 import 'commands.dart';
+import 'configuration_proposals.dart';
 import 'context_keys.dart';
 import 'editor_drop_overlay.dart';
 import 'editor_presentation.dart';
@@ -268,6 +269,7 @@ part 'workbench_document_links.dart';
 part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
 part 'workbench_npm.dart';
+part 'workbench_configuration_editing.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
@@ -31344,23 +31346,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool schemaCurrent() =>
         current() && schemaRevision == _jsonSettingsCatalog.revision;
     final caret = selection.extentOffset;
+    final dynamicRows = await _configurationProposals(doc, caret, snapshot.content);
+    if (!schemaCurrent() || !pickerContext.mounted) return;
+    final dynamicLabels = dynamicRows.expand((row) => row.matchingLabels).toSet();
     final local = _projectedSettingsSchema(scope).complete(snapshot.content, caret);
     final completions = local.isNotEmpty
         ? local
         : await _nativeSettingsCompletions(doc, snapshot.version, caret, schemaCurrent);
     if (!schemaCurrent() || !pickerContext.mounted) return;
     SettingsCompletion? picked;
+    ConfigurationProposal? contribution;
     await QuickInput.show(
       pickerContext,
       hint: '设置 JSONC 补全',
       topInset: _quickAccessTopInset,
       position: _quickInputPosition,
       items: [
+        for (final row in dynamicRows)
+          QuickItem(label: row.label, description: 'configuration-editing',
+              onRun: () async => contribution = row),
         for (final item in completions)
-          QuickItem(label: item.label, onRun: () async => picked = item),
+          if (!dynamicLabels.contains(item.label))
+            QuickItem(label: item.label, onRun: () async => picked = item),
       ],
       emptyMessage: '当前位置没有设置补全',
     );
+    if (!schemaCurrent()) return;
+    if (contribution case final row?) {
+      if (row.snippet && identical(doc, _active)) {
+        await _insertSnippetTemplate(row.text, language: _documentLanguage(doc),
+            replacementSelection: TextSelection(baseOffset: row.start, extentOffset: row.end),
+            isSourceCurrent: schemaCurrent);
+        return;
+      }
+      final expanded = row.snippet ? await expandSnippetTemplate(row.text) : null;
+      final text = expanded?.text ?? row.text;
+      picked = (label: row.label, text: text, start: row.start, end: row.end,
+          caret: row.start + text.length);
+    }
     final item = picked;
     if (item == null || !schemaCurrent()) {
       return;
@@ -31719,6 +31742,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
 
+    final configurationRequest = _configurationSuggestions(doc, position.caret, current);
     final npmRequest = _npmCompletions(doc, position.caret);
     final emmetRequest = _emmet.completions(doc, position.caret, current);
     final pending = typeScript == null ? requestLsp() : null;
@@ -31736,6 +31760,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final jsDoc = await documentation;
     final emmet = await emmetRequest;
     final npm = await npmRequest;
+    final configuration = await configurationRequest;
     if (session.pendingRequest == serial) session.pendingRequest = null;
     if (!current()) return;
     if (lsp != null && lsp.version != version) return;
@@ -31745,12 +31770,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     session
       ..loaded = true
-      ..incomplete = npm.isNotEmpty || emmet.isNotEmpty || (ts?.incomplete ?? lsp?.isIncomplete ?? false)
-      ..lspVersion = typeScript != null || emmet.isNotEmpty ? version : lsp?.version
+      ..incomplete = configuration.isNotEmpty || npm.isNotEmpty || emmet.isNotEmpty || (ts?.incomplete ?? lsp?.isIncomplete ?? false)
+      ..lspVersion = configuration.isNotEmpty || typeScript != null || emmet.isNotEmpty ? version : lsp?.version
       ..lspGeneration = lsp?.languageGeneration
       ..canResolve = lsp?.canResolve ?? false
       ..typeScript = typeScript
-      ..items = [
+      ..items = _mergeConfigurationSuggestions(configuration, [
         ...npm,
         if (jsDoc != null) jsDoc,
         ...?ts?.entries.map(SuggestCandidate.typeScript),
@@ -31759,7 +31784,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           emmet,
         ),
         ...snippets,
-      ];
+      ]);
     _showSuggestionRows(session, position, options, trigger);
   }
 
@@ -38925,7 +38950,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final doc = _active;
     if (doc == null) return null;
     final remote =
-        ((doc.lspAttached || _typescript.supportsNavigation(doc)) &&
+        ((doc.lspAttached || _typescript.supportsNavigation(doc) ||
+                _launchTargetDocument(doc)) &&
             (visible || _breadcrumbsEnabled)) ||
         (visible &&
             doc.path != null &&
@@ -39040,6 +39066,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Future<void> cancelSignal,
   ) async {
     final doc = target.doc;
+    if (_launchTargetDocument(doc) &&
+        doc.inputWindow.totalUtf16Length <= configurationProposalLimit) {
+      final source = doc.doc.resync();
+      return source.version == target.version ? launchTargets(source.content) : null;
+    }
     final override = widget.documentSymbolRequest;
     DocumentSymbolSnapshot? snapshot;
     if (override != null) {
