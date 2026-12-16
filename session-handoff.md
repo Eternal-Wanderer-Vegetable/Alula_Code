@@ -4,6 +4,12 @@ Last Updated: 2026-12-16
 
 ## Current Objective
 
+P08 LNG-19 的 #462 交付真实能力驱动的双向类型层级。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-types.md)
+
+- 入口为 workbench_hierarchy_view.dart、workbench_page.dart 和 parity_lng_19_types_workbench_test.dart。
+- clangd 仅在本地额外服务夹具显式接入，未新增随包语言服务。原生视觉未验。合入并核实关闭后按 #463 继续，#470 留待单独审查。
+- [#461](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/461) 已由 [PR #551](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/551) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49696371354) 通过。
+
 P08 LNG-19 的 #461 交付调用层级侧栏与多调用点。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-19-calls.md)
 
 - 入口为 ffi_tsserver.rs、alula_tsserver_navigation.dart、workbench_hierarchy_view.dart、workbench_page.dart、call_hierarchy.dart 及 parity_lng_19_calls_workbench_test.dart。
