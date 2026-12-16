@@ -9,6 +9,7 @@
 
 - 映射 8 个静态、3 个运行时命令，双根验证脚本定位、依赖悬停与离线版本插入，锁文件与覆盖项对拍固定版函数。任务、安装和调试仅预览参数，执行归 P11。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-20-npm.md)
 - [#462](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/462) 已由 [PR #552](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/552) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49701034153) 通过。
+- #462 以及 #463 首轮 CI 的 TS 导入测试偶发重复匹配。Windows 延迟详情探针确认一个控件被标题和副标题重复命中，改按 ListTile 标题查找，仍断言唯一候选。详见 #463 记录。
 
 ### P08 LNG-19 / feat-030 真实能力驱动的双向类型层级（Issue #462）
 
@@ -3676,8 +3677,6 @@ flutter test (app/)      → 15 tests passed（含随机对拍 100 组与真实 
 ```
 
 ## Next（下一步，按 docs/03）
-
-- #462 的 [CI 49701034153](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49701034153) 在同一提交第 3 次通过。前两次 Linux TS import 第 181 行分别对 beta 和 feature 找到两个匹配的 ListTile。Flutter 祖先查找可因标题和副标题同文而重复返回同一行，日志不足以确认是否确有重复候选。Windows 独立四变体及 #463 联合复测均通过。后续可采集元素身份与标题、详情，保留唯一性断言。
 
 - Release 预览的 packaged grammar catalog 校验失败已在 #394 和 #409 复现。#409 保持语法目录和校验脚本原样，主 CI 通过。[#394 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49083048246/job/150982222008) · [#409 Linux ARM64](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49149074133/job/151191626732)
 

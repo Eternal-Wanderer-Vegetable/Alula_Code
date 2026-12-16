@@ -40,3 +40,7 @@ flutter test --concurrency=1 test/parity_lng_20_npm_workbench_test.dart test/par
 - 单次读取限制为 64 Ki UTF-16 单元或磁盘 64 KiB。按根最多扫描 8192 条目与 513 个目录，最多读取 64 份清单，选择器以 512 行为预算。补全每个依赖目录最多 512 项、最多 40 个名称，工作区代次变化丢弃结果。mem-probe 记录联合回归 JSON/TS 服务 98 个样本，去重私有峰值 282.6 MiB，结束残留 0，见 memory.json、memory-unique.json。与[空窗基线](../../baselines/2026-10-26/alula-w2-empty.md)对象不同，不推算整机增量。
 
 Windows x64 门禁通过。cargo fmt、cargo test --workspace、Clippy、build_core、Flutter analyze 和 bash init.sh 均完成。500 个 Flutter 测试文件中 TS 修复的 4 个变体单独执行，其余 499 个文件分四组，共 3235 通过、10 跳过。见 build.log、final.log、analyze-final.log、remaining0.log 至 remaining3.log、harness.log（100/100）及 GitNexus graph.json。
+
+### 同一补全列表的 CI 回归
+
+[#553 首次 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49710013651) 的 npm 四项全部通过。TS 导入补全在 Linux 断言 alpha 只有一个候选时返回两个匹配，类似 [#552](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49701034153) 的 beta、feature。复测时在 TS 路径请求后额外等待详情并记录元素身份。Windows 上旧查找器对 beta 命中两次相同 Element（685209160），标题和副标题均为 beta。测试改按 ListTile 的标题计数，保留 findsOneWidget 和来源、插入、撤销断言。三种路径含同名副标题均只命中一行，探针与 TS、npm 四变体合计 12 项通过，见 probe.log、probe-fixed.log。移除临时探针后重新跑完整门禁，计数不变。
