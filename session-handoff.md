@@ -1,17 +1,27 @@
 # Session Handoff
 
-Last Updated: 2026-12-16
+Last Updated: 2026-12-17
 
 ## Current Objective
 
-#560 聚焦 CI 分片、Release 打包和 THM-10 清单同步。生成依据、回归和复跑入口见 [progress.md](progress.md)。P07 父项保持 in-progress，#470 另行安排。
+P08 / feat-030 已按 #470 复核 #380 的 89 项功能交付。21 行均有记录。G-P08 尚未通过，阶段保持 in-progress。见[验收账本](docs/diagnostics/2026-12-12-p08/p08-stage-exit.md)及[逐项索引](docs/diagnostics/2026-12-12-p08/p08-delivery.md)。
+
+## Blockers
+
+- P04 已完成，P06、P07 及其 P05 前置仍在进行。三平台桌面证据完整的行数为 0/21。
+- #562 跟进四种语言服务的声明差异，#563 跟进编辑、内联通知和外部条件，#564 跟进原生桌面与异常恢复，#565 跟进 Windows 全量并发失败。历史交付完成度与最终设备验收分开记录。
+
+## Files and Next Session
+
+- 先从最新 main 核对 #470 的关联 PR、CI 和 #380 及后续票状态。若继续 G-P08，先按 [#562](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/562) 复跑 `tools/vscode-parity/p08-provider-capabilities.mjs` 并逐键验证，不能仅凭静态声明决定缺失。
+- 涉及 docs/03、docs/11、feature_list.json、progress.md 和 `docs/diagnostics/2026-12-12-p08/p08-*`。本轮本地日志在 `E:/temp/alula-470-evidence/`。最终分组门禁通过，见 `gate4.log`。Windows 桌面、核心库复制和组件测试分开运行以免 DLL 被占用。默认顺序的失败仍须按 #565 复查。
 
 ### 上一轮
 
 P08 LNG-21 的 #469 交付内联建议完整、逐词与逐行接受。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-accept.md)
 
 - 入口为 `inline_suggestions.dart`、`workbench_inline_suggestions.dart`、`keybindings.dart`、`tools/vscode-parity/lng-21-accept.mjs` 和 `parity_lng_21_accept_workbench_test.dart`。
-- 本批次止于 #469。核实本项关联 PR、CI、合入与关闭后停止，#470 的阶段审查另行安排。保留 macOS、Linux 原生交互和视觉未验。
+- #469 已由 [PR #559](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/559) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49775175494) 通过。
 - [#468](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/468) 已由 [PR #558](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/558) 合入并关闭。[对应提交 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/49766254940) 通过。
 
 P08 LNG-21 的 #468 交付非 AI 内联建议预览与切换。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-ghost.md)
