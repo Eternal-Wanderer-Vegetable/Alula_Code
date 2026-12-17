@@ -186,7 +186,7 @@ void main() {
   });
 
   test('Quick Open describes the parent relative to its workspace or home', () {
-    final parent = p.normalize(Directory.systemTemp.path);
+    final parent = Platform.isWindows ? r'C:\MiXeD\Temp' : '/tmp/MiXeD';
     final workspace = p.join(parent, 'Workspace');
     final nested = p.join(workspace, 'Lib', 'Nested', 'code.txt');
     final outside = p.join(parent, 'Workspace-other', 'other.txt');
@@ -218,6 +218,16 @@ void main() {
     );
     if (Platform.isWindows) {
       expect(quickOpenDirectoryLabel(r'c:\other\file.txt'), r'C:\other');
+      expect(
+        quickOpenDirectoryLabel(r'c:\MiXeD\Temp\Workspace-other\other.txt',
+            workspace: workspace, userHome: parent),
+        r'C:\MiXeD\Temp\Workspace-other',
+      );
+      expect(
+        quickOpenDirectoryLabel(r'c:\MiXeD\Temp\Workspace\Lib\Nested\code.txt',
+            workspace: workspace),
+        r'Lib\Nested',
+      );
     }
   });
 

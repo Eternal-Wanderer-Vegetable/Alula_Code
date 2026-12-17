@@ -4,19 +4,20 @@ Last Updated: 2026-12-17
 
 ## Current Objective
 
-P08 / feat-030 已按 #470 复核 #380 的 89 项功能交付。21 行均有记录。G-P08 尚未通过，阶段保持 in-progress。见[验收账本](docs/diagnostics/2026-12-12-p08/p08-stage-exit.md)及[逐项索引](docs/diagnostics/2026-12-12-p08/p08-delivery.md)。
+[P08 输入窗口与 Windows 门禁复验（#565）](docs/diagnostics/2026-12-12-p08/p08-stability.md)。#565 修复提取预览的盘符差异和补全重建前的输入窗口错位，隔离建议详情、Problems 翻页和 Quick Open 条件。 P08 / feat-030 仍在进行。
 
 ## Blockers
 
-- P04 已完成，P06、P07 及其 P05 前置仍在进行。三平台桌面证据完整的行数为 0/21。
-- #562 跟进四种语言服务的声明差异，#563 跟进编辑、内联通知和外部条件，#564 跟进原生桌面与异常恢复，#565 跟进 Windows 全量并发失败。历史交付完成度与最终设备验收分开记录。
+P06、P07 前置和 G-P08 尚未通过。#564 因设备条件长期开放，真实桌面三平台、异常恢复和资源复验保留原标准。#380 独立记录交付项。
 
 ## Files and Next Session
 
-- 先从最新 main 核对 #470 的关联 PR、CI 和 #380 及后续票状态。若继续 G-P08，先按 [#562](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/562) 复跑 `tools/vscode-parity/p08-provider-capabilities.mjs` 并逐键验证，不能仅凭静态声明决定缺失。
-- 涉及 docs/03、docs/11、feature_list.json、progress.md 和 `docs/diagnostics/2026-12-12-p08/p08-*`。本轮本地日志在 `E:/temp/alula-470-evidence/`。最终分组门禁通过，见 `gate4.log`。Windows 桌面、核心库复制和组件测试分开运行以免 DLL 被占用。默认顺序的失败仍须按 #565 复查。
+- 核对 #565 合入与 CI，按 #562 的 30 个差异键核对实际服务路径，再复核 #563。
+- 修复点为 workbench_page.dart、workbench_typescript_code_actions.dart 和 4 个回归文件。已更新里程碑、进度与功能清单。本地复验日志位于 `E:/temp/alula-followups/`。
 
 ### 上一轮
+
+P08 / feat-030 已按 #470 复核 #380 的 89 项功能交付。21 行均有记录。G-P08 尚未通过，阶段保持 in-progress。见[验收账本](docs/diagnostics/2026-12-12-p08/p08-stage-exit.md)及[逐项索引](docs/diagnostics/2026-12-12-p08/p08-delivery.md)。
 
 P08 LNG-21 的 #469 交付内联建议完整、逐词与逐行接受。[验收与复测](docs/diagnostics/2026-12-12-p08/parity-lng-21-accept.md)
 

@@ -64,6 +64,9 @@ void main() {
           'settings': {
             'js/ts.implicitProjectConfig.checkJs': true,
             'js/ts.tsserver.experimental.enableProjectDiagnostics': true,
+            // This project has no dependencies. A background typings update
+            // invalidates the diagnostic snapshot and its page cursor.
+            'js/ts.tsserver.automaticTypeAcquisition.enabled': false,
             'problems.defaultViewMode': 'table',
             'json.schemas': [
               {
@@ -180,7 +183,10 @@ void main() {
     }
 
     final core = AlulaCore.load();
-    await until(() => core.typescript.status(14)?['alive'] == true,
+    const mainJsIds = [12, 14];
+    await until(
+        () => mainJsIds
+            .every((id) => core.typescript.status(id)?['alive'] == true),
         'both roots connected');
     await execute('workbench.actions.view.problems');
     await until(() => next.evaluate().isNotEmpty && total() == 133,
@@ -245,6 +251,12 @@ void main() {
     await tester.tap(find.text('清除筛选'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(filter).focusNode!.hasPrimaryFocus, isTrue);
+    for (final id in mainJsIds) {
+      expect(core.typescript.status(id)?['typeAcquisitionEnabled'], isFalse,
+          reason: 'automatic typings acquisition for main.js ($id)');
+    }
+    expect(counts(), '131 / 133');
+    expect(tester.widget<TextButton>(next).onPressed, isNotNull);
     await tester.tap(next);
     await tester.pumpAndSettle();
     expect(first, findsOneWidget);
