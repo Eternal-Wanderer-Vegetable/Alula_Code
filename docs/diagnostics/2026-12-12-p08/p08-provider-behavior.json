@@ -1,0 +1,235 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "results": {
+    "html": {
+      "upstream": {
+        "diagnostic": 2,
+        "markers": [
+          "4,19,4,20/1/",
+          "6,14,6,18/2/unknownProperties"
+        ],
+        "foldingRange": 2,
+        "selectionRange": 1,
+        "documentSymbol": 7,
+        "definition": 1,
+        "definitionTargets": [
+          "test.html:2,13,2,16"
+        ],
+        "references": 2,
+        "referencesTargets": [
+          "test.html:2,13,2,16",
+          "test.html:3,16,3,19"
+        ],
+        "signatureHelp": 1,
+        "signatures": [
+          "add(a: any, b: any): any"
+        ],
+        "documentHighlight": 2,
+        "rename": 2,
+        "hbsLinked": 1,
+        "hbsRanges": [
+          "0,1,0,8",
+          "0,74,0,81"
+        ],
+        "hbsDiagnostic": 0,
+        "registration": []
+      },
+      "alula": {
+        "diagnostic": "methodNotFound",
+        "foldingRange": "methodNotFound",
+        "selectionRange": "methodNotFound",
+        "documentSymbol": "methodNotFound",
+        "definition": "methodNotFound",
+        "references": "methodNotFound",
+        "signatureHelp": "methodNotFound",
+        "documentHighlight": "methodNotFound",
+        "rename": "methodNotFound",
+        "hbsLinked": 1,
+        "hbsRanges": [
+          "0,1,0,8",
+          "0,74,0,81"
+        ],
+        "hbsDiagnostic": "methodNotFound",
+        "push:test.html": [
+          "4,19,4,20/1/",
+          "6,14,6,18/2/unknownProperties"
+        ],
+        "push:test.hbs": [],
+        "registration": []
+      }
+    },
+    "css": {
+      "upstream": {
+        "diagnostic": 1,
+        "markers": [
+          "1,2,1,6/2/unknownProperties"
+        ],
+        "foldingRange": 1,
+        "selectionRange": 1,
+        "documentSymbol": 2,
+        "documentHighlight": 2,
+        "codeAction": 3,
+        "fixes": [
+          "Rename to 'color'",
+          "Rename to 'clear'",
+          "Rename to 'clip'"
+        ],
+        "withoutMarker": 0,
+        "test.scss:diagnostic": 1,
+        "test.scss:codeAction": 3,
+        "test.less:diagnostic": 1,
+        "test.less:codeAction": 3,
+        "registration": []
+      },
+      "alula": {
+        "diagnostic": "methodNotFound",
+        "foldingRange": "methodNotFound",
+        "selectionRange": "methodNotFound",
+        "documentSymbol": "methodNotFound",
+        "documentHighlight": "methodNotFound",
+        "codeAction": "methodNotFound",
+        "withoutMarker": "methodNotFound",
+        "test.scss:diagnostic": "methodNotFound",
+        "test.scss:codeAction": "methodNotFound",
+        "test.less:diagnostic": "methodNotFound",
+        "test.less:codeAction": "methodNotFound",
+        "push:test.css": [
+          "1,2,1,6/2/unknownProperties"
+        ],
+        "push:test.scss": [
+          "1,2,1,6/2/unknownProperties"
+        ],
+        "push:test.less": [
+          "1,2,1,6/2/unknownProperties"
+        ],
+        "registration": []
+      }
+    },
+    "json": {
+      "upstream": {
+        "diagnostic": 1,
+        "markers": [
+          "4,13,4,14/1/519"
+        ],
+        "foldingRange": 1,
+        "selectionRange": 1,
+        "documentSymbol": 7,
+        "jsoncColor": 1,
+        "jsoncLink": 1,
+        "documentColor": 1,
+        "documentLink": 1,
+        "definition": "methodNotFound",
+        "references": "methodNotFound",
+        "ordinary": "methodNotFound",
+        "snippetsValidation": 1,
+        "snippetMarkers": [
+          "1,1,1,11/1/521"
+        ],
+        "snippets": 2,
+        "snippetsFormat": 4,
+        "registration": []
+      },
+      "alula": {
+        "diagnostic": "methodNotFound",
+        "foldingRange": "methodNotFound",
+        "selectionRange": "methodNotFound",
+        "documentSymbol": "methodNotFound",
+        "jsoncColor": "methodNotFound",
+        "jsoncLink": "methodNotFound",
+        "documentColor": "methodNotFound",
+        "documentLink": "methodNotFound",
+        "definition": 1,
+        "definitionTargets": [
+          "package.nls.json:0,1,0,8"
+        ],
+        "references": 2,
+        "referencesTargets": [
+          "package.json:0,31,0,40",
+          "package.json:0,55,0,64"
+        ],
+        "ordinary": 0,
+        "snippetsValidation": "methodNotFound",
+        "snippets": "methodNotFound",
+        "snippetsFormat": 0,
+        "push:palette.json": [
+          "4,13,4,14/1/519"
+        ],
+        "registration": []
+      }
+    },
+    "markdown": {
+      "upstream": {
+        "validateOff": 0,
+        "diagnostic": 3,
+        "markers": [
+          "11,0,11,15/4/link.unused-definition",
+          "2,8,2,18/2/link.no-such-file",
+          "4,6,4,14/2/link.no-such-header-in-own-file"
+        ],
+        "foldingRange": 2,
+        "selectionRange": 1,
+        "hover": 1,
+        "textHover": 0,
+        "workspaceSymbol": 2,
+        "symbols": [
+          "# Scope Alpha",
+          "# Scope Notes"
+        ],
+        "codeAction": 1,
+        "kinds": [
+          "source.organizeLinkDefinitions"
+        ],
+        "organizeEdits": 2,
+        "prompt": 1,
+        "instructions": 1,
+        "chatagent": 1,
+        "skill": 1,
+        "completion": 6,
+        "labels": [
+          "chatagent.md",
+          "instructions.md",
+          "notes.md",
+          "prompt.md",
+          "skill.md",
+          "test.md"
+        ],
+        "completionOff": 0,
+        "registration": [
+          "+textDocument/completion",
+          "+textDocument/documentHighlight",
+          "-textDocument/completion"
+        ]
+      },
+      "alula": {
+        "validateOff": "methodNotFound",
+        "diagnostic": "methodNotFound",
+        "foldingRange": "methodNotFound",
+        "selectionRange": "methodNotFound",
+        "hover": "methodNotFound",
+        "textHover": "methodNotFound",
+        "workspaceSymbol": "methodNotFound",
+        "codeAction": "methodNotFound",
+        "prompt": 1,
+        "instructions": 1,
+        "chatagent": 1,
+        "skill": 1,
+        "completion": 6,
+        "labels": [
+          "chatagent.md",
+          "instructions.md",
+          "notes.md",
+          "prompt.md",
+          "skill.md",
+          "test.md"
+        ],
+        "push:test.md": [
+          "11,0,11,15/4/link.unused-definition",
+          "2,8,2,18/2/link.no-such-file",
+          "4,6,4,14/2/link.no-such-header-in-own-file"
+        ],
+        "completionOff": 0,
+        "registration": []
+      }
+    }
+  }
+}

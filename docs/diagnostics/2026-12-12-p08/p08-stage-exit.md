@@ -19,6 +19,8 @@
 
 - [P08 输入窗口与 Windows 门禁复验（#565）](p08-stability.md)。TS 提取按同一文件的编辑 URI 生成快照，补全在挂载窗口原位刷新。#564 因设备条件长期开放。
 
+- [P08 四个随附服务的行为复核（#562）](p08-provider-behavior.md)。27 个固定端独有键和 3 个 Alula 独有键已逐项实发。7 项有样本替代，23 项缺少服务方法，后续 #568～579。
+
 ## 语言与语法分别核算
 
 - [90 份 manifest](../../plans/vscode-builtin-manifests.json) 中 54 份含语言贡献。按路径及 `/contributes/languages/i` 对 [P00](../2026-10-27-p00/atomic-contributions.md) 和 [逐 ID 原值](parity-lng-01-catalog.json) 核对 81/81 条。合并同名后 74 个 ID，69 个有配置，5 个所有声明均无配置。另有 19 条未解析来源和 2 条范围外贡献，未加入分子。
