@@ -4,7 +4,7 @@ Last Updated: 2026-12-17
 
 ## Current Objective
 
-[P08 输入窗口与 Windows 门禁复验（#565）](docs/diagnostics/2026-12-12-p08/p08-stability.md)。#565 修复提取预览的盘符差异和补全重建前的输入窗口错位，隔离建议详情、Problems 翻页和 Quick Open 条件。 P08 / feat-030 仍在进行。
+[P08 四个随附服务的行为复核（#562）](docs/diagnostics/2026-12-12-p08/p08-provider-behavior.md)。#562 两端实发 30 个差异键，7 项样本有替代，23 项缺少对应服务方法。修复跟踪 #568～579。 P08 / feat-030 仍在进行。
 
 ## Blockers
 
@@ -12,10 +12,12 @@ P06、P07 前置和 G-P08 尚未通过。#564 因设备条件长期开放，真�
 
 ## Files and Next Session
 
-- 核对 #565 合入与 CI，按 #562 的 30 个差异键核对实际服务路径，再复核 #563。
-- 修复点为 workbench_page.dart、workbench_typescript_code_actions.dart 和 4 个回归文件。已更新里程碑、进度与功能清单。本地复验日志位于 `E:/temp/alula-followups/`。
+- 核对 #562 的合入与 CI 后按 #563 检查工作台与固定版。
+- 新探针 tools/vscode-parity/p08-provider-behavior.mjs 与同名 JSON 在验收账本中关联。已更新里程碑、进度与功能清单。本地复验日志位于 `E:/temp/alula-followups/`。
 
 ### 上一轮
+
+[P08 输入窗口与 Windows 门禁复验（#565）](docs/diagnostics/2026-12-12-p08/p08-stability.md)。#565 修复提取预览的盘符差异和补全重建前的输入窗口错位，隔离建议详情、Problems 翻页和 Quick Open 条件。 P08 / feat-030 仍在进行。
 
 P08 / feat-030 已按 #470 复核 #380 的 89 项功能交付。21 行均有记录。G-P08 尚未通过，阶段保持 in-progress。见[验收账本](docs/diagnostics/2026-12-12-p08/p08-stage-exit.md)及[逐项索引](docs/diagnostics/2026-12-12-p08/p08-delivery.md)。
 
