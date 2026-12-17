@@ -550,9 +550,9 @@ dependencies = [
 
 [[package]]
 name = "syntactic"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b50d886e1e2b5f0fd537612886866b5e8f412c468accd4f4e87fa1a359cba614"
+checksum = "5b6b18c09207657bfb86092934a2f714ff12c72db3b60e11b120d7afc96cbf32"
 dependencies = [
  "boxcar",
  "memchr",
