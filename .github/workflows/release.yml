@@ -150,7 +150,7 @@ jobs:
       - &restore-sdk
         name: Restore preview SDK without a post-job upload
         if: github.event_name == 'pull_request' && runner.os != 'Linux'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           key: ${{ steps.preview-sdk.outputs.CACHE-KEY }}
           path: ${{ steps.preview-sdk.outputs.CACHE-PATH }}
