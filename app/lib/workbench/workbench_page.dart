@@ -32386,6 +32386,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       void apply(String text, SnippetExpansion? expansion) {
         if (!canApply()) return;
+        // A same-frame selection round trip can leave a queued value even
+        // when the suggestion anchor matches again. Revalidate after flush.
+        if (window.pendingCount != 0) {
+          _flushInput(active);
+          if (window.pendingCount != 0 || !canApply()) return;
+        }
         _applyCompletionTransaction(
           active,
           field,
@@ -32582,7 +32588,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       doc.lastEditAt = null;
     }
-    doc.replaceInputWindow(selection.extentOffset, selection: selection);
+    // An async resolution can finish between frames. The mounted field must
+    // route new platform input to the refreshed window even before it rebuilds.
+    doc.inputWindow.refreshAround(selection.extentOffset, selection: selection);
     field.restoreInputWindow(doc.inputWindow);
     _setDocSelections(doc, selections, recordHistory: false);
     if (plan.forward.isNotEmpty) {

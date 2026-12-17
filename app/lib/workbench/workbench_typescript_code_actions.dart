@@ -328,7 +328,12 @@ extension _WorkbenchTypeScriptCodeActions on _WorkbenchTypeScript {
     if (anchorFile == null || !_workbench._pathsEqual(path, anchorFile)) {
       return null;
     }
-    final snapshot = _workbench._workspaceEditSnapshot(doc);
+    // A tsserver edit can retain an uppercase drive while the open URI uses
+    // lowercase. Match the local file before adopting the exact protocol URI.
+    final targetUri = request.edit.documents.single.uri;
+    final target = _workbench._pathFromFileUri(targetUri);
+    if (target == null || !_workbench._pathsEqual(path, target)) return null;
+    final snapshot = _workbench._workspaceEditSnapshot(doc, uri: targetUri);
     final projected = const WorkspaceEditPlanner()
         .plan(request.edit, [snapshot])
         .documents

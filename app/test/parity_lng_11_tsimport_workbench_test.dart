@@ -225,6 +225,15 @@ void main() {
               find.textContaining('Alpha documentation.').evaluate().isNotEmpty,
           'detail is associated with the alpha export');
     }
+    void typeX(TextEditingValue before) {
+      final offset = before.selection.extentOffset;
+      tester.testTextInput.updateEditingValue(before.copyWith(
+        text: before.text.replaceRange(offset, offset, 'x'),
+        selection: TextSelection.collapsed(offset: offset + 1),
+      ));
+    }
+
+    final alphaWindow = tester.widget<RustTextInputField>(editor).inputWindow;
     await tester.tap(alpha);
     final completed = original
         .replaceFirst('{ alpha }', '{ alpha, duplicate }')
@@ -233,6 +242,23 @@ void main() {
             mode == _ImportMode.functionCall
                 ? 'result = duplicate(value)'
                 : 'result = duplicate');
+    if (mode == _ImportMode.plain) {
+      // The documentation above came from the already-resolved alpha entry.
+      // Type before the next frame can rebind the field to another window.
+      expect(text(), completed);
+      expect(alphaWindow.version, document().version);
+      expect(alphaWindow.text, completed);
+      expect(alphaWindow.pendingCount, 0);
+      typeX(controller().value);
+      expect(alphaWindow.pendingCount, 1);
+      final typed =
+          completed.replaceFirst('result = duplicate;', 'result = duplicatex;');
+      await until(() => text() == typed, 'typing survives resolved acceptance');
+      expect(alphaWindow.pendingCount, 0);
+      expect(controller().text, typed);
+      await undo(completed);
+      await tester.pump();
+    }
     await until(() => text() == completed,
         'existing import and invocation are updated');
     if (mode == _ImportMode.functionCall) {
@@ -289,18 +315,42 @@ void main() {
     }
 
     await suggest('result = dup', alpha);
-    await tester.tap(beta);
+    int lastDetailsRequest() =>
+        (core.typescript.trace(id)['trace'] as List)
+            .whereType<Map>()
+            .where((entry) =>
+                entry['type'] == 'request' &&
+                entry['command'] == 'completionEntryDetails')
+            .map((entry) => entry['seq'] as int)
+            .lastOrNull ??
+        0;
+
+    expect(tester.widget<ListTile>(beta).selected, isFalse);
+    expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
+    final pendingWindow = tester.widget<RustTextInputField>(editor).inputWindow;
+    final version = document().version;
     final beforeTyping = controller().value;
-    final offset = beforeTyping.selection.extentOffset;
-    tester.testTextInput.updateEditingValue(beforeTyping.copyWith(
-      text: beforeTyping.text.replaceRange(offset, offset, 'x'),
-      selection: TextSelection.collapsed(offset: offset + 1),
-    ));
+    final gesture = await tester.startGesture(tester.getCenter(beta));
+    final previous = lastDetailsRequest();
+    // Waiting for the full tap can also finish a fast details request. Send
+    // input as soon as the request is dispatched, before consuming the reply.
+    final released = gesture.up();
+    var request = previous;
+    for (var turn = 0; request == previous && turn < 16; turn++) {
+      await Future<void>.value();
+      request = lastDetailsRequest();
+    }
+    typeX(beforeTyping);
+    await released;
+    expect(request, greaterThan(previous), reason: 'beta details requested');
+    expect(document().version, version);
+    expect(pendingWindow.pendingCount, 1);
     await until(() => text().contains('result = dupx;'),
         'new typing invalidates the pending acceptance');
+    expect(pendingWindow.pendingCount, 0);
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 250)));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
     expect(text(), original.replaceFirst('result = dup', 'result = dupx'));
     await finish();
   }, skip: !runtime, variant: modes);

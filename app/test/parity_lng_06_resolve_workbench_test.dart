@@ -184,17 +184,25 @@ void main() {
     final next = commands.execute('editor.completion');
     await until(() => requested('first') == 2);
     await next;
+    await tester.pump();
+    expect(pane, findsOneWidget);
+    expect(find.text('正在读取补全文档…'), findsOneWidget);
     editor.setEditingValue(const TextEditingValue(
       text: '😀ap\nx',
       selection: TextSelection.collapsed(offset: 6),
     ));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    // The provider can write its trace before until() pumps even one frame.
+    // Check dismissal while the response is blocked, then render it arriving.
+    await tester.pump();
+    expect(pane, findsNothing);
     release.createSync();
     await until(() =>
         events()
             .where((event) => event == 'completionItem/resolve sent first')
             .length ==
         2);
+    await tester.pumpAndSettle();
     expect(pane, findsNothing);
     expect(find.text('Deferred first documentation'), findsNothing);
     await until(() => rust.resync().content == '😀ap\nx');

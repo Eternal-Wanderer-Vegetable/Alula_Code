@@ -15,6 +15,10 @@
 | 原生桌面记录 | Windows 局部 2/89，Linux 0/89，macOS 0/89 | 限本批有记录的独立 Alula 桌面进程。Flutter 组件、FFI、TargetPlatform 变体、外部工具、过往阶段和 hosted 打包不折算设备证据 |
 | 满足三平台桌面验收的行 | 0/21 | 包括同条件视觉、原生输入与恢复。尚未取得满足 N.2 的完整行 |
 
+## 复核后的跟踪记录
+
+- [P08 输入窗口与 Windows 门禁复验（#565）](p08-stability.md)。TS 提取按同一文件的编辑 URI 生成快照，补全在挂载窗口原位刷新。#564 因设备条件长期开放。
+
 ## 语言与语法分别核算
 
 - [90 份 manifest](../../plans/vscode-builtin-manifests.json) 中 54 份含语言贡献。按路径及 `/contributes/languages/i` 对 [P00](../2026-10-27-p00/atomic-contributions.md) 和 [逐 ID 原值](parity-lng-01-catalog.json) 核对 81/81 条。合并同名后 74 个 ID，69 个有配置，5 个所有声明均无配置。另有 19 条未解析来源和 2 条范围外贡献，未加入分子。
