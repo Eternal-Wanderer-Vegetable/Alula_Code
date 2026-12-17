@@ -32,7 +32,7 @@ jobs:
       - name: Install Linux desktop build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xdotool x11-xkb-utils weston dbus python3-gi
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev xvfb xdotool x11-xkb-utils weston dbus python3-gi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.8

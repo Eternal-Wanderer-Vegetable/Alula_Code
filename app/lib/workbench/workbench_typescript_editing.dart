@@ -1,5 +1,9 @@
 part of 'workbench_page.dart';
 
+// These snapshots live only as long as their operation history frame.
+final _jsxTagCursors =
+    Expando<({List<TextSelection> before, List<TextSelection> after})>();
+
 final _docCommentStart = RegExp(r'^\s*$|/\*\*\s*$|^\s*/\*\*+\s*$');
 final _docCommentEnd = RegExp(r'^\s*(\*+/)?\s*$');
 final _docCommentPrefix = RegExp(r'/\**\s*$');
@@ -116,32 +120,49 @@ extension _WorkbenchTypeScriptEditing on _WorkbenchTypeScript {
     if (delta.operations.isEmpty) return;
     _closingTagTimer?.cancel();
     _closingTagTimer = null;
-    final operation = delta.operations.singleOrNull;
     final caret = delta.selection;
-    if (operation == null ||
-        operation.type != OpType.insert ||
-        (operation.text != '>' && operation.text != '/') ||
-        delta.composingWindow != null ||
+    if (delta.composingWindow != null ||
         caret == null ||
         !caret.isCollapsed ||
         delta.previousSelection?.isCollapsed != true ||
-        caret.extentOffset != operation.offsetUtf16 + 1 ||
-        doc.additionalSelections.isNotEmpty ||
         doc.undoRedoBusy ||
         doc.doc.readOnly) {
       return;
     }
-    final offset = caret.extentOffset;
-    final local = operation.offsetUtf16 - doc.inputWindow.startUtf16;
-    final text = doc.inputWindow.text;
-    if (local <= 0 ||
-        local > text.length ||
-        text[local - 1] == '>' ||
-        (operation.text == '/' && text[local - 1] != '<')) {
+    // Local multi-cursor typing reaches the window as one replacement,
+    // while remote cursors contribute separate operations. VS Code reports
+    // changes bottom-up, so its last change is the earliest edited caret.
+    final insert =
+        delta.operations.where((op) => op.type == OpType.insert).firstOrNull;
+    final text = insert?.text;
+    if (insert == null ||
+        text == null ||
+        !(text.endsWith('>') || text.endsWith('/'))) {
+      return;
+    }
+    final growth = delta.operations.fold<int>(
+        0,
+        (size, op) =>
+            size +
+            (op.type == OpType.insert ? op.text!.length : -op.lenUtf16!));
+    final others = doc.additionalSelections;
+    if (growth != others.length + 1 ||
+        others.any((selection) => !selection.isCollapsed) ||
+        (others.isEmpty &&
+            (delta.operations.length != 1 ||
+                caret.extentOffset != insert.offsetUtf16 + 1))) {
       return;
     }
     final source = completionSource(doc);
     if (source == null || !source.autoClosingTags) return;
+    final offset = others.fold<int>(caret.extentOffset,
+        (first, selection) => math.min(first, selection.extentOffset));
+    if (offset < 2 || offset > delta.documentLengthUtf16) return;
+    // A preceding supplementary character cannot be either ASCII delimiter.
+    final prior = _workbench._editingPrefix(doc, offset - 1, limit: 1);
+    if (prior == '>' || (text.endsWith('/') && prior != '<')) {
+      return;
+    }
     bool current() =>
         _workbench.mounted &&
         !_workbench._disposing &&
@@ -149,10 +170,8 @@ extension _WorkbenchTypeScriptEditing on _WorkbenchTypeScript {
         identical(_workbench._active, doc) &&
         _workbench._focusNodeFor(owner, doc).hasFocus &&
         doc.doc.version == delta.version &&
-        doc.selection == caret &&
         !doc.doc.readOnly &&
         doc._shared.pendingSave == null &&
-        doc.additionalSelections.isEmpty &&
         !doc.inputWindow.hasComposition &&
         doc.inputWindow.pendingCount == 0 &&
         completionSourceIsCurrent(doc, source);
@@ -178,20 +197,39 @@ extension _WorkbenchTypeScriptEditing on _WorkbenchTypeScript {
                 !closing.contains('\r') &&
                 shift >= 0 &&
                 shift <= closing.length) {
-          final window = doc.inputWindow;
-          final insertion = offset - window.startUtf16;
-          if (insertion >= 0 &&
-              insertion <= window.text.length &&
-              window.text.startsWith(closing, insertion)) {
+          if (doc.doc.readRange(offset, maxLenUtf16: closing.length).text ==
+              closing) {
             return;
           }
+          final entry = doc.undoStack.peekOperationUndo();
           _workbench._insertClosingTag(
             doc,
             delta.version,
             offset,
             closing,
             shift,
+            useActivePositions: true,
           );
+          if (entry != null &&
+              (others.isNotEmpty || doc.additionalSelections.isNotEmpty) &&
+              identical(entry, doc.undoStack.peekOperationUndo())) {
+            final offsets = [
+              caret.extentOffset,
+              for (final s in others) s.extentOffset
+            ]..sort();
+            final before = {
+              for (var i = 0; i < offsets.length; i++)
+                offsets[i]: offsets[i] - i - 1,
+            };
+            _jsxTagCursors[entry] = (
+              before: List.unmodifiable([
+                for (final s in others)
+                  TextSelection.collapsed(offset: before[s.extentOffset]!),
+              ]),
+              after: doc.additionalSelections,
+            );
+            doc.lastEditAt = null;
+          }
         }
       } on AlulaException catch (error) {
         debugPrint('TypeScript JSX closing tag: $error');

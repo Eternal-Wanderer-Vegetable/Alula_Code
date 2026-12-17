@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { repairedCapabilities } from './p08-provider-repairs.mjs';
 
 const [, , fixed, mode] = process.argv;
 if (!fixed || (mode && mode !== '--check') || process.argv.length > 4) {
@@ -92,8 +93,8 @@ const tsserver = { version: ts.version, hierarchy };
 const report = { sourceRef, initializationOptions, client, results, tsserver };
 if (mode === '--check') {
   const snapshot = require(resolve('docs/diagnostics/2026-12-12-p08/p08-provider-capabilities.json'));
-  assert.deepStrictEqual(report, snapshot);
-  console.log('P08 provider declarations match the recorded snapshot.');
+  assert.deepStrictEqual(report, repairedCapabilities(snapshot));
+  console.log('P08 provider declarations match the baseline with verified repairs.');
 } else {
   console.log(JSON.stringify(report, null, 2));
 }

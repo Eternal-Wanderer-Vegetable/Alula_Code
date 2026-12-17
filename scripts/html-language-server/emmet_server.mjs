@@ -17,7 +17,17 @@ connection.onInitialize(() => ({ capabilities: { positionEncoding: 'utf-16' } })
 let pending = Promise.resolve();
 connection.onRequest('alula/emmetAbbreviation', (request, token) => {
   // The pinned helper stores custom snippets globally within this process.
-  const result = pending.then(() => token.isCancellationRequested ? [] : executeEmmet(request));
+  const result = pending.then(async () => {
+    if (token.isCancellationRequested) return [];
+    if (request.mode !== 'updateImageSize') return executeEmmet(request);
+    const controller = new AbortController();
+    const subscription = token.onCancellationRequested(() => controller.abort());
+    try {
+      return await executeEmmet(request, controller.signal);
+    } finally {
+      subscription.dispose();
+    }
+  });
   pending = result.catch(() => {});
   return result;
 });

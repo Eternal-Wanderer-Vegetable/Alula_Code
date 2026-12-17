@@ -77,13 +77,13 @@ def wait_until(seconds, operation, done):
 
 
 def fetch(call, version):
-    def request(kind, signature, *args):
+    def request(kind, signature, *args, operation=0):
         begin = "rename_apply_start" if kind == "rename" else "code_lens_start"
         reply = call(begin, signature, *args)
         if "requestId" not in reply:
             return reply
         result = wait_until(
-            4, lambda: call(kind + "_poll", "db", reply["requestId"], 0, failure=True),
+            4, lambda: call(kind + "_poll", "db", reply["requestId"], operation, failure=True),
             lambda item: item.get("status") != "pending",
         )
         # This module has no semantic references until the crate is indexed.
@@ -109,7 +109,24 @@ def fetch(call, version):
         return request("code_lens", "ds", 1, json.dumps(query))
 
     listed = wait_until(8, lenses, lambda item: item.get("status") == "completed")
-    print(json.dumps({"ffiCodeLensCount": len(listed["lenses"])}))
+    items = listed["lenses"]
+    assert len(items) == 2, items
+    shape = next(item for item in items if item["range"]["start"] == dict(line=1, character=10))
+    cap = call("code_lens_status", "d", 1)["source"]
+    query = dict(operation="resolve", version=version, generation=cap["generation"],
+                 revision=cap["revision"], item=shape)
+    resolved = request("code_lens", "ds", 1, json.dumps(query), operation=1)
+    command = resolved["lens"]["command"]
+    assert command["command"] == "rust-analyzer.showReferences", command
+    source, anchor, targets = command["arguments"]
+    assert anchor == dict(line=1, character=10)
+    assert targets == [dict(uri=source,
+                            range=dict(start=dict(line=3, character=0),
+                                       end=dict(line=3, character=66)))]
+    assert Path(url2pathname(urlsplit(source).path)).resolve() == Path(
+        url2pathname(urlsplit(result["edit"]["documentChanges"][0]["textDocument"]["uri"]).path)
+    ).resolve()
+    print(json.dumps({"ffiCodeLensCount": len(items), "resolved": command}))
     return result["edit"]["documentChanges"]
 
 

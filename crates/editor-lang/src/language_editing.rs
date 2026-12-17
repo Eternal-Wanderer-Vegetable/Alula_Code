@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
 
-pub const MAX_EDITING_UTF16: usize = 64 * 1024;
+/// Aggregate inspection budget. The document reader keeps its smaller page size.
+pub const MAX_EDITING_UTF16: usize = 256 * 1024;
 const MAX_DELIMITER_UTF16: usize = 64;
 const MAX_DELIMITER_RULES: usize = 128;
 
@@ -142,7 +143,15 @@ pub fn inspect_editing(
     let mut tokens: Vec<BracketToken> = Vec::new();
     let mut stack = Vec::new();
     let mut pos = 0;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(500);
+    let mut checkpoint = 2048;
     while pos < input.len() {
+        if pos >= checkpoint {
+            if std::time::Instant::now() >= deadline {
+                return None;
+            }
+            checkpoint = pos + 2048;
+        }
         let rest = &input[pos..];
         if let Some((literal, kind)) = skip.iter().find(|(rule, _)| rest.starts_with(&rule.open)) {
             let content = pos + literal.open.len();
@@ -259,6 +268,29 @@ fn literal_end(input: &[u16], start: usize, close: &[u16], escaped: bool) -> Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn long_bracket_pair_ignores_comments_and_rejects_oversized_input() {
+        let rules = EditingRules {
+            brackets: vec![DelimiterPair {
+                open: "(".into(),
+                close: ")".into(),
+            }],
+            block_comment: Some(DelimiterPair {
+                open: "/*".into(),
+                close: "*/".into(),
+            }),
+            ..EditingRules::default()
+        };
+        let text = format!("({}/* ) */😀)", "x".repeat(65534));
+        let len = text.encode_utf16().count();
+        for caret in [0, len - 1, len] {
+            let result = inspect_editing(&text, &rules, &[], Some(caret)).unwrap();
+            assert_eq!(result.matching_brackets.unwrap().close, [len - 1, len]);
+        }
+        let too_long = " ".repeat(MAX_EDITING_UTF16 + 1);
+        assert!(inspect_editing(&too_long, &rules, &[], Some(0)).is_none());
+    }
 
     #[test]
     fn match_brackets_and_classify_utf16_boundaries() {

@@ -7,6 +7,7 @@ import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/workbench_colors.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/material.dart';
@@ -174,9 +175,14 @@ void main() {
       await tester.pump();
     }
 
+    final linkedColor = WorkbenchColors.of(tester.element(fields.first))[
+        'editor.linkedEditingBackground'];
+    expect(linkedColor, isNotNull);
     List<(int, int)> ranges() => field()
         .rangeDecorations
-        .where((range) => range.documentVersion == document().version)
+        .where((range) =>
+            range.documentVersion == document().version &&
+            range.backgroundColor == linkedColor)
         .map((range) => (range.startUtf16, range.endUtf16))
         .toList();
     Future<void> paste(String value) async {
@@ -195,6 +201,11 @@ void main() {
                 ranges().contains((inner, inner + 4)) &&
                 ranges().contains((mirror, mirror + 4)),
             'the inner same-name pair is decorated');
+        expect(
+            field().rangeDecorations.where((range) =>
+                range.startUtf16 == inner && range.endUtf16 == inner + 4),
+            hasLength(1),
+            reason: 'linked and semantic backgrounds do not stack');
         await type('x');
         const changed =
             '😀<card>\n  <caxrd>inside</caxrd>\n</card>\n<br>\n<!-- <card> -->\n';

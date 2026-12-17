@@ -5,6 +5,7 @@ import {
 import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { onDocument } from './document_requests.mjs';
 import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getLanguageService } from 'vscode-json-languageservice';
@@ -165,7 +166,12 @@ connection.onInitialize(async params => {
         ? { completionProvider: { resolveProvider: false, triggerCharacters: ['"', ':'] } }
         : {}),
       hoverProvider: true,
+      colorProvider: {},
+      documentLinkProvider: {},
       definitionProvider: true,
+      documentSymbolProvider: true,
+      foldingRangeProvider: true,
+      selectionRangeProvider: true,
       referencesProvider: true,
       codeActionProvider: { codeActionKinds: ['quickfix'] },
       documentFormattingProvider: true,
@@ -204,7 +210,7 @@ function prepareSchema(doc, service) {
 
 function documentState(uri) {
   const document = documents.get(uri);
-  if (closed || !document || (document.languageId !== 'json' && document.languageId !== 'jsonc')) {
+  if (closed || !document || !['json', 'jsonc', 'snippets'].includes(document.languageId)) {
     return null;
   }
   const settings = settingsByDocument.get(uri) ?? defaultSettings;
@@ -238,7 +244,7 @@ function configurationKey(configuration) {
   const { key, uri, schema, kind, contributions } = configuration ?? {};
   if (typeof key !== 'string' || key.length > 128 ||
     typeof uri !== 'string' || !uri.startsWith('vscode://schemas/') ||
-    (!(kind === 'tasks' || kind === 'launch') &&
+    (!['tasks', 'launch', 'snippets', 'global-snippets'].includes(kind) &&
       (!schema || typeof schema !== 'object' || Array.isArray(schema)))) return undefined;
   // Windows sharing a root can observe the same profile revision at different times.
   const digest = createHash('sha256').update(JSON.stringify([uri, schema, kind, contributions])).digest('hex');
@@ -330,6 +336,54 @@ function readSchemaFeature(uri, token, request) {
     return current() ? result : null;
   });
 }
+
+connection.onDocumentColor(async ({ textDocument }, token) =>
+  await readSchemaFeature(textDocument.uri, token, (service, doc, model) => {
+    const key = doc.languageId === 'jsonc' ? 'jsoncColorDecoratorLimit' : 'jsonColorDecoratorLimit';
+    const limit = settingsByDocument.get(doc.uri)?.[key];
+    const resultLimit = Math.trunc(Math.max(0, limit || Number.MAX_VALUE));
+    return service.findDocumentColors(doc, model, { resultLimit });
+  }) ?? []);
+
+// Both operations are local to the parsed document. In particular, a $ref
+// should never cause a schema or target URL to be fetched for navigation.
+connection.onColorPresentation(onDocument(documents, [], (doc, { color, range }) => {
+  const state = documentState(doc.uri);
+  if (!state) return [];
+  const { service } = state;
+  return service.getColorPresentations(doc, parsedDocument(doc, service), color, range);
+}));
+
+connection.onDocumentLinks(onDocument(documents, [], doc => {
+  const state = documentState(doc.uri);
+  if (!state) return [];
+  const { service } = state;
+  return service.findLinks(doc, parsedDocument(doc, service));
+}));
+
+connection.onFoldingRanges(onDocument(documents, null, doc => {
+  const key = doc.languageId === 'jsonc' ? 'jsoncFoldingLimit' : 'jsonFoldingLimit';
+  const configured = settingsByDocument.get(doc.uri)?.[key];
+  const limit = configured || capabilities.textDocument?.foldingRange?.rangeLimit || Number.MAX_VALUE;
+  return provider.service.getFoldingRanges(doc, { rangeLimit: Math.trunc(Math.max(0, limit)) });
+}));
+
+connection.onSelectionRanges(onDocument(documents, [], (doc, { positions }) => {
+  const service = provider.service;
+  return service.getSelectionRanges(doc, positions, parsedDocument(doc, service));
+}));
+
+connection.onDocumentSymbol(onDocument(documents, [], doc => {
+  if (closed) return [];
+  // An outline only needs syntax. Avoid schema resolution or any network I/O.
+  const service = provider.service;
+  const model = parsedDocument(doc, service);
+  const limit = settingsByDocument.get(doc.uri)?.resultLimit;
+  const options = { resultLimit: Math.trunc(Math.max(0, limit || Number.MAX_VALUE)) };
+  return capabilities.textDocument?.documentSymbol?.hierarchicalDocumentSymbolSupport
+    ? service.findDocumentSymbols2(doc, model, options)
+    : service.findDocumentSymbols(doc, model, options);
+}));
 
 connection.onCompletion(({ textDocument, position }, token) =>
   readSchemaFeature(textDocument.uri, token, async (service, doc, model) =>

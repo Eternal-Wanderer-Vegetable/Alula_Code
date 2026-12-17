@@ -13,6 +13,7 @@ export function markdownLinkOptions(settings = {}) {
   const fragmentInFile = settings['validate.fileLinks.markdownFragmentLinks'];
   const ignore = settings['validate.ignoredLinks'];
   return {
+    occurrencesHighlight: settings['occurrencesHighlight.enabled'] === true,
     suggestPaths: settings['suggest.paths.enabled'] !== false,
     includeWorkspaceHeaderCompletions: headerModes.has(headerMode) ? headerMode : 'onDoubleHash',
     preferredMdPathExtensionStyle: extensionStyles.has(extensionStyle) ? extensionStyle : 'auto',

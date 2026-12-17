@@ -1,5 +1,6 @@
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { onDocument } from './document_requests.mjs';
 import { fileURLToPath } from 'node:url';
 import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
@@ -31,7 +32,9 @@ let services;
 let activeProviders;
 let providerQueue = Promise.resolve();
 
+let foldingRangeLimit;
 connection.onInitialize(async params => {
+  foldingRangeLimit = params.capabilities.textDocument?.foldingRange?.rangeLimit ?? Number.MAX_VALUE;
   workspaceUri = params.rootUri ? URI.parse(params.rootUri) : undefined;
   workspace = workspaceUri?.scheme === 'file'
     ? await realpath(fileURLToPath(workspaceUri.toString())) : undefined;
@@ -52,7 +55,12 @@ connection.onInitialize(async params => {
         ? { completionProvider: { resolveProvider: false, triggerCharacters: ['/', '-', ':'] } }
         : {}),
       hoverProvider: true,
+      codeActionProvider: { codeActionKinds: ['quickfix'] },
       definitionProvider: true,
+      documentHighlightProvider: true,
+      documentSymbolProvider: true,
+      foldingRangeProvider: true,
+      selectionRangeProvider: true,
       referencesProvider: true,
       renameProvider: { prepareProvider: true },
       documentLinkProvider: { resolveProvider: false },
@@ -206,6 +214,38 @@ connection.onHover(({ textDocument, position }) => {
   return doc ? withStylesheet(doc, (service, sheet, settings) =>
     service.doHover(doc, position, sheet, settings.hover)) : null;
 });
+
+// The CSS service uses the client's diagnostics to identify the rule and
+// range to fix. Do not substitute unrelated diagnostics from validation.
+connection.onCodeAction(onDocument(documents, [], (doc, { range, context }) =>
+  withStylesheet(doc, (service, sheet) => service.doCodeActions2(doc, range, context, sheet))));
+
+connection.onFoldingRanges(onDocument(documents, null, doc => {
+  return Object.hasOwn(services, doc.languageId)
+    ? services[doc.languageId].getFoldingRanges(doc, { rangeLimit: foldingRangeLimit }) : [];
+}));
+
+connection.onSelectionRanges(onDocument(documents, [], (doc, { positions }) => {
+  if (!Object.hasOwn(services, doc.languageId)) return [];
+  const service = services[doc.languageId];
+  return service.getSelectionRanges(doc, positions, parsedStylesheet(doc, service));
+}));
+
+connection.onDocumentSymbol(onDocument(documents, [], doc => {
+  if (!Object.hasOwn(services, doc.languageId)) return [];
+  const service = services[doc.languageId];
+  return service.findDocumentSymbols2(doc, parsedStylesheet(doc, service));
+}));
+
+connection.onDocumentHighlight(onDocument(documents, [], (doc, { position }) => {
+  if (!Object.hasOwn(services, doc.languageId)) return [];
+  const actual = doc.positionAt(doc.offsetAt(position));
+  if (actual.line !== position.line || actual.character !== position.character) return [];
+  // Like the CSS server, use the dialect's AST directly. Highlighting does not
+  // need to refresh custom data or trigger another round of diagnostics.
+  const service = services[doc.languageId];
+  return service.findDocumentHighlights(doc, position, parsedStylesheet(doc, service));
+}));
 
 connection.onDefinition(({ textDocument, position }) => {
   const doc = documents.get(textDocument.uri);

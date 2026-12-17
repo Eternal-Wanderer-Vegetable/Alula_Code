@@ -32,6 +32,25 @@ Map<String, int?> resolveWorkbenchColorOverrides(
   return changed;
 }
 
+/// Resolve the six occurrence colors without exporting the entire theme.
+Map<String, int?> resolveWordHighlightColors(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules,
+) {
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    colors,
+    themeColorRecipes,
+    _colorOverrides(theme, rules, themeColorRecipes),
+  );
+  return {
+    for (final prefix in const ['wordHighlightText', 'wordHighlight', 'wordHighlightStrong'])
+      for (final suffix in const ['Background', 'Border'])
+        '$prefix$suffix': resolver.color('editor.$prefix$suffix')?.argb,
+  };
+}
+
 /// Resolves all registered colors for the export. The first map contains
 /// explicit values. The second contains registry defaults displayed as comments.
 (Map<String, String>, Map<String, String?>) resolveThemeExportColors(

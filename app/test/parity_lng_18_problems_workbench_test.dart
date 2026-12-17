@@ -37,7 +37,20 @@ void main() {
     expect(orderProblemRows(rows, table: false), [d, e, c, a, b]);
     expect(orderProblemRows(rows, table: true), [d, e, c, b, a]);
     expect(rows, [a, b, c, d, e]);
+    final resumed = marker('alpha', 2, 3)
+      ..['_resourcePath'] = '/alpha/index.ts'
+      ..['_resourceSeverity'] = 1;
+    final zed = marker('z', 1, 3)..['_resourcePath'] = '/z/index.ts';
+    // The error was on the previous page. Its remaining warning still
+    // belongs to the higher-priority group.
+    expect(orderProblemRows([zed, resumed], table: false), [resumed, zed]);
+    expect(orderProblemRows([resumed, zed], table: true), [zed, resumed]);
   });
+
+  test('Problems tree uses the runtime collator on decoded resource paths', () {
+    expect(compareProblemPaths('/éast/index.ts', '/z/index.ts'), isNegative);
+    expect(compareProblemPaths('/alpha/index.ts', '/éast/index.ts'), isNegative);
+  }, skip: !const bool.fromEnvironment('intl4x.brittle_i18n_testing'));
 
   final runtime = Directory(p.join('..', 'scripts', 'html-language-server',
               'node_modules', 'vscode-json-languageservice'))

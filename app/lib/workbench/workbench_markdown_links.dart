@@ -3,6 +3,7 @@ part of 'workbench_page.dart';
 final _markdownResourceSettings = Expando<String>();
 
 const _markdownLinkSettings = [
+  'occurrencesHighlight.enabled',
   'suggest.paths.enabled',
   'suggest.paths.includeWorkspaceHeaderCompletions',
   'preferredMdPathExtensionStyle',

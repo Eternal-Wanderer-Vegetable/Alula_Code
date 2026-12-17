@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { CompletionItemKind, DiagnosticSeverity } from 'vscode-languageserver/node';
+import { CompletionItemKind, DiagnosticSeverity, SymbolKind } from 'vscode-languageserver/node';
 
 const require = createRequire(import.meta.url);
 const libDir = path.join(path.dirname(process.execPath), 'typescript', 'lib');
@@ -144,6 +144,136 @@ export function resolveScriptCompletion(document, item) {
     ...rest,
     detail: ts.displayPartsToString(details.displayParts),
     documentation: ts.displayPartsToString(details.documentation),
+  };
+}
+
+// The projection preserves UTF-16 positions. Never map a library span into the
+// host document, even when its numeric offsets happen to fit.
+export function scriptLocations(document, position, references) {
+  const service = serviceFor(document);
+  const offset = document.offsetAt(position);
+  // Like the pinned HTML mode, both reference contexts include declarations.
+  const entries = references
+    ? service.getReferencesAtPosition(document.uri, offset)
+    : service.getDefinitionAtPosition(document.uri, offset);
+  return (entries ?? []).filter(entry => entry.fileName === document.uri)
+    .map(({ textSpan: { start, length } }) => ({
+      uri: document.uri,
+      range: { start: document.positionAt(start), end: document.positionAt(start + length) },
+    }));
+}
+
+const symbolKinds = new Map([
+  ['module', SymbolKind.Module], ['class', SymbolKind.Class], ['enum', SymbolKind.Enum],
+  ['enum member', SymbolKind.EnumMember], ['interface', SymbolKind.Interface],
+  ['method', SymbolKind.Method], ['call', SymbolKind.Method], ['index', SymbolKind.Method],
+  ['property', SymbolKind.Property], ['getter', SymbolKind.Property], ['setter', SymbolKind.Property],
+  ['function', SymbolKind.Function], ['local function', SymbolKind.Function],
+  ['constructor', SymbolKind.Constructor], ['construct', SymbolKind.Constructor],
+  ['type parameter', SymbolKind.TypeParameter], ['string', SymbolKind.String],
+]);
+
+export function scriptSelection(document, position) {
+  let current = serviceFor(document).getSmartSelectionRange(document.uri, document.offsetAt(position));
+  let first;
+  let last;
+  while (current) {
+    const span = current.textSpan;
+    const start = document.positionAt(span.start);
+    const end = document.positionAt(span.start + span.length);
+    const next = { range: { start, end } };
+    if (last) last.parent = next;
+    else first = next;
+    last = next;
+    current = current.parent;
+  }
+  return first;
+}
+
+export function scriptFolds(document) {
+  const ranges = [];
+  for (const { textSpan: span } of serviceFor(document).getOutliningSpans(document.uri)) {
+    const startLine = document.positionAt(span.start).line;
+    const endLine = document.positionAt(span.start + span.length).line;
+    if (endLine <= startLine) continue;
+    const text = document.getText().slice(span.start, span.start + span.length);
+    const comment = /^\s*\/(?:(\/\s*#(?:end)?region\b)|[*/])/.exec(text);
+    const range = { startLine, endLine };
+    if (comment) range.kind = comment[1] ? 'region' : 'comment';
+    ranges.push(range);
+  }
+  return ranges;
+}
+
+export function scriptSymbols(document) {
+  const roots = serviceFor(document).getNavigationBarItems(document.uri);
+  const seen = new Set();
+  const symbols = [];
+  function collect(item, parent) {
+    const span = item.spans[0];
+    const key = span && JSON.stringify([item.text, item.kind, span.start]);
+    if (span && item.kind !== 'script' && !seen.has(key)) {
+      seen.add(key);
+      const start = document.positionAt(span.start);
+      const end = document.positionAt(span.start + span.length);
+      symbols.push({
+        name: item.text,
+        kind: symbolKinds.get(item.kind) ?? SymbolKind.Variable,
+        location: { uri: document.uri, range: { start, end } },
+        containerName: parent,
+      });
+      parent = item.text;
+    }
+    for (const child of item.childItems ?? []) collect(child, parent);
+  }
+  for (const item of roots ?? []) collect(item);
+  return symbols;
+}
+
+export function scriptRename(document, position, newText) {
+  const service = serviceFor(document);
+  const offset = document.offsetAt(position);
+  if (!service.getRenameInfo(document.uri, offset).canRename) return null;
+  const locations = service.findRenameLocations(document.uri, offset, false, false);
+  // A partial rename would leave the program inconsistent.
+  if (!locations?.length || locations.some(item => item.fileName !== document.uri)) return null;
+  return locations.map(({ textSpan: { start, length } }) => ({
+    range: { start: document.positionAt(start), end: document.positionAt(start + length) },
+    newText,
+  }));
+}
+
+export function scriptHighlights(document, position) {
+  const matches = serviceFor(document).getDocumentHighlights(
+    document.uri, document.offsetAt(position), [document.uri],
+  );
+  return (matches ?? []).filter(entry => entry.fileName === document.uri)
+    .flatMap(entry => entry.highlightSpans.map(({ kind, textSpan: { start, length } }) => ({
+      range: { start: document.positionAt(start), end: document.positionAt(start + length) },
+      kind: kind === 'writtenReference' ? 3 : 1, // Write or Text in the pinned HTML mode.
+    })));
+}
+
+export function scriptSignatureHelp(document, position) {
+  const help = serviceFor(document).getSignatureHelpItems(
+    document.uri, document.offsetAt(position), undefined,
+  );
+  if (!help) return null;
+  const display = typeScript().displayPartsToString;
+  return {
+    activeSignature: help.selectedItemIndex,
+    activeParameter: help.argumentIndex,
+    signatures: help.items.map(item => {
+      const parameters = item.parameters.map(parameter => ({
+        label: display(parameter.displayParts),
+        documentation: display(parameter.documentation),
+      }));
+      const args = parameters.map(p => p.label).join(display(item.separatorDisplayParts));
+      return {
+        label: display(item.prefixDisplayParts) + args + display(item.suffixDisplayParts),
+        parameters,
+      };
+    }),
   };
 }
 

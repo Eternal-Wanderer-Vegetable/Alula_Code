@@ -7,7 +7,8 @@ extension _LanguageServiceKeyProperties on _LanguageServiceKey {
   bool get stylesheet => family == WorkspaceLspFamily.stylesheet;
   bool get jsonLanguage => family == WorkspaceLspFamily.json;
   bool get markdown => family == WorkspaceLspFamily.markdown;
-  bool get supportsNativeDocumentLinks => html || stylesheet || markdown;
+  bool get supportsNativeDocumentLinks =>
+      html || stylesheet || jsonLanguage || markdown;
   String get label => switch (family) {
         WorkspaceLspFamily.standard => 'rust-analyzer',
         WorkspaceLspFamily.html => 'HTML',

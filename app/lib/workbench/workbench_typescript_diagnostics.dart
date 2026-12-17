@@ -40,8 +40,12 @@ final class _TypeScriptDiagnostics {
   void schedule(String root, {bool force = false}) {
     final bridge = _typescript._bridge;
     if (bridge == null || !_typescript._available) return;
+    // Resource undo may detach a file from its tab before the server has
+    // reconciled its old binding. Never schedule it against the old path.
     final documents = _workbench._allDocs
-        .where((doc) => _typescript._attached[doc.id]?.root == root)
+        .where((doc) =>
+            _typescript._attached[doc.id]?.root == root &&
+            _typescript._attached[doc.id]?.file == doc.path)
         .take(128)
         .toList();
     if (documents.isEmpty) return;

@@ -113,7 +113,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y binutils clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth xdotool
+          sudo apt-get install -y binutils clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev xvfb xauth xdotool
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Provide Windows ZIP extraction for Flutter setup
@@ -516,7 +516,7 @@ jobs:
           done
           sha256sum "${packages[@]}" > SHA256SUMS.txt
           title="Alula Code ${TAG#v}"
-          arm64_notes="Linux ARM64: alula-code-$TAG-linux-arm64.tar.gz is a native AArch64 build for Ubuntu 24.04. Extract the archive and run bundle/alula_app; the host needs GTK 3 runtime libraries."
+          arm64_notes="Linux ARM64: alula-code-$TAG-linux-arm64.tar.gz is a native AArch64 build for Ubuntu 24.04. Extract the archive and run bundle/alula_app; the host needs GTK 3 and libmpv runtime libraries."
           flags=(--generate-notes --notes "$arm64_notes")
           if [[ -f "../docs/releases/$TAG.md" ]]; then
             flags=(--notes-file "../docs/releases/$TAG.md")

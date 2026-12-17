@@ -112,8 +112,8 @@ void main() {
           'npm.code-workspace',
           jsonEncode({
             'folders': [
-              {'path': 'left'},
-              {'path': 'right'}
+              {'path': 'right'},
+              {'path': 'left'}
             ]
           }));
 
@@ -197,6 +197,14 @@ void main() {
       AlulaDoc document() =>
           tester.widget<RustTextInputField>(editor).inputWindow.document;
       await until(() => editable.evaluate().isNotEmpty, 'open source');
+      await until(() => commands.context['npm:showScriptExplorer'] == true,
+          'manifest discovery enables the hidden view');
+      final tree = find.byKey(const ValueKey('npm-script-tree'));
+      final header = find.byKey(const ValueKey('npm-tree-header'));
+      Finder node(String path) => find.byKey(ValueKey('npm-node-$path'));
+      expect(commands.isVisible('npm.focus'), isTrue);
+      expect(tree, findsNothing);
+      expect(header, findsNothing);
       await tester.showKeyboard(editable);
 
       for (final id in [
@@ -232,6 +240,18 @@ void main() {
         await execute('npm.runSelectedScript');
         expect(find.byType(AlertDialog), findsNothing);
         expect(inputFile.readAsBytesSync(), utf8.encode(disk(source)));
+        await execute('npm.focus');
+        await until(() => find.text('build app').evaluate().length == 2,
+            'restricted tree');
+        expect(find.byTooltip('脚本操作'), findsNothing);
+        await tester.tap(find.widgetWithText(ListTile, 'echo two'));
+        await until(
+            () =>
+                controller().text.contains('echo two') &&
+                controller().selection.extentOffset ==
+                    source.indexOf('"build app"'),
+            'restricted mode still navigates');
+        expect(find.byType(AlertDialog), findsNothing);
         return;
       }
       await until(() => find.textContaining('P11 调试').evaluate().isNotEmpty,
@@ -268,7 +288,53 @@ void main() {
       final request = commands.execute('npm.focus');
       await until(() => find.text('build app').evaluate().length == 2,
           'two workspace roots');
+      expect(await request, CommandExecutionStatus.executed);
+      expect(tree, findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(tester.getTopLeft(node(left.path)).dy,
+          lessThan(tester.getTopLeft(node(right.path)).dy));
+      await tester
+          .tap(find.descendant(of: header, matching: find.byTooltip('全部折叠')));
+      await tester.pump();
+      expect(find.text('build app'), findsNothing);
+      expect(node(other.path), findsNothing);
+      await execute('npm.focus');
+      expect(node(inputFile.path), findsNothing);
+      for (final file in [inputFile, other]) {
+        await tester.tap(node(file.parent.path));
+        await tester.pump();
+        expect(node(file.path), findsOneWidget);
+        await tester.tap(node(file.path));
+        await tester.pump();
+      }
       expect(find.text('echo test'), findsNWidgets(2));
+      final nested = Directory(p.join(right.path, 'apps', 'ui'))
+        ..createSync(recursive: true);
+      final hot = write(nested, 'package.json', '{"scripts":{"hot":"echo 3"}}');
+      await until(
+          () => find.text('echo 3').evaluate().isNotEmpty, 'watch create');
+      expect(tester.getTopLeft(node(other.path)).dy,
+          lessThan(tester.getTopLeft(node(hot.path)).dy));
+      expect(find.text('hot '), findsOneWidget);
+      expect(find.text('install '), findsOneWidget);
+      hot.writeAsStringSync('{"scripts":{"hot":"echo 44"}}');
+      await until(
+          () => find.text('echo 44').evaluate().isNotEmpty, 'watch change');
+      expect(find.text('echo 3'), findsNothing);
+      hot.deleteSync();
+      await until(() => node(hot.path).evaluate().isEmpty, 'watch delete');
+      await tester.showKeyboard(editable);
+      tester.testTextInput.updateEditingValue(controller().value.copyWith(
+          text: changed.replaceFirst('echo one', 'dirty script'),
+          selection: const TextSelection.collapsed(offset: 0)));
+      await tester.pump();
+      await until(() => find.text('dirty script').evaluate().isNotEmpty,
+          'dirty buffer wins');
+      expect(inputFile.readAsBytesSync(), utf8.encode(disk(source)));
+      await execute('editor.undo');
+      await until(() => find.text('echo one').evaluate().isNotEmpty,
+          'undo invalidates tree');
+      await execute('npm.refresh');
       final row = find.widgetWithText(ListTile, 'echo two');
       expect(row, findsOneWidget);
       await tester.tap(row);
@@ -278,7 +344,6 @@ void main() {
               controller().selection.extentOffset ==
                   source.indexOf('"build app"'),
           'navigate over emoji');
-      expect(await request, CommandExecutionStatus.executed);
       await tester.pumpAndSettle();
       final run = commands.execute('npm.runSelectedScript');
       await until(() => find.textContaining('P11 任务').evaluate().isNotEmpty,
@@ -291,6 +356,41 @@ void main() {
       expect(await run, CommandExecutionStatus.executed);
       expect(other.readAsBytesSync(),
           utf8.encode(disk(source.replaceFirst('one', 'two'))));
+      write(profile, 'settings.json', '{"npm.autoDetect":"off"}');
+      await until(() => find.text('npm.autoDetect 已关闭。').evaluate().isNotEmpty,
+          'disabling auto detection invalidates cached packages');
+      expect(commands.isVisible('npm.focus'), isTrue);
+      write(profile, 'settings.json',
+          '{"npm.scriptExplorerExclude":["^test\$"]}');
+      await until(() => find.text('build app').evaluate().length == 2,
+          'settings restore packages');
+      expect(find.text('echo test'), findsNothing);
+      other.deleteSync();
+      await until(() => find.text('build app').evaluate().length == 1,
+          'a single root shows manifests directly');
+      expect(node(left.path), findsNothing);
+      expect(node(inputFile.path), findsOneWidget);
+      final sorted = [
+        for (final name in ['z', 'a'])
+          write(Directory(p.join(left.path, name))..createSync(),
+              'package.json', disk(source)),
+      ];
+      await until(
+          () => sorted.every((file) => node(file.path).evaluate().isNotEmpty),
+          'single-root manifests appear');
+      expect(tester.getTopLeft(node(sorted.last.path)).dy,
+          lessThan(tester.getTopLeft(node(inputFile.path)).dy));
+      expect(tester.getTopLeft(node(inputFile.path)).dy,
+          lessThan(tester.getTopLeft(node(sorted.first.path)).dy));
+      for (final file in sorted) {
+        file.deleteSync();
+      }
+      inputFile.deleteSync();
+      await until(() => find.text('未找到脚本。').evaluate().isNotEmpty,
+          'removing every manifest clears the tree, ignoring node_modules');
+      expect(commands.isVisible('npm.focus'), isTrue);
+      expect(tree, findsOneWidget);
+      expect(header, findsOneWidget);
     });
   }
 }

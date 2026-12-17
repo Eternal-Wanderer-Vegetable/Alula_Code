@@ -150,10 +150,11 @@ class _SyntaxTextEditingController extends TextEditingController {
     required BuildContext context,
     TextStyle? style,
     required bool withComposing,
+    bool includeInlineGap = true,
   }) {
     final visible = _visibleTokens();
     final foldedRanges = _visibleFoldedRanges();
-    final configuredGap = inlineGap;
+    final configuredGap = includeInlineGap ? inlineGap : null;
     final gap = configuredGap?.layout.text == text ? configuredGap : null;
     final lensBreaks = text == _windowText && (!value.composing.isValid || value.composing.isCollapsed)
         ? codeLensBreaks
@@ -461,6 +462,8 @@ class RustTextInputField extends StatefulWidget {
     this.enableCodeFolding = false,
     this.languageId,
     this.preferStructuralFolds = true,
+    this.foldingProviderKey,
+    this.foldingMaximumRegions = 5000,
     this.semanticsLabel,
     this.contextMenuBuilder,
     this.onTap,
@@ -534,6 +537,9 @@ class RustTextInputField extends StatefulWidget {
   final bool enableCodeFolding;
   final String? languageId;
   final bool preferStructuralFolds;
+  /// The host supplies a session and resource identity only in automatic mode.
+  final Object? foldingProviderKey;
+  final int foldingMaximumRegions;
   final String? semanticsLabel;
   final EditableTextContextMenuBuilder? contextMenuBuilder;
   final VoidCallback? onTap;
@@ -644,6 +650,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   int _nextEditorTextDragToken = 1;
   static const double _mouseDragMaxScrollPixelsPerSecond = 3600;
   Timer? _foldSymbolsTimer;
+  int _foldGeneration = 0;
   int _scheduledFoldDocId = -1;
   int _scheduledFoldVersion = -1;
   int _foldSymbolsDocId = -1;
@@ -654,6 +661,23 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   int _reportedFoldDocId = -1;
   int _reportedFoldVersion = -1;
   List<EditorDocumentLineRange> _reportedFoldRanges = const [];
+
+  // A transient projection for a modal edit. Neither the IME value nor
+  // the authoritative document may receive provisional keystrokes.
+  ({String text, String source, int version, int start})? _replacementPreview;
+
+  void previewReplacements(String? text) {
+    if (!mounted || (text == null && _replacementPreview == null)) return;
+    final window = widget.inputWindow;
+    setState(() {
+      _replacementPreview = text == null ? null : (
+        text: text,
+        source: window.text,
+        version: window.version,
+        start: window.startUtf16,
+      );
+    });
+  }
 
   RustTextInputWindow? _symbolPreviewWindow;
   ScrollController? _symbolPreviewScroll;
@@ -1885,13 +1909,12 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     _documentColors.configure(widget.documentColorProvider);
     if (oldWidget.languageId != widget.languageId ||
         oldWidget.preferStructuralFolds != widget.preferStructuralFolds ||
+        oldWidget.foldingProviderKey != widget.foldingProviderKey ||
+        oldWidget.foldingMaximumRegions != widget.foldingMaximumRegions ||
         oldWidget.tabSize != widget.tabSize) {
-      _foldSymbolsTimer?.cancel();
-      _foldSymbolsTimer = null;
+      _cancelFoldRequest();
       _foldSymbolsDocId = -1;
       _foldSymbolsVersion = -1;
-      _scheduledFoldDocId = -1;
-      _scheduledFoldVersion = -1;
       _foldSymbols = const [];
       _collapsedFoldKeys.clear();
     }
@@ -1962,10 +1985,17 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     _syncFoldSymbols();
   }
 
+  void _cancelFoldRequest() {
+    _foldSymbolsTimer?.cancel();
+    _foldSymbolsTimer = null;
+    _scheduledFoldDocId = -1;
+    _scheduledFoldVersion = -1;
+    _foldGeneration++;
+  }
+
   void _syncFoldSymbols() {
     if (!widget.enableCodeFolding) {
-      _foldSymbolsTimer?.cancel();
-      _foldSymbolsTimer = null;
+      _cancelFoldRequest();
       _foldSymbols = const [];
       _foldSymbolsDocId = -1;
       _foldSymbolsVersion = -1;
@@ -1975,10 +2005,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     final document = widget.inputWindow.document;
     final version = widget.inputWindow.version;
     if (widget.inputWindow.pendingText != null || document.version != version) {
-      _foldSymbolsTimer?.cancel();
-      _foldSymbolsTimer = null;
-      _scheduledFoldDocId = -1;
-      _scheduledFoldVersion = -1;
+      _cancelFoldRequest();
       return;
     }
     if ((_foldSymbolsDocId == document.id && _foldSymbolsVersion == version) ||
@@ -1986,92 +2013,177 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             _scheduledFoldVersion == version)) {
       return;
     }
-    _foldSymbolsTimer?.cancel();
+    _cancelFoldRequest();
+    final generation = _foldGeneration;
     _scheduledFoldDocId = document.id;
     _scheduledFoldVersion = version;
     final language = widget.languageId;
     final structural = widget.preferStructuralFolds;
     final tabSize = widget.tabSize;
-    _foldSymbolsTimer = Timer(const Duration(milliseconds: 350), () {
+    final provider = widget.foldingProviderKey;
+    final limit = widget.foldingMaximumRegions;
+    bool current() =>
+        mounted &&
+        generation == _foldGeneration &&
+        widget.enableCodeFolding &&
+        widget.foldingProviderKey == provider &&
+        identical(widget.inputWindow.document, document) &&
+        widget.inputWindow.version == version &&
+        widget.inputWindow.pendingText == null &&
+        document.version == version;
+    _foldSymbolsTimer = Timer(const Duration(milliseconds: 350), () async {
       _foldSymbolsTimer = null;
-      _scheduledFoldDocId = -1;
-      _scheduledFoldVersion = -1;
-      if (!mounted ||
-          !widget.enableCodeFolding ||
-          widget.languageId != language ||
-          widget.preferStructuralFolds != structural ||
-          widget.tabSize != tabSize ||
-          widget.inputWindow.document.id != document.id ||
-          widget.inputWindow.version != version ||
-          widget.inputWindow.pendingText != null ||
-          document.version != version) {
-        return;
-      }
-      final result = structural ? document.core.lsp.symbols(document.id) : null;
-      if (!mounted ||
-          (result != null && result.version != version) ||
-          widget.inputWindow.document.id != document.id ||
-          widget.inputWindow.version != version ||
-          widget.inputWindow.pendingText != null ||
-          document.version != version) {
-        return;
-      }
-      final symbols = result != null
-          ? <EditorFoldSymbol>[
+      try {
+        if (!current()) return;
+        List<EditorFoldSymbol>? symbols;
+        if (provider != null) {
+          try {
+            final result = await document.core.lsp.foldingRanges(
+              document.id,
+              limit: limit,
+              isCurrent: current,
+            );
+            if (!current() || (result != null && result.version != version)) {
+              return;
+            }
+            // An empty provider result is authoritative. Only unavailable
+            // requests fall through to indentation and language markers.
+            if (result != null) {
+              symbols = [
+                for (final range in result.items)
+                  EditorFoldSymbol(
+                    kind: 'lsp:$version:${range.kind ?? 'range'}',
+                    name: '第 ${range.startLine + 1} 行',
+                    startUtf16: range.startUtf16,
+                    line: range.startLine + 1,
+                    endLine: range.endLine + 1,
+                  ),
+              ];
+            }
+          } on AlulaException catch (error) {
+            if (!current()) return;
+            debugPrint('Folding ranges: $error');
+          }
+        }
+        if (symbols == null && structural) {
+          final result = document.core.lsp.symbols(document.id);
+          if (result != null) {
+            if (result.version != version) return;
+            symbols = [
               for (final value in result.symbols)
                 if (EditorFoldSymbol.fromMap(value) case final symbol?) symbol,
-            ]
-          : language == null
-              ? const <EditorFoldSymbol>[]
-              : _configuredFoldSymbols(document, version, language, tabSize);
-      final validKeys = symbols.map((symbol) => symbol.key).toSet();
-      setState(() {
-        _foldSymbols = List.unmodifiable(symbols);
-        _foldSymbolsDocId = document.id;
-        _foldSymbolsVersion = version;
-        _collapsedFoldKeys.removeWhere((key) => !validKeys.contains(key));
-      });
+            ];
+          }
+        }
+        symbols ??= language == null
+            ? const []
+            : await _configuredFoldSymbols(document, version, language, tabSize);
+        if (!current()) return;
+        final folds = List<EditorFoldSymbol>.unmodifiable(symbols.take(limit));
+        final validKeys = folds.map((symbol) => symbol.key).toSet();
+        setState(() {
+          _foldSymbols = folds;
+          _foldSymbolsDocId = document.id;
+          _foldSymbolsVersion = version;
+          _collapsedFoldKeys.removeWhere((key) => !validKeys.contains(key));
+        });
+      } finally {
+        if (generation == _foldGeneration) _cancelFoldRequest();
+      }
     });
   }
 
-  List<EditorFoldSymbol> _configuredFoldSymbols(
+  Future<List<EditorFoldSymbol>> _configuredFoldSymbols(
     AlulaDoc document,
     int version,
     String language,
     int tabSize,
-  ) {
+  ) async {
+    const capacity = 2 * maxConfiguredLanguageLines;
+    final first = (_firstLineNumber - 129)
+        .clamp(0, math.max(0, _documentLineCount - capacity)).toInt();
+    final request = (
+      first: first,
+      end: math.min(first + capacity, _documentLineCount),
+      language: language,
+      tabSize: tabSize,
+    );
     try {
-      final rules = LanguageEditingRules.forLanguage(language).folding;
-      final first = _documentLineCount > maxConfiguredLanguageLines
-          ? (_firstLineNumber - 129).clamp(0, _documentLineCount - 1)
-          : 0;
-      final end =
-          (first + maxConfiguredLanguageLines).clamp(first, _documentLineCount);
-      final lines = readConfiguredLanguageLines(
-        document,
-        version,
-        first,
-        end,
-        allowClipped: true,
-      );
-      if (lines == null) return const [];
-      final plan = document.core.configuredLinePlan(
-        [for (final line in lines) classifyFolding(line.text, rules, tabSize)],
-        offSide: rules.offSide,
-      );
-      return [
-        for (final (start, end) in plan)
-          EditorFoldSymbol(
-            kind: 'indentation:$language',
-            name: lines[start].text.trim(),
-            startUtf16: lines[start].startUtf16,
-            line: first + start + 1,
-            endLine: first + end + 1,
-          ),
-      ];
+      if (_documentLineCount > 512 ||
+          widget.inputWindow.totalUtf16Length > maxDocReadRangeUtf16) {
+        return await readDocumentSnapshot(
+              document.id, version, request, _readFoldPages,
+            ) ?? const [];
+      }
+      return _readFoldPages(document, request);
     } on AlulaException {
       return const [];
     }
+  }
+
+  /// Keep the region stack across pages by giving Rust one compact plan.
+  /// Retain only offsets and short labels, never the pages' complete text.
+  static List<EditorFoldSymbol> _readFoldPages(
+    AlulaDoc document,
+    ({int first, int end, String language, int tabSize}) request,
+  ) {
+    final (:first, :end, :language, :tabSize) = request;
+    final version = document.version;
+    final watch = Stopwatch()..start();
+    final rules = LanguageEditingRules.forLanguage(language).folding;
+    final rows = <(int, int)>[];
+    final headers = <(int, String)>[];
+    const width = 2048;
+    var continuationBudget = 4 * maxDocReadRangeUtf16;
+    while (first + rows.length < end) {
+      if (watch.elapsedMilliseconds >= 1500) return const [];
+      final cursor = first + rows.length;
+      final page = document.readLines(
+        firstLine: cursor,
+        maxLines: math.min(end - cursor, maxDocReadRangeUtf16 ~/ width),
+        maxLineUtf16: width,
+      );
+      if (page.version != version || page.lines.isEmpty) return const [];
+      for (final line in page.lines) {
+        if (line.line != first + rows.length) return const [];
+        var text = line.text;
+        // A clipped whitespace-only prefix can still be a nonblank child.
+        if (text.length >= width - 1 && text.trim().isEmpty) {
+          final boundary = document.lineBoundary(line.startUtf16);
+          if (boundary.version != version) return const [];
+          final prefix = StringBuffer(text);
+          var start = line.endUtf16;
+          while (start < boundary.endUtf16) {
+            if (continuationBudget <= 0 || watch.elapsedMilliseconds >= 1500) {
+              return const [];
+            }
+            final more = document.readRange(start,
+                maxLenUtf16: math.min(width, boundary.endUtf16 - start));
+            if (more.version != version || more.endUtf16 <= start) return const [];
+            continuationBudget -= more.text.length;
+            prefix.write(more.text);
+            start = more.endUtf16;
+            if (more.text.trim().isNotEmpty) break;
+          }
+          text = prefix.toString();
+        }
+        final (column, flags) = classifyFolding(text, rules, tabSize);
+        rows.add((math.min(column, 409600), flags));
+        final name = text.trim();
+        headers.add((line.startUtf16, name.length <= 128 ? name : '第 ${line.line + 1} 行'));
+      }
+    }
+    final plan = document.core.configuredLinePlan(rows, offSide: rules.offSide);
+    return [
+      for (final (start, stop) in plan)
+        EditorFoldSymbol(
+          kind: 'indentation:$language',
+          name: headers[start].$2,
+          startUtf16: headers[start].$1,
+          line: first + start + 1,
+          endLine: first + stop + 1,
+        ),
+    ];
   }
 
   EditorFoldLayout _buildFoldLayout(String text) {
@@ -3632,8 +3744,17 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                       ? editorWidth
                       : editorUnwrappedTextWidth(
                           text: editingValue.text,
-                          textSpan: _controller.inlayGlyphs.isEmpty ? null
-                              : _controller.buildTextSpan(context: context, style: textStyle, withComposing: true),
+                          // Inlays (including CSS swatches) affect line width.
+                          // The gap already spans the viewport. Measuring it
+                          // here would grow that viewport on every frame.
+                          textSpan: _controller.inlayGlyphs.isEmpty
+                              ? null
+                              : _controller.buildTextSpan(
+                                  context: context,
+                                  style: textStyle,
+                                  withComposing: true,
+                                  includeInlineGap: false,
+                                ),
                           style: textStyle,
                           textScaler: textScaler,
                           textDirection: textDirection,
@@ -3752,6 +3873,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             underlineColor: theme.colorScheme.primary,
                           ),
                         ];
+                  final replacement = _replacementPreview;
                   final editorContent = Stack(
                     fit: StackFit.expand,
                     children: [
@@ -3877,6 +3999,34 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 padding: padding,
                                 scrollController: widget.scrollController,
                                 paintBackgrounds: false,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (replacement != null &&
+                          replacement.version == window.version &&
+                          replacement.start == window.startUtf16 &&
+                          replacement.source == editingValue.text)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: ColoredBox(
+                              color: theme.colorScheme.surface,
+                              child: ClipRect(
+                                child: Stack(children: [
+                                  Positioned(
+                                    top: padding.top -
+                                        editorScrollOffset(widget.scrollController),
+                                    left: padding.left,
+                                    right: padding.right,
+                                    child: Text(
+                                      replacement.text,
+                                      key: const ValueKey('emmet-wrap-preview'),
+                                      style: textStyle,
+                                      softWrap: widget.wordWrap,
+                                      strutStyle: gutterStrut,
+                                    ),
+                                  ),
+                                ]),
                               ),
                             ),
                           ),
@@ -4068,11 +4218,19 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             gap: _inlineOverlayRect,
                             gutter: gutterWidth,
                             origin: padding.left - editorScrollOffset(_horizontalScrollController),
+                            sourceStyle: textStyle,
+                            background: theme.colorScheme.surface,
                             style: textStyle.copyWith(
                               color: (textStyle.color ?? theme.colorScheme.onSurface)
                                   .withValues(alpha: 0.53),
                             ),
                           ),
+                        if (ghost.toolbar case final toolbar?)
+                          if (_caretRectInOverlay case final anchor?)
+                            CustomSingleChildLayout(
+                              delegate: _CaretOverlayPositionDelegate(anchor),
+                              child: toolbar,
+                            ),
                       ] else if (widget.caretOverlay case final overlay?)
                         if (_inlineOverlayRect case final rect?)
                           Positioned(

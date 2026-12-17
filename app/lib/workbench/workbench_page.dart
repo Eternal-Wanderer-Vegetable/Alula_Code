@@ -139,6 +139,7 @@ import 'command_history.dart';
 import 'tree_find.dart';
 import 'editor_completion_edit.dart';
 import 'editor_hover.dart';
+import 'markdown_media_hover.dart';
 import 'editor_signature_help.dart';
 import 'editor_suggest.dart';
 import 'editor_suggest_details.dart';
@@ -253,6 +254,7 @@ import 'window_chrome_configuration.dart';
 import 'zen_mode_settings.dart';
 import 'semantic_token_theme.dart';
 import 'workbench_colors.dart';
+import 'workbench_color_customizations.dart' show resolveWordHighlightColors;
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
@@ -268,6 +270,8 @@ part 'workbench_php_lint.dart';
 part 'workbench_markdown_insert.dart';
 part 'workbench_markdown_rename.dart';
 part 'workbench_document_links.dart';
+part 'workbench_word_highlights.dart';
+part 'workbench_smart_select.dart';
 part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
 part 'workbench_npm.dart';
@@ -549,6 +553,8 @@ class WorkbenchPage extends StatefulWidget {
     this.definitionRequest,
     this.referencesRequest,
     this.inlineSuggestionProvider,
+    this.inlineEditProvider,
+    this.inlineSuggestMode = 'subwordSmart',
     this.onInlineSuggestionAccepted,
     this.workspaceSymbolRequest,
     this.documentSymbolRequest,
@@ -625,6 +631,8 @@ class WorkbenchPage extends StatefulWidget {
   /// Optional override for deterministic reference-navigation tests.
   final ReferencesRequest? referencesRequest;
   final InlineSuggestionProvider? inlineSuggestionProvider;
+  final InlineEditProvider? inlineEditProvider;
+  final String inlineSuggestMode;
   final ValueChanged<InlineAcceptance>? onInlineSuggestionAccepted;
 
   /// Deterministic workspace-symbol provider fixture; production uses attached LSP.
@@ -1100,6 +1108,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   var _searchChangedPaths = <String, Set<String>>{};
   bool _searchUseExcludesAndIgnoreFiles = true;
   final Map<String, WorkspaceWatcher> _watchers = {};
+  late final _npmTree = _NpmTree(setState);
   final _configurationWatchers = <String, WorkspaceWatcher>{};
   final _pendingConfigurationPaths = <String>{};
   final _pendingExternalConfigurationPaths = <String>{};
@@ -1459,7 +1468,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final _hierarchyProviders = _registerHierarchyProviders();
   late final _formatters = _registerFormatters();
   late final _htmlEditing = _WorkbenchHtmlEditing(this);
+  late final _wordHighlights = _WorkbenchWordHighlights(this, () => setState(() {}));
+  _SmartSelection? _smartSelection;
   OpenDoc? _autoSaveFocusedDoc;
+  OpenDoc? _focusCodeActionEditor;
   ({
     OpenDoc document,
     String? uri,
@@ -1873,10 +1885,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         enablement: 'inlineSuggestionVisible && !editorReadonly');
     reg('editor.action.inlineSuggest.acceptNextWord', '编辑器', '接受内联建议的下一个词',
         () async => _acceptInline(InlineAcceptKind.word),
-        enablement: 'inlineSuggestionVisible && !editorReadonly');
+        enablement: 'inlineSuggestionVisible && !inlineEditVisible && !editorReadonly');
     reg('editor.action.inlineSuggest.acceptNextLine', '编辑器', '接受内联建议的下一行',
         () async => _acceptInline(InlineAcceptKind.line),
-        enablement: 'inlineSuggestionVisible && !editorReadonly');
+        enablement: 'inlineSuggestionVisible && !inlineEditVisible && !editorReadonly');
     reg('editor.action.inlineSuggest.trigger', '编辑器', '触发内联建议',
         _triggerInline, enablement: 'editorActive && !editorReadonly');
     reg('editor.action.inlineSuggest.showNext', '编辑器', '显示下一条内联建议',
@@ -1885,6 +1897,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () async => _cycleInline(-1), enablement: 'inlineSuggestionVisible && !editorReadonly');
     reg('editor.action.inlineSuggest.hide', '编辑器', '隐藏内联建议',
         () async => _cancelInline(), enablement: 'inlineSuggestionVisible');
+    reg('editor.action.inlineSuggest.jump', '编辑器', '跳转到内联编辑',
+        () async => _jumpInline(), enablement: 'inlineEditVisible && !editorReadonly');
+    reg('editor.action.inlineSuggest.showToolbar', '编辑器', '打开内联建议工具栏',
+        () async => _showInlineToolbar(), enablement: 'inlineToolbarAvailable');
+    reg('editor.action.inlineSuggest.toggleAlwaysShowToolbar', '编辑器', '始终显示内联建议工具栏',
+        _toggleInlineToolbar);
     _registerReferenceCommands();
     _registerHierarchyViewCommands();
     _registerNpmCommands();
@@ -4047,6 +4065,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         '编辑器',
         title,
         () => _showCodeActions(only: kind, title: title),
+        runWithArguments: kind == 'source'
+            ? (arguments) async {
+                final requested = switch (arguments) {
+                  {'kind': final String value} => value,
+                  _ => kind,
+                };
+                if (SaveCodeActionKinds.contains('source', requested)) {
+                  await _showCodeActions(only: requested, title: title);
+                }
+              }
+            : null,
         enablement: kind == 'source' || kind == 'source.organizeImports'
             ? 'editorHasSourceCodeActionsProvider && !editorReadonly'
             : 'editorHasCodeActionsProvider && !editorReadonly',
@@ -4399,6 +4428,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('editor.selectAllOccurrences', '编辑器', '选择所有匹配项',
         () async => _selectAllOccurrences(),
         shortcut: 'Ctrl+Shift+L', enablement: 'editorTextFocus');
+    reg('editor.action.smartSelect.expand', '编辑器', '扩大选区',
+        () => _moveSmartSelection(forward: true), enablement: 'editorActive');
+    reg('editor.action.smartSelect.shrink', '编辑器', '缩小选区',
+        () => _moveSmartSelection(forward: false), enablement: 'editorActive');
+    reg('editor.action.smartSelect.grow', '编辑器', '扩大选区',
+        () => _moveSmartSelection(forward: true),
+        enablement: 'editorActive', showInPalette: false);
     reg('editor.wordPartLeft', '编辑器', '向左移动子词',
         () async => _moveWordPart(left: true),
         enablement: 'editorTextFocus');
@@ -6313,7 +6349,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncCommandContext() {
+    if (_npmTree.visible && !_disposing) _checkNpmBuffers();
+    if (_smartSelection?.current() == false) _smartSelection = null;
     _scheduleLanguageDetection(_active);
+    final previous = _focusCodeActionEditor;
+    if (!identical(previous, _active)) {
+      _focusCodeActionEditor = _active;
+      if (previous != null && previous._shared.pendingSave == null) {
+        final request = previous._shared.saveParticipantCancellation;
+        if (request != null && !request.isCompleted) request.complete();
+      }
+      _triggerFocusCodeActions();
+    }
     final pickerOwnerCurrent = _breadcrumbPickerOwnerCurrent;
     if (pickerOwnerCurrent != null && !pickerOwnerCurrent()) {
       final cancel = _breadcrumbs.cancelPicker;
@@ -6539,7 +6586,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _onMainWindowFocusChanged(bool focused) {
     if (_disposing) return;
     _mainNativeFocusGeneration++;
+    final changed = _mainWindowFocused != focused;
     _mainWindowFocused = focused;
+    if (changed) _triggerFocusCodeActions();
     _systemWideKeybindings?.setWindowFocused(null, focused);
     if (focused) unawaited(_refreshWorkspaceTrust());
     if (mounted) {
@@ -6961,6 +7010,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         '选择(&&S)',
         [
           action('全选(&&S)', 'editor.action.selectAll'),
+          action('扩大选区(&&E)', 'editor.action.smartSelect.expand'),
+          action('缩小选区(&&H)', 'editor.action.smartSelect.shrink'),
           separator,
           for (final (label, id) in const [
             ('向上复制行(&&C)', 'editor.action.copyLinesUpAction'),
@@ -7958,6 +8009,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final previousFocus = restoreFocus ?? QuickInput.externalFocus();
     final source = _active;
     final root = _workspaceRoot;
+    final markdownKey = (path: root ?? '', family: WorkspaceLspFamily.markdown);
     final core = _core;
     final workspaceGeneration = _quickOpenWorkspaceGeneration;
     bool workspaceIsCurrent() =>
@@ -7980,6 +8032,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       Future<List<_WorkspaceSymbolCandidate>?> request,
       Set<String> decodedOverlayPaths,
       _LocationVersions typeScriptVersions,
+      _WorkspaceLanguageSession? markdown,
       Completer<void> pending,
     ) async {
       final symbols = await request;
@@ -8071,10 +8124,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final path = _pathFromFileUri(symbol['uri'] as String);
         if (path == null) return;
         final key = symbol['typeScriptProvider'];
+        final fromMarkdown =
+            markdown != null && identical(provider, markdown.requestDoc);
         bool canOpen() =>
             workspaceIsCurrent() &&
             requestGeneration == generation &&
             (!inBackground || !closed) &&
+            (!fromMarkdown ||
+                (identical(_languageSessions[markdownKey], markdown) &&
+                    _locationTargetIsCurrent(path, typeScriptVersions))) &&
             (key is! _TypeScriptNavigationKey ||
                 (_typescript.navigationKeyIsCurrent(key) &&
                     _locationTargetIsCurrent(path, typeScriptVersions)));
@@ -8140,6 +8198,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           // decoded buffer, so only results from disk need this translation.
           final diskOptions = target.savedFileOptions;
           final countsBom =
+              !fromMarkdown &&
               symbol['countsDiskBom'] != false &&
               !decodedOverlayPaths.contains(_canonicalPath(path)) &&
               diskOptions.encoding == TextEncoding.utf8 &&
@@ -8237,6 +8296,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             if (session.ready) session.requestDoc,
         ];
         final typeScriptDocuments = _typescript.workspaceSymbolDocuments(source);
+        final markdown = _languageSessions[markdownKey];
         if (core == null ||
             (requestOverride == null
                 ? providers.isEmpty && typeScriptDocuments.isEmpty
@@ -8331,7 +8391,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           requestGeneration,
           collect(),
           decodedOverlayPaths,
-          typeScriptDocuments.isEmpty ? const {} : _locationTargetVersions(),
+          typeScriptDocuments.isEmpty && markdown == null
+              ? const {}
+              : _locationTargetVersions(),
+          markdown,
           pending,
         );
       },
@@ -14575,17 +14638,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (mounted) setState(() => _statusDetail = '已在文档末尾插入换行');
   }
 
-  void _goToConfiguredBracket({bool select = false}) {
+  int _bracketGeneration = 0;
+
+  Future<void> _goToConfiguredBracket({bool select = false}) async {
+    final generation = ++_bracketGeneration;
     final doc = _active;
     if (doc == null || doc.inputWindow.hasComposition) return;
     final rules = _languageEditingRules(doc);
     if (rules.brackets.isEmpty) return;
     _flushInput(doc);
-    final caret = doc.selection.start;
-    final inspection = doc.doc.inspectEditing(
-      rules: rules.inspectionRules(matchBrackets: true),
-      bracketOffset: caret,
-    );
+    final selectionBefore = doc.selection;
+    final caret = selectionBefore.start;
+    final request = (rules: rules.inspectionRules(matchBrackets: true), offset: caret);
+    final version = doc.doc.version;
+    final uri = doc.uri;
+    final language = _documentLanguage(doc);
+    final inspection = doc.inputWindow.totalUtf16Length > maxDocReadRangeUtf16
+        ? await readDocumentSnapshot(doc.id, version, request, _inspectBracket)
+        : _inspectBracket(doc.doc, request);
+    if (!mounted || _disposing || generation != _bracketGeneration ||
+        !identical(_active, doc) || doc._shared.closed ||
+        doc.doc.version != version || doc.uri != uri ||
+        _documentLanguage(doc) != language || doc.selection != selectionBefore ||
+        doc.inputWindow.pendingText != null || doc.inputWindow.hasComposition) {
+      return;
+    }
     final match = inspection?['matchingBrackets'];
     if (match is! Map<String, Object?>) return;
     final open = (match['open'] as List).cast<int>();
@@ -14597,8 +14674,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             extentOffset: onClose ? open.first : close.last,
           )
         : TextSelection.collapsed(offset: onClose ? open.first : close.first);
-    _setDocSelections(doc, [selection]);
+    if (select && (selection.start < doc.inputWindow.startUtf16 ||
+        selection.end > doc.inputWindow.endUtf16)) {
+      _setCrossWindowDragSelection(doc, selection, started: true);
+    } else {
+      _setDocSelections(doc, [selection]);
+    }
   }
+
+  static Map<String, Object?>? _inspectBracket(
+    AlulaDoc doc,
+    ({Map<String, Object?> rules, int offset}) request,
+  ) => doc.inspectEditing(rules: request.rules, bracketOffset: request.offset);
 
   Future<void> _toggleLineComment() async {
     final doc = _active;
@@ -19028,6 +19115,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ops.isEmpty ? 0 : _refreshSiblingViews(doc, ops);
     if (isActiveOfFocused && !_disposing && mounted) {
       _signatureHelpAfterInput(doc, delta);
+      if (ops.isEmpty) _wordHighlights.refresh(doc, repaint: true);
       _syncCommandContext();
     }
     if (ops.isNotEmpty) {
@@ -19054,7 +19142,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     if (isActiveOfFocused && mounted && !_disposing) {
       _suggestAfterInput(doc, delta);
-      if (widget.inlineSuggestionProvider != null && ops.isNotEmpty &&
+      if (_hasInlineProvider(doc) && ops.isNotEmpty &&
           delta.composingWindow == null && !_applyingSuggestion) {
         unawaited(_triggerInline(explicit: false));
       }
@@ -19069,19 +19157,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     int version,
     int offset,
     String text,
-    int caretOffset,
-  ) {
-    final forward = [TextOp.insert(offset, text)];
+    int caretOffset, {
+    bool useActivePositions = false,
+  }) {
+    final active = {
+      doc.selection.extentOffset,
+      for (final selection in doc.additionalSelections) selection.extentOffset,
+    };
+    final positions = useActivePositions && active.contains(offset) ? active : {offset};
+    final sorted = positions.toList()..sort();
+    final forward = [for (final at in sorted.reversed) TextOp.insert(at, text)];
     doc.doc.applyWith(version, forward);
-    final caret = offset + caretOffset;
+    final mapped = {
+      for (var i = 0; i < sorted.length; i++)
+        sorted[i]: sorted[i] + i * text.length + caretOffset,
+    };
+    final caret = mapped[positions.first]!;
     _recordDocumentOperations(
       doc,
       forward: forward,
-      inverse: [TextOp.delete(offset, text.length)],
+      inverse: [for (final at in sorted) TextOp.delete(at, text.length)],
       beforeCaret: offset,
       afterCaret: caret,
       coalesce: true,
     );
+    doc.columnSelection = null;
+    doc.additionalSelections = List.unmodifiable([
+      for (final at in positions.skip(1)) TextSelection.collapsed(offset: mapped[at]!),
+    ]);
     doc.replaceInputWindow(caret);
     _refreshSiblingViews(doc, forward);
     _dismissSuggestions();
@@ -19155,11 +19258,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<bool> reviewWorkspaceEdit(
     WorkspaceEdit edit, {
     bool linkedUndo = false,
+    bool requireAllEdits = false,
     bool Function()? isCurrent,
     List<WorkspaceResourceEdit> afterTextOperations = const [],
     String? title,
   }) async {
-    if (edit.hasResourceChanges) {
+    // A refactor creating one new document can preview its text against an
+    // empty snapshot. Keep the create and all dependent edits indivisible.
+    final create = requireAllEdits
+        ? edit.orderedChanges.whereType<WorkspaceResourceEdit>().singleOrNull
+        : null;
+    if (edit.hasResourceChanges &&
+        (create?.operation != WorkspaceResourceOperation.create ||
+            create!.overwrite || create.ignoreIfExists)) {
       return _reviewWorkspaceResourceEdit(edit, isCurrent: isCurrent);
     }
     final core = _core;
@@ -19179,6 +19290,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final path = _pathFromFileUri(change.uri);
         if (path == null) {
           throw WorkspaceEditException('无法加载工作区资源：${change.uri}');
+        }
+        if (change.uri == create?.uri) {
+          if (FileSystemEntity.typeSync(path, followLinks: false) != FileSystemEntityType.notFound ||
+              _findOpenDocumentByPath(path) != null) {
+            throw WorkspaceEditException('目标已存在：$path');
+          }
+          targets[change.uri] = (
+            path: path,
+            snapshot: WorkspaceDocumentSnapshot(
+              id: -targets.length - 1,
+              uri: change.uri,
+              version: 0,
+              text: '',
+              isOpen: false,
+            ),
+            disk: null,
+          );
+          continue;
         }
         final physicalPath = File(path).resolveSymbolicLinksSync();
         if (!paths.add(_canonicalPath(physicalPath))) {
@@ -19243,7 +19372,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final generation = _quickOpenWorkspaceGeneration;
     return showBulkEditPreview(
       context: context,
-      edit: edit,
+      edit: create == null ? edit : WorkspaceEdit(edit.documents),
       title: title ?? '应用工作区编辑',
       applyWithoutChangesLabel: afterTextOperations.isEmpty ? null : '仅移动文件',
       snapshots: targets.values
@@ -19255,6 +19384,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _quickOpenWorkspaceGeneration != generation ||
             isCurrent?.call() == false) {
           return false;
+        }
+        if (requireAllEdits &&
+            selectedEdit.documents.expand((doc) => doc.edits).length !=
+                edit.documents.expand((doc) => doc.edits).length) {
+          return false;
+        }
+        if (create != null) {
+          for (final target in targets.values) {
+            if (target.disk case final disk?) {
+              if (_findOpenDocumentByPath(target.path) != null ||
+                  !isSameExplorerImportTarget(disk.stamp, FileStat.statSync(target.path))) {
+                return false;
+              }
+            }
+          }
+          return _reviewWorkspaceResourceEdit(edit, isCurrent: isCurrent, confirm: false);
         }
         if (afterTextOperations.isNotEmpty) {
           return _reviewWorkspaceResourceEdit(
@@ -19411,6 +19556,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     return _applyWorkspaceResourceEdit(core, edit, roots.paths, generation);
   }
+
+  /// Tests can race another native view against this synchronous transaction.
+  @visibleForTesting
+  ValueChanged<int>? debugAfterResourceCommit;
 
   bool _applyWorkspaceResourceEdit(
     AlulaCore core,
@@ -19683,6 +19832,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ];
       core.workspace.resourceEditAction(id, ResourceEditAction.commit);
       committedFiles = true;
+      assert(() {
+        debugAfterResourceCommit?.call(id!);
+        return true;
+      }());
       final result = textChanges.isEmpty
           ? null
           : core.applyWorkspaceEdit(textChanges);
@@ -19744,7 +19897,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           rollbackError = recovery.detail;
         }
       }
+      // A second window may have written to the same native buffer after
+      // planning. Roll back only the files and show the winning draft.
+      if (!committedText &&
+          error is AlulaException &&
+          error.code == 'VersionMismatch') {
+        for (final buffer in touched) {
+          final open = buffer.open!;
+          if (buffer.ops.isEmpty || open.inputWindow.pendingText != null) {
+            continue;
+          }
+          final latest = open.doc.readRange(0, maxLenUtf16: 2);
+          if (latest.version == open.inputWindow.version) continue;
+          final selection = open.selection;
+          open.replaceInputWindow(selection.extentOffset, selection: selection);
+          _refreshSiblingViews(open, const []);
+          _updateDirty(open);
+          _scheduleSyntaxRefresh(open.id);
+        }
+      }
       final description = switch (error) {
+        AlulaException(code: 'VersionMismatch') => '文档版本已变化，请重新发起编辑',
         WorkspaceEditException(:final message) => message,
         AlulaException(:final detail) => detail,
         _ => error.toString(),
@@ -20967,6 +21140,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _scheduleStateSave();
     }
     if (wasTrusted != trusted) {
+      _invalidateNpmTree();
       if (!trusted) {
         _shutdownLspWorkspace();
         setState(() => _replaceDiagnostics(const [], resetNavigation: true));
@@ -23538,6 +23712,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != null) {
       _refreshFileAssociations(previous.configuration, settings.configuration);
     }
+    _invalidateNpmTree();
     _typescript.refresh();
     _configureHtmlDocuments();
     _configureStylesheetDocuments();
@@ -30388,7 +30563,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'rust' => WorkspaceLspFamily.standard,
       'html' || 'handlebars' => WorkspaceLspFamily.html,
       'css' || 'scss' || 'less' => WorkspaceLspFamily.stylesheet,
-      'json' || 'jsonc' => WorkspaceLspFamily.json,
+      'json' || 'jsonc' || 'snippets' => WorkspaceLspFamily.json,
       'php' => WorkspaceLspFamily.php,
       'markdown' || 'prompt' || 'instructions' || 'chatagent' || 'skill' =>
         WorkspaceLspFamily.markdown,
@@ -30762,10 +30937,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
         ownerDocumentIds: _diagnosticOwnerDocumentIds(),
         limit: showRows ? _problemsWorkspacePageSize : 1,
+        tableMode: showRows ? _problemsTableMode : null,
+        comparePaths: compareProblemPaths,
         knownSnapshot: showRows && previous?.page == null
             ? null
             : previous?.snapshot,
       );
+      if (page['status'] == 'stale') return previous;
       if (page['status'] == 'unchanged') {
         if (previous == null || showRows || previous.page == null) {
           return previous;
@@ -30849,6 +31027,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (openResources.contains(uri)) continue;
       (byResource[uri] ??= []).add({
         ...entry['diagnostic'] as Map<String, Object?>,
+        if (entry['resourceSeverity'] != null)
+          '_resourceSeverity': entry['resourceSeverity'],
         'file': p.basename(path),
         '_resourceUri': uri,
         '_resourcePath': path,
@@ -30908,6 +31088,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             openVersions: openVersions,
             ownerDocumentIds: ownerDocumentIds,
             limit: _problemsWorkspacePageSize,
+            tableMode: _problemsTableMode,
+            comparePaths: compareProblemPaths,
             cursor: cursor,
           );
           if (response['status'] != 'page' ||
@@ -32973,8 +33155,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   String? _associatedDocumentLanguage(OpenDoc doc, {bool checkFirstLine = true}) {
     final catalog = BundledLanguageAssociations.instance;
-    final association =
-        _configuredDocumentLanguage(doc) ?? catalog.byPath(doc.path ?? doc.name);
+    final path = doc.path;
+    final association = _configuredDocumentLanguage(doc) ??
+        (path != null && _isUserSnippetFile(path)
+            ? 'snippets'
+            : catalog.byPath(path ?? doc.name));
     if (association != null || !checkFirstLine) return association;
     return catalog.byFirstLine(
       doc.doc.readRange(0, maxLenUtf16: editorLanguageFirstLineLimit).text,
@@ -34993,26 +35178,72 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _triggerFocusCodeActions() {
+    final doc = _active;
+    if (doc == null || _disposing || doc._shared.closed) return;
+    final generation = _quickOpenWorkspaceGeneration;
+    final path = doc.path;
+    final version = doc.doc.version;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        identical(_active, doc) &&
+        _quickOpenWorkspaceGeneration == generation &&
+        doc.path == path &&
+        doc._shared.pendingSave == null &&
+        _canAutoSave(doc, EditorSaveReason.afterDelay, requireDirty: false) &&
+        _languageEditingSetting(doc, 'editor.codeActions.triggerOnFocusChange') ==
+            true;
+    // Editor activation can occur during a build. Let it complete before
+    // starting provider work, and drop superseded activations.
+    unawaited(Future<void>.microtask(() async {
+      if (!current() ||
+          doc.doc.version != version ||
+          doc._shared.saveParticipantCancellation != null) {
+        return;
+      }
+      final actions = SaveCodeActionKinds.onFocusChange(
+        _languageEditingSetting(doc, 'editor.codeActionsOnSave'),
+      );
+      if (actions.requested.isEmpty) return;
+      try {
+        final result = await _runSaveParticipants(
+          doc,
+          EditorSaveReason.afterDelay,
+          canSave: current,
+          focusActions: actions,
+        );
+        if (current() && result.warning != null) {
+          setState(() => _statusDetail = result.warning!);
+        }
+      } on AlulaException catch (error) {
+        if (current()) setState(() => _statusDetail = '焦点切换时代码操作失败：${error.detail}');
+      }
+    }));
+  }
+
   Future<({bool proceed, String? warning})> _runSaveParticipants(
     OpenDoc doc,
     EditorSaveReason reason, {
     required bool Function() canSave,
+    SaveCodeActionKinds? focusActions,
   }) async {
-    final trimWhitespace =
-        _languageEditingSetting(doc, 'files.trimTrailingWhitespace') == true &&
+    final trimWhitespace = focusActions == null &&
+        _languageEditingSetting(doc, 'files.trimTrailingWhitespace') == true;
+    final trimInStrings =
         _languageEditingSetting(
               doc,
               'files.trimTrailingWhitespaceInRegexAndStrings',
             ) !=
             false;
-    final insertFinal =
+    final insertFinal = focusActions == null &&
         _languageEditingSetting(doc, 'files.insertFinalNewline') == true;
-    final trimFinal =
+    final trimFinal = focusActions == null &&
         _languageEditingSetting(doc, 'files.trimFinalNewlines') == true;
     final formatOnSave =
         reason != EditorSaveReason.afterDelay &&
         _languageEditingSetting(doc, 'editor.formatOnSave') == true;
-    final actions = SaveCodeActionKinds(
+    final actions = focusActions ?? SaveCodeActionKinds(
       _languageEditingSetting(doc, 'editor.codeActionsOnSave'),
       reason,
     );
@@ -35043,9 +35274,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Future<T?> within<T>(Future<T?> result) =>
         Future.any([result, cancel.future.then<T?>((_) => null)]);
 
-    void applyText(String text, String before) {
+    void applyText(String text, String before, {List<TextOp>? operations}) {
       if (text == before || !stillSameDocument()) return;
-      final edits = diffToOps(before, text);
+      final edits = operations ?? diffToOps(before, text);
       final selections = [
         for (final caret in doc.selectionSet)
           caret.copyWith(
@@ -35083,28 +35314,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       if (trimWhitespace) {
         final before = doc.text;
-        if (reason == EditorSaveReason.afterDelay) {
-          final protected = {
-            for (final selection in doc.selectionSet)
-              doc.doc.lineBoundary(selection.extentOffset).startUtf16,
-          };
-          var start = 0;
-          final lines = <String>[];
-          for (final line in before.split('\n')) {
-            lines.add(
-              protected.contains(start)
-                  ? line
-                  : line.replaceFirst(RegExp(r'[ \t]+$'), ''),
-            );
-            start += line.length + 1;
-          }
-          applyText(lines.join('\n'), before);
-        } else {
-          applyText(
-            before.replaceAll(RegExp(r'[ \t]+$', multiLine: true), ''),
-            before,
-          );
-        }
+        final trimmed = trimSaveWhitespace(
+          before,
+          trimInStrings: trimInStrings,
+          tokens: trimInStrings ? const [] : _currentEditorSyntax(doc) ?? const [],
+          cursors: reason == EditorSaveReason.afterDelay
+              ? doc.selectionSet.map((selection) => selection.extentOffset)
+              : const [],
+        );
+        applyText(trimmed.text, before, operations: trimmed.operations);
       }
 
       final nativeKinds = <String>{};
@@ -35325,7 +35543,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } finally {
       timeout.cancel();
       if (!cancel.isCompleted) cancel.complete();
-      doc._shared.saveParticipantCancellation = null;
+      if (identical(doc._shared.saveParticipantCancellation, cancel)) {
+        doc._shared.saveParticipantCancellation = null;
+      }
     }
   }
 
@@ -35356,6 +35576,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
     if (!canSave() || doc._shared.pendingSave != null) return false;
+    final focusRequest = doc._shared.saveParticipantCancellation;
+    if (focusRequest != null && !focusRequest.isCompleted) focusRequest.complete();
     for (final view in _viewsOf(doc).toList(growable: false)) {
       _flushInput(view, commitComposition: true);
     }
@@ -37419,6 +37641,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return KeyEventResult.handled;
         }
         if (!activeHasComposition && identical(_inline?.doc, doc)) {
+          if (!ctrl && !meta && !alt && _inlineToolbarKey(key, shift)) {
+            return KeyEventResult.handled;
+          }
           if (!ctrl && !meta && !alt && key == LogicalKeyboardKey.tab &&
               _commands.context['editorTabMovesFocus'] == true) {
             return KeyEventResult.ignored;
@@ -37993,6 +38218,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       operation.redoLineEnding = active.fileOptions.lineEnding.id;
       active.undoStack.takeOperationUndo();
       _restoreFileOptionsFromUndo(active, operation);
+      if (_jsxTagCursors[operation] case final cursors?) {
+        active.additionalSelections = cursors.before;
+      }
       active.replaceInputWindow(operation.caret);
       if (operations.isNotEmpty) _refreshSiblingViews(active, operations);
       _finishHistoryChange(active, '已撤销');
@@ -38039,6 +38267,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final operations = _applyHistoryBatches(active, operation.forwardBatches);
       active.undoStack.takeOperationRedo();
       _restoreRedoFileOptions(active, operation);
+      if (_jsxTagCursors[operation] case final cursors?) {
+        active.additionalSelections = cursors.after;
+      }
       active.replaceInputWindow(operation.redoCaret);
       if (operations.isNotEmpty) _refreshSiblingViews(active, operations);
       _finishHistoryChange(active, '已重做');
@@ -39605,6 +39836,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       selectors: [
         LanguageDocumentSelector(languageId: 'json', scheme: 'file'),
         LanguageDocumentSelector(languageId: 'jsonc', scheme: 'file'),
+        LanguageDocumentSelector(languageId: 'snippets', scheme: 'file'),
       ],
       supportsSelection: true,
       requiresTrust: true,
@@ -40149,6 +40381,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       },
       execute: (item, cancelled) async {
         try {
+          if (item.command?['command'] == 'rust-analyzer.showReferences') {
+            if (current() && identical(_active, doc)) {
+              final arguments = item.command?['arguments'];
+              if (arguments is List<Object?>) {
+                await _showSuppliedReferences(arguments, lensVersion: version);
+              }
+            }
+            return;
+          }
           final result = await request(
             CodeLensOperation.execute,
             cancelled,
@@ -40994,9 +41235,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           status('代码操作目标已变化，请重新请求');
           return;
         }
-        if (edit.orderedChanges.isNotEmpty) {
+        if (edit.hasResourceChanges ||
+            edit.documents.any((document) => document.edits.isNotEmpty)) {
           applied = await reviewWorkspaceEdit(edit, isCurrent: current);
           if (!applied || !sameEditor()) return;
+        } else if (command == null) {
+          status('没有需要应用的编辑');
+          return;
         }
       }
       if (command != null) {
@@ -41064,8 +41309,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (isCurrent()) setState(() => _statusDetail = message);
     }
 
+    final moving = action.refactor?.action == 'Move to file';
+    final destination = moving
+        ? await _typescript.pickMoveTarget(source, owner, request, versions, current)
+        : null;
+    if (moving && destination == null) return;
+    bool canApply() => current() && (destination == null || destination.current());
     final result = await _typescript.resolveCodeAction(
-      source, action, request.selection, request.version, versions, current,
+      source, action, request.selection, request.version, versions, canApply,
+      target: destination,
     );
     if (!current()) return;
     if (result == null) {
@@ -41132,7 +41384,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final applied = await reviewWorkspaceEdit(
       edit,
       linkedUndo: true,
-      isCurrent: current,
+      requireAllEdits: moving,
+      title: moving ? '移动到文件（需应用全部更改）' : null,
+      isCurrent: canApply,
     );
     if (!applied || !mounted || _disposing) return;
     if (namedSelection != null) {
@@ -41170,6 +41424,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   ({int start, int end})? _renameIdentifierAt(OpenDoc source, int offset) {
+    if (source._shared.lspRoot?.html == true) {
+      // HTML advertises rename without prepareRename. Its word pattern
+      // includes the hyphen in custom elements such as <my-card>.
+      final word = configuredDocumentWord(
+        source.doc,
+        _languageEditingRules(source),
+        offset,
+      );
+      return word == null ? null : (start: word.start, end: word.end);
+    }
     final line = source.doc.lineBoundary(offset);
     final text = _readDocumentRange(source, line.startUtf16, line.endUtf16);
     final column = offset - line.startUtf16;
@@ -41329,7 +41593,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           edit.orderedChanges.isEmpty ||
           (!edit.hasResourceChanges &&
               edit.documents.every((doc) => doc.edits.isEmpty))) {
-        status('语言服务未返回改名变更');
+        status(source._shared.lspRoot?.stylesheet == true
+            ? '语言服务未返回改名变更，请检查同一作用域是否已有该名称，或符号前缀是否改变'
+            : '语言服务未返回改名变更');
         return;
       }
 
@@ -43558,6 +43824,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ? range
               : fallback(),
           result.contents,
+          media: doc._shared.lspRoot?.markdown == true
+              ? markdownMediaHover(
+                  result.contents,
+                  roots: _workspaceRoots.paths.toList(growable: false),
+                  canRead: () => current() && _languageServicesTrusted,
+                )
+              : null,
         ),
       ];
     }
@@ -45382,6 +45655,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _attachWorkspaceWatcher() {
+    _invalidateNpmTree(rootsChanged: true);
     _attachConfigurationWatchers();
     final roots = _workspaceRoots.paths;
     final stopping = [
@@ -45478,6 +45752,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _invalidateSearchChanges();
     }
     await _checkExternalChanges(affects: changes.affects);
+    if (mounted && !_disposing && changes.mayAffectFileName('package.json')) {
+      _invalidateNpmTree();
+    }
     _typescript._diagnostics.schedule(root, force: true);
     if (mounted && !_disposing && _workspaceRoots.paths.contains(root)) {
       _refreshMarkdownLinks();
@@ -46737,6 +47014,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _wordHighlights.close();
+    _npmTree.dispose();
     _cancelInline(repaint: false);
     _discardWorkspaceResourceHistory((_) => true);
     _dismissSuggestions();
@@ -47207,6 +47486,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
 
+    _wordHighlights.refresh(_active);
     final fileIconThemeId = _effectiveFileIconThemeId;
     final previousColors = WorkbenchColors.of(context);
     final settings = _currentExplorerSettings.colorThemes;
@@ -50691,6 +50971,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         visualDensity: VisualDensity.compact,
                       ),
                     ),
+                  if (_npmTree.discovered && constraints.maxWidth >= 190)
+                    SizedBox(
+                      width: 28,
+                      height: 32,
+                      child: IconButton(
+                        key: const ValueKey('explorer-npm-toggle'),
+                        tooltip: _npmTree.visible ? '隐藏 NPM 脚本' : '显示 NPM 脚本',
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.integration_instructions_outlined, size: 16),
+                        onPressed: _npmTree.visible ? _hideNpmTree : () => _runCommand('npm.focus'),
+                      ),
+                    ),
                   SizedBox(
                     height: 32,
                     child: IconButton(
@@ -50758,6 +51050,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ]),
                   ),
           ),
+          if (_npmTree.visible && _npmTree.discovered) ...[
+            _npmTreeHeader(),
+            if (_npmTree.expanded) Expanded(child: _npmTreeBody()),
+          ],
           TimelineView(
             resource: timelineResource,
             onFindHistory: _localHistorySettings(_workspaceRoot).enabled
@@ -56427,6 +56723,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _indentationFor(active);
     final language = _documentLanguage(active);
     final usesRustSyntax = language == 'rust';
+    final automaticFolds =
+        _languageEditingSetting(active, 'editor.foldingStrategy') != 'indentation';
+    final foldLimit = _languageEditingSetting(active, 'editor.foldingMaximumRegions');
+    final service = active._shared.lspRoot;
+    final foldingSession = automaticFolds && service != null &&
+            (service.html || service.stylesheet || service.jsonLanguage || service.markdown)
+        ? _languageSessions[service]
+        : null;
     final syntaxRequest = _syntaxRequestFor(active);
     final snapshot = syntaxRequest == null
         ? null
@@ -56509,14 +56813,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final findDecorations = _findDecorationsFor(active);
     final diagnosticDecorations = _diagnosticDecorationsFor(active);
     final workspaceSearchDecorations = _workspaceSearchDecorationsFor(active);
+    final linkedDecorations = _htmlEditing.decorations(
+      active,
+      colors['editor.linkedEditingBackground'],
+    );
     final rangeDecorations = [
+      // Linked editing owns the background while the pair is editable.
+      for (final item in _wordHighlights.decorations(active, colors))
+        if (!linkedDecorations.any((linked) =>
+            linked.startUtf16 == item.startUtf16 &&
+            linked.endUtf16 == item.endUtf16))
+          item,
       ...findDecorations,
       ...diagnosticDecorations,
       ...workspaceSearchDecorations,
-      ..._htmlEditing.decorations(
-        active,
-        WorkbenchColors.of(context)['editor.linkedEditingBackground'],
-      ),
+      ...linkedDecorations,
     ];
     final crossWindowSelection = active.crossWindowSelection;
     if (crossWindowSelection != null) {
@@ -56677,9 +56988,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     _languageEditingSetting(active, 'editor.folding') !=
                                         false,
                                 languageId: language,
-                                preferStructuralFolds: usesRustSyntax &&
-                                    _languageEditingSetting(active, 'editor.foldingStrategy') !=
-                                        'indentation',
+                                preferStructuralFolds: usesRustSyntax && automaticFolds,
+                                foldingProviderKey: foldingSession?.ready == true
+                                    ? (foldingSession, active.uri, _quickOpenWorkspaceGeneration)
+                                    : null,
+                                foldingMaximumRegions: foldLimit is int
+                                    ? foldLimit.clamp(10, 65000)
+                                    : 5000,
                                 semanticsLabel: active._splitEditor == null
                                     ? _editorSemanticsLabel(g, active)
                                     : '${_editorSemanticsLabel(g, active)} '
@@ -58482,6 +58797,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         openUris: _openDiagnosticUris(),
         ownerDocumentIds: _diagnosticOwnerDocumentIds(),
         forward: forward,
+        byPosition: _currentExplorerSettings.configuration
+            .forResource().getValue('problems.sortOrder') == 'position',
       );
     } on AlulaException {
       return null;
@@ -59028,6 +59345,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final restoreFocus = _prepareProblemsResultsFocus();
     final tableMode = !_problemsTableMode;
     setState(() => _preferredProblemsTableMode = tableMode);
+    _refreshPublishedProblems();
     _scheduleStateSave();
     if (restoreFocus) _restoreProblemsResultsFocus();
   }

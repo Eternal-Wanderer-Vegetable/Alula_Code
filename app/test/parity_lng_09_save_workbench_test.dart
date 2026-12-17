@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
+import 'package:alula_app/editor/save_participants.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
@@ -21,7 +22,48 @@ import 'helpers/native_drag_drop.dart';
 void main() {
   setUp(mockNativeDragDrop);
 
-  testWidgets('P08 save observation preserves whitespace inside a string',
+  test('save whitespace honors accurate tokens and rightmost UTF-16 cursor',
+      () {
+    const lines = ['"😀  ', '/rx  ', 'x  ', '//   ', '  ', 'unknown  ', 'y  '];
+    final input = lines.join('\r\n');
+    final tokens = <Map<String, Object?>>[];
+    final starts = <int>[];
+    var offset = 0;
+    for (final (index, type) in [
+      'String',
+      'RegEx',
+      'Other',
+      'Comment',
+      'Other',
+      null,
+      'Other'
+    ].indexed) {
+      starts.add(offset);
+      if (type != null) {
+        tokens.add({
+          'start_utf16': offset,
+          'end_utf16': offset + lines[index].length,
+          'token_type': type,
+        });
+      }
+      offset += lines[index].length + 2;
+    }
+    final selective = trimSaveWhitespace(
+      input,
+      trimInStrings: false,
+      tokens: tokens,
+      cursors: [starts[6] + 3, starts[2] + 2, starts[2] + 1],
+    );
+    expect(
+        selective.text, '"😀  \r\n/rx  \r\nx \r\n//\r\n\r\nunknown  \r\ny  ');
+    expect(selective.operations!.map((op) => (op.offsetUtf16, op.lenUtf16)),
+        [(starts[4], 2), (starts[3] + 2, 3), (starts[2] + 2, 1)]);
+    expect(trimSaveWhitespace(input, trimInStrings: false).text, input);
+    expect(trimSaveWhitespace(input, trimInStrings: true).text,
+        '"😀\r\n/rx\r\nx\r\n//\r\n\r\nunknown\r\ny');
+  });
+
+  testWidgets('save preserves multiline strings and trims ordinary Rust code',
       (tester) async {
     const literal = 'const NOTE: &str = "😀  \nend";\n';
     const original = '${literal}const COUNT: u8 = 1;\n';
@@ -35,27 +77,49 @@ void main() {
     expect(fixture.text(), draft);
     expect(fixture.dirty(), isTrue);
     expect(fixture.disk(), original);
+    await fixture.until(() {
+      final editor = fixture.editor();
+      return editor.syntaxVersion == editor.inputWindow.version &&
+          editor.syntaxTokens.any((token) => token['token_type'] == 'String');
+    });
     await fixture.save();
     await fixture.until(() => fixture.saved().isNotEmpty);
 
     final observed = fixture.text();
-    expect(observed, anyOf(draft, selective));
+    expect(observed, selective);
     expect(fixture.source.readAsBytesSync(), utf8.encode(observed));
     expect(fixture.dirty(), isFalse);
     expect(fixture.saved(), hasLength(1));
-    debugPrint('P08 LNG-09 mixed whitespace ${jsonEncode({
-          'insideStringPreserved': observed.startsWith(literal),
-          'ordinaryLineTrimmed': observed == selective,
-        })}');
 
     await fixture.undo();
-    expect(fixture.text(), observed == selective ? draft : original);
+    expect(fixture.text(), draft);
     expect(fixture.dirty(), isTrue);
     expect(fixture.disk(), observed);
   });
 
-  testWidgets('P08 save observation separates window blur from delayed save',
+  testWidgets('delayed save only trims whitespace after the caret',
       (tester) async {
+    final fixture = await _SaveFixture.mount(tester, 'let value = 1;\n', {
+      'files.autoSave': 'afterDelay',
+      'files.autoSaveDelay': 900,
+      'files.trimTrailingWhitespace': true,
+      'files.trimTrailingWhitespaceInRegexAndStrings': true,
+    });
+    const draft = '// 😀  \nlet value = 2;   \n';
+    await fixture.input(draft, caret: draft.length - 3);
+    await tester.pump(const Duration(seconds: 1));
+    await fixture.until(() => fixture.saved().isNotEmpty);
+    const saved = '// 😀\nlet value = 2; \n';
+    expect(fixture.disk(), saved);
+    expect(fixture.text(), saved);
+    expect(
+        fixture.editable().controller.selection.extentOffset, saved.length - 1);
+    await fixture.undo();
+    expect(fixture.text(), draft);
+    expect(fixture.disk(), saved);
+  });
+
+  testWidgets('window blur organizes before one delayed write', (tester) async {
     const original = 'use pending;\nlet   value = 1;\n';
     const draft = 'use pending;\nlet   value = 2;\n';
     const organized = 'use ordered;\nlet   value = 2;\n';
@@ -72,16 +136,11 @@ void main() {
     (tester.state(find.byType(WorkbenchPage)) as WindowListener).onWindowBlur();
     await tester.pump();
 
-    // Give the subprocess time to reply without crossing the autosave timer.
-    const tick = Duration(milliseconds: 12);
-    for (var i = 0; i < 25 && fixture.text() != organized; i++) {
-      await tester.runAsync(() => Future<void>.delayed(tick));
-      await tester.pump(tick);
-    }
-    final onBlur = fixture.requests('textDocument/codeAction').length;
-    if (onBlur != 0) {
-      await fixture.until(() => fixture.text() == organized);
-    }
+    await fixture.until(() => fixture
+        .events()
+        .any((event) => event.startsWith('workspace/executeCommand ')));
+    expect(fixture.text(), organized);
+    expect(fixture.requests('textDocument/codeAction'), hasLength(1));
     expect(fixture.saved(), isEmpty);
     expect(fixture.disk(), original);
     expect(fixture.dirty(), isTrue);
@@ -94,19 +153,137 @@ void main() {
     final commands = fixture
         .events()
         .where((event) => event.startsWith('workspace/executeCommand '));
-    expect(observed, anyOf(draft, organized));
-    expect(actions, observed == organized ? 1 : 0);
+    expect(observed, organized);
+    expect(actions, 1);
     expect(commands, hasLength(actions));
     expect(fixture.saved(), hasLength(1));
     expect(fixture.source.readAsBytesSync(), utf8.encode(observed));
     expect(fixture.dirty(), isFalse);
-    debugPrint('P08 LNG-09 afterDelay blur ${jsonEncode({
-          'actionsBeforeTimer': onBlur,
-          'actionsTotal': actions,
-          'commands': commands.length,
-          'organized': observed == organized,
-          'saves': fixture.saved().length,
-        })}');
+    await fixture.undo();
+    expect(fixture.text(), draft);
+    expect(fixture.disk(), organized);
+  });
+
+  test('focus action policy accepts only always source entries in order', () {
+    expect(
+        SaveCodeActionKinds.onFocusChange(['source.organizeImports']).requested,
+        isEmpty);
+    final kinds = SaveCodeActionKinds.onFocusChange({
+      'source.organizeImports': 'always',
+      'source.fixAll': 'always',
+      'source.explicit': 'explicit',
+      'source.boolean': true,
+      'source.fixAll.excluded': 'never',
+      'quickfix': 'always',
+    });
+    expect(kinds.requested, ['source.organizeImports', 'source.fixAll']);
+    expect(kinds.excluded, isEmpty);
+  });
+
+  for (final enabled in [true, false]) {
+    testWidgets(
+        'window changes skip ${enabled ? "explicit" : "disabled"} actions',
+        (tester) async {
+      const original = 'use pending;\n';
+      const draft = 'use pending;\n// draft\n';
+      final fixture = await _SaveFixture.mount(tester, original, {
+        'files.autoSave': 'afterDelay',
+        'files.autoSaveDelay': 10000,
+        'editor.codeActions.triggerOnFocusChange': enabled,
+        'editor.codeActionsOnSave': {
+          'source.organizeImports': enabled ? 'explicit' : 'always'
+        },
+      });
+      await fixture.input(draft);
+      final listener =
+          tester.state(find.byType(WorkbenchPage)) as WindowListener;
+      listener.onWindowBlur();
+      await tester.pump();
+      listener.onWindowFocus();
+      await tester.pump();
+      expect(fixture.disk(), original);
+      await tester.pump(const Duration(seconds: 11));
+      await fixture.until(() => fixture.saved().isNotEmpty);
+      expect(fixture.saved(), hasLength(1));
+      expect(fixture.disk(), draft);
+      expect(fixture.requests('textDocument/codeAction'), isEmpty);
+    });
+  }
+
+  testWidgets('active editor change organizes the newly active model',
+      (tester) async {
+    const original = 'use pending;\n';
+    final fixture = await _SaveFixture.mount(
+        tester,
+        original,
+        {
+          'files.autoSave': 'afterDelay',
+          'files.autoSaveDelay': 10000,
+          'editor.codeActions.triggerOnFocusChange': true,
+          'editor.codeActionsOnSave': {'source.organizeImports': 'always'},
+        },
+        secondTab: true);
+    await fixture.input('use pending;\n// draft\n');
+    await tester.tap(find.byKey(const ValueKey('tab-13')));
+    await tester.pumpAndSettle();
+    expect(fixture.requests('textDocument/codeAction'), isEmpty);
+    await tester.tap(find.byKey(const ValueKey('tab-12')));
+    await tester.pumpAndSettle();
+    await fixture.until(() => fixture.text() == 'use ordered;\n// draft\n');
+    expect(fixture.requests('textDocument/codeAction'), hasLength(1));
+    expect(fixture.disk(), original);
+    expect(fixture.saved(), isEmpty);
+    await tester.pump(const Duration(seconds: 11));
+    await fixture.until(() => fixture.saved().isNotEmpty);
+    expect(fixture.saved(), hasLength(1));
+    expect(fixture.disk(), 'use ordered;\n// draft\n');
+  });
+
+  testWidgets(
+      'concurrent typing cancels blur actions, refocusing uses the new draft',
+      (tester) async {
+    const original = 'use pending;\n';
+    const newer = 'use pending;\n// 💡 latest\n';
+    final fixture = await _SaveFixture.mount(tester, original, {
+      'files.autoSave': 'afterDelay',
+      'files.autoSaveDelay': 10000,
+      'editor.codeActions.triggerOnFocusChange': true,
+      'editor.codeActionsOnSave': {'source.organizeImports': 'always'},
+    });
+    await fixture.input('use pending;\n// first\n');
+    final listener = tester.state(find.byType(WorkbenchPage)) as WindowListener;
+    listener.onWindowBlur();
+    await tester.pump();
+    // Let the server see the request while the Flutter polling clock is paused.
+    await tester.runAsync(() async {
+      for (var i = 0;
+          i < 100 && fixture.requests('textDocument/codeAction').isEmpty;
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    expect(fixture.requests('textDocument/codeAction'), hasLength(1));
+    await fixture.input(newer);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(fixture.text(), newer);
+    expect(
+        fixture
+            .events()
+            .where((event) => event.startsWith('workspace/executeCommand ')),
+        isEmpty);
+    listener.onWindowFocus();
+    await tester.pump();
+    await fixture.until(() => fixture
+        .events()
+        .any((event) => event.startsWith('workspace/executeCommand ')));
+    expect(fixture.requests('textDocument/codeAction'), hasLength(2));
+    expect(fixture.text(), 'use ordered;\n// 💡 latest\n');
+    expect(fixture.disk(), original);
+    expect(fixture.saved(), isEmpty);
+    await tester.pump(const Duration(seconds: 11));
+    await fixture.until(() => fixture.saved().isNotEmpty);
+    expect(fixture.saved(), hasLength(1));
+    expect(fixture.disk(), 'use ordered;\n// 💡 latest\n');
   });
 
   testWidgets('formats on type and groups ordered manual save participants',
@@ -348,6 +525,7 @@ class _SaveFixture {
     String text,
     Map<String, Object?> settings, {
     bool git = false,
+    bool secondTab = false,
   }) async {
     final scratch = Directory.systemTemp.createTempSync('alula-lng-09-save');
     addTearDown(() async {
@@ -360,6 +538,8 @@ class _SaveFixture {
     final profile = Directory(p.join(scratch.path, 'profile'))..createSync();
     final source = File(p.join(workspace.path, 'source.rs'))
       ..writeAsStringSync(text);
+    final other = File(p.join(workspace.path, 'other.txt'));
+    if (secondTab) other.writeAsStringSync('other\n');
     final trace = File(p.join(scratch.path, 'save.log'));
     final release = File(p.join(scratch.path, 'save.save-release'));
     final fixture = _SaveFixture(tester, workspace, source, trace, release);
@@ -399,7 +579,8 @@ class _SaveFixture {
             'region': 'editor',
             'active': 12,
             'docs': [
-              {'id': 12, 'path': source.path}
+              {'id': 12, 'path': source.path},
+              if (secondTab) {'id': 13, 'path': other.path},
             ],
           },
         ],

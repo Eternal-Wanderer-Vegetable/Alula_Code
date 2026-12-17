@@ -87,7 +87,8 @@ TypeScriptRefactorAnchor? typeScriptRefactorAnchor(Map body) {
   return null;
 }
 
-List<TypeScriptFileCodeEdit>? typeScriptCodeActionEdits(Object? changes) {
+List<TypeScriptFileCodeEdit>? typeScriptCodeActionEdits(Object? changes,
+    {bool allowNewFiles = false}) {
   if (changes is! List || changes.length > 128) return null;
   final files = <TypeScriptFileCodeEdit>[];
   var count = 0;
@@ -99,8 +100,21 @@ List<TypeScriptFileCodeEdit>? typeScriptCodeActionEdits(Object? changes) {
         }) {
       final edits = <TypeScriptDocumentEdit>[];
       final insertions = <(int, int), int>{};
+      // tsserver's simplified response encodes a new file as a single
+      // (0,0)-(0,0) edit, omitting the language service's isNewFile flag.
+      final newFile = allowNewFiles &&
+          switch (values.singleOrNull) {
+            {
+              'start': {'line': 0, 'offset': 0},
+              'end': {'line': 0, 'offset': 0},
+            } =>
+              true,
+            _ => false,
+          };
       for (final value in values) {
-        final range = _tsCompletionSpan(value);
+        final range = newFile
+            ? (line: 0, column: 0, endLine: 0, endColumn: 0)
+            : _tsCompletionSpan(value);
         if (range == null ||
             value is! Map ||
             value['newText'] is! String ||
@@ -115,25 +129,31 @@ List<TypeScriptFileCodeEdit>? typeScriptCodeActionEdits(Object? changes) {
           endColumn: range.endColumn,
           text: text,
         );
-        if (range.line == range.endLine && range.column == range.endColumn) {
-          final position = (range.line, range.column);
-          final previous = insertions[position];
-          if (previous != null) {
-            // The protocol can emit successive insertions at one unchanged offset.
-            edits[previous] = (
-              line: edit.line,
-              column: edit.column,
-              endLine: edit.endLine,
-              endColumn: edit.endColumn,
-              text: edits[previous].text + text,
-            );
-            continue;
-          }
-          insertions[position] = edits.length;
+        final insertion =
+            range.line == range.endLine && range.column == range.endColumn;
+        final position = (range.line, range.column);
+        final previous = insertions[position];
+        if (previous != null) {
+          // tsserver applies changes in reverse. A move can insert an import
+          // immediately before deleting the declaration at the same offset.
+          edits[previous] = (
+            line: edit.line,
+            column: edit.column,
+            endLine: edit.endLine,
+            endColumn: edit.endColumn,
+            text: edits[previous].text + text,
+          );
+          if (!insertion) insertions.remove(position);
+          continue;
         }
+        if (insertion) insertions[position] = edits.length;
         edits.add(edit);
       }
-      files.add((file: path, create: file['isNewFile'] == true, edits: edits));
+      files.add((
+        file: path,
+        create: newFile || file['isNewFile'] == true,
+        edits: edits
+      ));
     } else {
       return null;
     }

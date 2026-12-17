@@ -83,6 +83,42 @@ final class _WorkbenchEmmet {
       (_available || _workbench._initialWorkspaceTrust != null) &&
       _setting(doc, 'triggerExpansionOnTab') == true;
 
+  bool hasInlineSuggestions(OpenDoc doc) =>
+      _setting(doc, 'useInlineCompletions') == true && hasSuggestions(doc);
+
+  Future<_InlineChoice?> inlineSuggestion(
+      OpenDoc doc, int caret, bool Function() current) async {
+    if (!hasInlineSuggestions(doc)) return null;
+    final results = await completions(doc, caret, current);
+    if (!current() || results.isEmpty) return null;
+    // The pinned extension checks only the first ordinary proposal. In
+    // particular "d" must not turn the first "dd" proposal into a snippet.
+    final item = results.first;
+    final edit = completionEdit(item, doc.doc,
+        version: doc.doc.version,
+        fallback: (start: caret, end: caret),
+        caret: caret,
+        replace: true);
+    final range = edit.main.range;
+    final length = range.end - range.start;
+    if (length <= 0 || length > 4096 || edit.main.text.length > 4096) {
+      return null;
+    }
+    final source = doc.doc.readRange(range.start, maxLenUtf16: length);
+    if (source.version != doc.doc.version ||
+        source.text != item.label ||
+        source.startUtf16 != range.start ||
+        source.endUtf16 != range.end) {
+      return null;
+    }
+    final expansion = await expandSnippetTemplate(edit.main.text);
+    if (!current() || inlineCandidates([expansion.text]).isEmpty) return null;
+    return _InlineChoice(expansion.text,
+        edit: InlineEdit(range.start, range.end, expansion.text,
+            isInlineEdit: true),
+        snippet: expansion);
+  }
+
   bool hasSuggestions(OpenDoc doc) =>
       _enabled(doc) && _setting(doc, 'showExpandedAbbreviation') != 'never';
 
@@ -161,42 +197,85 @@ final class _WorkbenchEmmet {
       if (session == null || !current()) return const [];
       final language = _workbench._documentLanguage(doc);
       final config = _settings(doc);
-      final result = await readEmmetAbbreviations(session.owner.id, {
-        'doc': doc.id,
-        'version': doc.doc.version,
-        'mode': mode,
-        if (input != null) 'input': input,
-        'language': language,
-        'selections': _ranges(selections),
-        'settings': {
-          for (final key in const [
-            'includeLanguages',
-            'excludeLanguages',
-            'showExpandedAbbreviation',
-            'showAbbreviationSuggestions',
-            'showSuggestionsAsSnippets',
-            'variables',
-            'syntaxProfiles',
-            'preferences',
-            'extensionsPath',
-            'optimizeStylesheetParsing',
-          ])
-            key: config.getValue('emmet.$key', languageId: language),
-          if (mode == 'toggleComment')
-            'insertSpace': config.getValue('editor.comments.insertSpace',
-                languageId: language),
-          if (mode == 'updateImageSize') 'documentPath': doc.path,
-          'workspaceRoots': _workbench._workspaceRoots.paths,
-          'indentation': doc.insertSpaces
-              ? ' ' * doc._shared.indentation.indentSize
-              : '\t',
-        },
-      });
-      return current() && identical(_session, session) ? result : const [];
+      Future<List<Map<String, Object?>>> request([List<String>? approved]) =>
+          readEmmetAbbreviations(session.owner.id, {
+            'doc': doc.id,
+            'version': doc.doc.version,
+            'mode': mode,
+            if (input != null) 'input': input,
+            'language': language,
+            'selections': _ranges(selections),
+            'settings': {
+              for (final key in const [
+                'includeLanguages',
+                'excludeLanguages',
+                'showExpandedAbbreviation',
+                'showAbbreviationSuggestions',
+                'showSuggestionsAsSnippets',
+                'variables',
+                'syntaxProfiles',
+                'preferences',
+                'extensionsPath',
+                'optimizeStylesheetParsing',
+              ])
+                key: config.getValue('emmet.$key', languageId: language),
+              if (mode == 'toggleComment')
+                'insertSpace': config.getValue('editor.comments.insertSpace',
+                    languageId: language),
+              if (mode == 'updateImageSize') ...{
+                'documentPath': doc.path,
+                'imageWorkspaceTrusted': _workbench._languageServicesTrusted,
+                if (approved == null)
+                  'promptForImageUrls': true
+                else
+                  'approvedImageUrls': approved,
+              },
+              'workspaceRoots': _workbench._workspaceRoots.paths,
+              'indentation': doc.insertSpaces
+                  ? ' ' * doc._shared.indentation.indentSize
+                  : '\t',
+            },
+          });
+      bool valid() => current() && identical(_session, session);
+      var result = await request();
+      if (mode == 'updateImageSize' &&
+          result.isNotEmpty &&
+          result.first.containsKey('imageUrl')) {
+        if (!valid()) return const [];
+        final urls = [for (final row in result) row['imageUrl'] as String];
+        if (!await _confirmImageUrls(urls) || !valid()) return const [];
+        result = await request(urls);
+      }
+      return valid() ? result : const [];
     } on Exception catch (error) {
       debugPrint('Emmet request: $error');
       return const [];
     }
+  }
+
+  // Approvals apply to this command and these exact URLs only. Never take
+  // network approval from document text, command arguments or settings.
+  Future<bool> _confirmImageUrls(List<String> urls) async {
+    final accepted = await showDialog<bool>(
+      context: _workbench.context,
+      builder: (context) => AlertDialog(
+        title: const Text('允许 Emmet 读取本机图片？'),
+        scrollable: true,
+        content: Text(
+            '将向以下地址发送 GET 请求以读取图片尺寸。仅本次允许，不跟随重定向。\n\n${urls.join('\n\n')}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('仅允许一次'),
+          ),
+        ],
+      ),
+    );
+    return accepted == true;
   }
 
   Future<List<SuggestCandidate>> completions(
@@ -412,25 +491,50 @@ extension _EmmetTagActions on _WorkbenchEmmet {
         }
         if (names.length == 1) initial = names.single as String;
       }
-      input = await page._emmetPrompt(
-          initial,
-          wrap
-              ? (value) async {
-                  final rows = await query(value);
-                  final preview = StringBuffer();
-                  for (final row in rows) {
-                    if (preview.length > 4096) break;
-                    if (preview.isNotEmpty) preview.write('\n…\n');
-                    final expansion =
-                        await expandSnippetTemplate(row['template'] as String);
-                    preview.write(expansion.text);
-                  }
-                  final result = preview.toString();
-                  return result.length > 4096
-                      ? '${result.substring(0, 4096)}…'
-                      : result;
-                }
-              : null);
+      final field = doc.inputFieldKey.currentState;
+      final window = doc.inputWindow;
+      final start = window.startUtf16;
+      final source = window.text;
+      bool sameWindow() =>
+          current() &&
+          identical(field, doc.inputFieldKey.currentState) &&
+          doc.inputWindow.startUtf16 == start &&
+          doc.inputWindow.text == source;
+
+      Future<String> project(String value) async {
+        final rows = await query(value);
+        if (!sameWindow() || rows.isEmpty) return '';
+        final ordered = rows.toList()
+          ..sort((a, b) => (a['start'] as int).compareTo(b['start'] as int));
+        final preview = StringBuffer();
+        var cursor = 0;
+        for (final row in ordered) {
+          final from = (row['start'] as int) - start;
+          final to = (row['end'] as int) - start;
+          if (from < cursor || to < from || to > source.length) return '';
+          final expansion =
+              await expandSnippetTemplate(row['template'] as String);
+          if (!sameWindow()) return '';
+          preview.write(source.substring(cursor, from));
+          preview.write(expansion.text);
+          if (preview.length > source.length + 65536) return '';
+          cursor = to;
+        }
+        preview.write(source.substring(cursor));
+        return preview.toString();
+      }
+
+      var open = true;
+      try {
+        input = await page._emmetPrompt(initial, wrap ? project : null, (text) {
+          if (open && wrap && (text == null || sameWindow())) {
+            field?.previewReplacements(text);
+          }
+        });
+      } finally {
+        open = false;
+        if (wrap) field?.previewReplacements(null);
+      }
       if (!current()) return;
       page._focusEditorAfterLayout(group, doc);
       if (input == null || input.isEmpty) return;
@@ -501,13 +605,18 @@ extension _EmmetTagActions on _WorkbenchEmmet {
 
 extension _EmmetInput on _WorkbenchPageState {
   Future<String?> _emmetPrompt(
-          String initial, Future<String> Function(String)? preview) =>
+          String initial,
+          Future<String> Function(String)? preview,
+          ValueChanged<String?> publish) =>
       showDialog<String>(
-          context: context, builder: (_) => _EmmetPrompt(initial, preview));
+          context: context,
+          barrierColor: preview == null ? null : Colors.transparent,
+          builder: (_) => _EmmetPrompt(initial, preview, publish));
 }
 
 class _EmmetPrompt extends StatefulWidget {
-  const _EmmetPrompt(this.initial, this.preview);
+  const _EmmetPrompt(this.initial, this.preview, this.publish);
+  final ValueChanged<String?> publish;
   final String initial;
   final Future<String> Function(String)? preview;
 
@@ -521,14 +630,15 @@ class _EmmetPromptState extends State<_EmmetPrompt> {
         TextSelection(baseOffset: 0, extentOffset: widget.initial.length);
   Timer? _debounce;
   int _revision = 0;
-  String _preview = '';
+  bool _invalid = false;
 
   void _change(String value) {
     final load = widget.preview;
     if (load == null) return;
     _debounce?.cancel();
     final revision = ++_revision;
-    setState(() => _preview = '');
+    widget.publish(null);
+    if (_invalid) setState(() => _invalid = false);
     if (value.trim().isEmpty) return;
     _debounce = Timer(const Duration(milliseconds: 120), () async {
       String result;
@@ -538,7 +648,8 @@ class _EmmetPromptState extends State<_EmmetPrompt> {
         result = '';
       }
       if (mounted && revision == _revision) {
-        setState(() => _preview = result.isEmpty ? '无法展开此缩写' : result);
+        widget.publish(result.isEmpty ? null : result);
+        setState(() => _invalid = result.isEmpty);
       }
     });
   }
@@ -552,7 +663,8 @@ class _EmmetPromptState extends State<_EmmetPrompt> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.preview == null ? '更新标签' : '用缩写包裹'),
+        alignment: widget.preview == null ? null : Alignment.bottomCenter,
+        title: widget.preview == null ? const Text('更新标签') : null,
         content: SizedBox(
             width: 460,
             child: Column(
@@ -562,18 +674,13 @@ class _EmmetPromptState extends State<_EmmetPrompt> {
                 TextField(
                   key: const ValueKey('emmet-tag-input'),
                   decoration: InputDecoration(
-                      labelText: widget.preview == null ? '输入标签名' : '输入缩写'),
+                      errorText: _invalid ? '无法预览此缩写' : null,
+                      labelText: widget.preview == null ? '输入标签名' : '用缩写包裹'),
                   controller: _controller,
                   autofocus: true,
                   onChanged: _change,
                   onSubmitted: (value) => Navigator.pop(context, value),
                 ),
-                if (_preview.isNotEmpty)
-                  Flexible(
-                      child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: Text(_preview,
-                              key: const ValueKey('emmet-wrap-preview')))),
               ],
             )),
         actions: [
