@@ -21,6 +21,94 @@ import 'helpers/native_drag_drop.dart';
 void main() {
   setUp(mockNativeDragDrop);
 
+  testWidgets('P08 save observation preserves whitespace inside a string',
+      (tester) async {
+    const literal = 'const NOTE: &str = "😀  \nend";\n';
+    const original = '${literal}const COUNT: u8 = 1;\n';
+    const draft = '${literal}const COUNT: u8 = 2;  \n';
+    const selective = '${literal}const COUNT: u8 = 2;\n';
+    final fixture = await _SaveFixture.mount(tester, original, {
+      'files.trimTrailingWhitespace': true,
+      'files.trimTrailingWhitespaceInRegexAndStrings': false,
+    });
+    await fixture.input(draft);
+    expect(fixture.text(), draft);
+    expect(fixture.dirty(), isTrue);
+    expect(fixture.disk(), original);
+    await fixture.save();
+    await fixture.until(() => fixture.saved().isNotEmpty);
+
+    final observed = fixture.text();
+    expect(observed, anyOf(draft, selective));
+    expect(fixture.source.readAsBytesSync(), utf8.encode(observed));
+    expect(fixture.dirty(), isFalse);
+    expect(fixture.saved(), hasLength(1));
+    debugPrint('P08 LNG-09 mixed whitespace ${jsonEncode({
+          'insideStringPreserved': observed.startsWith(literal),
+          'ordinaryLineTrimmed': observed == selective,
+        })}');
+
+    await fixture.undo();
+    expect(fixture.text(), observed == selective ? draft : original);
+    expect(fixture.dirty(), isTrue);
+    expect(fixture.disk(), observed);
+  });
+
+  testWidgets('P08 save observation separates window blur from delayed save',
+      (tester) async {
+    const original = 'use pending;\nlet   value = 1;\n';
+    const draft = 'use pending;\nlet   value = 2;\n';
+    const organized = 'use ordered;\nlet   value = 2;\n';
+    final fixture = await _SaveFixture.mount(tester, original, {
+      'files.autoSave': 'afterDelay',
+      'files.autoSaveDelay': 10000,
+      'editor.codeActions.triggerOnFocusChange': true,
+      'editor.codeActionsOnSave': {'source.organizeImports': 'always'},
+    });
+    await fixture.input(draft);
+    expect(fixture.text(), draft);
+    expect(fixture.dirty(), isTrue);
+    expect(fixture.requests('textDocument/codeAction'), isEmpty);
+    (tester.state(find.byType(WorkbenchPage)) as WindowListener).onWindowBlur();
+    await tester.pump();
+
+    // Give the subprocess time to reply without crossing the autosave timer.
+    const tick = Duration(milliseconds: 12);
+    for (var i = 0; i < 25 && fixture.text() != organized; i++) {
+      await tester.runAsync(() => Future<void>.delayed(tick));
+      await tester.pump(tick);
+    }
+    final onBlur = fixture.requests('textDocument/codeAction').length;
+    if (onBlur != 0) {
+      await fixture.until(() => fixture.text() == organized);
+    }
+    expect(fixture.saved(), isEmpty);
+    expect(fixture.disk(), original);
+    expect(fixture.dirty(), isTrue);
+
+    await tester.pump(const Duration(seconds: 11));
+    await fixture.until(() => fixture.saved().isNotEmpty);
+    await tester.pump(const Duration(seconds: 11));
+    final observed = fixture.text();
+    final actions = fixture.requests('textDocument/codeAction').length;
+    final commands = fixture
+        .events()
+        .where((event) => event.startsWith('workspace/executeCommand '));
+    expect(observed, anyOf(draft, organized));
+    expect(actions, observed == organized ? 1 : 0);
+    expect(commands, hasLength(actions));
+    expect(fixture.saved(), hasLength(1));
+    expect(fixture.source.readAsBytesSync(), utf8.encode(observed));
+    expect(fixture.dirty(), isFalse);
+    debugPrint('P08 LNG-09 afterDelay blur ${jsonEncode({
+          'actionsBeforeTimer': onBlur,
+          'actionsTotal': actions,
+          'commands': commands.length,
+          'organized': observed == organized,
+          'saves': fixture.saved().length,
+        })}');
+  });
+
   testWidgets('formats on type and groups ordered manual save participants',
       (tester) async {
     const original = 'use pending;\nfn work() { /* 😀 */ let   value = 1 }\n';

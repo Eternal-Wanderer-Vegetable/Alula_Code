@@ -32,6 +32,167 @@ void main() {
     'tsserver',
     Platform.isWindows ? 'node.exe' : 'node',
   )).existsSync();
+
+  testWidgets('F8 follows live problems.sortOrder for mixed CSS diagnostics',
+      (tester) async {
+    const text = '/* 😀 */ .demo {\n  colr: red;\n  margin: 0px;\n}\n';
+    final bytes = utf8.encode('\ufeff${text.replaceAll('\n', '\r\n')}');
+    final scratch = Directory.systemTemp.createTempSync('alula-mixed-css-');
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => deleteWatchedFixture(scratch));
+    });
+    final root = Directory(p.join(scratch.path, 'root'))..createSync();
+    final profile = Directory(p.join(scratch.path, 'profile'))..createSync();
+    final file = File(p.join(root.path, 'sample.css'))..writeAsBytesSync(bytes);
+    final settings = File(p.join(profile.path, 'settings.json'));
+    void configure(String order) {
+      settings.writeAsStringSync(jsonEncode({
+        'problems.sortOrder': order,
+        'css.lint.unknownProperties': 'warning',
+        'css.lint.zeroUnits': 'error',
+        // A visible, independent signal that the same settings file reloaded.
+        'editor.folding': order == 'position',
+      }));
+    }
+
+    configure('severity');
+    final trust = WorkspaceTrustStore(applicationDataDirectory: profile.path);
+    await tester.runAsync(() => trust.setTrust(root.path, trusted: true));
+    final session = SessionStore(path: p.join(profile.path, 'session.json'))
+      ..save({
+        'v': 1,
+        'focused': 'editor',
+        'workbench.editor.useModal': 'off',
+        'groups': [
+          {
+            'region': 'editor',
+            'active': 563018,
+            'docs': [
+              {'id': 563018, 'path': file.path}
+            ],
+          },
+        ],
+      });
+    tester.view.physicalSize = const Size(1540, 1120);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    late CommandService navCommands;
+    await tester.pumpWidget(MaterialApp(
+      home: WorkbenchPage(
+        onCommandServiceReady: (value) => navCommands = value,
+        autoFolder: root.path,
+        useDesktopStartupEditor: true,
+        workspaceTrustStore: trust,
+        layoutStore: LayoutStore(path: p.join(profile.path, 'layout.json')),
+        sessionStore: session,
+        keybindingsStore:
+            KeybindingsStore(path: p.join(profile.path, 'keys.json')),
+        recentHistoryPath: p.join(profile.path, 'recent.json'),
+      ),
+    ));
+
+    final field = find.byType(RustTextInputField);
+    final editable =
+        find.descendant(of: field, matching: find.byType(EditableText)).first;
+    RustTextInputField editor() => tester.widget<RustTextInputField>(field);
+    TextEditingController controller() =>
+        tester.widget<EditableText>(editable).controller;
+    final peek = find.byType(DiagnosticNavigationPeek);
+    Future<void> waitFor(String order) async {
+      bool ready() =>
+          editable.evaluate().isNotEmpty &&
+          editor().enableCodeFolding == (order == 'position') &&
+          tester
+                  .widget<AlulaStatusBar>(find.byType(AlulaStatusBar))
+                  .problems
+                  .total ==
+              2;
+      for (var pass = 0; !ready() && pass < 620; pass++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 12)));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(ready(), isTrue, reason: 'CSS diagnostics and $order settings');
+    }
+
+    await waitFor('severity');
+    final opening = navCommands.execute('workbench.actions.view.problems');
+    await tester.pumpAndSettle();
+    expect(await opening, CommandExecutionStatus.executed);
+    final document = editor().inputWindow.document;
+    final version = document.version;
+    const warning = (code: 'unknownProperties', severity: 2, token: 'colr');
+    const error = (code: 'zeroUnits', severity: 1, token: '0px');
+    for (final order in ['severity', 'position']) {
+      if (order == 'position') {
+        configure(order);
+        await waitFor(order);
+      }
+      await tester.showKeyboard(editable);
+      tester.testTextInput.updateEditingValue(controller()
+          .value
+          .copyWith(selection: const TextSelection.collapsed(offset: 0)));
+      await tester.pumpAndSettle();
+      final expected =
+          order == 'position' ? [warning, error] : [error, warning];
+      final visited = <String>[];
+      var details = 0;
+      for (final (back, rank) in [
+        (false, 1),
+        (false, 2),
+        (false, 1),
+        (true, 2),
+        (true, 1),
+      ]) {
+        await tester.showKeyboard(editable);
+        if (back) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+        if (back) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        final marker = expected[rank - 1];
+        for (var i = 0; i < 100; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          if (controller().selection.textInside(text) == marker.token) break;
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 12)));
+        }
+        await tester.pump(const Duration(milliseconds: 50));
+        final selection = controller().selection;
+        expect(selection.start, text.indexOf(marker.token));
+        expect(selection.textInside(text), marker.token);
+        // Navigation can move the selection without rendering the details.
+        // Record visibility independently of the ten required destinations.
+        if (peek.evaluate().isNotEmpty) {
+          details++;
+          final detail = tester.widget<DiagnosticNavigationPeek>(peek);
+          expect(detail.source, 'css');
+          expect(detail.code, marker.code);
+          expect(detail.severity, marker.severity);
+          expect(detail.ordinal, rank);
+          expect(detail.total, 2);
+          expect(detail.isStale, isFalse);
+        }
+        visited.add(selection.textInside(text));
+      }
+      debugPrint(
+          'P08 LNG-18 $order F8 x3 Shift+F8 x2 $visited details=$details');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(peek, findsNothing);
+      expect(editor().inputWindow.document.id, document.id);
+      expect(document.version, version);
+      expect(document.resync().content, text);
+      expect(document.isDirty, isFalse);
+      expect(file.readAsBytesSync(), bytes);
+    }
+  },
+      skip: !runtime ||
+          !Directory(p.join(
+                  '..', 'scripts', 'html-language-server', 'node_modules'))
+              .existsSync(),
+      variant: const TargetPlatformVariant({TargetPlatform.windows}));
   testWidgets(
       'F8, related locations, panel fixes and decorations share a TS snapshot',
       (tester) async {
