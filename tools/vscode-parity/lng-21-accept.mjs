@@ -32,11 +32,17 @@ for (const { initial, suggestion, steps } of cases) {
       const before = model.getValue();
       const pos = model.getPositionAt(before.length);
       const events = [];
+      let partial;
       let stops = 0;
       const completion = {
         editRange: Range.fromPositions(start, pos),
         addRef() {}, removeRef() {},
-        reportPartialAccept(length, info) {
+        reportPartialAccept(length, info, stats) {
+          // The cumulative provider notification can differ from the UTF-16
+          // length. stats.characters counts the current edit, not the prefix.
+          const cumulativeUtf16 = model.getValue().length - initial.length;
+          assert.equal(stats.characters, expected.length);
+          partial = { acceptedLength: info.acceptedLength, characters: stats.characters, cumulativeUtf16 };
           assert.equal(length, info.acceptedLength);
           events.push([kind, length]);
         },
@@ -69,7 +75,7 @@ for (const { initial, suggestion, steps } of cases) {
       rest = rest.slice(expected.length);
       assert.equal(stops, rest ? 1 : 0);
       assert.deepEqual(events, [[rest ? kind : 'full', referenceLength ?? (model.getValue().length - initial.length)]]);
-      console.log(JSON.stringify({ kind, expected, events, rest }));
+      console.log(JSON.stringify({ kind, expected, events, partial, rest }));
     }
     assert.equal(rest, '');
   } finally {

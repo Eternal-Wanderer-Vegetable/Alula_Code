@@ -21,6 +21,8 @@
 
 - [P08 四个随附服务的行为复核（#562）](p08-provider-behavior.md)。27 个固定端独有键和 3 个 Alula 独有键已逐项实发。7 项有样本替代，23 项缺少服务方法，后续 #568～579。
 
+- [P08 工作台行为与固定版复核（#563）](p08-behavior-review.md)。74/74 载入与恢复，直接语法的工作台本地词元 5/72。真实外接改名和 CodeLens、10 个 CSS 落点、ZWJ 通知与正文分项核验。后续 #581～599，#564 长期开放，G-P08 未通过。
+
 ## 语言与语法分别核算
 
 - [90 份 manifest](../../plans/vscode-builtin-manifests.json) 中 54 份含语言贡献。按路径及 `/contributes/languages/i` 对 [P00](../2026-10-27-p00/atomic-contributions.md) 和 [逐 ID 原值](parity-lng-01-catalog.json) 核对 81/81 条。合并同名后 74 个 ID，69 个有配置，5 个所有声明均无配置。另有 19 条未解析来源和 2 条范围外贡献，未加入分子。
