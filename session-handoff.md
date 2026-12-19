@@ -1,10 +1,10 @@
 # Session Handoff
 
-Last Updated: 2026-12-17
+Last Updated: 2026-12-19
 
 ## Current Objective
 
-P08 / feat-030，GitHub #568–579、#581–599 共 31 项已在本地实现并完成专项复测。#580 是已合并的 PR。起点 origin/main bc27e1a1，工作分支 codex/p08-568-599。当前 ABI 117。逐项结果、运行命令与未覆盖条件见 [差异复测](docs/diagnostics/2026-12-12-p08/p08-fixes.md)。
+P08 / feat-030，[PR #601](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601) 关联 GitHub #568–579、#581–599 共 31 项已在本地实现并完成专项复测。#580 是已合并的 PR。起点 origin/main bc27e1a1，工作分支 codex/p08-568-599。当前 ABI 117。逐项结果、运行命令与未覆盖条件见 [差异复测](docs/diagnostics/2026-12-12-p08/p08-fixes.md)。
 
 ## Blockers
 
@@ -12,8 +12,8 @@ P06、P07 前置和 G-P08 尚未通过。#564 跟踪三平台原生设备、故�
 
 ## Files and Next Session
 
-- 本轮按用户要求在 #596 最后复核后暂停并收拢到本地提交。bash init.sh 已通过，526 个 Flutter 文件共 3,370 通过、13 跳过。最后调整的 npm 与工作区监听在同一工作树单独复跑 17/17，flutter analyze 无问题。详见上方复测记录末节。
-- 下一轮先在 `C:/Users/Vegetable/.codex/worktrees/p08fix/Alula_Code` 核对 git status、git log -1 和线上状态。原始工作区保留。未推送、开 PR 或关闭问题，后续发布与跨平台验收按用户新指示处理。
+- Windows 本地 bash init.sh 已通过，526 个 Flutter 文件共 3,370 通过、13 跳过。最后调整的 npm 与工作区监听在同一工作树单独复跑 17/17，flutter analyze 无问题。详见上方复测记录末节。
+- #601 首轮 CI 通过，macOS 两架构打包在 Xcode 16.4 下的 AVFoundation 编译步骤失败。应用构建任务已指定 Xcode 26.3。下一轮先核对 [PR 检查与合并记录](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601)、本地分支及 #564 设备条件。
 - 语言服务位于 scripts/html-language-server，跨语言协议在 crates/editor-lsp、crates/editor-core 和 app/lib/bridge，UI 与测试在 app/lib 及 app/test。E:/temp/alula-p08fix/ 存放本机日志。以工作树为准。
 - Windows 测试 PATH 包含 E:/flutter/bin/cache/dart-sdk/bin。基线首跑隔离入口未带此目录，三个需要启动 dart.exe 的测试失败；四个相关文件修正环境后复跑 29 项通过。
 

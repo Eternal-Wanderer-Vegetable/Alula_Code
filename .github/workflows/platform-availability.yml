@@ -855,10 +855,15 @@ jobs:
     # Use the Intel lane when the ARM64/M1 hosted pool has no available runner.
     runs-on: macos-15-intel
     timeout-minutes: 60
+    env:
+      # The AVFoundation plugin uses load(_:isolation:), absent from Xcode 16.4.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
       - name: Compile macOS system-wide shortcut probe
         run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
           swiftc -O -framework AppKit -framework Carbon -framework ApplicationServices \
             app/macos/Runner/SystemWideMacOSShortcuts.swift \
             tools/vscode-parity/macos-system-wide-keybindings.swift \
