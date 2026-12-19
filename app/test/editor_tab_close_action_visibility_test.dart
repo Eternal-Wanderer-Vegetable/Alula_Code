@@ -6,8 +6,9 @@ import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   testWidgets(
@@ -198,7 +199,7 @@ void main() {
       focusNode.requestFocus();
       await tester.pump();
 
-      await tester.tap(find.byTooltip('拆分编辑器').first);
+      await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
       await settle('split editor group');
       final secondGroupAction = closeAction('editor-2', 11);
       expect(secondGroupAction, findsOneWidget);

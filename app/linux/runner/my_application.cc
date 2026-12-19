@@ -96,6 +96,41 @@ static void drag_input_method_call(FlMethodChannel*,
   fl_method_call_respond_success(call, result, nullptr);
 }
 
+// Resolve this engine's own GtkWindow even while another window has focus.
+static void register_window_host(FlView* view) {
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_autoptr(FlMethodChannel) channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "alula/window_host", FL_METHOD_CODEC(codec));
+  auto* reference = new GWeakRef;
+  g_weak_ref_init(reference, G_OBJECT(view));
+  fl_method_channel_set_method_call_handler(
+      channel,
+      [](FlMethodChannel*, FlMethodCall* call, gpointer data) {
+        if (g_strcmp0(fl_method_call_get_name(call), "getHandle") != 0) {
+          fl_method_call_respond_not_implemented(call, nullptr);
+          return;
+        }
+        g_autoptr(GObject) owner =
+            G_OBJECT(g_weak_ref_get(static_cast<GWeakRef*>(data)));
+        GtkWidget* host =
+            owner ? gtk_widget_get_toplevel(GTK_WIDGET(owner)) : nullptr;
+        if (!GTK_IS_WINDOW(host) || gtk_widget_in_destruction(host)) {
+          fl_method_call_respond_error(call, "window-unavailable",
+                                       "No attached host window", nullptr,
+                                       nullptr);
+          return;
+        }
+        g_autoptr(FlValue) handle = fl_value_new_int(GPOINTER_TO_SIZE(host));
+        fl_method_call_respond_success(call, handle, nullptr);
+      },
+      reference, [](gpointer data) {
+        auto* weak = static_cast<GWeakRef*>(data);
+        g_weak_ref_clear(weak);
+        delete weak;
+      });
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -152,6 +187,7 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
   RegisterHoldInputChannel(view);
+  register_window_host(view);
   RegisterSystemWideKeybindingsChannel(view);
 
   g_autoptr(FlStandardMethodCodec) accessibility_codec =
@@ -172,6 +208,7 @@ static void my_application_activate(GApplication* application) {
       [](FlPluginRegistry* registry) {
         fl_register_plugins(registry);
         RegisterHoldInputChannel(FL_VIEW(registry));
+        register_window_host(FL_VIEW(registry));
         RegisterX11AuxiliaryClose(FL_VIEW(registry));
       });
 

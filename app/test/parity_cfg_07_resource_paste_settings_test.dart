@@ -8,9 +8,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 import 'package:super_clipboard/super_clipboard.dart';
 
@@ -237,7 +238,7 @@ void resourcePasteSettingsTests({bool native = false}) {
     await press(LogicalKeyboardKey.keyZ);
 
     await open('main.rs');
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pumpAndSettle();
     await open('main.rs');
     expect(editors, findsNWidgets(2));

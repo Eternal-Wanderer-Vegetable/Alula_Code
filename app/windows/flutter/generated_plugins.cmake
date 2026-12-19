@@ -5,11 +5,10 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_multi_window
   irondash_engine_context
-  media_kit_video
   screen_retriever_windows
   super_native_extensions
   video_player_win
-  window_manager
+  media_kit_video
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

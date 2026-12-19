@@ -10,9 +10,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/status_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
@@ -181,7 +182,7 @@ void main() {
     await h.background();
     expect(h.mode, 'Plain Text');
     expect(_hintItem, findsOneWidget);
-    expect(find.byTooltip(RegExp('接受检测到的语言.*Rust')), findsOneWidget);
+    expect(find.byMaterialTooltip(RegExp('接受检测到的语言.*Rust')), findsOneWidget);
 
     final language = tester.widget<InkWell>(_modeItem).focusNode!;
     language.requestFocus();

@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:alula_app/workbench/quick_input.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   testWidgets('picker accepts a candidate only once during route dismissal',
@@ -262,7 +263,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     final buttonFocus = FocusManager.instance.primaryFocus;
-    expect(find.byTooltip('open second'), findsOneWidget);
+    expect(find.byMaterialTooltip('open second'), findsOneWidget);
 
     pending['new']!.complete([first, second, const QuickItem(label: 'file')]);
     await tester.pump();

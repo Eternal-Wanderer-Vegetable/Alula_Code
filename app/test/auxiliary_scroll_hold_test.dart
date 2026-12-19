@@ -5,7 +5,7 @@ import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/auxiliary_focus_context.dart';
 import 'package:alula_app/workbench/auxiliary_window.dart';
 import 'package:alula_app/workbench/commands.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

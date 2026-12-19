@@ -9,10 +9,11 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:irondash_message_channel/irondash_message_channel.dart';
 // Test fixtures need the package's native-channel override, which is test-only.
 // ignore: implementation_imports
@@ -664,7 +665,7 @@ void main() {
     await _mountWorkspace(tester, temp, workspace, sessionStore);
     await _doubleTapExplorerFile(tester, alpha.path);
     await _tapExplorerFile(tester, beta.path);
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pump(const Duration(milliseconds: 350));
     await _finishAsyncIo(tester);
 

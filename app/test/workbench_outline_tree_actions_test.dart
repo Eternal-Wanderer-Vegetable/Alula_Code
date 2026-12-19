@@ -7,9 +7,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 const _collapse = 'outline.collapse';
 const _expand = 'outline.expand';
@@ -156,7 +157,7 @@ void main() {
     final nested =
         find.ancestor(of: _row('nested'), matching: find.byType(ListTile));
     await tester
-        .tap(find.descendant(of: nested, matching: find.byTooltip('折叠符号')));
+        .tap(find.descendant(of: nested, matching: find.byMaterialTooltip('折叠符号')));
     await tester.pumpAndSettle();
     _expectAction(tester, _collapseTitle);
     expect(_row('inner'), findsNothing);
@@ -194,8 +195,13 @@ void main() {
     expect(await commands.execute(_collapse), CommandExecutionStatus.executed);
     await tester.pumpAndSettle();
     expect(_row('inner'), findsOneWidget);
+    // The previous mouse interaction can leave a Material tooltip visible.
+    // Escape goes to that overlay before the focused Outline filter.
+    Tooltip.dismissAllToolTips();
+    await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
+    expect(find.byKey(_filter), findsNothing);
     expect(_row('inner'), findsNothing);
     _expectAction(tester, _expandTitle);
 

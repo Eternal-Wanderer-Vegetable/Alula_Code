@@ -9,8 +9,9 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/status_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 const _base = 'head\nold\ntail\n';
 const _input1 = 'head\nours\ntail\n';
@@ -213,7 +214,7 @@ void main() {
     expect(commands!.isVisible('mergeEditor.acceptAllCombination'), isTrue);
     expect(commands!.isEnabled('mergeEditor.acceptAllCombination'), isTrue);
 
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.descendant(
       of: find.byKey(const ValueKey('tab-2')).first,
@@ -318,15 +319,15 @@ void main() {
     expect(commands!.isEnabled('merge.acceptAllInput1'), isTrue);
     expect(commands!.isEnabled('merge.acceptAllInput2'), isTrue);
     expect(
-      find.byTooltip('Accept All Incoming Changes from Left'),
+      find.byMaterialTooltip('Accept All Incoming Changes from Left'),
       findsOneWidget,
     );
     expect(
-      find.byTooltip('Accept All Current Changes from Right'),
+      find.byMaterialTooltip('Accept All Current Changes from Right'),
       findsOneWidget,
     );
 
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.descendant(
       of: find.byKey(const ValueKey('tab-2')).first,

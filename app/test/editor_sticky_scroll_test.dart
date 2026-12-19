@@ -3,7 +3,7 @@ import 'package:alula_app/editor/editor_folding.dart';
 import 'package:alula_app/editor/editor_minimap.dart';
 import 'package:alula_app/editor/editor_sticky_scroll.dart';
 import 'package:alula_app/editor/rust_text_input_window.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Bootstrap {

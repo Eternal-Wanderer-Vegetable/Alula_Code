@@ -8,7 +8,7 @@ import 'package:alula_app/workbench/profile_gist_export.dart';
 import 'package:alula_app/workbench/profile_url_request.dart';
 import 'package:alula_app/workbench/user_data_profile.dart';
 import 'package:alula_app/workbench/user_data_profile_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/profile_test_gists.dart';

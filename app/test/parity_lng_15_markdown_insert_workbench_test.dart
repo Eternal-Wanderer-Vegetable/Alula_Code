@@ -15,7 +15,7 @@ import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -131,7 +131,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       if (mode == _Mode.readOnly) permissions(false);
-      await tester.runAsync(() => deleteWatchedFixture(scratch));
+      await deleteWatchedFixture(scratch, tester: tester);
     });
     late CommandService commands;
     await tester.pumpWidget(MaterialApp(

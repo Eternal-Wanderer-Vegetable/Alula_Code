@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show mapEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'workbench_color_customizations.dart';
 

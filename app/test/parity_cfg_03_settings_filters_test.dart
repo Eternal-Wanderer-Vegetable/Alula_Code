@@ -6,9 +6,10 @@ import 'package:alula_app/workbench/settings_filters.dart';
 import 'package:alula_app/workbench/settings_search.dart';
 import 'package:alula_app/workbench/workspace_configuration.dart';
 import 'package:alula_app/workbench/workspace_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 Finder _key(String key) => find.byKey(ValueKey(key));
@@ -267,7 +268,7 @@ void main() {
 
     await type(tester, 'font @modified @lang:rust');
     expect(_key('settings-search-empty'), findsOneWidget);
-    await tap(tester, find.byTooltip('移除筛选 @lang:rust'));
+    await tap(tester, find.byMaterialTooltip('移除筛选 @lang:rust'));
     expect(field.controller!.text, 'font @modified');
     expect(_key('settings-row-editor.fontSize'), findsOneWidget);
 

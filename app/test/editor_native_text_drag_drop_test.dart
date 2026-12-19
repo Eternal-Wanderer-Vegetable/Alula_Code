@@ -1,7 +1,7 @@
 import 'package:alula_app/editor/editor_native_text_drag_drop.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 

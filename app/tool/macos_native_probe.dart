@@ -13,8 +13,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
-import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/auxiliary_window.dart';

@@ -4,7 +4,7 @@ import 'package:alula_app/editor/bulk_edit_multidiff_preview.dart';
 import 'package:alula_app/editor/bulk_edit_multidiff_projection.dart';
 import 'package:alula_app/editor/diff_view_model.dart';
 import 'package:alula_app/editor/workspace_edit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

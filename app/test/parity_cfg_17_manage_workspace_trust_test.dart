@@ -10,9 +10,10 @@ import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:alula_app/workbench/workspace_trust_editor.dart';
 import 'package:alula_app/workspace/local_file_uri.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -112,7 +113,7 @@ void main() {
   }
 
   Future<void> close(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('关闭信任管理'));
+    await tester.tap(find.byMaterialTooltip('关闭信任管理'));
     await tester.pumpAndSettle();
     expect(find.byType(WorkspaceTrustEditor), findsNothing);
   }
@@ -165,7 +166,7 @@ void main() {
     await close(tester);
     await mount(tester, project);
     await palette(tester, _trusted);
-    final remove = find.byTooltip('移除 ${grantPath(parent)}');
+    final remove = find.byMaterialTooltip('移除 ${grantPath(parent)}');
     expect(remove, findsOneWidget);
     expect(addHasFocus(tester), isTrue);
 

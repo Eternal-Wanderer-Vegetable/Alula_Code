@@ -10,9 +10,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
@@ -243,7 +244,7 @@ void main() {
         await execute('npm.focus');
         await until(() => find.text('build app').evaluate().length == 2,
             'restricted tree');
-        expect(find.byTooltip('脚本操作'), findsNothing);
+        expect(find.byMaterialTooltip('脚本操作'), findsNothing);
         await tester.tap(find.widgetWithText(ListTile, 'echo two'));
         await until(
             () =>
@@ -294,7 +295,7 @@ void main() {
       expect(tester.getTopLeft(node(left.path)).dy,
           lessThan(tester.getTopLeft(node(right.path)).dy));
       await tester
-          .tap(find.descendant(of: header, matching: find.byTooltip('全部折叠')));
+          .tap(find.descendant(of: header, matching: find.byMaterialTooltip('全部折叠')));
       await tester.pump();
       expect(find.text('build app'), findsNothing);
       expect(node(other.path), findsNothing);

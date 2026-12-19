@@ -5,9 +5,10 @@ import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 import 'helpers/native_drag_drop.dart';
 
@@ -163,7 +164,7 @@ void main() {
     expect(document.isDirty, isFalse);
     expect(file.readAsBytesSync(), bytes);
 
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byMaterialTooltip('关闭'));
     await tester.pumpAndSettle();
     editorState.requestFocus();
     await _pressChord(tester, LogicalKeyboardKey.keyZ);
@@ -194,7 +195,7 @@ void main() {
     await _pressChord(tester, LogicalKeyboardKey.keyF);
     await tester.tap(find.byKey(const ValueKey('find-regex')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byMaterialTooltip('关闭'));
     await tester.pumpAndSettle();
 
     const singleLineSelection =
@@ -213,7 +214,7 @@ void main() {
     expect(find.text('-/1'), findsOneWidget);
     expect(editorState.editingValue.selection, singleLineSelection);
 
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byMaterialTooltip('关闭'));
     await tester.pumpAndSettle();
     final multilineSelection = TextSelection(
       baseOffset: 0,
@@ -267,7 +268,7 @@ void main() {
     expect(document.isDirty, isFalse);
     expect(file.readAsBytesSync(), bytes);
 
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byMaterialTooltip('关闭'));
     await tester.pumpAndSettle();
     editorState.requestFocus();
     await _pressChord(tester, LogicalKeyboardKey.keyZ);
@@ -294,7 +295,7 @@ void main() {
     await _pressChord(tester, LogicalKeyboardKey.keyF);
     await tester.tap(find.byKey(const ValueKey('find-regex')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byMaterialTooltip('关闭'));
     await tester.pumpAndSettle();
 
     editorState.setSelection(const TextSelection.collapsed(offset: 8));
@@ -310,7 +311,7 @@ void main() {
 
     await tester.enterText(queryFinder, 'remember');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byMaterialTooltip('关闭'));
     await tester.pumpAndSettle();
     editorState.setSelection(const TextSelection.collapsed(offset: 11));
     editorState.requestFocus();
@@ -508,9 +509,9 @@ void main() {
       'bar',
     );
     await tester.tap(find.byKey(const ValueKey('find-preserve-case')));
-    await tester.tap(find.byTooltip('替换'));
+    await tester.tap(find.byMaterialTooltip('替换'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('替换'));
+    await tester.tap(find.byMaterialTooltip('替换'));
     await tester.pumpAndSettle();
     expect(_documentText(tester), 'Bar foo');
   });
@@ -565,12 +566,12 @@ void main() {
       await _waitForIsolates(tester);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('替换'));
+      await tester.tap(find.byMaterialTooltip('替换'));
       await _waitForIsolates(tester);
       await tester.pumpAndSettle();
       expect(_documentText(tester), 'foo FOO Foo',
           reason: 'the first click selects the next match');
-      await tester.tap(find.byTooltip('替换'));
+      await tester.tap(find.byMaterialTooltip('替换'));
       await _waitForIsolates(tester);
       await tester.pumpAndSettle();
       expect(_documentText(tester), 'bar FOO Foo');
@@ -581,7 +582,7 @@ void main() {
       await _pressChord(tester, LogicalKeyboardKey.keyZ, shift: true);
       expect(_documentText(tester), 'bar FOO Foo');
 
-      await tester.tap(find.byTooltip('全部替换'));
+      await tester.tap(find.byMaterialTooltip('全部替换'));
       await _waitForIsolates(tester);
       await tester.pumpAndSettle();
       expect(_documentText(tester), 'bar BAR Bar');
@@ -628,7 +629,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('-/2'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('替换'));
+      await tester.tap(find.byMaterialTooltip('替换'));
       await _waitForIsolates(tester);
       await tester.pumpAndSettle();
       expect(_documentText(tester), 'foo_1 foo_2',
@@ -640,7 +641,7 @@ void main() {
             .selection,
         const TextSelection(baseOffset: 0, extentOffset: 5),
       );
-      await tester.tap(find.byTooltip('替换'));
+      await tester.tap(find.byMaterialTooltip('替换'));
       await _waitForIsolates(tester);
       await tester.pumpAndSettle();
       expect(_documentText(tester), 'item-1 foo_2');
@@ -657,7 +658,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_documentText(tester), 'item-1 foo_2');
 
-      await tester.tap(find.byTooltip('全部替换'));
+      await tester.tap(find.byMaterialTooltip('全部替换'));
       await _waitForIsolates(tester);
       await tester.pumpAndSettle();
       expect(_documentText(tester), 'item-1 item-2');
@@ -699,7 +700,7 @@ void main() {
       'replacement',
     );
     await tester.tap(find.byKey(const ValueKey('find-regex')));
-    await tester.tap(find.byTooltip('全部替换'));
+    await tester.tap(find.byMaterialTooltip('全部替换'));
     await tester.enterText(findInput, 'no-match');
     await _waitForIsolates(tester);
     await tester.pumpAndSettle();

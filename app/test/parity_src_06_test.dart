@@ -8,9 +8,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_search_results.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -74,7 +75,7 @@ void main() {
     count('afterFirst');
     expect(find.text('same.txt'), findsNWidgets(2));
     expect(find.text('pkg'), findsNWidgets(2)); // list path descriptions
-    await tester.tap(find.byTooltip('显示为文件夹树'));
+    await tester.tap(find.byMaterialTooltip('显示为文件夹树'));
     await tester.pumpAndSettle();
     expect(tester.widget<ListTile>(row('pkg')).title, isA<Text>());
     await tester.tap(row('pkg'));
@@ -92,9 +93,9 @@ void main() {
     expect(find.text('Left/pkg/same.txt · 行 5'), findsNothing);
     expect(find.text('Right/pkg/same.txt · 行 4'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('显示为文件列表'));
+    await tester.tap(find.byMaterialTooltip('显示为文件列表'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('排序搜索结果'));
+    await tester.tap(find.byMaterialTooltip('排序搜索结果'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('匹配数降序'));
     await tester.pumpAndSettle();
@@ -123,7 +124,7 @@ void main() {
 
     final early = row('early.md');
     await tester
-        .tap(find.descendant(of: early, matching: find.byTooltip('移除此搜索结果')));
+        .tap(find.descendant(of: early, matching: find.byMaterialTooltip('移除此搜索结果')));
     await tester.pumpAndSettle();
     lines.addAll(entries([batches.first[1]]));
     await render(searching: false);

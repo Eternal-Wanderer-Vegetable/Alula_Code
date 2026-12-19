@@ -11,8 +11,8 @@ import 'package:alula_app/workbench/problems_table.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/status_bar.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
-import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 const rootSource = '\ufeff#[path = "left/other.rs"] pub mod left;\r\n'
     '#[path = "right/other.rs"] pub mod right;\r\n';

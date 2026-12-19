@@ -10,12 +10,13 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:window_manager/window_manager.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
+import 'helpers/local_history.dart';
 import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
 
@@ -528,14 +529,15 @@ class _SaveFixture {
     bool secondTab = false,
   }) async {
     final scratch = Directory.systemTemp.createTempSync('alula-lng-09-save');
+    final profile = Directory(p.join(scratch.path, 'profile'))..createSync();
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
+      await flushLocalHistory(tester, profile);
       await tester.runAsync(() => deleteWatchedFixture(scratch));
     });
     final workspace = Directory(p.join(scratch.path, 'workspace'))
       ..createSync();
-    final profile = Directory(p.join(scratch.path, 'profile'))..createSync();
     final source = File(p.join(workspace.path, 'source.rs'))
       ..writeAsStringSync(text);
     final other = File(p.join(workspace.path, 'other.txt'));

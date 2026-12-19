@@ -19,7 +19,7 @@ Get the portable archives and launch instructions from [GitHub Releases](https:/
 
 ## Run from source
 
-Install Git, stable Rust, Flutter 3.47.8, and the desktop build tools for your platform. Run `flutter doctor -v` to check your setup. Windows requires Visual Studio's Desktop development with C++ workload. Linux requires Clang, CMake, Ninja, pkg-config, and the GTK 3 development libraries. macOS requires Xcode. Start in the repository root.
+Install Git, stable Rust, Flutter 3.50.3, and the desktop build tools for your platform. Run `flutter doctor -v` to check your setup. Windows requires Visual Studio's Desktop development with C++ workload. Linux requires Clang, CMake, Ninja, pkg-config, and development libraries for GTK 3, X11, Xi, and libmpv. macOS requires Xcode. Start in the repository root.
 
 **Windows (PowerShell)**
 

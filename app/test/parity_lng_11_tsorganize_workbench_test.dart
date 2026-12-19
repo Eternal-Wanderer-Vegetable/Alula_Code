@@ -10,7 +10,7 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -291,6 +291,12 @@ void main() {
         }) +
         _suffix;
     await sendDefaultSaveChord(tester);
+    if (timeout) {
+      // The worker runs on wall time, but the save deadline is a Dart timer.
+      // Advance the latter only once the worker has received its request.
+      await until(() => requests().length > before, 'organizeImports sent');
+      await tester.pump(const Duration(seconds: 2));
+    }
     await until(
         () =>
             listEquals(source.readAsBytesSync(), utf8.encode(_disk(expected))),

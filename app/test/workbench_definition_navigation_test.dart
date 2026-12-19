@@ -11,11 +11,12 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart' show ReferencesRequest;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 import 'helpers/explorer_preview.dart';
 import 'helpers/native_drag_drop.dart';
@@ -1100,7 +1101,7 @@ void main() {
     ));
     expect(tab.style?.fontStyle, FontStyle.italic);
     if (stable) {
-      await tester.tap(find.byTooltip('关闭定义预览'));
+      await tester.tap(find.byMaterialTooltip('关闭定义预览'));
       await tester.pumpAndSettle();
       expect(peek, findsNothing);
       final original = find.byWidgetPredicate((widget) =>

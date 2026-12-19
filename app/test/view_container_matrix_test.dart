@@ -8,9 +8,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/secondary_sidebar_layout.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/sidebar_view_locations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 const primary = primarySidebarViewLocation;
 const secondary = secondarySidebarViewLocation;
@@ -239,7 +240,7 @@ void main() {
       final target = keyed('panel-sidebar-body-drop-after');
       final gesture = await dragTo(
         tester,
-        find.byTooltip('资源管理器'),
+        find.byMaterialTooltip('资源管理器'),
         tester.getCenter(target),
       );
       expect(keyed('panel-sidebar-body-highlight-after'), findsOneWidget);
@@ -309,7 +310,7 @@ void main() {
     expect(keyed('panel-builtin-view-search'), findsOneWidget);
     await command(tester, '重置视图位置');
     expect(keyed('panel-builtin-view-search'), findsNothing);
-    await tester.tap(find.byTooltip('搜索'));
+    await tester.tap(find.byMaterialTooltip('搜索'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(input).controller!.text, query);
     expect(tester.takeException(), isNull);

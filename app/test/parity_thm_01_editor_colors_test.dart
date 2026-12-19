@@ -7,9 +7,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/explorer_preview.dart';
@@ -80,7 +81,7 @@ void main() {
     await waitFor(() => tabLabel('other.txt').evaluate().isNotEmpty);
     await tester.tap(tabLabel('sample.txt'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('拆分编辑器'));
+    await tester.tap(find.byMaterialTooltip('拆分编辑器'));
     await tester.pumpAndSettle();
 
     final originalGroup = key('editor-group-surface-editor');

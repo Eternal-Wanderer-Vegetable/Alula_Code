@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual intent for an editor tab drop target. This only previews the
 /// operation already selected by the workbench's existing drop handlers.

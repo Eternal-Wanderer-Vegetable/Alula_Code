@@ -1,8 +1,10 @@
 #include "flutter_window.h"
 
+#include <commctrl.h>
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
 
+#include <cstdint>
 #include <optional>
 #include <variant>
 
@@ -17,6 +19,61 @@ namespace {
 // The Windows runner owns one workbench window. The multi-window callback is
 // a C function pointer, so the auxiliary engines read its current handle here.
 HWND main_workbench_window = nullptr;
+
+// Nativeapi can veto SC_CLOSE but treats a direct WM_CLOSE as a
+// non-cancelable notification. Route both through the workbench save prompt.
+LRESULT CALLBACK GuardWindowClose(HWND host, UINT message, WPARAM wparam,
+                                  LPARAM lparam, UINT_PTR id, DWORD_PTR data) {
+  if (message == WM_CLOSE) {
+    flutter::MethodChannel<flutter::EncodableValue> channel(
+        reinterpret_cast<flutter::BinaryMessenger*>(data), "alula/window_host",
+        &flutter::StandardMethodCodec::GetInstance());
+    channel.InvokeMethod("closeRequested", nullptr);
+    return 0;
+  }
+  if (message == WM_NCDESTROY) {
+    RemoveWindowSubclass(host, GuardWindowClose, id);
+  }
+  return DefSubclassProc(host, message, wparam, lparam);
+}
+
+// Each engine can start while a different window still has focus.
+void RegisterWindowHostChannel(flutter::FlutterViewController& controller) {
+  const HWND view = controller.view()->GetNativeWindow();
+  const HWND host = GetAncestor(view, GA_ROOT);
+  auto* messenger = controller.engine()->messenger();
+  flutter::MethodChannel<flutter::EncodableValue> channel(
+      messenger, "alula/window_host",
+      &flutter::StandardMethodCodec::GetInstance());
+  channel.SetMethodCallHandler(
+      [view, host, messenger](const auto& call, auto result) {
+        if (!IsWindow(host) || !IsChild(host, view)) {
+          result->Error("window-unavailable", "No attached host window");
+          return;
+        }
+        if (call.method_name() == "getHandle") {
+          result->Success(flutter::EncodableValue(reinterpret_cast<int64_t>(host)));
+        } else if (call.method_name() == "setPreventClose") {
+          const auto* prevent = std::get_if<bool>(call.arguments());
+          if (!prevent) {
+            result->Error("invalid-arguments", "Expected a boolean");
+            return;
+          }
+          if (*prevent) {
+            if (!SetWindowSubclass(host, GuardWindowClose, 1,
+                                   reinterpret_cast<DWORD_PTR>(messenger))) {
+              result->Error("close-guard", "Unable to intercept WM_CLOSE");
+              return;
+            }
+          } else {
+            RemoveWindowSubclass(host, GuardWindowClose, 1);
+          }
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
+}
 
 }  // namespace
 
@@ -61,6 +118,7 @@ bool FlutterWindow::OnCreate() {
         reinterpret_cast<flutter::FlutterViewController*>(controller);
     RegisterPlugins(view_controller->engine());
     RegisterHoldInputChannel(*view_controller);
+    RegisterWindowHostChannel(*view_controller);
     const HWND source_view = view_controller->view()->GetNativeWindow();
     flutter::MethodChannel<flutter::EncodableValue> close_focus_channel(
         view_controller->engine()->messenger(), "alula/auxiliary_close_focus",
@@ -81,6 +139,7 @@ bool FlutterWindow::OnCreate() {
         });
   });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  RegisterWindowHostChannel(*flutter_controller_);
 
   flutter::MethodChannel<flutter::EncodableValue> peek_input_channel(
       flutter_controller_->engine()->messenger(), "alula/peek_input",

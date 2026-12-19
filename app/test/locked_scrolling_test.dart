@@ -8,10 +8,10 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 /// 测试工作台状态持有者：集中管理目录/store，避免 late 局部变量被闭包
 /// 捕获后的确定性赋值分析报错。

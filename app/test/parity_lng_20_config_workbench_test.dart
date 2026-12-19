@@ -9,7 +9,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:alula_app/workbench/configuration_proposals.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -182,7 +182,7 @@ void main() {
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
-        await tester.runAsync(() => deleteWatchedFixture(scratch));
+        await deleteWatchedFixture(scratch, tester: tester);
       });
       final session = SessionStore(path: p.join(profile.path, 'session.json'))
         ..save({

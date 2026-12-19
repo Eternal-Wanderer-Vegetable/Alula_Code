@@ -4,13 +4,29 @@ Last Updated: 2026-12-19
 
 ## Current Objective
 
-P08 / feat-030，[PR #601](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601) 关联 GitHub #568–579、#581–599 共 31 项已在本地实现并完成专项复测。#580 是已合并的 PR。起点 origin/main bc27e1a1，工作分支 codex/p08-568-599。当前 ABI 117。逐项结果、运行命令与未覆盖条件见 [差异复测](docs/diagnostics/2026-12-12-p08/p08-fixes.md)。
+0.4.0 Preview 发布准备。#601 已合入，#602–607 已合入。#334 将桌面工作台迁移到 Flutter 3.50.3、Dart 3.14.3 和 window_manager 0.7.2。随后核对 #608、#609 和最终 main 的版本及 CI，再按 docs/releases/README.md 发布预览版。
 
 ## Blockers
 
-P06、P07 前置和 G-P08 尚未通过。#564 跟踪三平台原生设备、故障恢复和资源验证。本轮 Windows 原生 MP4 已跑，Linux/macOS 媒体实机、企业代理环境、P11 任务执行及 P13 扩展宿主未验。快速切换模式仍可见 minimap UnknownDoc 提示，沿用 #563 的观察记录。
+P06、P07 前置及 G-P08 保持原状态。#564 跟踪三平台实机、故障恢复与资源验证。Windows 大小写混合的临时路径可造成已打开文档的部分诊断缺失，见 progress.md。本轮没有完成 Linux/macOS 实机与企业代理验证。
 
 ## Files and Next Session
+
+- 先核对远端 main、开放的 Dependabot PR 和预览标签。使用 Flutter 3.50.3，运行 Flutter 测试前构建 Rust 核心并安装固定版语言服务。
+- 窗口适配见 `app/lib/workbench/desktop_window.dart`、各平台 runner 和 `app/integration_test/desktop_window_test.dart`。Windows x64 原生关闭测试通过。验证预览包时分别查看 Release 和平台测试记录。
+- P08 仍为 feat-030 in-progress，保持 #564 的验收边界。
+
+### 0.4.0 预览版准备之前
+
+#### 原目标
+
+P08 / feat-030，[PR #601](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601) 关联 GitHub #568–579、#581–599 共 31 项已在本地实现并完成专项复测。#580 是已合并的 PR。起点 origin/main bc27e1a1，工作分支 codex/p08-568-599。当前 ABI 117。逐项结果、运行命令与未覆盖条件见 [差异复测](docs/diagnostics/2026-12-12-p08/p08-fixes.md)。
+
+#### 原阻塞项
+
+P06、P07 前置和 G-P08 尚未通过。#564 跟踪三平台原生设备、故障恢复和资源验证。本轮 Windows 原生 MP4 已跑，Linux/macOS 媒体实机、企业代理环境、P11 任务执行及 P13 扩展宿主未验。快速切换模式仍可见 minimap UnknownDoc 提示，沿用 #563 的观察记录。
+
+#### 原工作记录
 
 - Windows 本地 bash init.sh 已通过，526 个 Flutter 文件共 3,370 通过、13 跳过。最后调整的 npm 与工作区监听在同一工作树单独复跑 17/17，flutter analyze 无问题。详见上方复测记录末节。
 - #601 首轮 CI 通过，macOS 两架构打包在 Xcode 16.4 下的 AVFoundation 编译步骤失败。应用构建任务已指定 Xcode 26.3。下一轮先核对 [PR 检查与合并记录](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601)、本地分支及 #564 设备条件。

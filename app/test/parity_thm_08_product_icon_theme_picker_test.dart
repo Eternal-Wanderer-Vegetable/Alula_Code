@@ -13,7 +13,7 @@ import 'package:alula_app/workbench/profile_extension_state.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/user_data_profile.dart';
 import 'package:alula_app/workbench/user_data_profile_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

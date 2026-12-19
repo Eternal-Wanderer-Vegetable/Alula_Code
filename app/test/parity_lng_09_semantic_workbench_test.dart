@@ -8,7 +8,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:alula_app/editor/editor_highlight_tokens.dart';
 import 'package:alula_app/workbench/color_theme_settings.dart';
 import 'package:alula_app/workbench/semantic_token_theme.dart';

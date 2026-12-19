@@ -5,6 +5,13 @@
 
 ## Current State（当前状态，2026-12-19 更新）
 
+### 0.4.0 Preview 准备 · Flutter 3.50.3 与桌面窗口迁移
+
+- 合入 #602–607 后，在 #334 同步 Flutter 3.50.3、Dart 3.14.3 和 window_manager 0.7.2。切换到独立的 Material 库，更新三平台窗口绑定、构建依赖、离线字体目录和声明。主窗口与辅助窗口按引擎绑定，Windows 原生关闭请求进入工作台的确认流程。
+- Windows x64 上两次执行 `flutter test -d windows --no-pub integration_test/desktop_window_test.dart` 通过，覆盖窗口标题、插件关闭请求与 WM_CLOSE。Release 可执行文件离线资源探针验证 252 项，本机未禁用网络。自动化打包与隔离网络检查另看 Release 工作流。
+- Flutter 测试保留既有断言。更新独立 Material 提示查找，区分悬停提示与筛选器的 Esc，卸载后等待本地历史与工作区信任文件关闭。以全小写测试临时目录复验，Problems 面板显示 133 条诊断。
+- 下一步跟踪 Windows 路径大小写。相同数据放在包含大写字母的临时目录时，面板显示 132 条，少了 JSON 诊断。核对已打开文档版本表与语言服务的 URI 大小写约定。#564 及 G-P08 保持原状态。
+
 ### P08 / feat-030 差异复测
 
 - #601 首轮 Windows、Linux x64/arm64 打包通过，macOS x64/arm64 在 Xcode 16.4 编译 AVFoundation 时失败。两个应用构建工作流均指定 Xcode 26.3，保留架构选择和依赖锁。[后续检查](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601/checks)。

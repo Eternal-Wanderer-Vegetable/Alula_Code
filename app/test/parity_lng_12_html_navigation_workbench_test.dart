@@ -10,7 +10,7 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -204,5 +204,8 @@ void main() {
     await until(() => doc.resync().content == source && !doc.isDirty,
         'a single undo restores the clean document');
     expect(file.readAsBytesSync(), bytes);
+    await tester.pumpWidget(const SizedBox.shrink());
+    // Let the last outline poll observe disposal before timer verification.
+    await tester.pump(const Duration(milliseconds: 20));
   }, skip: !native);
 }

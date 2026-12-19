@@ -12,9 +12,10 @@ import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kMiddleMouseButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -637,7 +638,7 @@ void main() {
     final input = find.descendant(of: panel, matching: find.byType(TextField));
     final recentRow = find.byKey(const ValueKey('qi-needle-recent.txt'));
     final unopenedRow = find.byKey(const ValueKey('qi-needle-unopened.txt'));
-    final remove = find.byTooltip('从最近打开中移除');
+    final remove = find.byMaterialTooltip('从最近打开中移除');
 
     Future<void> waitFor(Finder item, {Finder? gone}) async {
       for (var attempt = 0; attempt < 100; attempt++) {
@@ -1129,7 +1130,7 @@ void main() {
     final acceptedName = initialLastPage.first;
     final absolutePath = p.normalize(p.join(root.path, acceptedName));
     final historyBeforeCopy = history.load().quickOpenFiles;
-    await tester.tap(find.byTooltip('复制绝对路径'));
+    await tester.tap(find.byMaterialTooltip('复制绝对路径'));
     await tester.pumpAndSettle();
     expect(clipboard, [absolutePath]);
     expect(visibleResults(), initialLastPage);
@@ -1186,7 +1187,7 @@ void main() {
         recentGroup.evaluate().isNotEmpty &&
         visibleResults().firstOrNull == acceptedName);
     expect(tester.widget<TextField>(filter).controller!.text, 'orbit*');
-    await tester.tap(find.byTooltip('复制相对路径'));
+    await tester.tap(find.byMaterialTooltip('复制相对路径'));
     await tester.pumpAndSettle();
     expect(clipboard.last, acceptedName);
     expect(recentGroup, findsOneWidget);
@@ -1556,7 +1557,7 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
       } else {
-        await tester.tap(find.byTooltip('在侧边打开'));
+        await tester.tap(find.byMaterialTooltip('在侧边打开'));
       }
       await tester.pumpAndSettle();
       expect(panel, findsNothing);

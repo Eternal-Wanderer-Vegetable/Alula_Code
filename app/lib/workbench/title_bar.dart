@@ -10,11 +10,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'workbench_colors.dart';
 import 'package:flutter/services.dart';
-import 'package:window_manager/window_manager.dart' hide WindowCaptionButton;
+import 'package:alula_app/workbench/desktop_window.dart';
 
 import 'commands.dart';
 import 'keybindings.dart';

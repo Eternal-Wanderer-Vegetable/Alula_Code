@@ -12,8 +12,8 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
-import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 const _original = 'Line 😀\r\nTail\r\n';
 const _bom = [0xef, 0xbb, 0xbf];

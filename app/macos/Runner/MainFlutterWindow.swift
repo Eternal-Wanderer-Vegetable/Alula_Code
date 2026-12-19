@@ -2,6 +2,24 @@ import Cocoa
 import FlutterMacOS
 import desktop_multi_window
 
+// Resolve the window attached to this engine, including hidden auxiliary windows.
+@MainActor
+private func registerWindowHost(_ controller: FlutterViewController) {
+  let channel = FlutterMethodChannel(
+    name: "alula/window_host", binaryMessenger: controller.engine.binaryMessenger)
+  channel.setMethodCallHandler { [weak controller] call, result in
+    guard call.method == "getHandle" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard let controller, controller.isViewLoaded, let window = controller.view.window else {
+      result(FlutterError(code: "window-unavailable", message: "No attached host window", details: nil))
+      return
+    }
+    result(Int(bitPattern: Unmanaged.passUnretained(window).toOpaque()))
+  }
+}
+
 class MainFlutterWindow: NSWindow {
   private var systemWideShortcuts: SystemWideMacOSShortcuts?
   private var systemWideChannel: FlutterMethodChannel?
@@ -25,6 +43,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    registerWindowHost(flutterViewController)
     installSystemWideShortcuts(flutterViewController.engine.binaryMessenger)
     let contrast = FlutterEventChannel(
       name: "alula/macos_high_contrast",
@@ -43,6 +62,7 @@ class MainFlutterWindow: NSWindow {
     }
     FlutterMultiWindowPlugin.setOnWindowCreatedCallback { controller in
       RegisterGeneratedPlugins(registry: controller)
+      registerWindowHost(controller)
     }
 
     super.awakeFromNib()

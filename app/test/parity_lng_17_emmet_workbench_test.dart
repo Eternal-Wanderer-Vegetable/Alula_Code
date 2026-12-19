@@ -10,7 +10,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -370,6 +370,9 @@ void main() {
     expect(requests, ['/icon.svg?v=1', '/icon.svg?v=1']);
     expect(fixture.text, '$original!');
     expect(file.readAsBytesSync(), disk);
+    await tester.pumpWidget(const SizedBox.shrink());
+    // The last edit also starts a delayed completion poll.
+    await tester.pump(const Duration(milliseconds: 20));
   }, skip: !runtime, variant: windows);
 
   testWidgets('LNG-17 wrap preview never mutates the document on cancel',

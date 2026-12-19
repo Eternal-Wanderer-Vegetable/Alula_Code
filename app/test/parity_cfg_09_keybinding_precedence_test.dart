@@ -9,9 +9,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -160,7 +161,7 @@ void main() {
     await send(LogicalKeyboardKey.f9);
     expect(calls, ['fixture.editor']);
 
-    await tester.tap(find.byTooltip('帮助'));
+    await tester.tap(find.byMaterialTooltip('帮助'));
     await tester.pumpAndSettle();
     final about = find.textContaining('关于 Alula Code', findRichText: true);
     final menuButton =

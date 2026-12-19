@@ -19,8 +19,9 @@ import 'package:alula_app/workbench/workbench_page.dart';
 import 'helpers/temp_repo.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 import 'helpers/explorer_preview.dart';
 import 'helpers/local_history.dart';
@@ -435,9 +436,9 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.byTooltip('最小化'), findsOneWidget);
-    expect(find.byTooltip('最大化'), findsOneWidget);
-    expect(find.byTooltip('关闭'), findsOneWidget);
+    expect(find.byMaterialTooltip('最小化'), findsOneWidget);
+    expect(find.byMaterialTooltip('最大化'), findsOneWidget);
+    expect(find.byMaterialTooltip('关闭'), findsOneWidget);
   });
 
   testWidgets('W2-1 标签条：拖动排序与中键关闭', (tester) async {
@@ -509,7 +510,7 @@ void main() {
     expect(find.text('打开文件夹后，从文件树选择文件'), findsNothing);
 
     // 拆分 → 新组 editor-2 获焦并复制 Cargo.toml 活动视图。
-    await tester.tap(find.byTooltip('拆分编辑器'));
+    await tester.tap(find.byMaterialTooltip('拆分编辑器'));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('打开文件夹后，从文件树选择文件'), findsNothing,
         reason: '新组应复制活动文档');
@@ -517,7 +518,7 @@ void main() {
       find.byKey(const ValueKey('editor-tab-strip-editor-2')),
       findsOneWidget,
     );
-    expect(find.byTooltip('拆分编辑器'), findsOneWidget);
+    expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget);
     expect(find.byType(RustTextInputField), findsNWidgets(2));
 
     // 文件打开进「焦点组」（新组）
@@ -540,7 +541,7 @@ void main() {
       find.byKey(const ValueKey('editor-tab-strip-editor-2')),
       findsOneWidget,
     );
-    expect(find.byTooltip('拆分编辑器'), findsOneWidget);
+    expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget);
 
     // 关闭复制的 Cargo.toml → 组清空 → 自动摘除并组。
     final closeCopiedTab = find.byKey(const ValueKey('close-tab-editor-2-2'));
@@ -548,7 +549,7 @@ void main() {
     await tester.pump();
     await tester.tap(closeCopiedTab);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.byTooltip('拆分编辑器'), findsOneWidget,
+    expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget,
         reason: '空组应自动摘除');
     expect(find.text('打开文件夹后，从文件树选择文件'), findsNothing,
         reason: '回到单组且组 1 仍有 Cargo.toml');
@@ -670,7 +671,7 @@ void main() {
       find.byKey(const ValueKey('editor-tab-strip-editor-2')),
       findsOneWidget,
     );
-    expect(find.byTooltip('拆分编辑器'), findsOneWidget);
+    expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget);
   });
 
   testWidgets('Command Center 打开文件搜索并可切换到命令模式', (tester) async {
@@ -702,7 +703,7 @@ void main() {
       find.byKey(const ValueKey('editor-tab-strip-editor-2')),
       findsOneWidget,
     );
-    expect(find.byTooltip('拆分编辑器'), findsOneWidget);
+    expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget);
     final primaryFocus = FocusManager.instance.primaryFocus;
     expect(primaryFocus, isNotNull);
     expect(
@@ -2926,10 +2927,10 @@ void main() {
         final center = find.byKey(const ValueKey('command-center-control'));
         final layout = find.byKey(const ValueKey('layout-controls-control'));
         final close =
-            find.descendant(of: titleBar, matching: find.byTooltip('关闭'));
+            find.descendant(of: titleBar, matching: find.byMaterialTooltip('关闭'));
         final fileMenu = find.descendant(
           of: titleBar,
-          matching: find.byTooltip('文件'),
+          matching: find.byMaterialTooltip('文件'),
         );
         final controls = [center, layout, fileMenu];
         if (Theme.of(tester.element(titleBar)).platform ==
@@ -3219,7 +3220,7 @@ void main() {
         find.descendant(of: bar, matching: find.byType(TextField)).at(1),
         'WORKSPACE');
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byTooltip('全部替换'));
+    await tester.tap(find.byMaterialTooltip('全部替换'));
     await tester.pump(const Duration(milliseconds: 200));
 
     final after = tester
@@ -3364,7 +3365,7 @@ void main() {
       ));
       await _waitForWidget(tester, find.text('hello.py'),
           reason: 'Explorer has loaded the temporary workspace before switching');
-      await tester.tap(find.byTooltip('源代码管理'));
+      await tester.tap(find.byMaterialTooltip('源代码管理'));
       await _waitForWidget(tester, find.byKey(const ValueKey('git-w-hello.py')),
           reason: 'Git status has published the untracked fixture row');
 
@@ -3374,7 +3375,7 @@ void main() {
       expect(find.text('更改（1）'), findsOneWidget);
 
       // 暂存 hello.py
-      await tester.tap(find.byTooltip('暂存'));
+      await tester.tap(find.byMaterialTooltip('暂存'));
       final stagedHeading = find.text('暂存的更改（1）');
       final stagedWait = Stopwatch()..start();
       while (stagedHeading.evaluate().isEmpty &&
@@ -3449,7 +3450,7 @@ void main() {
       ));
       await Future<void>.delayed(const Duration(milliseconds: 600));
       await tester.pump();
-      await tester.tap(find.byTooltip('源代码管理'));
+      await tester.tap(find.byMaterialTooltip('源代码管理'));
       await Future<void>.delayed(const Duration(milliseconds: 400));
       await tester.pump();
 
@@ -3980,7 +3981,7 @@ void main() {
       await tester.pump();
 
       // 切到大纲视图
-      await tester.tap(find.byTooltip('大纲'));
+      await tester.tap(find.byMaterialTooltip('大纲'));
       await Future<void>.delayed(const Duration(milliseconds: 300));
       await tester.pump();
 

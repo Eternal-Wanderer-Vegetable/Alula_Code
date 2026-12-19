@@ -1,7 +1,7 @@
 /// Activity Bar badge presentation values and local hide/show persistence.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 
 import 'layout_controller.dart';

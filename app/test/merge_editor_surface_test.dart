@@ -1,7 +1,8 @@
 import 'package:alula_app/bridge/alula_core.dart';
 import 'package:alula_app/editor/merge_editor_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   testWidgets('shows selectable frozen sources and toggles the base pane',
@@ -304,9 +305,9 @@ void main() {
         find.byKey(const ValueKey('merge-editor-accept-all-input1'));
     final input2Button =
         find.byKey(const ValueKey('merge-editor-accept-all-input2'));
-    expect(find.byTooltip('Accept All Incoming Changes from Left'),
+    expect(find.byMaterialTooltip('Accept All Incoming Changes from Left'),
         findsOneWidget);
-    expect(find.byTooltip('Accept All Current Changes from Right'),
+    expect(find.byMaterialTooltip('Accept All Current Changes from Right'),
         findsOneWidget);
     expect(tester.widget<IconButton>(input1Button).onPressed, isNotNull);
     expect(tester.widget<IconButton>(input2Button).onPressed, isNotNull);

@@ -5,9 +5,10 @@ import 'package:alula_app/workbench/activity_bar_badges.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kSecondaryMouseButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   testWidgets('view actions expose button and selected semantics',
@@ -96,7 +97,7 @@ void main() {
       onSelectView: selected.add,
     ));
 
-    await tester.tap(find.byTooltip('搜索'));
+    await tester.tap(find.byMaterialTooltip('搜索'));
     await tester.pump();
     expect(selected, ['search']);
   });
@@ -112,8 +113,8 @@ void main() {
         onManageCommand: (_) {},
       ));
 
-      final accounts = tester.getRect(find.byTooltip('Accounts'));
-      final manage = tester.getRect(find.byTooltip('Manage'));
+      final accounts = tester.getRect(find.byMaterialTooltip('Accounts'));
+      final manage = tester.getRect(find.byMaterialTooltip('Manage'));
       if (axis == Axis.vertical) {
         expect(accounts.top, lessThan(manage.top));
       } else {
@@ -133,7 +134,7 @@ void main() {
       sidebarCollapsed: false,
     ));
 
-    await tester.tap(find.byTooltip('Accounts'));
+    await tester.tap(find.byMaterialTooltip('Accounts'));
     await tester.pumpAndSettle();
     expect(find.text('暂无可用帐户提供程序'), findsOneWidget);
     final node = tester.getSemantics(find.bySemanticsLabel('Accounts'));
@@ -158,7 +159,7 @@ void main() {
 
     await mount();
     await tester.tapAt(
-      tester.getCenter(find.byTooltip('Accounts')),
+      tester.getCenter(find.byMaterialTooltip('Accounts')),
       buttons: kSecondaryMouseButton,
     );
     await tester.pumpAndSettle();
@@ -167,7 +168,7 @@ void main() {
     expect(visibilityChanges, [false]);
 
     await mount();
-    expect(find.byTooltip('Accounts'), findsNothing);
+    expect(find.byMaterialTooltip('Accounts'), findsNothing);
     final bar = tester.getRect(find.byType(ActivityBar));
     await tester.tapAt(
       Offset(bar.center.dx, bar.top + 220),
@@ -191,7 +192,7 @@ void main() {
     expect(visibilityChanges, [false, true]);
 
     await mount();
-    expect(find.byTooltip('Accounts'), findsOneWidget);
+    expect(find.byMaterialTooltip('Accounts'), findsOneWidget);
   });
 
   testWidgets('Manage keyboard navigation opens actionable commands',
@@ -256,7 +257,7 @@ void main() {
       expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('No outline notices'), findsNothing);
-      expect(find.byTooltip('资源管理器, 12 file errors'), findsOneWidget);
+      expect(find.byMaterialTooltip('资源管理器, 12 file errors'), findsOneWidget);
       final semanticsNode = tester.getSemantics(
         find.bySemanticsLabel('资源管理器, 12 file errors'),
       );
@@ -306,7 +307,7 @@ void main() {
 
     await mount();
     await tester.tapAt(
-      tester.getCenter(find.byTooltip('搜索, 4 search results')),
+      tester.getCenter(find.byMaterialTooltip('搜索, 4 search results')),
       buttons: kSecondaryMouseButton,
     );
     await tester.pumpAndSettle();
@@ -323,7 +324,7 @@ void main() {
         reason: 'another view keeps its badge visible');
 
     await tester.tapAt(
-      tester.getCenter(find.byTooltip('搜索')),
+      tester.getCenter(find.byMaterialTooltip('搜索')),
       buttons: kSecondaryMouseButton,
     );
     await tester.pumpAndSettle();
@@ -364,14 +365,14 @@ void main() {
       sidebarCollapsed: false,
     ));
     var item = find.descendant(
-      of: find.byTooltip('资源管理器'),
+      of: find.byMaterialTooltip('资源管理器'),
       matching: find.byType(InkWell),
     );
     expect(tester.getSize(item), const Size(48, 48));
     expect(
       tester
           .widget<Icon>(find.descendant(
-            of: find.byTooltip('资源管理器'),
+            of: find.byMaterialTooltip('资源管理器'),
             matching: find.byType(Icon),
           ))
           .size,
@@ -384,14 +385,14 @@ void main() {
       size: ActivityBarSize.compact,
     ));
     item = find.descendant(
-      of: find.byTooltip('资源管理器'),
+      of: find.byMaterialTooltip('资源管理器'),
       matching: find.byType(InkWell),
     );
     expect(tester.getSize(item), const Size(36, 28));
     expect(
       tester
           .widget<Icon>(find.descendant(
-            of: find.byTooltip('资源管理器'),
+            of: find.byMaterialTooltip('资源管理器'),
             matching: find.byType(Icon),
           ))
           .size,
@@ -491,7 +492,7 @@ void main() {
     ));
 
     await tester.tapAt(
-      tester.getCenter(find.byTooltip('搜索')),
+      tester.getCenter(find.byMaterialTooltip('搜索')),
       buttons: kSecondaryMouseButton,
     );
     await tester.pumpAndSettle();
@@ -513,7 +514,7 @@ void main() {
       pinnedViews: pinChanges.last,
       onPinnedViewsChanged: pinChanges.add,
     ));
-    expect(find.byTooltip('搜索'), findsOneWidget,
+    expect(find.byMaterialTooltip('搜索'), findsOneWidget,
         reason: 'an active but unpinned view stays visible');
 
     await tester.pumpWidget(_activityBarApp(
@@ -522,9 +523,9 @@ void main() {
       pinnedViews: pinChanges.last,
       onPinnedViewsChanged: pinChanges.add,
     ));
-    expect(find.byTooltip('搜索'), findsNothing,
+    expect(find.byMaterialTooltip('搜索'), findsNothing,
         reason: 'switching to another view hides the unpinned view');
-    expect(find.byTooltip('Manage'), findsOneWidget,
+    expect(find.byMaterialTooltip('Manage'), findsOneWidget,
         reason: 'Manage remains fixed in the bar');
   });
 
@@ -607,7 +608,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tapAt(
-      tester.getCenter(find.byTooltip('源代码管理')),
+      tester.getCenter(find.byMaterialTooltip('源代码管理')),
       buttons: kSecondaryMouseButton,
     );
     await tester.pumpAndSettle();
@@ -650,7 +651,7 @@ void main() {
       pinnedViews: pinChanges.single,
       onPinnedViewsChanged: pinChanges.add,
     ));
-    expect(find.byTooltip('大纲'), findsNothing);
+    expect(find.byMaterialTooltip('大纲'), findsNothing);
 
     final focusNodes = [
       _viewFocusNode(tester, '源代码管理'),
@@ -703,7 +704,7 @@ void main() {
     ));
 
     final centers = ['资源管理器', '搜索', '大纲', '源代码管理']
-        .map((label) => tester.getCenter(find.byTooltip(label)))
+        .map((label) => tester.getCenter(find.byMaterialTooltip(label)))
         .toList();
     expect(centers.map((point) => point.dy).toSet().length, 1);
     for (var i = 1; i < centers.length; i++) {
@@ -746,8 +747,8 @@ void main() {
       onOrderChanged: orders.add,
     ));
 
-    final source = tester.getRect(find.byTooltip('资源管理器'));
-    final target = tester.getRect(find.byTooltip('大纲'));
+    final source = tester.getRect(find.byMaterialTooltip('资源管理器'));
+    final target = tester.getRect(find.byMaterialTooltip('大纲'));
     await tester.dragFrom(
       source.center,
       Offset(0, target.bottom - 3 - source.center.dy),
@@ -759,7 +760,7 @@ void main() {
       ['search', 'outline', 'explorer', 'git'],
     ]);
 
-    final sameItem = tester.getRect(find.byTooltip('大纲'));
+    final sameItem = tester.getRect(find.byMaterialTooltip('大纲'));
     await tester.dragFrom(
       sameItem.center,
       const Offset(0, 20),
@@ -780,8 +781,8 @@ void main() {
       onOrderChanged: orders.add,
     ));
 
-    final source = tester.getRect(find.byTooltip('源代码管理'));
-    final target = tester.getRect(find.byTooltip('资源管理器'));
+    final source = tester.getRect(find.byMaterialTooltip('源代码管理'));
+    final target = tester.getRect(find.byMaterialTooltip('资源管理器'));
     await tester.dragFrom(
       source.center,
       Offset(target.left + 4 - source.center.dx, 0),
@@ -793,10 +794,10 @@ void main() {
     ]);
 
     await tester.dragFrom(
-      tester.getCenter(find.byTooltip('大纲')),
+      tester.getCenter(find.byMaterialTooltip('大纲')),
       Offset(
-        tester.getCenter(find.byTooltip('Manage')).dx -
-            tester.getCenter(find.byTooltip('大纲')).dx,
+        tester.getCenter(find.byMaterialTooltip('Manage')).dx -
+            tester.getCenter(find.byMaterialTooltip('大纲')).dx,
         0,
       ),
       kind: PointerDeviceKind.mouse,
@@ -880,7 +881,7 @@ Widget _activityBarApp({
 
 FocusNode _actionFocusNode(WidgetTester tester, String tooltipLabel) {
   final item = find.descendant(
-    of: find.byTooltip(tooltipLabel),
+    of: find.byMaterialTooltip(tooltipLabel),
     matching: find.byType(InkWell),
   );
   return tester.widget<InkWell>(item).focusNode!;
@@ -893,7 +894,7 @@ List<FocusNode> _viewFocusNodes(WidgetTester tester) {
     '大纲',
     '源代码管理',
   ].map((label) {
-    final tooltip = find.byTooltip(label);
+    final tooltip = find.byMaterialTooltip(label);
     final item = find.descendant(of: tooltip, matching: find.byType(InkWell));
     return tester.widget<InkWell>(item).focusNode!;
   }).toList();

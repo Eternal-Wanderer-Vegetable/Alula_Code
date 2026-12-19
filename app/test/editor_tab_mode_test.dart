@@ -10,9 +10,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   test('editor tab mode accepts the three values and defaults invalid data',
@@ -168,7 +169,7 @@ void main() {
     await tester.pump();
     expect(tab(1), findsNothing,
         reason: 'single mode remains empty after its last document closes');
-    expect(find.byTooltip('拆分编辑器'), findsOneWidget,
+    expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget,
         reason: 'empty editor group actions remain available');
 
     await openCommand('新建文本文件', 'qi-文件: 新建文本文件');
@@ -187,7 +188,7 @@ void main() {
     expect(tabIcon('editor', 2), findsOneWidget);
     expect(tabIcon('editor', 3), findsOneWidget);
 
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await settle('split editor');
     await tester.pump(const Duration(milliseconds: 300));
     expect(tab(3), findsNWidgets(2), reason: 'both groups show the active tab');
@@ -239,7 +240,7 @@ void main() {
       return key is ValueKey<String> &&
           key.value.startsWith('editor-tab-file-icon-');
     }), findsNothing);
-    expect(find.byTooltip('拆分编辑器'), findsNWidgets(2),
+    expect(find.byMaterialTooltip('拆分编辑器'), findsNWidgets(2),
         reason: 'editor group actions remain available without tabs');
     expect(
         tester.state<RustTextInputFieldState>(editorFinder), same(editorState));
@@ -262,7 +263,7 @@ void main() {
       final key = widget.key;
       return key is ValueKey<String> && key.value.startsWith('tab-');
     }), findsNothing);
-    expect(find.byTooltip('拆分编辑器'), findsNWidgets(2));
+    expect(find.byMaterialTooltip('拆分编辑器'), findsNWidgets(2));
 
     await chooseTabMode('多标签', currentMode: '不显示标签');
     expect(tab(2), findsOneWidget);
@@ -291,7 +292,7 @@ void main() {
       reason: 'multiple mode supports an editor group with no open documents',
     );
     await chooseTabMode('不显示标签', currentMode: '多标签');
-    expect(find.byTooltip('拆分编辑器'), findsOneWidget,
+    expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget,
         reason: 'empty editor groups keep their actions in no-tabs mode');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

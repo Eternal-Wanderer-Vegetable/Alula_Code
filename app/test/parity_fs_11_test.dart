@@ -12,7 +12,7 @@ import 'package:alula_app/workbench/window_open_routing.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_file.dart';
 import 'package:alula_app/workspace/local_file_uri.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;

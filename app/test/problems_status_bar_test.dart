@@ -1,9 +1,10 @@
 import 'dart:ui' show SemanticsAction;
 
 import 'package:alula_app/workbench/status_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   final status = find.byKey(const ValueKey('status-problems'));
@@ -58,7 +59,7 @@ void main() {
 
     expect(countText(tester), ['0', '0']);
     expect(find.byIcon(Icons.info_outline), findsNothing);
-    expect(find.byTooltip('没有问题'), findsOneWidget);
+    expect(find.byMaterialTooltip('没有问题'), findsOneWidget);
 
     final label = find.bySemanticsLabel('没有问题');
     expect(label, findsOneWidget);
@@ -102,7 +103,7 @@ void main() {
 
     expect(countText(tester), ['999', '1K', '9K']);
     const first = '错误 999，警告 1000，信息 9999';
-    expect(find.byTooltip(first), findsOneWidget);
+    expect(find.byMaterialTooltip(first), findsOneWidget);
     expect(find.bySemanticsLabel(first), findsOneWidget);
 
     await tester.pumpWidget(bar(
@@ -111,7 +112,7 @@ void main() {
     ));
     expect(countText(tester), ['0', '10K+', '10K+']);
     const second = '警告 10000，信息 12000';
-    expect(find.byTooltip(second), findsOneWidget);
+    expect(find.byMaterialTooltip(second), findsOneWidget);
     expect(find.bySemanticsLabel(second), findsOneWidget);
     expect(find.bySemanticsLabel(first), findsNothing);
   });

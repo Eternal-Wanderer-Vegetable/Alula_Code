@@ -9,10 +9,11 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kMiddleMouseButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 const _base = 'head\nold\ntail\n';
 const _input1 = 'head\nours\ntail\n';
@@ -216,7 +217,7 @@ void main() {
     expect(find.byKey(const ValueKey('merge-editor-pane-result-frame')),
         findsOneWidget);
 
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('merge.txt').first);
     await tester.pump(const Duration(milliseconds: 350));

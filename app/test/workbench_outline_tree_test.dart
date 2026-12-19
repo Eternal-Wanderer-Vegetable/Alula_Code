@@ -6,9 +6,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 Finder outlineText(String value) => find.descendant(
       of: find.byType(ListTile),
@@ -69,7 +70,7 @@ void main() {
         find.descendant(
             of: find.byType(ListTile), matching: find.text('alpha')),
         findsOneWidget);
-    await tester.tap(find.byTooltip('折叠符号').first);
+    await tester.tap(find.byMaterialTooltip('折叠符号').first);
     await tester.pump();
     expect(find.text('zebra'), findsNothing);
     await commands!.execute('outline.focus');
@@ -87,7 +88,7 @@ void main() {
     expect(find.text('root_fn'), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('展开符号').first);
+    await tester.tap(find.byMaterialTooltip('展开符号').first);
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('outline-sort')));
     await tester.pumpAndSettle();

@@ -8,7 +8,7 @@ import 'dart:io';
 import 'package:alula_app/theme/workbench_typography.dart';
 import 'package:alula_app/workbench/editor_presentation.dart';
 import 'package:alula_app/workbench/workbench_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

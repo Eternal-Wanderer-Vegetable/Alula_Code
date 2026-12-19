@@ -5,9 +5,10 @@ import 'package:alula_app/workbench/auxiliary_window.dart';
 import 'package:alula_app/workbench/window_chrome_configuration.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -185,9 +186,9 @@ void main() {
       );
       expect(
           find.byKey(const ValueKey('auxiliary-close-button')), findsOneWidget);
-      final captionArea = tester.getRect(find.byTooltip('最小化'));
-      final maximizeArea = tester.getRect(find.byTooltip('最大化'));
-      final closeArea = tester.getRect(find.byTooltip('移回主窗口并关闭'));
+      final captionArea = tester.getRect(find.byMaterialTooltip('最小化'));
+      final maximizeArea = tester.getRect(find.byMaterialTooltip('最大化'));
+      final closeArea = tester.getRect(find.byMaterialTooltip('移回主窗口并关闭'));
       expect(captionArea.size, const Size(32, 30));
       expect(captionArea.right, maximizeArea.left);
       expect(maximizeArea.right, closeArea.left);

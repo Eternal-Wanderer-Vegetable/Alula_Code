@@ -199,7 +199,7 @@ def build_catalog(reference, flutter):
     flutter_pin = (flutter / "bin/internal/material_fonts.version").read_text(encoding="utf-8").strip()
     assert flutter_pin == "flutter_infra_release/flutter/fonts/3012db47f3130e62f7cc0beabff968a33cbec8d8/fonts.zip"
     sdk_version = json.loads((flutter / "bin/cache/flutter.version.json").read_text(encoding="utf-8"))
-    assert sdk_version["frameworkVersion"] == "3.47.8", sdk_version["frameworkVersion"]
+    assert sdk_version["frameworkVersion"] == "3.50.3", sdk_version["frameworkVersion"]
 
     theme_catalog = source_json(COLOR_CATALOG)
     file_catalog = source_json(ICON_CATALOG)

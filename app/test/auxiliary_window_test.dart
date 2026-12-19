@@ -15,11 +15,12 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 Future<Object?> dispatchPlatformMethod(
   WidgetTester tester,
@@ -195,7 +196,7 @@ void main() {
             isEnabled: true,
           ),
         );
-        expect(find.byTooltip('始终置顶'), findsOneWidget);
+        expect(find.byMaterialTooltip('始终置顶'), findsOneWidget);
         expectAuxiliaryDocumentUnchanged(tester, payload, originalArguments);
 
         blockNextSet = true;
@@ -232,7 +233,7 @@ void main() {
             isEnabled: true,
           ),
         );
-        expect(find.byTooltip('取消始终置顶'), findsOneWidget);
+        expect(find.byMaterialTooltip('取消始终置顶'), findsOneWidget);
         await tester.tap(
           find.byKey(const ValueKey('auxiliary-always-on-top-button')),
         );
@@ -317,7 +318,7 @@ void main() {
       );
       expect(find.textContaining('置顶切换失败'), findsOneWidget);
       expectWindowStateErrorAnnounced(tester, '置顶切换失败');
-      expect(find.byTooltip('取消始终置顶'), findsOneWidget);
+      expect(find.byMaterialTooltip('取消始终置顶'), findsOneWidget);
       expectAuxiliaryDocumentUnchanged(tester, payload, originalArguments);
     });
 

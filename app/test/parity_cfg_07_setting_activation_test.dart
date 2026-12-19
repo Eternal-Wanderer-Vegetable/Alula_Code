@@ -8,7 +8,7 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/settings_editor.dart';
 import 'package:alula_app/workbench/window_chrome_configuration.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 

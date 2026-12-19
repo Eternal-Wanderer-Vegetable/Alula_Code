@@ -7,8 +7,9 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   late Directory temp;
@@ -140,7 +141,7 @@ void main() {
         reason: 'an active view remains available after unpinning');
     await waitForLayoutSave();
 
-    await tester.tap(find.byTooltip('资源管理器'));
+    await tester.tap(find.byMaterialTooltip('资源管理器'));
     await tester.pumpAndSettle();
     expect(_activityBarView('搜索'), findsNothing,
         reason: 'switching away hides the active but unpinned view');
@@ -193,7 +194,7 @@ void main() {
 
     Future<void> hideAccountsFromAction() async {
       await tester.tapAt(
-        tester.getCenter(find.byTooltip('Accounts')),
+        tester.getCenter(find.byMaterialTooltip('Accounts')),
         buttons: kSecondaryMouseButton,
       );
       await tester.pumpAndSettle();

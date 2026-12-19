@@ -5,9 +5,10 @@ import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   testWidgets('find selection scope limits matches and replacement',
@@ -59,9 +60,9 @@ void main() {
       [(0, 3), (4, 7)],
     );
 
-    await tester.tap(find.byTooltip('下一个匹配'));
+    await tester.tap(find.byMaterialTooltip('下一个匹配'));
     await tester.pump();
-    await tester.tap(find.byTooltip('下一个匹配'));
+    await tester.tap(find.byMaterialTooltip('下一个匹配'));
     await tester.pump();
     expect(find.text('2/2'), findsOneWidget);
     expect(
@@ -80,7 +81,7 @@ void main() {
     final replaceFields =
         find.descendant(of: findBar, matching: find.byType(TextField));
     await tester.enterText(replaceFields.at(1), 'X');
-    await tester.tap(find.byTooltip('全部替换'));
+    await tester.tap(find.byMaterialTooltip('全部替换'));
     await tester.pump(const Duration(milliseconds: 100));
 
     final editor = tester.widget<RustTextInputField>(
@@ -131,7 +132,7 @@ void main() {
     await tester.pump();
     expect(find.text('-/4'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('全字匹配'));
+    await tester.tap(find.byMaterialTooltip('全字匹配'));
     await tester.pump();
     expect(find.text('-/2'), findsOneWidget);
     final editor = tester.widget<RustTextInputField>(
@@ -151,9 +152,9 @@ void main() {
     final fields =
         find.descendant(of: findBar, matching: find.byType(TextField));
     await tester.enterText(fields.at(1), 'X');
-    await tester.tap(find.byTooltip('替换').first);
+    await tester.tap(find.byMaterialTooltip('替换').first);
     await tester.pump();
-    await tester.tap(find.byTooltip('替换').first);
+    await tester.tap(find.byMaterialTooltip('替换').first);
     await tester.pump(const Duration(milliseconds: 100));
     final document = tester
         .widget<RustTextInputField>(find.byType(RustTextInputField))
@@ -224,13 +225,13 @@ void main() {
     );
     await tester.pump();
     expect(find.text('-/2'), findsOneWidget);
-    await tester.tap(find.byTooltip('下一个匹配'));
+    await tester.tap(find.byMaterialTooltip('下一个匹配'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pump();
     expect(find.text('1/2'), findsOneWidget);
-    await tester.tap(find.byTooltip('下一个匹配'));
+    await tester.tap(find.byMaterialTooltip('下一个匹配'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
@@ -324,7 +325,7 @@ void main() {
     await tester.tap(find.text('large.txt').first);
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('large.txt').first);
     await tester.pump(const Duration(milliseconds: 300));

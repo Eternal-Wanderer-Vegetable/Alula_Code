@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'profile_export_dialog.dart';
 import 'profile_extensions_editor.dart';

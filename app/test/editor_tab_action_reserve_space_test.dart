@@ -4,8 +4,9 @@ import 'dart:ui' show CheckedState, PointerDeviceKind;
 import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   testWidgets(
@@ -244,7 +245,7 @@ void main() {
       expect(tab('editor', 12), findsNothing,
           reason: 'the unreserved close hit target still closes its own tab');
 
-      await tester.tap(find.byTooltip('拆分编辑器').first);
+      await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
       await settle('split editor group');
       final secondGroupTab = tab('editor-2', 11);
       expect(secondGroupTab, findsOneWidget);

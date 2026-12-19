@@ -7,10 +7,11 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/product_icons.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -94,7 +95,7 @@ void defaultProductIconTests({bool native = false}) {
       sessionStore: SessionStore(path: path('session.json')),
       layoutStore: LayoutStore(path: path('layout.json')),
     ));
-    await _wait(tester, () => find.byTooltip('新建文件').evaluate().isNotEmpty);
+    await _wait(tester, () => find.byMaterialTooltip('新建文件').evaluate().isNotEmpty);
     void expectIcon(Finder match, int point) {
       final icon = tester.widget<Icon>(match).icon!;
       expect(icon.fontFamily, ProductIcons.fontFamily);
@@ -105,7 +106,7 @@ void defaultProductIconTests({bool native = false}) {
       expectIcon(
           find
               .descendant(
-                of: find.byTooltip(tooltip),
+                of: find.byMaterialTooltip(tooltip),
                 matching: find.byType(Icon),
               )
               .first,

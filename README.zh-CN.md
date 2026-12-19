@@ -19,7 +19,7 @@ Windows、Linux 和 macOS 是目标平台。各平台验证进度和仍在开发
 
 ## 从源码运行
 
-安装 Git、稳定版 Rust、Flutter 3.47.8，以及目标平台的桌面构建工具。先用 `flutter doctor -v` 检查工具链。Windows 需要 Visual Studio 的 C++ 桌面开发工具，Linux 需要 Clang、CMake、Ninja、pkg-config 和 GTK 3 开发库，macOS 需要 Xcode。以下命令从仓库根目录执行。
+安装 Git、稳定版 Rust、Flutter 3.50.3，以及目标平台的桌面构建工具。先用 `flutter doctor -v` 检查工具链。Windows 需要 Visual Studio 的 C++ 桌面开发工具，Linux 需要 Clang、CMake、Ninja、pkg-config 以及 GTK 3、X11、Xi 和 libmpv 开发库，macOS 需要 Xcode。以下命令从仓库根目录执行。
 
 **Windows（PowerShell）**
 

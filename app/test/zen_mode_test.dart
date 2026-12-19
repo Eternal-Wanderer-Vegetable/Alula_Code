@@ -12,10 +12,11 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/status_bar.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:window_manager/window_manager.dart';
+import 'helpers/material_tooltip.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 void main() {
   late Directory temp;
@@ -913,7 +914,7 @@ void main() {
     await openEditor(tester);
     final firstGroup = zenStrip('editor');
     final secondGroup = zenStrip('editor-2');
-    final split = find.byTooltip('拆分编辑器');
+    final split = find.byMaterialTooltip('拆分编辑器');
     expect(find.descendant(of: firstGroup, matching: split), findsOneWidget);
     await tester.tap(split);
     await tester.pumpAndSettle();
@@ -1298,7 +1299,7 @@ void main() {
     await execute(tester, 'workbench.action.toggleZenMode');
     final firstGroup = zenStrip('editor');
     final secondGroup = zenStrip('editor-2');
-    final split = find.byTooltip('拆分编辑器');
+    final split = find.byMaterialTooltip('拆分编辑器');
     await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
     try {
       await tester.pump();

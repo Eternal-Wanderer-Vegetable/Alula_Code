@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import '../bridge/alula_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/workbench_typography.dart';
 
 enum MergeEditorLayout { mixed, columns }
