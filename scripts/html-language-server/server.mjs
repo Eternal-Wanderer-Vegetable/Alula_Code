@@ -1,16 +1,19 @@
 import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { setImmediate as yieldToRequests } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { createConnection, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
+import { createConnection, LSPErrorCodes, ResponseError, TextDocuments, TextDocumentSyncKind } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCSSLanguageService } from 'vscode-css-languageservice';
 import { getLanguageService, newHTMLDataProvider } from 'vscode-html-languageservice';
 import { URI } from 'vscode-uri';
 import { trimFormattingEdit } from './formatting_edits.mjs';
 import { within, workspaceDocumentContext, workspaceFileSystem } from './workspace_files.mjs';
-import { getDocumentRegions } from './embedded_regions.mjs';
+import { onDocument } from './document_requests.mjs';
+import { getDocumentRegions, limitFolds } from './embedded_regions.mjs';
 import {
-  resolveScriptCompletion, scriptCompletions, scriptDiagnostics, verifyEmbeddedJavaScript,
+  resolveScriptCompletion, scriptCompletions, scriptDiagnostics, scriptHighlights, scriptLocations,
+  scriptFolds, scriptRename, scriptSelection, scriptSignatureHelp, scriptSymbols, verifyEmbeddedJavaScript,
 } from './embedded_javascript.mjs';
 
 if (process.argv[2] === '--verify') {
@@ -35,6 +38,8 @@ let workspacePath;
 let workspaceUri;
 let service;
 let cssService;
+let scriptsEnabled;
+let embeddedCssEnabled;
 let activeProviders;
 let configureQueue = Promise.resolve();
 
@@ -42,7 +47,9 @@ function contextFor(uri) {
   return workspaceDocumentContext(uri, workspaceUri);
 }
 
+let foldingRangeLimit;
 connection.onInitialize(async params => {
+  foldingRangeLimit = params.capabilities.textDocument?.foldingRange?.rangeLimit ?? Number.MAX_VALUE;
   workspaceUri = params.rootUri ? URI.parse(params.rootUri) : undefined;
   workspacePath = workspaceUri?.scheme === 'file'
     ? await realpath(fileURLToPath(workspaceUri.toString())) : undefined;
@@ -50,6 +57,8 @@ connection.onInitialize(async params => {
     clientCapabilities: params.capabilities,
     fileSystemProvider: workspaceFileSystem(workspacePath),
   };
+  scriptsEnabled = params.initializationOptions?.embeddedLanguages?.javascript !== false;
+  embeddedCssEnabled = params.initializationOptions?.embeddedLanguages?.css !== false;
   service = getLanguageService(serviceOptions);
   cssService = getCSSLanguageService(serviceOptions);
   return {
@@ -59,6 +68,14 @@ connection.onInitialize(async params => {
       ...(params.capabilities.textDocument?.completion?.completionItem?.snippetSupport
         ? { completionProvider: { resolveProvider: true, triggerCharacters: ['.', ':', '<', '"', '=', '/'] } }
         : {}),
+      definitionProvider: true,
+      documentHighlightProvider: true,
+      documentSymbolProvider: true,
+      foldingRangeProvider: true,
+      selectionRangeProvider: true,
+      renameProvider: true,
+      referencesProvider: true,
+      signatureHelpProvider: { triggerCharacters: ['('] },
       hoverProvider: true,
       colorProvider: true,
       linkedEditingRangeProvider: true,
@@ -133,7 +150,7 @@ function scheduleValidation(doc) {
             .filter(problem => inEmbeddedMode(model, 'css', problem.range)));
         }
         for (const languageId of ['javascript', 'typescript']) {
-          if (!languages.includes(languageId) || settings.validate?.scripts === false ||
+          if (!scriptsEnabled || !languages.includes(languageId) || settings.validate?.scripts === false ||
               (languageId === 'typescript' && settings.validate)) continue;
           for (const script of model.regions.getEmbeddedDocuments(languageId)) {
             diagnostics.push(...scriptDiagnostics(script)
@@ -268,6 +285,7 @@ connection.onCompletion(({ textDocument, position }) => {
     return cssService.doComplete2(css, position, stylesheet, contextFor(doc.uri), settings.css?.completion);
   }
   if (languageId === 'javascript' || languageId === 'typescript') {
+    if (!scriptsEnabled) return { isIncomplete: false, items: [] };
     return scriptCompletions(model.regions.getEmbeddedDocument(languageId), position);
   }
   if (languageId !== 'html') return { isIncomplete: true, items: [] };
@@ -282,10 +300,157 @@ connection.onCompletion(({ textDocument, position }) => {
 
 connection.onCompletionResolve(item => {
   const { languageId, uri, version, offset } = item.data ?? {};
-  if (languageId !== 'javascript' && languageId !== 'typescript') return item;
+  if (!scriptsEnabled || (languageId !== 'javascript' && languageId !== 'typescript')) return item;
   const doc = documents.get(uri);
   if (!doc || doc.version !== version || !Number.isSafeInteger(offset) || offset < 0) return item;
   return resolveScriptCompletion(embeddedModel(doc).regions.getEmbeddedDocument(languageId), item);
+});
+
+// One dispatch boundary for all position-based embedded requests. Yield before
+// touching the projection so cancellation, changes and closes can take effect.
+function atPosition(empty, provide) {
+  return async (params, token) => {
+    const { textDocument, position } = params;
+    const doc = documents.get(textDocument.uri);
+    if (!doc) return empty;
+    const version = doc.version;
+    await yieldToRequests();
+    if (token.isCancellationRequested) return new ResponseError(LSPErrorCodes.RequestCancelled, 'Request cancelled');
+    if (documents.get(doc.uri) !== doc || doc.version !== version) return empty;
+    // offsetAt clamps invalid positions to a possibly unrelated symbol.
+    const actual = doc.positionAt(doc.offsetAt(position));
+    if (actual.line !== position.line || actual.character !== position.character) return empty;
+    const model = embeddedModel(doc);
+    const language = model.regions.getLanguageAtPosition(position);
+    if ((!scriptsEnabled && (language === 'javascript' || language === 'typescript')) ||
+        (!embeddedCssEnabled && language === 'css')) return empty;
+    return provide(doc, model, language, params);
+  };
+}
+
+function forScript(empty, provide) {
+  return atPosition(empty, (_, model, language, { position }) => {
+    if (language !== 'javascript' && language !== 'typescript') return empty;
+    return provide(model.regions.getEmbeddedDocument(language), position, model);
+  });
+}
+
+function scriptTargets(references) {
+  return forScript([], (script, position, model) =>
+    scriptLocations(script, position, references)
+      .filter(location => inEmbeddedMode(model, script.languageId, location.range)));
+}
+
+connection.onDefinition(scriptTargets(false));
+connection.onReferences(scriptTargets(true));
+connection.onSignatureHelp(forScript(null, scriptSignatureHelp));
+
+connection.onDocumentHighlight(atPosition([], (doc, model, language, { position }) => {
+  if (language === 'html') return service.findDocumentHighlights(doc, position, parsedDocument(doc));
+  if (language === 'css') {
+    const { css, stylesheet } = embeddedStyles(model);
+    return cssService.findDocumentHighlights(css, position, stylesheet)
+      .filter(entry => inEmbeddedMode(model, language, entry.range));
+  }
+  if (language === 'javascript' || language === 'typescript') {
+    return scriptHighlights(model.regions.getEmbeddedDocument(language), position)
+      .filter(entry => inEmbeddedMode(model, language, entry.range));
+  }
+  return [];
+}));
+
+connection.onFoldingRanges(onDocument(documents, null, doc => {
+  const ranges = service.getFoldingRanges(doc, {});
+  const model = embeddedModel(doc);
+  // Bucket by containing block once. Re-scanning every fold for each script
+  // or style tag becomes quadratic on pages with many embedded fragments.
+  const blocks = model.regions.getLanguageRanges().filter(region =>
+    !region.attributeValue && region.languageId && region.languageId !== 'html');
+  const groups = new Map();
+  for (const id of new Set(blocks.map(block => block.languageId))) {
+    let folds;
+    if (id === 'css' && embeddedCssEnabled) {
+      folds = cssService.getFoldingRanges(embeddedStyles(model).css, {});
+    } else if (scriptsEnabled && (id === 'javascript' || id === 'typescript')) {
+      folds = scriptFolds(model.regions.getEmbeddedDocument(id));
+    } else {
+      continue;
+    }
+    for (const fold of folds) {
+      let low = 0;
+      let high = blocks.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (blocks[mid].end.line <= fold.endLine) low = mid + 1;
+        else high = mid;
+      }
+      const block = blocks[low];
+      if (block?.languageId !== id || fold.startLine < block.start.line) continue;
+      if (!groups.has(block)) groups.set(block, []);
+      groups.get(block).push(fold);
+    }
+  }
+  for (const block of blocks) {
+    for (const fold of groups.get(block) ?? []) ranges.push(fold);
+  }
+  return limitFolds(ranges, foldingRangeLimit);
+}));
+
+connection.onSelectionRanges(onDocument(documents, [], (doc, { positions }) => {
+  const model = embeddedModel(doc);
+  const scripts = new Map();
+  return positions.map(position => {
+    const host = service.getSelectionRanges(doc, [position])[0];
+    const language = model.regions.getLanguageAtPosition(position);
+    let inner;
+    if (language === 'css' && embeddedCssEnabled) {
+      const { css, stylesheet } = embeddedStyles(model);
+      inner = cssService.getSelectionRanges(css, [position], stylesheet)[0];
+    } else if (scriptsEnabled && (language === 'javascript' || language === 'typescript')) {
+      if (!scripts.has(language)) scripts.set(language, model.regions.getEmbeddedDocument(language));
+      inner = scriptSelection(scripts.get(language), position);
+    } else if (language === 'html') {
+      // The pinned provider includes the host range twice in HTML mode.
+      return { range: host.range, parent: host };
+    }
+    if (!inner) return host;
+    const start = doc.offsetAt(host.range.start);
+    const end = doc.offsetAt(host.range.end);
+    let top = inner;
+    while (top.parent) {
+      const left = doc.offsetAt(top.parent.range.start);
+      const right = doc.offsetAt(top.parent.range.end);
+      if (left < start || right > end || (left === start && right === end)) break;
+      top = top.parent;
+    }
+    top.parent = host;
+    return inner;
+  });
+}));
+
+connection.onDocumentSymbol(async ({ textDocument }, token) => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc) return [];
+  const version = doc.version;
+  const model = embeddedModel(doc);
+  const symbols = [];
+  // Keep the upstream mode order and flat SymbolInformation representation.
+  for (const language of model.regions.getLanguagesInDocument()) {
+    await yieldToRequests();
+    if (token.isCancellationRequested) return new ResponseError(LSPErrorCodes.RequestCancelled, 'Request cancelled');
+    if (documents.get(doc.uri) !== doc || doc.version !== version) return [];
+    let entries;
+    if (language === 'html') {
+      entries = service.findDocumentSymbols(doc, parsedDocument(doc));
+    } else if (language === 'css' && embeddedCssEnabled) {
+      const { css, stylesheet } = embeddedStyles(model);
+      entries = cssService.findDocumentSymbols(css, stylesheet).filter(symbol => symbol.name !== '__');
+    } else if (scriptsEnabled && (language === 'javascript' || language === 'typescript')) {
+      entries = scriptSymbols(model.regions.getEmbeddedDocument(language));
+    }
+    for (const entry of entries ?? []) symbols.push(entry);
+  }
+  return symbols;
 });
 
 connection.onDocumentColor(({ textDocument }) => {
@@ -324,6 +489,15 @@ connection.onDocumentLinks(({ textDocument }) => {
   const doc = documents.get(textDocument.uri);
   return doc ? service.findDocumentLinks(doc, contextFor(doc.uri)) : [];
 });
+
+connection.onRenameRequest(atPosition(null, (doc, model, language, { position, newName }) => {
+  if (typeof newName !== 'string') return null;
+  if (language === 'html') return service.doRename(doc, position, newName, parsedDocument(doc));
+  if (language !== 'javascript' && language !== 'typescript') return null;
+  const edits = scriptRename(model.regions.getEmbeddedDocument(language), position, newName);
+  if (!edits?.every(edit => inEmbeddedMode(model, language, edit.range))) return null;
+  return { changes: { [doc.uri]: edits } };
+}));
 
 connection.languages.onLinkedEditingRange(({ textDocument, position }) => {
   const doc = documents.get(textDocument.uri);

@@ -549,3 +549,92 @@ fn apply_stylesheet_format_edit(source: &str, edits: &Value) -> String {
     units.splice(start..end, edit["newText"].as_str().unwrap().encode_utf16());
     String::from_utf16(&units).unwrap()
 }
+
+#[test]
+#[ignore = "requires the pinned Node runtime and npm ci in scripts/html-language-server"]
+fn native_stylesheet_quick_fixes_require_a_current_intersecting_diagnostic() {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let node =
+        repo.join("app/native/tsserver")
+            .join(if cfg!(windows) { "node.exe" } else { "node" });
+    let fixture = tempfile::tempdir().unwrap();
+    let server = LspServer::spawn(
+        fixture.path().to_str().unwrap(),
+        &[
+            node.to_string_lossy().into_owned(),
+            repo.join("scripts/html-language-server/stylesheet_server.mjs")
+                .to_string_lossy()
+                .into_owned(),
+        ],
+    )
+    .unwrap();
+    assert_eq!(server.code_action_provider(), Some(false));
+
+    let text = ".item {\r\n  /*🌟*/ colr: red;\r\n}\r\n";
+    let caret = text[..text.find("colr").unwrap()].encode_utf16().count() + 1;
+    let range = json!({"start": position(text, "colr", 0), "end": position(text, "colr", 4)});
+    for dialect in ["css", "scss", "less"] {
+        let path = fixture.path().join(format!("test.{dialect}"));
+        let uri = normalize_uri(&path_to_uri(path.to_str().unwrap()).unwrap());
+        let bytes = format!("\u{feff}{text}");
+        fs::write(&path, &bytes).unwrap();
+        server.did_open(&uri, dialect, 1, text).unwrap();
+        let configure = |severity| {
+            server
+                .configure_document_language(
+                    &uri,
+                    "stylesheet",
+                    json!({"validate":true, "lint":{"unknownProperties":severity}}),
+                )
+                .unwrap();
+        };
+        configure("warning");
+        let problems = diagnostic_snapshot(&server, &uri, |items| {
+            items.iter().any(|item| {
+                item.message == "Unknown property: 'colr'" && item.document_version == Some(1)
+            })
+        });
+        assert_eq!(problems.len(), 1);
+        let fixes = |offset| {
+            let response = server
+                .code_actions_async(&uri, offset, offset, 1, Some("quickfix"), false)
+                .unwrap()
+                .unwrap()
+                .wait(5000)
+                .unwrap();
+            server.code_action_list(response).unwrap()
+        };
+        assert_eq!(fixes(0), json!([]));
+        let list = fixes(caret);
+        let actions = list.as_array().unwrap();
+        assert_eq!(actions.len(), 3, "{dialect}: {list}");
+        for (entry, expected) in actions.iter().zip(["color", "clear", "clip"]) {
+            assert_eq!(entry["kind"], "quickfix");
+            let action: Value = serde_json::from_str(entry["action"].as_str().unwrap()).unwrap();
+            let marker = &action["diagnostics"][0];
+            assert_eq!(marker["code"], "unknownProperties");
+            assert_eq!(marker["source"], dialect);
+            assert_eq!(marker["range"], range);
+            assert_eq!(marker["severity"], 2);
+            let result = server.code_action_result(action).unwrap();
+            assert!(result["command"].is_null());
+            let change = &result["edit"]["documentChanges"][0];
+            assert_eq!(change["textDocument"], json!({"uri":uri,"version":1}));
+            assert_eq!(change["edits"], json!([{"range":range,"newText":expected}]));
+        }
+        configure("ignore");
+        diagnostic_snapshot(&server, &uri, |items| items.is_empty());
+        assert_eq!(fixes(caret), json!([]));
+        server
+            .did_change_full(&uri, 2, &text.replace("colr", "color"))
+            .unwrap();
+        assert!(server
+            .code_actions_async(&uri, caret, caret, 1, Some("quickfix"), false)
+            .unwrap()
+            .is_none());
+        assert_eq!(fs::read(&path).unwrap(), bytes.as_bytes());
+        server.did_close(&uri).unwrap();
+    }
+    server.shutdown().unwrap();
+    assert!(!server.is_alive());
+}

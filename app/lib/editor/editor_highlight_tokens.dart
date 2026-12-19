@@ -4,15 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../bridge/alula_core.dart';
+import 'bundled_language_associations.dart';
 
-/// The roots already enabled by the native TextMate engine.
-bool supportsLocalEditorSyntax(String language) => const {
-      'rust',
-      'jsonc',
-      'html',
-      'markdown',
-      'search-result'
-    }.contains(language);
+/// The pinned catalog has no direct grammar for these registered modes.
+/// Embedded scopes and injection-only rules do not create editor modes.
+bool supportsLocalEditorSyntax(String language) =>
+    !const {'plaintext', 'juliamarkdown', 'jsx-tags'}.contains(language) &&
+    BundledLanguageAssociations.instance.ids.contains(language);
 
 /// One completed range per live view and one native read at a time.
 class EditorSyntaxRequests {

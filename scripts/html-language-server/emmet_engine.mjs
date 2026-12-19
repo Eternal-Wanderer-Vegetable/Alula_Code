@@ -215,7 +215,7 @@ function formattedSnippet(template, doc, source, position, indentation) {
   return template.replace(/\n(\t*)/g, (_, tabs) => '\n' + base + indentation.repeat(tabs.length));
 }
 
-export async function executeEmmet(request) {
+export async function executeEmmet(request, cancellation) {
   const { source, language, settings = {}, selections, mode } = request;
   const completion = mode === 'complete';
   if (typeof source !== 'string' || source.length > 1024 * 1024 ||
@@ -250,7 +250,7 @@ export async function executeEmmet(request) {
     const { syntax } = languageMode;
     try {
       if (mode === 'updateImageSize' || mode === 'reflectCSSValue') {
-        return await styleEdits(request, helper.isStyleSheet(syntax), childAt);
+        return await styleEdits(request, helper.isStyleSheet(syntax), childAt, cancellation);
       }
       if (isNavigation(mode)) return navigateEmmet(request, doc, syntax);
       return planTagActions(request, doc, syntax, configuration(syntax, settings), childAt);

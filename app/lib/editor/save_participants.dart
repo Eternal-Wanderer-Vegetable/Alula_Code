@@ -1,4 +1,61 @@
+import '../bridge/alula_core.dart';
+
 enum EditorSaveReason { explicit, afterDelay, focusChange, windowChange }
+
+/// Uses only the current TextMate snapshot. Missing ranges, including skipped
+/// long lines and text outside the viewport, have no reliable token type.
+({String text, List<TextOp>? operations}) trimSaveWhitespace(
+  String text, {
+  required bool trimInStrings,
+  List<Map<String, Object?>> tokens = const [],
+  Iterable<int> cursors = const [],
+}) {
+  final carets = cursors.toList()..sort();
+  var cursor = 0;
+  var token = 0;
+  var copied = 0;
+  final result = StringBuffer();
+  List<TextOp>? deletes = [];
+  for (final spaces in RegExp(r'[ \t]+').allMatches(text)) {
+    final end = spaces.end;
+    if (end < text.length &&
+        text.codeUnitAt(end) != 10 &&
+        text.codeUnitAt(end) != 13) {
+      continue;
+    }
+    var start = spaces.start;
+    if (!trimInStrings) {
+      // Code-OSS passes the one-based deletion column to findTokenIndexAtOffset,
+      // which clamps a line-end lookup to the final token.
+      final probe = start + 1 < end ? start + 1 : start;
+      while (token < tokens.length &&
+          (tokens[token]['end_utf16'] as int) <= probe) {
+        token++;
+      }
+      if (token == tokens.length) break;
+      final span = tokens[token];
+      final type = span['token_type'];
+      if ((span['start_utf16'] as int) > probe ||
+          (type != 'Other' && type != 'Comment')) {
+        continue;
+      }
+    }
+    while (cursor < carets.length && carets[cursor] <= end) {
+      if (carets[cursor] > start) start = carets[cursor];
+      cursor++;
+    }
+    if (start == end) continue;
+    result.write(text.substring(copied, start));
+    copied = end;
+    // Bound per-line FFI operations. Very large batches use the normal
+    // document diff, with the exact same resulting text.
+    if (deletes?.length == 4096) deletes = null;
+    deletes?.add(TextOp.delete(start, end - start));
+  }
+  if (copied == 0) return (text: text, operations: const <TextOp>[]);
+  result.write(text.substring(copied));
+  return (text: result.toString(), operations: deletes?.reversed.toList());
+}
 
 enum FormatOnSaveMode {
   file,
@@ -10,6 +67,17 @@ enum FormatOnSaveMode {
 }
 
 class SaveCodeActionKinds {
+  /// A focus event requests only literal "always" source actions, in the
+  /// configured order. It is independent of the delayed save itself.
+  SaveCodeActionKinds.onFocusChange(Object? setting) {
+    if (setting is! Map<String, Object?>) return;
+    for (final entry in setting.entries) {
+      if (entry.value == 'always' && contains('source', entry.key)) {
+        requested.add(entry.key);
+      }
+    }
+  }
+
   SaveCodeActionKinds(Object? setting, EditorSaveReason reason) {
     if (reason == EditorSaveReason.afterDelay) return;
     final explicit = reason == EditorSaveReason.explicit;

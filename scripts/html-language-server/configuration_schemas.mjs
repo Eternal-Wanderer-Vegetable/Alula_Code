@@ -101,7 +101,34 @@ function launchSchema(data, contributions) {
   return schema;
 }
 
+// Mirrors the two per-resource schemas in snippets.contribution.ts. A file
+// scoped to a language cannot opt in to additional languages with "scope".
+function snippetSchema(id, global) {
+  const strings = { type: ['string', 'array'], items: { type: 'string' } };
+  const properties = {
+    prefix: { type: ['string', 'array'], description: 'Triggers for this snippet.' },
+    isFileTemplate: { type: 'boolean', description: 'Populate an entire file.' },
+    body: { ...strings, description: 'Snippet text, with tab stops such as $1 and $0.' },
+    description: { type: ['string', 'array'] },
+    include: { ...strings, description: 'File patterns to include.' },
+    exclude: { ...strings, description: 'File patterns to exclude.' },
+  };
+  if (global) properties.scope = { type: 'string', description: 'Comma-separated language identifiers.' };
+  const template = global
+    ? { scope: '${2:scope}', prefix: '${3:prefix}', body: '${4:snippet}', description: '${5:description}' }
+    : { prefix: '${2:prefix}', body: '${3:snippet}', description: '${4:description}' };
+  return {
+    id, type: 'object', allowComments: true, allowTrailingCommas: true,
+    description: 'User snippet configuration',
+    defaultSnippets: [{ label: 'Empty snippet', body: { '${1:snippetName}': template } }],
+    additionalProperties: { type: 'object', required: ['body'], properties, additionalProperties: false },
+  };
+}
+
 export function projectConfigurationSchemas(kind, uri, schema, contributions = {}) {
+  if (kind === 'snippets' || kind === 'global-snippets') {
+    return [{ uri, fileMatch: ['*'], schema: snippetSchema(uri, kind === 'global-snippets') }];
+  }
   if (kind !== 'tasks' && kind !== 'launch' && kind !== 'workspace') {
     return [{ uri, fileMatch: ['*'], schema }];
   }

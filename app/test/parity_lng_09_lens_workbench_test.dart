@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:alula_app/editor/editor_code_lens.dart';
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/workbench/commands.dart';
+import 'package:alula_app/workbench/definition_peek.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
@@ -26,6 +27,31 @@ void main() {
     await loader.load();
   });
   setUp(mockNativeDragDrop);
+
+  testWidgets(
+      'rust-analyzer references open locally without executing a command',
+      (tester) async {
+    const source = 'pub mod branch;\n'
+        'pub trait Shape { fn area(&self)->u32; }\n'
+        'pub struct Circle;\n'
+        'impl Shape for Circle { fn area(&self)->u32 { branch::answer() } }\n'
+        '#[test]\n'
+        'fn works() { assert_eq!(Circle.area(),42); }\n';
+    final fixture = await _LensFixture.mount(tester, source);
+    final button = find.widgetWithText(TextButton, '1 implementation');
+    await fixture.until(() => button.hitTestable().evaluate().isNotEmpty);
+    expect(fixture.events(), contains('codeLens.showReferencesOnly'));
+    await tester.tap(button.hitTestable());
+    final peek = find.byType(DefinitionPeek);
+    await fixture.until(() => peek.evaluate().isNotEmpty);
+    final target = tester.widget<DefinitionPeek>(peek).entries.single.target;
+    expect(target.uri, workbenchFileUri(fixture.source.path));
+    expect((target.line, target.character, target.endLine, target.endCharacter),
+        (3, 0, 3, 66));
+    expect(fixture.requests('workspace/executeCommand'), isEmpty);
+    expect(fixture.text(), source);
+    expect(fixture.source.readAsStringSync(), source);
+  });
 
   testWidgets(
       'orders lenses on a line, routes pointer and keyboard, and refreshes',

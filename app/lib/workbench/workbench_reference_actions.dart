@@ -40,7 +40,7 @@ extension _ReferenceActions on _WorkbenchPageState {
     return view;
   }
 
-  Future<void> _showSuppliedReferences(List<Object?> args) async {
+  Future<void> _showSuppliedReferences(List<Object?> args, {int? lensVersion}) async {
     final doc = _active;
     if (doc == null ||
         doc.path == null ||
@@ -62,6 +62,7 @@ extension _ReferenceActions on _WorkbenchPageState {
     final anchor = point(args[1]);
     if (anchor == null) return;
     final actual = doc.doc.positionOffset(anchor.$1, anchor.$2);
+    if (lensVersion != null && actual.version != lensVersion) return;
     final check = doc.doc.positionAt(actual.offsetUtf16);
     if (check.line != anchor.$1 || check.character != anchor.$2) return;
     final entries = <DefinitionPeekEntry>[];
@@ -89,8 +90,26 @@ extension _ReferenceActions on _WorkbenchPageState {
             endCharacter: end.$2)
       ));
     }
+    final versions = _locationTargetVersions();
+    if (lensVersion != null) {
+      if (entries.isEmpty || doc.doc.version != lensVersion) return;
+      if (_currentExplorerSettings.configuration.forResource()
+          .getValue('references.preferredLocation') != 'view') {
+        _showLocationPeek(
+          source: doc,
+          sourceVersion: lensVersion,
+          sourceOffset: actual.offsetUtf16,
+          workspace: _workspaceRoot,
+          entries: entries,
+          explicitPeek: true,
+          kind: LocationPeekKind.references,
+          targetVersions: versions,
+        );
+        return;
+      }
+    }
     _presentLensReferences(
-        doc, actual.offsetUtf16, entries, _locationTargetVersions(),
+        doc, actual.offsetUtf16, entries, versions,
         implementations: false);
   }
 

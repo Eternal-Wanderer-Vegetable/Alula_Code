@@ -13,6 +13,7 @@ mod language_detection;
 mod language_editing;
 mod textmate;
 
+pub use bundled_textmate::TextMateRoot;
 pub use configured_lines::{plan_configured_lines, ConfiguredLinePlan, MAX_CONFIGURED_LINES};
 pub use language_detection::{
     detect_local_languages, DETECTION_MIN_UTF16, DETECTION_SAMPLE_UTF16, DETECTION_WEIGHTS_BYTES,

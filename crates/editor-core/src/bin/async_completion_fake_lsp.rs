@@ -407,6 +407,7 @@ fn main() {
     let inlay_hints = option.as_deref() == Some(std::ffi::OsStr::new("inlay-hints"));
     let mut inlay_documents = HashMap::<String, String>::new();
     let mut inlay_revision = 0;
+    let highlight_list = option.as_deref() == Some(std::ffi::OsStr::new("document-highlights"));
     let document_colors = option.as_deref() == Some(std::ffi::OsStr::new("document-colors"));
     let mut color_documents = HashMap::<String, String>::new();
     let marker_owners = option.as_deref() == Some(std::ffi::OsStr::new("marker-owners"));
@@ -464,6 +465,11 @@ fn main() {
                         == Some(&json!(true))
                 {
                     trace(&trace_path, "codeLens.refreshSupport");
+                    if message.pointer("/params/capabilities/experimental/commands/commands")
+                        == Some(&json!(["rust-analyzer.showReferences"]))
+                    {
+                        trace(&trace_path, "codeLens.showReferencesOnly");
+                    }
                 }
                 if symbol_navigation {
                     symbol_root = message["params"]["rootUri"]
@@ -571,6 +577,14 @@ fn main() {
                 if code_lens {
                     reply["result"]["capabilities"]["codeLensProvider"] =
                         json!({"resolveProvider":true});
+                }
+                if highlight_list {
+                    assert_eq!(
+                        message.pointer("/params/capabilities/textDocument/documentHighlight/dynamicRegistration"),
+                        Some(&json!(false))
+                    );
+                    reply["result"]["capabilities"]["positionEncoding"] = json!("utf-8");
+                    reply["result"]["capabilities"]["documentHighlightProvider"] = json!({});
                 }
                 if wire_semantics {
                     reply["result"]["capabilities"]["positionEncoding"] = json!("utf-8");
@@ -959,7 +973,11 @@ fn main() {
                                     "hold":text.contains("hold"),"fail":text.contains("fail")}
                         }));
                     };
-                    if let (Some(first), Some(second)) = (text.find("FIRST"), text.find("SECOND")) {
+                    if text.starts_with("pub trait Shape") {
+                        push(10, "1 implementation");
+                    } else if let (Some(first), Some(second)) =
+                        (text.find("FIRST"), text.find("SECOND"))
+                    {
                         // Reverse the provider order to exercise sorting by column.
                         push(second as u64, "Second lens");
                         push(first as u64, "First lens");
@@ -992,6 +1010,15 @@ fn main() {
                         send(
                             json!({"jsonrpc":"2.0","id":id,"error":{"code":-32603,"message":"resolve failed"}}),
                         );
+                    } else if item["data"]["name"] == "1 implementation" {
+                        let uri = item["data"]["uri"].clone();
+                        item["command"] = json!({
+                            "title":"1 implementation","command":"rust-analyzer.showReferences",
+                            "arguments":[uri,{"line":1,"character":10},[{
+                                "uri":uri,"range":symbol_range(3,0,66)
+                            }]]
+                        });
+                        send(json!({"jsonrpc":"2.0","id":id,"result":item}));
                     } else {
                         item["command"] = json!({
                             "title":item["data"]["label"],
@@ -1862,6 +1889,21 @@ fn main() {
                     }
                     send(json!({"jsonrpc":"2.0","id":id,"result":result}));
                 });
+            }
+            "textDocument/documentHighlight" if highlight_list => {
+                let params = &message["params"];
+                trace(&trace_path, &format!("{method} {params}"));
+                let result = if params["position"] == json!({"line":1,"character":5}) {
+                    json!([
+                        {"range":symbol_range(1, 4, 8), "kind":3},
+                        {"range":symbol_range(1, 9, 13), "kind":2},
+                        {"range":symbol_range(1, 1, 8)},
+                        {"range":symbol_range(1, 4, 99)}
+                    ])
+                } else {
+                    Value::Null
+                };
+                send(json!({"jsonrpc":"2.0","id":message["id"],"result":result}));
             }
             "textDocument/references" if reference_list => {
                 let params = &message["params"];

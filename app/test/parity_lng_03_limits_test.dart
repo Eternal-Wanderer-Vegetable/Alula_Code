@@ -18,30 +18,53 @@ void main() {
       expect(text.length, size);
       final doc = core.openDoc(563000 + size, text);
       addTearDown(doc.close);
-      final inspection = doc.inspectEditing(
-        rules: const {
-          'brackets': [
-            {'open': '(', 'close': ')'}
-          ],
-        },
-        contextOffsets: [0, 3, size],
-        bracketOffset: 0,
-      );
-      expect(inspection?['contexts'],
-          ['code', null, size <= 65536 ? 'code' : null],
-          reason: '$size UTF-16 units');
-      expect(
-          inspection?['matchingBrackets'],
-          size <= 65536
-              ? {
-                  'open': [0, 1],
-                  'close': [size - 1, size],
-                }
-              : null,
-          reason: '$size UTF-16 units');
+      const rules = {
+        'brackets': [
+          {'open': '(', 'close': ')'}
+        ],
+      };
+      for (final caret in [0, size - 1, size]) {
+        final inspection = doc.inspectEditing(
+          rules: rules,
+          contextOffsets: [0, 3, size],
+          bracketOffset: caret,
+        );
+        expect(inspection?['contexts'], ['code', null, 'code']);
+        expect(
+            inspection?['matchingBrackets'],
+            {
+              'open': [0, 1],
+              'close': [size - 1, size],
+            },
+            reason: '$size UTF-16 units from $caret');
+      }
       expect(doc.version, 1);
       expect(doc.resync().content, text);
     }
+  });
+
+  test('read pages preserve split surrogate pairs and aggregate budget', () {
+    const rules = {
+      'brackets': [
+        {'open': '(', 'close': ')'}
+      ],
+      'blockComment': {'open': '/*', 'close': '*/'},
+    };
+    final text = '(${'x' * 65534}🌟/* ) */)';
+    final doc = core.openDoc(582001, text);
+    addTearDown(doc.close);
+    expect(
+        doc.inspectEditing(rules: rules, bracketOffset: 0)?['matchingBrackets'],
+        {
+          'open': [0, 1],
+          'close': [text.length - 1, text.length],
+        });
+    final huge = core.openDoc(582002, '(${'x' * (256 * 1024 - 1)})');
+    addTearDown(huge.close);
+    expect(
+        huge.inspectEditing(
+            rules: rules, bracketOffset: 0)?['matchingBrackets'],
+        isNull);
   });
 
   test('bounded bracket rules reject excess delimiters and pairs', () {
@@ -96,7 +119,9 @@ void main() {
           allowClipped: true);
       if (count > 4096) {
         expect(lines, isNull);
-        expect(() => core.configuredLinePlan(List.filled(count, (0, 0))),
+        expect(
+            () => core.configuredLinePlan(List.filled(count, (0, 0)),
+                indentSize: 2),
             throwsA(isA<AlulaException>()));
       } else {
         expect(lines, hasLength(count));
@@ -111,6 +136,15 @@ void main() {
         allowClipped: true);
     expect(tail?.first.line, 1);
     expect(tail?.last.line, 4096);
+    for (final count in [4097, 8192, 8193]) {
+      final rows = [(0, 0), ...List.filled(count - 1, (2, 0))];
+      if (count <= 8192) {
+        expect(core.configuredLinePlan(rows), [(0, count - 1)]);
+      } else {
+        expect(() => core.configuredLinePlan(rows),
+            throwsA(isA<AlulaException>()));
+      }
+    }
     expect(doc.resync().content, text);
   });
 

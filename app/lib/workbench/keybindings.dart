@@ -619,6 +619,8 @@ class KeybindingSet {
     'editor.selectNextOccurrence': 'ctrl+d',
     'editor.action.moveSelectionToNextFindMatch': 'ctrl+k ctrl+d',
     'editor.selectAllOccurrences': 'ctrl+shift+l',
+    'editor.action.smartSelect.expand': 'alt+shift+arrowright',
+    'editor.action.smartSelect.shrink': 'alt+shift+arrowleft',
     'editor.columnSelectUp': 'ctrl+alt+shift+arrowup',
     'editor.columnSelectDown': 'ctrl+alt+shift+arrowdown',
     'editor.columnSelectLeft': 'ctrl+alt+shift+arrowleft',
@@ -671,6 +673,7 @@ class KeybindingSet {
     'editor.action.inlineSuggest.showNext': 'inlineSuggestionVisible && !editorReadonly',
     'editor.action.inlineSuggest.showPrevious': 'inlineSuggestionVisible && !editorReadonly',
     'editor.action.inlineSuggest.hide': 'editorTextFocus && inlineSuggestionVisible',
+    'editor.action.inlineSuggest.showToolbar': 'editorTextFocus && inlineToolbarAvailable',
     focusNextSearchResultCommandId: 'workspaceSearchHasResults',
     focusPreviousSearchResultCommandId: 'workspaceSearchHasResults',
     findInExplorerFolderCommandId: 'explorerFolderFocused',
@@ -678,6 +681,8 @@ class KeybindingSet {
     'editor.action.clipboardCopyAction': 'activeEditorTextFocus',
     'editor.action.clipboardPasteAction': 'activeEditorTextFocus',
     'editor.action.selectAll': 'activeEditorTextFocus',
+    'editor.action.smartSelect.expand': 'editorTextFocus',
+    'editor.action.smartSelect.shrink': 'editorTextFocus',
     exitZenModeCommandId: 'inZenMode',
     copyFilePathCommandId: 'openEditorsFocus',
     copyRelativeFilePathCommandId: 'openEditorsFocus',
@@ -782,6 +787,7 @@ class KeybindingSet {
         'editor.action.inlineSuggest.showNext': 'alt+bracketright',
         'editor.action.inlineSuggest.showPrevious': 'alt+bracketleft',
         'editor.action.inlineSuggest.hide': 'escape',
+        'editor.action.inlineSuggest.showToolbar': 'alt+f10',
         'goToNextReference': 'f12',
         'editor.showIncomingCalls': 'alt+shift+h',
         'editor.showOutgoingCalls': 'alt+shift+h',
@@ -912,6 +918,10 @@ class KeybindingSet {
         result['editor.selectNextOccurrence'] = 'cmd+d';
         result['editor.action.moveSelectionToNextFindMatch'] = 'cmd+k cmd+d';
         result['editor.selectAllOccurrences'] = 'cmd+shift+l';
+        result['editor.action.smartSelect.expand'] =
+            'cmd+ctrl+shift+arrowright,ctrl+shift+arrowright';
+        result['editor.action.smartSelect.shrink'] =
+            'cmd+ctrl+shift+arrowleft,ctrl+shift+arrowleft';
         result['editor.wordPartLeft'] = 'ctrl+alt+arrowleft';
         result['editor.wordPartLeftSelect'] = 'ctrl+alt+shift+arrowleft';
         result['editor.wordPartRight'] = 'ctrl+alt+arrowright';

@@ -5,6 +5,17 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
+import 'package:intl4x/collation.dart';
+import 'package:path/path.dart' as p;
+
+final _problemPathCollation = Collation();
+
+int compareProblemPaths(String a, String b) {
+  final path = _problemPathCollation.compare(a, b);
+  return path != 0
+      ? path
+      : _problemPathCollation.compare(p.basename(a), p.basename(b));
+}
 
 /// Order just the current snapshot. Preserve publication order for exact ties
 /// and the original marker objects used by navigation and clipboard selection.
@@ -19,14 +30,18 @@ List<Map<String, Object?>> orderProblemRows(
     final row = entry.$2;
     final resource = ProblemsResultSelection.resourceKey(row);
     final level = severity(row);
-    if (!table && level < (firstSeverity[resource] ?? 5)) {
-      firstSeverity[resource] = level;
+    final groupLevel = row['_resourceSeverity'] as int? ?? level;
+    if (!table && groupLevel < (firstSeverity[resource] ?? 5)) {
+      firstSeverity[resource] = groupLevel;
     }
     return (
       index: entry.$1,
       row: row,
       resource: resource,
-      path: (row['_resourcePath'] ?? resource).toString(),
+      path: (table
+              ? row['_providerUri'] ?? row['_resourceUri'] ?? resource
+              : row['_resourcePath'] ?? resource)
+          .toString(),
       level: level
     );
   }).toList();
@@ -34,7 +49,8 @@ List<Map<String, Object?>> orderProblemRows(
     final left = table ? a.level : firstSeverity[a.resource] ?? a.level;
     final right = table ? b.level : firstSeverity[b.resource] ?? b.level;
     if (left != right) return left.compareTo(right);
-    final path = a.path.compareTo(b.path);
+    final path =
+        table ? a.path.compareTo(b.path) : compareProblemPaths(a.path, b.path);
     if (path != 0) return path;
     if (a.resource != b.resource) {
       final resource = a.resource.toString().compareTo(b.resource.toString());

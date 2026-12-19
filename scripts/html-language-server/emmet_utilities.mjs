@@ -1,6 +1,7 @@
 // Adapted from Code-OSS extensions/emmet. See THIRD_PARTY_NOTICES.md.
 import { open, realpath, stat } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { get } from 'node:http';
+import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import cssParser from '@emmetio/css-parser';
 import htmlMatcher from '@emmetio/html-matcher';
 import math from '@emmetio/math-expression';
@@ -70,50 +71,108 @@ function urlAt(property, offset) {
   }
 }
 
-async function dimensions({ documentPath, workspaceRoots } = {}, url) {
+const imageBytes = 512 * 1024;
+const maxImageUrls = 8;
+
+function scaledSize(buffer, file) {
+  const { width, height } = imageSize(buffer);
+  const scale = Number(basename(file).match(/@(\d+)x\./)?.[1] ?? 1);
+  if (scale && width && height) {
+    return { width: Math.floor(width / scale), height: Math.floor(height / scale) };
+  }
+}
+
+function inside(root, file) {
+  const path = relative(root, file);
+  return !isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep);
+}
+
+async function ownerRoot({ documentPath, workspaceRoots, imageWorkspaceTrusted }) {
+  if (imageWorkspaceTrusted !== true || !documentPath || !isAbsolute(documentPath)) return;
+  const document = await realpath(documentPath);
+  if (!workspaceRoots?.length) return { path: dirname(documentPath), canonical: dirname(document) };
+  for (const root of workspaceRoots.slice(0, 8)) {
+    if (!inside(root, documentPath)) continue;
+    const canonical = await realpath(root);
+    if (inside(canonical, document)) return { path: root, canonical };
+  }
+}
+
+async function readLoopback(url, signal) {
+  // Never use the ambient proxy, credentials or automatic redirects for this GET.
+  const response = await new Promise((resolve, reject) => {
+    get(url, { agent: false, signal }, resolve).once('error', reject);
+  });
+  try {
+    if (response.statusCode !== 200 || Number(response.headers['content-length']) > imageBytes) return;
+    const chunks = [];
+    let length = 0;
+    for await (const chunk of response) {
+      length += chunk.length;
+      if (length > imageBytes) return;
+      chunks.push(chunk);
+    }
+    return scaledSize(Buffer.concat(chunks, length), url.pathname);
+  } finally {
+    response.destroy();
+  }
+}
+
+async function dimensions(context, url) {
+  if (!url) return;
   const prefix = /^data:image\/[\w.+-]+;base64,/i.exec(url)?.[0];
   if (prefix) {
-    if (url.length > 4 * Math.ceil(512 * 1024 / 3) + prefix.length) return;
+    if (url.length > 4 * Math.ceil(imageBytes / 3) + prefix.length) return;
     const buffer = Buffer.from(url.slice(prefix.length), 'base64');
-    if (buffer.length > 512 * 1024) return;
-    const { width, height } = imageSize(buffer);
-    if (width && height) return { width, height };
-    return;
+    return buffer.length <= imageBytes ? scaledSize(buffer, '') : undefined;
   }
-  if (!documentPath || !url || url.length > 4096) return;
-  const file = decodeURIComponent(url.split(/[?#]/, 1)[0]);
-  if (!file || /[:\0]/.test(file) || /^[\\/]/.test(file)) return;
-  const folder = dirname(documentPath);
-  const target = await realpath(resolve(folder, file));
-  const roots = workspaceRoots?.length ? workspaceRoots.slice(0, 8) : [folder];
-  let inside = false;
-  for (const root of roots) {
-    const path = relative(await realpath(root), target);
-    if (!isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep)) {
-      inside = true;
-      break;
+  if (url.length > 4096) return;
+  const { settings, requests, prompts, signal } = context;
+  const root = await (context.root ??= ownerRoot(settings));
+  if (!root || signal.aborted) return;
+  if (/^http:\/\/(?:127\.0\.0\.1|\[::1\])(?::\d{1,5})?(?:[/?#]|$)/i.test(url)) {
+    if (!settings.workspaceRoots?.length || /[\s\\]/.test(url)) return;
+    const target = new URL(url);
+    target.hash = '';
+    if (!['127.0.0.1', '[::1]'].includes(target.hostname) || target.href.length > 4096) return;
+    if (!settings.approvedImageUrls) {
+      if (settings.promptForImageUrls) prompts.add(target.href);
+      return;
     }
+    if (!Array.isArray(settings.approvedImageUrls) ||
+        !settings.approvedImageUrls.slice(0, maxImageUrls).includes(target.href)) return;
+    if (!requests.has(target.href)) requests.set(target.href, readLoopback(target, signal));
+    return requests.get(target.href);
   }
-  if (!inside || !(await stat(target)).isFile()) return;
+  const file = decodeURIComponent(url.split(/[?#]/, 1)[0]);
+  if (!file || /^[\\/]{2}/.test(file) || /[:\0]/.test(file.replace(/^[A-Za-z]:(?=[\\/])/, ''))) return;
+  const absolute = isAbsolute(file);
+  if (absolute && (!settings.workspaceRoots?.length ||
+      (process.platform === 'win32' && !/^[A-Za-z]:[\\/]/.test(file)))) return;
+  const candidate = resolve(dirname(settings.documentPath), file);
+  if (!inside(root.path, candidate)) return;
+  const target = await realpath(candidate);
+  if (!inside(root.canonical, target)) return;
+  const expected = await stat(target, { bigint: true });
+  if (!expected.isFile() || signal.aborted) return;
   const handle = await open(target, 'r');
   try {
+    const opened = await handle.stat({ bigint: true });
+    if (expected.dev !== opened.dev || expected.ino !== opened.ino || signal.aborted) return;
     // Only inspect a bounded header. Never hand a path to the image parser.
-    const { buffer, bytesRead } = await handle.read(Buffer.alloc(512 * 1024), 0, 512 * 1024, 0);
-    const size = imageSize(buffer.subarray(0, bytesRead));
-    const scale = Number(file.match(/@(\d+)x\./)?.[1] ?? 1);
-    if (!scale || !size.width || !size.height) return;
-    return { width: Math.floor(size.width / scale), height: Math.floor(size.height / scale) };
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(imageBytes), 0, imageBytes, 0);
+    return scaledSize(buffer.subarray(0, bytesRead), file);
   } finally {
     await handle.close();
   }
 }
 
-async function updateImage(node, offset, source, settings) {
+async function updateImage(node, offset, source, context) {
   const html = node.type === 'tag';
   const attribute = name => node.attributes.find(attr => String(attr.name).toLowerCase() === name);
   const src = html && attribute('src');
   const url = html ? src?.value?.value : urlAt(node, offset);
-  const size = await dimensions(settings, url);
+  const size = await dimensions(context, url);
   if (!size) return [];
   const rows = [];
   const end = html ? node.attributes.at(-1).end : node.end;
@@ -139,11 +198,16 @@ async function updateImage(node, offset, source, settings) {
   return rows;
 }
 
-export async function styleEdits({ source, settings, selections, mode }, css, childAt) {
+export async function styleEdits({ source, settings = {}, selections, mode }, css, childAt, cancellation) {
   const root = css ? cssParser.default(source) : htmlMatcher.default(source);
   const rows = [];
   const reflecting = mode === 'reflectCSSValue';
+  // One deadline covers every cursor, within the core's 1500 ms request budget.
+  const timeout = AbortSignal.timeout(1000);
+  const signal = cancellation ? AbortSignal.any([cancellation, timeout]) : timeout;
+  const context = { settings, requests: new Map(), prompts: new Set(), signal };
   for (const range of reflecting ? selections.slice(0, 1) : selections) {
+    if (signal.aborted) return [];
     const offset = reflecting && !range.reversed ? range.end : range.start;
     let node = childAt(root, offset);
     if (!css && node?.name?.toLowerCase() === 'style' &&
@@ -155,10 +219,12 @@ export async function styleEdits({ source, settings, selections, mode }, css, ch
     if (reflecting || !(node?.type === 'property' ||
         node?.type === 'tag' && node.name.toLowerCase() === 'img')) continue;
     try {
-      rows.push(...await updateImage(node, offset, source, settings));
+      rows.push(...await updateImage(node, offset, source, context));
     } catch {
       // Unreadable or unrecognised resources leave the document intact.
     }
   }
+  if (signal.aborted || context.prompts.size > maxImageUrls) return [];
+  if (context.prompts.size) return [...context.prompts].map(imageUrl => ({ imageUrl }));
   return distinctEdits(rows);
 }

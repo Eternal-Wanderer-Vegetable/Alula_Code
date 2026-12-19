@@ -161,7 +161,10 @@ void main() {
       end: LanguagePattern('^END'),
     );
     expect(classifyFolding('END', invalid, 2), (0, 0));
-    expect(() => core.configuredLinePlan(List.filled(4097, (0, 0))),
+    expect(() => core.configuredLinePlan(List.filled(8193, (0, 0))),
+        throwsA(isA<AlulaException>()));
+    expect(
+        () => core.configuredLinePlan(List.filled(4097, (0, 0)), indentSize: 2),
         throwsA(isA<AlulaException>()));
   });
 

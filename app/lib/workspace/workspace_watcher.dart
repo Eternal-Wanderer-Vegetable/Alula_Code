@@ -30,6 +30,10 @@ class WorkspaceChanges {
 
   bool affects(String path) => _affectsKey(_pathKey(path));
 
+  /// A directory replacement can add a matching file anywhere below it.
+  bool mayAffectFileName(String name) => _paths.entries
+      .any((entry) => entry.value || p.basename(entry.key) == name);
+
   bool refreshesDirectory(String path) {
     final key = _pathKey(path);
     return _parents.contains(key) || _affectsKey(key);

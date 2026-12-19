@@ -36,7 +36,7 @@ part 'alula_emmet.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 113;
+const int expectedAbiVersion = 117;
 
 enum WorkspaceLspFamily { standard, html, stylesheet, json, markdown, php }
 
@@ -101,6 +101,24 @@ typedef SyntaxViewRequest = ({
   String language,
   int startUtf16,
   int endUtf16,
+});
+
+/// Borrow a registry document on a worker isolate without mirroring its text.
+/// The owner keeps the handle. A closed or edited document invalidates the job.
+Future<T?> readDocumentSnapshot<T, P>(
+  int id,
+  int version,
+  P parameters,
+  T Function(AlulaDoc, P) read,
+) => Isolate.run(() {
+  final doc = AlulaDoc._(AlulaCore.load(), id, version, readOnly: true);
+  try {
+    if (doc.readRange(0, maxLenUtf16: 0).version != version) return null;
+    final result = read(doc, parameters);
+    return doc.readRange(0, maxLenUtf16: 0).version == version ? result : null;
+  } on AlulaException {
+    return null;
+  }
 });
 
 /// Native tokenization and JSON decoding run off the Flutter UI isolate.
@@ -1862,12 +1880,14 @@ class AlulaLsp {
     required Iterable<String> openUris,
     Iterable<int> ownerDocumentIds = const [],
     bool forward = true,
+    bool byPosition = false,
   }) {
     final raw = _core._ffi.lspNextUnopenedDiagnosticJson(id, jsonEncode({
       'cursorUri': cursorUri,
       'openUris': openUris.toList(growable: false),
       'ownerDocumentIds': ownerDocumentIds.toList(growable: false),
       'forward': forward,
+      'sortOrder': byPosition ? 'position' : 'severity',
     }));
     _check(raw);
     final result = jsonDecode(raw) as Map<String, Object?>;
@@ -1893,21 +1913,59 @@ class AlulaLsp {
     int limit = 128,
     Map<String, Object?>? cursor,
     String? knownSnapshot,
+    bool? tableMode,
+    int Function(String, String)? comparePaths,
   }) {
-    final raw = _core._ffi.lspUnopenedDiagnosticsPageJson(
-      id,
-      jsonEncode({
-        'openUris': openUris.toList(growable: false),
-        'openVersions': openVersions,
-        'ownerDocumentIds': ownerDocumentIds.toList(growable: false),
-        'limit': limit,
-        if (cursor != null) 'cursor': cursor,
-        if (knownSnapshot != null) 'knownSnapshot': knownSnapshot,
-      }),
-    );
-    _check(raw);
-    final result = jsonDecode(raw) as Map<String, Object?>;
-    return result['page'] as Map<String, Object?>;
+    final resume = cursor == null ? null : {...cursor};
+    final order = resume?.remove('resourceOrder');
+    final request = <String, Object?>{
+      'openUris': openUris.toList(growable: false),
+      'openVersions': openVersions,
+      'ownerDocumentIds': ownerDocumentIds.toList(growable: false),
+      'limit': limit,
+      if (tableMode != null) 'tableMode': tableMode,
+      if (resume != null) 'cursor': resume,
+      if (knownSnapshot != null) 'knownSnapshot': knownSnapshot,
+      if (order != null) ...{
+        'resourceOrder': order,
+        'orderSnapshot': resume!['snapshot'],
+      },
+    };
+    Map<String, Object?> read() {
+      final raw = _core._ffi.lspUnopenedDiagnosticsPageJson(id, jsonEncode(request));
+      _check(raw);
+      final result = jsonDecode(raw) as Map<String, Object?>;
+      return result['page'] as Map<String, Object?>;
+    }
+
+    var page = read();
+    if (page['status'] == 'resourceOrder') {
+      // Return integer ranks for this snapshot only. Continuations reuse the
+      // same permutation without sorting or shipping URI strings again.
+      final resources = (page['resources'] as List).cast<String>();
+      final paths = resources.map((uri) {
+        try {
+          return Uri.parse(uri).toFilePath();
+        } on FormatException {
+          return uri;
+        } on UnsupportedError {
+          return uri;
+        }
+      }).toList();
+      final indices = List.generate(paths.length, (i) => i)..sort((a, b) {
+        final order = comparePaths?.call(paths[a], paths[b]) ??
+            paths[a].compareTo(paths[b]);
+        return order == 0 ? a.compareTo(b) : order;
+      });
+      request['resourceOrder'] = indices;
+      request['orderSnapshot'] = page['snapshot'];
+      page = read();
+    }
+    final next = page['nextCursor'];
+    if (next is Map<String, Object?> && request['resourceOrder'] != null) {
+      next['resourceOrder'] = request['resourceOrder'];
+    }
+    return page;
   }
 
   LspDiagnosticSubscription? subscribeDiagnostics(

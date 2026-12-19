@@ -32,7 +32,7 @@ jobs:
       - name: Install Linux desktop build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev xvfb xdotool x11-xkb-utils weston dbus python3-gi
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev xvfb xdotool x11-xkb-utils weston dbus python3-gi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.8
@@ -855,10 +855,15 @@ jobs:
     # Use the Intel lane when the ARM64/M1 hosted pool has no available runner.
     runs-on: macos-15-intel
     timeout-minutes: 60
+    env:
+      # The AVFoundation plugin uses load(_:isolation:), absent from Xcode 16.4.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
       - name: Compile macOS system-wide shortcut probe
         run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
           swiftc -O -framework AppKit -framework Carbon -framework ApplicationServices \
             app/macos/Runner/SystemWideMacOSShortcuts.swift \
             tools/vscode-parity/macos-system-wide-keybindings.swift \

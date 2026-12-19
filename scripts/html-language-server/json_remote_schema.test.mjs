@@ -7,6 +7,33 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { createRemoteSchemas } from './json_remote_schema.mjs';
 
+test('proxy setup preserves exclusions and bypasses local IPv4 and IPv6 schema URLs', async t => {
+  const original = process.env.no_proxy;
+  t.after(() => {
+    if (original === undefined) delete process.env.no_proxy;
+    else process.env.no_proxy = original;
+  });
+  for (const bypass of ['internal.example,example.org:8080', '*']) {
+    process.env.no_proxy = bypass;
+    let configured;
+    const provider = createRemoteSchemas({
+      enabled: true, trusted: true, proxySupport: 'override', proxy: 'http://127.0.0.1:8123',
+    }, [], () => {}, {
+      configureProxy: env => { configured = env; return () => {}; },
+      request: async () => new Response('true'),
+    });
+    try {
+      assert.equal(await provider.getContent('http://[::1]/test'), 'true');
+      assert.equal(configured.no_proxy, configured.NO_PROXY);
+      assert.equal(configured.no_proxy, bypass === '*' ? '*' : bypass + ',localhost,127.0.0.1,[::1]');
+      assert.equal(configured.HTTPS_PROXY, 'http://127.0.0.1:8123');
+      assert.equal(process.env.no_proxy, bypass);
+    } finally {
+      provider.close();
+    }
+  }
+});
+
 test('controlled HTTP records first, repeat, update, redirect and corrupt cache reads', async t => {
   const directory = await mkdtemp(path.join(tmpdir(), 'alula-schema-http-'));
   const requests = [];

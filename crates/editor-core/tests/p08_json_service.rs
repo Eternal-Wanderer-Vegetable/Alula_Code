@@ -293,3 +293,149 @@ fn native_json_workspaces_resolve_equal_schema_paths_independently() {
     assert_eq!(labels(&right, &doc, at), [format!("\"{expected}\"")]);
     right.shutdown().unwrap();
 }
+
+#[test]
+#[ignore = "requires the pinned Node runtime and JSON language service"]
+fn native_snippet_profiles_and_json_reattach() {
+    use editor_buffer::TextOp;
+    use editor_doc::{atomic_save_with_options, LineEnding, TextFileOptions};
+    use editor_lsp::{DiagnosticCode, FormattingOptions, FormattingTarget};
+
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path();
+    let server = boot(root);
+    let text = "{\r\n // 🌟 comment\r\n \"greet\": { \"body\": \"Hello 🌟\" }\r\n}";
+    let invalid = text.replace("\"Hello 🌟\"", "17");
+    let comment = |diagnostic: &Diagnostic| diagnostic.code == Some(DiagnosticCode::Integer(521));
+    for (relative, kind) in [
+        ("sample.code-snippets", "global-snippets"),
+        ("User/snippets/rust.json", "snippets"),
+        ("User/profiles/work/snippets/rust.json", "snippets"),
+    ] {
+        let path = root.join(relative);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, format!("\u{feff}{text}")).unwrap();
+        let uri = file_uri(&path);
+        server.did_open(&uri, "snippets", 1, text).unwrap();
+        wait_for(&server, &uri, |items| items.iter().any(comment));
+        let configure = |format| {
+            server.configure_document_language(&uri, "json", json!({
+            "format":format,
+            "configurationSchema":{"key":kind,"kind":kind,"uri":format!("vscode://schemas/{kind}")}
+        })).unwrap()
+        };
+        configure(false);
+        server.did_change_full(&uri, 2, &invalid).unwrap();
+        let markers = wait_for(&server, &uri, |items| {
+            items
+                .iter()
+                .any(|d| d.document_version == Some(2) && d.line == 2)
+        });
+        assert!(markers.iter().all(|d| !comment(d)), "{markers:?}");
+        server.did_change_full(&uri, 3, text).unwrap();
+        wait_for(&server, &uri, |items| items.is_empty());
+
+        let format = |target| {
+            let response = server
+                .format_async(
+                    &uri,
+                    target,
+                    FormattingOptions {
+                        tab_size: 2,
+                        insert_spaces: true,
+                        trim_trailing_whitespace: false,
+                        insert_final_newline: false,
+                        trim_final_newlines: false,
+                    },
+                )
+                .unwrap()
+                .unwrap()
+                .wait(5000)
+                .unwrap();
+            server
+                .formatting_edits_utf16(uri.clone(), response)
+                .unwrap()
+        };
+        assert_eq!(format(FormattingTarget::Document), json!([]));
+        configure(true);
+        let symbols = server
+            .document_symbols_async(&uri)
+            .unwrap()
+            .unwrap()
+            .wait(5000)
+            .unwrap();
+        assert_eq!(symbols[0]["name"], "greet");
+        assert_eq!(symbols[0]["children"][0]["name"], "body");
+        let edits = format(FormattingTarget::Document);
+        let mut buffer = TextBuffer::open(text);
+        assert_eq!(edits.as_array().unwrap().len(), 4, "{edits}");
+        assert_eq!(
+            format(FormattingTarget::Range(0, buffer.len_utf16())),
+            edits
+        );
+        for edit in edits.as_array().unwrap().iter().rev() {
+            let offset = |point: &Value| {
+                buffer
+                    .offset_at_encoded_position(
+                        point["line"].as_u64().unwrap(),
+                        point["character"].as_u64().unwrap(),
+                        PositionEncoding::Utf16,
+                    )
+                    .unwrap()
+            };
+            let start = offset(&edit["range"]["start"]);
+            let end = offset(&edit["range"]["end"]);
+            buffer
+                .apply_ops(&[
+                    TextOp::Delete {
+                        offset_utf16: start,
+                        len_utf16: end - start,
+                    },
+                    TextOp::Insert {
+                        offset_utf16: start,
+                        text: edit["newText"].as_str().unwrap().to_owned(),
+                    },
+                ])
+                .unwrap();
+        }
+        let formatted = buffer.text();
+        assert_eq!(
+            formatted,
+            "{\r\n  // 🌟 comment\r\n  \"greet\": {\r\n    \"body\": \"Hello 🌟\"\r\n  }\r\n}"
+        );
+        server.did_change_full(&uri, 4, &formatted).unwrap();
+        atomic_save_with_options(
+            path.to_str().unwrap(),
+            &formatted,
+            TextFileOptions {
+                bom: true,
+                line_ending: LineEnding::CrLf,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        server.did_save(&uri).unwrap();
+        server.did_close(&uri).unwrap();
+        server.did_open(&uri, "json", 5, &formatted).unwrap();
+        wait_for(&server, &uri, |items| {
+            items
+                .iter()
+                .any(|d| d.document_version == Some(5) && comment(d))
+        });
+        server.did_close(&uri).unwrap();
+        server.did_open(&uri, "snippets", 6, &invalid).unwrap();
+        configure(true);
+        wait_for(&server, &uri, |items| {
+            items
+                .iter()
+                .any(|d| d.document_version == Some(6) && d.line == 2)
+        });
+        server.did_close(&uri).unwrap();
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            format!("\u{feff}{formatted}")
+        );
+    }
+    server.shutdown().unwrap();
+    assert!(!server.is_alive());
+}

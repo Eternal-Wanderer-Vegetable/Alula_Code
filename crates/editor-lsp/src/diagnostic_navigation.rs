@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::ops::Bound::{self, Included, Unbounded};
+use std::ops::Bound::{self, Unbounded};
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
@@ -110,7 +110,7 @@ impl LspServer {
         open_uris: &[String],
         forward: bool,
     ) -> Option<WorkspaceDiagnosticCandidate> {
-        Self::next_workspace_marker(servers, &[], cursor_uri, open_uris, forward)
+        Self::next_workspace_marker(servers, &[], cursor_uri, open_uris, forward, false)
     }
 
     pub fn next_workspace_marker(
@@ -119,9 +119,10 @@ impl LspServer {
         cursor_uri: Option<&str>,
         open_uris: &[String],
         forward: bool,
+        by_position: bool,
     ) -> Option<WorkspaceDiagnosticCandidate> {
         with_diagnostic_caches(servers, sources, |caches| {
-            next_diagnostic(caches, cursor_uri, open_uris, forward)
+            next_diagnostic(caches, cursor_uri, open_uris, forward, by_position)
         })
         .ok()
         .flatten()
@@ -133,6 +134,7 @@ fn next_diagnostic(
     cursor_uri: Option<&str>,
     open_uris: &[String],
     forward: bool,
+    by_position: bool,
 ) -> Option<WorkspaceDiagnosticCandidate> {
     let cursor = cursor_uri.map(normalize_uri);
     let excluded = open_uris
@@ -150,11 +152,12 @@ fn next_diagnostic(
                 .min_by(|left, right| {
                     let order = |item: &Diagnostic| {
                         (
-                            item.severity,
+                            if by_position { 0 } else { item.severity },
                             item.line,
                             item.character,
                             item.end_line,
                             item.end_character,
+                            item.severity,
                         )
                     };
                     if forward {
@@ -206,6 +209,10 @@ pub struct WorkspaceDiagnosticPageRequest {
     pub limit: usize,
     pub cursor: Option<WorkspaceDiagnosticCursor>,
     pub known_snapshot: Option<String>,
+    // Omitted for consumers reading the raw provider stream.
+    pub table_mode: Option<bool>,
+    pub order_snapshot: Option<String>,
+    pub resource_order: Option<Vec<usize>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -238,6 +245,8 @@ impl WorkspaceDiagnosticCounts {
 pub struct WorkspaceDiagnosticEntry {
     pub uri: String,
     pub diagnostic: Diagnostic,
+    #[serde(rename = "resourceSeverity", skip_serializing_if = "Option::is_none")]
+    pub resource_severity: Option<u32>,
 }
 
 #[derive(Debug, Serialize)]
@@ -247,6 +256,12 @@ pub struct WorkspaceDiagnosticEntry {
     rename_all_fields = "camelCase"
 )]
 pub enum WorkspaceDiagnosticPage {
+    // Only URI keys cross the boundary for locale collation, never the full
+    // diagnostic payload. The client returns a permutation for this revision.
+    ResourceOrder {
+        snapshot: String,
+        resources: Vec<String>,
+    },
     Page {
         snapshot: String,
         items: Vec<WorkspaceDiagnosticEntry>,
@@ -269,7 +284,7 @@ pub enum WorkspaceDiagnosticPage {
 impl LspServer {
     /// Read unopened diagnostics under one immutable cache revision and URI scope.
     /// The initial page carries workspace counts. Continuations preserve the
-    /// provider's original document version and order within each resource.
+    /// provider's original document version and the requested panel order.
     pub fn unopened_diagnostics_page(
         &self,
         request: WorkspaceDiagnosticPageRequest,
@@ -386,6 +401,7 @@ fn read_page(
     let mut hash = DefaultHasher::new();
     excluded.hash(&mut hash);
     open_versions.hash(&mut hash);
+    request.table_mode.hash(&mut hash);
     for cache in caches {
         cache.revision.hash(&mut hash);
     }
@@ -395,7 +411,7 @@ fn read_page(
         return Ok(WorkspaceDiagnosticPage::Unchanged { snapshot });
     }
     let cursor = request.cursor.as_ref();
-    let start = if let Some(cursor) = cursor {
+    if let Some(cursor) = cursor {
         if cursor.snapshot != snapshot {
             return Ok(WorkspaceDiagnosticPage::Stale { snapshot });
         }
@@ -406,10 +422,32 @@ fn read_page(
         if !found {
             return Err("invalid diagnostic page cursor");
         }
-        Included(cursor.uri.as_str())
-    } else {
-        Unbounded
-    };
+    }
+
+    let resources = diagnostic_resources(caches, Unbounded)
+        .filter(|uri| is_unopened(uri))
+        .collect::<Vec<_>>();
+    let mut order = (0..resources.len()).collect::<Vec<_>>();
+    if request.table_mode == Some(false) && resources.len() > 1 {
+        let Some(indices) = request.resource_order else {
+            return Ok(WorkspaceDiagnosticPage::ResourceOrder {
+                snapshot,
+                resources: resources.into_iter().map(str::to_owned).collect(),
+            });
+        };
+        if request.order_snapshot.as_deref() != Some(snapshot.as_str()) {
+            return Ok(WorkspaceDiagnosticPage::Stale { snapshot });
+        }
+        let mut seen = vec![false; resources.len()];
+        if indices.len() != resources.len()
+            || indices
+                .iter()
+                .any(|&index| index >= seen.len() || std::mem::replace(&mut seen[index], true))
+        {
+            return Err("invalid diagnostic resource order");
+        }
+        order = indices;
+    }
 
     let counts = cursor.is_none().then(|| {
         let mut counts = WorkspaceDiagnosticCounts::default();
@@ -445,6 +483,7 @@ fn read_page(
                         open_items.push(WorkspaceDiagnosticEntry {
                             uri: uri.clone(),
                             diagnostic: diagnostic.clone(),
+                            resource_severity: None,
                         });
                         bytes += size;
                     }
@@ -457,14 +496,55 @@ fn read_page(
     let mut text_bytes = 0usize;
     let mut last_entry = None;
     let mut has_more = false;
-    'files: for uri in diagnostic_resources(caches, start) {
-        if !is_unopened(uri) {
+    // Group before paging. A table can have up to three severity groups per
+    // URI. A tree keeps the whole file under its highest-severity marker.
+    // Only the current file's rows need to be sorted at any point.
+    let mut groups = Vec::new();
+    for index in order {
+        let uri = resources[index];
+        if request.table_mode.is_none() {
+            groups.push((0, uri));
             continue;
         }
-        let skip = cursor
-            .filter(|cursor| cursor.uri == uri)
-            .map_or(0, |cursor| cursor.marker_index + 1);
-        for (index, diagnostic) in diagnostics_for_uri(caches, uri).enumerate().skip(skip) {
+        let mut levels = [false; 3];
+        for diagnostic in diagnostics_for_uri(caches, uri) {
+            levels[diagnostic.severity as usize - 1] = true;
+        }
+        for (level, present) in levels.into_iter().enumerate() {
+            if present {
+                groups.push((level as u32 + 1, uri));
+                if request.table_mode == Some(false) {
+                    break;
+                }
+            }
+        }
+    }
+    groups.sort_by_key(|(severity, _)| *severity);
+    let mut past_cursor = cursor.is_none();
+    'files: for (level, uri) in groups {
+        if !past_cursor && cursor.is_some_and(|c| c.uri != uri) {
+            continue;
+        }
+        let mut rows = diagnostics_for_uri(caches, uri)
+            .enumerate()
+            .filter(|(_, row)| request.table_mode != Some(true) || row.severity == level)
+            .collect::<Vec<_>>();
+        if request.table_mode.is_some() {
+            rows.sort_by_key(|(_, row)| {
+                (
+                    row.severity,
+                    row.line,
+                    row.character,
+                    row.end_line,
+                    row.end_character,
+                )
+            });
+        }
+        for (index, diagnostic) in rows {
+            if !past_cursor {
+                past_cursor = cursor.is_some_and(|c| c.marker_index == index);
+                continue;
+            }
             let entry_bytes = uri.len() + diagnostic.payload_bytes();
             let next_bytes = text_bytes.saturating_add(entry_bytes);
             // Keep a large diagnostic intact and give it its own page.
@@ -477,6 +557,7 @@ fn read_page(
             items.push(WorkspaceDiagnosticEntry {
                 uri: uri.to_owned(),
                 diagnostic: diagnostic.clone(),
+                resource_severity: (request.table_mode == Some(false)).then_some(level),
             });
             text_bytes = next_bytes;
             last_entry = Some((uri, index));
@@ -531,6 +612,104 @@ mod page_tests {
             limit: MAX_DIAGNOSTIC_PAGE_ROWS,
             cursor,
             known_snapshot: None,
+            table_mode: None,
+            order_snapshot: None,
+            resource_order: None,
+        }
+    }
+
+    #[test]
+    fn problems_sort_across_pages_and_reject_removed_or_reordered_resources() {
+        let mut cache = DiagnosticCache::new();
+        let accent = "file:///root/%C3%A9ast/index.ts";
+        let alpha = "file:///root/alpha/index.ts";
+        for uri in [accent, alpha] {
+            let published = (0..130)
+                .rev()
+                .map(|line| {
+                    let mut marker = diagnostic(format!("😀 row {line}"));
+                    marker.severity = if line % 2 == 0 { 2 } else { 1 };
+                    marker.line = line;
+                    marker.end_line = Some(line);
+                    marker
+                })
+                .collect();
+            cache.publish(uri.to_owned(), None, published);
+        }
+        for table in [true, false] {
+            let mut page = request(None);
+            page.limit = 128;
+            page.table_mode = Some(table);
+            let mut actual = Vec::new();
+            let mut first_cursor = None;
+            loop {
+                let response = read_page(&[&cache], page).unwrap();
+                let WorkspaceDiagnosticPage::Page {
+                    items,
+                    next_cursor,
+                    snapshot,
+                    ..
+                } = response
+                else {
+                    let WorkspaceDiagnosticPage::ResourceOrder {
+                        snapshot,
+                        resources,
+                    } = response
+                    else {
+                        panic!("expected a locale comparison request");
+                    };
+                    assert_eq!(resources, [accent, alpha]);
+                    page = request(None);
+                    page.table_mode = Some(false);
+                    page.limit = 128;
+                    page.order_snapshot = Some(snapshot);
+                    page.resource_order = Some(vec![1, 0]);
+                    continue;
+                };
+                assert!(items.len() <= 128);
+                for item in items {
+                    if !table {
+                        assert_eq!(item.resource_severity, Some(1));
+                    }
+                    actual.push((item.uri, item.diagnostic.severity, item.diagnostic.line));
+                }
+                let Some(cursor) = next_cursor else { break };
+                first_cursor.get_or_insert_with(|| cursor.clone());
+                page = request(Some(cursor));
+                page.table_mode = Some(table);
+                page.limit = 128;
+                if !table {
+                    page.order_snapshot = Some(snapshot);
+                    page.resource_order = Some(vec![1, 0]);
+                }
+            }
+            assert_eq!(actual.len(), 260);
+            assert_eq!(actual.iter().collect::<HashSet<_>>().len(), 260);
+            assert!(actual.windows(2).all(|pair| {
+                let key = |item: &(String, u32, u64)| {
+                    if table {
+                        (item.1, item.0 == alpha, item.2)
+                    } else {
+                        (u32::from(item.0 == accent), item.1 == 2, item.2)
+                    }
+                };
+                key(&pair[0]) < key(&pair[1])
+            }));
+            let mut switched = request(first_cursor.clone());
+            switched.table_mode = Some(!table);
+            assert!(matches!(
+                read_page(&[&cache], switched).unwrap(),
+                WorkspaceDiagnosticPage::Stale { .. }
+            ));
+            if !table {
+                cache.discard(alpha);
+                let mut stale = request(first_cursor);
+                stale.table_mode = Some(false);
+                assert!(matches!(
+                    read_page(&[&cache], stale).unwrap(),
+                    WorkspaceDiagnosticPage::Stale { .. }
+                ));
+            }
         }
     }
 

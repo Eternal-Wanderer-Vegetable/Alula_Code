@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 const ref = resolve(process.argv[2]);
 assert.equal(
   execFileSync('git', ['-C', ref, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
@@ -18,6 +19,8 @@ const files = new Map([
   ['/a.ts', source + 'export const answer = twice(21);\n'],
   ['/b.ts', target],
   ['/c.tsx', jsx],
+  ['/d.jsx', jsx.replace('b = <Foo>', 'b = <Bar>')],
+  ['/e.jsx', 'export const element = /* 😀 */ <𐐀>'],
 ]);
 const service = ts.createLanguageService({
   getCompilationSettings: () => ({
@@ -80,31 +83,94 @@ try {
   console.log(JSON.stringify({ after }));
   assert.match(after['/a.ts'], /import.*twice.*from.*\.\/b/);
   assert.match(after['/b.ts'], /export function twice/);
-  const offsets = [jsx.indexOf('>') + 1, jsx.length];
-  const tag = service.getJsxClosingTagAtPosition('/c.tsx', offsets[1]);
-  assert.equal(tag?.newText, '</Foo>');
-  // Run the pinned extension's insertion selector with two synthetic carets.
+  const astral = service.getJsxClosingTagAtPosition('/e.jsx', files.get('/e.jsx').length);
+  assert.equal(astral?.newText, '</𐐀>');
+  console.log(JSON.stringify({ file: '/e.jsx', tag: astral.newText }));
+  // The final entry in a real model change batch need not be the bottom
+  // caret. Run the full pinned selector, including its choice of trigger.
+  const load = file => import(pathToFileURL(join(ref, 'out/vs', file)));
+  const { PieceTreeTextBufferBuilder } =
+    await load('editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.js');
+  const { Range } = await load('editor/common/core/range.js');
+  const { Range: EditorRange } = await load('workbench/api/common/extHostTypes/range.js');
+  const { Position } = await load('workbench/api/common/extHostTypes/position.js');
+  const { SnippetString } = await load('workbench/api/common/extHostTypes/snippetString.js');
+  const { CancellationTokenSource } = await load('base/common/cancellation.js');
   const body = readFileSync(
     join(ref, 'extensions/typescript-language-features/src/languageFeatures/tagClosing.ts'),
     'utf8',
   );
   const ast = ts.createSourceFile('tagClosing.ts', body, ts.ScriptTarget.Latest, true);
-  const method = ast.statements
-    .filter(ts.isClassDeclaration)
-    .flatMap((c) => Array.from(c.members))
-    .find((m) => m.name?.getText(ast) === 'getInsertionPositions');
-  const text = 'class Selector { ' + method.getText(ast) + ' }';
-  const compiled = ts.transpileModule(text, {
+  const tagClosing = ast.statements.find(s => ts.isClassDeclaration(s) && s.name?.text === 'TagClosing');
+  const compiled = ts.transpileModule(tagClosing.getText(ast), {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  const selector = Function(compiled + '\nreturn new Selector();')();
-  const pos = (offset) => ({ offset, isEqual: (p) => p.offset === offset });
-  const editor = { selections: offsets.map((i) => ({ active: pos(i) })) };
-  const both = selector.getInsertionPositions(editor, pos(offsets[1])).map((p) => p.offset);
-  const single = selector.getInsertionPositions(editor, pos(0)).offset;
-  assert.deepEqual(both, offsets);
-  assert.equal(single, 0);
-  console.log(JSON.stringify({ tag: tag.newText, both, single }));
+  for (const file of ['/c.tsx', '/d.jsx']) {
+    const builder = new PieceTreeTextBufferBuilder();
+    builder.acceptChunk(files.get(file).replaceAll('>', ''));
+    const { textBuffer, disposable } = builder.finish().create(1);
+    try {
+      const { changes } = textBuffer.applyEdits([1, 2].map(line => ({
+        range: new Range(line, 15, line, 15), text: '>',
+      })), false, true);
+      assert.equal([1, 2].map(n => textBuffer.getLineContent(n)).join('\n'), files.get(file));
+      assert.deepEqual(changes.map(c => c.rangeOffset), [29, 14]);
+      const contentChanges = changes.map(({ range, ...change }) => ({
+        ...change,
+        range: new EditorRange(range.startLineNumber - 1, range.startColumn - 1,
+          range.endLineNumber - 1, range.endColumn - 1),
+      }));
+      const offset = p => textBuffer.getOffsetAt(p.line + 1, p.character + 1);
+      const position = n => {
+        const p = textBuffer.getPositionAt(n);
+        return new Position(p.lineNumber - 1, p.column - 1);
+      };
+      for (const scenario of ['both', 'reversed', 'moved', 'stale']) {
+        let listener, callback, trigger, inserted;
+        const selections = offsets => offsets.map(n => ({ active: position(n) }));
+        const document = {
+          version: 1,
+          getText: range => files.get(file).slice(offset(range.start), offset(range.end)),
+        };
+        const editor = {
+          document, selections: selections(scenario === 'reversed' ? [31, 15] : [15, 31]),
+          insertSnippet(snippet, positions) {
+            inserted = { snippet: snippet.value, at: [positions].flat().map(offset) };
+          },
+        };
+        const api = {
+          workspace: { onDidChangeTextDocument: f => { listener = f; } },
+          window: { activeTextEditor: editor }, TextDocumentChangeReason: { Undo: 1, Redo: 2 },
+          CancellationTokenSource, Position, Range: EditorRange, SnippetString,
+        };
+        const TagClosing = Function('Disposable', 'vscode', 'typeConverters', 'setTimeout',
+          compiled + '\nreturn TagClosing;')(
+          class { dispose() {} }, api,
+          { Position: { toFileLocationRequestArgs: (_, p) => offset(p) } },
+          f => { callback = f; },
+        );
+        const client = new TagClosing({
+          toOpenTsFilePath: () => file,
+          async execute(method, at) {
+            assert.equal(method, 'jsxClosingTag');
+            trigger = at;
+            if (scenario === 'moved') editor.selections = selections([31]);
+            if (scenario === 'stale') document.version++;
+            return { type: 'response', body: service.getJsxClosingTagAtPosition(file, at) };
+          },
+        });
+        listener({ document, contentChanges });
+        await callback();
+        client.dispose();
+        assert.equal(trigger, 15);
+        const at = scenario === 'moved' ? [15] : scenario === 'reversed' ? [31, 15] : [15, 31];
+        assert.deepEqual(inserted, scenario === 'stale' ? undefined : { snippet: '${0:}</Foo>', at });
+        console.log(JSON.stringify({ file, scenario, changes: changes.map(c => c.rangeOffset), trigger, inserted }));
+      }
+    } finally {
+      disposable.dispose();
+    }
+  }
 } finally {
   service.dispose();
 }

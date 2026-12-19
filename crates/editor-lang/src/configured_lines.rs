@@ -1,6 +1,9 @@
 use serde::Deserialize;
 
 pub const MAX_CONFIGURED_LINES: usize = 4096;
+// Fold classifications are compact. Two pages fit the 128 KiB wire budget
+// even at the maximum column width and flag value.
+const MAX_FOLD_LINES: usize = 2 * MAX_CONFIGURED_LINES;
 const MAX_INDENT_COLUMNS: usize = 409_600;
 const INCREASE: u8 = 1;
 const DECREASE: u8 = 2;
@@ -28,9 +31,11 @@ pub fn plan_configured_lines(
     lines: &[(usize, u8)],
     operation: ConfiguredLinePlan,
 ) -> Option<Vec<[usize; 2]>> {
-    if lines.len() > MAX_CONFIGURED_LINES
-        || lines.iter().any(|&(column, _)| column > MAX_INDENT_COLUMNS)
-    {
+    let limit = match operation {
+        ConfiguredLinePlan::Folding { .. } => MAX_FOLD_LINES,
+        ConfiguredLinePlan::Reindent { .. } => MAX_CONFIGURED_LINES,
+    };
+    if lines.len() > limit || lines.iter().any(|&(column, _)| column > MAX_INDENT_COLUMNS) {
         return None;
     }
     match operation {
@@ -177,10 +182,20 @@ mod tests {
         let block = [(0, 0), (2, 0), (0, BLANK), (0, 0)];
         assert_eq!(fold(&block, false), [[0, 2]]);
         assert_eq!(fold(&block, true), [[0, 1]]);
-        assert!(plan_configured_lines(
-            &[(0, 0); MAX_CONFIGURED_LINES + 1],
-            ConfiguredLinePlan::Folding { off_side: false },
-        )
-        .is_none());
+        let mut large = vec![(2, 0); MAX_FOLD_LINES];
+        large[0] = (0, 0);
+        assert_eq!(
+            plan_configured_lines(&large, ConfiguredLinePlan::Folding { off_side: false }),
+            Some(vec![[0, MAX_FOLD_LINES - 1]]),
+        );
+        assert!(
+            plan_configured_lines(&large, ConfiguredLinePlan::Reindent { indent_size: 2 })
+                .is_none()
+        );
+        large.push((2, 0));
+        assert!(
+            plan_configured_lines(&large, ConfiguredLinePlan::Folding { off_side: false },)
+                .is_none()
+        );
     }
 }

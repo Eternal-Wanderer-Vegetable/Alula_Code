@@ -18,7 +18,22 @@ import 'package:path/path.dart' as p;
 import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
 
-enum _Mode { tsx, tsxBraces, jsx, tagsDisabled, jsDoc, noReturns, docDisabled }
+enum _Mode {
+  tsx,
+  tsxBraces,
+  jsx,
+  astralTag,
+  tagsDisabled,
+  jsDoc,
+  noReturns,
+  docDisabled,
+  multiTsx,
+  multiJsx,
+  multiReversed,
+  moved,
+  stale,
+  multiDisabled
+}
 
 void main() {
   setUp(mockNativeDragDrop);
@@ -32,18 +47,34 @@ void main() {
     final mode = modes.currentValue!;
     final docMode =
         const {_Mode.jsDoc, _Mode.noReturns, _Mode.docDisabled}.contains(mode);
-    final jsx = mode == _Mode.jsx;
+    final multi = const {
+      _Mode.multiTsx,
+      _Mode.multiJsx,
+      _Mode.multiReversed,
+      _Mode.moved,
+      _Mode.stale,
+      _Mode.multiDisabled
+    }.contains(mode);
+    final reversed = mode == _Mode.multiReversed;
+    final tag = mode == _Mode.astralTag ? '𐐀' : '';
+    final jsx = mode == _Mode.jsx ||
+        tag.isNotEmpty ||
+        mode == _Mode.multiJsx ||
+        reversed;
     final braces = mode == _Mode.tsxBraces;
-    final original = docMode
-        ? '  /* */\n  export function add(left, right) { return left + right; }\n'
-        : jsx
-            ? 'export const element = /* 😀 */ <'
-            : 'function Card(p: { title: string; count?: number }) { return null; }\n'
-                'export const identity = <T,(x: T) => x;\n'
-                'export const name = <Ca />;\n'
-                'export const props = <Card title="ok" />;\n'
-                'export const candidate = <Card ti />;\n'
-                'export const element = /* 😀 */ <Card title="ok"';
+    final lastTag = jsx ? 'Bar' : 'Foo';
+    final original = multi
+        ? 'const a = <Foo\nconst b = <$lastTag'
+        : docMode
+            ? '  /* */\n  export function add(left, right) { return left + right; }\n'
+            : jsx
+                ? 'export const element = /* 😀 */ <$tag'
+                : 'function Card(p: { title: string; count?: number }) { return null; }\n'
+                    'export const identity = <T,(x: T) => x;\n'
+                    'export const name = <Ca />;\n'
+                    'export const props = <Card title="ok" />;\n'
+                    'export const candidate = <Card ti />;\n'
+                    'export const element = /* 😀 */ <Card title="ok"';
     final scratch = Directory.systemTemp.createTempSync('alula-tsx-');
     final root = Directory(p.join(scratch.path, '标签😀'))..createSync();
     final profile = Directory(p.join(scratch.path, 'profile'))..createSync();
@@ -69,6 +100,8 @@ void main() {
           'editor.tabSize': 2,
           'js/ts.tsserver.automaticTypeAcquisition.enabled': false,
           if (mode == _Mode.tagsDisabled) 'typescript.autoClosingTags': false,
+          if (mode == _Mode.multiDisabled)
+            'js/ts.autoClosingTags.enabled': false,
           if (braces)
             'typescript.preferences.jsxAttributeCompletionStyle': 'braces',
           if (mode == _Mode.noReturns)
@@ -195,6 +228,62 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
     }
 
+    if (multi) {
+      await place(reversed ? '<Bar' : '<Foo');
+      await execute(
+          reversed ? 'editor.addCursorAbove' : 'editor.addCursorBelow');
+      List<TextSelection> others() =>
+          tester.widget<RustTextInputField>(input.first).additionalSelections;
+      expect(others().single.extentOffset, reversed ? 14 : 29);
+      await type('>');
+      final typed = 'const a = <Foo>\nconst b = <$lastTag>';
+      expect(text(), typed);
+      expect(controller().selection.extentOffset, reversed ? 31 : 15);
+      expect(others().single.extentOffset, reversed ? 15 : 31);
+      if (mode == _Mode.stale) {
+        await tester.pump(const Duration(milliseconds: 101));
+        await type('x');
+        await settleTypeServer();
+        expect(text(), typed.replaceAll('>', '>x'));
+        return;
+      }
+      if (mode == _Mode.multiDisabled) {
+        await settleTypeServer();
+        expect(text(), typed);
+        return;
+      }
+      const closing = '</Foo>';
+      final firstOnly = typed.replaceFirst('>', '>$closing');
+      final bottom = 31 + closing.length;
+      if (mode == _Mode.moved) {
+        await execute('editor.cursorUndo');
+        expect(others(), isEmpty);
+        await place('<Foo>', last: true);
+        expect(controller().selection.extentOffset, 31);
+        await until(
+            () => text() == firstOnly, 'only the original trigger closes');
+        expect(controller().selection.extentOffset, 15);
+      } else {
+        await until(() => text() == typed.replaceAll('>', '>$closing'),
+            'the last JSX response is inserted at both active positions');
+        expect(controller().selection.extentOffset, reversed ? bottom : 15);
+        expect(others().single.extentOffset, reversed ? 15 : bottom);
+      }
+      await execute('editor.undo');
+      await until(
+          () => text() == original, 'one undo restores both opening tags');
+      expect(controller().selection.extentOffset, reversed ? 29 : 14);
+      expect(others().single.extentOffset, reversed ? 14 : 29);
+      await execute('editor.redo');
+      final moved = mode == _Mode.moved;
+      expect(text(), moved ? firstOnly : typed.replaceAll('>', '>$closing'));
+      expect(controller().selection.extentOffset, reversed ? bottom : 15);
+      expect(others().map((s) => s.extentOffset),
+          moved ? <int>[] : [reversed ? 15 : bottom]);
+      expect(file.readAsBytesSync(), utf8.encode(disk(original)));
+      return;
+    }
+
     if (docMode) {
       await place('/*');
       await type('*');
@@ -283,7 +372,7 @@ void main() {
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     }
-    final prefix = jsx ? '/* 😀 */ <' : '/* 😀 */ <Card title="ok"';
+    final prefix = jsx ? '/* 😀 */ <$tag' : '/* 😀 */ <Card title="ok"';
     await place(prefix);
     await type('>');
     if (mode == _Mode.tagsDisabled) {
@@ -291,7 +380,7 @@ void main() {
       expect(text(), '$original>');
       return;
     }
-    final closed = jsx ? '</>' : '</Card>';
+    final closed = jsx ? '</$tag>' : '</Card>';
     final expected = '$original>$closed';
     await until(() => text() == expected, 'native JSX closing tag');
     expect(controller().selection.extentOffset, original.length + 1);

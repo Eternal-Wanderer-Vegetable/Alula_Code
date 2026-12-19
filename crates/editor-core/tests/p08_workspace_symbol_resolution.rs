@@ -112,3 +112,122 @@ fn workspace_symbol_resolve_uses_original_provider_and_rejects_old_generation() 
     );
     assert_eq!(take(ffi::alula_doc_close(doc))["removed"], true);
 }
+
+#[test]
+#[ignore = "requires the pinned Node runtime and npm ci in scripts/html-language-server"]
+fn native_markdown_workspace_symbols_across_roots() {
+    use editor_lsp::{normalize_uri, path_to_uri};
+    use std::path::Path;
+
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let runtime =
+        repo.join("app/native/tsserver")
+            .join(if cfg!(windows) { "node.exe" } else { "node" });
+    let fixture = tempfile::tempdir().unwrap();
+    let left = fixture.path().join("primary");
+    let right = fixture.path().join("other root");
+    fs::create_dir_all(&left).unwrap();
+    fs::create_dir_all(&right).unwrap();
+    let root = CString::new(left.to_str().unwrap()).unwrap();
+    let path = left.join("test.md");
+    let other = right.join("notes.md");
+    fs::write(&path, "# Scope Disk\r\n").unwrap();
+    fs::write(&other, "\u{feff}🌟\r\n\r\n# Scope Notes\r\n").unwrap();
+    fs::write(fixture.path().join("outside.md"), "# Scope Outside").unwrap();
+    let uri = |path: &Path| normalize_uri(&path_to_uri(path.to_str().unwrap()).unwrap());
+    let doc = 57_900;
+    let source = CString::new("# Scope Alpha").unwrap();
+    let address = CString::new(uri(&path)).unwrap();
+    let lang = CString::new("markdown").unwrap();
+    assert_eq!(
+        take(unsafe { ffi::alula_doc_open(doc, source.as_ptr()) })["version"],
+        1
+    );
+    assert_eq!(
+        take(unsafe { ffi::alula_doc_set_uri(doc, address.as_ptr()) })["known"],
+        true
+    );
+    let attach = |folders: Value| {
+        let command = CString::new(
+            json!([
+                runtime,
+                repo.join("scripts/html-language-server/markdown_server.mjs"),
+                folders.to_string()
+            ])
+            .to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            take(unsafe { ffi::alula_lsp_start(doc, root.as_ptr(), command.as_ptr()) })["attached"],
+            true
+        );
+        assert_eq!(
+            take(unsafe { ffi::alula_lsp_did_open(doc, lang.as_ptr()) })["ok"],
+            true
+        );
+    };
+    let search = |query: &str| {
+        let query = CString::new(query).unwrap();
+        take(unsafe { ffi::alula_workspace_symbols_start(doc, query.as_ptr(), 5000) })
+    };
+    let stop = || {
+        assert_eq!(
+            take(unsafe { ffi::alula_lsp_shutdown_workspace(root.as_ptr()) })["stopped"],
+            true
+        )
+    };
+    attach(json!([right]));
+    let reply = complete(search("Scope"));
+    let hits = reply["symbols"].as_array().unwrap();
+    assert_eq!(hits.len(), 2, "{reply}");
+    assert!(
+        hits.iter()
+            .any(|item| item["name"] == "# Scope Alpha" && item["uri"] == uri(&path)),
+        "{reply} {}",
+        uri(&path)
+    );
+    assert!(
+        hits.iter().any(|item| item["name"] == "# Scope Notes"
+            && item["uri"] == uri(&other)
+            && item["line"] == 2),
+        "{reply}"
+    );
+    let stale = search("Scope")["requestId"].as_u64().unwrap();
+    let edit =
+        CString::new(json!([{"type":"insert","offset_utf16":8,"text":"🌟 "}]).to_string()).unwrap();
+    assert_eq!(
+        take(unsafe { ffi::alula_doc_apply(doc, 1, edit.as_ptr()) })["version"],
+        2
+    );
+    assert_eq!(
+        take(ffi::alula_workspace_symbols_poll(stale))["status"],
+        "stale"
+    );
+    let updated = complete(search("Alpha"));
+    assert_eq!(
+        updated["symbols"][0]["name"], "# Scope 🌟 Alpha",
+        "{updated}"
+    );
+    assert_eq!(updated["symbols"][0]["endCharacter"], 16);
+    fs::write(right.join("many.md"), "# Limit\r\n".repeat(2001)).unwrap();
+    assert_eq!(
+        complete(search("Limit"))["symbols"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2000
+    );
+    let pending = search("Scope")["requestId"].as_u64().unwrap();
+    stop();
+    assert_eq!(
+        take(ffi::alula_workspace_symbols_poll(pending))["status"],
+        "cancelled"
+    );
+    attach(json!([]));
+    let reduced = complete(search("Scope"));
+    assert_eq!(reduced["symbols"].as_array().unwrap().len(), 1);
+    assert_eq!(reduced["symbols"][0]["name"], "# Scope 🌟 Alpha");
+    assert_eq!(take(ffi::alula_doc_close(doc))["removed"], true);
+    stop();
+    assert_eq!(fs::read_to_string(path).unwrap(), "# Scope Disk\r\n");
+}

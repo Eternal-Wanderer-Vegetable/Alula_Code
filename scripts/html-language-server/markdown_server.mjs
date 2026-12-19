@@ -6,7 +6,8 @@ import { setImmediate as yieldToRequests } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import {
-  CancellationToken, createConnection, LSPErrorCodes, ResponseError, TextDocuments, TextDocumentSyncKind,
+  CancellationToken, createConnection, DocumentHighlightRequest, LSPErrorCodes, ResponseError,
+  TextDocuments, TextDocumentSyncKind,
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import {
@@ -55,16 +56,24 @@ const documents = new TextDocuments(TextDocument);
 const linkOptions = new Map();
 const defaultLinks = markdownLinkOptions();
 const maximumQueries = 4;
+const organizeLinks = 'source.organizeLinkDefinitions';
+const actionDocuments = new WeakMap();
+let nextDocumentId = 0;
 let roots;
 let revision = 0;
 let stopping = false;
 let activeQueries = 0;
 let searching = false;
+let queuedSymbolSearch;
 let validationTimer;
 let validationPending = false;
 let validating = false;
+let dynamicHighlights;
+let registeringHighlights = false;
+let highlightRegistration;
 
 connection.onInitialize(async params => {
+  dynamicHighlights = params.capabilities?.textDocument?.documentHighlight?.dynamicRegistration !== false;
   const root = URI.parse(params.rootUri);
   if (root.scheme !== 'file') throw new Error('Expected a local Markdown workspace folder');
   const physicalPath = await realpath(root.fsPath);
@@ -84,8 +93,17 @@ connection.onInitialize(async params => {
       positionEncoding: 'utf-16',
       textDocumentSync: TextDocumentSyncKind.Incremental,
       documentSymbolProvider: true,
+      workspaceSymbolProvider: true,
+      codeActionProvider: {
+        resolveProvider: true,
+        codeActionKinds: [organizeLinks, 'quickfix', 'refactor'],
+      },
+      foldingRangeProvider: true,
+      selectionRangeProvider: true,
+      ...(!dynamicHighlights ? { documentHighlightProvider: true } : {}),
       documentLinkProvider: { resolveProvider: false },
       completionProvider: { triggerCharacters: ['.', '/', '#'] },
+      hoverProvider: true,
       definitionProvider: true,
       referencesProvider: true,
       renameProvider: { prepareProvider: true },
@@ -175,11 +193,37 @@ async function validateDocuments() {
   }
 }
 
+// Registration applies to the client. Requests still check each resource's
+// setting, including after configuration changes in a multi-root workspace.
+async function updateHighlightRegistration() {
+  if (!dynamicHighlights || stopping || registeringHighlights) return;
+  const enabled = [...linkOptions.values()].some(options => options.occurrencesHighlight);
+  if (!enabled) {
+    highlightRegistration?.dispose();
+    highlightRegistration = undefined;
+  } else if (!highlightRegistration) {
+    registeringHighlights = true;
+    try {
+      highlightRegistration = await connection.client.register(
+        DocumentHighlightRequest.type, { documentSelector: null },
+      );
+    } catch (error) {
+      if (!stopping) connection.console.warn('Markdown highlight registration failed: ' + error.message);
+      return;
+    } finally {
+      registeringHighlights = false;
+    }
+    // The last enabled document might have closed while the client replied.
+    if (!stopping) await updateHighlightRegistration();
+  }
+}
+
 documents.onDidOpen(updateManifestWatchers);
 documents.onDidChangeContent(invalidateLinks);
 documents.onDidClose(({ document }) => {
   const previous = linkOptions.get(document.uri);
   linkOptions.delete(document.uri);
+  void updateHighlightRegistration();
   updateManifestWatchers();
   invalidateLinks();
   if ((previous?.validateLinks || extensionMarkdown(document)) && !stopping) {
@@ -198,6 +242,7 @@ connection.onDidChangeConfiguration(async ({ settings }) => {
   const previous = linkOptions.get(doc.uri);
   const options = markdownLinkOptions(markdown);
   linkOptions.set(doc.uri, options);
+  void updateHighlightRegistration();
   invalidateLinks();
   if (previous?.validateLinks && !options.validateLinks) {
     await publishDiagnostics(doc.uri, doc.version, []);
@@ -206,6 +251,7 @@ connection.onDidChangeConfiguration(async ({ settings }) => {
 
 connection.onShutdown(() => {
   stopping = true;
+  queuedSymbolSearch?.(false);
   clearTimeout(validationTimer);
   for (const watcher of manifestWatchers.values()) watcher.close();
   manifestWatchers.clear();
@@ -249,15 +295,105 @@ async function request(uri, token, search, action, project) {
     return result;
   } finally {
     service?.dispose();
-    if (search) searching = false;
+    if (search) {
+      searching = false;
+      queuedSymbolSearch?.(true);
+    }
     activeQueries--;
     scheduleValidation();
   }
 }
 
+connection.onCodeAction(({ textDocument, range, context }, token) =>
+  request(textDocument.uri, token, false, (service, doc) => {
+    if (!context.only?.some(kind => kind === 'source' || kind.startsWith('source.'))) {
+      return service.getCodeActions(doc, range, context, token);
+    }
+    const live = documents.get(doc.uri);
+    if (!live) return [];
+    if (!actionDocuments.has(live)) actionDocuments.set(live, ++nextDocumentId);
+    return [{
+      title: 'Organize link definitions',
+      kind: organizeLinks,
+      data: { uri: doc.uri, version: doc.version, document: actionDocuments.get(live) },
+    }];
+  }));
+
+connection.onCodeActionResolve(async (action, token) => {
+  if (action.kind !== organizeLinks) return action;
+  const { uri, version, document } = action.data ?? {};
+  const live = documents.get(uri);
+  if (!live || version !== live.version || !document || actionDocuments.get(live) !== document) {
+    return action;
+  }
+  return request(uri, token, false, async (service, doc) => {
+    const edits = await service.organizeLinkDefinitions(doc, { removeUnused: true }, token);
+    // VS Code clamps a one-past-last-line position to EOF and uses the
+    // model's EOL. The Rust edit validator needs exact UTF-16 positions.
+    const text = doc.getText();
+    const eof = doc.positionAt(text.length);
+    const eol = /\r?\n/.exec(text)?.[0] ?? '\n';
+    const position = p => p.line === doc.lineCount && p.character === 0 ? eof : p;
+    const changes = edits.map(({ range, newText }) => ({
+      range: { start: position(range.start), end: position(range.end) },
+      newText: newText.replace(/\r?\n/g, eol),
+    }));
+    return { ...action, edit: { changes: { [uri]: changes } } };
+  });
+});
+
+connection.onSelectionRanges(({ textDocument, positions }, token) =>
+  documents.get(textDocument.uri)
+    ? request(textDocument.uri, token, false, (service, doc) => service.getSelectionRanges(doc, positions, token))
+    : []);
+
+connection.onFoldingRanges(({ textDocument }, token) =>
+  documents.get(textDocument.uri)
+    ? request(textDocument.uri, token, false, (service, doc) => service.getFoldingRanges(doc, token))
+    : []);
+
+// The editor-lsp decoder rejects a response larger than its 2,000-symbol
+// budget. Keep the original traversal order, including dirty snapshots.
+connection.onWorkspaceSymbol(async ({ query }, token) => {
+  // A cancelled search may still be releasing its snapshot when Ctrl+T
+  // sends the next query. Keep only the newest waiting request.
+  if (searching) {
+    const before = revision;
+    queuedSymbolSearch?.(false);
+    const ready = await new Promise(resolve => {
+      const finish = available => {
+        clearTimeout(timer);
+        subscription.dispose();
+        if (queuedSymbolSearch === finish) queuedSymbolSearch = undefined;
+        resolve(available);
+      };
+      const timer = setTimeout(() => finish(false), 750);
+      const subscription = token.onCancellationRequested(() => finish(false));
+      queuedSymbolSearch = finish;
+    });
+    if (!ready || token.isCancellationRequested || revision !== before) throw cancelled();
+  }
+  return request(undefined, token, true, async service =>
+    (await service.getWorkspaceSymbols(query, token)).slice(0, 2000));
+});
+
 connection.onDocumentSymbol((params, token) =>
   request(params.textDocument.uri, token, false, (service, doc) =>
     service.getDocumentSymbols(doc, { includeLinkDefinitions: true }, token)));
+
+connection.onDocumentHighlight(({ textDocument, position }, token) => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc || !linkOptions.get(doc.uri)?.occurrencesHighlight) return null;
+  const actual = doc.positionAt(doc.offsetAt(position));
+  if (actual.line !== position.line || actual.character !== position.character) return [];
+  return request(doc.uri, token, false, (service, snapshot) =>
+    service.getDocumentHighlights(snapshot, position, token));
+});
+
+// getHover produces a media description from the destination. It never
+// loads the asset or follows the target URL.
+connection.onHover(({ textDocument, position }, token) =>
+  request(textDocument.uri, token, false, (service, doc) => service.getHover(doc, position, token)));
 
 connection.onDefinition((params, token) =>
   request(params.textDocument.uri, token, false, (service, doc) =>

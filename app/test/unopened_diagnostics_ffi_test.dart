@@ -76,6 +76,54 @@ void main() {
     expect(next.diagnostic['endCharacter'], 9);
     expect(next.diagnostic['code'], 30);
     expect(next.diagnostic.containsKey('documentVersion'), isFalse);
+    for (final forward in [true, false]) {
+      for (final byPosition in [true, false]) {
+        final candidate = core.lsp.nextUnopenedDiagnostic(
+          doc.id,
+          cursorUri: open,
+          openUris: [open, before],
+          forward: forward,
+          byPosition: byPosition,
+        )!;
+        expect(candidate.uri, after);
+        expect(candidate.wrapped, !forward);
+        expect(candidate.diagnostic['severity'], forward == byPosition ? 2 : 1);
+        expect(candidate.diagnostic['line'], forward == byPosition ? 0 : 1);
+        expect(candidate.unopenedTotal, 2);
+      }
+    }
+
+    // The provider publishes the warning before the error. Sorting must
+    // happen before the page break, including on a resumed locale-ordered tree.
+    for (final table in [true, false]) {
+      var comparisons = 0;
+      final rows = <(String, int)>[];
+      Map<String, Object?>? resume;
+      do {
+        final response = core.lsp.unopenedDiagnosticsPage(
+          doc.id,
+          openUris: [open],
+          limit: 1,
+          tableMode: table,
+          comparePaths: (a, b) {
+            comparisons++;
+            return b.compareTo(a);
+          },
+          cursor: resume,
+        );
+        expect(response['status'], 'page');
+        final row = (response['items'] as List).single as Map;
+        rows.add((row['uri'] as String, row['diagnostic']['severity'] as int));
+        resume = response['nextCursor'] as Map<String, Object?>?;
+        expect(rows.length, lessThanOrEqualTo(3));
+      } while (resume != null);
+      expect(comparisons, table ? 0 : 1);
+      expect(
+          rows,
+          table
+              ? [(before, 1), (after, 1), (after, 2)]
+              : [(after, 1), (after, 2), (before, 1)]);
+    }
 
     final prev = core.lsp.nextUnopenedDiagnostic(
       doc.id,

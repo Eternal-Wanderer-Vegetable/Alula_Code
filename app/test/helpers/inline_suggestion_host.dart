@@ -36,6 +36,8 @@ class InlineHost {
 
   Future<void> open(String text,
       {InlineSuggestionProvider? provider,
+      InlineEditProvider? editProvider,
+      String mode = 'subwordSmart',
       ValueChanged<InlineAcceptance>? onAccepted,
       Map<String, Object?> config = const {},
       bool bom = false}) async {
@@ -68,6 +70,8 @@ class InlineHost {
       autoFolder: workspace.path,
       useDesktopStartupEditor: true,
       inlineSuggestionProvider: provider,
+      inlineEditProvider: editProvider,
+      inlineSuggestMode: mode,
       onInlineSuggestionAccepted: onAccepted,
       layoutStore: LayoutStore(path: p.join(profile.path, 'layout.json')),
       sessionStore: session,

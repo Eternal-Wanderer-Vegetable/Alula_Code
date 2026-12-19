@@ -32,6 +32,8 @@ pub use connection::{MAX_PENDING_REQUESTS, REQUEST_BACKPRESSURE};
 mod diagnostic_navigation;
 mod document_symbols;
 mod document_sync;
+mod folding_ranges;
+pub use folding_ranges::MAX_FOLDING_RANGES;
 mod formatting;
 pub use formatting::{FormattingOptions, FormattingTarget};
 mod hover;
@@ -42,6 +44,7 @@ pub use semantic_tokens::{
     SemanticTokenQuery,
 };
 mod document_colors;
+mod document_highlights;
 mod document_links;
 mod html_editing;
 mod inlay_hints;
@@ -49,6 +52,8 @@ pub use document_colors::{default_document_colors, DocumentColor};
 pub use document_symbols::extract_document_symbols;
 pub use hover::extract_hover;
 pub use inlay_hints::MAX_INLAY_HINT_ITEM_BYTES;
+mod selection_ranges;
+pub use selection_ranges::MAX_SELECTION_POSITIONS;
 mod signature_help;
 pub use signature_help::{extract_signature_help, signature_help_context};
 mod positions;
@@ -992,10 +997,18 @@ impl LspServer {
             "rangeFormatting",
             "onTypeFormatting",
             "colorProvider",
+            "documentHighlight",
+            "selectionRange",
         ] {
             params["capabilities"]["textDocument"][capability] =
                 serde_json::json!({"dynamicRegistration": false});
         }
+        params["capabilities"]["textDocument"]["foldingRange"] = json!({
+            "dynamicRegistration": false,
+            "lineFoldingOnly": true,
+            "rangeLimit": MAX_FOLDING_RANGES,
+            "foldingRangeKind": {"valueSet": ["comment", "imports", "region"]},
+        });
         params["capabilities"]["textDocument"]["codeAction"] = serde_json::json!({
             "codeActionLiteralSupport": {"codeActionKind":{"valueSet":code_actions::CODE_ACTION_KINDS}},
             "isPreferredSupport": true,
@@ -1015,6 +1028,8 @@ impl LspServer {
         });
         params["capabilities"]["textDocument"]["codeLens"] =
             serde_json::json!({"dynamicRegistration": false});
+        params["capabilities"]["experimental"]["commands"] =
+            json!({"commands": [code_lens::SHOW_REFERENCES]});
         params["capabilities"]["workspace"]["semanticTokens"] =
             serde_json::json!({"refreshSupport": true});
         params["capabilities"]["workspace"]["codeLens"] =

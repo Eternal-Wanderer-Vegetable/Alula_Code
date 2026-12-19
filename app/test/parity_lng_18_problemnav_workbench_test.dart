@@ -101,22 +101,25 @@ void main() {
     TextEditingController controller() =>
         tester.widget<EditableText>(editable).controller;
     final peek = find.byType(DiagnosticNavigationPeek);
-    Future<void> waitFor(String order) async {
-      bool ready() =>
-          editable.evaluate().isNotEmpty &&
-          editor().enableCodeFolding == (order == 'position') &&
-          tester
-                  .widget<AlulaStatusBar>(find.byType(AlulaStatusBar))
-                  .problems
-                  .total ==
-              2;
+    int total() => tester
+        .widget<AlulaStatusBar>(find.byType(AlulaStatusBar))
+        .problems
+        .total;
+    Future<void> until(bool Function() ready, String reason) async {
       for (var pass = 0; !ready() && pass < 620; pass++) {
         await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 12)));
         await tester.pump(const Duration(milliseconds: 16));
       }
-      expect(ready(), isTrue, reason: 'CSS diagnostics and $order settings');
+      expect(ready(), isTrue, reason: reason);
     }
+
+    Future<void> waitFor(String order) => until(
+        () =>
+            editable.evaluate().isNotEmpty &&
+            editor().enableCodeFolding == (order == 'position') &&
+            total() == 2,
+        'CSS diagnostics and $order settings');
 
     await waitFor('severity');
     final opening = navCommands.execute('workbench.actions.view.problems');
@@ -139,7 +142,6 @@ void main() {
       final expected =
           order == 'position' ? [warning, error] : [error, warning];
       final visited = <String>[];
-      var details = 0;
       for (final (back, rank) in [
         (false, 1),
         (false, 2),
@@ -159,34 +161,89 @@ void main() {
               () => Future<void>.delayed(const Duration(milliseconds: 12)));
         }
         await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle(
+          const Duration(milliseconds: 16),
+          EnginePhase.sendSemanticsUpdate,
+          const Duration(seconds: 3),
+        );
+        expect(navCommands.context['markersNavigationVisible'], isTrue);
+        expect(navCommands.context['editorTextFocus'], isTrue);
+        expect(peek, findsOneWidget);
         final selection = controller().selection;
         expect(selection.start, text.indexOf(marker.token));
         expect(selection.textInside(text), marker.token);
-        // Navigation can move the selection without rendering the details.
-        // Record visibility independently of the ten required destinations.
-        if (peek.evaluate().isNotEmpty) {
-          details++;
-          final detail = tester.widget<DiagnosticNavigationPeek>(peek);
-          expect(detail.source, 'css');
-          expect(detail.code, marker.code);
-          expect(detail.severity, marker.severity);
-          expect(detail.ordinal, rank);
-          expect(detail.total, 2);
-          expect(detail.isStale, isFalse);
-        }
+        final detail = tester.widget<DiagnosticNavigationPeek>(peek);
+        expect(detail.source, 'css');
+        expect(detail.code, marker.code);
+        expect(detail.severity, marker.severity);
+        expect(detail.ordinal, rank);
+        expect(detail.total, 2);
+        expect(detail.isStale, isFalse);
+        expect(detail.message, isNotEmpty);
+        expect(find.byKey(const ValueKey('diagnostic-peek-message')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('rust-editor-inline-overlay')),
+            findsOneWidget);
         visited.add(selection.textInside(text));
       }
       debugPrint(
-          'P08 LNG-18 $order F8 x3 Shift+F8 x2 $visited details=$details');
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          'P08 LNG-18 $order F8 x3 Shift+F8 x2 $visited details=${visited.length}');
+      if (order == 'severity') {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      } else {
+        await tester
+            .tap(find.descendant(of: peek, matching: find.byTooltip('关闭诊断详情')));
+      }
       await tester.pumpAndSettle();
       expect(peek, findsNothing);
+      expect(navCommands.context['markersNavigationVisible'], isFalse);
+      expect(navCommands.context['editorTextFocus'], isTrue);
       expect(editor().inputWindow.document.id, document.id);
       expect(document.version, version);
       expect(document.resync().content, text);
       expect(document.isDirty, isFalse);
       expect(file.readAsBytesSync(), bytes);
     }
+
+    controller().selection = const TextSelection.collapsed(offset: 0);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.f8);
+    await until(() => peek.evaluate().isNotEmpty, 'CSS warning reopened');
+    final warningDetail = tester.widget<DiagnosticNavigationPeek>(peek);
+    expect(warningDetail.code, warning.code);
+    final old = warningDetail.onQuickFix!;
+    await tester
+        .tap(find.descendant(of: peek, matching: find.byTooltip('快速修复')));
+    final choice = find.text("Rename to 'color'");
+    await until(() => choice.evaluate().isNotEmpty, 'CSS fixes from details');
+    await tester.pumpAndSettle();
+    await tester.tap(choice);
+    final apply =
+        find.byKey(const ValueKey('workbench-bulk-edit-preview-apply'));
+    await until(() => apply.evaluate().isNotEmpty, 'CSS preview');
+    await tester.pumpAndSettle();
+    await tester.tap(apply);
+    final fixed = text.replaceFirst('colr', 'color');
+    await until(
+        () =>
+            document.resync().content == fixed &&
+            total() == 1 &&
+            peek.evaluate().isEmpty,
+        'CSS edit invalidated the old warning');
+    expect(document.isDirty, isTrue);
+    expect(file.readAsBytesSync(), bytes);
+    expect(await navCommands.execute('editor.undo'),
+        CommandExecutionStatus.executed);
+    await until(
+        () => document.resync().content == text && total() == 2, 'CSS undo');
+    old();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('quick-input')), findsNothing);
+    expect(apply, findsNothing);
+    expect(document.version, greaterThan(version));
+    expect(document.isDirty, isFalse);
+    expect(document.resync().content, text);
+    expect(file.readAsBytesSync(), bytes);
   },
       skip: !runtime ||
           !Directory(p.join(

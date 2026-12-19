@@ -113,7 +113,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y binutils clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth xdotool
+          sudo apt-get install -y binutils clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev xvfb xauth xdotool
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Provide Windows ZIP extraction for Flutter setup
@@ -337,6 +337,8 @@ jobs:
     env:
       ARCHIVE: alula-code-${{ needs.prepare.outputs.tag }}-macos-${{ matrix.arch }}.zip
       MACH_ARCH: ${{ matrix.mach_arch }}
+      # The AVFoundation plugin uses load(_:isolation:), absent from Xcode 16.4.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
         with:
@@ -352,6 +354,8 @@ jobs:
         working-directory: app
         shell: bash
         run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
           flutter pub get --enforce-lockfile
           # The core and Node runtime are native to this runner. Build only
           # that slice of the app, Flutter AOT code and CocoaPods as well.
@@ -516,7 +520,7 @@ jobs:
           done
           sha256sum "${packages[@]}" > SHA256SUMS.txt
           title="Alula Code ${TAG#v}"
-          arm64_notes="Linux ARM64: alula-code-$TAG-linux-arm64.tar.gz is a native AArch64 build for Ubuntu 24.04. Extract the archive and run bundle/alula_app; the host needs GTK 3 runtime libraries."
+          arm64_notes="Linux ARM64: alula-code-$TAG-linux-arm64.tar.gz is a native AArch64 build for Ubuntu 24.04. Extract the archive and run bundle/alula_app; the host needs GTK 3 and libmpv runtime libraries."
           flags=(--generate-notes --notes "$arm64_notes")
           if [[ -f "../docs/releases/$TAG.md" ]]; then
             flags=(--notes-file "../docs/releases/$TAG.md")

@@ -708,13 +708,8 @@ pub fn syntax_tokens_for_view(
     view: std::ops::Range<usize>,
 ) -> Option<Vec<editor_lang::Token>> {
     let _request = SYNTAX_REQUEST.lock().ok()?;
-    let scope = match language {
-        "rust" => "source.rust",
-        "jsonc" => "source.json.comments",
-        "search-result" => "text.searchResult",
-        "html" => "text.html.derivative",
-        "markdown" => "text.html.markdown",
-        _ => return Some(Vec::new()),
+    let Some(root) = editor_lang::TextMateRoot::for_language(language) else {
+        return Some(Vec::new());
     };
     let (buffer, generation, cached) = {
         let mut reg = registry_shared().lock().ok()?;
@@ -734,8 +729,8 @@ pub fn syntax_tokens_for_view(
     };
     let cancelled = || registry_shared().lock().map_or(true, |reg| !current(&reg));
     let mut document = match cached {
-        Some((previous_scope, document)) if previous_scope == scope => document,
-        _ => TextMateDocument::bundled(scope)?,
+        Some((previous_language, document)) if previous_language == root.language => document,
+        _ => root.document()?,
     };
     let mut retain_cache = false;
     let result = if buffer.len_utf16() <= editor_lang::MAX_TEXTMATE_UTF16 {
@@ -760,7 +755,7 @@ pub fn syntax_tokens_for_view(
     match result {
         Ok(tokens) => {
             if retain_cache {
-                reg.textmate.document = Some((scope, document));
+                reg.textmate.document = Some((root.language, document));
             }
             Some(tokens)
         }

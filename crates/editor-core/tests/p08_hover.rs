@@ -109,3 +109,114 @@ fn hover_round_trips_utf8_ranges_and_cancels_closed_documents() {
         true
     );
 }
+
+#[test]
+#[ignore = "requires the pinned Node runtime and npm ci in scripts/html-language-server"]
+fn native_markdown_media_hover_is_metadata_only() {
+    use std::{net::TcpListener, path::Path};
+
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let runtime =
+        repo.join("app/native/tsserver")
+            .join(if cfg!(windows) { "node.exe" } else { "node" });
+    let command = CString::new(
+        json!([
+            runtime,
+            repo.join("scripts/html-language-server/markdown_server.mjs")
+        ])
+        .to_string(),
+    )
+    .unwrap();
+    let fixture = tempfile::tempdir().unwrap();
+    let root = CString::new(fixture.path().to_str().unwrap()).unwrap();
+    let path = fixture.path().join("test.md");
+    let address = CString::new(path_to_uri(path.to_str().unwrap()).unwrap()).unwrap();
+    let language = CString::new("markdown").unwrap();
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let remote = format!("http://{}/demo.png", listener.local_addr().unwrap());
+    let text=format!(
+        "🌟 ![alt](./missing%20image.png \"caption\")\r\n[play](./video.mp4 \"title\")\r\n[text](./notes.md)\r\n[remote]({remote})"
+    );
+    let bytes = format!("\u{feff}{text}");
+    fs::write(&path, &bytes).unwrap();
+    let source = CString::new(text.as_str()).unwrap();
+    let doc = 57_800;
+    assert_eq!(
+        take(unsafe { ffi::alula_doc_open(doc, source.as_ptr()) })["version"],
+        1
+    );
+    assert_eq!(
+        take(unsafe { ffi::alula_doc_set_uri(doc, address.as_ptr()) })["known"],
+        true
+    );
+    assert_eq!(
+        take(unsafe { ffi::alula_lsp_start(doc, root.as_ptr(), command.as_ptr()) })["attached"],
+        true
+    );
+    assert_eq!(
+        take(unsafe { ffi::alula_lsp_did_open(doc, language.as_ptr()) })["ok"],
+        true
+    );
+    let offset = |token: &str| text[..text.find(token).unwrap()].encode_utf16().count();
+    let start = |token: &str| {
+        let reply = take(ffi::alula_hover_start(doc, offset(token) as u64 + 1, 2500));
+        reply["requestId"]
+            .as_u64()
+            .unwrap_or_else(|| panic!("{reply}"))
+    };
+    for token in ["alt", "caption", "title", "./notes.md"] {
+        let result = finish(start(token));
+        assert_eq!(result["status"], "completed", "{result}");
+        assert!(result["hover"].is_null());
+    }
+    for token in ["./missing%20image.png", "./video.mp4", &remote] {
+        let reply = finish(start(token));
+        assert_eq!(reply["version"], 1, "{reply}");
+        let hover = &reply["hover"];
+        let start = offset(token);
+        assert_eq!(
+            hover["range"],
+            json!({"startUtf16":start,"endUtf16":start+token.encode_utf16().count()})
+        );
+        let contents = &hover["contents"][0];
+        assert_eq!(contents["format"], "markdown");
+        let value = contents["text"].as_str().unwrap();
+        if token == remote {
+            assert_eq!(value, format!("[![]({remote}|width=300)]({remote})"));
+        } else if token.ends_with(".png") {
+            assert!(
+                value.starts_with("[![](file:///") && value.ends_with("/missing%20image.png)"),
+                "{value}"
+            );
+        } else {
+            assert!(
+                value.starts_with("<video width=\"300\" src=\"file:///")
+                    && value.ends_with("/video.mp4\" autoplay loop controls muted></video>"),
+                "{value}"
+            );
+        }
+    }
+    let stale = start("video.mp4");
+    let insert =
+        CString::new(json!([{"type":"insert","offset_utf16":0,"text":"🌟"}]).to_string()).unwrap();
+    assert_eq!(
+        take(unsafe { ffi::alula_doc_apply(doc, 1, insert.as_ptr()) })["version"],
+        2
+    );
+    assert_eq!(finish(stale)["status"], "stale");
+    assert_eq!(
+        finish(start("video.mp4"))["hover"]["range"]["startUtf16"],
+        offset("./video.mp4") + 2
+    );
+    assert_eq!(take(ffi::alula_doc_close(doc))["removed"], true);
+    assert_eq!(
+        take(unsafe { ffi::alula_lsp_shutdown_workspace(root.as_ptr()) })["stopped"],
+        true
+    );
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+    assert_eq!(fs::read(&path).unwrap(), bytes.as_bytes());
+}

@@ -1,0 +1,45 @@
+{
+  "sourceRef": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "themes": ["Dark+","Monokai"],
+  "cases": {
+    "extensions/latex/package.json#/contributes/grammars/4": {
+      "root": "extensions/latex/package.json#/contributes/grammars/4",
+      "source": "\\section{Source}\r\n\\begin{minted}{cpp}\r\nint main() {\r\n    return 7;\r\n}\r\n\\end{minted}\r\nEnd.\r\n",
+      "tokens": [
+        {"start":0,"end":1,"scopes":["source.cpp.embedded.latex"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":1,"end":8,"scopes":["source.cpp.embedded.latex","variable.lower-case.cpp","variable.other.unknown.section.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":8,"end":9,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.begin.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":9,"end":15,"scopes":["source.cpp.embedded.latex","meta.block.cpp","variable.other.unknown.Source.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":15,"end":16,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.end.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":18,"end":19,"scopes":["source.cpp.embedded.latex"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":19,"end":24,"scopes":["source.cpp.embedded.latex","variable.lower-case.cpp","variable.other.unknown.begin.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":24,"end":25,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.begin.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":25,"end":31,"scopes":["source.cpp.embedded.latex","meta.block.cpp","variable.lower-case.cpp","variable.other.unknown.minted.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":31,"end":32,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.end.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":32,"end":33,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.begin.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":33,"end":36,"scopes":["source.cpp.embedded.latex","meta.block.cpp","variable.lower-case.cpp","variable.other.unknown.cpp.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":36,"end":37,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.end.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":39,"end":42,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.qualified-type.cpp","storage.type.primitive.cpp","storage.type.built-in.primitive.cpp"],"language":"cpp_embedded_latex","themes":[["#569cd6",null,null,null,null],["#66d9ef",false,true,false,false]]},
+        {"start":42,"end":43,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":43,"end":47,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.head.function.definition.cpp","entity.name.function.definition.cpp"],"language":"cpp_embedded_latex","themes":[["#dcdcaa",null,null,null,null],["#a6e22e",false,false,false,false]]},
+        {"start":47,"end":48,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.head.function.definition.cpp","punctuation.section.parameters.begin.bracket.round.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":48,"end":49,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.head.function.definition.cpp","punctuation.section.parameters.end.bracket.round.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":49,"end":50,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.head.function.definition.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":50,"end":51,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.head.function.definition.cpp","punctuation.section.block.begin.bracket.curly.function.definition.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":53,"end":57,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.body.function.definition.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":57,"end":63,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.body.function.definition.cpp","keyword.control.return.cpp"],"language":"cpp_embedded_latex","themes":[["#c586c0",null,null,null,null],["#f92672",null,null,null,null]]},
+        {"start":63,"end":64,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.body.function.definition.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":64,"end":65,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.body.function.definition.cpp","constant.numeric.decimal.cpp"],"language":"cpp_embedded_latex","themes":[["#b5cea8",null,null,null,null],["#ae81ff",null,null,null,null]]},
+        {"start":65,"end":66,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.body.function.definition.cpp","punctuation.terminator.statement.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":68,"end":69,"scopes":["source.cpp.embedded.latex","meta.function.definition.cpp","meta.body.function.definition.cpp","punctuation.section.block.end.bracket.curly.function.definition.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":71,"end":72,"scopes":["source.cpp.embedded.latex"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":72,"end":75,"scopes":["source.cpp.embedded.latex","variable.lower-case.cpp","variable.other.unknown.end.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":75,"end":76,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.begin.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":76,"end":82,"scopes":["source.cpp.embedded.latex","meta.block.cpp","variable.lower-case.cpp","variable.other.unknown.minted.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":82,"end":83,"scopes":["source.cpp.embedded.latex","meta.block.cpp","punctuation.section.block.end.bracket.curly.cpp"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]},
+        {"start":85,"end":88,"scopes":["source.cpp.embedded.latex","variable.other.unknown.End.cpp"],"language":"cpp_embedded_latex","themes":[["#9cdcfe",null,null,null,null],["#f8f8f2",false,false,false,false]]},
+        {"start":88,"end":89,"scopes":["source.cpp.embedded.latex"],"language":"cpp_embedded_latex","themes":[[null,null,null,null,null],[null,null,null,null,null]]}
+      ]
+    }
+  }
+}

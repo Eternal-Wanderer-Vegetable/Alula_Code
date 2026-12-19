@@ -23,6 +23,12 @@ typedef _TypeScriptActionResult = ({
   TypeScriptRefactorAnchor? anchor,
 });
 
+typedef _TypeScriptMoveTarget = ({
+  String path,
+  bool create,
+  bool Function() current,
+});
+
 typedef _TypeScriptExtractedName = ({String text, int offset, String name});
 
 extension _WorkbenchTypeScriptCodeActions on _WorkbenchTypeScript {
@@ -66,6 +72,7 @@ extension _WorkbenchTypeScriptCodeActions on _WorkbenchTypeScript {
         preferences: {
           ...source.options.preferences,
           'provideRefactorNotApplicableReason': true,
+          'allowTextChangesInNewFiles': true,
         },
       );
 
@@ -184,7 +191,8 @@ extension _WorkbenchTypeScriptCodeActions on _WorkbenchTypeScript {
           ...range,
           'triggerReason': 'invoked',
           if (only != null) 'kind': only,
-          'includeInteractiveActions': false,
+          'includeInteractiveActions': _typeScriptAtLeast(
+              _sdkStates[_attached[doc.id]?.root]?.version, 5, 2),
         },
         codeAction: _actionOptions(source),
         isCurrent: current,
@@ -208,14 +216,131 @@ extension _WorkbenchTypeScriptCodeActions on _WorkbenchTypeScript {
     return isCurrent() ? actions : const [];
   }
 
+  Future<_TypeScriptMoveTarget?> pickMoveTarget(
+    OpenDoc doc,
+    EditorGroup owner,
+    _LocationRequest request,
+    _LocationVersions versions,
+    bool Function() current,
+  ) async {
+    final source = doc.path;
+    final range = _actionRange(doc, request.version, request.selection);
+    if (source == null || range == null || !current()) return null;
+    final response = await _projectRequest(
+      doc,
+      'getMoveToRefactoringFileSuggestions',
+      arguments: range,
+      isCurrent: current,
+    );
+    final body = response?['body'];
+    if (!current() ||
+        body is! Map ||
+        body['files'] is! List ||
+        body['newFileName'] is! String) {
+      return null;
+    }
+    final directory = p.dirname(source);
+    final focus = _workbench._focusNodeFor(owner, doc);
+    final suggestions = <String, FileStat>{};
+    for (final raw in (body['files'] as List).whereType<String>().take(128)) {
+      final file = _workbench._typeScriptEditPath(raw);
+      if (file == null || _workbench._pathsEqual(file, source)) continue;
+      final stamp = await FileStat.stat(file);
+      if (!current()) return null;
+      if (stamp.type == FileSystemEntityType.file) suggestions[file] = stamp;
+    }
+    String? selected;
+    bool? enterPath;
+    if (!_workbench.mounted) return null;
+    await QuickInput.show(
+      _workbench.context,
+      hint: '移动到文件',
+      restoreFocus: focus,
+      items: [
+        QuickItem(label: '选择现有文件…', onRun: () async => enterPath = false),
+        QuickItem(label: '输入新文件路径…', onRun: () async => enterPath = true),
+        for (final file in suggestions.keys)
+          QuickItem(
+            label: p.basename(file),
+            description: p.relative(p.dirname(file), from: directory),
+            onRun: () async => selected = file,
+          ),
+      ],
+    );
+    if (!current()) return null;
+    final create = enterPath == true;
+    String pathOf(String value) => p.normalize(p.join(directory, value.trim()));
+    String? validate(String value) {
+      if (!current()) return '文档已变化，请重新请求重构。';
+      if (value.trim().isEmpty || value.contains('\u0000')) return '请输入文件路径。';
+      final path = pathOf(value);
+      if (_workbench._pathsEqual(path, source)) return '不能移动到当前文件。';
+      if (!const {'.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'}
+          .contains(p.extension(path).toLowerCase())) {
+        return '目标必须是 JavaScript 或 TypeScript 文件。';
+      }
+      final root = containingWorkspaceRoot(_workbench._workspaceRoots, path);
+      if (root == null) return '目标必须位于工作区内。';
+      try {
+        final parent = Directory(p.dirname(path)).resolveSymbolicLinksSync();
+        final physical = Directory(root).resolveSymbolicLinksSync();
+        if (!_workbench._isStrictWorkspaceChild(
+            physical, p.join(parent, p.basename(path)))) {
+          return '目标必须位于工作区内。';
+        }
+      } on FileSystemException {
+        return '目标文件夹不存在。';
+      }
+      final kind = FileSystemEntity.typeSync(path, followLinks: false);
+      final open = _workbench._findOpenDocumentByPath(path);
+      if (create && (kind != FileSystemEntityType.notFound || open != null)) {
+        return '该文件已存在，请选择其他名称。';
+      }
+      if (!create && kind != FileSystemEntityType.file) return '请选择现有文件。';
+      if (!_workbench._locationTargetIsCurrent(path, versions) ||
+          (open != null &&
+              !versions.containsKey(_workbench._canonicalPath(path)))) {
+        return '目标文件已变化，请重新请求重构。';
+      }
+      return null;
+    }
+
+    if (enterPath != null && _workbench.mounted) {
+      selected = await QuickInput.input(
+        _workbench.context,
+        prompt: create ? '输入新文件路径' : '输入现有文件路径',
+        value: create
+            ? p.relative(body['newFileName'] as String, from: directory)
+            : '',
+        selectInitialValue: true,
+        restoreFocus: focus,
+        validateInput: validate,
+      );
+    }
+    final value = selected;
+    if (value == null || !current()) return null;
+    final path = pathOf(value);
+    final initial = suggestions[path] ?? FileStat.statSync(path);
+    bool isCurrent() =>
+        validate(path) == null &&
+        (create ||
+            isSameExplorerImportTarget(initial, FileStat.statSync(path)));
+    if (!isCurrent()) {
+      _projectMessage('移动目标已变化或不可用，请重新请求重构。');
+      return null;
+    }
+    return (path: path, create: create, current: isCurrent);
+  }
+
   Future<_TypeScriptActionResult?> resolveCodeAction(
     OpenDoc doc,
     _TypeScriptAction action,
     TextSelection selection,
     int version,
     _LocationVersions versions,
-    bool Function() isCurrent,
-  ) async {
+    bool Function() isCurrent, {
+    _TypeScriptMoveTarget? target,
+  }) async {
     final source = completionSource(doc);
     if (source == null || action.disabled != null) return null;
     bool current() =>
@@ -236,7 +361,11 @@ extension _WorkbenchTypeScriptCodeActions on _WorkbenchTypeScript {
         arguments: {
           ...range,
           'refactor': refactor.refactor,
-          'action': refactor.action
+          'action': refactor.action,
+          if (target != null)
+            'interactiveRefactorArguments': {
+              'targetFile': target.path.replaceAll('\\', '/')
+            },
         },
         codeAction: _actionOptions(source),
         isCurrent: current,
@@ -266,8 +395,22 @@ extension _WorkbenchTypeScriptCodeActions on _WorkbenchTypeScript {
       changes = action.fix?.changes;
     }
     if (!current()) return null;
-    final files = typeScriptCodeActionEdits(changes);
+    final files = typeScriptCodeActionEdits(changes, allowNewFiles: true);
     if (files == null) return null;
+    if (target != null) {
+      final destination = files
+          .where((file) => _workbench._pathsEqual(file.file, target.path))
+          .singleOrNull;
+      if (destination == null ||
+          destination.create != target.create ||
+          destination.edits.isEmpty ||
+          files.any((file) => file.create && file != destination) ||
+          !files.any((file) =>
+              file.edits.isNotEmpty &&
+              _workbench._pathsEqual(file.file, doc.path!))) {
+        return null;
+      }
+    }
     final edit = _workspaceEditForTypeScriptAction(files, versions);
     return edit == null ? null : (edit: edit, anchor: anchor);
   }

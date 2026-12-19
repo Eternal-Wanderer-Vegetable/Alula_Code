@@ -306,6 +306,72 @@ void main() {
     expect(fixture.text, original);
   }, skip: !runtime, variant: windows);
 
+  testWidgets(
+      'LNG-17 image reads require one-time approval and discard stale replies',
+      (tester) async {
+    const svg = '<svg width="16" height="6"/>';
+    final server = (await tester
+        .runAsync(() => HttpServer.bind(InternetAddress.loopbackIPv4, 0)))!;
+    addTearDown(() => tester.runAsync(() => server.close(force: true)));
+    final requests = <String>[];
+    HttpResponse? held;
+    server.listen((request) {
+      requests.add(request.uri.toString());
+      if (requests.length == 2) {
+        held = request.response;
+      } else {
+        request.response.write(svg);
+        request.response.close();
+      }
+    });
+    final url = 'http://127.0.0.1:${server.port}/icon.svg?v=1';
+    final original = '😀\n<img src="$url">';
+    final fixture =
+        await _Fixture.open(tester, filename: 'image.html', text: original);
+    final file = File(p.join(fixture.workspace.path, 'image.html'));
+    final disk = file.readAsBytesSync();
+    const command = '${actions}updateImageSize';
+    final caret = original.indexOf('src');
+    Future<void> request({required bool accept, bool stale = false}) async {
+      await fixture.caret(caret);
+      final before = requests.length;
+      CommandExecutionStatus? status;
+      final pending =
+          fixture.commands.execute(command).then((value) => status = value);
+      final prompt = find.descendant(
+          of: find.byType(AlertDialog), matching: find.textContaining(url));
+      await fixture.until(
+          () => prompt.evaluate().isNotEmpty, 'exact image URL');
+      await tester.pumpAndSettle();
+      expect(requests.length, before);
+      await tester.tap(find.text(accept ? '仅允许一次' : '取消').last);
+      await tester.pumpAndSettle();
+      if (stale) {
+        await fixture.until(() => held != null, 'hold image reply');
+        await fixture.edit('$original!');
+        held!.write(svg);
+        held!.close();
+      }
+      await fixture.until(() => status != null, 'complete image command');
+      expect(await pending, CommandExecutionStatus.executed);
+    }
+
+    final version = fixture.document.version;
+    await request(accept: false);
+    expect(requests, isEmpty);
+    expect(fixture.document.version, version);
+    await request(accept: true);
+    expect(requests, ['/icon.svg?v=1']);
+    expect(fixture.text, original.replaceFirst('>', ' width="16" height="6">'));
+    expect(file.readAsBytesSync(), disk);
+    await fixture.execute('editor.undo');
+    expect(fixture.text, original);
+    await request(accept: true, stale: true);
+    expect(requests, ['/icon.svg?v=1', '/icon.svg?v=1']);
+    expect(fixture.text, '$original!');
+    expect(file.readAsBytesSync(), disk);
+  }, skip: !runtime, variant: windows);
+
   testWidgets('LNG-17 wrap preview never mutates the document on cancel',
       (tester) async {
     const original = '  one\n  two\n';
@@ -324,12 +390,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       await fixture.until(
           () => find.byKey(preview).evaluate().isNotEmpty, 'preview');
-      expect(tester.widget<Text>(find.byKey(preview)).data,
-          '<ul>\n    <li>one</li>\n    <li>two</li>\n  </ul>');
+      final projected =
+          find.descendant(of: fixture.editor, matching: find.byKey(preview));
+      expect(tester.widget<Text>(projected).data,
+          '  <ul>\n    <li>one</li>\n    <li>two</li>\n  </ul>\n');
       expect(fixture.text, original);
       expect(fixture.document.version, version);
       await tester.tap(find.text(accept ? '确定' : '取消').last);
       await tester.pumpAndSettle();
+      expect(find.byKey(preview), findsNothing);
       if (accept) {
         await fixture.until(
             () =>
@@ -344,6 +413,43 @@ void main() {
       }
       expect(await pending, CommandExecutionStatus.executed);
     }
+  }, skip: !runtime, variant: windows);
+
+  testWidgets('wrap projects all cursors and refuses a changed selection',
+      (tester) async {
+    const original = '  one🌟\n  two\n  three\n';
+    final fixture =
+        await _Fixture.open(tester, filename: 'many.html', text: original);
+    await fixture.caret(3);
+    await fixture.execute('editor.addCursorBelow');
+    final version = fixture.document.version;
+    final controls = find.byKey(input);
+    final projected =
+        find.descendant(of: fixture.editor, matching: find.byKey(preview));
+    final request = fixture.commands.execute('${actions}wrapWithAbbreviation');
+    await fixture.until(() => controls.evaluate().isNotEmpty, 'prompt');
+    await tester.enterText(controls, 'span');
+    await tester.pump(const Duration(milliseconds: 150));
+    await fixture.until(() => projected.evaluate().isNotEmpty, 'multi preview');
+    expect(tester.widget<Text>(projected).data,
+        '  <span>one🌟</span>\n  <span>two</span>\n  three\n');
+    expect(fixture.document.version, version);
+    expect(fixture.text, original);
+    await tester.enterText(controls, '');
+    await tester.pump();
+    expect(projected, findsNothing);
+    await tester.enterText(controls, 'i');
+    await tester.pump(const Duration(milliseconds: 150));
+    await fixture.until(() => projected.evaluate().isNotEmpty, 'new preview');
+    final editor = tester.widget<EditableText>(fixture.input);
+    editor.controller.selection = const TextSelection.collapsed(offset: 2);
+    await tester.pump();
+    await tester.tap(find.text('确定').last);
+    await tester.pumpAndSettle();
+    expect(await request, CommandExecutionStatus.executed);
+    expect(projected, findsNothing);
+    expect(fixture.document.version, version);
+    expect(fixture.text, original);
   }, skip: !runtime, variant: windows);
 
   testWidgets('LNG-17 merge lines respects node bounds and ignores scripts',
@@ -365,6 +471,69 @@ void main() {
         original.replaceFirst('>\n  <i>😀</i>\n<', '><i>😀</i><'));
     await fixture.execute('editor.undo');
     await fixture.until(() => fixture.text == original, 'undo merge');
+  }, skip: !runtime, variant: windows);
+
+  testWidgets('Emmet inline requires the exact first label and tracks settings',
+      (tester) async {
+    const source = '<!-- 😀 -->\n  div\n  d\n  ul>li*2\n';
+    final fixture =
+        await _Fixture.open(tester, filename: 'inline.html', text: source);
+    const trigger = 'editor.action.inlineSuggest.trigger';
+    final ghost = find.byKey(const ValueKey('inline-edit-text'));
+    final settings =
+        File(p.join(fixture.workspace.path, '.vscode', 'settings.json'));
+    void enable(bool value) {
+      final json =
+          jsonDecode(settings.readAsStringSync()) as Map<String, dynamic>;
+      json['emmet.useInlineCompletions'] = value;
+      settings.writeAsStringSync(jsonEncode(json));
+    }
+
+    await fixture.caret(source.indexOf('div') + 3);
+    await fixture.execute(trigger);
+    expect(ghost, findsNothing);
+    final version = fixture.document.version;
+    enable(true);
+    for (var n = 0; n < 40 && ghost.evaluate().isEmpty; ++n) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)));
+      await tester.pump(const Duration(milliseconds: 80));
+      await fixture.execute(trigger);
+    }
+    expect(tester.widget<Text>(ghost).data, '<div></div>');
+    expect(fixture.document.version, version);
+    await fixture.execute('editor.action.inlineSuggest.hide');
+    await fixture.caret(source.indexOf('  d\n') + 3);
+    await fixture.execute(trigger);
+    expect(ghost, findsNothing,
+        reason: 'd does not equal the first proposal dd');
+    await fixture.caret(source.lastIndexOf('\n'));
+    await fixture.execute(trigger);
+    await fixture.until(
+        () => ghost.evaluate().isNotEmpty, 'Emmet snippet preview');
+    await fixture.execute('editor.action.inlineSuggest.commit');
+    final expanded = source.replaceFirst(
+        'ul>li*2', '<ul>\n    <li></li>\n    <li></li>\n  </ul>');
+    await fixture.until(
+        () => fixture.text == expanded, 'replace the full abbreviation');
+    expect(fixture.selection.baseOffset, expanded.indexOf('</li>'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await fixture.until(
+        () => fixture.selection.baseOffset == expanded.lastIndexOf('</li>'),
+        'snippet tab stops');
+    await fixture.execute('editor.undo');
+    await fixture.until(() => fixture.text == source, 'one undo');
+    await fixture.caret(source.lastIndexOf('\n'));
+    await fixture.execute(trigger);
+    await fixture.until(() => ghost.evaluate().isNotEmpty, 'reactivate');
+    enable(false);
+    await fixture.until(
+        () => ghost.evaluate().isEmpty, 'cancel after setting change');
+    await fixture.execute('editor.completion');
+    await fixture.until(() => find.text('ul>li*2').evaluate().isNotEmpty,
+        'ordinary candidate still available');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(fixture.text, source);
   }, skip: !runtime, variant: windows);
 
   testWidgets('Emmet command, completion and Tab share the snippet transaction',

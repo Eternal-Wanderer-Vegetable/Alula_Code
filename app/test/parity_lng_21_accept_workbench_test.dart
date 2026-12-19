@@ -114,6 +114,20 @@ void main() {
         expect(event.startUtf16, before.length);
         expect(event.endUtf16, text.length);
         expect(event.acceptedLength, total);
+        if (rest.isEmpty) {
+          expect(event.partial, isNull);
+        } else {
+          final expectedLength = step.length > 2 ? step[2] as int : total;
+          final inserted = (step[1] as String).length;
+          expect(event.partial!.length, expectedLength);
+          expect(event.partial!.info,
+              (kind: kind, acceptedLength: expectedLength));
+          expect(event.partial!.stats, (
+            characters: inserted,
+            ratio: inserted / (inserted + rest.length),
+            count: 1,
+          ));
+        }
         expect(event.kind, rest.isEmpty ? InlineAcceptKind.full : kind);
         snapshots.add(text);
       }

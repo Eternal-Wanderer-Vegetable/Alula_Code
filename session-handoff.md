@@ -1,21 +1,24 @@
 # Session Handoff
 
-Last Updated: 2026-12-17
+Last Updated: 2026-12-19
 
 ## Current Objective
 
-[P08 工作台行为与固定版复核（#563）](docs/diagnostics/2026-12-12-p08/p08-behavior-review.md)。#563 补验 LNG-01～21。74 个模式打开和恢复，72 个有直接语法，5 个实际返回本地词元。保存、真实服务、导航和内联通知分项处置，后续 #581～599。 P08 / feat-030 仍在进行。
+P08 / feat-030，[PR #601](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601) 关联 GitHub #568–579、#581–599 共 31 项已在本地实现并完成专项复测。#580 是已合并的 PR。起点 origin/main bc27e1a1，工作分支 codex/p08-568-599。当前 ABI 117。逐项结果、运行命令与未覆盖条件见 [差异复测](docs/diagnostics/2026-12-12-p08/p08-fixes.md)。
 
 ## Blockers
 
-P06、P07 前置和 G-P08 尚未通过。#564 因设备条件长期开放，真实桌面三平台、异常恢复和资源复验保留原标准。#380 独立记录交付项。
+P06、P07 前置和 G-P08 尚未通过。#564 跟踪三平台原生设备、故障恢复和资源验证。本轮 Windows 原生 MP4 已跑，Linux/macOS 媒体实机、企业代理环境、P11 任务执行及 P13 扩展宿主未验。快速切换模式仍可见 minimap UnknownDoc 提示，沿用 #563 的观察记录。
 
 ## Files and Next Session
 
-- 核查 #563 合入及 #380 交付总览状态。继续 P08 前从 #568～579、#581～599 中按依赖选一项。#564 等待设备。
-- 本轮涉及 app/test/parity_lng_*、tools/vscode-parity/p08-*、lng-21-accept.mjs、p08-mode-results.json 和阶段账本。已更新里程碑、进度与功能清单。本地复验日志位于 `E:/temp/alula-followups/`。
+- Windows 本地 bash init.sh 已通过，526 个 Flutter 文件共 3,370 通过、13 跳过。最后调整的 npm 与工作区监听在同一工作树单独复跑 17/17，flutter analyze 无问题。详见上方复测记录末节。
+- #601 首轮 CI 通过，macOS 两架构打包在 Xcode 16.4 下的 AVFoundation 编译步骤失败。应用构建任务已指定 Xcode 26.3。下一轮先核对 [PR 检查与合并记录](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/601)、本地分支及 #564 设备条件。
+- 语言服务位于 scripts/html-language-server，跨语言协议在 crates/editor-lsp、crates/editor-core 和 app/lib/bridge，UI 与测试在 app/lib 及 app/test。E:/temp/alula-p08fix/ 存放本机日志。以工作树为准。
+- Windows 测试 PATH 包含 E:/flutter/bin/cache/dart-sdk/bin。基线首跑隔离入口未带此目录，三个需要启动 dart.exe 的测试失败；四个相关文件修正环境后复跑 29 项通过。
 
 ### 上一轮
+
 
 [P08 四个随附服务的行为复核（#562）](docs/diagnostics/2026-12-12-p08/p08-provider-behavior.md)。#562 两端实发 30 个差异键，7 项样本有替代，23 项缺少对应服务方法。修复跟踪 #568～579。 P08 / feat-030 仍在进行。
 

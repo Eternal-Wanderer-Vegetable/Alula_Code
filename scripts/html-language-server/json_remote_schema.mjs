@@ -113,6 +113,13 @@ export function createRemoteSchemas(settings, schemas, invalidate, {
           env.HTTP_PROXY = env.http_proxy = settings.proxy;
           env.HTTPS_PROXY = env.https_proxy = settings.proxy;
         }
+        // The desktop extension host never forwards local schema paths to a proxy.
+        // Preserve existing exclusions, including the all-hosts wildcard.
+        if (settings.proxySupport !== 'off') {
+          const bypass = env.no_proxy || env.NO_PROXY || '';
+          env.NO_PROXY = env.no_proxy = bypass.trim() === '*' ? '*' :
+            [bypass, 'localhost', '127.0.0.1', '[::1]'].filter(Boolean).join(',');
+        }
         restoreProxy = configureProxy(env);
       }
       const epoch = await cache.generation();

@@ -31,6 +31,7 @@ void main() {
       load('../docs/plans/vscode-builtin-manifests.json')['manifests'] as List;
   final labels = <String, String>{};
   final grammar = <String, String>{};
+  final rootScope = <String, String>{};
   for (final manifest in manifests.cast<_Json>()) {
     for (final entry in (manifest['languages'] as List).cast<_Json>()) {
       final aliases = entry['aliases'] as List?;
@@ -44,10 +45,10 @@ void main() {
       final id = entry['language'];
       if (id is String) {
         grammar[id] = "${manifest['path']}#/contributes/grammars/$index";
+        rootScope[id] = entry['scopeName'] as String;
       }
     }
   }
-  const expectedRoots = {'html', 'jsonc', 'markdown', 'rust', 'search-result'};
   final report = Platform.environment['ALULA_LNG_MODE_REPORT'];
   final ids = recognition.keys.toList();
   const batchSize = 10;
@@ -158,7 +159,9 @@ void main() {
         expect(files[id]!.readAsBytesSync(), bytes(id), reason: id);
         // An asynchronous local syntax request completes with a version, even
         // if it returns an empty list. No request leaves the sentinel at -1.
-        if (expectedRoots.contains(id) || supportsLocalEditorSyntax(id)) {
+        expect(supportsLocalEditorSyntax(id), grammar.containsKey(id),
+            reason: id);
+        if (grammar.containsKey(id)) {
           for (var attempt = 0;
               attempt < 200 && field().syntaxVersion != doc.version;
               attempt++) {
@@ -168,8 +171,21 @@ void main() {
           }
           expect(field().syntaxVersion, doc.version, reason: id);
           expect(field().syntaxTokens, isNotEmpty, reason: id);
+        } else {
+          expect(field().syntaxVersion, -1, reason: id);
+          expect(field().syntaxTokens, isEmpty, reason: id);
         }
         final tokens = field().syntaxTokens;
+        var previousEnd = 0;
+        for (final token in tokens) {
+          final start = token['start_utf16'] as int;
+          final end = token['end_utf16'] as int;
+          expect(start >= previousEnd && start < end && end <= text[id]!.length,
+              isTrue,
+              reason: '$id [$start,$end)');
+          expect((token['scopes'] as List).first, rootScope[id], reason: id);
+          previousEnd = end;
+        }
         final languages = tokens
             .map((token) => token['language_id'])
             .whereType<String>()
@@ -228,7 +244,7 @@ void main() {
         final id = pending.remove(doc.resync().content);
         expect(id, isNotNull, reason: 'restored document ${doc.id}');
         final restored = await observe(id!);
-        expect(restored['tokens'], opened[id]!['tokens'], reason: id);
+        expect(restored, opened[id], reason: id);
         if (report != null && report.isNotEmpty) {
           final row = jsonEncode({
             'id': id,

@@ -36,11 +36,17 @@ void main() {
         '.card:hover { color: var(--missing); }\n';
     const scss = '@use "./palette";\n' r'.card { color: palette.$tone; }' '\n';
     const palette = r'$tone: red;' '\n';
+    const less = '@ink: red;\n'
+        '/*😀*/.outer { @ink: blue; @taken: blue; color: @ink; }\n'
+        '.second { color: @ink; }\n';
     File write(String name, String value) =>
         File(p.join(root.path, name))..writeAsStringSync(value);
     final cssFile =
         write('fixture.css', '\ufeff${css.replaceAll('\n', '\r\n')}');
     final scssFile = write('main.scss', scss);
+    final lessFile =
+        write('scope.less', '\ufeff${less.replaceAll('\n', '\r\n')}');
+    final lessDisk = lessFile.readAsBytesSync();
     write('_palette.scss', palette);
     final disk = cssFile.readAsBytesSync();
     final trust = WorkspaceTrustStore(applicationDataDirectory: profile.path);
@@ -163,11 +169,12 @@ void main() {
       unawaited(commands.execute('editor.action.rename'));
     }
 
-    Future<void> submitRename(String replacement) async {
-      await startRename(usage + 3);
+    Future<void> submitRename(String replacement,
+        {int? offset, String original = '--ink'}) async {
+      await startRename(offset ?? usage + 3);
       await until(
           () => name.evaluate().isNotEmpty, 'provider returned a rename range');
-      expect(tester.widget<TextField>(name).controller!.text, '--ink');
+      expect(tester.widget<TextField>(name).controller!.text, original);
       await tester.enterText(name, replacement);
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -199,6 +206,36 @@ void main() {
     expect(cssFile.readAsBytesSync(), disk);
     await execute('editor.undo');
     await until(() => text() == css, 'one undo restores both CSS edits');
+
+    final lessTab = find.text(p.basename(lessFile.path)).hitTestable();
+    await until(() => lessTab.evaluate().isNotEmpty, 'LESS file listed');
+    await tester.tap(lessTab.first);
+    await until(
+        () => text() == less && core.lsp.hasRenameProvider(activeDoc().id),
+        'LESS is attached');
+    final local = less.indexOf('color: @ink') + 9;
+    final version = activeDoc().version;
+    await submitRename('@taken', offset: local, original: '@ink');
+    await until(() => find.textContaining('同一作用域').evaluate().isNotEmpty,
+        'collision leaves a name conflict hint');
+    expect(preview, findsNothing);
+    expect(text(), less);
+    expect(activeDoc().version, version);
+    expect(lessFile.readAsBytesSync(), lessDisk);
+
+    await submitRename('@local', offset: local, original: '@ink');
+    await until(
+        () => preview.evaluate().isNotEmpty, 'only inner edits preview');
+    expect(find.text('已选择 2 / 2 项'), findsOneWidget);
+    await tester.tap(apply);
+    final expected = less
+        .replaceFirst('@ink: blue', '@local: blue')
+        .replaceFirst('color: @ink', 'color: @local');
+    await until(
+        () => text() == expected, 'outer declaration and use unchanged');
+    await execute('editor.undo');
+    await until(() => text() == less, 'restore both local occurrences');
+    expect(lessFile.readAsBytesSync(), lessDisk);
 
     final tab = find.text(p.basename(scssFile.path)).hitTestable();
     await until(() => tab.evaluate().isNotEmpty, 'SCSS source is in Explorer');

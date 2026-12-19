@@ -44,7 +44,8 @@ def receive(stream, incoming):
         incoming.put(None)
 
 
-def run(ra, root, extended):
+def run(ra, root, mode):
+    extended = mode != "default"
     incoming = queue.Queue()
     reader = threading.Thread(target=receive, args=(ra.stdout, incoming), daemon=True)
     reader.start()
@@ -96,7 +97,8 @@ def run(ra, root, extended):
         }},
     }
     if extended:
-        caps["experimental"] = {"commands": {"commands": COMMANDS}}
+        commands = ["rust-analyzer.showReferences"] if mode == "references" else COMMANDS
+        caps["experimental"] = {"commands": {"commands": commands}}
     try:
         init = request("initialize", dict(
             processId=os.getpid(), rootUri=root.as_uri(), capabilities=caps,
@@ -127,6 +129,8 @@ def run(ra, root, extended):
             items = request("textDocument/codeLens", {"textDocument": doc})
             if items is not None:
                 if not extended:
+                    if items:
+                        raise ValueError("Unexpected default client CodeLens")
                     print(json.dumps({"defaultCount": len(items)}))
                     return
                 shape = next((item for item in items if item["range"]["start"] ==
@@ -136,7 +140,12 @@ def run(ra, root, extended):
                     command = (resolved or {}).get("command", {})
                     if command.get("command") == "rust-analyzer.showReferences":
                         targets = command["arguments"][2]
-                        if len(targets) != 1 or targets[0]["range"]["start"]["line"] != 3:
+                        if len(items) != (2 if mode == "references" else 6):
+                            raise ValueError("Unexpected negotiated CodeLens count")
+                        if (len(targets) != 1 or targets[0]["range"] != {
+                                "start": {"line": 3, "character": 0},
+                                "end": {"line": 3, "character": 66},
+                        }):
                             raise ValueError(targets)
                         print(json.dumps(dict(extendedCount=len(items), title=command["title"],
                                               command=command["command"], implementationLine=3)))
@@ -146,6 +155,10 @@ def run(ra, root, extended):
     finally:
         try:
             if ra.poll() is None:
+                # On Windows the initial cargo_metadata worker may briefly
+                # outlive the first semantic result and race shutdown.
+                if os.name == "nt":
+                    time.sleep(1)
                 request("shutdown", None)
                 send(method="exit", params=None)
                 if ra.wait(timeout=5):
@@ -161,7 +174,7 @@ def run(ra, root, extended):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["default", "extended"])
+    parser.add_argument("mode", choices=["default", "extended", "references"])
     args = parser.parse_args()
     server = shutil.which("rust-analyzer")
     if not server:
@@ -178,7 +191,7 @@ def main():
                    CARGO_TARGET_DIR=str(root / "target"))
         with subprocess.Popen([server], cwd=root, env=env, stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE) as ra:
-            run(ra, root, args.mode == "extended")
+            run(ra, root, args.mode)
 
 
 if __name__ == "__main__":

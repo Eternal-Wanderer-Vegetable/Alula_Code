@@ -7,6 +7,8 @@ use regex::Regex;
 use serde::Deserialize;
 use syntactic::{Grammar, Registry};
 
+use crate::TextMateDocument;
+
 include!(concat!(env!("OUT_DIR"), "/textmate_assets.rs"));
 
 pub(super) const HTML: &str = "text.html.derivative";
@@ -83,18 +85,58 @@ fn compile(scope: &str, missing: Option<&str>) -> Option<Bundle> {
     compile_declaration(scope, missing, None)
 }
 
+fn catalog() -> Option<&'static Catalog<'static>> {
+    static CATALOG: LazyLock<Option<Catalog<'static>>> = LazyLock::new(|| {
+        let mut catalog: Catalog<'static> = serde_json::from_str(include_str!(
+            "../../../app/assets/bundled_grammars/catalog.json"
+        ))
+        .ok()?;
+        catalog
+            .grammars
+            .sort_by_key(|entry| entry.registration_index);
+        Some(catalog)
+    });
+    CATALOG.as_ref()
+}
+
+/// Direct editor roots are selected by language, not by scope. Several
+/// languages share the same grammar file but have distinct root metadata.
+pub struct TextMateRoot {
+    pub language: &'static str,
+    declaration: &'static Declaration<'static>,
+}
+
+impl TextMateRoot {
+    pub fn for_language(language: &str) -> Option<Self> {
+        let declaration = catalog()?
+            .grammars
+            .iter()
+            .rev()
+            .find(|entry| entry.language == Some(language))?;
+        Some(Self {
+            language: declaration.language?,
+            declaration,
+        })
+    }
+
+    /// Reuse the existing shared roots. Other compiled grammars live only
+    /// as long as the active document's bounded line cache.
+    pub fn document(&self) -> Option<TextMateDocument> {
+        let entry = self.declaration;
+        if let Some(bundle) = bundled(entry.scope_name) {
+            return Some(TextMateDocument::with_bundle(bundle));
+        }
+        let bundle = compile_declaration(entry.scope_name, None, Some(entry.registration_index))?;
+        Some(TextMateDocument::with_bundle(&bundle))
+    }
+}
+
 fn compile_declaration(
     scope: &str,
     missing: Option<&str>,
     registration_index: Option<usize>,
 ) -> Option<Bundle> {
-    let mut catalog: Catalog<'static> = serde_json::from_str(include_str!(
-        "../../../app/assets/bundled_grammars/catalog.json"
-    ))
-    .ok()?;
-    catalog
-        .grammars
-        .sort_by_key(|entry| entry.registration_index);
+    let catalog = catalog()?;
     let mut by_scope: HashMap<_, _> = catalog
         .grammars
         .iter()

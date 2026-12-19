@@ -10,10 +10,11 @@ typedef EditorHoverRange = ({int start, int end});
 
 class EditorHoverPart {
   const EditorHoverPart(this.range, this.contents,
-      {this.label, this.actions = const {}});
+      {this.label, this.actions = const {}, this.media});
 
   final EditorHoverRange range;
   final List<HoverContent> contents;
+  final Widget? media;
   final String? label;
   final Map<String, VoidCallback> actions;
 
@@ -191,26 +192,29 @@ class EditorHoverPopup extends StatelessWidget {
                                     if (part.label case final label?)
                                       Text(label,
                                           style: theme.textTheme.labelSmall),
-                                    for (final fragment in part.contents)
-                                      if (fragment.format ==
-                                          HoverFormat.markdown)
-                                        ...workbenchMarkdownBlocks(
-                                          context,
-                                          fragment.text,
-                                          wrapCode: true,
-                                          openLink: openLink,
-                                        )
-                                      else if (fragment.format ==
-                                          HoverFormat.code)
-                                        workbenchCodeBlock(
-                                          context,
-                                          fragment.text,
-                                          wrap: true,
-                                          key: const ValueKey(
-                                              'editor-hover-code'),
-                                        )
-                                      else
-                                        Text(fragment.text),
+                                    if (part.media case final preview?)
+                                      preview
+                                    else
+                                      for (final fragment in part.contents)
+                                        if (fragment.format ==
+                                            HoverFormat.markdown)
+                                          ...workbenchMarkdownBlocks(
+                                            context,
+                                            fragment.text,
+                                            wrapCode: true,
+                                            openLink: openLink,
+                                          )
+                                        else if (fragment.format ==
+                                            HoverFormat.code)
+                                          workbenchCodeBlock(
+                                            context,
+                                            fragment.text,
+                                            wrap: true,
+                                            key: const ValueKey(
+                                                'editor-hover-code'),
+                                          )
+                                        else
+                                          Text(fragment.text),
                                     if (part.actions.isNotEmpty)
                                       Wrap(children: [
                                         for (final action

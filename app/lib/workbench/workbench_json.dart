@@ -78,9 +78,17 @@ extension _WorkbenchJson on _WorkbenchPageState {
     });
   }
 
+  bool _isUserSnippetFile(String path) =>
+      p.extension(path).toLowerCase() == '.json' &&
+      _pathsEqual(p.dirname(path), _userSnippetsDirectory);
+
   String? _configurationSchemaKind(OpenDoc doc) {
     final path = doc.path;
     if (path == null) return null;
+    if (_isUserSnippetFile(path)) return 'snippets';
+    if (p.extension(path).toLowerCase() == '.code-snippets') {
+      return 'global-snippets';
+    }
     if (_pathsEqual(path, _userTasksPath)) return 'tasks';
     final root = containingWorkspaceRoot(_workspaceRoots, path);
     if (root == null) return null;
@@ -219,12 +227,25 @@ extension _WorkbenchJson on _WorkbenchPageState {
         : const <String, Object?>{};
     final disabled = extensionSchemas['disabledBuiltIns'];
     final validate = settings.getValue('json.validate.enable') != false;
+    int resultLimit(String key, [String? languageId]) {
+      final value = settings.getValue(key, languageId: languageId);
+      final limit = value is num && value.isFinite && value >= 1
+          ? value.toInt()
+          : 5000;
+      return limit + 1;
+    }
     final options = <String, Object?>{
       'schemas': _jsonSchemaAssociations(
         settings.inspect('json.schemas').layerValues,
         root,
       ),
       'validate': validate,
+      // The JSON client asks for one extra item to detect truncation.
+      'resultLimit': resultLimit('json.maxItemsComputed'),
+      'jsonFoldingLimit': resultLimit('editor.foldingMaximumRegions', 'json'),
+      'jsoncFoldingLimit': resultLimit('editor.foldingMaximumRegions', 'jsonc'),
+      'jsonColorDecoratorLimit': resultLimit('editor.colorDecoratorsLimit', 'json'),
+      'jsoncColorDecoratorLimit': resultLimit('editor.colorDecoratorsLimit', 'jsonc'),
       'format': settings.getValue('json.format.enable') != false,
       'keepLines': settings.getValue('json.format.keepLines') == true,
       'packageSchemas': disabled is! List || !disabled.contains('vscode.npm'),
@@ -245,14 +266,18 @@ extension _WorkbenchJson on _WorkbenchPageState {
     if (schemaKey != null) {
       final uri = switch (kind) {
         'workspace' => 'vscode://schemas/workspaceConfig',
-        'tasks' || 'launch' => 'vscode://schemas/$kind',
+        'tasks' || 'launch' || 'snippets' || 'global-snippets' =>
+          'vscode://schemas/$kind',
         _ => 'vscode://schemas/settings/$schemaName',
       };
       options['configurationSchema'] = {
         'key': schemaKey,
         'uri': uri,
         if (kind != null) 'kind': kind,
-        if (kind != null && extensionSchemas.isNotEmpty)
+        if (kind != null &&
+            kind != 'snippets' &&
+            kind != 'global-snippets' &&
+            extensionSchemas.isNotEmpty)
           'contributions': extensionSchemas,
         if (scope != null)
           'schema': catalog.projections.putIfAbsent(

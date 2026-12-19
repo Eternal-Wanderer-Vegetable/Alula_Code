@@ -48,7 +48,7 @@ use crate::file_links::link_at_utf16;
 use crate::{ApplyError, DocRegistry, WorkspaceEditError};
 
 /// ABI/协议版本；Dart 侧加载后应校验。
-pub const ALULA_ABI_VERSION: u32 = 113;
+pub const ALULA_ABI_VERSION: u32 = 117;
 
 #[path = "ffi_emmet.rs"]
 pub mod emmet;
@@ -299,6 +299,12 @@ struct PendingSemanticTokens {
     deadline: Instant,
 }
 
+enum LocationOptions {
+    Hierarchy(HierarchyDirection, Option<String>),
+    FoldingLimit(usize),
+    SelectionOffsets(Vec<usize>),
+}
+
 struct PendingDefinition {
     document_id: u64,
     document_version: u64,
@@ -306,8 +312,7 @@ struct PendingDefinition {
     server: Arc<LspServer>,
     request: LspPendingRequest,
     deadline: Instant,
-    hierarchy_direction: Option<HierarchyDirection>,
-    hierarchy_parent_uri: Option<String>,
+    options: Option<LocationOptions>,
     resolving_workspace_symbol: bool,
 }
 
@@ -380,8 +385,12 @@ mod formatting;
 static PENDING_FORMATTING: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 
 static PENDING_REFERENCES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_SELECTION_RANGES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_FOLDING_RANGES: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_DOCUMENT_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_SIGNATURE_HELP: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
+static PENDING_DOCUMENT_HIGHLIGHTS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
+    OnceLock::new();
 static PENDING_HOVERS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_HIERARCHY: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> = OnceLock::new();
 static PENDING_WORKSPACE_SYMBOLS: OnceLock<Mutex<HashMap<u64, PendingDefinition>>> =
@@ -534,6 +543,9 @@ enum LocationQuery {
     References,
     Hierarchy,
     DocumentSymbols,
+    FoldingRanges,
+    SelectionRanges,
+    DocumentHighlights,
     Hover,
     SignatureHelp,
 }
@@ -546,6 +558,7 @@ enum LocationRequest<'a> {
     References { include_declaration: bool },
     FileReferences,
     Hierarchy(HierarchyKind),
+    DocumentHighlights,
     Hover,
     SignatureHelp(&'a serde_json::Value),
 }
@@ -617,11 +630,23 @@ impl LocationQuery {
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            Self::SelectionRanges => PENDING_SELECTION_RANGES
+                .get_or_init(|| Mutex::new(HashMap::new()))
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            Self::FoldingRanges => PENDING_FOLDING_RANGES
+                .get_or_init(|| Mutex::new(HashMap::new()))
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
             Self::DocumentSymbols => PENDING_DOCUMENT_SYMBOLS
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
             Self::SignatureHelp => PENDING_SIGNATURE_HELP
+                .get_or_init(|| Mutex::new(HashMap::new()))
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
+            Self::DocumentHighlights => PENDING_DOCUMENT_HIGHLIGHTS
                 .get_or_init(|| Mutex::new(HashMap::new()))
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner()),
@@ -651,8 +676,11 @@ impl LocationQuery {
             Self::DocumentColorList | Self::ColorPresentation => "DocumentColorFailed",
             Self::References => "ReferencesFailed",
             Self::Hierarchy => "HierarchyFailed",
+            Self::SelectionRanges => "SelectionRangesFailed",
+            Self::FoldingRanges => "FoldingRangesFailed",
             Self::DocumentSymbols => "DocumentSymbolsFailed",
             Self::SignatureHelp => "SignatureHelpFailed",
+            Self::DocumentHighlights => "DocumentHighlightFailed",
             Self::Hover => "HoverFailed",
         }
     }
@@ -680,7 +708,10 @@ fn cancel_definitions_for_doc(id: u64) {
     LocationQuery::Definition.cancel_matching(matches);
     LocationQuery::References.cancel_matching(matches);
     LocationQuery::Hierarchy.cancel_matching(matches);
+    LocationQuery::SelectionRanges.cancel_matching(matches);
+    LocationQuery::FoldingRanges.cancel_matching(matches);
     LocationQuery::DocumentSymbols.cancel_matching(matches);
+    LocationQuery::DocumentHighlights.cancel_matching(matches);
     LocationQuery::Hover.cancel_matching(matches);
     LocationQuery::SignatureHelp.cancel_matching(matches);
     LocationQuery::RenamePrepare.cancel_matching(matches);
@@ -705,7 +736,10 @@ pub(crate) fn cancel_definitions_for_server(server: &Arc<LspServer>) {
     LocationQuery::Definition.cancel_matching(matches);
     LocationQuery::References.cancel_matching(matches);
     LocationQuery::Hierarchy.cancel_matching(matches);
+    LocationQuery::SelectionRanges.cancel_matching(matches);
+    LocationQuery::FoldingRanges.cancel_matching(matches);
     LocationQuery::DocumentSymbols.cancel_matching(matches);
+    LocationQuery::DocumentHighlights.cancel_matching(matches);
     LocationQuery::Hover.cancel_matching(matches);
     LocationQuery::SignatureHelp.cancel_matching(matches);
     LocationQuery::RenamePrepare.cancel_matching(matches);
@@ -729,6 +763,8 @@ fn cancel_all_definitions() {
     LocationQuery::Definition.cancel_matching(|_| true);
     LocationQuery::References.cancel_matching(|_| true);
     LocationQuery::Hierarchy.cancel_matching(|_| true);
+    LocationQuery::SelectionRanges.cancel_matching(|_| true);
+    LocationQuery::FoldingRanges.cancel_matching(|_| true);
     LocationQuery::DocumentSymbols.cancel_matching(|_| true);
     LocationQuery::SignatureHelp.cancel_matching(|_| true);
     LocationQuery::RenamePrepare.cancel_matching(|_| true);
@@ -745,6 +781,7 @@ fn cancel_all_definitions() {
     LocationQuery::InlayHintExecute.cancel_matching(|_| true);
     LocationQuery::DocumentColorList.cancel_matching(|_| true);
     LocationQuery::ColorPresentation.cancel_matching(|_| true);
+    LocationQuery::DocumentHighlights.cancel_matching(|_| true);
     LocationQuery::Hover.cancel_matching(|_| true);
 }
 
@@ -2127,7 +2164,7 @@ pub unsafe extern "C" fn alula_doc_toggle_line_comment(request_json: *const c_ch
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_doc_toggle_line_comment")))
 }
 
-/// Inspect a bounded Rust document prefix for editor token context and a matching bracket pair.
+/// Inspect a bounded, UTF-16-aligned snapshot. Brackets can span read pages.
 ///
 /// # Safety
 /// request_json must point to a valid NUL-terminated UTF-8 C string.
@@ -2162,6 +2199,12 @@ pub unsafe extern "C" fn alula_doc_inspect_editing(request_json: *const c_char) 
             Some(Err(error)) => return err_json("InvalidRange", json!(error.to_string())),
             None => return err_json("UnknownDoc", json!({ "id": input.id })),
         };
+        let page = editor_buffer::MAX_READ_RANGE_UTF16;
+        let budget = if input.bracket_offset.is_some() {
+            MAX_EDITING_UTF16
+        } else {
+            page
+        };
         let origin = input
             .context_offsets
             .iter()
@@ -2170,19 +2213,34 @@ pub unsafe extern "C" fn alula_doc_inspect_editing(request_json: *const c_char) 
             .filter(|&offset| offset <= length)
             .min()
             .unwrap_or(0)
-            .saturating_sub(MAX_EDITING_UTF16 / 2);
-        let (origin, snapshot) = match registry.read_range(input.id, origin, MAX_EDITING_UTF16) {
-            Some(Err(BufferError::InvalidUtf16Offset { .. })) if origin > 0 => (
-                origin - 1,
-                registry.read_range(input.id, origin - 1, MAX_EDITING_UTF16),
-            ),
+            .saturating_sub(budget / 2)
+            .min(length.saturating_sub(budget));
+        let (origin, snapshot) = match registry.read_range(input.id, origin, page) {
+            Some(Err(BufferError::InvalidUtf16Offset { .. })) if origin > 0 => {
+                (origin - 1, registry.read_range(input.id, origin - 1, page))
+            }
             result => (origin, result),
         };
-        let snapshot = match snapshot {
+        let mut snapshot = match snapshot {
             Some(Ok(snapshot)) => snapshot,
             Some(Err(error)) => return err_json("InvalidRange", json!(error.to_string())),
             None => return err_json("UnknownDoc", json!({ "id": input.id })),
         };
+        // One registry guard keeps the pages on a single version. A split
+        // surrogate rounds a page down, so continue from the returned end.
+        let end = length.min(origin.saturating_add(budget));
+        while snapshot.end_utf16 < end {
+            let cursor = snapshot.end_utf16;
+            match registry.read_range(input.id, cursor, page.min(end - cursor)) {
+                Some(Ok(next)) if next.end_utf16 > cursor => {
+                    snapshot.text.push_str(&next.text);
+                    snapshot.end_utf16 = next.end_utf16;
+                }
+                Some(Ok(_)) => break,
+                Some(Err(error)) => return err_json("InvalidRange", json!(error.to_string())),
+                None => return err_json("UnknownDoc", json!({ "id": input.id })),
+            }
+        }
         drop(registry);
         let local_offsets = input
             .context_offsets
@@ -3039,6 +3097,7 @@ struct UnopenedDiagnosticQuery {
     cursor_uri: Option<String>,
     open_uris: Vec<String>,
     forward: bool,
+    sort_order: Option<String>,
     #[serde(default)]
     owner_document_ids: Vec<u64>,
 }
@@ -3100,6 +3159,7 @@ pub unsafe extern "C" fn alula_lsp_next_unopened_diagnostic(
             query.cursor_uri.as_deref(),
             &query.open_uris,
             query.forward,
+            query.sort_order.as_deref() == Some("position"),
         );
         to_c_ptr(json!({ "ok": true, "candidate": candidate }).to_string())
     }))
@@ -3900,6 +3960,7 @@ fn start_location_query(
         }
         LocationRequest::Hierarchy(_) => LocationQuery::Hierarchy,
         LocationRequest::SignatureHelp(_) => LocationQuery::SignatureHelp,
+        LocationRequest::DocumentHighlights => LocationQuery::DocumentHighlights,
         LocationRequest::Hover => LocationQuery::Hover,
         LocationRequest::Definition | LocationRequest::Symbol(_) => LocationQuery::Definition,
     };
@@ -3972,6 +4033,9 @@ fn start_location_query(
             LocationRequest::SignatureHelp(context) => {
                 server.signature_help_async(&uri, line, character, context)
             }
+            LocationRequest::DocumentHighlights => {
+                server.document_highlights_async(&uri, line, character)
+            }
             LocationRequest::Hover => server.hover_async(&uri, line, character),
             LocationRequest::Rename(name) => server.rename_async(&uri, line, character, name),
         },
@@ -3999,7 +4063,7 @@ fn queue_location_request(
     query: LocationQuery,
     scope: (u64, u64, u64),
     timeout_ms: u64,
-    hierarchy: Option<(HierarchyDirection, Option<String>)>,
+    options: Option<LocationOptions>,
     server: &Arc<LspServer>,
     issue: impl FnOnce() -> Result<Option<LspPendingRequest>, String>,
 ) -> Result<u64, *mut c_char> {
@@ -4040,10 +4104,6 @@ fn queue_location_request(
         Err(error) => return Err(lsp_issue_error(query.error_code(), error)),
     };
     request.set_deadline(deadline);
-    let (hierarchy_direction, hierarchy_parent_uri) = hierarchy
-        .map_or((None, None), |(direction, parent_uri)| {
-            (Some(direction), parent_uri)
-        });
     let request_id = NEXT_DEFINITION_ID.fetch_add(1, Ordering::Relaxed);
     requests.insert(
         request_id,
@@ -4054,8 +4114,7 @@ fn queue_location_request(
             server: Arc::clone(server),
             request,
             deadline,
-            hierarchy_direction,
-            hierarchy_parent_uri,
+            options,
             resolving_workspace_symbol: false,
         },
     );
@@ -4300,6 +4359,44 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                 LocationQuery::SignatureHelp => {
                     reply["signatureHelp"] = json!(editor_lsp::extract_signature_help(&response));
                 }
+                LocationQuery::SelectionRanges => {
+                    let Some(LocationOptions::SelectionOffsets(offsets)) = &pending.options else {
+                        return err_json(query.error_code(), json!("missing selection offsets"));
+                    };
+                    let Some(uri) = registry_lock().uri_of(pending.document_id) else {
+                        return status("stale");
+                    };
+                    reply["chains"] = match pending
+                        .server
+                        .selection_ranges_utf16(&uri, &response, offsets)
+                    {
+                        Ok(chains) => chains,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    };
+                }
+                LocationQuery::FoldingRanges => {
+                    let Some(LocationOptions::FoldingLimit(limit)) = pending.options else {
+                        return err_json(query.error_code(), json!("missing folding limit"));
+                    };
+                    let Some(uri) = registry_lock().uri_of(pending.document_id) else {
+                        return status("stale");
+                    };
+                    reply["ranges"] =
+                        match pending.server.folding_ranges_utf16(&uri, &response, limit) {
+                            Ok(ranges) => ranges,
+                            Err(error) => return err_json(query.error_code(), json!(error)),
+                        };
+                }
+                LocationQuery::DocumentHighlights => {
+                    let Some(uri) = registry_lock().uri_of(pending.document_id) else {
+                        return status("stale");
+                    };
+                    reply["highlights"] =
+                        match pending.server.document_highlights_utf16(&uri, &response) {
+                            Ok(highlights) => highlights,
+                            Err(error) => return err_json(query.error_code(), json!(error)),
+                        };
+                }
                 LocationQuery::Hover => {
                     let registry = registry_lock();
                     if !language_request_is_current(
@@ -4320,16 +4417,19 @@ fn poll_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
                         },));
                 }
                 LocationQuery::Hierarchy => {
-                    let mut entries =
-                        match extract_hierarchy_entries(response, pending.hierarchy_direction) {
-                            Ok(entries) => entries,
-                            Err(error) => return err_json(query.error_code(), json!(error)),
-                        };
-                    pending.server.hierarchy_entries_utf16(
-                        &mut entries,
-                        pending.hierarchy_direction,
-                        pending.hierarchy_parent_uri.as_deref(),
-                    );
+                    let (direction, parent_uri) = match &pending.options {
+                        Some(LocationOptions::Hierarchy(direction, uri)) => {
+                            (Some(*direction), uri.as_deref())
+                        }
+                        _ => (None, None),
+                    };
+                    let mut entries = match extract_hierarchy_entries(response, direction) {
+                        Ok(entries) => entries,
+                        Err(error) => return err_json(query.error_code(), json!(error)),
+                    };
+                    pending
+                        .server
+                        .hierarchy_entries_utf16(&mut entries, direction, parent_uri);
                     reply["entries"] = json!(entries);
                 }
             }
@@ -4468,39 +4568,133 @@ fn cancel_location_query(request_id: u64, query: LocationQuery) -> *mut c_char {
 #[no_mangle]
 pub extern "C" fn alula_document_symbols_start(id: u64, timeout_ms: u64) -> *mut c_char {
     catch_unwind(AssertUnwindSafe(|| {
-        let (uri, server, version, language_generation) = {
-            let reg = registry_lock();
-            let (Some(uri), Some(server), Some(version)) =
-                (reg.uri_of(id), reg.lsp_of(id), reg.version_of(id))
-            else {
-                return to_c_ptr(json!({"ok": true, "supported": false}).to_string());
-            };
-            (
-                uri,
-                server,
-                version,
-                reg.language_generation(id).unwrap_or_default(),
-            )
-        };
-        let query = LocationQuery::DocumentSymbols;
-        match queue_location_request(
-            query,
-            (id, version, language_generation),
-            timeout_ms,
-            None,
-            &server,
-            || server.document_symbols_async(&uri),
-        ) {
-            Ok(request_id) => to_c_ptr(
-                json!({
-                    "ok": true, "supported": true, "requestId": request_id, "version": version
-                })
-                .to_string(),
-            ),
-            Err(reply) => reply,
-        }
+        start_document_query(id, timeout_ms, DocumentQuery::Symbols)
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_document_symbols_start")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_folding_ranges_start(id: u64, limit: u64, timeout_ms: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        if !(1..=editor_lsp::MAX_FOLDING_RANGES as u64).contains(&limit) {
+            return err_json("InvalidArgument", json!("invalid folding limit"));
+        }
+        start_document_query(id, timeout_ms, DocumentQuery::Folds(limit as usize))
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_folding_ranges_start")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_folding_ranges_poll(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        poll_location_query(request_id, LocationQuery::FoldingRanges)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_folding_ranges_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_folding_ranges_cancel(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        cancel_location_query(request_id, LocationQuery::FoldingRanges)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_folding_ranges_cancel")))
+}
+
+/// Start one selectionRange request for a bounded list of UTF-16 offsets.
+///
+/// # Safety
+/// The offsets pointer must be a valid NUL-terminated UTF-8 JSON string.
+#[no_mangle]
+pub unsafe extern "C" fn alula_selection_ranges_start(
+    id: u64,
+    offsets_json: *const c_char,
+    timeout_ms: u64,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        let raw = match unsafe { read_c_str(offsets_json) } {
+            Ok(text) if text.len() <= editor_lsp::MAX_SELECTION_POSITIONS * 24 => text,
+            Ok(_) => return err_json("InvalidArgument", json!("selection request is too large")),
+            Err(error) => return error,
+        };
+        let Ok(offsets) = serde_json::from_str::<Vec<usize>>(raw) else {
+            return err_json("InvalidArgument", json!("invalid selection offsets"));
+        };
+        if offsets.is_empty() || offsets.len() > editor_lsp::MAX_SELECTION_POSITIONS {
+            return err_json("InvalidArgument", json!("invalid selection count"));
+        }
+        start_document_query(id, timeout_ms, DocumentQuery::Selections(&offsets))
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_selection_ranges_start")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_selection_ranges_poll(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        poll_location_query(request_id, LocationQuery::SelectionRanges)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_selection_ranges_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_selection_ranges_cancel(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        cancel_location_query(request_id, LocationQuery::SelectionRanges)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_selection_ranges_cancel")))
+}
+
+enum DocumentQuery<'a> {
+    Symbols,
+    Folds(usize),
+    Selections(&'a [usize]),
+}
+
+fn start_document_query(id: u64, timeout_ms: u64, request: DocumentQuery<'_>) -> *mut c_char {
+    let (uri, server, version, language_generation) = {
+        let reg = registry_lock();
+        let (Some(uri), Some(server), Some(version)) =
+            (reg.uri_of(id), reg.lsp_of(id), reg.version_of(id))
+        else {
+            return to_c_ptr(json!({"ok": true, "supported": false}).to_string());
+        };
+        (
+            uri,
+            server,
+            version,
+            reg.language_generation(id).unwrap_or_default(),
+        )
+    };
+    let (query, options) = match request {
+        DocumentQuery::Symbols => (LocationQuery::DocumentSymbols, None),
+        DocumentQuery::Folds(limit) => (
+            LocationQuery::FoldingRanges,
+            Some(LocationOptions::FoldingLimit(limit)),
+        ),
+        DocumentQuery::Selections(offsets) => (
+            LocationQuery::SelectionRanges,
+            Some(LocationOptions::SelectionOffsets(offsets.to_vec())),
+        ),
+    };
+    match queue_location_request(
+        query,
+        (id, version, language_generation),
+        timeout_ms,
+        options,
+        &server,
+        || match request {
+            DocumentQuery::Folds(_) => server.folding_ranges_async(&uri),
+            DocumentQuery::Selections(offsets) => server.selection_ranges_async(&uri, offsets),
+            DocumentQuery::Symbols => server.document_symbols_async(&uri),
+        },
+    ) {
+        Ok(request_id) => to_c_ptr(
+            json!({
+                "ok": true, "supported": true, "requestId": request_id, "version": version
+            })
+            .to_string(),
+        ),
+        Err(reply) => reply,
+    }
 }
 
 #[no_mangle]
@@ -4642,6 +4836,50 @@ pub extern "C" fn alula_signature_help_cancel(request_id: u64) -> *mut c_char {
         cancel_location_query(request_id, LocationQuery::SignatureHelp)
     }))
     .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_signature_help_cancel")))
+}
+
+/// Start a bounded semantic occurrence query for the current document version.
+#[no_mangle]
+pub extern "C" fn alula_document_highlights_start(
+    id: u64,
+    offset_utf16: u64,
+    timeout_ms: u64,
+) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        start_location_query(
+            id,
+            offset_utf16,
+            timeout_ms,
+            LocationRequest::DocumentHighlights,
+        )
+    }))
+    .unwrap_or_else(|_| {
+        err_json(
+            "Internal",
+            json!("panic in alula_document_highlights_start"),
+        )
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn alula_document_highlights_poll(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        poll_location_query(request_id, LocationQuery::DocumentHighlights)
+    }))
+    .unwrap_or_else(|_| err_json("Internal", json!("panic in alula_document_highlights_poll")))
+}
+
+#[no_mangle]
+pub extern "C" fn alula_document_highlights_cancel(request_id: u64) -> *mut c_char {
+    catch_unwind(AssertUnwindSafe(|| {
+        cancel_location_query(request_id, LocationQuery::DocumentHighlights)
+    }))
+    .unwrap_or_else(|_| {
+        err_json(
+            "Internal",
+            json!("panic in alula_document_highlights_cancel"),
+        )
+    })
 }
 
 /// Start a bounded Hover request at a UTF-16 position if the server supports it.
@@ -4829,7 +5067,7 @@ pub unsafe extern "C" fn alula_hierarchy_expand_start(
         let query = LocationQuery::Hierarchy;
         let request_id = match queue_location_request(
             query, (id, expected_version, language_generation), timeout_ms,
-            Some((direction, parent_uri)), &server,
+            Some(LocationOptions::Hierarchy(direction, parent_uri)), &server,
             || server.hierarchy_children_async(direction, item),
         ) {
             Ok(id) => id,
@@ -4991,8 +5229,7 @@ fn start_workspace_symbols(
             server,
             request,
             deadline,
-            hierarchy_direction: None,
-            hierarchy_parent_uri: None,
+            options: None,
             resolving_workspace_symbol: resolving,
         },
     );
@@ -5907,7 +6144,7 @@ mod tests {
     #[test]
     fn abi_version_is_exposed() {
         assert_eq!(alula_abi_version(), ALULA_ABI_VERSION);
-        assert_eq!(alula_abi_version(), 113);
+        assert_eq!(alula_abi_version(), 117);
     }
 
     #[test]

@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import {
+  CancellationTokenSource, createMessageConnection, StreamMessageReader, StreamMessageWriter,
+} from 'vscode-languageserver/node';
 import { executeEmmet } from './emmet_engine.mjs';
 
 async function at(sourceWithCaret, language, mode = 'expand', settings = {}) {
@@ -251,11 +258,12 @@ test('reflect the active property only within its rule and vendor family', async
   }
 });
 
-test('update local images only, respecting quotes, CSS separators, scale and URL bounds', async () => {
+test('update local images respecting quotes, CSS separators, scale and URL bounds', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'image-'));
-  const settings = { documentPath: join(folder, 'index.html'), workspaceRoots: [folder] };
+  const settings = { documentPath: join(folder, 'index.html'), workspaceRoots: [folder], imageWorkspaceTrusted: true };
   const mode = 'updateImageSize';
   try {
+    await writeFile(settings.documentPath, '');
     await writeFile(join(folder, 'icon@2x.svg'), '<svg width="37" height="26"></svg>');
     const html = '\ufeff😀\r\n<img src=\'./icon@2x.svg\' width="0" />';
     assert.equal(await transform(mode, html, [caret(7), caret(8)], null, 'html', settings),
@@ -274,6 +282,138 @@ test('update local images only, respecting quotes, CSS separators, scale and URL
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test('only the trusted owning root permits local image paths, including absolute paths', async t => {
+  const parent = await mkdtemp(join(tmpdir(), 'image-root-'));
+  t.after(() => rm(parent, { recursive: true, force: true }));
+  const root = join(parent, 'workspace');
+  const other = join(parent, 'workspace-other');
+  for (const dir of [root, other]) {
+    await mkdir(dir);
+    await writeFile(join(dir, 'index.html'), '');
+    await writeFile(join(dir, 'icon.svg'), '<svg width="16" height="6"/>');
+  }
+  await symlink(other, join(root, 'link'), 'junction');
+  const settings = {
+    documentPath: join(root, 'index.html'), workspaceRoots: [root, other], imageWorkspaceTrusted: true,
+  };
+  const read = (url, extra) => at('<im|g src="' + url + '">', 'html', 'updateImageSize', { ...settings, ...extra });
+  const file = join(root, 'icon.svg').replaceAll('\\', '/');
+  assert.equal((await read(file))[0].text, ' width="16" height="6"');
+  assert.equal((await read('icon.svg'))[0].text, ' width="16" height="6"');
+  for (const url of [file, 'icon.svg']) {
+    assert.deepEqual(await read(url, { imageWorkspaceTrusted: false }), []);
+  }
+  assert.deepEqual(await read(file, { workspaceRoots: [] }), []);
+  assert.deepEqual(await read(file, { documentPath: join(other, 'index.html') }), []);
+  for (const url of [join(other, 'icon.svg'), '../workspace-other/icon.svg', 'link/icon.svg',
+    '%2e%2e%2fworkspace-other%2ficon.svg', 'file://' + file, '//localhost/share/icon.svg',
+    'icon.svg:secret', 'data:image/png;base64,' + Buffer.alloc(512 * 1024 + 1).toString('base64')]) {
+    assert.deepEqual(await read(url), []);
+  }
+});
+
+test('image GET needs an exact one-command approval, bounds redirects, bytes and cancellation', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'image-http-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const documentPath = join(root, 'index.html');
+  await writeFile(documentPath, '');
+  const routes = [];
+  const svg = '<svg width="32" height="12"/>';
+  const server = createServer((request, response) => {
+    routes.push(request.url);
+    if (request.url === '/redirect') response.writeHead(302, { Location: '/other' });
+    if (request.url === '/huge') response.setHeader('Content-Length', 512 * 1024 + 1);
+    if (request.url === '/chunks') {
+      response.write(svg);
+      response.write(Buffer.alloc(512 * 1024));
+    }
+    if (request.url === '/stall') return;
+    response.end(svg);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const image = base + '/icon@2x.svg?v=1';
+  const run = (url, extra, signal) => executeEmmet({
+    mode: 'updateImageSize', source: '<img src="' + url + '">', language: 'html',
+    selections: [caret(2), caret(3)],
+    settings: { documentPath, workspaceRoots: [root], imageWorkspaceTrusted: true, ...extra },
+  }, signal);
+  const get = (url, signal) => run(url, { approvedImageUrls: [url] }, signal);
+  assert.deepEqual(await run(image, { promptForImageUrls: true }), [{ imageUrl: image }]);
+  assert.deepEqual(await run(image), []);
+  for (const extra of [{ imageWorkspaceTrusted: false }, { workspaceRoots: [] }, { approvedImageUrls: [base] },
+    { approvedImageUrls: [image + '2'] }]) {
+    assert.deepEqual(await run(image, { approvedImageUrls: [image], ...extra }), []);
+  }
+  for (const url of [image.replace('127.0.0.1', 'user@127.0.0.1'), image.replace('127.0.0.1', 'localhost'),
+    image.replace('127.0.0.1', '127.1'), image.replace('127.0.0.1', '127.0.0.2')]) {
+    assert.deepEqual(await run(url, { promptForImageUrls: true }), []);
+    assert.deepEqual(await get(url), []);
+  }
+  assert.deepEqual(await get(image, AbortSignal.abort()), []);
+  assert.deepEqual(routes, []);
+  assert.equal((await get(image))[0].text, ' width="16" height="6"');
+  for (const path of ['/redirect', '/huge', '/chunks', '/stall']) assert.deepEqual(await get(base + path), []);
+  const controller = new AbortController();
+  const accepted = once(server, 'request');
+  const pending = get(base + '/stall', controller.signal);
+  const [, response] = await accepted;
+  const closed = once(response, 'close');
+  controller.abort();
+  assert.deepEqual(await pending, []);
+  await closed;
+  assert.deepEqual(routes, ['/icon@2x.svg?v=1', '/redirect', '/huge', '/chunks', '/stall', '/stall']);
+});
+
+test('Emmet worker aborts a pending image on LSP cancellation and accepts the next request',
+  { timeout: 10000 }, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'image-worker-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const documentPath = join(root, 'style.css');
+    await writeFile(documentPath, '');
+    const server = createServer((request, response) => {
+      if (request.url === '/ok') response.end('<svg width="16" height="6"/>');
+    });
+    server.listen(0, '::1');
+    try {
+      await once(server, 'listening');
+    } catch (error) {
+      if (!['EADDRNOTAVAIL', 'EAFNOSUPPORT'].includes(error.code)) throw error;
+      server.listen(0, '127.0.0.1');
+      await once(server, 'listening');
+    }
+    t.after(() => { server.closeAllConnections(); server.close(); });
+    const address = server.address();
+    const base = 'http://' + (address.family === 'IPv6' ? '[::1]' : '127.0.0.1') + ':' + address.port;
+    const child = spawn(process.execPath, [fileURLToPath(new URL('./emmet_server.mjs', import.meta.url))],
+      { cwd: root, stdio: ['pipe', 'pipe', 'inherit'] });
+    const exited = once(child, 'exit');
+    const connection = createMessageConnection(
+      new StreamMessageReader(child.stdout), new StreamMessageWriter(child.stdin));
+    t.after(async () => { child.kill(); await exited; connection.dispose(); });
+    connection.listen();
+    await connection.sendRequest('initialize', { capabilities: {} });
+    await connection.sendNotification('initialized', {});
+    const request = (url, token) => connection.sendRequest('alula/emmetAbbreviation', {
+      mode: 'updateImageSize', source: '.x{background:url("' + url + '")}', language: 'css',
+      selections: [caret(21)],
+      settings: { documentPath, workspaceRoots: [root], imageWorkspaceTrusted: true, approvedImageUrls: [url] },
+    }, ...(token ? [token] : []));
+    const cancellation = new CancellationTokenSource();
+    const accepted = once(server, 'request');
+    const pending = request(base + '/hold', cancellation.token);
+    const [, response] = await accepted;
+    const closed = once(response, 'close');
+    cancellation.cancel();
+    assert.deepEqual(await pending, []);
+    await closed;
+    cancellation.dispose();
+    const edits = await request(base + '/ok');
+    assert.equal(edits[0].text, ';width:16px;height:6px;');
+  });
 
 test('completion is unique per edit and disabled independently in markup and stylesheets', async () => {
   for (const language of ['html', 'css', 'less', 'scss']) {

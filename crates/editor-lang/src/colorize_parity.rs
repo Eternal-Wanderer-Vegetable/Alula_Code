@@ -154,3 +154,54 @@ fn expected_scopes(tokens: &[Value]) -> Vec<Value> {
         })
         .collect()
 }
+
+#[test]
+fn compiled_editor_roots_follow_pinned_registration() {
+    use crate::TextMateRoot;
+
+    let mut reference: Reference = serde_json::from_str(include_str!(
+        "../../../app/test/fixtures/parity_lng_02_colors.json"
+    ))
+    .unwrap();
+    // The original fixture exercises cpp_embedded_latex through a LaTeX
+    // host. The same source also has a separate direct-association baseline.
+    let direct: Reference = serde_json::from_str(include_str!(
+        "../tests/fixtures/parity-lng-02-cpp-root.json"
+    ))
+    .unwrap();
+    assert_eq!(direct.source_ref, reference.source_ref);
+    reference.cases.extend(direct.cases);
+    let mut roots = BTreeMap::new();
+    for entry in &super::catalog().unwrap().grammars {
+        if let Some(language) = entry.language {
+            roots.insert(language, entry);
+        } else {
+            assert!(TextMateRoot::for_language(entry.scope_name).is_none());
+        }
+    }
+    assert_eq!(roots.len(), 72);
+    for unsupported in ["plaintext", "juliamarkdown", "jsx-tags", "unknown"] {
+        assert!(TextMateRoot::for_language(unsupported).is_none());
+    }
+    for (language, entry) in roots {
+        let root = TextMateRoot::for_language(language).unwrap();
+        let mut document = root.document().unwrap_or_else(|| panic!("{language}"));
+        let id = format!(
+            "{}#/contributes/grammars/{}",
+            entry.manifest_path, entry.declaration_index
+        );
+        let case = reference.cases[&id].as_ref().unwrap();
+        let (tokens, _) = document.update(&case.source, || false).unwrap();
+        assert!(!tokens.is_empty(), "{language}");
+        assert!(
+            tokens.iter().all(|t| t.scopes[0] == entry.scope_name),
+            "{language}"
+        );
+        assert_eq!(case.root, id);
+        assert_eq!(
+            colorize_tokens(tokens),
+            expected_scopes(&case.tokens),
+            "{language}"
+        );
+    }
+}

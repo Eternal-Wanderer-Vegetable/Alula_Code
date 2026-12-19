@@ -427,6 +427,36 @@ class AlulaFfi {
       lib.lookupFunction<Pointer<Utf8> Function(Uint64),
           Pointer<Utf8> Function(int)>('alula_signature_help_cancel');
 
+  late final _selectionRangesStart = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Pointer<Utf8>, Uint64),
+      Pointer<Utf8> Function(int, Pointer<Utf8>, int)>('alula_selection_ranges_start');
+  late final _selectionRangesPoll = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64),
+      Pointer<Utf8> Function(int)>('alula_selection_ranges_poll');
+  late final _selectionRangesCancel = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64),
+      Pointer<Utf8> Function(int)>('alula_selection_ranges_cancel');
+
+  late final _foldingRangesStart = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint64, Uint64),
+      Pointer<Utf8> Function(int, int, int)>('alula_folding_ranges_start');
+  late final _foldingRangesPoll = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64),
+      Pointer<Utf8> Function(int)>('alula_folding_ranges_poll');
+  late final _foldingRangesCancel = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64),
+      Pointer<Utf8> Function(int)>('alula_folding_ranges_cancel');
+
+  late final _documentHighlightsStart = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64, Uint64, Uint64),
+      Pointer<Utf8> Function(int, int, int)>('alula_document_highlights_start');
+  late final _documentHighlightsPoll = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64),
+      Pointer<Utf8> Function(int)>('alula_document_highlights_poll');
+  late final _documentHighlightsCancel = lib.lookupFunction<
+      Pointer<Utf8> Function(Uint64),
+      Pointer<Utf8> Function(int)>('alula_document_highlights_cancel');
+
   late final Pointer<Utf8> Function(int, int, int) _hoverStart =
       lib.lookupFunction<Pointer<Utf8> Function(Uint64, Uint64, Uint64),
           Pointer<Utf8> Function(int, int, int)>('alula_hover_start');
@@ -1479,6 +1509,39 @@ class AlulaFfi {
 
   String signatureHelpCancelJson(int requestId) =>
       _takeJson(_signatureHelpCancel(requestId));
+
+  String selectionRangesStartJson(int id, String offsets, int timeoutMs) {
+    final pointer = offsets.toNativeUtf8();
+    try {
+      return _takeJson(_selectionRangesStart(id, pointer, timeoutMs));
+    } finally {
+      malloc.free(pointer);
+    }
+  }
+
+  String selectionRangesPollJson(int requestId) =>
+      _takeJson(_selectionRangesPoll(requestId));
+
+  String selectionRangesCancelJson(int requestId) =>
+      _takeJson(_selectionRangesCancel(requestId));
+
+  String foldingRangesStartJson(int id, int limit, int timeoutMs) =>
+      _takeJson(_foldingRangesStart(id, limit, timeoutMs));
+
+  String foldingRangesPollJson(int requestId) =>
+      _takeJson(_foldingRangesPoll(requestId));
+
+  String foldingRangesCancelJson(int requestId) =>
+      _takeJson(_foldingRangesCancel(requestId));
+
+  String documentHighlightsStartJson(int id, int offsetUtf16, int timeoutMs) =>
+      _takeJson(_documentHighlightsStart(id, offsetUtf16, timeoutMs));
+
+  String documentHighlightsPollJson(int requestId) =>
+      _takeJson(_documentHighlightsPoll(requestId));
+
+  String documentHighlightsCancelJson(int requestId) =>
+      _takeJson(_documentHighlightsCancel(requestId));
 
   String hoverStartJson(int id, int offsetUtf16, int timeoutMs) =>
       _takeJson(_hoverStart(id, offsetUtf16, timeoutMs));

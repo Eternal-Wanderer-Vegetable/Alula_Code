@@ -240,4 +240,30 @@ function getAttributeLanguage(attributeName) {
   }
   return match[1] ? "css" : "javascript";
 }
-export { getDocumentRegions };
+// Code-OSS htmlFolding.ts gives outer levels priority and preserves source
+// order among peers. Keep the original provider order unless the cap is hit.
+function limitFolds(ranges, limit) {
+  if (!limit || ranges.length <= limit) return ranges;
+  ranges.sort((a, b) => a.startLine - b.startLine || a.endLine - b.endLine);
+  const stack = [];
+  const levels = new Map();
+  const counts = [];
+  for (const entry of ranges) {
+    while (stack.length && entry.startLine > stack.at(-1).endLine) stack.pop();
+    const parent = stack.at(-1);
+    if (parent && (entry.startLine === parent.startLine || entry.endLine > parent.endLine)) continue;
+    const level = stack.length;
+    levels.set(entry, level);
+    counts[level] = (counts[level] ?? 0) + 1;
+    stack.push(entry);
+  }
+  let depth = 0;
+  let remaining = limit;
+  while (depth < counts.length && counts[depth] <= remaining) remaining -= counts[depth++];
+  return ranges.filter(entry => {
+    const level = levels.get(entry);
+    return level < depth || (level === depth && remaining-- > 0);
+  });
+}
+
+export { getDocumentRegions, limitFolds };
