@@ -9,8 +9,9 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   late Directory temp;
@@ -142,5 +143,5 @@ void main() {
 
 Finder _activityBarView(String tooltip) => find.descendant(
       of: find.byType(ActivityBar),
-      matching: find.byTooltip(tooltip),
+      matching: find.byMaterialTooltip(tooltip),
     );

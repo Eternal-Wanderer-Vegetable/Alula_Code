@@ -224,7 +224,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.8
+          flutter-version: 3.50.3
           channel: stable
           cache: true
       - name: Add temporary Windows integration-test entry point

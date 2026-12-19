@@ -8,9 +8,11 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/local_history.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -54,6 +56,7 @@ Future<void> _exerciseCompactFolders(
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 100));
+    await flushLocalHistory(tester, temp);
     await tester.runAsync(() => temp.delete(recursive: true));
   });
   late CommandService commands;
@@ -99,7 +102,7 @@ Future<void> _exerciseCompactFolders(
     of: find.byKey(const ValueKey('quick-input')),
     matching: find.byType(TextField),
   );
-  final refresh = find.byTooltip('刷新资源管理器');
+  final refresh = find.byMaterialTooltip('刷新资源管理器');
 
   Future<void> waitUntil(bool Function() ready, String reason) async {
     for (var attempt = 0; attempt < 75; attempt++) {

@@ -1,4 +1,4 @@
-import 'package:window_manager/window_manager.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 /// The desktop window operations needed by the title bar.
 ///

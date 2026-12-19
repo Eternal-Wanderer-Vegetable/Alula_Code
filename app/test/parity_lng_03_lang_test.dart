@@ -12,9 +12,10 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/settings_json.dart';
 import 'package:alula_app/workbench/status_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
@@ -174,7 +175,7 @@ void languageModeTests({bool native = false}) {
     await open('left');
     expectMode('JSON with Comments');
     expect(tester.widget<RustTextInputField>(editors).tabSize, 5);
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pumpAndSettle();
     expect(editors, findsNWidgets(2));
     await tester.tap(field(1));

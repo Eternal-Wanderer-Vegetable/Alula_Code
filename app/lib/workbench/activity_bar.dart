@@ -3,7 +3,7 @@
 /// 提供内置视图项及 Accounts/Manage 全局动作。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart'
     show PointerDownEvent, kSecondaryMouseButton;

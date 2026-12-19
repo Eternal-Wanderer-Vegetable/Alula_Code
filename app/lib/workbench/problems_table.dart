@@ -4,7 +4,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl4x/collation.dart';
 import 'package:path/path.dart' as p;
 

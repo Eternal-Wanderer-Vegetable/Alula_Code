@@ -7,7 +7,7 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/panel_maximize.dart';
 import 'package:alula_app/workbench/panel_position.dart';
 import 'package:alula_app/workbench/sidebar_position.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(WorkbenchLayout layout) => MaterialApp(

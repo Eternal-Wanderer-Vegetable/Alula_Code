@@ -193,12 +193,16 @@ jobs:
           echo "$PWD/target/test-tools" >> "$GITHUB_PATH"
       - uses: subosito/flutter-action@v2
         with:
-          # Match the other workflows until the material_ui migration is complete.
-          # Flutter 3.50 flags the current package:flutter/material.dart usage.
-          flutter-version: 3.47.8
+          flutter-version: 3.50.3
           channel: stable
           cache: true
-      - run: flutter pub get
+      - name: Install native window build dependencies
+        run: |
+          if ! pkg-config --exists gtk+-3.0 x11 xi; then
+            sudo apt-get update
+            sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev
+          fi
+      - run: flutter pub get --enforce-lockfile
       - name: Analyze
         if: matrix.shard == 0
         run: flutter analyze --no-pub

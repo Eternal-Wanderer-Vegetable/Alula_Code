@@ -13,8 +13,8 @@ import 'dart:io';
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 import 'bridge/alula_core.dart';
 import 'workbench/auxiliary_window.dart';
@@ -87,15 +87,19 @@ Future<void> main(List<String> args) async {
   }
   // desktop_multi_window 新引擎重跑 main：按载荷分流到辅助编辑器窗口
   // （LAY-12a）。主引擎定义不可用时按主窗继续。
+  WindowController? controller;
   try {
-    final controller = await WindowController.fromCurrentEngine();
+    controller = await WindowController.fromCurrentEngine();
+  } on Object {
+    // 主窗/测试环境可能没有多窗口插件。
+  }
+  if (controller != null) {
     final payload = AuxiliaryWindowPayload.fromArguments(controller.arguments);
     if (payload.isAuxiliary) {
+      // 辅助窗绑定失败时不能再启动一个主工作台。
       await runAlulaAuxiliaryEngine(payload.toArguments());
       return;
     }
-  } on Object {
-    // 主窗/测试环境：继续常规入口。
   }
   // 真实入口读取 native/custom chrome，再初始化原生窗口样式。
   // widget 测试直接 pump AlulaApp，不触碰窗口插件通道。

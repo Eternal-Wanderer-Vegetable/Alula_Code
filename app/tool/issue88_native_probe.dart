@@ -13,8 +13,8 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/sidebar_view_locations.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
-import 'package:flutter/material.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

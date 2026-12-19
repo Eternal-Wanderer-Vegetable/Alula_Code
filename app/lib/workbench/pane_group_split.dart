@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals, mapEquals, setEquals;
 import 'package:flutter/gestures.dart'
     show PointerDownEvent, PointerMoveEvent, kPrimaryButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'layout_model.dart';
 

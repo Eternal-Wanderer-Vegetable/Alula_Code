@@ -13,10 +13,10 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
-import 'package:window_manager/window_manager.dart' hide WindowCaptionButton;
+import 'package:alula_app/workbench/desktop_window.dart';
 
 import '../bridge/alula_core.dart';
 import '../editor/rust_text_input_field.dart';
@@ -2543,11 +2543,9 @@ class _AuxiliaryEditorAppState extends State<AuxiliaryEditorApp>
           // A native activation failure cannot undo the confirmed handoff.
         }
       }
-      // destroy() posts WM_QUIT to the message loop shared with the main window.
       await windowManager.close();
     } else if (defaultTargetPlatform == TargetPlatform.macOS) {
-      // window_manager.destroy() 在 macOS 直接调用 NSApp.terminate(nil)，
-      // 关闭辅助窗会退出整个应用。这里只关闭辅助窗自己的 NSWindow。
+      // 只关闭本引擎绑定的 NSWindow，忽略发回的关闭通知。
       _closingNativeWindow = true;
       await windowManager.close();
     } else {

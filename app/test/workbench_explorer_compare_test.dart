@@ -8,9 +8,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:irondash_message_channel/irondash_message_channel.dart';
 // Test fixtures need the package's native-channel override, which is test-only.
 // ignore: implementation_imports
@@ -830,7 +831,7 @@ void main() {
       expect(
           find.byKey(const ValueKey('explorer-compare-preview')), findsNothing);
 
-      await tester.tap(find.byTooltip('打开文件夹').first);
+      await tester.tap(find.byMaterialTooltip('打开文件夹').first);
       await tester.pumpAndSettle();
       final folderPath = find.byWidgetPredicate(
         (widget) =>

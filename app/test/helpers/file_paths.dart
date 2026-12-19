@@ -26,12 +26,12 @@ Directory createAliasedTempFixture(String prefix) {
   return Directory(p.join(alias.path, 'fixture'))..createSync();
 }
 
-Future<void> deleteWatchedFixture(Directory directory) async {
-  // Windows can keep a directory handle briefly after native watch cancellation.
-  for (var attempt = 0;; attempt++) {
+Future<void> deleteWatchedFixture(Directory directory,
+    {WidgetTester? tester}) async {
+  Future<bool> remove(int attempt) async {
     try {
       await directory.delete(recursive: true);
-      return;
+      return true;
     } on PathAccessException catch (error) {
       if (!Platform.isWindows ||
           error.osError?.errorCode != 32 ||
@@ -39,9 +39,22 @@ Future<void> deleteWatchedFixture(Directory directory) async {
         rethrow;
       }
       await Future<void>.delayed(const Duration(milliseconds: 50));
+      return false;
     } on PathNotFoundException {
-      if (!directory.existsSync()) return;
+      if (!directory.existsSync()) return true;
       rethrow;
+    }
+  }
+
+  // Native watch cancellation needs real time. A pending trust-store read
+  // also needs the widget test's clock to resume and close its file handle.
+  for (var attempt = 0;; attempt++) {
+    if (tester == null) {
+      if (await remove(attempt)) return;
+    } else {
+      final done = await tester.runAsync(() => remove(attempt));
+      if (done != false) return; // runAsync reports exceptions to the binding.
+      await tester.pump();
     }
   }
 }

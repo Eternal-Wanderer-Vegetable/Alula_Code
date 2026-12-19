@@ -9,9 +9,10 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -118,7 +119,7 @@ void main() {
 
     final menuAction = find.textContaining('关于 Alula Code', findRichText: true);
     Future<void> openHelp() async {
-      await tester.tap(find.byTooltip('帮助'));
+      await tester.tap(find.byMaterialTooltip('帮助'));
       await tester.pumpAndSettle();
     }
 

@@ -7,7 +7,7 @@ import 'package:alula_app/workbench/layout_grid.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/secondary_sidebar_empty_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _gridHost(WorkbenchLayout layout) => MaterialApp(

@@ -7,9 +7,11 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/local_history.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -108,6 +110,7 @@ void main() {
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 100));
+      await flushLocalHistory(tester, temp);
       await tester.runAsync(() => temp.delete(recursive: true));
     });
 
@@ -239,7 +242,7 @@ void main() {
           workingDirectory: root.path);
     });
     untracked.deleteSync();
-    await tester.tap(find.byTooltip('刷新资源管理器'));
+    await tester.tap(find.byMaterialTooltip('刷新资源管理器'));
     await tester.pumpAndSettle();
     expect(row('untracked.txt'), findsNothing);
     expect(scm('untracked.txt'), findsNothing);
@@ -251,7 +254,7 @@ void main() {
         await Process.run('chmod', ['644', readonlyFile.path]);
       }
     });
-    await tester.tap(find.byTooltip('刷新资源管理器'));
+    await tester.tap(find.byMaterialTooltip('刷新资源管理器'));
     await tester.pumpAndSettle();
     expect(readonly('readonly.txt'), findsNothing);
   },

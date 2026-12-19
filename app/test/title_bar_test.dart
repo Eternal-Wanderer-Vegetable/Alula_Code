@@ -6,10 +6,11 @@ import 'package:alula_app/workbench/panel_position.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:alula_app/workbench/window_chrome_configuration.dart';
 import 'package:alula_app/workbench/window_chrome_driver.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:window_manager/window_manager.dart';
+import 'helpers/material_tooltip.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 void main() {
   late CommandService commands;
@@ -92,23 +93,23 @@ void main() {
     await tester.pump();
 
     expect(tester.getSize(find.byType(AlulaTitleBar)).height, 35);
-    expect(find.byTooltip('最小化'), findsOneWidget);
-    expect(find.byTooltip('最大化'), findsOneWidget);
-    expect(find.byTooltip('关闭'), findsOneWidget);
+    expect(find.byMaterialTooltip('最小化'), findsOneWidget);
+    expect(find.byMaterialTooltip('最大化'), findsOneWidget);
+    expect(find.byMaterialTooltip('关闭'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('最小化'));
+    await tester.tap(find.byMaterialTooltip('最小化'));
     await tester.pump();
     expect(window.minimizeCalls, 1);
 
-    await tester.tap(find.byTooltip('最大化'));
+    await tester.tap(find.byMaterialTooltip('最大化'));
     await tester.pumpAndSettle();
     expect(window.maximizeCalls, 1);
-    expect(find.byTooltip('向下还原'), findsOneWidget);
+    expect(find.byMaterialTooltip('向下还原'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('向下还原'));
+    await tester.tap(find.byMaterialTooltip('向下还原'));
     await tester.pumpAndSettle();
     expect(window.unmaximizeCalls, 1);
-    expect(find.byTooltip('最大化'), findsOneWidget);
+    expect(find.byMaterialTooltip('最大化'), findsOneWidget);
   });
 
   testWidgets('Windows custom title bar reserves the client caption area',
@@ -122,14 +123,14 @@ void main() {
     await tester.pump();
 
     final titleBar = tester.getRect(find.byType(AlulaTitleBar));
-    final minimize = tester.getRect(find.byTooltip('最小化'));
-    final maximize = tester.getRect(find.byTooltip('最大化'));
-    final close = tester.getRect(find.byTooltip('关闭'));
+    final minimize = tester.getRect(find.byMaterialTooltip('最小化'));
+    final maximize = tester.getRect(find.byMaterialTooltip('最大化'));
+    final close = tester.getRect(find.byMaterialTooltip('关闭'));
     expect(close, Rect.fromLTWH(titleBar.right - 46, titleBar.top, 46, 35));
     expect(maximize.right, close.left);
     expect(minimize.right, maximize.left);
 
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byMaterialTooltip('关闭'));
     await tester.pump();
     expect(window.closeCalls, 1);
   });
@@ -159,9 +160,9 @@ void main() {
     ));
 
     expect(find.text('Alula Code'), findsOneWidget);
-    expect(find.byTooltip('最小化'), findsNothing);
-    expect(find.byTooltip('最大化'), findsNothing);
-    expect(find.byTooltip('关闭'), findsNothing);
+    expect(find.byMaterialTooltip('最小化'), findsNothing);
+    expect(find.byMaterialTooltip('最大化'), findsNothing);
+    expect(find.byMaterialTooltip('关闭'), findsNothing);
     expect(find.byType(PlatformMenuBar), findsOneWidget);
     expect(find.byType(MenuBar), findsNothing);
     expect(
@@ -340,7 +341,7 @@ void main() {
 
     final control = find.byKey(const ValueKey('layout-controls-control'));
     expect(control, findsOneWidget);
-    expect(find.byTooltip('布局控制'), findsOneWidget);
+    expect(find.byMaterialTooltip('布局控制'), findsOneWidget);
     final semantics = tester
         .getSemantics(find.byKey(const ValueKey('layout-controls')))
         .getSemanticsData();
@@ -766,7 +767,7 @@ void main() {
     expect(find.byKey(const ValueKey('command-center')), findsNothing);
     expect(find.text('文件'), findsOneWidget);
     expect(tester.getSize(find.byType(AlulaTitleBar)).height, 35);
-    expect(find.byTooltip('最小化'), findsNothing);
+    expect(find.byMaterialTooltip('最小化'), findsNothing);
     expect(window.listeners, hasLength(1));
 
     window.emitClose();

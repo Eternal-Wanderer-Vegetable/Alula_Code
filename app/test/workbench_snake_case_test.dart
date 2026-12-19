@@ -7,9 +7,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 import 'helpers/save_chord.dart';
 
@@ -81,7 +82,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.tap(find.text('main.rs').first);
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byTooltip('拆分编辑器').first);
+      await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.text('main.rs').first);
       await tester.pump(const Duration(milliseconds: 300));

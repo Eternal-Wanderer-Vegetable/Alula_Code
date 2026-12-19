@@ -8,9 +8,11 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/local_history.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -70,6 +72,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
+      await flushLocalHistory(tester, temp);
       await tester.runAsync(() => temp.delete(recursive: true));
     });
     late CommandService commands;
@@ -113,8 +116,8 @@ void main() {
 
     await commands.execute('view.search');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('使用正则表达式'));
-    await tester.tap(find.byTooltip('区分大小写'));
+    await tester.tap(find.byMaterialTooltip('使用正则表达式'));
+    await tester.tap(find.byMaterialTooltip('区分大小写'));
     await tester.tap(find.byKey(const ValueKey('search-path-filters')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -123,7 +126,7 @@ void main() {
         find.byKey(const ValueKey('search-exclude')), exclude);
     await tester.tap(
         find.byKey(const ValueKey('search-use-excludes-and-ignore-files')));
-    await tester.tap(find.byTooltip('上下文行数'));
+    await tester.tap(find.byMaterialTooltip('上下文行数'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 行'));
     await tester.pumpAndSettle();

@@ -11,9 +11,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
@@ -192,7 +193,7 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       } else {
         await tester
-            .tap(find.descendant(of: peek, matching: find.byTooltip('关闭诊断详情')));
+            .tap(find.descendant(of: peek, matching: find.byMaterialTooltip('关闭诊断详情')));
       }
       await tester.pumpAndSettle();
       expect(peek, findsNothing);
@@ -213,7 +214,7 @@ void main() {
     expect(warningDetail.code, warning.code);
     final old = warningDetail.onQuickFix!;
     await tester
-        .tap(find.descendant(of: peek, matching: find.byTooltip('快速修复')));
+        .tap(find.descendant(of: peek, matching: find.byMaterialTooltip('快速修复')));
     final choice = find.text("Rename to 'color'");
     await until(() => choice.evaluate().isNotEmpty, 'CSS fixes from details');
     await tester.pumpAndSettle();

@@ -9,9 +9,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -31,7 +32,7 @@ void main() {
       final label = folder ? '新建文件夹' : '新建文件';
       switch (test['target']) {
         case 'default':
-          await tester.tap(find.byTooltip(label));
+          await tester.tap(find.byMaterialTooltip(label));
         case 'keep':
           await fixture.openCreationMenu(fixture.keep.path, label);
         case 'selected':
@@ -105,7 +106,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     fixture.expectExplorerFocus();
-    await tester.tap(find.byTooltip('新建文件'));
+    await tester.tap(find.byMaterialTooltip('新建文件'));
     await tester.pumpAndSettle();
     await tester.enterText(fixture.field, 'after.txt');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

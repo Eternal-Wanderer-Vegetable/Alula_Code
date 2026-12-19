@@ -7,9 +7,11 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/local_history.dart';
+import 'helpers/material_tooltip.dart';
 
 import 'helpers/native_drag_drop.dart';
 
@@ -53,6 +55,7 @@ void main() {
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 100));
+      await flushLocalHistory(tester, temp);
       await tester.runAsync(() => _deleteDirectoryWithRetry(temp));
     });
   }
@@ -198,7 +201,7 @@ void main() {
 
   Finder activeSplit(String region) => find.descendant(
         of: find.byKey(ValueKey('editor-tab-strip-$region')),
-        matching: find.byTooltip('拆分编辑器'),
+        matching: find.byMaterialTooltip('拆分编辑器'),
       );
 
   Future<void> chooseGroupToolbar(

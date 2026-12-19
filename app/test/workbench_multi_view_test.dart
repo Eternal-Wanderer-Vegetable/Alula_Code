@@ -6,9 +6,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 Future<void> _deleteDirectoryWithRetry(Directory directory) async {
   for (var attempt = 0; attempt < 50; attempt++) {
@@ -62,13 +63,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(RustTextInputField), findsOneWidget);
 
-      await tester.tap(find.byTooltip('拆分编辑器').first);
+      await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
       await tester.pump(const Duration(milliseconds: 200));
       expect(
         find.byKey(const ValueKey('editor-tab-strip-editor-2')),
         findsOneWidget,
       );
-      expect(find.byTooltip('拆分编辑器'), findsOneWidget);
+      expect(find.byMaterialTooltip('拆分编辑器'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 300));
 
       final semantics = tester.ensureSemantics();
@@ -336,7 +337,7 @@ void main() {
     expect(editorView.inputWindow.text.length, lessThan(source.length));
     expect(editorView.inputWindow.document.resync().content, source);
 
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('large.txt').first);
     await tester.pump(const Duration(milliseconds: 300));
@@ -361,7 +362,7 @@ void main() {
       tailMarker,
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('下一个匹配').first);
+    await tester.tap(find.byMaterialTooltip('下一个匹配').first);
     await tester.pump();
 
     views = tester
@@ -448,7 +449,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.tap(find.text('main.rs').first);
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.byTooltip('拆分编辑器').first);
+    await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('main.rs').first);
     await tester.pump(const Duration(milliseconds: 300));

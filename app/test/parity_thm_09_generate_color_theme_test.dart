@@ -12,11 +12,12 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'helpers/local_history.dart';
 import 'helpers/native_drag_drop.dart';
 
 const _fixtureRoot = String.fromEnvironment(
@@ -108,6 +109,7 @@ void generateColorThemeTests({bool native = false}) {
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 550));
+      await flushLocalHistory(tester, root);
       await tester.runAsync(() => root.delete(recursive: true));
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();

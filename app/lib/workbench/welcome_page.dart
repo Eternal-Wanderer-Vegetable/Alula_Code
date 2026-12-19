@@ -3,7 +3,7 @@
 /// 欢迎标签页复用工作台命令、最近项目历史和内置引导。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'commands.dart';
 import 'recent_history_store.dart';

@@ -9,8 +9,9 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -292,9 +293,9 @@ void main() {
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await waitFor(find.textContaining('0 个匹配'));
         useRipgrep = true;
-        await tester.tap(find.byTooltip('使用正则表达式'));
+        await tester.tap(find.byMaterialTooltip('使用正则表达式'));
         await tester.pump();
-        await tester.tap(find.byTooltip('上下文行数'));
+        await tester.tap(find.byMaterialTooltip('上下文行数'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('1 行'));
         await tester.pumpAndSettle();

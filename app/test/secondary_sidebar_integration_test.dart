@@ -5,9 +5,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/secondary_sidebar_empty_state.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   late Directory temp;
@@ -67,7 +68,7 @@ void main() {
       await mountApp();
       expect(region, findsNothing,
           reason: 'secondary side bar defaults hidden');
-      expect(find.byTooltip('布局控制'), findsOneWidget);
+      expect(find.byMaterialTooltip('布局控制'), findsOneWidget);
 
       await openLayoutControls();
       expect(menuItem, findsOneWidget);

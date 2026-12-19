@@ -7,9 +7,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   late Directory temp;
@@ -82,7 +83,7 @@ void main() {
     expect(activityRegion, findsOneWidget);
     expect(tester.widget<ActivityBar>(find.byType(ActivityBar)).axis,
         Axis.vertical);
-    await tester.tap(find.byTooltip('搜索'));
+    await tester.tap(find.byMaterialTooltip('搜索'));
     await tester.pump();
 
     await selectActivityBarPosition('顶部(T)');

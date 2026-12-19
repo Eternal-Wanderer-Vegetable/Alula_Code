@@ -12,9 +12,10 @@ import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 import 'helpers/native_drag_drop.dart';
 
@@ -191,7 +192,7 @@ void main() {
     ]);
     await tester.pumpAndSettle();
     expect(_symbol('child'), findsOneWidget);
-    await tester.tap(find.byTooltip('折叠符号'));
+    await tester.tap(find.byMaterialTooltip('折叠符号'));
     await tester.pumpAndSettle();
     expect(_symbol('child'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('outline-sort')));
@@ -250,7 +251,7 @@ void main() {
     expect(_symbol('child'), findsNothing);
     expect(tester.getTopLeft(_symbol('alpha')).dy,
         lessThan(tester.getTopLeft(_symbol('zebra')).dy));
-    await tester.tap(find.byTooltip('展开符号'));
+    await tester.tap(find.byMaterialTooltip('展开符号'));
     await tester.pumpAndSettle();
     expect(_symbol('child'), findsOneWidget);
     expect(source.readAsStringSync(), startsWith('mod zebra'));

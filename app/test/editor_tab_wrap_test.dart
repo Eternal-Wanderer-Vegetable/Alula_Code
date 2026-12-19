@@ -10,9 +10,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   testWidgets(
@@ -143,7 +144,7 @@ void main() {
       expect(tabRows('editor', List.generate(9, (i) => i + 1)), hasLength(1));
 
       // The preference is global. Split, focus the new group, and fill it too.
-      await tester.tap(find.byTooltip('拆分编辑器').first);
+      await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
       await settle('split editor group');
       final secondGroup =
           find.byKey(const ValueKey('editor-tab-strip-editor-2'));
@@ -203,7 +204,7 @@ void main() {
       final secondRowRect = tester.getRect(secondRowTab);
       final splitAction = inGroup(
         'editor-2',
-        find.byTooltip('拆分编辑器'),
+        find.byMaterialTooltip('拆分编辑器'),
       );
       expect(secondRowRect.right,
           lessThanOrEqualTo(tester.getRect(splitAction).left));
@@ -503,7 +504,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('editor-tab-strip-editor')),
-          matching: find.byTooltip('拆分编辑器'),
+          matching: find.byMaterialTooltip('拆分编辑器'),
         ),
         findsOneWidget,
         reason: 'the separate rows share the existing editor toolbar',
@@ -663,7 +664,7 @@ void main() {
           findsNothing);
       expect(tabRows([1, 2, 3, 4, 5, 6]), hasLength(1));
 
-      await tester.tap(find.byTooltip('拆分编辑器').first);
+      await tester.tap(find.byMaterialTooltip('拆分编辑器').first);
       await settle('split editor group for pinned-row isolation');
       final secondStrip =
           find.byKey(const ValueKey('editor-tab-strip-editor-2'));

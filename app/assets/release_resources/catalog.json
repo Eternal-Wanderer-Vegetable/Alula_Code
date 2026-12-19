@@ -1944,7 +1944,7 @@
       "asset": "assets/editor/NOTICE.md",
       "group": "editor-font",
       "encoding": "text-lf",
-      "sha256": "862c459d9cea37acc26eb1afec7b598135a1fe4f3924f396e8fd0674ae62a36f"
+      "sha256": "4dfdc19ac93523d8615649d3b787aa9b472ea6301117bebb0168d4947ef28086"
     },
     {
       "asset": "assets/editor/line_gap.ttf",
@@ -2048,7 +2048,7 @@
   },
   "sdkFont": {
     "asset": "fonts/MaterialIcons-Regular.otf",
-    "frameworkVersion": "3.47.8",
+    "frameworkVersion": "3.50.3",
     "archive": "flutter_infra_release/flutter/fonts/3012db47f3130e62f7cc0beabff968a33cbec8d8/fonts.zip",
     "source": "materialicons-regular.otf",
     "sourceSha256": "d9865b671a09d683d13a863089d8825e0f61a37696ce5d7d448bc8023aa62453",

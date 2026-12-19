@@ -11,9 +11,10 @@ import 'package:alula_app/workbench/modal_editor.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/settings_json.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
@@ -80,7 +81,7 @@ void main() {
       query,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('下一个匹配'));
+    await tester.tap(find.byMaterialTooltip('下一个匹配'));
     await tester.pumpAndSettle();
     final match = fixture.editor.inputWindow.initialValue;
     expect(match.selection.textInside(match.text), query);
@@ -102,7 +103,7 @@ void main() {
       expect(fixture.editor.inputWindow.document.readOnly, isFalse);
       await fixture.edit('{"editor.tabSize": 3}\n');
       if (mode == 'some') {
-        await tester.tap(find.byTooltip('移回编辑器标签'));
+        await tester.tap(find.byMaterialTooltip('移回编辑器标签'));
         await tester.pumpAndSettle();
       }
       await open;
@@ -489,7 +490,7 @@ void main() {
     expect(fixture.editor.inputWindow.document.resync().content,
         text.replaceFirst('"o"', '"on"'));
     expect(find.text('设置诊断 (1)'), findsOneWidget);
-    await tester.tap(find.byTooltip('移回编辑器标签'));
+    await tester.tap(find.byMaterialTooltip('移回编辑器标签'));
     await tester.pumpAndSettle();
     await pending;
   });

@@ -34,7 +34,7 @@ import 'package:flutter/gestures.dart'
         PointerUpEvent,
         SerialTapGestureRecognizer,
         TapGestureRecognizer;
-import 'package:flutter/material.dart' hide LocalHistoryEntry;
+import 'package:material_ui/material_ui.dart' hide LocalHistoryEntry;
 import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, RenderBox, RenderEditable, RenderObject,
         RenderSliverList;
@@ -45,7 +45,7 @@ import 'package:flutter/services.dart';
 import 'package:intl4x/collation.dart';
 import 'package:path/path.dart' as p;
 import 'package:screen_retriever/screen_retriever.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 import '../bridge/alula_core.dart';
 import '../editor/bulk_edit_preview.dart';

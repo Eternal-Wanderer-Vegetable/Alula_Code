@@ -11,7 +11,7 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart' show kPrimaryButton, PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderEditable, RenderObject;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -301,12 +301,10 @@ void main() {
             reason: 'pointer-cancel must stop auto-scroll');
 
         final textField = tester.widget<TextField>(editor);
-        final currentController = textField.controller!;
-        final startOffset = currentController.selection.isValid
-            ? currentController.selection.extentOffset
-            : 0;
-        final focusPoint = _pointForOffset(tester, editor, startOffset);
+        // The previous drag can leave the caret outside the visible input.
+        // Start each independent gesture inside the current viewport.
         viewport = _editableRect(tester, editor);
+        final focusPoint = viewport.intersect(tester.getRect(fieldFinder)).center;
         gesture = await tester.startGesture(
           focusPoint,
           kind: PointerDeviceKind.mouse,
@@ -337,15 +335,9 @@ void main() {
         await gesture.up();
         await tester.pump();
 
-        final disposePoint = _pointForOffset(
-          tester,
-          editor,
-          currentController.selection.extentOffset.clamp(
-            0,
-            currentController.text.length,
-          ),
-        );
         viewport = _editableRect(tester, editor);
+        final disposePoint =
+            viewport.intersect(tester.getRect(fieldFinder)).center;
         final disposingGesture = await tester.startGesture(
           disposePoint,
           kind: PointerDeviceKind.mouse,

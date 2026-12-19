@@ -10,9 +10,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -438,7 +439,7 @@ void tokenScopeInspectorTests({bool native = false}) {
     _move(tester, text.indexOf('label') + 1);
     await _runInspector(tester);
     await _compare(tester, scenario('nestedMonokai'));
-    await tester.tap(find.byTooltip('Close token inspector'));
+    await tester.tap(find.byMaterialTooltip('Close token inspector'));
     await tester.pump();
     _move(tester, text.indexOf('outer') + 1);
     await tester.pump();

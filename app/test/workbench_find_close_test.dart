@@ -5,9 +5,10 @@ import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 Future<void> _pressChord(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -118,7 +119,7 @@ void main() {
       await tester.pump();
       await _pressChord(tester, LogicalKeyboardKey.keyF);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('关闭'));
+      await tester.tap(find.byMaterialTooltip('关闭'));
       await tester.pumpAndSettle();
       expect(findBar, findsNothing);
       expect(editorFocus.hasFocus, isTrue);

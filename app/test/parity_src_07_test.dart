@@ -8,9 +8,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -61,7 +62,7 @@ void main() {
       ));
       await commands.execute('view.search');
       await tester.pump();
-      await tester.tap(find.byTooltip('使用正则表达式'));
+      await tester.tap(find.byMaterialTooltip('使用正则表达式'));
       await tester.pump();
       await tester.enterText(find.byKey(const ValueKey('search-input')),
           fixture['query'] as String);

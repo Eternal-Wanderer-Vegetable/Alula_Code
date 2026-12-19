@@ -4,7 +4,7 @@ import 'package:alula_app/editor/rust_text_input_window.dart';
 import 'package:alula_app/editor/text_drag_drop.dart';
 import 'package:flutter/foundation.dart'
     show ChangeNotifier, Listenable, debugDefaultTargetPlatformOverride;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_clipboard/super_clipboard.dart' show DataReader;

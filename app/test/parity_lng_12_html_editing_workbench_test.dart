@@ -10,7 +10,7 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_colors.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -292,6 +292,8 @@ void main() {
         () => base64Encode(input.readAsBytesSync()) == base64Encode(savedBytes),
         'explicit save preserves the BOM and detected line endings');
     await tester.pumpWidget(const SizedBox.shrink());
+    // The highlight poll may still be pending after the server becomes idle.
+    await tester.pump(const Duration(milliseconds: 20));
     await until(
         () => core.lsp.workspaceStatus(root.path, html: true).state == 'idle',
         'pending editing requests and the HTML process are released');

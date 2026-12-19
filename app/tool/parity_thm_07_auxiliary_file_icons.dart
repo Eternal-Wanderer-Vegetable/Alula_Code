@@ -14,11 +14,11 @@ import 'package:alula_app/workbench/window_chrome_configuration.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path/path.dart' as p;
-import 'package:window_manager/window_manager.dart';
+import 'package:alula_app/workbench/desktop_window.dart';
 
 const _minimal = 'vs-minimal';
 const _name = 'Readme.MD';

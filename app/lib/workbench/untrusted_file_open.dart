@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const untrustedFilesSetting = 'security.workspace.trust.untrustedFiles';
 const workspaceTrustEnabledSetting = 'security.workspace.trust.enabled';

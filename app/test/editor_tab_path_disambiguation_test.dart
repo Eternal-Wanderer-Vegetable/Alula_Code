@@ -4,9 +4,10 @@ import 'package:alula_app/main.dart';
 import 'package:alula_app/workbench/layout_model.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 Future<void> _pressChord(
   WidgetTester tester,
@@ -248,7 +249,7 @@ edition = "2021"
       expect((secondGroup['docs']! as List).map((doc) => doc['id']), [10]);
       expect((editorGroup['docs']! as List).first['path'], targetPath);
       expect((secondGroup['docs']! as List).first['path'], targetPath);
-      expect(find.byTooltip('main.rs'), findsNWidgets(2));
+      expect(find.byMaterialTooltip('main.rs'), findsNWidgets(2));
       semantics.dispose();
     },
   );

@@ -8,8 +8,9 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
@@ -231,7 +232,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(commands.context['reference-list.hasHistory'], true);
       expect(commands.isEnabled('references-view.next'), false);
-      expect(find.byTooltip('重新查找'), findsOneWidget);
+      expect(find.byMaterialTooltip('重新查找'), findsOneWidget);
       await commands.execute('_references-view.showHistoryItem', arguments: 0);
       await tester.pumpAndSettle();
       expect(

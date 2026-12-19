@@ -12,9 +12,10 @@ import 'package:alula_app/workbench/panel_position.dart';
 import 'package:alula_app/workbench/secondary_sidebar_layout.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/sidebar_view_locations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 
 void main() {
   late Directory temp;
@@ -229,7 +230,7 @@ void main() {
           find.descendant(of: region, matching: search);
 
       await mountApp();
-      await tester.tap(find.byTooltip('搜索'));
+      await tester.tap(find.byMaterialTooltip('搜索'));
       await tester.pumpAndSettle();
       expect(owner(primary), findsOneWidget);
       await tester.enterText(search, 'survives the move 😀');
@@ -280,7 +281,7 @@ void main() {
       expect(owner(secondary), findsNothing);
       expect(find.descendant(of: panel, matching: find.text('Git Diff')),
           findsOneWidget);
-      await tester.tap(find.byTooltip('搜索'));
+      await tester.tap(find.byMaterialTooltip('搜索'));
       await tester.pumpAndSettle();
       expect(owner(primary), findsOneWidget);
       expect(tester.widget<TextField>(search).controller!.text, 'moving back');

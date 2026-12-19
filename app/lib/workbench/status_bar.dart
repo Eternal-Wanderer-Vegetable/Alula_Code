@@ -1,7 +1,7 @@
 /// 状态栏（docs/09 W1）：同步状态 / 详情 + 右侧语言服务信息 + 面板开关。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'workbench_colors.dart';
 import 'package:flutter/services.dart';

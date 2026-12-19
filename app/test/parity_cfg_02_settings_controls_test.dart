@@ -7,9 +7,10 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/settings_editor.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 Finder _key(String key) => find.byKey(ValueKey(key));
@@ -42,7 +43,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Manage'));
+    await tester.tap(find.byMaterialTooltip('Manage'));
     await tester.pumpAndSettle();
     await tester.tap(_key('activity-bar-manage-settings'));
     await tester.pumpAndSettle();

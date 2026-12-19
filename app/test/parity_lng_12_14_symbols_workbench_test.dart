@@ -10,9 +10,10 @@ import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:alula_app/workbench/workspace_trust.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/material_tooltip.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
@@ -139,12 +140,12 @@ void main() {
       if (ext == 'json') {
         expect(row('outer'), findsOneWidget);
         final collapse =
-            find.descendant(of: outline, matching: find.byTooltip('折叠符号'));
+            find.descendant(of: outline, matching: find.byMaterialTooltip('折叠符号'));
         await tester.tap(collapse.first);
         await tester.pump();
         expect(row(original), findsNothing);
         await tester.tap(find
-            .descendant(of: outline, matching: find.byTooltip('展开符号'))
+            .descendant(of: outline, matching: find.byMaterialTooltip('展开符号'))
             .first);
         await tester.pump();
         expect(row(original), findsOneWidget);

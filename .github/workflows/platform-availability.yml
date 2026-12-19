@@ -32,10 +32,10 @@ jobs:
       - name: Install Linux desktop build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev xvfb xdotool x11-xkb-utils weston dbus python3-gi
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev libmpv-dev xvfb xdotool x11-xkb-utils weston dbus python3-gi
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.8
+          flutter-version: 3.50.3
           channel: stable
           cache: true
       - name: Build Rust core
@@ -201,7 +201,7 @@ jobs:
           cygpath -wa "$tools_dir" >> "$GITHUB_PATH"
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.8
+          flutter-version: 3.50.3
           channel: stable
           cache: true
       - name: Build Rust core
@@ -758,6 +758,9 @@ jobs:
               $metadata | ConvertTo-Json -Depth 4 | Set-Content -Path $metadataPath -Encoding UTF8
             }
           }
+      - name: Verify engine window binding and close interception
+        working-directory: app
+        run: flutter test --no-pub -d windows --reporter expanded integration_test/desktop_window_test.dart
       - name: Run P03.7 Windows desktop interaction suite
         id: windows_p037
         shell: pwsh
@@ -872,7 +875,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.8
+          flutter-version: 3.50.3
           channel: stable
           cache: true
       - name: Build Rust core
