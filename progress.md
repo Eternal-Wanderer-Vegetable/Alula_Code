@@ -5,6 +5,13 @@
 
 ## Current State（当前状态，2026-12-19 更新）
 
+### Alula Code 0.4.0 Preview
+
+- #608 和 #609 分别更新 flutter_svg 2.6.0 和 markdown 7.4.0。更新后的清单通过 `flutter pub get --enforce-lockfile`、静态分析与 Markdown、SVG 等 41 项专项测试。
+- 迁移后的 Windows 本地分组复测覆盖 526 个 Flutter 测试文件，合计 3,370 项通过、13 项跳过。首次全量中的 CSS 快速修复用例在弹窗动画结束前断言，补充等待和关闭断言后重跑全部 16 个语言服务测试文件通过。Rust 符号定位取消用例首轮失败，单独及完整工作区重跑均通过。
+- 合并全部依赖的 0.4.0 候选树再次完整执行 `bash init.sh`，Rust 281 项通过、31 项忽略，Clippy 和核心库构建通过，Flutter 526 个文件共 3,370 项通过、13 项跳过。PHP 进程数量断言在并发运行时曾失败，最终全量运行将该文件与 Git 状态测试分别串行执行。格式与 Flutter 静态分析通过。
+- 应用版本 0.4.0。发布说明、平台包及验证限制见 `docs/releases/v0.4.0-preview.md`。发布结果以 GitHub 上对应标签及 Release 工作流为准。
+
 ### 0.4.0 Preview 准备 · Flutter 3.50.3 与桌面窗口迁移
 
 - 合入 #602–607 后，在 #334 同步 Flutter 3.50.3、Dart 3.14.3 和 window_manager 0.7.2。切换到独立的 Material 库，更新三平台窗口绑定、构建依赖、离线字体目录和声明。主窗口与辅助窗口按引擎绑定，Windows 原生关闭请求进入工作台的确认流程。

@@ -4,7 +4,7 @@ Last Updated: 2026-12-19
 
 ## Current Objective
 
-0.4.0 Preview 发布准备。#601 已合入，#602–607 已合入。#334 将桌面工作台迁移到 Flutter 3.50.3、Dart 3.14.3 和 window_manager 0.7.2。随后核对 #608、#609 和最终 main 的版本及 CI，再按 docs/releases/README.md 发布预览版。
+0.4.0 Preview 发布。已集成 #334 与 #602–609。工作台使用 Flutter 3.50.3、Dart 3.14.3 和 window_manager 0.7.2，应用版本为 0.4.0。复测记录见 progress.md，发布说明见 docs/releases/v0.4.0-preview.md。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P06、P07 前置及 G-P08 保持原状态。#564 跟踪三平台实机、故障�
 
 ## Files and Next Session
 
-- 先核对远端 main、开放的 Dependabot PR 和预览标签。使用 Flutter 3.50.3，运行 Flutter 测试前构建 Rust 核心并安装固定版语言服务。
+- 先核对远端 main 与 v0.4.0-preview 的 Release 工作流、五个归档及 SHA256SUMS.txt。使用 Flutter 3.50.3，运行 Flutter 测试前构建 Rust 核心并安装固定版语言服务。
 - 窗口适配见 `app/lib/workbench/desktop_window.dart`、各平台 runner 和 `app/integration_test/desktop_window_test.dart`。Windows x64 原生关闭测试通过。验证预览包时分别查看 Release 和平台测试记录。
 - P08 仍为 feat-030 in-progress，保持 #564 的验收边界。
 
