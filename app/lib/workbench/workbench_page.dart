@@ -107,6 +107,7 @@ import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
 import '../git/git_installation.dart';
 import '../git/git_output.dart';
+import '../git/git_repositories.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_diff_commands.dart';
@@ -1369,6 +1370,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _primaryGitEnabled = true;
   String? _gitWarning;
   GitCli? _git;
+  GitScanPlan? _gitScanPlan;
+  GitRepositories _gitRepositories = const GitRepositories.empty();
+  String? _gitActivePath;
+  String? _gitPendingRoot;
+  final _gitDrafts = <String, TextEditingValue>{};
   bool _gitReady = false;
 
   void _setGitReady(bool value) {
@@ -6369,6 +6375,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncCommandContext() {
+    _syncGitActiveFile();
     if (_npmTree.visible && !_disposing) _checkNpmBuffers();
     if (_smartSelection?.current() == false) _smartSelection = null;
     _scheduleLanguageDetection(_active);
@@ -20630,6 +20637,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitDiscovery?.invalidate();
     _gitInstallation = null;
     _git = null;
+    _gitScanPlan = null;
+    _gitRepositories = const GitRepositories.empty();
+    _gitWorktreeRoot = null;
+    _gitDrafts.clear();
+    _commitMessage.clear();
     _setGitReady(false);
     _gitEntries = [];
     _gitError = null;
@@ -20666,13 +20678,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _createPrimaryWorkspaceServices() {
     final root = _workspaceRoot;
     final core = _core;
-    if (root == null ||
-        core == null ||
-        _unavailableWorkspaceRoots.contains(root)) {
-      return;
-    }
+    if (root == null || core == null) return;
     _configureGit();
-    _git = _timelineGitForDirectory(root);
     unawaited(_refreshGit());
   }
 
@@ -20683,6 +20690,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!changed) return;
     if (path != _workspaceRoot) {
       if (!available) _resetWorkspaceSearch();
+      _updateGitSettings();
       return;
     }
     if (available) {
@@ -20691,6 +20699,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (widget.autoLsp) unawaited(_startLsp());
     } else {
       _resetPrimaryWorkspaceServices();
+      if (_workspaceRoots.paths.length > 1) _createPrimaryWorkspaceServices();
       _resourceTimer?.cancel();
       _resourceTimer = null;
       _resourceStatus = null;
@@ -46075,16 +46084,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       settings.configuration.forResource().getValue('git.path'),
       settings.workspaceTrusted ? const [] : _workspaceRoots.paths.toList(),
     );
-    final enabled = _gitEnabled(_workspaceRoot);
+    final nextPlan = GitScanPlan.from(settings.configuration,
+        unavailable: _unavailableWorkspaceRoots);
+    final scanChanged = _gitScanPlan?.identity != nextPlan.identity;
+    _gitScanPlan = nextPlan;
+    final enabled = nextPlan.firstFolder != null || _gitEnabled(_workspaceRoot);
     final toggled = enabled != _primaryGitEnabled;
     _primaryGitEnabled = enabled;
     _commands.context.setValues({'gitOutputEnabled': enabled});
     if (toggled) discovery.invalidate();
-    return changed || toggled;
+    return changed || toggled || scanChanged;
   }
 
   void _retireGitCommands() {
     _gitRefreshGeneration++;
+    _gitPendingRoot = null;
     if (!_disposing) _gitOutput.detach();
     _gitRefreshCommands?.close();
     _gitRefreshCommands = null;
@@ -46103,7 +46117,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitError = null;
     _setGitReady(false);
     _retireGitCommands();
-    if (_git != null) _git = _timelineGitForDirectory(_workspaceRoot!);
+    _git = null;
+    _gitRepositories = const GitRepositories.empty();
     unawaited(_refreshGit());
   }
 
@@ -46147,25 +46162,65 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _refreshGit({bool reportFailure = false}) async {
-    final git = _git;
-    if (_closingWorkbenchWindow ||
-        _disposing ||
-        _core == null ||
-        (git == null && _workspaceRoot != null)) {
+  void _syncGitActiveFile() {
+    if (_disposing || _closingWorkbenchWindow || _core == null) return;
+    final path = _active?.path;
+    if (_gitActivePath == path) return;
+    _gitActivePath = path;
+    if (_gitScanPlan == null && _workspaceRoot != null) return;
+    // A direct child cannot introduce a deeper worktree. Keep a pending
+    // status query alive while opening/editing a file in that same root.
+    final known = _gitPendingRoot ?? _gitWorktreeRoot;
+    if (path != null && known != null &&
+        (_gitRefreshCommands == null || _gitPendingRoot != null) &&
+        p.equals(p.dirname(path), known)) {
       return;
     }
+    // Avoid starting native IO in the middle of a command-context update.
+    final generation = _gitRefreshGeneration;
+    scheduleMicrotask(() {
+      if (mounted && !_disposing && _gitActivePath == path &&
+          generation == _gitRefreshGeneration) {
+        unawaited(_refreshGit());
+      }
+    });
+  }
+
+  void _publishGitRepositories(GitRepositories repositories, GitCli? selected) {
+    final previous = _gitWorktreeRoot;
+    final root = selected?.root;
+    if (previous != root) {
+      if (previous != null && _commitMessage.text.isNotEmpty) {
+        _gitDrafts[previous] = _commitMessage.value;
+      }
+      _commitMessage.value = _gitDrafts.remove(root) ?? TextEditingValue.empty;
+      _gitDiffGeneration++;
+      _gitDiff = '';
+      _gitDiffPath = '';
+    }
+    _gitDrafts.removeWhere((path, _) => !repositories.roots.contains(path));
+    _gitRepositories = repositories;
+    _gitWorktreeRoot = root;
+    _git = selected;
+  }
+
+  Future<void> _refreshGit({bool reportFailure = false}) async {
+    if (_closingWorkbenchWindow || _disposing || _core == null) return;
+    if (_gitScanPlan == null) _configureGit();
+    final plan = _gitScanPlan!;
+    final active = _gitActivePath = _active?.path;
+    var git = _git;
     if (reportFailure) _gitDiscovery?.invalidate();
     _gitRefreshCommands?.close();
     final commands = _gitRefreshCommands = AlulaGitRunner(_core!);
+    _gitPendingRoot = null;
     final generation = ++_gitRefreshGeneration;
     bool current() => mounted &&
         !_disposing &&
-        identical(_git, git) &&
         generation == _gitRefreshGeneration;
     final wasReady = _gitReady;
     try {
-      final tool = await _resolveGit(git?.root);
+      final tool = await _resolveGit(plan.firstFolder ?? _workspaceRoot);
       if (!current() || tool.status == 'cancelled') return;
       _gitInstallation = tool;
       if (tool.status == 'legacy' || tool.status == 'windowsWarning') {
@@ -46179,36 +46234,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         }
       }
-      final query = git == null
-          ? null
-          : GitCli(
-              root: git.root,
-              commands: commands,
-              output: _gitOutput,
-              resolveInstallation: () async => tool,
-            );
-      String? worktreeRoot;
-      if (tool.path != null && git != null &&
-          (reportFailure || await git.mayHaveWorktree())) {
-        if (!current()) return;
-        worktreeRoot = await query!.worktreeRoot();
-      }
+      GitCli reader(String root) => GitCli(
+            root: root,
+            commands: commands,
+            output: _gitOutput,
+            resolveInstallation: () async => tool,
+          );
+      final repositories = tool.path == null
+          ? const GitRepositories.empty()
+          : await plan.discover(commands, activeFile: active, query: reader);
       if (!current()) return;
-      if (git == null || worktreeRoot == null) {
+      final selected = repositories.selected;
+      if (selected == null) {
         setState(() {
+          _publishGitRepositories(repositories, null);
           _setGitReady(false);
-          _gitError = tool.path == null ? tool.message : null;
+          _gitError = tool.path == null
+              ? tool.message
+              : repositories.truncated ? '仓库扫描已达上限' : null;
           _gitEntries = [];
         });
         return;
       }
-      final branch = await query!.currentBranch();
+      if (git?.root != selected) git = _timelineGitForDirectory(selected);
+      _gitPendingRoot = selected;
+      final query = reader(selected);
+      final branch = await query.currentBranch();
       if (!current()) return;
       final entries = await query.status();
       if (!current()) return;
       setState(() {
+        _publishGitRepositories(repositories, git);
         _setGitReady(true);
-        _gitWorktreeRoot = worktreeRoot;
         _gitBranch = branch;
         _gitEntries = entries;
         _gitError = null;
@@ -46229,6 +46286,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       commands.close();
       if (current()) {
         _gitRefreshCommands = null;
+        _gitPendingRoot = null;
         _invalidateSearchChanges();
       }
     }
@@ -47475,7 +47533,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } finally {
       _closingWorkbenchWindow = false;
       if (gitRetired && !nativeCloseRequested && mounted && !_disposing) {
-        if (_git != null) _git = _timelineGitForDirectory(_workspaceRoot!);
+        if (_git != null) _git = _timelineGitForDirectory(_git!.root);
         unawaited(_refreshGit());
       }
       if (hiddenForClose && !nativeCloseRequested && mounted && !_disposing) {
@@ -50467,6 +50525,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     style:
                         TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                 const Spacer(),
+                Tooltip(
+                  key: const ValueKey('git-repository-roots'),
+                  message: [
+                    if (_gitRepositories.truncated) '仓库扫描已达上限',
+                    for (final root in _gitRepositories.roots)
+                      root == _gitWorktreeRoot ? '✓ $root' : root,
+                  ].join('\n'),
+                  child: Text(
+                    '${_gitRepositories.roots.length}${_gitRepositories.truncated ? '+' : ''}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                ),
+                const SizedBox(width: 4),
                 Icon(Icons.call_split, size: 13, color: Colors.grey.shade500),
                 const SizedBox(width: 4),
                 Flexible(
@@ -50547,7 +50618,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         style: TextStyle(
                             color: Colors.grey.shade500, fontSize: 12)))
                 : GitChangesList(
-                    key: ValueKey('git-changes-$_workspaceRoot'),
+                    key: ValueKey('git-changes-$_gitWorktreeRoot'),
                     entries: _gitEntries,
                     onOpen: _showGitDiff,
                     onStage: _gitStage,

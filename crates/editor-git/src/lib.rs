@@ -1,8 +1,10 @@
 //! On-demand discovery of the system Git executable, independent of the editor UI.
 mod diagnostic;
 mod runner;
+mod scan;
 pub use diagnostic::{diagnose, stdout_preview, Diagnostic};
 pub use runner::{execute, Execution, Failure, Invocation};
+pub use scan::{scan, ScanFolder, ScanOptions, ScanResult};
 
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};

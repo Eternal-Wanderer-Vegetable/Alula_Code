@@ -77,6 +77,29 @@ class AlulaGitRunner {
     _active.clear();
   }
 
+  /// Directory enumeration shares the refresh lifetime but never consumes
+  /// a process slot. Closing this owner also cancels a queued scan.
+  Future<Map<String, Object?>> scan(Map<String, Object?> options) async {
+    if (_closed) throw const GitRunFailure('cancelled');
+    final raw = _ffi.gitProbe('{"action":"begin"}');
+    _check(raw);
+    final ticket = (jsonDecode(raw) as Map)['ticket'] as int;
+    _active.add(ticket);
+    try {
+      final reply = await _runGitProbe(jsonEncode({
+        'action': 'scan',
+        'ticket': ticket,
+        'options': options,
+      }));
+      if (!_active.contains(ticket) || reply['status'] != 'done') {
+        throw const GitRunFailure('cancelled');
+      }
+      return reply['result'] as Map<String, Object?>;
+    } finally {
+      if (_active.remove(ticket)) _retire(ticket);
+    }
+  }
+
   Future<GitExecution> execute(
     String executable,
     String root,

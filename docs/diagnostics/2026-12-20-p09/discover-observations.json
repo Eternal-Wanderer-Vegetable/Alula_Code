@@ -1,0 +1,215 @@
+{
+  "issue": 614,
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "ownerQueryOrder": [
+    "parent 👨‍💻/opened/src/nested/sample.txt (plain/src/deep/sample.txt in unowned)",
+    "right/sample.txt",
+    "alias/sample.txt"
+  ],
+  "codeOss": {
+    "depth1": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "parent 👨‍💻",
+          "parent 👨‍💻/opened/one",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻",
+          "right",
+          null
+        ]
+      },
+      "focused": {
+        "roots": [
+          "parent 👨‍💻",
+          "parent 👨‍💻/opened/one",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻",
+          "right",
+          null
+        ]
+      }
+    },
+    "depth2": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "parent 👨‍💻",
+          "parent 👨‍💻/opened/one",
+          "parent 👨‍💻/opened/src/nested",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻/opened/src/nested",
+          "right",
+          null
+        ]
+      },
+      "focused": {
+        "roots": [
+          "parent 👨‍💻",
+          "parent 👨‍💻/opened/one",
+          "parent 👨‍💻/opened/src/nested",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻/opened/src/nested",
+          "right",
+          null
+        ]
+      }
+    },
+    "explicit": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "parent 👨‍💻",
+          "parent 👨‍💻/opened/modules/extra",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻",
+          "right",
+          null
+        ]
+      },
+      "focused": {
+        "roots": [
+          "parent 👨‍💻",
+          "parent 👨‍💻/opened/modules/extra",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻",
+          "right",
+          null
+        ]
+      }
+    },
+    "editors": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "parent 👨‍💻",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻",
+          "right",
+          null
+        ]
+      },
+      "focused": {
+        "roots": [
+          "parent 👨‍💻",
+          "right"
+        ],
+        "owners": [
+          "parent 👨‍💻",
+          "right",
+          null
+        ]
+      }
+    },
+    "unowned": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "right"
+        ],
+        "owners": [
+          null,
+          "right",
+          null
+        ]
+      },
+      "focused": {
+        "roots": [
+          "plain/src/deep",
+          "right"
+        ],
+        "owners": [
+          "plain/src/deep",
+          "right",
+          null
+        ]
+      }
+    }
+  },
+  "alula": {
+    "abi": 121,
+    "entry": "WorkbenchPage via onCommandServiceReady",
+    "rootsInOrderSelectedFirst": {
+      "depth1": [
+        "parent 👨‍💻",
+        "right",
+        "parent 👨‍💻/opened/one"
+      ],
+      "depth2": [
+        "parent 👨‍💻",
+        "right",
+        "parent 👨‍💻/opened/one",
+        "parent 👨‍💻/opened/src/nested"
+      ],
+      "explicit": [
+        "parent 👨‍💻",
+        "right",
+        "parent 👨‍💻/opened/modules/extra"
+      ],
+      "removed": [
+        "right"
+      ]
+    },
+    "localCapture": "alula-git-discovery.png",
+    "sha256": "a01d15e07ddb6ef57cc316902c5205e2bb02f4feb8cf03e1e8b6f853f983d2a9",
+    "unchanged": {
+      "manifestSha256": "0b06cb9a97400681ffaadf46c5a552c21e047ef23bcb4509f2f64e3363b5f718",
+      "sampleCount": 6,
+      "sampleSha256": "d64c02b36075ea65465b1daf30bfdc3e6c9c42dc3e918fa9ff6e1fdd5907d0f0"
+    }
+  },
+  "emptyRelease": {
+    "appSoSha256": "59D6C94209118F7386B295B18F8E184B2673CCC406EC0122FCAF63CC84E9E459",
+    "coreSha256": "450B9A745E676080C058844C8E4E4FB8910375500B583035E610C6937C05BEA1",
+    "intervalSeconds": 1,
+    "peakPrivateMiB": 234.5,
+    "steadyPrivateMiB": 221.5,
+    "privateBytes": [
+      385024,
+      244498432,
+      245870592,
+      245870592,
+      237682688,
+      235393024,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232218624,
+      232742912,
+      232742912
+    ]
+  }
+}

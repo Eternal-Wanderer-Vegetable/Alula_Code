@@ -69,7 +69,15 @@ String gitDisplayName(String path) {
   return name;
 }
 
-const _reads = {'status', 'rev-parse', 'log', 'cat-file', 'diff', 'grep'};
+const _reads = {
+  'status',
+  'symbolic-ref',
+  'rev-parse',
+  'log',
+  'cat-file',
+  'diff',
+  'grep'
+};
 const _commands = {
   ..._reads,
   'commit',
