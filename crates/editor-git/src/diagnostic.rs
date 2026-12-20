@@ -25,12 +25,20 @@ pub fn diagnose(stderr: &[u8], code: i32) -> Option<Diagnostic> {
         return None;
     }
     let text = String::from_utf8_lossy(stderr).to_ascii_lowercase();
+    // A file name or hook message containing these words is not an
+    // ownership refusal. Only Git's fatal diagnostic may offer a grant.
+    if code == 128
+        && text
+            .lines()
+            .any(|line| line.starts_with("fatal: detected dubious ownership in repository at "))
+    {
+        return Some(Diagnostic::UnsafeRepository);
+    }
     for (pattern, kind) in [
         ("index.lock", Diagnostic::IndexLocked),
         ("author identity unknown", Diagnostic::IdentityMissing),
         ("auto-detect email", Diagnostic::IdentityMissing),
         ("not a git repository", Diagnostic::NotRepository),
-        ("dubious ownership", Diagnostic::UnsafeRepository),
         ("authentication failed", Diagnostic::Authentication),
         ("could not read username", Diagnostic::Authentication),
         ("permission denied", Diagnostic::Permission),
@@ -119,6 +127,17 @@ mod tests {
         assert_eq!(
             diagnose(b"unable to create C:/CANARY/index.lock", 128),
             Some(Diagnostic::IndexLocked)
+        );
+        assert_eq!(
+            diagnose(
+                b"fatal: detected dubious ownership in repository at '/index.lock'",
+                128
+            ),
+            Some(Diagnostic::UnsafeRepository)
+        );
+        assert_eq!(
+            diagnose(b"fatal: bad path 'dubious ownership'", 128),
+            Some(Diagnostic::Other)
         );
         assert_eq!(diagnose(b"", 0), None);
     }

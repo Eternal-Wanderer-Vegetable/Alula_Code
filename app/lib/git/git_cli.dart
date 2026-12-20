@@ -41,7 +41,9 @@ Future<ProcessResult> processRunnerUtf8(
 }
 
 class GitError implements Exception {
-  GitError(this.message);
+  GitError(this.message, {this.diagnostic});
+
+  final String? diagnostic;
 
   final String message;
 
@@ -133,11 +135,11 @@ class GitCli {
         op?.complete(result.exitCode, allowed: ok);
       }
       if (!ok) {
-        final reason = customRunner == null
-            ? result.stderr as String
-            : gitDiagnostic(null);
+        final diagnostic =
+            customRunner == null ? result.stderr as String? : null;
         throw GitError(
-            'git ${op?.command ?? args.first} (exit ${result.exitCode}) · $reason');
+            'git ${op?.command ?? args.first} (exit ${result.exitCode}) · ${gitDiagnostic(diagnostic)}',
+            diagnostic: diagnostic);
       }
       return result;
     } catch (error) {
@@ -166,8 +168,9 @@ class GitCli {
         diagnostic: result.diagnostic,
         stdoutPreview: result.stdoutPreview,
         allowed: result.exitCode == allowedExitCode);
-    return ProcessResult(result.pid, result.exitCode, result.stdout,
-        gitDiagnostic(result.diagnostic));
+    // Only the redacted diagnostic code crosses the native boundary.
+    return ProcessResult(
+        result.pid, result.exitCode, result.stdout, result.diagnostic);
   }
 
   /// 是否在 Git 工作树内。
@@ -206,14 +209,25 @@ class GitCli {
   }
 
   /// The worktree root even when commands are run from an opened subfolder.
-  Future<String?> worktreeRoot() async {
+  Future<String?> worktreeRoot({bool reportUnsafe = false}) async {
     try {
       final result = await _git(['rev-parse', '--show-toplevel']);
       final path = (result.stdout as String).trimRight();
       return path.isEmpty ? null : p.normalize(path);
-    } on GitError {
+    } on GitError catch (e) {
+      if (reportUnsafe && e.diagnostic == 'unsafeRepository') rethrow;
       return null;
     }
+  }
+
+  Future<void> addSafeDirectory() async {
+    await _git([
+      'config',
+      '--global',
+      '--add',
+      'safe.directory',
+      Platform.isWindows ? root.replaceAll(r'\', '/') : root,
+    ]);
   }
 
   /// 当前分支名（ detached HEAD 返回 'HEAD'）。

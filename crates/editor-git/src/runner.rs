@@ -60,6 +60,33 @@ fn drain(mut stream: impl Read, limit: usize, overflow: &AtomicBool) -> io::Resu
     }
 }
 
+// This is the only configuration write exposed by the runner. Never take
+// a suggested command or a path from stderr, or permit wildcard grants.
+fn exact_directory_grant(request: &Invocation) -> bool {
+    let args = &request.args;
+    if args.len() != 5 || args[..4] != ["config", "--global", "--add", "safe.directory"] {
+        return false;
+    }
+    let Some(root) = crate::scan::physical(&request.root) else {
+        return false;
+    };
+    let Some(path) = root.to_str() else {
+        return false;
+    };
+    let expected = if cfg!(windows) {
+        path.replace('\\', "/")
+    } else {
+        path.to_owned()
+    };
+    expected == args[4]
+        && !expected.contains('*')
+        && !expected.chars().any(char::is_control)
+        && root
+            .join(".git")
+            .symlink_metadata()
+            .is_ok_and(|m| m.is_file() || m.is_dir())
+}
+
 pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution, Failure> {
     let args = &request.args;
     let name = args
@@ -73,6 +100,7 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
             false
         }
+        "config" if exact_directory_grant(&request) => true,
         "add" | "reset" | "commit" => true,
         _ => return Err(Failure::Invalid),
     };
@@ -103,6 +131,10 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    if args.as_slice() == ["rev-parse", "--show-toplevel"] {
+        // Keep the ownership diagnostic stable on localized installations.
+        command.env("LC_ALL", "C").env("LANGUAGE", "C");
+    }
     if !write {
         command.env("GIT_OPTIONAL_LOCKS", "0");
     }
@@ -176,5 +208,44 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
             }
         }
         thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn config_is_limited_to_the_selected_physical_worktree() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("parent 😀");
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        let root = crate::scan::physical(&root).unwrap();
+        let path = root.to_str().unwrap().replace('\\', "/");
+        let mut req = Invocation {
+            executable: root.join("unused.exe"),
+            root,
+            timeout_ms: 1000,
+            args: ["config", "--global", "--add", "safe.directory", &path]
+                .map(String::from)
+                .to_vec(),
+        };
+        assert!(exact_directory_grant(&req));
+        for value in [
+            "*",
+            "",
+            &format!("{path}/*"),
+            &format!("{path}/.."),
+            &format!("{path}/other"),
+        ] {
+            req.args[4] = value.to_owned();
+            assert!(!exact_directory_grant(&req));
+        }
+        req.args[4] = path;
+        req.args[3] = "core.hooksPath".into();
+        assert!(!exact_directory_grant(&req));
+        req.args[3] = "safe.directory".into();
+        req.args.push("--system".into());
+        assert!(!exact_directory_grant(&req));
     }
 }

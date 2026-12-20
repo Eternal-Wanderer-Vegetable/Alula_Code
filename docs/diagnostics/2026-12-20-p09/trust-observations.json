@@ -1,0 +1,468 @@
+{
+  "issue": 615,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssExtensionTests": {
+    "cancel": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      },
+      "cancelled": {
+        "roots": [],
+        "config": null
+      }
+    },
+    "accept": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      },
+      "accepted": {
+        "roots": [
+          "parent 👨‍💻"
+        ],
+        "config": null
+      }
+    },
+    "always": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "parent 👨‍💻"
+        ],
+        "config": null
+      }
+    },
+    "never": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      }
+    },
+    "pick": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      },
+      "accepted": {
+        "roots": [
+          "parent 👨‍💻"
+        ],
+        "config": null
+      }
+    },
+    "unsafe": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      },
+      "cancelled": {
+        "roots": [],
+        "config": null
+      },
+      "accepted": {
+        "roots": [
+          "alpha"
+        ],
+        "config": "[safe]\n\tdirectory = <temp>/alpha\n"
+      }
+    }
+  },
+  "codeOssPersistentWindow": {
+    "accept": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      },
+      "accepted": {
+        "roots": [
+          "parent 👨‍💻"
+        ],
+        "config": null
+      }
+    },
+    "reopen": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "parent 👨‍💻"
+        ],
+        "config": null
+      }
+    },
+    "nested": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      }
+    },
+    "reopenNever": {
+      "state": "initialized",
+      "initial": {
+        "roots": [
+          "parent 👨‍💻"
+        ],
+        "config": null
+      }
+    },
+    "afterCancelFreshProfile": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      }
+    },
+    "inconclusiveNeverPick": {
+      "state": "initialized",
+      "initial": {
+        "roots": [],
+        "config": null
+      },
+      "accepted": {
+        "roots": [],
+        "config": null
+      }
+    }
+  },
+  "persistentInitialScansInRunOrder": [
+    "repositories (0), closed repositories (0), parent repositories (1), unsafe repositories (0)",
+    "repositories (1), closed repositories (0), parent repositories (0), unsafe repositories (0)",
+    "repositories (0), closed repositories (0), parent repositories (1), unsafe repositories (0)",
+    "repositories (1), closed repositories (0), parent repositories (0), unsafe repositories (0)"
+  ],
+  "alulaReleaseWorkbench": {
+    "before": {
+      "parents": 1,
+      "unsafe": 2,
+      "roots": [],
+      "config": null,
+      "workspaceTrust": false,
+      "parentMemory": false
+    },
+    "afterCancel": {
+      "parents": 1,
+      "unsafe": 2,
+      "roots": [],
+      "config": null,
+      "workspaceTrust": false,
+      "parentMemory": false
+    },
+    "afterParent": {
+      "parents": 0,
+      "unsafe": 2,
+      "roots": [
+        "✓ <temp>/parent 👨‍💻"
+      ],
+      "config": null,
+      "workspaceTrust": false,
+      "parentMemory": true
+    },
+    "afterAlpha": {
+      "parents": 0,
+      "unsafe": 1,
+      "roots": [
+        "✓ <temp>/parent 👨‍💻",
+        "<temp>/alpha"
+      ],
+      "config": "[safe]\n\tdirectory = <temp>/alpha\n",
+      "workspaceTrust": false,
+      "parentMemory": true
+    },
+    "reopened": {
+      "parents": 0,
+      "unsafe": 1,
+      "roots": [
+        "✓ <temp>/parent 👨‍💻",
+        "<temp>/alpha"
+      ],
+      "config": "[safe]\n\tdirectory = <temp>/alpha\n",
+      "workspaceTrust": false,
+      "parentMemory": true
+    }
+  },
+  "freshSettings": {
+    "always": {
+      "parents": 0,
+      "unsafe": 2,
+      "roots": [
+        "✓ <temp>/parent 👨‍💻"
+      ],
+      "config": null,
+      "workspaceTrust": false,
+      "parentMemory": false
+    },
+    "prompt": {
+      "parents": 1,
+      "unsafe": 2,
+      "roots": [],
+      "config": null,
+      "workspaceTrust": false,
+      "parentMemory": false
+    },
+    "never": {
+      "parents": 1,
+      "unsafe": 2,
+      "roots": [],
+      "config": null,
+      "workspaceTrust": false,
+      "parentMemory": false
+    }
+  },
+  "gitCommandsInOrder": [
+    "Some(\"app\") [\"--version\"]",
+    "Some(\"parent 👨‍💻\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"alpha\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"beta\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"app\") [\"--version\"]",
+    "Some(\"parent 👨‍💻\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"alpha\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"beta\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"parent 👨‍💻\") [\"symbolic-ref\", \"--quiet\", \"--short\", \"HEAD\"]",
+    "Some(\"parent 👨‍💻\") [\"--no-optional-locks\", \"status\", \"--porcelain\", \"-z\"]",
+    "Some(\"alpha\") [\"config\", \"--global\", \"--add\", \"safe.directory\", \"<temp>/alpha\"]",
+    "Some(\"app\") [\"--version\"]",
+    "Some(\"parent 👨‍💻\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"alpha\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"beta\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"parent 👨‍💻\") [\"symbolic-ref\", \"--quiet\", \"--short\", \"HEAD\"]",
+    "Some(\"parent 👨‍💻\") [\"--no-optional-locks\", \"status\", \"--porcelain\", \"-z\"]",
+    "Some(\"app\") [\"--version\"]",
+    "Some(\"parent 👨‍💻\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"alpha\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"beta\") [\"rev-parse\", \"--show-toplevel\"]",
+    "Some(\"parent 👨‍💻\") [\"symbolic-ref\", \"--quiet\", \"--short\", \"HEAD\"]",
+    "Some(\"parent 👨‍💻\") [\"--no-optional-locks\", \"status\", \"--porcelain\", \"-z\"]"
+  ],
+  "sha256": {
+    "manifestSettingsAndThreeSamplesUnchanged": [
+      "51965EDC3F5795AAD4B103CDDC0C04F597B51B94B1F1B3034E69DC8695395795",
+      "18AA5EDB47FA961A64BC43CEE1FF8113C50C7454AB553EBD79F7E18CDA146A36",
+      "83C1727D80E51A9A4761D239DAA40B140955B9F9F7E0888AF81CEF85D360C18B",
+      "83C1727D80E51A9A4761D239DAA40B140955B9F9F7E0888AF81CEF85D360C18B",
+      "83C1727D80E51A9A4761D239DAA40B140955B9F9F7E0888AF81CEF85D360C18B"
+    ],
+    "localPng": {
+      "alula-git-trust-candidates.png": "6a4b46a5a0a23606c8b3c775da17b3c115fa425427a1e874f5650dff0be9aa54",
+      "alula-git-trust-unsafe.png": "f45f6b9c6bb77ba8dc61f6985614997866789d16aa2511332cb3cf4092fa84e7",
+      "alula-git-trust-parent.png": "6ec4355be840d0f85c131c5aed1fa3267bdfd8b1d7dc99985c4e472189ac4876",
+      "alula-git-trust-reopened.png": "bb170ca95d38db4f5da42773d93bbac0c3a0d4400c3e330ad233e4c2bb3212bc"
+    },
+    "normalBuildAndFixture": [
+      {
+        "Hash": "A045727A42BD94A7B288D55479C034073FA512B3C8B518517D859E22547FE6B3",
+        "File": "app.so"
+      },
+      {
+        "Hash": "A46A93B8D3661DC599F9E8DA886DA50B4DD00B7C329B600B1875B392A512F37D",
+        "File": "alula_core.dll"
+      },
+      {
+        "Hash": "78C317290E603AB2CCC3BBA1BB15A2A4F6634B52553B047E6ED3617501F80BF3",
+        "File": "trust615.exe"
+      }
+    ],
+    "workbenchEvidenceAppSo": "321d33f7a1aa1b6c7d5a48ae524a5647a3e77f32dfba1557414729c77a7817de"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-20 05:49:24 UTC",
+    "samples": [
+      {
+        "t": 2.9e-06,
+        "total_private": 385024,
+        "total_working_set": 2580480,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0014243,
+        "total_private": 243453952,
+        "total_working_set": 167366656,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023492,
+        "total_private": 243781632,
+        "total_working_set": 167714816,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0033312,
+        "total_private": 243781632,
+        "total_working_set": 167714816,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0042566,
+        "total_private": 232271872,
+        "total_working_set": 167714816,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0052574,
+        "total_private": 232271872,
+        "total_working_set": 167714816,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0060848,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0073559,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 8.008274,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0090901,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 10.010295,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0114325,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0120403,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0132337,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0145138,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0154368,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0162104,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 17.017481,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 18.018184,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192058,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0204251,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0211991,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0220971,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0233062,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0244507,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251247,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0263421,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0272642,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 28.028194,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0293663,
+        "total_private": 229093376,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 243781632,
+      "stable_private": 229093376,
+      "final_private": 229093376,
+      "final_working_set": 167673856
+    }
+  }
+}

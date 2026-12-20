@@ -36,13 +36,16 @@ pub struct ScanOptions {
 #[serde(rename_all = "camelCase")]
 pub struct ScanResult {
     candidates: Vec<PathBuf>,
+    // Keep input positions even for missing folders. Resource settings on
+    // the Dart side must stay paired with their canonical workspace root.
+    workspace_roots: Vec<Option<PathBuf>>,
     active_file: Option<PathBuf>,
     directories: usize,
     entries: usize,
     truncated: bool,
 }
 
-fn physical(path: &Path) -> Option<PathBuf> {
+pub(crate) fn physical(path: &Path) -> Option<PathBuf> {
     if !path.is_absolute() {
         return None;
     }
@@ -108,7 +111,9 @@ pub fn scan(options: ScanOptions, cancelled: &AtomicBool) -> Option<ScanResult> 
         if !live() {
             return None;
         }
-        let Some(root) = physical(&folder.path).filter(|p| p.is_dir()) else {
+        let resolved = physical(&folder.path).filter(|p| p.is_dir());
+        inventory.result.workspace_roots.push(resolved.clone());
+        let Some(root) = resolved else {
             continue;
         };
         if folder.include.len() > CONFIG_PATHS || folder.skip.len() > CONFIG_PATHS {
@@ -270,6 +275,12 @@ mod tests {
             detect_editor,
         };
         let cancel = AtomicBool::new(false);
+        let mut missing = options(1, false);
+        missing.folders.insert(0, folder(&root.join("missing"), 0));
+        assert_eq!(
+            scan(missing, &cancel).unwrap().workspace_roots,
+            [None, Some(child.clone()), Some(root.clone())]
+        );
         let run = |o| scan(o, &cancel).unwrap().candidates;
         assert_eq!(run(options(1, false)), std::slice::from_ref(&root));
         assert_eq!(run(options(0, true)), std::slice::from_ref(&root));
