@@ -3,7 +3,13 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-19 更新）
+## Current State（当前状态，2026-12-20 更新）
+
+### P09 / feat-031 · Git 工具探测（#611）
+
+- Rust editor-git 通过 ABI 118 返回位置、版本、能力与错误分类。SCM、Timeline 和搜索应用同一可执行文件和资源开关。[固定版对照、复测与证据](docs/diagnostics/2026-12-20-p09/parity-git-01-probe.md)
+- Windows x64 Release 验证关闭 Git、失效工具、设置热更新和慢子进程取消。原仓库 HEAD、索引和修改文件保持一致。空窗进程树 30 秒稳定态 221.6 → 215.8 MiB。首次全量遇到目录占用与延迟启动 Git 遗留计时器，增加后台预检后原用例和新增测试所在串行组 54 项通过。最终 cargo fmt、Flutter analyze、bash init.sh 全绿，Rust 285 通过 / 31 忽略，Flutter 527 文件 3,376 通过 / 13 跳过。
+- 下一步在 #611 合入后按序处理 #612。P06 缺口和跨设备验收仍保留，阶段复核留到 #710。
 
 ### Alula Code 0.4.0 Preview
 

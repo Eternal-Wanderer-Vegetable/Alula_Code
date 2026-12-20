@@ -1,0 +1,12 @@
+[package]
+name = "editor-git"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+editor-process.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

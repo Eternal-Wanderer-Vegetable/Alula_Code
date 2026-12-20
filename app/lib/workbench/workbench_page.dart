@@ -105,6 +105,7 @@ import '../editor/undo_stack.dart';
 import '../editor/workspace_edit.dart';
 import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
+import '../git/git_installation.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
@@ -1357,8 +1358,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Map<String, Object?> _profileUiStateSnapshot = const {};
   Future<void> _profileUiStateWrites = Future<void>.value();
   bool _keepLegacyProfileLayout = false;
+  GitDiscovery? _gitDiscovery;
+  GitInstallation? _gitInstallation;
+  bool _primaryGitEnabled = true;
+  String? _gitWarning;
   GitCli? _git;
   bool _gitReady = false;
+
+  void _setGitReady(bool value) {
+    _gitReady = value;
+    _commands.context.setValues({'gitRepositoryAvailable': value});
+  }
   int _gitRefreshGeneration = 0;
   String? _gitWorktreeRoot;
   String _gitBranch = '';
@@ -2808,6 +2818,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
     }
+    reg('git.refresh', 'Git', '刷新', () => _refreshGit(reportFailure: true),
+        when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
     reg(
       'workbench.action.moveView',
       '查看',
@@ -9640,7 +9652,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final iterator = StreamIterator(SearchService(
           root: roots.paths.first,
           maxHits: page.remainingReads,
-          starter: widget.searchProcessStarter,
+          starter: _startSearchProcess,
           registerProcess: core.runtime.registerProcess,
           unregisterProcess: core.runtime.unregisterProcess,
         ).search(
@@ -10891,12 +10903,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       } else if (savedWorkspace is String && p.isAbsolute(savedWorkspace)) {
         _workspaceRoots = WorkspaceRoots.folder(savedWorkspace);
       }
-      if (_workspaceRoot case final workspace?) {
-        _git = GitCli(
-          root: workspace,
-          registerProcess: core.runtime.registerProcess,
-          unregisterProcess: core.runtime.unregisterProcess,
-        );
+      if (_workspaceRoot != null) {
+        _createPrimaryWorkspaceServices();
         _attachWorkspaceWatcher();
       }
       _nextDocId = maxId + 1;
@@ -20553,7 +20561,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (primaryChanged) _treeKeyboardNode = null;
       _pruneExplorerMultiSelection();
       _statusDetail = status;
-      if (restartPrimary) _createPrimaryWorkspaceServices();
+      if (restartPrimary) {
+        _createPrimaryWorkspaceServices();
+      } else if (rootsChanged) {
+        _updateGitSettings();
+      }
       _layout.showRegion('sidebar');
       _scheduleStateSave();
     });
@@ -20605,8 +20617,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _quickOpenWorkspaceGeneration++;
     _references.reset();
     _discardCallHierarchy();
+    _gitDiscovery?.invalidate();
+    _gitInstallation = null;
     _git = null;
-    _gitReady = false;
+    _setGitReady(false);
     _gitEntries = [];
     _gitError = null;
     for (final cancel in _quickOpenCancellations.toList()) {
@@ -20647,11 +20661,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _unavailableWorkspaceRoots.contains(root)) {
       return;
     }
-    _git = GitCli(
-      root: root,
-      registerProcess: core.runtime.registerProcess,
-      unregisterProcess: core.runtime.unregisterProcess,
-    );
+    _configureGit();
+    _git = _timelineGitForDirectory(root);
     unawaited(_refreshGit());
   }
 
@@ -23712,6 +23723,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != null) {
       _refreshFileAssociations(previous.configuration, settings.configuration);
     }
+    _updateGitSettings();
     _invalidateNpmTree();
     _typescript.refresh();
     _configureHtmlDocuments();
@@ -36201,6 +36213,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final runtime = _core!.runtime;
     return GitCli(
       root: directory,
+      resolveInstallation: () => _resolveGit(directory),
       registerProcess: runtime.registerProcess,
       unregisterProcess: runtime.unregisterProcess,
     );
@@ -44367,11 +44380,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final changed = <String, Set<String>>{};
         for (final root in roots.paths) {
           if (_unavailableWorkspaceRoots.contains(root)) continue;
-          final git = GitCli(
-            root: root,
-            registerProcess: core.runtime.registerProcess,
-            unregisterProcess: core.runtime.unregisterProcess,
-          );
+          final git = _timelineGitForDirectory(root);
           try {
             final files = await git.changedSearchPaths();
             if (!current()) return;
@@ -44615,7 +44624,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final service = SearchService(
       root: paths.keys.first,
-      starter: widget.searchProcessStarter,
+      starter: _startSearchProcess,
       maxHits: page.remainingReads,
       registerProcess: core.runtime.registerProcess,
       unregisterProcess: core.runtime.unregisterProcess,
@@ -45981,9 +45990,67 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- Git 面板 ----------
 
+  bool _gitEnabled(String? directory) {
+    final root = directory == null ? null : _closestExplorerRoot(directory);
+    return _currentExplorerSettings.configuration
+            .forResource(root == null ? null : localFileUri(root))
+            .getValue('git.enabled') != false;
+  }
+
+  bool _configureGit() {
+    final settings = _currentExplorerSettings;
+    final discovery = _gitDiscovery ??= GitDiscovery(_core!);
+    final changed = discovery.configure(
+      settings.configuration.forResource().getValue('git.path'),
+      settings.workspaceTrusted ? const [] : _workspaceRoots.paths.toList(),
+    );
+    final enabled = _gitEnabled(_workspaceRoot);
+    final toggled = enabled != _primaryGitEnabled;
+    _primaryGitEnabled = enabled;
+    if (toggled) discovery.invalidate();
+    return changed || toggled;
+  }
+
+  void _updateGitSettings() {
+    if (_core == null || _gitDiscovery == null) return;
+    if (!_configureGit()) {
+      _invalidateSearchChanges();
+      return;
+    }
+    _gitInstallation = null;
+    _gitEntries = [];
+    _gitError = null;
+    _setGitReady(false);
+    if (_git != null) _git = _timelineGitForDirectory(_workspaceRoot!);
+    unawaited(_refreshGit());
+  }
+
+  Future<GitInstallation> _resolveGit(String? directory) async {
+    if (_disposing || !mounted || _core == null) {
+      return const GitInstallation('cancelled');
+    }
+    if (_gitDiscovery == null) _configureGit();
+    if (!_gitEnabled(directory)) return const GitInstallation('disabled');
+    final tool = await _gitDiscovery!.resolve();
+    if (_disposing || !mounted || !_gitEnabled(directory)) {
+      return const GitInstallation('cancelled');
+    }
+    return tool;
+  }
+
+  Future<Process> _startSearchProcess(String executable, List<String> args,
+      {String? workingDirectory}) async {
+    if (executable == 'git') {
+      executable = (await _resolveGit(workingDirectory)).executable;
+    }
+    return widget.searchProcessStarter(executable, args,
+        workingDirectory: workingDirectory);
+  }
+
   Future<void> _refreshGit({bool reportFailure = false}) async {
     final git = _git;
-    if (git == null) return;
+    if (_core == null || (git == null && _workspaceRoot != null)) return;
+    if (reportFailure) _gitDiscovery?.invalidate();
     final generation = ++_gitRefreshGeneration;
     bool current() => mounted &&
         !_disposing &&
@@ -45991,23 +46058,41 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         generation == _gitRefreshGeneration;
     final wasReady = _gitReady;
     try {
-      final worktreeRoot = await git.worktreeRoot();
-      if (worktreeRoot == null) {
+      final tool = await _resolveGit(git?.root);
+      if (!current() || tool.status == 'cancelled') return;
+      _gitInstallation = tool;
+      if (tool.status == 'legacy' || tool.status == 'windowsWarning') {
+        if (_gitWarning != tool.message) {
+          _gitWarning = tool.message;
+          _notifications.notify(
+            severity: WorkbenchNotificationSeverity.warning,
+            source: 'Git',
+            sourceId: 'alula.git',
+            message: tool.message,
+          );
+        }
+      }
+      String? worktreeRoot;
+      if (tool.path != null && git != null &&
+          (reportFailure || await git.mayHaveWorktree())) {
         if (!current()) return;
+        worktreeRoot = await git.worktreeRoot();
+      }
+      if (!current()) return;
+      if (git == null || worktreeRoot == null) {
         setState(() {
-          _gitReady = false;
-          _gitError = null;
+          _setGitReady(false);
+          _gitError = tool.path == null ? tool.message : null;
           _gitEntries = [];
         });
         return;
       }
-      if (!current()) return;
       final branch = await git.currentBranch();
       if (!current()) return;
       final entries = await git.status();
       if (!current()) return;
       setState(() {
-        _gitReady = true;
+        _setGitReady(true);
         _gitWorktreeRoot = worktreeRoot;
         _gitBranch = branch;
         _gitEntries = entries;
@@ -46016,10 +46101,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } catch (error) {
       if (!current()) return;
       setState(() {
-        _gitReady = false;
+        _setGitReady(false);
         _gitError = '$error';
+        _gitEntries = [];
       });
-      if (wasReady || reportFailure) {
+      if (git != null && (wasReady || reportFailure)) {
         _notifyGitOperationFailure(git, '刷新仓库状态', error);
       }
     } finally {
@@ -46165,6 +46251,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _selectSidebarView(String view, {bool toggleIfVisible = true}) {
+    if (view == 'git' && _gitInstallation == null && _workspaceRoot == null) {
+      unawaited(_refreshGit());
+    }
     final location = _layout.sidebarViewLocation(view);
     if (location == primarySidebarViewLocation &&
         (_references.visible || _callHierarchy?.sidebar == true)) {
@@ -47014,6 +47103,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _gitDiscovery?.invalidate();
     _wordHighlights.close();
     _npmTree.dispose();
     _cancelInline(repaint: false);
@@ -49612,7 +49702,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (settings.isNotEmpty && page.remainingReads > 0) {
         final iterator = StreamIterator(SearchService(
           root: settings.keys.first,
-          starter: widget.searchProcessStarter,
+          starter: _startSearchProcess,
           maxHits: page.remainingReads,
           registerProcess: core.runtime.registerProcess,
           unregisterProcess: core.runtime.unregisterProcess,
@@ -50198,9 +50288,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return Container(
         padding: const EdgeInsets.all(12),
         alignment: Alignment.topLeft,
-        child: Text(
-          _gitError ?? '当前文件夹不是 Git 仓库',
-          style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+        child: ListView(
+          children: [
+            Text(
+              _gitError ?? '当前文件夹不是 Git 仓库',
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+            ),
+            if (_gitInstallation case final tool? when tool.path != null)
+              SelectableText(tool.details, style: const TextStyle(fontSize: 12)),
+            if (_primaryGitEnabled)
+              TextButton.icon(
+                key: const ValueKey('git-probe-retry'),
+                icon: const Icon(Icons.refresh, size: 15),
+                onPressed: () => _refreshGit(reportFailure: true),
+                label: const Text('重新检测 Git'),
+              ),
+          ],
         ),
       );
     }
@@ -50218,9 +50321,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 const Spacer(),
                 Icon(Icons.call_split, size: 13, color: Colors.grey.shade500),
                 const SizedBox(width: 4),
-                Text(_gitBranch,
-                    style:
-                        TextStyle(color: Colors.grey.shade400, fontSize: 11)),
+                Flexible(
+                  child: Tooltip(
+                    message: _gitInstallation?.details ?? '',
+                    child: Text(_gitBranch, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.grey.shade400, fontSize: 11)),
+                  ),
+                ),
                 IconButton(
                   tooltip: '刷新',
                   onPressed: () => _refreshGit(reportFailure: true),

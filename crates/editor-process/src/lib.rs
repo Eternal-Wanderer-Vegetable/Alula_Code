@@ -94,7 +94,10 @@ impl ProcessSupervisor {
         command: &mut Command,
         metadata: ProcessMetadata,
     ) -> io::Result<SupervisedChild> {
-        let isolated = metadata.kind == ProcessKind::LanguageServer;
+        let isolated = matches!(
+            metadata.kind,
+            ProcessKind::LanguageServer | ProcessKind::Git
+        );
         if isolated {
             ProcessScope::prepare(command);
         }

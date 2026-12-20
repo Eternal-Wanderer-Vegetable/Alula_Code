@@ -909,6 +909,19 @@ class AlulaFfi {
     return s;
   }
 
+  late final Pointer<Utf8> Function(Pointer<Utf8>) _gitProbe =
+      lib.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>),
+          Pointer<Utf8> Function(Pointer<Utf8>)>('alula_git_probe');
+
+  String gitProbe(String requestJson) {
+    final request = requestJson.toNativeUtf8();
+    try {
+      return _takeJson(_gitProbe(request));
+    } finally {
+      malloc.free(request);
+    }
+  }
+
   String mergeProjectJson(String requestJson) {
     final request = requestJson.toNativeUtf8();
     try {
