@@ -1,0 +1,103 @@
+{
+  "issue": 611,
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOss": {
+    "system": {
+      "enabled": true,
+      "path": "C:\\Program Files\\Git\\cmd\\git.exe",
+      "repo": 1,
+      "refresh": "ok"
+    },
+    "pathOnly": {
+      "enabled": true,
+      "path": "C:\\Program Files\\Git\\cmd\\git.exe",
+      "repo": 1,
+      "refresh": "ok"
+    },
+    "custom": {
+      "enabled": true,
+      "path": "$TEMP\\参考 工具😀\\custom.exe",
+      "repo": 1,
+      "refresh": "ok"
+    },
+    "invalid": {
+      "enabled": true,
+      "path": "C:\\Program Files\\Git\\cmd\\git.exe",
+      "repo": 1,
+      "refresh": "ok"
+    },
+    "disabled": {
+      "enabled": false,
+      "refresh": "Error: command 'git.refresh' not found"
+    },
+    "missing": {
+      "enabled": false,
+      "refresh": "Error: command 'git.refresh' not found"
+    },
+    "unusable": {
+      "enabled": false,
+      "refresh": "Error: command 'git.refresh' not found"
+    },
+    "old": {
+      "enabled": true,
+      "path": "$TEMP\\参考 工具😀\\old.exe",
+      "repo": 1,
+      "refresh": "ok"
+    }
+  },
+  "windowsRelease": {
+    "legacyDisableSlowRecovery": {
+      "old Some(\"--version\")": 1,
+      "old Some(\"rev-parse\")": 4,
+      "old Some(\"status\")": 2,
+      "slow Some(\"--version\")": 1,
+      "custom Some(\"--version\")": 1,
+      "custom Some(\"rev-parse\")": 4,
+      "custom Some(\"--no-optional-locks\")": 1
+    },
+    "missingMalformedRecovery": {
+      "malformed Some(\"--version\")": 1,
+      "custom Some(\"--version\")": 1,
+      "custom Some(\"rev-parse\")": 4,
+      "custom Some(\"--no-optional-locks\")": 2
+    }
+  },
+  "memoryBytes": {
+    "before": {
+      "peak_private": 239120384,
+      "stable_private": 232382464,
+      "final_private": 232382464,
+      "final_working_set": 170995712,
+      "samples": 30,
+      "elapsedSeconds": 30.0,
+      "platform": "windows"
+    },
+    "after": {
+      "peak_private": 246673408,
+      "stable_private": 234745856,
+      "final_private": 234745856,
+      "final_working_set": 172613632,
+      "samples": 30,
+      "elapsedSeconds": 30.0,
+      "platform": "windows"
+    },
+    "final": {
+      "peak_private": 239484928,
+      "stable_private": 226283520,
+      "final_private": 226283520,
+      "final_working_set": 164139008,
+      "samples": 30,
+      "elapsedSeconds": 30.0,
+      "platform": "windows"
+    }
+  },
+  "localScreenshotsSha256": {
+    "alula-git-legacy.png": "676665df3fc8aba8fe3bb18351edd41fc4ed69c47e332354b6a70ec6969f357b",
+    "alula-git-missing.png": "0c5b1bf9d6bc177efa79b95b826f1546856c0f6488451e8514de253e6cdbfa2f",
+    "alula-git-recovered.png": "d3fbe7bf654c7322f4775e23f20504b977d01bffb929d7bc5c35431bad10177c",
+    "alula-git-unusable.png": "3fd33a5c24c045f5697c34edcc8fd291d74b921b94e2f37430d11b357787d5e6",
+    "code-oss-git-legacy.png": "a73275da906811bf3a11af68e16c75d4be2314ef05657f6ecb404b3a07c4b67a",
+    "code-oss-git-missing.png": "80b3c1651582cf517be0cdc8a5695390d2827e9eb4b2a26c7e0ab5831c322afb"
+  }
+}

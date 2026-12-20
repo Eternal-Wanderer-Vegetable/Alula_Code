@@ -1,16 +1,32 @@
 # Session Handoff
 
-Last Updated: 2026-12-19
+Last Updated: 2026-12-20
 
 ## Current Objective
 
-0.4.0 Preview 发布。已集成 #334 与 #602–609。工作台使用 Flutter 3.50.3、Dart 3.14.3 和 window_manager 0.7.2，应用版本为 0.4.0。复测记录见 progress.md，发布说明见 docs/releases/v0.4.0-preview.md。
+P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。当前 #611 从 main d27fff58 起步，完成 Git 工具探测与设置接入，详见 [验收记录](docs/diagnostics/2026-12-20-p09/parity-git-01-probe.md)。
 
 ## Blockers
 
-P06、P07 前置及 G-P08 保持原状态。#564 跟踪三平台实机、故障恢复与资源验证。Windows 大小写混合的临时路径可造成已打开文档的部分诊断缺失，见 progress.md。本轮没有完成 Linux/macOS 实机与企业代理验证。
+P06 前置仍未闭合，P07、G-P08 与 #564 保留原范围。Linux/macOS 实机及 N.2 全量视觉与故障验收待补。
 
 ## Files and Next Session
+
+- 核对 #611 关联 PR、当前 head 的 CI、合并及关闭状态，确认已合入再从最新 main 处理 #612。跟踪 #610 的直接前置和各票验收。
+- 入口为 crates/editor-git、crates/editor-core/src/ffi_git.rs、app/lib/bridge/alula_git.dart、app/lib/git、workbench_page.dart。ABI 118，先构建核心、准备固定语言服务，再使用 Flutter 3.50.3。
+- 保留原始 P07 工作区。当前 P09 验证在独立工作树进行。
+
+### 上一轮 0.4.0 Preview
+
+#### 发布目标
+
+0.4.0 Preview 发布。已集成 #334 与 #602–609。工作台使用 Flutter 3.50.3、Dart 3.14.3 和 window_manager 0.7.2，应用版本为 0.4.0。复测记录见 progress.md，发布说明见 docs/releases/v0.4.0-preview.md。
+
+#### 发布前置
+
+P06、P07 前置及 G-P08 保持原状态。#564 跟踪三平台实机、故障恢复与资源验证。Windows 大小写混合的临时路径可造成已打开文档的部分诊断缺失，见 progress.md。本轮没有完成 Linux/macOS 实机与企业代理验证。
+
+#### 发布复验
 
 - 先核对远端 main 与 v0.4.0-preview 的 Release 工作流、五个归档及 SHA256SUMS.txt。使用 Flutter 3.50.3，运行 Flutter 测试前构建 Rust 核心并安装固定版语言服务。
 - 窗口适配见 `app/lib/workbench/desktop_window.dart`、各平台 runner 和 `app/integration_test/desktop_window_test.dart`。Windows x64 原生关闭测试通过。验证预览包时分别查看 Release 和平台测试记录。

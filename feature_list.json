@@ -416,8 +416,8 @@
         "feat-026",
         "feat-028"
       ],
-      "status": "not-started",
-      "evidence": "",
+      "status": "in-progress",
+      "evidence": "#611 parity-git-01-probe · Rust 系统 Git 探测、ABI 118 与工作台设置变更。Windows Release、固定版对照及未验证项见 docs/diagnostics/2026-12-20-p09/parity-git-01-probe.md。P06 与阶段复核 #710 待完成。",
       "track": "vscode-builtin-parity",
       "phase": "P09"
     },

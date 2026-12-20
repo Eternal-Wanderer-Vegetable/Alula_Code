@@ -15,6 +15,7 @@ import 'dart:typed_data';
 import 'package:path/path.dart' as p;
 
 import '../process/process_lifecycle.dart';
+import 'git_installation.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
 typedef ProcessRunner = Future<ProcessResult> Function(
@@ -89,6 +90,7 @@ class GitCli {
   GitCli({
     required this.root,
     this.runner,
+    this.resolveInstallation,
     this.registerProcess,
     this.unregisterProcess,
   });
@@ -99,6 +101,7 @@ class GitCli {
   /// Injected runner for tests or callers that provide their own process policy.
   /// The default path uses Process.start so the Rust supervisor can track its PID.
   final ProcessRunner? runner;
+  final Future<GitInstallation> Function()? resolveInstallation;
   final ProcessRegistrar? registerProcess;
   final ProcessUnregistrar? unregisterProcess;
 
@@ -107,10 +110,16 @@ class GitCli {
     int? allowedExitCode,
     bool binaryOutput = false,
   }) async {
+    final installation = await resolveInstallation?.call();
+    final executable = installation?.executable ?? 'git';
+    if (installation != null && args.first == '--no-optional-locks' &&
+        !installation.optionalLocks) {
+      args = args.sublist(1);
+    }
     final customRunner = runner;
     final r = customRunner != null
-        ? await customRunner('git', args, workingDirectory: root)
-        : await _runTracked(args, binaryOutput: binaryOutput);
+        ? await customRunner(executable, args, workingDirectory: root)
+        : await _runTracked(executable, args, binaryOutput: binaryOutput);
     if (r.exitCode != 0 && r.exitCode != allowedExitCode) {
       final err = (r.stderr as String).trim();
       throw GitError(err.isEmpty ? 'git ${args.first} 失败' : err);
@@ -119,11 +128,12 @@ class GitCli {
   }
 
   Future<ProcessResult> _runTracked(
+    String executable,
     List<String> args, {
     required bool binaryOutput,
   }) async {
     final process = await Process.start(
-      'git',
+      executable,
       args,
       workingDirectory: root,
     );
@@ -160,6 +170,31 @@ class GitCli {
     }
   }
 
+  /// A negative preflight for passive refreshes only. Git still decides the
+  /// repository root for worktrees, submodules and explicit refreshes.
+  Future<bool> mayHaveWorktree() async {
+    if (Platform.environment.containsKey('GIT_DIR') ||
+        Platform.environment.containsKey('GIT_WORK_TREE')) {
+      return true;
+    }
+    try {
+      var directory = Directory(await Directory(root).resolveSymbolicLinks());
+      while (true) {
+        final marker = await FileSystemEntity.type(
+          p.join(directory.path, '.git'),
+          followLinks: false,
+        );
+        if (marker != FileSystemEntityType.notFound) return true;
+        final parent = directory.parent;
+        if (parent.path == directory.path) return false;
+        directory = parent;
+      }
+    } on FileSystemException {
+      // When a filesystem cannot answer, let Git supply the diagnostic.
+      return true;
+    }
+  }
+
   /// The worktree root even when commands are run from an opened subfolder.
   Future<String?> worktreeRoot() async {
     try {
@@ -180,7 +215,7 @@ class GitCli {
   /// 工作区状态（含未跟踪）。
   Future<List<GitStatusEntry>> status({bool expandUntracked = false}) async {
     final r = await _git([
-      if (expandUntracked) '--no-optional-locks',
+      if (expandUntracked || resolveInstallation != null) '--no-optional-locks',
       'status',
       '--porcelain',
       '-z',

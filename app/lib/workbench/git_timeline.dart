@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../git/git_cli.dart';
+import '../git/git_installation.dart';
 import 'timeline_view.dart';
 
 class GitTimelineItem extends TimelineItem {
@@ -48,6 +49,8 @@ class GitTimelineProvider implements TimelineProvider {
         if (!await git.isRepo()) {
           return const TimelinePage(items: [], emptyMessage: '当前文件不在 Git 仓库中');
         }
+      } on GitUnavailable catch (error) {
+        return TimelinePage(items: const [], emptyMessage: error.message);
       } on ProcessException {
         return const TimelinePage(
             items: [], emptyMessage: '无法启动 Git，请检查 Git 安装');
