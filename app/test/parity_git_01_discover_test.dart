@@ -73,6 +73,7 @@ void main() {
         roots: workspace ?? roots,
         workspaceTrusted: trusted,
         user: {
+          'git.openRepositoryInParentFolders': 'always',
           'git.autoRepositoryDetection': auto,
           'git.ignoredRepositories': exclude
         },

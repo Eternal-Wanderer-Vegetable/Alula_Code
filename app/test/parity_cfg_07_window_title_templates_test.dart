@@ -192,12 +192,24 @@ void windowTitleTemplateTests({bool desktop = false}) {
           'window.title':
               r'${activeEditorLong}${separator}${activeFolderMedium}${separator}${activeFolderLong}${separator}${folderPath}${separator}${rootPath}${separator}${activeRepositoryName}${separator}${activeRepositoryBranchName}${separator}${activeEditorState}${separator}${focusedView}',
         })));
-    final detailed = [
+    final visiblePaths = [
       source.path,
       'Right root • src',
       source.parent.path,
       right.path,
       workspace.path,
+    ];
+    // The repository is outside both workspace folders. Before approval no
+    // repository name, branch or Git status may leak into the window title.
+    await expectTitle(visiblePaths.join(' - '));
+    await settleUntil(
+        () => commands.isEnabled('git.openRepositoriesInParentFolders'));
+    final settings = jsonDecode(defaultSettings.readAsStringSync()) as Map;
+    settings['git.openRepositoryInParentFolders'] = 'always';
+    await tester
+        .runAsync(() => defaultSettings.writeAsString(jsonEncode(settings)));
+    final detailed = [
+      ...visiblePaths,
       p.basename(home.path),
       'title-branch',
       'Modified',

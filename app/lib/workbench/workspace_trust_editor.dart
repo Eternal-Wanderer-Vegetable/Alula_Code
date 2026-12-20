@@ -12,6 +12,44 @@ import 'workspace_trust.dart';
 const manageWorkspaceTrustCommandId = 'workbench.trust.manage';
 const manageWorkspaceTrustTitle = '管理工作区信任';
 
+enum TrustChoice { allow, always, never }
+
+Future<TrustChoice?> showTrustConfirmation(
+  BuildContext context,
+  String title,
+  String message,
+  String action, {
+  bool parentPreferences = false,
+}) =>
+    showDialog<TrustChoice>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(message)),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.pop(context),
+            child: const Text('取消'),
+          ),
+          if (parentPreferences) ...[
+            TextButton(
+              onPressed: () => Navigator.pop(context, TrustChoice.never),
+              child: const Text('从不提示父仓库'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, TrustChoice.always),
+              child: const Text('始终打开父仓库'),
+            ),
+          ],
+          FilledButton(
+            onPressed: () => Navigator.pop(context, TrustChoice.allow),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+
 class WorkspaceTrustEditor extends StatefulWidget {
   const WorkspaceTrustEditor({
     super.key,
@@ -89,25 +127,9 @@ class _WorkspaceTrustEditorState extends State<WorkspaceTrustEditor> {
   }
 
   Future<bool> _confirm(String title, String message, String action) async {
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: SingleChildScrollView(child: Text(message)),
-        actions: [
-          TextButton(
-            autofocus: true,
-            onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    );
-    return accepted == true && mounted;
+    final accepted =
+        await showTrustConfirmation(context, title, message, action);
+    return accepted == TrustChoice.allow && mounted;
   }
 
   Future<void> _addFolder() => _runChange(() async {

@@ -2830,6 +2830,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
     }
+    reg('git.openRepositoriesInParentFolders', 'Git', '打开父文件夹中的仓库',
+        () => _manageGitCandidate(unsafe: false),
+        when: 'git.parentRepositoryCount > 0',
+        enablement: 'git.parentRepositoryCount > 0');
+    reg('git.manageUnsafeRepositories', 'Git', '管理不安全的仓库',
+        () => _manageGitCandidate(unsafe: true),
+        when: 'git.unsafeRepositoryCount > 0',
+        enablement: 'git.unsafeRepositoryCount > 0');
     reg('git.showOutput', 'Git', '显示 Git 输出', _showGitOutput,
         when: 'gitOutputEnabled', enablement: 'gitOutputEnabled');
     reg('git.refresh', 'Git', '刷新', () => _refreshGit(reportFailure: true),
@@ -20638,7 +20646,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitInstallation = null;
     _git = null;
     _gitScanPlan = null;
-    _gitRepositories = const GitRepositories.empty();
     _gitWorktreeRoot = null;
     _gitDrafts.clear();
     _commitMessage.clear();
@@ -46047,7 +46054,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _retryGitOutput(String repository) async {
     final root = _gitOutput.rootFor(repository);
     if (root == null || !_gitEnabled(root) || _disposing || !mounted) return;
-    if (_git?.root == root) {
+    if (_git?.root == root || _gitRepositories.parents.contains(root) ||
+        _gitRepositories.unsafe.contains(root)) {
       await _refreshGit(reportFailure: true);
       return;
     }
@@ -46099,7 +46107,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _retireGitCommands() {
     _gitRefreshGeneration++;
     _gitPendingRoot = null;
-    if (!_disposing) _gitOutput.detach();
+    if (!_disposing) {
+      _gitOutput.detach();
+      _setGitCandidates(const GitRepositories.empty());
+    }
     _gitRefreshCommands?.close();
     _gitRefreshCommands = null;
     _gitCommands?.close();
@@ -46118,7 +46129,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _setGitReady(false);
     _retireGitCommands();
     _git = null;
-    _gitRepositories = const GitRepositories.empty();
     unawaited(_refreshGit());
   }
 
@@ -46186,6 +46196,94 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
+  WorkspaceTrustStore get _gitParentStore => WorkspaceTrustStore(
+      applicationDataDirectory:
+          p.join(p.dirname(_userSettingsPath), 'git-parent-repositories'));
+
+  void _setGitCandidates(GitRepositories repositories) {
+    _gitRepositories = repositories;
+    _commands.context.setValues({
+      'git.parentRepositoryCount': repositories.parents.length,
+      'git.unsafeRepositoryCount': repositories.unsafe.length,
+    });
+  }
+
+  bool _managingGitCandidate = false;
+
+  Future<void> _manageGitCandidate({required bool unsafe}) async {
+    final snapshot = _gitRepositories;
+    final targets = unsafe ? snapshot.unsafe : snapshot.parents;
+    final tool = _gitInstallation;
+    if (_managingGitCandidate || targets.isEmpty || tool?.path == null) return;
+    final profile = _userSettingsPath;
+    final generation = _gitRefreshGeneration;
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        profile == _userSettingsPath && generation == _gitRefreshGeneration &&
+        identical(snapshot, _gitRepositories);
+    _managingGitCandidate = true;
+    try {
+      final target = targets.length == 1 ? targets.single :
+          await showDialog<String>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: Text(unsafe ? '管理不安全的仓库' : '选择父仓库'),
+              children: [
+                for (final path in targets)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(context, path),
+                    child: Text(path),
+                  ),
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('取消'),
+                ),
+              ],
+            ),
+          );
+      if (!mounted || !current() || target == null) return;
+      final choice = await showTrustConfirmation(
+        context,
+        unsafe ? '信任此 Git 仓库的所有者？' : '打开父文件夹中的仓库？',
+        unsafe
+            ? 'Git 因目录所有权不符而拒绝访问以下仓库。\n\n$target\n\n'
+              '确认后将此路径添加到 Git 全局配置 safe.directory，'
+              '其他 Git 客户端也可读取该仓库的配置并运行其钩子。请仅信任已知的所有者。'
+            : '$target\n\n该仓库位于工作区之外。打开后将记住此仓库的路径，'
+              '不会授予工作区信任。始终打开或从不提示将修改用户级设置。',
+        unsafe ? '信任并打开此仓库' : '打开此仓库',
+        parentPreferences: !unsafe,
+      );
+      if (!current() || choice == null) return;
+      if (unsafe) {
+        // Use the installation that reported the refusal. Do not re-resolve
+        // git.path or execute a suggested command from the error text.
+        final git = GitCli(root: target, output: _gitOutput,
+            commands: _gitCommands ??= AlulaGitRunner(_core!),
+            resolveInstallation: () async => tool!);
+        await git.addSafeDirectory();
+      } else if (choice == TrustChoice.allow) {
+        await _gitParentStore.setTrust(target, trusted: true);
+      } else {
+        await _updateSettingsJson(SettingsJsonWrite(
+          SettingsJsonScope.user,
+          JsoncPropertyEdit.set(['git.openRepositoryInParentFolders'], choice.name),
+        ));
+        if (current()) _reloadExplorerSettings(paths: {profile});
+        return;
+      }
+      if (current()) await _refreshGit(reportFailure: true);
+    } on Exception catch (error) {
+      if (!current()) return;
+      _notifyOperationFailure(
+        message: unsafe ? _gitFailureText(error) : '无法更新父仓库设置，请检查用户配置目录。',
+        source: '源代码管理',
+        sourceId: 'alula.git',
+      );
+    } finally {
+      _managingGitCandidate = false;
+    }
+  }
+
   void _publishGitRepositories(GitRepositories repositories, GitCli? selected) {
     final previous = _gitWorktreeRoot;
     final root = selected?.root;
@@ -46199,7 +46297,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _gitDiffPath = '';
     }
     _gitDrafts.removeWhere((path, _) => !repositories.roots.contains(path));
-    _gitRepositories = repositories;
+    _setGitCandidates(repositories);
     _gitWorktreeRoot = root;
     _git = selected;
   }
@@ -46242,7 +46340,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
       final repositories = tool.path == null
           ? const GitRepositories.empty()
-          : await plan.discover(commands, activeFile: active, query: reader);
+          : await plan.discover(commands, activeFile: active, query: reader,
+              rememberedParents: () async => (await _gitParentStore.load())
+                  .trustedUris.map(localPathFromFileUri).toList());
       if (!current()) return;
       final selected = repositories.selected;
       if (selected == null) {
@@ -50481,6 +50581,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 侧栏：源代码管理（Git） ----------
 
+  Iterable<Widget> _gitCandidateActions() sync* {
+    if (_gitRepositories.parents.isNotEmpty) {
+      yield TextButton.icon(
+        key: const ValueKey('git-parent-repositories'),
+        onPressed: () => _manageGitCandidate(unsafe: false),
+        icon: const Icon(Icons.folder_open, size: 15),
+        label: Text(_gitRepositories.prompt
+            ? '打开父文件夹中的仓库？'
+            : '父文件夹中的仓库 (${_gitRepositories.parents.length})'),
+      );
+    }
+    if (_gitRepositories.unsafe.isNotEmpty) {
+      yield TextButton.icon(
+        key: const ValueKey('git-unsafe-repositories'),
+        onPressed: () => _manageGitCandidate(unsafe: true),
+        icon: const Icon(Icons.warning_amber, size: 15),
+        label: Text('Git 拒绝访问，检查所有权 (${_gitRepositories.unsafe.length})'),
+      );
+    }
+  }
+
   Widget _buildGitPanel() {
     if (!_gitReady) {
       return Container(
@@ -50488,10 +50609,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         alignment: Alignment.topLeft,
         child: ListView(
           children: [
-            Text(
-              _gitError ?? '当前文件夹不是 Git 仓库',
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
-            ),
+            ..._gitCandidateActions(),
+            if (_gitError != null || (_gitRepositories.parents.isEmpty &&
+                _gitRepositories.unsafe.isEmpty))
+              Text(
+                _gitError ?? '当前文件夹不是 Git 仓库',
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+              ),
             GitProgress(output: _gitOutput, compact: true),
             if (_primaryGitEnabled)
               TextButton.icon(
@@ -50563,6 +50687,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ],
             ),
           ),
+          ..._gitCandidateActions(),
           GitProgress(output: _gitOutput, compact: true),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),

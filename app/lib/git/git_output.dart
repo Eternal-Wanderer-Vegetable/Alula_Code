@@ -80,6 +80,7 @@ const _reads = {
 };
 const _commands = {
   ..._reads,
+  'config',
   'commit',
   'add',
   'reset',

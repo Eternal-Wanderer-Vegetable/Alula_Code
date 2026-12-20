@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-20 更新）
 
+### P09 / feat-031 · 父仓库与所有权授权（#615）
+
+- #614 的 [PR #714](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/714) 在 0d192498 上 19 项检查通过，已合并到 9061d949，issue 已关闭。
+- #615 区分工作区外的父仓库和 Git 的所有权拒绝。父仓库只记忆明确选择的路径。写入 Git 例外前确认完整路径，Rust 重新核对目标。ABI 122。两项操作均不授予工作区信任。
+- [固定版、夹具与验收](docs/diagnostics/2026-12-20-p09/parity-git-01-trust.md) 记录普通开发窗口的跨进程记忆与扩展测试模式的差异。Windows Release 初始及取消后均为 1 个父仓库候选、2 个所有权异常候选，确认后重启只打开父仓库和 alpha。beta 仍被拦截。空窗稳定态 218.5 MiB。
+- 首轮 CFG-07 的父仓库前提需显式授权。补充授权前后断言后全量复测通过。Rust 工作区 294 通过、31 忽略，Flutter 覆盖 531 个文件，3,386 通过、13 跳过。格式、构建、Clippy、静态检查、bash init.sh 通过。GitNexus 全范围分析 20 个文件，风险中等。
+- 下一步在 #615 合并且关闭后继续 #616。P06 和 #710 保持原状态。
+
 ### P09 / feat-031 · 多根仓库发现（#614）
 
 - #613 的 [PR #713](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/713) 在 d7bd3556 上 19 项检查通过，包括此前失败的 Ubuntu 探测测试，已合并到 0e84f89a，issue 已关闭。
