@@ -1,0 +1,838 @@
+{
+  "issue": 619,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssChangeFields": [
+    "Git API status number",
+    "uri",
+    "originalUri",
+    "renameUri"
+  ],
+  "codeOssDevelopmentWindow": {
+    "version": "1.145.0",
+    "mixed": {
+      "root": "root",
+      "mode": "mixed",
+      "always": false,
+      "merge": [
+        [
+          18,
+          "uu.txt",
+          "uu.txt",
+          null
+        ]
+      ],
+      "index": [
+        [
+          0,
+          "md.txt",
+          "md.txt",
+          null
+        ],
+        [
+          0,
+          "mm.txt",
+          "mm.txt",
+          null
+        ],
+        [
+          3,
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt",
+          "新 名字 😀.txt"
+        ]
+      ],
+      "work": [
+        [
+          6,
+          "md.txt",
+          "md.txt",
+          null
+        ],
+        [
+          5,
+          "mm.txt",
+          "mm.txt",
+          null
+        ],
+        [
+          7,
+          "dir/new.txt",
+          "dir/new.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "separate": {
+      "root": "root",
+      "mode": "separate",
+      "always": false,
+      "merge": [
+        [
+          18,
+          "uu.txt",
+          "uu.txt",
+          null
+        ]
+      ],
+      "index": [
+        [
+          0,
+          "md.txt",
+          "md.txt",
+          null
+        ],
+        [
+          0,
+          "mm.txt",
+          "mm.txt",
+          null
+        ],
+        [
+          3,
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt",
+          "新 名字 😀.txt"
+        ]
+      ],
+      "work": [
+        [
+          6,
+          "md.txt",
+          "md.txt",
+          null
+        ],
+        [
+          5,
+          "mm.txt",
+          "mm.txt",
+          null
+        ]
+      ],
+      "untracked": [
+        [
+          7,
+          "dir/new.txt",
+          "dir/new.txt",
+          null
+        ]
+      ]
+    },
+    "hidden": {
+      "root": "root",
+      "mode": "hidden",
+      "always": false,
+      "merge": [
+        [
+          18,
+          "uu.txt",
+          "uu.txt",
+          null
+        ]
+      ],
+      "index": [
+        [
+          0,
+          "md.txt",
+          "md.txt",
+          null
+        ],
+        [
+          0,
+          "mm.txt",
+          "mm.txt",
+          null
+        ],
+        [
+          3,
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt",
+          "新 名字 😀.txt"
+        ]
+      ],
+      "work": [
+        [
+          6,
+          "md.txt",
+          "md.txt",
+          null
+        ],
+        [
+          5,
+          "mm.txt",
+          "mm.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "trackedClean": {
+      "root": "root",
+      "mode": "hidden",
+      "always": false,
+      "merge": [],
+      "index": [],
+      "work": [],
+      "untracked": []
+    },
+    "always": {
+      "root": "root",
+      "mode": "hidden",
+      "always": true,
+      "merge": [],
+      "index": [],
+      "work": [],
+      "untracked": []
+    },
+    "restored": {
+      "root": "root",
+      "mode": "separate",
+      "always": true,
+      "merge": [],
+      "index": [],
+      "work": [],
+      "untracked": [
+        [
+          7,
+          "dir/new.txt",
+          "dir/new.txt",
+          null
+        ]
+      ]
+    },
+    "clean": {
+      "root": "root",
+      "mode": "separate",
+      "always": true,
+      "merge": [],
+      "index": [],
+      "work": [],
+      "untracked": []
+    },
+    "final": {
+      "root": "root",
+      "mode": "separate",
+      "always": false,
+      "merge": [],
+      "index": [],
+      "work": [],
+      "untracked": []
+    }
+  },
+  "alulaEntryFields": [
+    "XY",
+    "current",
+    "original"
+  ],
+  "alulaRowFields": [
+    "group and path key",
+    "file",
+    "detail",
+    "mark",
+    "tooltip (root normalized)",
+    "action"
+  ],
+  "alulaReleaseWorkbench": {
+    "mixed": {
+      "mode": "mixed",
+      "always": false,
+      "version": 1,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "合并更改（1）",
+        "暂存的更改（3）",
+        "更改（3）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [
+        [
+          "git-m-uu.txt",
+          "uu.txt",
+          null,
+          "!",
+          "root · 合并更改 · 冲突 · 双方修改 · uu.txt",
+          "暂存"
+        ],
+        [
+          "git-s-md.txt",
+          "md.txt",
+          null,
+          "M",
+          "root · 暂存的更改 · 索引中修改 · md.txt",
+          "取消暂存"
+        ],
+        [
+          "git-s-mm.txt",
+          "mm.txt",
+          null,
+          "M",
+          "root · 暂存的更改 · 索引中修改 · mm.txt",
+          "取消暂存"
+        ],
+        [
+          "git-s-新 名字 😀.txt",
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt → 新 名字 😀.txt",
+          "R",
+          "root · 暂存的更改 · 索引中重命名 · 新 名字 😀.txt",
+          "取消暂存"
+        ],
+        [
+          "git-w-md.txt",
+          "md.txt",
+          null,
+          "D",
+          "root · 更改 · 已删除 · md.txt",
+          "暂存"
+        ],
+        [
+          "git-w-mm.txt",
+          "mm.txt",
+          null,
+          "M",
+          "root · 更改 · 已修改 · mm.txt",
+          "暂存"
+        ],
+        [
+          "git-w-dir/new.txt",
+          "new.txt",
+          "dir",
+          "U",
+          "root · 更改 · 未跟踪 · dir/new.txt",
+          "暂存"
+        ]
+      ],
+      "entries": [
+        [
+          "MD",
+          "md.txt",
+          null
+        ],
+        [
+          "MM",
+          "mm.txt",
+          null
+        ],
+        [
+          "UU",
+          "uu.txt",
+          null
+        ],
+        [
+          "R ",
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt"
+        ],
+        [
+          "??",
+          "dir/new.txt",
+          null
+        ]
+      ]
+    },
+    "separate": {
+      "mode": "separate",
+      "always": false,
+      "version": 1,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "合并更改（1）",
+        "暂存的更改（3）",
+        "更改（2）",
+        "未跟踪的更改（1）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [
+        [
+          "git-m-uu.txt",
+          "uu.txt",
+          null,
+          "!",
+          "root · 合并更改 · 冲突 · 双方修改 · uu.txt",
+          "暂存"
+        ],
+        [
+          "git-s-md.txt",
+          "md.txt",
+          null,
+          "M",
+          "root · 暂存的更改 · 索引中修改 · md.txt",
+          "取消暂存"
+        ],
+        [
+          "git-s-mm.txt",
+          "mm.txt",
+          null,
+          "M",
+          "root · 暂存的更改 · 索引中修改 · mm.txt",
+          "取消暂存"
+        ],
+        [
+          "git-s-新 名字 😀.txt",
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt → 新 名字 😀.txt",
+          "R",
+          "root · 暂存的更改 · 索引中重命名 · 新 名字 😀.txt",
+          "取消暂存"
+        ],
+        [
+          "git-w-md.txt",
+          "md.txt",
+          null,
+          "D",
+          "root · 更改 · 已删除 · md.txt",
+          "暂存"
+        ],
+        [
+          "git-w-mm.txt",
+          "mm.txt",
+          null,
+          "M",
+          "root · 更改 · 已修改 · mm.txt",
+          "暂存"
+        ],
+        [
+          "git-u-dir/new.txt",
+          "new.txt",
+          "dir",
+          "U",
+          "root · 未跟踪的更改 · 未跟踪 · dir/new.txt",
+          "暂存"
+        ]
+      ],
+      "entries": [
+        [
+          "MD",
+          "md.txt",
+          null
+        ],
+        [
+          "MM",
+          "mm.txt",
+          null
+        ],
+        [
+          "UU",
+          "uu.txt",
+          null
+        ],
+        [
+          "R ",
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt"
+        ],
+        [
+          "??",
+          "dir/new.txt",
+          null
+        ]
+      ]
+    },
+    "hidden": {
+      "mode": "hidden",
+      "always": false,
+      "version": 2,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "合并更改（1）",
+        "暂存的更改（3）",
+        "更改（2）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [
+        [
+          "git-m-uu.txt",
+          "uu.txt",
+          null,
+          "!",
+          "root · 合并更改 · 冲突 · 双方修改 · uu.txt",
+          "暂存"
+        ],
+        [
+          "git-s-md.txt",
+          "md.txt",
+          null,
+          "M",
+          "root · 暂存的更改 · 索引中修改 · md.txt",
+          "取消暂存"
+        ],
+        [
+          "git-s-mm.txt",
+          "mm.txt",
+          null,
+          "M",
+          "root · 暂存的更改 · 索引中修改 · mm.txt",
+          "取消暂存"
+        ],
+        [
+          "git-s-新 名字 😀.txt",
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt → 新 名字 😀.txt",
+          "R",
+          "root · 暂存的更改 · 索引中重命名 · 新 名字 😀.txt",
+          "取消暂存"
+        ],
+        [
+          "git-w-md.txt",
+          "md.txt",
+          null,
+          "D",
+          "root · 更改 · 已删除 · md.txt",
+          "暂存"
+        ],
+        [
+          "git-w-mm.txt",
+          "mm.txt",
+          null,
+          "M",
+          "root · 更改 · 已修改 · mm.txt",
+          "暂存"
+        ]
+      ],
+      "entries": [
+        [
+          "MD",
+          "md.txt",
+          null
+        ],
+        [
+          "MM",
+          "mm.txt",
+          null
+        ],
+        [
+          "UU",
+          "uu.txt",
+          null
+        ],
+        [
+          "R ",
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt"
+        ]
+      ]
+    },
+    "trackedClean": {
+      "mode": "hidden",
+      "always": false,
+      "version": 3,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "更改（0）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [],
+      "entries": []
+    },
+    "always": {
+      "mode": "hidden",
+      "always": true,
+      "version": 3,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "暂存的更改（0）",
+        "更改（0）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [],
+      "entries": []
+    },
+    "restored": {
+      "mode": "separate",
+      "always": true,
+      "version": 4,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "暂存的更改（0）",
+        "更改（0）",
+        "未跟踪的更改（1）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [
+        [
+          "git-u-dir/new.txt",
+          "new.txt",
+          "dir",
+          "U",
+          "root · 未跟踪的更改 · 未跟踪 · dir/new.txt",
+          "暂存"
+        ]
+      ],
+      "entries": [
+        [
+          "??",
+          "dir/new.txt",
+          null
+        ]
+      ]
+    },
+    "clean": {
+      "mode": "separate",
+      "always": true,
+      "version": 5,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "暂存的更改（0）",
+        "更改（0）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [],
+      "entries": []
+    },
+    "final": {
+      "mode": "separate",
+      "always": false,
+      "version": 5,
+      "head": "1d5f435219e12ed0cb56c57f57d83726158786c0",
+      "repo": "root",
+      "headers": [
+        "更改（0）"
+      ],
+      "buttons": [
+        "disabled"
+      ],
+      "rows": [],
+      "entries": []
+    }
+  },
+  "sha256": {
+    "renameBeforeAndAfterRestore": [
+      "D64C02B36075EA65465B1DAF30BFDC3E6C9C42DC3E918FA9FF6E1FDD5907D0F0",
+      "D64C02B36075EA65465B1DAF30BFDC3E6C9C42DC3E918FA9FF6E1FDD5907D0F0"
+    ],
+    "localPng": {
+      "alula-git-groups-mixed.png": "01d71c58e789614f5ffaedf91bb89117badae43d0ab923c5f3a6ec1062be41ed",
+      "alula-git-groups-separate.png": "502587c2b275fd792b9bb80a0093e767e1f061cdc4e7e4f9cd809524d3965e66",
+      "alula-git-groups-always.png": "babf50ad5ba652c9dcab5dcccd7123489531ed3008dc9a7fffbe85f9c7a042cc",
+      "alula-git-groups-restored.png": "7bfcb75957fb2479f9e8098b31421820543e50a4022bcd81403b927ca561b80c",
+      "alula-git-groups-final.png": "db26409710f26fa2729f974ed1709c69de88b8c2264a07e072c2e3f8f30742a9"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "C90F0DC4E355BA75E9501414F1FA39D0252C850FA72E20ADBBE3514FE520E55A",
+        "File": "app.so"
+      },
+      {
+        "Hash": "7491E6C8050B4B93C2D2750ACB503E43FBC8675FE8D60D1F7B4856B63A4D2620",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "becc0124feb0bc1c089b876ebf88db2e4ce593b0683a1d34fe020c737abd5f2c"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-20 12:40:40 UTC",
+    "samples": [
+      {
+        "t": 6.1e-06,
+        "total_private": 389120,
+        "total_working_set": 2621440,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0014052,
+        "total_private": 209104896,
+        "total_working_set": 148766720,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022578,
+        "total_private": 240197632,
+        "total_working_set": 164110336,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0036146,
+        "total_private": 239144960,
+        "total_working_set": 163205120,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0043379,
+        "total_private": 239144960,
+        "total_working_set": 163205120,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0055899,
+        "total_private": 227639296,
+        "total_working_set": 163205120,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0063973,
+        "total_private": 226582528,
+        "total_working_set": 163196928,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0079936,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0083684,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0099879,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0101534,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0117392,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 12.012449,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0130409,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0142705,
+        "total_private": 224468992,
+        "total_working_set": 163164160,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0151307,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0166268,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0172575,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0209077,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0211974,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0222144,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 21.023297,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0243087,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0259072,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0264198,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0271205,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0284058,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0292016,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 28.030827,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0312456,
+        "total_private": 224468992,
+        "total_working_set": 163172352,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 240197632,
+      "stable_private": 224468992,
+      "final_private": 224468992,
+      "final_working_set": 163172352
+    }
+  }
+}

@@ -5,21 +5,32 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import 'git_cli.dart';
+import 'git_resource.dart';
 
-typedef _GitRow = ({GitStatusEntry entry, bool staged});
-typedef _GitIdentity = ({String path, bool staged});
+typedef _GitRow = ({GitStatusEntry entry, GitChangeGroup group});
+typedef _GitIdentity = ({String path, GitChangeGroup group});
+
+extension on _GitRow {
+  bool get staged => group == GitChangeGroup.staged;
+}
 
 /// Basic SCM resource navigation. Hover never changes the keyboard target.
 class GitChangesList extends StatefulWidget {
   const GitChangesList({
     super.key,
     required this.entries,
+    this.untracked = GitUntrackedMode.mixed,
+    this.alwaysShowStaged = false,
+    this.repository = '',
     required this.onOpen,
     required this.onStage,
     required this.onUnstage,
   });
 
   final List<GitStatusEntry> entries;
+  final GitUntrackedMode untracked;
+  final bool alwaysShowStaged;
+  final String repository;
   final Future<void> Function(GitStatusEntry entry,
       {required bool preserveFocus, required bool staged}) onOpen;
   final Future<void> Function(String path) onStage;
@@ -27,6 +38,45 @@ class GitChangesList extends StatefulWidget {
 
   @override
   State<GitChangesList> createState() => _GitChangesListState();
+}
+
+// The header positions and visible rows share one layout for hit testing,
+// keyboard reveal, selection and ListView child identity.
+class _GitLayout {
+  _GitLayout(GitChangesList view, Set<GitChangeGroup> collapsed) {
+    final buckets = <GitChangeGroup, List<_GitRow>>{};
+    for (final entry in view.entries) {
+      for (final group in entry.groups(view.untracked)) {
+        (buckets[group] ??= []).add((entry: entry, group: group));
+      }
+    }
+    for (final group in GitChangeGroup.values) {
+      final members = buckets[group] ?? const <_GitRow>[];
+      if (members.isEmpty &&
+          group != GitChangeGroup.workingTree &&
+          !(group == GitChangeGroup.staged && view.alwaysShowStaged)) {
+        continue;
+      }
+      headers[items.length] = (group: group, count: members.length);
+      items.add(null);
+      for (final row in members) {
+        final path = row.entry.path;
+        byPath[path] = byPath.containsKey(path) ? null : group;
+        if (collapsed.contains(group)) continue;
+        positions[(path: path, group: group)] = items.length;
+        items.add(row);
+        rows.add(row);
+      }
+    }
+  }
+
+  final headers = <int, ({GitChangeGroup group, int count})>{};
+  final items = <_GitRow?>[];
+  final rows = <_GitRow>[];
+  final positions = <_GitIdentity, int>{};
+  // A null group means the path belongs to more than one side, even if
+  // one of those groups is currently collapsed.
+  final byPath = <String, GitChangeGroup?>{};
 }
 
 class _GitChangesListState extends State<GitChangesList> {
@@ -40,54 +90,53 @@ class _GitChangesListState extends State<GitChangesList> {
   _GitIdentity? _anchor;
   LogicalKeyboardKey? _contextMenuKeyDown;
   bool _contextMenuOpen = false;
-  final Set<void Function(List<GitStatusEntry>)> _openMenuInvalidators = {};
+  final Set<VoidCallback> _openMenuInvalidators = {};
+  final _collapsed = <GitChangeGroup>{};
+  late _GitLayout _layout = _rowsFor(widget);
+  List<_GitRow> get _rows => _layout.rows;
+  _GitLayout _rowsFor(GitChangesList view) => _GitLayout(view, _collapsed);
 
-  final _collapsed = <bool>{};
-  List<_GitRow> get _rows => _rowsFor(widget.entries)
-      .where((row) => !_collapsed.contains(row.staged))
-      .toList();
-
-  List<_GitRow> _rowsFor(List<GitStatusEntry> entries) => [
-        for (final entry in entries.where((e) => e.hasStagedChanges))
-          (entry: entry, staged: true),
-        for (final entry
-            in entries.where((e) => e.isUntracked || e.hasUnstagedChanges))
-          (entry: entry, staged: false),
-      ];
-
-  double? _focusOffset(List<_GitRow> rows, _GitIdentity? focus) {
-    final index = rows.indexWhere((row) => _identity(row) == focus);
-    if (index < 0) return null;
-    return index * _rowHeight +
-        _headerHeight +
-        (!rows[index].staged && widget.entries.any((e) => e.hasStagedChanges)
-            ? _headerHeight
-            : 0);
+  double? _focusOffset(_GitLayout layout, _GitIdentity? focus) {
+    final item = layout.positions[focus];
+    if (item == null) return null;
+    final headers = layout.headers.keys.where((i) => i < item).length;
+    return (item - headers) * _rowHeight + headers * _headerHeight;
   }
 
   _GitIdentity _identity(_GitRow row) =>
-      (path: row.entry.path, staged: row.staged);
+      (path: row.entry.path, group: row.group);
 
   @override
   void didUpdateWidget(covariant GitChangesList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final previousOffset = _focusOffset(_rowsFor(oldWidget.entries), _focused);
-    for (final invalidate in _openMenuInvalidators.toList()) {
-      invalidate(widget.entries);
+    final previous = _layout;
+    final previousOffset = _focusOffset(previous, _focused);
+    final switched = widget.repository != oldWidget.repository;
+    if (switched) _collapsed.clear();
+    if (switched ||
+        widget.entries != oldWidget.entries ||
+        widget.untracked != oldWidget.untracked ||
+        widget.alwaysShowStaged != oldWidget.alwaysShowStaged) {
+      _layout = _rowsFor(widget);
     }
-    final rows = _rows;
-    final previous = _rowsFor(oldWidget.entries);
+    for (final invalidate in _openMenuInvalidators.toList()) {
+      invalidate();
+    }
     _GitIdentity? retained(_GitIdentity? identity) {
-      if (identity == null) return null;
-      final matches = rows.where((row) => row.entry.path == identity.path);
-      if (matches.any((row) => row.staged == identity.staged)) return identity;
-      // Preserve a genuine stage/unstage transition, never transfer focus
-      // from a vanished half of a previously mixed resource.
-      if (matches.length == 1 &&
-          previous.where((row) => row.entry.path == identity.path).length == 1) {
-        return _identity(matches.single);
+      if (identity == null || switched) return null;
+      if (_layout.positions.containsKey(identity)) return identity;
+      // Follow a single file through stage/unstage or regrouping. A conflict
+      // or a vanished half of a mixed path must never select another side.
+      final path = identity.path;
+      final group = _layout.byPath[path];
+      if (previous.byPath[path] != identity.group ||
+          group == null ||
+          group == GitChangeGroup.merge ||
+          identity.group == GitChangeGroup.merge) {
+        return null;
       }
-      return null;
+      final moved = (path: path, group: group);
+      return _layout.positions.containsKey(moved) ? moved : null;
     }
 
     _focused = retained(_focused);
@@ -98,7 +147,7 @@ class _GitChangesListState extends State<GitChangesList> {
       ..addAll(selected);
     if (_focused != null &&
         _focus.hasFocus &&
-        previousOffset != _focusOffset(rows, _focused)) {
+        previousOffset != _focusOffset(_layout, _focused)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _revealSelection();
       });
@@ -218,7 +267,7 @@ class _GitChangesListState extends State<GitChangesList> {
 
   void _revealSelection() {
     if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
-    final top = _focusOffset(_rows, _focused);
+    final top = _focusOffset(_layout, _focused);
     if (top == null) return;
     final position = _scroll.position;
     final bottom = top + _rowHeight;
@@ -260,15 +309,15 @@ class _GitChangesListState extends State<GitChangesList> {
     final entry = row.entry;
     final origin = entry.origPath;
     var targetInvalidated = false;
-    void invalidateTargetOnRefresh(List<GitStatusEntry> entries) {
-      if (!entries.any((candidate) =>
-          candidate.path == identity.path &&
-          (identity.staged
-              ? candidate.hasStagedChanges
-              : candidate.isUntracked || candidate.hasUnstagedChanges) &&
-          candidate.origPath == origin &&
-          candidate.x == entry.x &&
-          candidate.y == entry.y)) {
+    final repository = widget.repository;
+    void invalidateTargetOnRefresh() {
+      final index = _layout.positions[identity];
+      final candidate = index == null ? null : _layout.items[index]?.entry;
+      if (widget.repository != repository ||
+          candidate == null ||
+          candidate.origPath != origin ||
+          candidate.x != entry.x ||
+          candidate.y != entry.y) {
         targetInvalidated = true;
       }
     }
@@ -297,7 +346,7 @@ class _GitChangesListState extends State<GitChangesList> {
               key: ValueKey('scm-context-unstage'),
               child: Text('取消暂存此文件'),
             )
-          else
+          else if (!entry.isIgnored)
             const PopupMenuItem(
               value: 'stage',
               key: ValueKey('scm-context-stage'),
@@ -310,7 +359,7 @@ class _GitChangesListState extends State<GitChangesList> {
       if (!mounted || selected == null || targetInvalidated) return;
       final current = _rows.where((candidate) =>
           candidate.entry.path == identity.path &&
-          candidate.staged == identity.staged &&
+          candidate.group == identity.group &&
           candidate.entry.origPath == origin);
       if (current.length != 1) return;
       final target = current.single;
@@ -343,7 +392,7 @@ class _GitChangesListState extends State<GitChangesList> {
     if (index < 0 || _contextMenuOpen) return;
     final row = rows[index];
     final identity = _identity(row);
-    final top = _focusOffset(rows, _focused);
+    final top = _focusOffset(_layout, _focused);
     if (top == null) return;
     _revealSelection();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -358,7 +407,7 @@ class _GitChangesListState extends State<GitChangesList> {
               candidate.entry.origPath == row.entry.origPath)) {
         return;
       }
-      final currentTop = _focusOffset(_rows, identity);
+      final currentTop = _focusOffset(_layout, identity);
       if (currentTop == null) return;
       _revealSelection();
       final renderObject = _viewportKey.currentContext?.findRenderObject();
@@ -486,7 +535,16 @@ class _GitChangesListState extends State<GitChangesList> {
 
   Widget _tile(_GitRow row) {
     final entry = row.entry;
-    final name = p.posix.basename(entry.path.replaceAll('\\', '/'));
+    final name = p.posix.basename(entry.path);
+    final folder = p.posix.dirname(entry.path);
+    final origin = entry.origPath;
+    final detail = origin != null && (row.staged || entry.y == 'R')
+        ? '$origin → ${entry.path}'
+        : folder == '.'
+            ? null
+            : folder;
+    final mark = entry.mark(staged: row.staged);
+    final owner = widget.repository.isEmpty ? '' : '${widget.repository} · ';
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onSecondaryTapUp: (details) {
@@ -496,31 +554,32 @@ class _GitChangesListState extends State<GitChangesList> {
       child: Material(
         type: MaterialType.transparency,
         child: ListTile(
-          key: ValueKey('git-${row.staged ? 's' : 'w'}-${entry.path}'),
+          key: ValueKey('git-${row.group.rowKey}-${entry.path}'),
           dense: true,
           selected: _selected.contains(_identity(row)),
           selectedTileColor: const Color(0xFF29343F),
           hoverColor: const Color(0xFF222A33),
-          leading: Text(
-              entry.isUntracked
-                  ? entry.code
-                  : row.staged
-                      ? entry.x
-                      : entry.y,
-              style: TextStyle(
-                  fontSize: 11,
-                  color: entry.isUntracked
-                      ? Colors.greenAccent
-                      : row.staged
-                          ? Colors.lightGreenAccent
-                          : Colors.orangeAccent)),
+          minLeadingWidth: 16,
+          horizontalTitleGap: 8,
+          contentPadding: const EdgeInsets.only(left: 14, right: 4),
+          leading: Tooltip(
+            message: '$owner${row.group.label} · ${mark.label} · ${entry.path}',
+            child: Text(mark.letter,
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: mark.color)),
+          ),
           title: Text(name,
-              style: const TextStyle(fontSize: 12),
+              maxLines: 1,
+              style: TextStyle(
+                  fontSize: 12,
+                  color: mark.color,
+                  decoration: mark.deleted ? TextDecoration.lineThrough : null),
               overflow: TextOverflow.ellipsis),
-          subtitle: entry.origPath == null
+          subtitle: detail == null
               ? null
-              : Text(
-                  '${p.posix.basename(entry.origPath!.replaceAll('\\', '/'))} → $name',
+              : Text(detail,
                   style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis),
@@ -536,30 +595,32 @@ class _GitChangesListState extends State<GitChangesList> {
               unawaited(_open(row, preserveFocus: true));
             }
           },
-          trailing: Focus(
-            canRequestFocus: false,
-            onFocusChange: (focused) {
-              if (focused) _select(row);
-            },
-            onKeyEvent: (node, event) {
-              if (_hasModifiers ||
-                  (event is! KeyDownEvent && event is! KeyRepeatEvent) ||
-                  (event.logicalKey != LogicalKeyboardKey.enter &&
-                      event.logicalKey != LogicalKeyboardKey.space)) {
-                return KeyEventResult.ignored;
-              }
-              if (event is KeyDownEvent) unawaited(_runAction(row));
-              return KeyEventResult.handled;
-            },
-            child: IconButton(
-              key: ValueKey(
-                  'git-action-${row.staged ? 's' : 'w'}-${entry.path}'),
-              tooltip: row.staged ? '取消暂存' : '暂存',
-              onPressed: () => unawaited(_runAction(row)),
-              icon: Icon(row.staged ? Icons.remove : Icons.add,
-                  size: 15, color: Colors.grey.shade400),
-            ),
-          ),
+          trailing: entry.isIgnored
+              ? null
+              : Focus(
+                  canRequestFocus: false,
+                  onFocusChange: (focused) {
+                    if (focused) _select(row);
+                  },
+                  onKeyEvent: (node, event) {
+                    if (_hasModifiers ||
+                        (event is! KeyDownEvent && event is! KeyRepeatEvent) ||
+                        (event.logicalKey != LogicalKeyboardKey.enter &&
+                            event.logicalKey != LogicalKeyboardKey.space)) {
+                      return KeyEventResult.ignored;
+                    }
+                    if (event is KeyDownEvent) unawaited(_runAction(row));
+                    return KeyEventResult.handled;
+                  },
+                  child: IconButton(
+                    key: ValueKey(
+                        'git-action-${row.group.rowKey}-${entry.path}'),
+                    tooltip: row.staged ? '取消暂存' : '暂存',
+                    onPressed: () => unawaited(_runAction(row)),
+                    icon: Icon(row.staged ? Icons.remove : Icons.add,
+                        size: 15, color: Colors.grey.shade400),
+                  ),
+                ),
         ),
       ),
     );
@@ -567,15 +628,8 @@ class _GitChangesListState extends State<GitChangesList> {
 
   @override
   Widget build(BuildContext context) {
-    final rows = _rows;
-    final stagedCount = rows.where((row) => row.staged).length;
-    final allRows = _rowsFor(widget.entries);
-    final totalStaged = allRows.where((row) => row.staged).length;
-    final hasSecondHeader = totalStaged > 0 && totalStaged < allRows.length;
-    int rowIndex(int item) =>
-        item - 1 - (hasSecondHeader && item > stagedCount + 1 ? 1 : 0);
-    bool isHeader(int item) =>
-        item == 0 || (hasSecondHeader && item == stagedCount + 1);
+    final layout = _layout;
+    final empty = layout.byPath.isEmpty;
     return Focus(
       key: const ValueKey('git-changes-list-focus'),
       focusNode: _focus,
@@ -586,50 +640,67 @@ class _GitChangesListState extends State<GitChangesList> {
           key: const ValueKey('git-changes-list'),
           controller: _scroll,
           padding: EdgeInsets.zero,
-          itemCount:
-              allRows.isEmpty ? 0 : rows.length + 1 + (hasSecondHeader ? 1 : 0),
+          itemCount: layout.items.length + (empty ? 1 : 0),
           itemExtentBuilder: (index, dimensions) =>
-              isHeader(index) ? _headerHeight : _rowHeight,
-          findChildIndexCallback: (key) {
-            if (key is! ValueKey<_GitIdentity>) return null;
-            final index = rows.indexWhere((row) => _identity(row) == key.value);
-            return index < 0
-                ? null
-                : index + 1 + (hasSecondHeader && index >= stagedCount ? 1 : 0);
-          },
+              layout.headers.containsKey(index) ? _headerHeight : _rowHeight,
+          findChildIndexCallback: (key) => key is ValueKey<_GitIdentity>
+              ? layout.positions[key.value]
+              : null,
           itemBuilder: (context, index) {
-            if (isHeader(index)) {
-              final staged = index == 0 && totalStaged > 0;
-              final count = staged ? totalStaged : allRows.length - totalStaged;
+            if (index == layout.items.length) {
+              return Center(
+                  child: Text(
+                      widget.untracked == GitUntrackedMode.hidden
+                          ? '没有可见更改（已隐藏未跟踪文件）'
+                          : '工作区干净',
+                      style: TextStyle(
+                          color: Colors.grey.shade500, fontSize: 12)));
+            }
+            final header = layout.headers[index];
+            if (header != null) {
+              final group = header.group;
               return InkWell(
-                  key: ValueKey('git-group-$staged'),
+                  key: ValueKey('git-group-${group.headerKey}'),
                   onTap: () => setState(() {
-                        if (!_collapsed.remove(staged)) {
-                          _collapsed.add(staged);
-                          _selected.removeWhere((id) => id.staged == staged);
-                          if (_focused?.staged == staged) _focused = null;
-                          if (_anchor?.staged == staged) _anchor = null;
+                        if (!_collapsed.remove(group)) {
+                          _collapsed.add(group);
+                          _selected.removeWhere((id) => id.group == group);
+                          if (_focused?.group == group) _focused = null;
+                          if (_anchor?.group == group) _anchor = null;
+                        }
+                        _layout = _rowsFor(widget);
+                        for (final invalidate
+                            in _openMenuInvalidators.toList()) {
+                          invalidate();
                         }
                       }),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('${staged ? '暂存的更改' : '更改'}（$count）',
-                          style: TextStyle(
-                              color: Colors.grey.shade400,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold)),
-                    ),
+                    child: Row(children: [
+                      Icon(
+                          _collapsed.contains(group)
+                              ? Icons.chevron_right
+                              : Icons.expand_more,
+                          size: 14),
+                      const SizedBox(width: 4),
+                      Expanded(
+                          child: Text('${group.label}（${header.count}）',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: Colors.grey.shade400,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold))),
+                    ]),
                   ));
             }
-            final row = rows[rowIndex(index)];
+            final row = layout.items[index]!;
             return SizedBox(
               key: ValueKey<_GitIdentity>(_identity(row)),
               height: _rowHeight,
               child: Semantics(
-                key: ValueKey(
-                    'git-focus-${row.staged ? 's' : 'w'}-${row.entry.path}'),
+                key:
+                    ValueKey('git-focus-${row.group.rowKey}-${row.entry.path}'),
                 focused: _identity(row) == _focused,
                 child: DecoratedBox(
                   decoration: BoxDecoration(

@@ -76,8 +76,13 @@ class GitStatusEntry {
   final String? origPath;
 
   bool get isUntracked => x == '?' && y == '?';
-  bool get hasStagedChanges => !(x == ' ' || x == '?');
-  bool get hasUnstagedChanges => !(y == ' ' || y == '?');
+  bool get isIgnored => x == '!' && y == '!';
+  bool get isConflict =>
+      const {'DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU'}.contains('$x$y');
+  bool get hasStagedChanges =>
+      !isConflict && const {'M', 'A', 'D', 'R', 'C', 'T'}.contains(x);
+  bool get hasUnstagedChanges =>
+      !isConflict && const {'M', 'D', 'A', 'R', 'T', 'C'}.contains(y);
 
   /// 展示状态码（未跟踪显示 ??）。
   String get code => isUntracked ? '??' : (x.trim() + y.trim());
@@ -289,12 +294,13 @@ class GitCli {
 
   /// Keep the porcelain v1 -z parser shared with search and the redacted
   /// Output preview. Retry once if checkout moved HEAD during the read.
-  Future<GitStatusData> readStatus() async {
+  Future<GitStatusData> readStatus({bool hideUntracked = false}) async {
     final metadata = await _linkedMetadata();
     for (var attempt = 0; attempt < 2; attempt++) {
       final branch = await currentBranch();
       final head = await _headRevision();
-      final entries = await status();
+      final entries = await status(
+          expandUntracked: !hideUntracked, hideUntracked: hideUntracked);
       if (head == await _headRevision() && branch == await currentBranch()) {
         return (
           branch: branch,
@@ -307,14 +313,18 @@ class GitCli {
     throw GitError('读取状态时 HEAD 连续变化，请重新刷新。');
   }
 
-  /// 工作区状态（含未跟踪）。
-  Future<List<GitStatusEntry>> status({bool expandUntracked = false}) async {
+  /// SCM chooses all/none per root. Other callers keep their own policy.
+  Future<List<GitStatusEntry>> status(
+      {bool expandUntracked = false, bool hideUntracked = false}) async {
     final r = await _git([
       if (expandUntracked || resolveInstallation != null) '--no-optional-locks',
       'status',
       '--porcelain',
       '-z',
-      if (expandUntracked) '--untracked-files=all',
+      if (hideUntracked)
+        '--untracked-files=no'
+      else if (expandUntracked)
+        '--untracked-files=all',
     ]);
     final raw = r.stdout as String;
     final fields = raw.split('\u0000');
