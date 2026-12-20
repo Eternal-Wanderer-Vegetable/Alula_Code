@@ -1,0 +1,236 @@
+import 'dart:collection';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+
+import '../bridge/alula_core.dart';
+
+/// The only fields permitted in Git output and diagnostic exports. No argument
+/// list, raw stderr, command result, retry closure, or absolute path is stored.
+class GitReport {
+  const GitReport._(this.sequence, this.repository, this.command, this.state,
+      this.elapsedMs, this.exitCode, this.message, this.stdout);
+
+  final int sequence;
+  final String repository;
+  final String command;
+  final String state;
+  final int elapsedMs;
+  final int? exitCode;
+  final String? message;
+  final String? stdout;
+
+  String get text => [
+        '#$sequence [$repository] > git $command [$elapsedMs ms] $state'
+            '${exitCode == null ? '' : ' (exit $exitCode)'}',
+        if (stdout != null) 'stdout  $stdout',
+        if (message != null) message!,
+      ].join('\n');
+
+  Map<String, Object?> toJson() => {
+        'sequence': sequence,
+        'repository': repository,
+        'command': command,
+        'state': state,
+        'durationMs': elapsedMs,
+        'exitCode': exitCode,
+        if (message != null) 'message': message,
+        if (stdout != null) 'stdout': stdout,
+      };
+}
+
+String gitDiagnostic(String? code) => switch (code) {
+      'indexLocked' => '索引被锁定 (index.lock)，请检查其他 Git 操作。',
+      'identityMissing' => '未配置提交身份，请检查 user.name 和 user.email。',
+      'notRepository' => '当前目录不是 Git 仓库。',
+      'unsafeRepository' => 'Git 拒绝访问该仓库，请检查目录所有者。',
+      'authentication' => 'Git 认证失败，请检查凭据。',
+      'permission' => 'Git 访问被拒绝，请检查权限。',
+      'cannotConnect' => 'Git 无法连接到远端。',
+      'unknownRevision' => '无法解析 Git 修订版本。',
+      'pathspec' => '没有匹配的 Git 路径。',
+      'conflict' => '存在未解决的 Git 冲突。',
+      'nothingToCommit' => '没有可提交的更改。',
+      'warning' => 'Git 返回了警告，原始消息已隐藏。',
+      _ => 'Git 命令失败，原始消息已隐藏。',
+    };
+
+/// Keep only a short ordinary display name. Never use it for routing.
+String gitDisplayName(String path) {
+  final name = p.basename(path);
+  if (name.isEmpty ||
+      name.length > 64 ||
+      RegExp(r'[:@?#=\\/\x00-\x1f\x7f%]|token|passw|authorization|bearer|secret|credential|private.key|api.key|gh[pousr]_|github_pat_|[a-z0-9_-]{24}',
+              caseSensitive: false)
+          .hasMatch(name)) {
+    return '[已隐藏]';
+  }
+  return name;
+}
+
+const _reads = {'status', 'rev-parse', 'log', 'cat-file', 'diff', 'grep'};
+const _commands = {
+  ..._reads,
+  'commit',
+  'add',
+  'reset',
+  'fetch',
+  'push',
+  'pull',
+  'clone',
+  'remote',
+  '--version'
+};
+
+/// A per-window journal. Repository labels live only for this workspace.
+/// On switch the old labels can be displayed but can no longer route a retry.
+class GitOutput extends ChangeNotifier {
+  static const capacity = 256;
+  static const maxActive = 16;
+  final _rows = Queue<GitReport>();
+  final _active = <GitOperation>{};
+  final _roots = <String, String>{};
+  Set<String> _include = {};
+  int _repositoryId = 0;
+  int _sequence = 0;
+  bool _disposed = false;
+
+  List<GitReport> get rows => List.unmodifiable(_rows);
+  List<GitOperation> get running => List.unmodifiable(_active);
+  String exportDiagnostics() =>
+      const JsonEncoder.withIndent('  ').convert(rows);
+
+  void configure(Object? setting) {
+    _include = setting is List
+        ? setting.whereType<String>().where(_commands.contains).toSet()
+        : {};
+  }
+
+  String label(String root) {
+    final known = _roots[root];
+    if (known != null) return known;
+    if (_roots.length >= capacity) _roots.remove(_roots.keys.first);
+    return _roots[root] = '${gitDisplayName(root)} · R${++_repositoryId}';
+  }
+
+  String? rootFor(String repository) {
+    for (final entry in _roots.entries) {
+      if (entry.value == repository) return entry.key;
+    }
+    return null;
+  }
+
+  GitOperation? begin(String root, List<String> args) {
+    if (_disposed || _active.length >= maxActive) return null;
+    final verb = args
+        .skipWhile(
+            (a) => a == '--no-optional-locks' || a == '--literal-pathspecs')
+        .firstOrNull;
+    final command = _commands.contains(verb) ? verb! : '[已隐藏]';
+    final op =
+        GitOperation._(this, label(root), command, _include.contains(command));
+    _active.add(op);
+    notifyListeners();
+    return op;
+  }
+
+  void _progress() => notifyListeners();
+
+  void _finish(GitOperation op, String state, int? code, String? message,
+      String? preview) {
+    if (!_active.remove(op)) return;
+    if (_rows.length == capacity) _rows.removeFirst();
+    _rows.add(GitReport._(++_sequence, op.repository, op.command, state,
+        op._clock.elapsedMilliseconds, code, message, preview));
+    notifyListeners();
+  }
+
+  void detach() {
+    _roots.clear();
+    for (final op in running) {
+      // A dispatched write may still finish after its owner closes.
+      // It is unsafe to tell the user it was cancelled or to replay it.
+      op.failed(GitRunFailure(
+          _reads.contains(op.command) ? 'cancelled' : 'writeUnknown'));
+    }
+  }
+
+  void clear() {
+    _rows.clear();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _active.clear();
+    _roots.clear();
+    _rows.clear();
+    super.dispose();
+  }
+}
+
+class GitOperation {
+  GitOperation._(this._owner, this.repository, this.command, this.logStdout);
+  final GitOutput _owner;
+  final String repository;
+  final String command;
+  final bool logStdout;
+  final _clock = Stopwatch()..start();
+  void Function()? _cancel;
+  bool get cancellable => _cancel != null;
+
+  void started(void Function() cancel) {
+    if (!_reads.contains(command)) return;
+    if (!_owner._active.contains(this)) {
+      cancel();
+      return;
+    }
+    _cancel = cancel;
+    _owner._progress();
+  }
+
+  void cancel() {
+    final action = _cancel;
+    if (action == null) return;
+    _cancel = null;
+    action();
+    failed(const GitRunFailure('cancelled'));
+  }
+
+  void complete(int exitCode,
+      {String? diagnostic, String? stdoutPreview, bool allowed = false}) {
+    _cancel = null;
+    final ok = exitCode == 0 || allowed;
+    _owner._finish(
+        this,
+        ok ? '成功' : '失败',
+        exitCode,
+        diagnostic == null && ok ? null : gitDiagnostic(diagnostic),
+        logStdout ? _safePreview(stdoutPreview) : null);
+  }
+
+  // Only the small vocabulary emitted by editor-git may be retained.
+  String? _safePreview(String? value) {
+    if (value == null || value.length > 256) return null;
+    if (RegExp(r'^\[\d+ bytes\]$').hasMatch(value)) return value;
+    if (command == 'rev-parse' &&
+        RegExp(r'^(true|false|HEAD|[a-fA-F0-9]{8}…)$').hasMatch(value)) {
+      return value;
+    }
+    if (command == 'status' &&
+        value.split(' | ').every((s) =>
+            s == '…' || RegExp(r'^[ MADRCUT?!]{2} \[path\]$').hasMatch(s))) {
+      return value;
+    }
+    return null;
+  }
+
+  void failed(Object error) {
+    _cancel = null;
+    final cancelled = error is GitRunFailure && error.status == 'cancelled';
+    _owner._finish(this, cancelled ? '已取消' : '失败', null,
+        error is GitRunFailure ? error.toString() : 'Git 请求未完成。', null);
+  }
+}
