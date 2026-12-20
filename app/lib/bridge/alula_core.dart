@@ -17,7 +17,7 @@ export 'alula_merge.dart'
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, ProcessException;
 import 'dart:isolate';
 import 'dart:typed_data';
 

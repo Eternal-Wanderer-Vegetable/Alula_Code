@@ -94,8 +94,10 @@ class AlulaGitRunner {
   }
 }
 
-class GitRunFailure implements Exception {
-  const GitRunFailure(this.status);
+/// Preserve the process error contract used by optional background queries.
+/// Keep command arguments out of exceptions crossing isolate boundaries.
+class GitRunFailure extends ProcessException {
+  const GitRunFailure(this.status) : super('git', const [], status);
   final String status;
 
   @override

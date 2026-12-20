@@ -57,6 +57,18 @@ void main() {
     expect(log.first, contains('feat: 初始内容'));
   });
 
+  test('background change scans preserve the process failure contract',
+      () async {
+    final missing = GitCli(root: p.join(repo.path, 'removed'));
+    await expectLater(
+      missing.changedSearchPaths(),
+      throwsA(allOf(
+        isA<ProcessException>(),
+        isA<GitRunFailure>().having((e) => e.status, 'status', 'unavailable'),
+      )),
+    );
+  });
+
   test('默认 Git runner 登记 PID，取消后回收进程树并拒绝旧请求', () async {
     final core = AlulaCore.load();
     final commands = AlulaGitRunner(core);
@@ -83,14 +95,22 @@ void main() {
         .processSnapshot()
         .where((row) => row.kind == 'git' && row.workspace == repo.path)
         .toList();
+    // The OS can add helper processes. Require the actual fixture parent
+    // and its direct child, then check the whole tree on cancellation.
+    Iterable<AlulaManagedProcess> fixture(List<AlulaManagedProcess> rows) =>
+        rows.where((row) => row.name == p.basename(exe));
     var rows = processes();
-    for (var i = 0; rows.length < 2 && i < 80; i++) {
+    for (var i = 0; fixture(rows).length < 2 && i < 80; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       rows = processes();
     }
     expect(rows.map((row) => row.rootPid).toSet(), hasLength(1));
-    expect(rows.map((row) => row.pid).toSet(), hasLength(2));
-    expect(rows.first.label, 'git status');
+    final pair = fixture(rows);
+    expect(pair.map((row) => row.pid).toSet(), hasLength(2));
+    final parent = pair.singleWhere((row) => row.pid == row.rootPid);
+    expect(parent.label, 'git status');
+    expect(
+        pair.singleWhere((row) => row.pid != parent.pid).parentPid, parent.pid);
     commands.close();
     await pending;
     expect(processes(), isEmpty);

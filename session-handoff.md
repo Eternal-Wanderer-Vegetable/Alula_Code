@@ -4,7 +4,7 @@ Last Updated: 2026-12-20
 
 ## Current Objective
 
-P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。本轮 #612 接入受监督的 Git 命令和取消、超时、写入结果重查，详见[验收记录](docs/diagnostics/2026-12-20-p09/parity-git-20-runner.md)。
+P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。本轮 #612 在 PR #712 接入受监督的 Git 命令和取消、超时、写入结果重查，修正首轮 CI 发现的搜索异常兼容性问题，详见[验收记录](docs/diagnostics/2026-12-20-p09/parity-git-20-runner.md)。
 
 ## Blockers
 

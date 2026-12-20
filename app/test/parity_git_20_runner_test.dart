@@ -75,15 +75,14 @@ void main() {
     }));
     late CommandService commands;
     final core = AlulaCore.load();
-    bool active(Directory dir) =>
-        core.runtime
-            .processSnapshot()
-            .where((row) =>
-                row.kind == 'git' &&
-                row.label == 'git status' &&
-                row.workspace == dir.path)
-            .length >=
-        2;
+    bool active(Directory dir) => core.runtime
+        .processSnapshot()
+        .where((row) =>
+            row.kind == 'git' &&
+            row.label == 'git status' &&
+            row.workspace == dir.path &&
+            row.name == p.basename(exe))
+        .any((row) => row.parentPid == row.rootPid);
     Future<void> until(bool Function() condition, String reason) async {
       for (var i = 0; i < 120; i++) {
         if (condition()) return;

@@ -28,13 +28,25 @@
 | 关窗 | 修改跟踪文件唤醒下一次查询。原生关闭时第一轮父子进程 67 ms 内退出、窗口 217 ms。最终复测 PID 22196 和 38712 在 73 ms 内均退出，窗口退出码 0，耗时 168 ms。前两次脚本因临时用户目录影响 rustup 和 PATH 内多个 Git 候选而未启动应用，修正脚本后两轮均通过。 |
 | 空窗资源 | mem-probe watch 按 1 秒间隔取 30 个样本。Windows 进程树 Private Bytes 峰值 228.8 MiB、后 40% 中位 216.8 MiB，结束 217.3 MiB，仅余应用进程。上次 [#611](parity-git-01-probe.md) 228.4 / 215.8 MiB，[历史 W2 空窗](../../baselines/2026-10-26/alula-w2-empty.md) 稳定态 189.9 MiB。每版一轮，测试负载不同，不能归因。200 MiB 优化目标仍未达到。 |
 
-Windows x64 Release 通过独立构建目录验证，最终 app.so SHA-256 为 `FF082AC419D8A3182E58F8E598FBA2C550B56764DEF1C5080B1A68C606B6C2DB`，核心库为 `EEA6880087BC969D87C902C3D80AF959DE71A025574E1880D9AE93C63CCE1EF5`。Windows 构建有临时目录增量生成、AppData 链接和可选 media_kit 库提示，产物可启动。
+Windows x64 Release 通过独立构建目录验证，首轮 PR 的 app.so SHA-256 为 `FF082AC419D8A3182E58F8E598FBA2C550B56764DEF1C5080B1A68C606B6C2DB`，核心库为 `EEA6880087BC969D87C902C3D80AF959DE71A025574E1880D9AE93C63CCE1EF5`。Windows 构建有临时目录增量生成、AppData 链接和可选 media_kit 库提示，产物可启动。
 
-## 本地门禁
+## 首轮本地门禁
 
 - `cargo fmt --check`、`bash scripts/build_core.sh`、`cargo test --workspace`、`cargo clippy --workspace --all-targets -- -D warnings`、`flutter analyze --no-pub`、`bash init.sh` 和 `node scripts/validate_harness.mjs` 均通过。Rust 工作区 288 项通过、31 项忽略。模拟登记失败时另启动一次当前测试程序作为写入夹具，嵌套的 1 项通过不重复计数。修改夹具的 PID 记录位置后另行重跑 Rust runner 测试通过。
 - Flutter 3.50.3 / Dart 3.14.3，Windows Git Bash 的 FLUTTER_BIN 逐组执行 flutter test --no-pub。Git 相关串行组 6 文件 55 项通过，语言服务组 16 文件 64 项通过、4 跳过，剩余 506 个文件按排序轮转分成 5 组，各通过 630、846、593、552、638 项，跳过 1、5、2、0、1 项。逐项核对全量 528 个文件，3,378 项通过、13 项跳过。关窗保护条件按分析器要求补花括号后重新运行静态检查、Windows Release 构建及原生复测。
 - GitNexus detect_changes(all) 覆盖 19 个文件、33 个符号，无 partial 或 truncated。评级 CRITICAL，复跑中受影响流程数有波动（曾报告 196 和 203），触及的步骤均指向 ALULA_ABI_VERSION，不用该数量推算覆盖率。工作台、GitCli 和 FFI 的事前影响评估也保留高风险，动态调度与跨语言路径由源代码核对、真实进程和集成测试补充验证。
+
+## 首轮 CI 回归
+
+[首轮提交 3ed5a493 的检查](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50568698107) 在 Flutter 分片 1、10 失败。parity_src_02_test 的多根筛选和 parity_src_02_ignore_test 的切根场景均从隔离执行回传 GitRunFailure。旧的可选查询按 ProcessException 处理进程失败，新的异常只实现 Exception，导致未等待的查询把异常传到测试框架。原始日志未区分 unavailable 和 invalid，不能据此断定托管机上的具体系统错误。
+
+以已失效的工作目录调用 changedSearchPaths，修复前确认抛出的错误无法匹配 ProcessException。修复后保留原状态码，使 GitRunFailure 继承 ProcessException，参数列表留空。未改两个失败的测试。Windows 定向复跑 git_integration_test、上述两个搜索文件及 parity_git_20_runner_test 共 17 项通过。
+
+修复后首次全量复测时，Windows 监督器在同一根下返回了三个 PID。原断言误把整棵树的进程数固定为二。改为用夹具进程名、根 PID 和实际父 PID 精确匹配根及其直接后代，取消后仍检查整个工作区没有登记残留。四个文件的 17 项定向用例再次通过。
+
+重新构建的 Windows Release app.so SHA-256 为 `C61F3F7B200DBE83BA76B678AB9B420277D16D990534415D41BE1C61E0E3000F`。查询 PID 10020 和 428 在 14,849 ms 内退出，HEAD、索引与文件哈希保持一致。关窗 PID 30640 和 27636 在 68 ms 内退出，应用正常退出耗时 215 ms。
+
+修复后最终本地门禁再次执行 cargo fmt --check、flutter analyze --no-pub 和 bash init.sh。Rust 工作区及 Clippy 通过，核心库重新构建。仍为 528 个 Flutter 文件，七组分别通过 55、64、630、847、593、552、638 项，合计 3,379 通过、13 跳过。前一轮失败不计入通过结果。
 
 ## 未验证项
 
