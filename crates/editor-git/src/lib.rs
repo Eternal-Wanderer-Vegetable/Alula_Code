@@ -1,4 +1,7 @@
 //! On-demand discovery of the system Git executable, independent of the editor UI.
+mod runner;
+pub use runner::{execute, Execution, Failure, Invocation};
+
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};
 use std::env;

@@ -94,6 +94,30 @@ impl ProcessSupervisor {
         command: &mut Command,
         metadata: ProcessMetadata,
     ) -> io::Result<SupervisedChild> {
+        self.spawn_owned(command, metadata, false)
+    }
+
+    /// A started index or worktree update must retain its owner even if
+    /// attaching a job or publishing the PID for diagnostics fails.
+    pub fn spawn_git_write(
+        self: &Arc<Self>,
+        command: &mut Command,
+        label: &str,
+        workspace: String,
+    ) -> io::Result<SupervisedChild> {
+        self.spawn_owned(
+            command,
+            ProcessMetadata::new(label, ProcessKind::Git, Some(workspace)),
+            true,
+        )
+    }
+
+    fn spawn_owned(
+        self: &Arc<Self>,
+        command: &mut Command,
+        metadata: ProcessMetadata,
+        preserve_write: bool,
+    ) -> io::Result<SupervisedChild> {
         let isolated = matches!(
             metadata.kind,
             ProcessKind::LanguageServer | ProcessKind::Git
@@ -106,6 +130,7 @@ impl ProcessSupervisor {
         let scope = if isolated {
             match ProcessScope::attach(&child) {
                 Ok(scope) => Some(scope),
+                Err(_) if preserve_write => None,
                 Err(error) => {
                     let _ = self.kill_descendants(pid);
                     let _ = child.kill();
@@ -116,10 +141,12 @@ impl ProcessSupervisor {
         } else {
             None
         };
-        match self.roots.lock() {
+        let registered = match self.roots.lock() {
             Ok(mut roots) => {
                 roots.insert(pid, metadata.clone());
+                true
             }
+            Err(_) if preserve_write => false,
             Err(_) => {
                 if let Some(scope) = scope {
                     let _ = scope.terminate();
@@ -128,13 +155,13 @@ impl ProcessSupervisor {
                 let _ = child.wait();
                 return Err(io::Error::other("process supervisor lock poisoned"));
             }
-        }
+        };
         Ok(SupervisedChild {
             child,
             scope,
             supervisor: Arc::clone(self),
             metadata,
-            registered: true,
+            registered,
         })
     }
 
@@ -513,6 +540,33 @@ pub fn classify_memory_pressure(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn registry_failure_does_not_abort_a_started_write() {
+        let supervisor = Arc::new(ProcessSupervisor::default());
+        let other = Arc::clone(&supervisor);
+        let _ = std::thread::spawn(move || {
+            let _lock = other.roots.lock().unwrap();
+            panic!("simulate failed registry");
+        })
+        .join();
+        let mut command = Command::new(std::env::current_exe().unwrap());
+        command.args([
+            "--exact",
+            "tests::pressure_with_zero_total_keeps_prior_state",
+        ]);
+        let mut child = supervisor
+            .spawn_git_write(&mut command, "git commit", ".".into())
+            .unwrap();
+        assert!(!child.registered);
+        loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                assert!(status.success());
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
 
     #[test]
     fn pressure_thresholds_and_hysteresis() {

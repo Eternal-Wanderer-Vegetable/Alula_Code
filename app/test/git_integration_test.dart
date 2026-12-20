@@ -1,6 +1,11 @@
 // GitCli 真 git 集成测试：临时仓库全流程（status→stage→diff→commit→log）。
 // GitHub Actions 与本机都有 git；仓库内已配置局部 user（不依赖全局配置）。
+import 'dart:convert';
 import 'dart:io';
+
+import 'package:alula_app/bridge/alula_core.dart';
+import 'package:alula_app/git/git_installation.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:alula_app/git/git_cli.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,22 +57,106 @@ void main() {
     expect(log.first, contains('feat: 初始内容'));
   });
 
-  test('默认 Git runner 登记 PID 且命令完成后注销', () async {
-    final registered = <(int, String, String, String?)>[];
-    final unregistered = <int>[];
-    final trackedGit = GitCli(
-      root: repo.path,
-      registerProcess: (pid, kind, label, workspace) =>
-          registered.add((pid, kind, label, workspace)),
-      unregisterProcess: unregistered.add,
+  test('background change scans preserve the process failure contract',
+      () async {
+    final missing = GitCli(root: p.join(repo.path, 'removed'));
+    await expectLater(
+      missing.changedSearchPaths(),
+      throwsA(allOf(
+        isA<ProcessException>(),
+        isA<GitRunFailure>().having((e) => e.status, 'status', 'unavailable'),
+      )),
     );
+  });
 
-    expect(await trackedGit.isRepo(), isTrue);
-    expect(registered, hasLength(1));
-    expect(registered.single.$2, 'git');
-    expect(registered.single.$3, 'git rev-parse');
-    expect(registered.single.$4, repo.path);
-    expect(unregistered, [registered.single.$1]);
+  test('默认 Git runner 登记 PID，取消后回收进程树并拒绝旧请求', () async {
+    final core = AlulaCore.load();
+    final commands = AlulaGitRunner(core);
+    addTearDown(commands.close);
+    final exe =
+        p.join(repo.path, '.git', Platform.isWindows ? 'slow.exe' : 'slow');
+    final build = await Process.run('rustc', [
+      '../tools/vscode-parity/fixtures/git-20/runner.rs',
+      '-o',
+      exe,
+    ]);
+    expect(build.exitCode, 0, reason: build.stderr.toString());
+    final mode = File(p.join(repo.path, '.git', 'runner-mode'));
+    mode.writeAsStringSync('slow');
+    final tracked = GitCli(
+      root: repo.path,
+      commands: commands,
+      resolveInstallation: () async => GitInstallation('ready', path: exe),
+    );
+    final cancelled = throwsA(
+        isA<GitRunFailure>().having((e) => e.status, 'status', 'cancelled'));
+    final pending = expectLater(tracked.status(), cancelled);
+    List<AlulaManagedProcess> processes() => core.runtime
+        .processSnapshot()
+        .where((row) => row.kind == 'git' && row.workspace == repo.path)
+        .toList();
+    // The OS can add helper processes. Require the actual fixture parent
+    // and its direct child, then check the whole tree on cancellation.
+    Iterable<AlulaManagedProcess> fixture(List<AlulaManagedProcess> rows) =>
+        rows.where((row) => row.name == p.basename(exe));
+    var rows = processes();
+    for (var i = 0; fixture(rows).length < 2 && i < 80; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      rows = processes();
+    }
+    expect(rows.map((row) => row.rootPid).toSet(), hasLength(1));
+    final pair = fixture(rows);
+    expect(pair.map((row) => row.pid).toSet(), hasLength(2));
+    final parent = pair.singleWhere((row) => row.pid == row.rootPid);
+    expect(parent.label, 'git status');
+    expect(
+        pair.singleWhere((row) => row.pid != parent.pid).parentPid, parent.pid);
+    commands.close();
+    await pending;
+    expect(processes(), isEmpty);
+    mode.writeAsStringSync('late');
+    await expectLater(tracked.status(), cancelled);
+    final fresh = AlulaGitRunner(core);
+    addTearDown(fresh.close);
+    await expectLater(
+        fresh.execute(exe, repo.path, ['status'],
+            timeout: const Duration(milliseconds: 150)),
+        throwsA(
+            isA<GitRunFailure>().having((e) => e.status, 'status', 'timeout')));
+    expect(processes(), isEmpty);
+    mode.writeAsStringSync('stdout');
+    await expectLater(
+        fresh.execute(exe, repo.path, ['status']),
+        throwsA(isA<GitRunFailure>()
+            .having((e) => e.status, 'status', 'outputLimit')));
+    mode.writeAsStringSync('verbose');
+    await expectLater(
+        fresh.execute(exe, repo.path, ['commit']),
+        throwsA(isA<GitRunFailure>()
+            .having((e) => e.status, 'status', 'writeUnknown')));
+    expect(File(p.join(repo.path, '.git', 'finished')).existsSync(), isTrue);
+    expect(processes(), isEmpty);
+    expect((await git.status()).map((e) => e.path), contains('notes.txt'));
+  });
+
+  test('Git worker preserves binary blobs, UTF-8 BOM, CRLF and NUL', () async {
+    const name = '路径 👩‍💻 e\u0301.txt';
+    final bytes = [
+      0xef,
+      0xbb,
+      0xbf,
+      ...utf8.encode('👩‍💻 e\u0301\r\n'),
+      0,
+      255
+    ];
+    File(p.join(repo.path, name)).writeAsBytesSync(bytes);
+    await git.stage([name]);
+    await git.commit('多字节 👩‍💻 e\u0301');
+    final head = await git.historyHead();
+    expect(
+        await git.readFileVersion((commit: head!, path: name, exists: true),
+            maxBytes: bytes.length),
+        bytes);
   });
 
   test('unstage：暂存后可退回', () async {

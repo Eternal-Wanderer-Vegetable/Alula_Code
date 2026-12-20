@@ -1359,6 +1359,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _profileUiStateWrites = Future<void>.value();
   bool _keepLegacyProfileLayout = false;
   GitDiscovery? _gitDiscovery;
+  AlulaGitRunner? _gitCommands;
+  AlulaGitRunner? _gitRefreshCommands;
   GitInstallation? _gitInstallation;
   bool _primaryGitEnabled = true;
   String? _gitWarning;
@@ -20617,6 +20619,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _quickOpenWorkspaceGeneration++;
     _references.reset();
     _discardCallHierarchy();
+    _retireGitCommands();
     _gitDiscovery?.invalidate();
     _gitInstallation = null;
     _git = null;
@@ -36210,12 +36213,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   GitCli _timelineGitForDirectory(String directory) {
-    final runtime = _core!.runtime;
     return GitCli(
       root: directory,
       resolveInstallation: () => _resolveGit(directory),
-      registerProcess: runtime.registerProcess,
-      unregisterProcess: runtime.unregisterProcess,
+      commands: _gitCommands ??= AlulaGitRunner(_core!),
     );
   }
 
@@ -46011,6 +46012,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return changed || toggled;
   }
 
+  void _retireGitCommands() {
+    _gitRefreshGeneration++;
+    _gitRefreshCommands?.close();
+    _gitRefreshCommands = null;
+    _gitCommands?.close();
+    _gitCommands = null;
+  }
+
   void _updateGitSettings() {
     if (_core == null || _gitDiscovery == null) return;
     if (!_configureGit()) {
@@ -46021,6 +46030,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitEntries = [];
     _gitError = null;
     _setGitReady(false);
+    _retireGitCommands();
     if (_git != null) _git = _timelineGitForDirectory(_workspaceRoot!);
     unawaited(_refreshGit());
   }
@@ -46049,8 +46059,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _refreshGit({bool reportFailure = false}) async {
     final git = _git;
-    if (_core == null || (git == null && _workspaceRoot != null)) return;
+    if (_closingWorkbenchWindow ||
+        _disposing ||
+        _core == null ||
+        (git == null && _workspaceRoot != null)) {
+      return;
+    }
     if (reportFailure) _gitDiscovery?.invalidate();
+    _gitRefreshCommands?.close();
+    final commands = _gitRefreshCommands = AlulaGitRunner(_core!);
     final generation = ++_gitRefreshGeneration;
     bool current() => mounted &&
         !_disposing &&
@@ -46072,11 +46089,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           );
         }
       }
+      final query = git == null
+          ? null
+          : GitCli(
+              root: git.root,
+              commands: commands,
+              resolveInstallation: () async => tool,
+            );
       String? worktreeRoot;
       if (tool.path != null && git != null &&
           (reportFailure || await git.mayHaveWorktree())) {
         if (!current()) return;
-        worktreeRoot = await git.worktreeRoot();
+        worktreeRoot = await query!.worktreeRoot();
       }
       if (!current()) return;
       if (git == null || worktreeRoot == null) {
@@ -46087,9 +46111,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         });
         return;
       }
-      final branch = await git.currentBranch();
+      final branch = await query!.currentBranch();
       if (!current()) return;
-      final entries = await git.status();
+      final entries = await query.status();
       if (!current()) return;
       setState(() {
         _setGitReady(true);
@@ -46109,11 +46133,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _notifyGitOperationFailure(git, '刷新仓库状态', error);
       }
     } finally {
-      if (current()) _invalidateSearchChanges();
+      commands.close();
+      if (current()) {
+        _gitRefreshCommands = null;
+        _invalidateSearchChanges();
+      }
     }
   }
 
   void _notifyGitOperationFailure(GitCli git, String operation, Object error) {
+    if (error is GitRunFailure &&
+        error.status == 'writeUnknown' &&
+        identical(git, _git)) {
+      unawaited(_refreshGit());
+    }
     _notifyOperationFailure(
       message: '$operation 失败：$error',
       source: '源代码管理',
@@ -47103,6 +47136,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _retireGitCommands();
     _gitDiscovery?.invalidate();
     _wordHighlights.close();
     _npmTree.dispose();
@@ -47293,6 +47327,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _clearPendingCommandChord();
     var hiddenForClose = false;
     var nativeCloseRequested = false;
+    var gitRetired = false;
     try {
       if (_auxiliaryWindowCreationsInProgress > 0) {
         final drain = _auxiliaryWindowCreationDrain ??= Completer<void>();
@@ -47329,6 +47364,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (_phpLint.pending case final pending?) pending,
           if (_emmet.stopping case final emmetStop?) emmetStop,
         ]);
+        // Native shutdown can wait for a worker isolate before dispose runs.
+        // Retire reads only after document handoff and session save succeeded.
+        _retireGitCommands();
+        _gitDiscovery?.invalidate();
+        gitRetired = true;
         await nativeClose();
         nativeCloseRequested = true;
       }
@@ -47338,6 +47378,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     } finally {
       _closingWorkbenchWindow = false;
+      if (gitRetired && !nativeCloseRequested && mounted && !_disposing) {
+        if (_git != null) _git = _timelineGitForDirectory(_workspaceRoot!);
+        unawaited(_refreshGit());
+      }
       if (hiddenForClose && !nativeCloseRequested && mounted && !_disposing) {
         await windowManager.show(inactive: true);
       }

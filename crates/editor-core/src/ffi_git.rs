@@ -1,5 +1,5 @@
 //! A ticket exists before dispatch to the worker isolate so closing a root
-//! can cancel even a probe which has not started running yet.
+//! can cancel even a command which has not started running yet.
 use super::{err_json, read_c_str, to_c_ptr};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -12,6 +12,12 @@ use std::sync::{Arc, Mutex, OnceLock};
 #[serde(tag = "action", rename_all = "camelCase")]
 enum Request {
     Begin,
+    BeginCommand,
+    Execute {
+        ticket: u64,
+        #[serde(flatten)]
+        invocation: editor_git::Invocation,
+    },
     Run {
         ticket: u64,
         #[serde(flatten)]
@@ -24,6 +30,7 @@ enum Request {
 
 #[derive(Default)]
 struct Ticket {
+    command: bool,
     running: bool,
     cancelled: Arc<AtomicBool>,
 }
@@ -34,12 +41,22 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
     let tickets = TICKETS.get_or_init(Default::default);
     let mut active = tickets.lock().map_err(|_| "Internal")?;
     match request {
-        Request::Begin => {
+        Request::Begin | Request::BeginCommand => {
+            let command = matches!(request, Request::BeginCommand);
+            if command && active.values().filter(|t| t.command).count() >= 8 {
+                return Ok(json!({"ok":true,"status":"busy"}));
+            }
             if active.len() >= 32 {
                 return Err("GitProbeBusy");
             }
             let ticket = NEXT.fetch_add(1, Ordering::Relaxed);
-            active.insert(ticket, Ticket::default());
+            active.insert(
+                ticket,
+                Ticket {
+                    command,
+                    ..Ticket::default()
+                },
+            );
             Ok(json!({"ok":true,"ticket":ticket}))
         }
         Request::Cancel { ticket } => {
@@ -51,26 +68,42 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
             }
             Ok(json!({"ok":true}))
         }
-        Request::Run { ticket, options } => {
+        Request::Run { ticket, .. } | Request::Execute { ticket, .. } => {
             let Some(probe) = active.get_mut(&ticket) else {
                 return Ok(json!({"ok":true,"status":"cancelled"}));
             };
+            if probe.command != matches!(request, Request::Execute { .. }) {
+                return Err("InvalidArgument");
+            }
             if probe.running {
                 return Err("GitProbeBusy");
             }
             probe.running = true;
             let cancelled = probe.cancelled.clone();
             drop(active);
-            let detection = std::panic::catch_unwind(|| editor_git::probe(options, &cancelled));
+            let result = std::panic::catch_unwind(|| match request {
+                Request::Run { options, .. } => json!(editor_git::probe(options, &cancelled)),
+                Request::Execute { invocation, .. } => {
+                    use base64::{engine::general_purpose::STANDARD, Engine as _};
+                    match editor_git::execute(invocation, &cancelled) {
+                        Ok(output) => json!({
+                            "status":"done", "pid":output.pid, "exitCode":output.exit_code,
+                            "stdout":STANDARD.encode(output.stdout), "stderr":STANDARD.encode(output.stderr)
+                        }),
+                        Err(status) => json!({"status":status}),
+                    }
+                }
+                _ => unreachable!(),
+            });
             tickets.lock().map_err(|_| "Internal")?.remove(&ticket);
-            let mut reply = json!(detection.map_err(|_| "Internal")?);
+            let mut reply = result.map_err(|_| "Internal")?;
             reply["ok"] = Value::Bool(true);
             Ok(reply)
         }
     }
 }
 
-/// Only the run action performs IO. Always dispatch it off the UI thread.
+/// Run and execute perform IO. Always dispatch them off the UI thread.
 ///
 /// # Safety
 /// The argument must point to a valid NUL-terminated UTF-8 string.
@@ -96,6 +129,23 @@ pub unsafe extern "C" fn alula_git_probe(request: *const c_char) -> *mut c_char 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn command_slots_are_bounded_and_retired_before_dispatch() {
+        let reserve = || dispatch(Request::BeginCommand).unwrap();
+        let tickets: Vec<_> = (0..8)
+            .map(|_| reserve()["ticket"].as_u64().unwrap())
+            .collect();
+        assert_eq!(reserve()["status"], "busy");
+        for ticket in tickets {
+            dispatch(Request::Cancel { ticket }).unwrap();
+            let request=serde_json::from_value(json!({"action":"execute","ticket":ticket,
+                "root":"仓库😀","executable":"missing","args":["commit","-m","\u{feff}e\u{301}👨‍💻\r\n"],"timeoutMs":10})).unwrap();
+            assert_eq!(dispatch(request).unwrap()["status"], "cancelled");
+        }
+        let ticket = reserve()["ticket"].as_u64().unwrap();
+        dispatch(Request::Cancel { ticket }).unwrap();
+    }
+
     #[test]
     fn cancellation_before_dispatch_prevents_spawn() {
         let ticket = dispatch(Request::Begin).unwrap()["ticket"]

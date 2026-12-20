@@ -45,3 +45,101 @@ Future<Map<String, Object?>> _runGitProbe(String request) => Isolate.run(() {
       _check(raw);
       return jsonDecode(raw) as Map<String, Object?>;
     });
+
+/// Owned by one workbench or refresh. Closing an owner also prevents a
+/// request delayed by installation discovery from starting in a new root.
+class AlulaGitRunner {
+  AlulaGitRunner(AlulaCore core) : _ffi = core._ffi;
+
+  final AlulaFfi _ffi;
+  final _active = <int>{};
+  bool _closed = false;
+
+  void _retire(int ticket) {
+    final raw =
+        _ffi.gitProbe(jsonEncode({'action': 'cancel', 'ticket': ticket}));
+    _check(raw);
+  }
+
+  void close() {
+    _closed = true;
+    for (final ticket in _active) {
+      _retire(ticket);
+    }
+    _active.clear();
+  }
+
+  Future<({int pid, int exitCode, Object stdout, String stderr})> execute(
+    String executable,
+    String root,
+    List<String> args, {
+    bool binaryOutput = false,
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    if (_closed) throw const GitRunFailure('cancelled');
+    final raw = _ffi.gitProbe('{"action":"beginCommand"}');
+    _check(raw);
+    final start = jsonDecode(raw) as Map;
+    if (start['status'] == 'busy') throw const GitRunFailure('busy');
+    final ticket = start['ticket'] as int;
+    _active.add(ticket);
+    try {
+      final result = await _executeGit(
+          ticket, executable, root, args, binaryOutput, timeout);
+      if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
+      return result;
+    } finally {
+      if (_active.remove(ticket)) _retire(ticket);
+    }
+  }
+}
+
+/// Preserve the process error contract used by optional background queries.
+/// Keep command arguments out of exceptions crossing isolate boundaries.
+class GitRunFailure extends ProcessException {
+  const GitRunFailure(this.status) : super('git', const [], status);
+  final String status;
+
+  @override
+  String toString() => switch (status) {
+        'busy' => 'Git 请求过多，请稍后重试。',
+        'cancelled' => 'Git 请求已取消。',
+        'outputLimit' => 'Git 输出超过大小限制，未使用不完整结果。',
+        'timeout' => 'Git 请求超时。',
+        'writeUnknown' => 'Git 写入结果不明，请核对仓库状态后再操作。',
+        _ => '无法执行 Git 命令。',
+      };
+}
+
+Future<({int pid, int exitCode, Object stdout, String stderr})> _executeGit(
+        int ticket,
+        String executable,
+        String root,
+        List<String> args,
+        bool binaryOutput,
+        Duration timeout) =>
+    Isolate.run(() {
+      final ffi = AlulaFfi(loadAlulaCore());
+      AlulaCore.validateAbiVersion(ffi.abiVersion());
+      final raw = ffi.gitProbe(jsonEncode({
+        'action': 'execute',
+        'ticket': ticket,
+        'executable': executable,
+        'root': root,
+        'args': args,
+        'timeoutMs': timeout.inMilliseconds,
+      }));
+      _check(raw);
+      final result = jsonDecode(raw) as Map;
+      if (result['status'] != 'done') {
+        throw GitRunFailure(result['status'] as String);
+      }
+      final bytes = base64Decode(result['stdout'] as String);
+      return (
+        pid: result['pid'] as int,
+        exitCode: result['exitCode'] as int,
+        stdout: binaryOutput ? bytes : utf8.decode(bytes),
+        stderr: utf8.decode(base64Decode(result['stderr'] as String),
+            allowMalformed: true)
+      );
+    });
