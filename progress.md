@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-20 更新）
 
+### P09 / feat-031 · SCM 资源分组（#619）
+
+- #618 的 [PR #718](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/718) 在 5f6f44cb 上 19 项检查通过，合并到 bcbb60fe，issue 已关闭。首轮 LNG-09 在删除测试目录前等待本地历史写入失败，该文件本地单跑 17 项通过，原提交重跑失败作业通过。
+- #619 对齐四组顺序、七种冲突码、资源状态标记、删除线、重命名路径及空组规则。按仓库落实 git.untrackedChanges 和 git.alwaysShowStagedChangesResourceGroup，关闭自动刷新时仍响应显式设置变化。冲突行暂存需确认，移除混合资源一侧不向另一侧转移选择。
+- [固定版及 Windows Release 复测](docs/diagnostics/2026-12-20-p09/parity-git-02-groups.md) 对照八种状态和 21 次资源行出现，另用双根和真实 Git 验证多选锚点、旧动作失效及 MM 两侧操作。普通入口空窗稳态 214.1 MiB。
+- 本地全量门禁通过，Rust 296 通过、31 忽略，Flutter 535 个文件共 3,399 通过、13 跳过。
+- 下一步在 #619 合并且关闭后继续 #620。P06 和 #710 保持原状态。
+
 ### P09 / feat-031 · Git 写入失败恢复（#618）
 
 - #617 的 [PR #717](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/717) 在 68881e28 上重跑后 19 项通过，合并到 945a9a77，issue 已关闭。首轮 LNG-09 清理临时本地历史时失败。

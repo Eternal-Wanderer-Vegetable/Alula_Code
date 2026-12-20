@@ -113,6 +113,7 @@ import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
+import '../git/git_resource.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
 import '../git/git_diff_patch_view.dart';
@@ -23817,7 +23818,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != null) {
       _refreshFileAssociations(previous.configuration, settings.configuration);
     }
-    _updateGitSettings();
+    _updateGitSettings(previous: previous?.configuration);
     _invalidateNpmTree();
     _typescript.refresh();
     _configureHtmlDocuments();
@@ -46222,9 +46223,47 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitCommands = null;
   }
 
-  void _updateGitSettings() {
+  GitUntrackedMode _gitUntracked(String root, [WorkspaceConfiguration? configuration]) {
+    final settings = configuration ?? _currentExplorerSettings.configuration;
+    return GitUntrackedMode.fromSetting(
+        settings.forResource(localFileUri(root)).getValue('git.untrackedChanges'));
+  }
+
+  // Resource settings are explicit changes, even with automatic watching off.
+  // Keep the existing list and repository owner while re-reading changed roots.
+  Future<void> _refreshGitVisibility(List<String> roots) async {
+    final owner = _gitCommands;
+    for (final root in roots) {
+      if (!mounted || _disposing || _closingWorkbenchWindow ||
+          !identical(owner, _gitCommands)) {
+        return;
+      }
+      if (!_gitSelection.open.contains(root) || _gitPendingRoot == root) continue;
+      try {
+        final snapshot = await _gitStatuses.refresh(root);
+        if (snapshot != null) _acceptGitStatus(snapshot);
+      } catch (error) {
+        _gitStatusError(root, error);
+      }
+    }
+  }
+
+  void _updateGitSettings({WorkspaceConfiguration? previous}) {
     if (_core == null || _gitDiscovery == null) return;
     if (!_configureGit()) {
+      if (previous != null && _gitInstallation?.path != null) {
+        final changed = <String>[];
+        for (final root in _gitSelection.open) {
+          final before = _gitUntracked(root, previous);
+          final after = _gitUntracked(root);
+          if (before == after) continue;
+          if (root == _gitWorktreeRoot) _gitViewRevision++;
+          if (before == GitUntrackedMode.hidden || after == GitUntrackedMode.hidden) {
+            changed.add(root);
+          }
+        }
+        if (changed.isNotEmpty) unawaited(_refreshGitVisibility(changed));
+      }
       _invalidateSearchChanges();
       return;
     }
@@ -46603,7 +46642,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (actual == null || !p.equals(root, actual)) {
         throw GitError('仓库路径已变化，请重新刷新。');
       }
-      return await reader.readStatus();
+      bool hidden() => _gitUntracked(root) == GitUntrackedMode.hidden;
+      final hide = hidden();
+      final data = await reader.readStatus(hideUntracked: hide);
+      if (hide == hidden()) return data;
+      // A settings reload may have arrived while initial discovery was pending.
+      return await reader.readStatus(hideUntracked: hidden());
     } finally {
       commands.close();
     }
@@ -46787,7 +46831,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Future<void> _gitStage(String path) => _writeGit(_GitWrite.stage, path: path);
+  Future<void> _gitStage(String path) async {
+    if (_gitEntries.any((e) => e.path == path && e.isConflict)) {
+      final revision = _gitViewRevision;
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('暂存冲突文件？'),
+          content: Text('将按磁盘上的内容暂存 $path 并标记为已解决。文件已删除时会暂存删除。请先检查冲突标记和未保存的编辑。'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false),
+                child: const Text('取消')),
+            FilledButton(key: const ValueKey('git-confirm-stage-conflict'),
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('暂存当前状态')),
+          ],
+        ),
+      );
+      if (confirm != true || !_gitViewCurrent(revision)) return;
+    }
+    await _writeGit(_GitWrite.stage, path: path);
+  }
   Future<void> _gitUnstage(String path) =>
       _writeGit(_GitWrite.unstage, path: path);
   Future<void> _gitCommit() => _writeGit(_GitWrite.commit);
@@ -51106,7 +51170,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       );
     }
-    final staged = _gitEntries.where((e) => e.hasStagedChanges).toList();
+    final repository = owner!.root;
+    final settings = _currentExplorerSettings.configuration.forResource(localFileUri(repository));
+    final untracked = GitUntrackedMode.fromSetting(settings.getValue('git.untrackedChanges'));
+    final staged = _gitEntries.where((e) => e.hasStagedChanges).length;
+    final conflicts = _gitEntries.any((e) => e.isConflict);
     return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -51159,7 +51227,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (_gitSelection.visible.length > 1)
             GitVisibleRepositories(
               paths: _gitSelection.visible.toList(),
-              active: owner!.root,
+              active: repository,
               activate: (path) {
                 if (!live() || !_gitSelection.visible.contains(path)) return;
                 _gitSelection.active = path;
@@ -51178,7 +51246,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   controller: _commitMessage,
                   onChanged: (_) {
                     if (!identical(owner, _git) || !_gitReady) return;
-                    _gitSelection.edit(owner!.root, _commitMessage.value);
+                    _gitSelection.edit(repository, _commitMessage.value);
                     _scheduleStateSave();
                   },
                   minLines: 2,
@@ -51196,10 +51264,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: const ValueKey('commit-button'),
-                    onPressed: staged.isEmpty ? null : () { if (live()) unawaited(_gitCommit()); },
+                    onPressed: conflicts || staged == 0 ? null : () { if (live()) unawaited(_gitCommit()); },
                     icon: const Icon(Icons.check, size: 14),
                     label: Text(
-                        staged.isEmpty ? '没有暂存的更改' : '提交（${staged.length}）'),
+                        conflicts ? '提交前请解决冲突' : staged == 0 ? '没有暂存的更改' : '提交（$staged）'),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       textStyle: const TextStyle(fontSize: 12),
@@ -51222,13 +51290,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
           const Divider(height: 1),
           Expanded(
-            child: _gitEntries.isEmpty
-                ? Center(
-                    child: Text('工作区干净',
-                        style: TextStyle(
-                            color: Colors.grey.shade500, fontSize: 12)))
-                : GitChangesList(
+            child: GitChangesList(
                     key: ValueKey('git-changes-$_gitWorktreeRoot'),
+                    repository: repository,
+                    untracked: untracked,
+                    alwaysShowStaged: settings.getValue('git.alwaysShowStagedChangesResourceGroup') == true,
                     entries: _gitEntries,
                     onOpen: (entry, {required preserveFocus, required staged}) async {
                       if (live()) {
@@ -53862,20 +53928,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (status == null) return null;
     final path = _canonicalPath(node.path);
     GitStatusEntry? match;
+    late final hidden = _gitUntracked(root) == GitUntrackedMode.hidden;
     for (final entry in status.entries) {
       final absolute = _canonicalPath(p.join(root, entry.path));
       if (absolute == path || (node.isDir && p.isWithin(path, absolute))) {
+        if ((entry.isUntracked || entry.isIgnored) && hidden) continue;
         match = entry;
         break;
       }
     }
     if (match == null) return null;
-    return _ExplorerScmDecoration(
-      code: match.isUntracked ? 'U' : match.code,
-      color: match.isUntracked
-          ? const Color(0xFF73C991)
-          : const Color(0xFFE2C08D),
-    );
+    final mark = match.mark(staged: !match.hasUnstagedChanges);
+    return _ExplorerScmDecoration(code: mark.letter, color: mark.color);
   }
 
   Widget _workspaceRootDropRow(TreeNode node, String label, Widget row) {
