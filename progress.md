@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-20 更新）
 
+### P09 / feat-031 · 多根仓库发现（#614）
+
+- #613 的 [PR #713](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/713) 在 d7bd3556 上 19 项检查通过，包括此前失败的 Ubuntu 探测测试，已合并到 0e84f89a，issue 已关闭。
+- #614 接通多根、活动文件和目录扫描选项。Rust 有界遍历，Git 验证真实工作树，ABI 121。更新设置、移除根和切换编辑器会淘汰旧结果。修复了打开同一仓库文件打断慢查询的问题。
+- [夹具与验收](docs/diagnostics/2026-12-20-p09/parity-git-01-discover.md) 记录固定版和 Alula 对照。原生窗口仓库数随配置和根变化依次为 3、4、3、1，6 个样本文件及工作区清单哈希不变。按固定版实测修正 openEditors 对已有归属文件的处理。空窗稳定态 221.5 MiB。
+- Rust 工作区 293 通过、31 忽略，Flutter 全部 530 个文件共 3,384 通过、13 跳过。cargo fmt、构建核心、Clippy、flutter analyze、bash init.sh 和项目校验通过。
+- 下一步在 #614 合并且关闭后继续 #615，处理父目录和不安全仓库授权。P06 和 #710 保持原状态。
+
 ### P09 / feat-031 · Git 输出与诊断（#613）
 
 - #612 的 [PR #712](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/712) 在 348a7d41 上 19 项检查通过，合并到 9f081c28，issue 已关闭。Linux SRC-08 等待匹配曾超时，同一提交复跑通过，原因尚未确定。

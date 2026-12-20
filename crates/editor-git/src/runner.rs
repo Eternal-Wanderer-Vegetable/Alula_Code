@@ -70,6 +70,9 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
     // explicitly declare their policy here before they can be dispatched.
     let write = match name.as_str() {
         "rev-parse" | "status" | "log" | "cat-file" | "diff" => false,
+        "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
+            false
+        }
         "add" | "reset" | "commit" => true,
         _ => return Err(Failure::Invalid),
     };
