@@ -1,0 +1,902 @@
+{
+  "issue": 616,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssRow": [
+    "relativePath",
+    "ui.selected",
+    "inputBox.value"
+  ],
+  "codeOssDevelopmentWindows": {
+    "persistent-616-multiple/close": {
+      "initial": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "editorright": [
+        [
+          "left/same",
+          true,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          false,
+          "draft right/same"
+        ]
+      ],
+      "editorleft": [
+        [
+          "left/same",
+          true,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          false,
+          "draft right/same"
+        ]
+      ],
+      "closedLeft": [
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "openedLeft": [
+        [
+          "left/same",
+          false,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "manual": [
+        [
+          "extra/same",
+          false,
+          ""
+        ],
+        [
+          "left/same",
+          false,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "closedOthers": [
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ]
+    },
+    "persistent-616-multiple/reopen": {
+      "initial": [
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "picked": [
+        [
+          "extra/same",
+          false,
+          ""
+        ],
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "openedLeft": [
+        [
+          "extra/same",
+          false,
+          ""
+        ],
+        [
+          "left/same",
+          false,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "afterClose": [
+        [
+          "extra/same",
+          true,
+          ""
+        ]
+      ]
+    },
+    "persistent-616-single/single": {
+      "initial": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "editorright": [
+        [
+          "left/same",
+          true,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          false,
+          "draft right/same"
+        ]
+      ],
+      "editorleft": [
+        [
+          "left/same",
+          true,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          false,
+          "draft right/same"
+        ]
+      ],
+      "closedLeft": [
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "openedLeft": [
+        [
+          "left/same",
+          false,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "manual": [
+        [
+          "extra/same",
+          false,
+          ""
+        ],
+        [
+          "left/same",
+          false,
+          "draft left/same"
+        ],
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ],
+      "closedOthers": [
+        [
+          "right/same",
+          true,
+          "draft right/same"
+        ]
+      ]
+    },
+    "focus-616-multiple/multi": {
+      "initial": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "commands": [
+        "workbench.scm.repositories.focus",
+        "workbench.scm.repositories.open",
+        "scm.setActiveProvider",
+        "list.focusDown",
+        "list.focusUp",
+        "list.select"
+      ],
+      "first": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "next": [
+        [
+          "left/same",
+          false,
+          ""
+        ],
+        [
+          "right/same",
+          true,
+          ""
+        ]
+      ],
+      "editorleft": [
+        [
+          "left/same",
+          false,
+          ""
+        ],
+        [
+          "right/same",
+          true,
+          ""
+        ]
+      ],
+      "editorright": [
+        [
+          "left/same",
+          false,
+          ""
+        ],
+        [
+          "right/same",
+          true,
+          ""
+        ]
+      ],
+      "again": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ]
+    },
+    "focus-616-single/single": {
+      "initial": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "commands": [
+        "workbench.scm.repositories.focus",
+        "workbench.scm.repositories.open",
+        "scm.setActiveProvider",
+        "list.focusDown",
+        "list.focusUp",
+        "list.select"
+      ],
+      "first": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "next": [
+        [
+          "left/same",
+          false,
+          ""
+        ],
+        [
+          "right/same",
+          true,
+          ""
+        ]
+      ],
+      "editorleft": [
+        [
+          "left/same",
+          false,
+          ""
+        ],
+        [
+          "right/same",
+          true,
+          ""
+        ]
+      ],
+      "editorright": [
+        [
+          "left/same",
+          false,
+          ""
+        ],
+        [
+          "right/same",
+          true,
+          ""
+        ]
+      ],
+      "again": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ]
+    },
+    "windowc-616-multiple/multi": {
+      "initial": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "commands": [
+        "workbench.scm.repositories.focus",
+        "workbench.scm.repositories.open",
+        "scm.setActiveProvider",
+        "list.focusDown",
+        "list.focusUp",
+        "list.select"
+      ],
+      "first": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "next": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "editorleft": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "editorright": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ],
+      "again": [
+        [
+          "left/same",
+          true,
+          ""
+        ],
+        [
+          "right/same",
+          false,
+          ""
+        ]
+      ]
+    },
+    "windowc-616-multiple/titles": [
+      "[Extension Development Host] P09Probe [left]",
+      "first [Extension Development Host] P09Probe [left]",
+      "next [Extension Development Host] P09Probe [left]",
+      "next [Extension Development Host] P09Probe [left] shared.txt",
+      "editorleft [Extension Development Host] P09Probe [left] shared.txt",
+      "editorleft [Extension Development Host] P09Probe [right] shared.txt",
+      "editorright [Extension Development Host] P09Probe [right] shared.txt",
+      "again [Extension Development Host] P09Probe [right] shared.txt",
+      "again [Extension Development Host] P09Probe [] shared.txt"
+    ]
+  },
+  "alulaReleaseWorkbench": {
+    "initial": {
+      "active": "<temp>/left/same",
+      "focused": "<temp>/left/same",
+      "visible": [
+        "<temp>/left/same",
+        "<temp>/right/same"
+      ],
+      "roots": [
+        "<temp>/left/same",
+        "<temp>/right/same"
+      ],
+      "input": "",
+      "gitOpenRepositoryCount": 2,
+      "git.closedRepositoryCount": 0,
+      "scmActiveRepositoryBranchName": "left",
+      "scmVisibleRepositoryCount": 2,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": true,
+      "git.reopenClosedRepositories": false
+    },
+    "selectedRight": {
+      "active": "<temp>/right/same",
+      "focused": "<temp>/right/same",
+      "visible": [
+        "<temp>/right/same"
+      ],
+      "roots": [
+        "<temp>/left/same",
+        "<temp>/right/same"
+      ],
+      "input": "",
+      "gitOpenRepositoryCount": 2,
+      "git.closedRepositoryCount": 0,
+      "scmActiveRepositoryBranchName": "right",
+      "scmVisibleRepositoryCount": 1,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": true,
+      "git.reopenClosedRepositories": false
+    },
+    "closedLeft": {
+      "active": "<temp>/right/same",
+      "focused": "<temp>/right/same",
+      "visible": [
+        "<temp>/right/same"
+      ],
+      "roots": [
+        "<temp>/right/same"
+      ],
+      "input": "draft right/same",
+      "gitOpenRepositoryCount": 1,
+      "git.closedRepositoryCount": 1,
+      "scmActiveRepositoryBranchName": "right",
+      "scmVisibleRepositoryCount": 1,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": false,
+      "git.reopenClosedRepositories": true
+    },
+    "openedLeft": {
+      "active": "<temp>/left/same",
+      "focused": "<temp>/right/same",
+      "visible": [
+        "<temp>/right/same",
+        "<temp>/left/same"
+      ],
+      "roots": [
+        "<temp>/left/same",
+        "<temp>/right/same"
+      ],
+      "input": "draft left/same",
+      "gitOpenRepositoryCount": 2,
+      "git.closedRepositoryCount": 0,
+      "scmActiveRepositoryBranchName": "left",
+      "scmVisibleRepositoryCount": 2,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": true,
+      "git.reopenClosedRepositories": false
+    },
+    "manual": {
+      "active": "<temp>/extra/same",
+      "focused": "<temp>/right/same",
+      "visible": [
+        "<temp>/right/same",
+        "<temp>/left/same",
+        "<temp>/extra/same"
+      ],
+      "roots": [
+        "<temp>/left/same",
+        "<temp>/right/same",
+        "<temp>/extra/same"
+      ],
+      "input": "",
+      "gitOpenRepositoryCount": 3,
+      "git.closedRepositoryCount": 0,
+      "scmActiveRepositoryBranchName": "extra",
+      "scmVisibleRepositoryCount": 3,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": true,
+      "git.reopenClosedRepositories": false
+    },
+    "closedOthers": {
+      "active": "<temp>/right/same",
+      "focused": "<temp>/right/same",
+      "visible": [
+        "<temp>/right/same"
+      ],
+      "roots": [
+        "<temp>/right/same"
+      ],
+      "input": "draft right/same",
+      "gitOpenRepositoryCount": 1,
+      "git.closedRepositoryCount": 2,
+      "scmActiveRepositoryBranchName": "right",
+      "scmVisibleRepositoryCount": 1,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": false,
+      "git.reopenClosedRepositories": true
+    },
+    "restored": {
+      "active": "<temp>/right/same",
+      "focused": "<temp>/right/same",
+      "visible": [
+        "<temp>/right/same"
+      ],
+      "roots": [
+        "<temp>/right/same"
+      ],
+      "input": "draft right/same",
+      "gitOpenRepositoryCount": 1,
+      "git.closedRepositoryCount": 2,
+      "scmActiveRepositoryBranchName": "right",
+      "scmVisibleRepositoryCount": 1,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": false,
+      "git.reopenClosedRepositories": true
+    },
+    "restoredLeft": {
+      "active": "<temp>/left/same",
+      "focused": "<temp>/right/same",
+      "visible": [
+        "<temp>/right/same",
+        "<temp>/left/same"
+      ],
+      "roots": [
+        "<temp>/left/same",
+        "<temp>/right/same"
+      ],
+      "input": "draft left/same",
+      "gitOpenRepositoryCount": 2,
+      "git.closedRepositoryCount": 1,
+      "scmActiveRepositoryBranchName": "left",
+      "scmVisibleRepositoryCount": 2,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": true,
+      "git.reopenClosedRepositories": true
+    },
+    "empty": {
+      "active": null,
+      "focused": null,
+      "visible": [],
+      "roots": [],
+      "input": null,
+      "gitOpenRepositoryCount": 0,
+      "git.closedRepositoryCount": 3,
+      "scmActiveRepositoryBranchName": "",
+      "scmVisibleRepositoryCount": 0,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": false,
+      "git.closeOtherRepositories": false,
+      "git.reopenClosedRepositories": true
+    },
+    "reopenedExternal": {
+      "active": "<temp>/extra/same",
+      "focused": "<temp>/extra/same",
+      "visible": [
+        "<temp>/extra/same"
+      ],
+      "roots": [
+        "<temp>/extra/same"
+      ],
+      "input": "",
+      "gitOpenRepositoryCount": 1,
+      "git.closedRepositoryCount": 2,
+      "scmActiveRepositoryBranchName": "extra",
+      "scmVisibleRepositoryCount": 1,
+      "scmRepositorySelectionMode": "multiple",
+      "git.close": true,
+      "git.closeOtherRepositories": false,
+      "git.reopenClosedRepositories": true
+    }
+  },
+  "sha256": {
+    "unchangedInOrder": [
+      "check.code-workspace",
+      "settings.json",
+      "extra/same/shared.txt",
+      "left/same/shared.txt",
+      "right/same/shared.txt"
+    ],
+    "unchanged": [
+      "5216BA1E72008463C8554C789EB8EB9E28A0FD2B1CE76F1262A40E4A0C2EB7F3",
+      "DE5F4DACE3FAD131D71B3A5DD900D34D9C162F7E6685E474D3A86D4FF7897FD4",
+      "497EFAB0692084F0A7D4436B075B11A2B5A90180AC72C9227F54588F300AFBBD",
+      "4F25F3D9EE5DAE407A34B9D8A4E6E43A830F6BFF3094ED1BDD52222EF17E159C",
+      "19AB3EC756E32A2293251D0A268C9C38638F163208907BC903D5B944894FEC85"
+    ],
+    "localPng": {
+      "alula-git-repos-both.png": "a48db20e06764fe349fa14074568e77f50ee0282b1f28873f000c25a2726c7da",
+      "alula-git-repos-right.png": "12355e029871f6bbe9f6fef5761daa0d6a8e8710fe493fb9100c41de9ceb49ef",
+      "alula-git-repos-manual.png": "9732d3dda8cf3dcc55b3bfa15a81f69a6c848529617f1192875956cdd3fe1f11",
+      "alula-git-repos-empty.png": "d5836dc0d75c4965e432b2b7497199e14a874c583644fc8e8ecaa3401c63ffff"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "D74BDCB0D811154BFCD6A2F4B73561BBEE0BB04C9B08212D0B7E259C9D687C56",
+        "File": "app.so"
+      },
+      {
+        "Hash": "A46A93B8D3661DC599F9E8DA886DA50B4DD00B7C329B600B1875B392A512F37D",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "0fea6342668b81a8c3ecb2da7bf0a9aa338a8fce5efa3dfa5fbe5c9bc399e7bc"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-20 07:34:51 UTC",
+    "samples": [
+      {
+        "t": 3.6e-06,
+        "total_private": 524288,
+        "total_working_set": 4132864,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0011228,
+        "total_private": 235732992,
+        "total_working_set": 158842880,
+        "n_processes": 1
+      },
+      {
+        "t": 2.002334,
+        "total_private": 240226304,
+        "total_working_set": 163516416,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0032393,
+        "total_private": 240226304,
+        "total_working_set": 163647488,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0040874,
+        "total_private": 228720640,
+        "total_working_set": 163647488,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0052806,
+        "total_private": 228720640,
+        "total_working_set": 163713024,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0061145,
+        "total_private": 225542144,
+        "total_working_set": 163741696,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0073927,
+        "total_private": 225542144,
+        "total_working_set": 163807232,
+        "n_processes": 1
+      },
+      {
+        "t": 8.008212,
+        "total_private": 226066432,
+        "total_working_set": 163872768,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0093043,
+        "total_private": 226066432,
+        "total_working_set": 163938304,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0105098,
+        "total_private": 226066432,
+        "total_working_set": 164003840,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0112501,
+        "total_private": 226066432,
+        "total_working_set": 164069376,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0125398,
+        "total_private": 226066432,
+        "total_working_set": 164200448,
+        "n_processes": 1
+      },
+      {
+        "t": 13.01332,
+        "total_private": 226066432,
+        "total_working_set": 164331520,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0143429,
+        "total_private": 226590720,
+        "total_working_set": 164462592,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0150911,
+        "total_private": 226590720,
+        "total_working_set": 164593664,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0161098,
+        "total_private": 226590720,
+        "total_working_set": 164724736,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0173181,
+        "total_private": 226590720,
+        "total_working_set": 164855808,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0183515,
+        "total_private": 227115008,
+        "total_working_set": 165052416,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192075,
+        "total_private": 227115008,
+        "total_working_set": 165249024,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0201538,
+        "total_private": 227115008,
+        "total_working_set": 165380096,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0213594,
+        "total_private": 227643392,
+        "total_working_set": 165576704,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0221181,
+        "total_private": 227643392,
+        "total_working_set": 165642240,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0230936,
+        "total_private": 227643392,
+        "total_working_set": 165773312,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0243559,
+        "total_private": 227643392,
+        "total_working_set": 165838848,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251113,
+        "total_private": 228167680,
+        "total_working_set": 166035456,
+        "n_processes": 1
+      },
+      {
+        "t": 26.026504,
+        "total_private": 228167680,
+        "total_working_set": 166232064,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0275209,
+        "total_private": 228167680,
+        "total_working_set": 166363136,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0280488,
+        "total_private": 228691968,
+        "total_working_set": 166559744,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0294931,
+        "total_private": 228691968,
+        "total_working_set": 166756352,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 240226304,
+      "stable_private": 227643392,
+      "final_private": 228691968,
+      "final_working_set": 166756352
+    }
+  }
+}

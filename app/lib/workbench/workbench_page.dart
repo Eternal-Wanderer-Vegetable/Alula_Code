@@ -108,6 +108,8 @@ import '../git/git_cli.dart';
 import '../git/git_installation.dart';
 import '../git/git_output.dart';
 import '../git/git_repositories.dart';
+import '../git/git_repository_selection.dart';
+import '../git/git_repositories_view.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_diff_commands.dart';
@@ -1374,12 +1376,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   GitRepositories _gitRepositories = const GitRepositories.empty();
   String? _gitActivePath;
   String? _gitPendingRoot;
-  final _gitDrafts = <String, TextEditingValue>{};
+  final _gitSelection = GitRepositorySelection();
+  final _gitRepositoryFocus = FocusNode(debugLabel: 'git-repositories');
+  bool _showRepositories = false;
+  int _gitViewRevision = 0;
   bool _gitReady = false;
 
   void _setGitReady(bool value) {
     _gitReady = value;
-    _commands.context.setValues({'gitRepositoryAvailable': value});
+    _commands.context.setValues({
+      'gitRepositoryAvailable': value,
+      'scmActiveRepositoryName': value ? _workspaceRoots.label(_git!.root) : '',
+      'scmActiveRepositoryBranchName': value ? _gitBranch : '',
+      'scmProvider': value ? 'git' : '',
+    });
   }
   int _gitRefreshGeneration = 0;
   String? _gitWorktreeRoot;
@@ -2829,6 +2839,42 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _focusVisiblePanel();
         }
       });
+    }
+    for (final id in ['workbench.scm.repositories', 'workbench.scm.repositories.open',
+        'workbench.scm.repositories.focus']) {
+      reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
+          showInPalette: id.endsWith('.focus'));
+    }
+    reg('git.openRepository', 'Git', '打开仓库…', _openGitRepository,
+        runWithArguments: _openGitRepository, when: 'gitOutputEnabled');
+    reg('git.reopenClosedRepositories', 'Git', '重新打开已关闭的仓库…',
+        _reopenGitRepositories, runWithArguments: _reopenGitRepositories,
+        when: 'gitOutputEnabled && git.closedRepositoryCount > 0');
+    reg('git.close', 'Git', '关闭仓库', _closeGitRepository,
+        runWithArguments: _closeGitRepository,
+        when: 'gitOpenRepositoryCount > 0');
+    reg('git.closeOtherRepositories', 'Git', '关闭其他仓库',
+        () => _closeGitRepository(null, true),
+        runWithArguments: (arg) => _closeGitRepository(arg, true),
+        when: 'gitOpenRepositoryCount > 1');
+    reg('scm.setActiveProvider', '源代码管理', '设置活动仓库…',
+        _pickGitProvider, runWithArguments: _pickGitProvider,
+        when: 'gitOpenRepositoryCount > 0');
+    for (final mode in ['single', 'multiple']) {
+      reg('workbench.scm.action.repositories.setSelectionMode.$mode', '源代码管理',
+          mode == 'single' ? '选择单个仓库' : '选择多个仓库',
+          () => _setGitViewSetting('selectionMode', mode),
+          when: 'gitOpenRepositoryCount > 1');
+    }
+    for (final key in ['discoveryTime','name','path']) {
+      reg('workbench.scm.action.repositories.setSortKey.$key', '源代码管理',
+          switch (key) {
+            'name' => '按仓库名称排序',
+            'path' => '按仓库路径排序',
+            _ => '按发现顺序排列仓库',
+          }, () => _setGitViewSetting('sortOrder',
+              key == 'discoveryTime' ? 'discovery time' : key),
+          when: 'gitOpenRepositoryCount > 1');
     }
     reg('git.openRepositoriesInParentFolders', 'Git', '打开父文件夹中的仓库',
         () => _manageGitCandidate(unsafe: false),
@@ -10356,6 +10402,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'v': 1,
         if (_startupFilesTrusted case final trusted?)
           'startupFilesTrusted': trusted,
+        'git.repositories': _gitSelection.encode(),
         if (_acceptedUntrustedFileWorkspaces.isNotEmpty)
           'acceptsUntrustedFiles': _acceptedUntrustedFileWorkspaces.toList(),
         'workbench.notifications.position': _notificationPosition.value,
@@ -10610,6 +10657,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (data['startupFilesTrusted'] case final bool trusted) {
       _startupFilesTrusted = trusted;
     }
+    _gitSelection.pendingRestore = data['git.repositories'];
     if (data['acceptsUntrustedFiles'] case final List accepted) {
       _acceptedUntrustedFileWorkspaces.addAll(accepted
           .whereType<String>()
@@ -20647,7 +20695,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _git = null;
     _gitScanPlan = null;
     _gitWorktreeRoot = null;
-    _gitDrafts.clear();
+    _showRepositories = false;
     _commitMessage.clear();
     _setGitReady(false);
     _gitEntries = [];
@@ -46054,6 +46102,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _retryGitOutput(String repository) async {
     final root = _gitOutput.rootFor(repository);
     if (root == null || !_gitEnabled(root) || _disposing || !mounted) return;
+    if (_gitSelection.closed.contains(root)) return;
     if (_git?.root == root || _gitRepositories.parents.contains(root) ||
         _gitRepositories.unsafe.contains(root)) {
       await _refreshGit(reportFailure: true);
@@ -46094,6 +46143,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     final nextPlan = GitScanPlan.from(settings.configuration,
         unavailable: _unavailableWorkspaceRoots);
+    final window = settings.configuration.forResource();
+    final workspaceChanged = _gitSelection.bind(
+        jsonEncode([_userSettingsPath, _untrustedFileWorkspaceIdentity]),
+        _workspaceRoots.paths);
+    if (workspaceChanged && _gitWorktreeRoot != null) _clearGitTarget();
+    final viewChanged = _gitSelection.configure(
+      singleMode: window.getValue('scm.repositories.selectionMode') == 'single',
+      sort: window.getValue('scm.repositories.sortOrder'),
+      visibleRows: window.getValue('scm.repositories.visible'),
+      show: window.getValue('scm.alwaysShowRepositories') == true,
+    );
     final scanChanged = _gitScanPlan?.identity != nextPlan.identity;
     _gitScanPlan = nextPlan;
     final enabled = nextPlan.firstFolder != null || _gitEnabled(_workspaceRoot);
@@ -46101,10 +46161,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _primaryGitEnabled = enabled;
     _commands.context.setValues({'gitOutputEnabled': enabled});
     if (toggled) discovery.invalidate();
-    return changed || toggled || scanChanged;
+    final rescan = changed || toggled || scanChanged || workspaceChanged;
+    if (viewChanged && !rescan && _gitReady) {
+      // Changing layout must not briefly publish an empty SCM model or
+      // retire an in-flight repository operation.
+      _gitSelection.reconcile(_gitRepositories.roots,
+          _gitRepositories.activeFile, _gitRepositories.activeRoot,
+          requested: _gitWorktreeRoot);
+      _setGitCandidates(_gitRepositories);
+      _scheduleStateSave();
+    }
+    return rescan;
   }
 
   void _retireGitCommands() {
+    _gitViewRevision++;
     _gitRefreshGeneration++;
     _gitPendingRoot = null;
     if (!_disposing) {
@@ -46184,6 +46255,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (path != null && known != null &&
         (_gitRefreshCommands == null || _gitPendingRoot != null) &&
         p.equals(p.dirname(path), known)) {
+      _gitSelection.noteFile(path);
       return;
     }
     // Avoid starting native IO in the middle of a command-context update.
@@ -46196,13 +46268,211 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
+  Future<void> _focusGitRepositories() async {
+    await _commands.execute('workbench.view.scm');
+    if (!mounted || _disposing) return;
+    setState(() {
+      _showRepositories = true;
+      _gitSelection.expanded = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_disposing) _gitRepositoryFocus.requestFocus();
+    });
+  }
+
+  Future<void> _setGitViewSetting(String key, String value) async {
+    final path = _userSettingsPath;
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(SettingsJsonScope.user,
+          JsoncPropertyEdit.set(['scm.repositories.$key'], value)));
+      if (mounted && !_disposing && path == _userSettingsPath) {
+        _reloadExplorerSettings(paths: {path});
+      }
+    } on FormatException {
+      // The settings writer reports malformed JSON.
+    } on Exception {
+      if (mounted && !_disposing) _gitViewFailure('无法更新仓库视图设置。');
+    }
+  }
+
+  void _gitViewFailure(String message) {
+    _notifyOperationFailure(message: message, source: '源代码管理', sourceId: 'alula.git');
+  }
+
+  void _clearGitTarget() {
+    _git = null;
+    _setGitReady(false);
+    _gitEntries = [];
+    _gitWorktreeRoot = null;
+    _commitMessage.clear();
+    _gitDiffGeneration++;
+    _gitDiff = '';
+    _gitDiffPath = '';
+    _gitError = null;
+  }
+
+  bool _gitViewCurrent(int revision) => mounted && !_disposing &&
+      !_closingWorkbenchWindow && revision == _gitViewRevision;
+
+  Future<void> _updateGitTarget({String? requested}) async {
+    setState(() {
+      _gitViewRevision++;
+      if (_git?.root != _gitSelection.active || requested != null) _clearGitTarget();
+      _setGitCandidates(_gitRepositories);
+    });
+    _scheduleStateSave();
+    await _refreshGit(requested: requested);
+  }
+
+  Future<void> _selectGitRepository(String path, {bool toggle = false,
+      bool range = false, bool pin = false}) async {
+    if (!_gitSelection.open.contains(path)) return;
+    _gitSelection.select(path, toggle: toggle, range: range, pin: pin);
+    await _updateGitTarget();
+  }
+
+  Future<void> _closeGitRepository([Object? argument, bool others = false]) async {
+    final selection = _gitSelection;
+    final targets = argument is List ? argument : [argument ?? selection.active];
+    if (targets.isEmpty || !targets.every(selection.open.contains)) return;
+    final closing = selection.open.where((path) => targets.contains(path) != others).toList();
+    if (closing.isEmpty) return;
+    selection.close(closing);
+    _showRepositories = true;
+    await _updateGitTarget();
+    if (mounted && !_disposing && _gitRepositoryFocus.canRequestFocus) {
+      _gitRepositoryFocus.requestFocus();
+    }
+  }
+
+  Future<Object?> _pickGitRoots(String title, Iterable<String> paths,
+      {bool all = false, bool automatic = false}) {
+    final options = paths.toList();
+    return showDialog<Object>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(title),
+        children: [
+          if (automatic)
+            SimpleDialogOption(onPressed: () => Navigator.pop(context, 'auto'),
+                child: const Text('自动跟随编辑器')),
+          for (final path in options)
+            SimpleDialogOption(onPressed: () => Navigator.pop(context, path),
+                child: Text(path)),
+          if (all && options.length > 1)
+            SimpleDialogOption(onPressed: () => Navigator.pop(context, options),
+                child: const Text('全部仓库')),
+          SimpleDialogOption(onPressed: () => Navigator.pop(context),
+              child: const Text('取消')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickGitProvider([Object? argument]) async {
+    final revision = _gitViewRevision;
+    final path = argument ?? await _pickGitRoots('设置活动仓库',
+        _gitSelection.open, automatic: true);
+    if (!_gitViewCurrent(revision) || path is! String) return;
+    if (path == 'auto') {
+      _gitSelection.pinned = null;
+      final owner = _gitRepositories.activeRoot;
+      if (owner != null && _gitSelection.open.contains(owner)) {
+        _gitSelection.active = owner;
+      }
+      await _updateGitTarget();
+    } else {
+      await _selectGitRepository(path, pin: true);
+    }
+  }
+
+  Future<void> _openGitRepository([Object? argument]) async {
+    final revision = _gitViewRevision;
+    final picked = argument ?? await _pickWorkspaceFolderPath(
+        title: '打开 Git 仓库', confirm: '打开仓库',
+        initialPath: _workspaceRoot ?? '');
+    if (!_gitViewCurrent(revision) || picked is! String || !p.isAbsolute(picked)) return;
+    try {
+      final folder = await Directory(picked).resolveSymbolicLinks();
+      if (!_gitViewCurrent(revision) || !_gitEnabled(folder)) return;
+      final root = await _timelineGitForDirectory(folder).worktreeRoot(reportUnsafe: true);
+      if (!_gitViewCurrent(revision)) return;
+      if (root == null || !p.isAbsolute(root)) {
+        _gitViewFailure('此文件夹不属于 Git 工作树。');
+        return;
+      }
+      final physical = await Directory(root).resolveSymbolicLinks();
+      if (!_gitViewCurrent(revision)) return;
+      await _openGitTargets([physical]);
+    } on GitError catch (error) {
+      if (!_gitViewCurrent(revision)) return;
+      if (error.diagnostic == 'unsafeRepository') {
+        final folder = await Directory(picked).resolveSymbolicLinks();
+        if (_gitViewCurrent(revision)) await _openGitTargets([folder]);
+      } else {
+        _gitViewFailure(_gitFailureText(error));
+      }
+    } on Exception {
+      if (_gitViewCurrent(revision)) _gitViewFailure('无法打开仓库，请检查路径与权限。');
+    }
+  }
+
+  Future<void> _reopenGitRepositories([Object? argument]) async {
+    final revision = _gitViewRevision;
+    final picked = argument ?? await _pickGitRoots('重新打开已关闭的仓库',
+        _gitSelection.closed.toList()..sort(), all: true);
+    if (!_gitViewCurrent(revision) || picked == null) return;
+    final paths = picked is List ? picked : [picked];
+    if (paths.isEmpty || !paths.every(_gitSelection.closed.contains)) return;
+    await _openGitTargets(paths.cast<String>());
+  }
+
+  Future<void> _openGitTargets(List<String> paths) async {
+    final selection = _gitSelection;
+    final previous = selection.closed.intersection(paths.toSet());
+    if (paths.any((path) => !_gitEnabled(path))) return;
+    final extra = paths.where((path) => !_gitRepositories.roots.contains(path)).toSet();
+    if (selection.manual.union(extra).length > GitRepositorySelection.limit) {
+      _gitViewFailure('已达到手动打开仓库的上限。');
+      return;
+    }
+    selection.manual.addAll(extra);
+    selection.closed.removeAll(paths);
+    selection.pinned = null;
+    _showRepositories = true;
+    final update = _updateGitTarget(requested: paths.first);
+    final generation = _gitRefreshGeneration;
+    await update;
+    if (!mounted || _disposing || generation != _gitRefreshGeneration) return;
+    final failed = paths.where((path) => !selection.open.contains(path)).toList();
+    for (final path in failed) {
+      if (!_gitRepositories.unsafe.contains(path)) {
+        selection.manual.remove(path);
+        if (previous.contains(path)) selection.closed.add(path);
+      }
+    }
+    if (failed.isNotEmpty) {
+      _setGitCandidates(_gitRepositories);
+      _gitViewFailure('部分仓库不可用，请检查路径、忽略设置或所有权提示。');
+    }
+    _scheduleStateSave();
+  }
+
   WorkspaceTrustStore get _gitParentStore => WorkspaceTrustStore(
       applicationDataDirectory:
           p.join(p.dirname(_userSettingsPath), 'git-parent-repositories'));
 
   void _setGitCandidates(GitRepositories repositories) {
     _gitRepositories = repositories;
+    final count = repositories.roots.isEmpty ? 0 : _gitSelection.open.length;
     _commands.context.setValues({
+      'scm.providerCount': count,
+      'scmRepositoryCount': count,
+      'scmVisibleRepositoryCount': count == 0 ? 0 : _gitSelection.visible.length,
+      'scmRepositorySelectionMode': _gitSelection.single ? 'single' : 'multiple',
+      'scmRepositorySortKey': _gitSelection.order,
+      'gitOpenRepositoryCount': count,
+      'git.closedRepositoryCount': _gitSelection.closed.length,
       'git.parentRepositoryCount': repositories.parents.length,
       'git.unsafeRepositoryCount': repositories.unsafe.length,
     });
@@ -46288,21 +46558,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final previous = _gitWorktreeRoot;
     final root = selected?.root;
     if (previous != root) {
-      if (previous != null && _commitMessage.text.isNotEmpty) {
-        _gitDrafts[previous] = _commitMessage.value;
-      }
-      _commitMessage.value = _gitDrafts.remove(root) ?? TextEditingValue.empty;
+      _commitMessage.value = _gitSelection.drafts[root] ?? TextEditingValue.empty;
       _gitDiffGeneration++;
       _gitDiff = '';
       _gitDiffPath = '';
     }
-    _gitDrafts.removeWhere((path, _) => !repositories.roots.contains(path));
+    _gitViewRevision++;
     _setGitCandidates(repositories);
     _gitWorktreeRoot = root;
     _git = selected;
   }
 
-  Future<void> _refreshGit({bool reportFailure = false}) async {
+  Future<void> _refreshGit({bool reportFailure = false, String? requested}) async {
     if (_closingWorkbenchWindow || _disposing || _core == null) return;
     if (_gitScanPlan == null) _configureGit();
     final plan = _gitScanPlan!;
@@ -46341,10 +46608,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final repositories = tool.path == null
           ? const GitRepositories.empty()
           : await plan.discover(commands, activeFile: active, query: reader,
+              manual: _gitSelection.manual.where(_gitEnabled).toList(),
               rememberedParents: () async => (await _gitParentStore.load())
                   .trustedUris.map(localPathFromFileUri).toList());
       if (!current()) return;
-      final selected = repositories.selected;
+      if (tool.path != null) {
+        _gitSelection.reconcile(repositories.roots, repositories.activeFile,
+            repositories.activeRoot, requested: requested);
+      }
+      final selected = tool.path == null ? null : _gitSelection.active;
+      if (selected != _git?.root && _git != null) {
+        setState(_clearGitTarget);
+      }
       if (selected == null) {
         setState(() {
           _publishGitRepositories(repositories, null);
@@ -46365,8 +46640,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current()) return;
       setState(() {
         _publishGitRepositories(repositories, git);
-        _setGitReady(true);
         _gitBranch = branch;
+        _setGitReady(true);
         _gitEntries = entries;
         _gitError = null;
       });
@@ -46446,7 +46721,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       await git.commit(message);
       if (!mounted || _disposing || !identical(git, _git)) return;
-      if (_commitMessage.text == message) _commitMessage.clear();
+      if (_commitMessage.text == message) {
+        _commitMessage.clear();
+        _gitSelection.drafts.remove(git.root);
+        _scheduleStateSave();
+      }
       await _refreshGit();
       if (mounted && !_disposing && identical(git, _git)) {
         setState(() => _statusDetail = '更改已提交');
@@ -47540,6 +47819,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pinnedTabsOnSeparateRow.dispose();
     _editorPinnedTabSizing.dispose();
     _pinnedEditorCloseProtection.dispose();
+    _gitRepositoryFocus.dispose();
     _commitMessage.dispose();
     if (identical(_notifications.allowOptionalToast, _optionalToastAdmission)) {
       _notifications.allowOptionalToast = null;
@@ -50603,6 +50883,68 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildGitPanel() {
+    final state = _gitSelection;
+    final revision = _gitViewRevision;
+    bool current() => _gitViewCurrent(revision);
+    final show = _primaryGitEnabled && (_showRepositories || state.alwaysShow ||
+        state.open.length > 1 || state.closed.isNotEmpty);
+    final content = _buildGitChanges();
+    if (!show || _gitInstallation?.path == null) return content;
+    return LayoutBuilder(builder: (context, size) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: (size.maxHeight * .32).clamp(30.0, 330.0)),
+          child: GitRepositoriesView(
+            key: const ValueKey('git-repositories-view'),
+            focus: _gitRepositoryFocus,
+            roots: state.open,
+            visible: state.visible.toSet(),
+            active: state.active,
+            focused: state.focused,
+            pinned: state.pinned,
+            label: _workspaceRoots.label,
+            limit: state.rows,
+            expanded: state.expanded,
+            single: state.single,
+            onExpand: () {
+              setState(() => state.expanded = !state.expanded);
+              _scheduleStateSave();
+            },
+            onMode: () => _setGitViewSetting('selectionMode',
+                state.single ? 'multiple' : 'single'),
+            onOpen: _openGitRepository,
+            onReopen: state.closed.isEmpty ? null : _reopenGitRepositories,
+            onSelect: (path,toggle,range) {
+              if (current()) {
+                unawaited(_selectGitRepository(path, toggle: toggle, range: range));
+              }
+            },
+            onAction: (path, action) {
+              if (!current()) return;
+              switch (action) {
+                case GitRepositoryAction.close:
+                  unawaited(_closeGitRepository(path));
+                case GitRepositoryAction.closeOthers:
+                  unawaited(_closeGitRepository(path,true));
+                case GitRepositoryAction.pin:
+                  unawaited(_selectGitRepository(path,pin:true));
+                case GitRepositoryAction.unpin:
+                  unawaited(_pickGitProvider('auto'));
+              }
+            },
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(child: content),
+      ]);
+    });
+  }
+
+  Widget _buildGitChanges() {
+    final owner = _git;
+    final revision = _gitViewRevision;
+    bool live() => _gitViewCurrent(revision) && _gitReady && owner != null &&
+        identical(owner, _git) && _gitSelection.active == owner.root;
     if (!_gitReady) {
       return Container(
         padding: const EdgeInsets.all(12),
@@ -50613,8 +50955,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             if (_gitError != null || (_gitRepositories.parents.isEmpty &&
                 _gitRepositories.unsafe.isEmpty))
               Text(
-                _gitError ?? '当前文件夹不是 Git 仓库',
+                _gitError ?? (_gitSelection.closed.isEmpty
+                    ? '当前文件夹不是 Git 仓库' : '没有打开的仓库'),
                 style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+              ),
+            if (_primaryGitEnabled && _gitSelection.closed.isNotEmpty)
+              TextButton(
+                key: const ValueKey('git-reopen'),
+                onPressed: _reopenGitRepositories,
+                child: const Text('重新打开已关闭的仓库'),
+              ),
+            if (_primaryGitEnabled)
+              TextButton(
+                key: const ValueKey('git-open'),
+                onPressed: _openGitRepository,
+                child: const Text('打开仓库'),
               ),
             GitProgress(output: _gitOutput, compact: true),
             if (_primaryGitEnabled)
@@ -50653,11 +51008,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   key: const ValueKey('git-repository-roots'),
                   message: [
                     if (_gitRepositories.truncated) '仓库扫描已达上限',
-                    for (final root in _gitRepositories.roots)
+                    for (final root in _gitSelection.open)
                       root == _gitWorktreeRoot ? '✓ $root' : root,
                   ].join('\n'),
                   child: Text(
-                    '${_gitRepositories.roots.length}${_gitRepositories.truncated ? '+' : ''}',
+                    '${_gitSelection.open.length}${_gitRepositories.truncated ? '+' : ''}',
                     style: const TextStyle(fontSize: 11),
                   ),
                 ),
@@ -50687,6 +51042,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ],
             ),
           ),
+          if (_gitSelection.visible.length > 1)
+            GitVisibleRepositories(
+              paths: _gitSelection.visible.toList(),
+              active: owner!.root,
+              activate: (path) {
+                if (!live() || !_gitSelection.visible.contains(path)) return;
+                _gitSelection.active = path;
+                _gitSelection.pinned = null;
+                unawaited(_updateGitTarget());
+              },
+            ),
           ..._gitCandidateActions(),
           GitProgress(output: _gitOutput, compact: true),
           Padding(
@@ -50696,6 +51062,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 TextField(
                   key: const ValueKey('commit-input'),
                   controller: _commitMessage,
+                  onChanged: (_) {
+                    if (!identical(owner, _git) || !_gitReady) return;
+                    _gitSelection.edit(owner!.root, _commitMessage.value);
+                    _scheduleStateSave();
+                  },
                   minLines: 2,
                   maxLines: 4,
                   style: const TextStyle(fontSize: 12),
@@ -50711,7 +51082,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   width: double.infinity,
                   child: FilledButton.icon(
                     key: const ValueKey('commit-button'),
-                    onPressed: staged.isEmpty ? null : _gitCommit,
+                    onPressed: staged.isEmpty ? null : () { if (live()) unawaited(_gitCommit()); },
                     icon: const Icon(Icons.check, size: 14),
                     label: Text(
                         staged.isEmpty ? '没有暂存的更改' : '提交（${staged.length}）'),
@@ -50745,9 +51116,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 : GitChangesList(
                     key: ValueKey('git-changes-$_gitWorktreeRoot'),
                     entries: _gitEntries,
-                    onOpen: _showGitDiff,
-                    onStage: _gitStage,
-                    onUnstage: _gitUnstage,
+                    onOpen: (entry, {required preserveFocus, required staged}) async {
+                      if (live()) {
+                        await _showGitDiff(entry,
+                            preserveFocus: preserveFocus, staged: staged);
+                      }
+                    },
+                    onStage: (path) async { if (live()) await _gitStage(path); },
+                    onUnstage: (path) async { if (live()) await _gitUnstage(path); },
                   ),
           ),
         ],

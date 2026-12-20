@@ -1,0 +1,218 @@
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+
+/// Window state uses physical roots exclusively. Neither a label nor a row
+/// index survives repository discovery, sorting or a workspace change.
+class GitRepositorySelection {
+  static const limit = 64;
+  String? _workspace;
+  String? _lastFile;
+  String? active;
+  // Returning from an editor should preserve the last explicit list choice.
+  String? focused;
+  String? pinned;
+  bool single = false;
+  String order = 'discoveryTime';
+  int rows = 10;
+  bool expanded = true;
+  bool alwaysShow = false;
+  final closed = <String>{};
+  final visible = <String>{};
+  final manual = <String>{};
+  final drafts = <String, TextEditingValue>{};
+  List<String> open = const [];
+  List<String> _folders = const [];
+  Object? pendingRestore;
+
+  bool bind(String identity, List<String> folders) {
+    if (identity == _workspace) {
+      for (final old in _folders.where((root) => !folders.contains(root))) {
+        bool removed(String root) =>
+            p.equals(root, old) || p.isWithin(old, root);
+        closed.removeWhere(removed);
+        manual.removeWhere(removed);
+        drafts.removeWhere((root, _) => removed(root));
+      }
+      _folders = folders;
+      return false;
+    }
+    _folders = folders;
+    _workspace = identity;
+    open = const [];
+    active = focused = pinned = _lastFile = null;
+    expanded = true;
+    visible.clear();
+    closed.clear();
+    manual.clear();
+    drafts.clear();
+    final data = pendingRestore;
+    if (data is! Map || data['workspace'] != identity) return true;
+    pendingRestore = null;
+    List<String> paths(Object? list) => list is List
+        ? list.take(limit).whereType<String>().where(_valid).toList()
+        : const [];
+    expanded = data['expanded'] != false;
+    closed.addAll(paths(data['closed']));
+    visible.addAll(paths(data['visible']));
+    open = paths(data['open']);
+    if (data['active'] case final String path when open.contains(path)) {
+      active = path;
+    }
+    var remaining = _draftBudget;
+    if (data['drafts'] case final Map entries) {
+      for (final entry in entries.entries.take(limit)) {
+        final path = entry.key;
+        final value = entry.value;
+        if (path is String &&
+            _valid(path) &&
+            value is String &&
+            value.length <= remaining &&
+            value.isNotEmpty) {
+          remaining -= value.length;
+          drafts[path] = TextEditingValue(text: value);
+        }
+      }
+    }
+    return true;
+  }
+
+  static bool _valid(String path) =>
+      path.length <= 32768 && p.isAbsolute(path) && !path.contains('\u0000');
+  static const _draftBudget = 1024 * 1024;
+
+  Map<String, Object?> encode() {
+    var remaining = _draftBudget;
+    final saved = <String, String>{};
+    for (final entry in drafts.entries) {
+      final text = entry.value.text;
+      if (text.isEmpty || text.length > remaining) continue;
+      saved[entry.key] = text;
+      remaining -= text.length;
+    }
+    return {
+      'workspace': _workspace,
+      'closed': closed.toList(),
+      'visible': visible.toList(),
+      'open': open,
+      'active': active,
+      'expanded': expanded,
+      'drafts': saved,
+    };
+  }
+
+  void edit(String path, TextEditingValue value) {
+    if (value.text.isEmpty) {
+      drafts.remove(path);
+    } else {
+      drafts[path] = value.copyWith(composing: TextRange.empty);
+    }
+  }
+
+  bool configure(
+      {required bool singleMode,
+      required Object? sort,
+      required Object? visibleRows,
+      required bool show}) {
+    final sortKey =
+        sort == 'name' || sort == 'path' ? sort as String : 'discoveryTime';
+    final count = visibleRows is num ? visibleRows.toInt().clamp(0, limit) : 10;
+    final changed = single != singleMode ||
+        order != sortKey ||
+        rows != count ||
+        show != alwaysShow;
+    if (singleMode != single) {
+      single = singleMode;
+      if (!single) visible.addAll(open);
+    }
+    order = sortKey;
+    rows = count;
+    alwaysShow = show;
+    return changed;
+  }
+
+  // A direct child already belongs to the current repository. Keep its
+  // identity in sync even when the workbench can skip an extra status call.
+  void noteFile(String? file) {
+    _lastFile = file;
+  }
+
+  void reconcile(List<String> roots, String? file, String? owner,
+      {String? requested}) {
+    final next = roots.where((path) => !closed.contains(path)).toList();
+    if (order != 'discoveryTime') {
+      next.sort((a, b) {
+        final byName = order == 'name'
+            ? p.basename(a).toLowerCase().compareTo(p.basename(b).toLowerCase())
+            : 0;
+        return byName == 0 ? a.compareTo(b) : byName;
+      });
+    }
+    if (!next.contains(pinned)) pinned = null;
+    visible.removeWhere((path) => !next.contains(path));
+    if (!single) visible.addAll(next.where((path) => !open.contains(path)));
+    open = List.unmodifiable(next);
+    if (!open.contains(active)) {
+      active = visible.firstOrNull ?? open.firstOrNull;
+    }
+    if (requested != null && open.contains(requested)) {
+      active = requested;
+    } else if (pinned != null) {
+      active = pinned;
+    } else if (file != _lastFile && owner != null && open.contains(owner)) {
+      active = owner;
+    }
+    if (!open.contains(focused)) focused = active;
+    _lastFile = file;
+    if (single) visible.clear();
+    if (active != null) visible.add(active!);
+    drafts.removeWhere(
+        (path, _) => !open.contains(path) && !closed.contains(path));
+    while (drafts.length > limit) {
+      drafts.remove(drafts.keys
+          .firstWhere(closed.contains, orElse: () => drafts.keys.first));
+    }
+  }
+
+  void select(String path,
+      {bool toggle = false, bool range = false, bool pin = false}) {
+    if (!open.contains(path)) return;
+    focused = path;
+    pinned = pin ? path : null;
+    if (!single && range && open.contains(active)) {
+      final a = open.indexOf(active!);
+      final b = open.indexOf(path);
+      visible
+        ..clear()
+        ..addAll(open.getRange(a < b ? a : b, (a > b ? a : b) + 1));
+    } else if (!single && toggle) {
+      if (visible.contains(path) && visible.length > 1) {
+        visible.remove(path);
+        if (active == path) active = visible.first;
+        return;
+      }
+      visible.add(path);
+    } else {
+      visible
+        ..clear()
+        ..add(path);
+    }
+    active = path;
+  }
+
+  void close(Iterable<String> paths) {
+    for (final path in paths) {
+      if (!open.contains(path)) continue;
+      if (closed.length == limit) closed.remove(closed.first);
+      closed.add(path);
+      manual.remove(path);
+      visible.remove(path);
+      if (pinned == path) pinned = null;
+    }
+    open = open.where((path) => !closed.contains(path)).toList();
+    if (!open.contains(active)) {
+      active = visible.firstOrNull ?? open.firstOrNull;
+    }
+    if (!open.contains(focused)) focused = active;
+    if (active != null) visible.add(active!);
+  }
+}

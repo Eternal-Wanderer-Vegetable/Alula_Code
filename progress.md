@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-20 更新）
 
+### P09 / feat-031 · 仓库选择与重开（#616）
+
+- #615 的 [PR #715](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/715) 在 13cf2d8e 上 19 项检查通过，已合并到 1dba7f88，issue 已关闭。
+- #616 接通 SCM 仓库列表、打开、关闭当前或其他仓库及重新打开。按物理根区分同名仓库，分开维护键盘焦点、活动目标和可见集合。切换后旧视图的操作失效。
+- [固定版和 Windows 实测](docs/diagnostics/2026-12-20-p09/parity-git-01-repos.md) 记录双根、外部仓库、退出重启、空态和草稿。Windows Release 关闭其他仓库后重启保留 right 及其输入，重开 left 恢复原草稿。五份文件 SHA-256 不变。空窗稳定态 217.1 MiB。多仓库采用标签切换，像素和跨平台实机仍待验。
+- 最终 Rust 294 通过、31 忽略，Flutter 532 个文件共 3,388 通过、13 跳过。格式、核心构建、Clippy、静态检查、bash init.sh 通过。GitNexus 覆盖 11 个文件，风险中等。
+- 下一步在 #616 合并且关闭后继续 #617。P06 和 #710 保持原状态。
+
 ### P09 / feat-031 · 父仓库与所有权授权（#615）
 
 - #614 的 [PR #714](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/714) 在 0d192498 上 19 项检查通过，已合并到 9061d949，issue 已关闭。
