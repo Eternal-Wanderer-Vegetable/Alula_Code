@@ -1,5 +1,7 @@
 //! On-demand discovery of the system Git executable, independent of the editor UI.
+mod diagnostic;
 mod runner;
+pub use diagnostic::{diagnose, stdout_preview, Diagnostic};
 pub use runner::{execute, Execution, Failure, Invocation};
 
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
@@ -265,6 +267,12 @@ fn discover(
 mod tests {
     use super::*;
 
+    // A concurrent fork can inherit the writable fixture descriptor until
+    // exec, making the script temporarily unexecutable (ETXTBSY). Cover both
+    // script writes and every probe that may spawn in this test process.
+    #[cfg(unix)]
+    static PROBE_FIXTURES: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     fn options(paths: Vec<PathBuf>) -> Options {
         Options {
             enabled: true,
@@ -302,6 +310,8 @@ mod tests {
 
     #[test]
     fn disabled_missing_unusable_and_cancelled_are_distinct() {
+        #[cfg(unix)]
+        let _guard = PROBE_FIXTURES.lock().unwrap();
         let flag = AtomicBool::new(false);
         let temp = tempfile::tempdir().unwrap();
         let check = |o| discover(o, &flag, Vec::new, Duration::from_secs(2)).status;
@@ -326,6 +336,8 @@ mod tests {
 
     #[test]
     fn real_git_resolves_in_order_without_reading_a_repository() {
+        #[cfg(unix)]
+        let _guard = PROBE_FIXTURES.lock().unwrap();
         let flag = AtomicBool::new(false);
         let temp = tempfile::tempdir().unwrap();
         let bad = temp.path().join("不存在 😀");
@@ -354,6 +366,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn unicode_path_symlink_and_slow_child() {
+        let _guard = PROBE_FIXTURES.lock().unwrap();
         use std::os::unix::fs::{symlink, PermissionsExt};
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().join("工作区 😀");

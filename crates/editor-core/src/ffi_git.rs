@@ -15,6 +15,8 @@ enum Request {
     BeginCommand,
     Execute {
         ticket: u64,
+        #[serde(default, rename = "logStdout")]
+        log_stdout: bool,
         #[serde(flatten)]
         invocation: editor_git::Invocation,
     },
@@ -83,12 +85,20 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
             drop(active);
             let result = std::panic::catch_unwind(|| match request {
                 Request::Run { options, .. } => json!(editor_git::probe(options, &cancelled)),
-                Request::Execute { invocation, .. } => {
+                Request::Execute {
+                    invocation,
+                    log_stdout,
+                    ..
+                } => {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
                     match editor_git::execute(invocation, &cancelled) {
                         Ok(output) => json!({
                             "status":"done", "pid":output.pid, "exitCode":output.exit_code,
-                            "stdout":STANDARD.encode(output.stdout), "stderr":STANDARD.encode(output.stderr)
+                            "diagnostic":editor_git::diagnose(&output.stderr, output.exit_code),
+                            "stdoutPreview":if log_stdout {
+                                editor_git::stdout_preview(&output.command, &output.stdout)
+                            } else { None },
+                            "stdout":STANDARD.encode(&output.stdout)
                         }),
                         Err(status) => json!({"status":status}),
                     }

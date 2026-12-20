@@ -1,0 +1,85 @@
+{
+  "issue": 613,
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOss": {
+    "git": "C:\\Program Files\\Git\\cmd\\git.exe",
+    "changes": 1,
+    "setting": [
+      "status"
+    ],
+    "statusMs": [
+      52,
+      56
+    ],
+    "focusedPanelElements": 1,
+    "localCapture": "code-oss-git-output.png",
+    "dimensions": [
+      1440,
+      900
+    ],
+    "sha256": "e63ee2347ff7e72e0e8f6b5beaaae7332f61159f55efd6417f435b43689ecd9a"
+  },
+  "alula": {
+    "abi": 120,
+    "entry": "WorkbenchPage via onCommandServiceReady",
+    "commands": [
+      "workbench.view.scm",
+      "git.showOutput",
+      "git.refresh"
+    ],
+    "historyCount": 6,
+    "statusPreview": " M [path]",
+    "unchanged": {
+      "head": "225ed56e2e1273d5434ba4c8ff1e286c8c07d188",
+      "tree": "9b1fd28b0bcf2684721dda0b802f384833231c28",
+      "file": "da52525d291154484ef60b7c5a1163abb6c25a59"
+    },
+    "localCapture": "alula-git-output.png",
+    "dimensions": [
+      1266,
+      683
+    ],
+    "sha256": "acae5fb9d9bf58367d2e8a22e9733835981be7a27b6ef8d3c194ee5b28c4b640"
+  },
+  "emptyRelease": {
+    "exeSha256": "1C7C05629B9D2E0B6EFDB7BE1BD3B7E3421F5B455972181B12C318011D3B33E6",
+    "samples": 30,
+    "intervalSeconds": 1,
+    "appSoSha256": "B846B5707B37A8AF0A71E3B479DD783BFCFA2BA97B76F143AC00A7023568DC2A",
+    "peakPrivateMiB": 236.2,
+    "steadyPrivateMiB": 220.6,
+    "privateBytes": [
+      516096,
+      245129216,
+      247693312,
+      247693312,
+      239505408,
+      238415872,
+      235237376,
+      235237376,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      230772736,
+      231297024,
+      231297024,
+      231297024,
+      231297024,
+      231297024,
+      231297024,
+      231297024,
+      231825408,
+      231825408,
+      231825408,
+      231825408
+    ]
+  }
+}

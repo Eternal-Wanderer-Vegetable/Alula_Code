@@ -550,7 +550,8 @@ class SearchService {
           exitCode != 1 &&
           !(loopCount > 0 && errors.isEmpty)) {
         throw ProcessException(
-            executable, const [], errors.toString().trim(), exitCode);
+            executable, const [], isRipgrep ? errors.toString().trim() :
+                'Git 搜索失败，原始消息已隐藏。', exitCode);
       }
     }
 

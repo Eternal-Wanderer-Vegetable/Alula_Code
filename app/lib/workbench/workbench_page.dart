@@ -106,6 +106,8 @@ import '../editor/workspace_edit.dart';
 import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
 import '../git/git_installation.dart';
+import '../git/git_output.dart';
+import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
@@ -1358,6 +1360,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Map<String, Object?> _profileUiStateSnapshot = const {};
   Future<void> _profileUiStateWrites = Future<void>.value();
   bool _keepLegacyProfileLayout = false;
+  final _gitOutput = GitOutput();
+  final _gitOutputFocus = FocusNode(debugLabel: 'git output');
   GitDiscovery? _gitDiscovery;
   AlulaGitRunner? _gitCommands;
   AlulaGitRunner? _gitRefreshCommands;
@@ -2820,6 +2824,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
     }
+    reg('git.showOutput', 'Git', '显示 Git 输出', _showGitOutput,
+        when: 'gitOutputEnabled', enablement: 'gitOutputEnabled');
     reg('git.refresh', 'Git', '刷新', () => _refreshGit(reportFailure: true),
         when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
     reg(
@@ -6548,6 +6554,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           mergeSession.conflictCount > 0,
       'mergeCurrentConflictAvailable':
           currentMergeConflict != null && !currentMergeConflict.isCombination,
+      'gitOutputEnabled': _primaryGitEnabled,
       gitDiffViewActiveContextKey: _panelTab.index == 3,
       gitDiffNavigationAvailableContextKey: _gitDiffNavigation.canNavigate,
     });
@@ -36216,6 +36223,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return GitCli(
       root: directory,
       resolveInstallation: () => _resolveGit(directory),
+      output: _gitOutput,
       commands: _gitCommands ??= AlulaGitRunner(_core!),
     );
   }
@@ -45991,6 +45999,66 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- Git 面板 ----------
 
+  Future<void> _showGitOutput() async {
+    if (!_primaryGitEnabled || !mounted || _disposing) return;
+    const tab = PanelViewTab.output;
+    setState(() {
+      _layout.showRegion('panel');
+      _panelTab.index = tab.index;
+      _layout.setPanelGroupPaneCollapsed(tab, panelGroupOriginalPane, false);
+    });
+    _focusVisiblePanel();
+  }
+
+  Future<void> _exportGitOutput() async {
+    final data = _gitOutput.exportDiagnostics();
+    final target = await _showSavePathDialog(
+      p.join(Directory.systemTemp.path,
+          'alula-git-${DateTime.now().millisecondsSinceEpoch}.json'),
+      title: '导出 Git 诊断',
+      fieldKey: const ValueKey('git-output-path'),
+      confirmKey: const ValueKey('git-output-confirm'),
+    );
+    if (target == null || !mounted || _disposing) return;
+    try {
+      final file = File(target);
+      await file.create(exclusive: true);
+      await file.writeAsString(data, flush: true);
+      if (mounted && !_disposing) setState(() => _statusDetail = 'Git 诊断已导出');
+    } on FileSystemException {
+      _notifyOperationFailure(
+        message: '无法导出 Git 诊断，请选择可写且尚不存在的文件。',
+        source: '源代码管理',
+        sourceId: 'alula.git',
+        retry: _exportGitOutput,
+      );
+    }
+  }
+
+  Future<void> _retryGitOutput(String repository) async {
+    final root = _gitOutput.rootFor(repository);
+    if (root == null || !_gitEnabled(root) || _disposing || !mounted) return;
+    if (_git?.root == root) {
+      await _refreshGit(reportFailure: true);
+      return;
+    }
+    // Never replay a write or switch to a different repository on retry.
+    final git = _timelineGitForDirectory(root);
+    try {
+      await git.status();
+    } catch (error) {
+      if (mounted && !_disposing && _gitOutput.rootFor(repository) == root) {
+        _notifyGitOperationFailure(git, '刷新仓库状态', error);
+      }
+    }
+  }
+
+  String _gitFailureText(Object error) {
+    if (error is GitError || error is GitRunFailure) return error.toString();
+    if (error is GitUnavailable) return error.message;
+    return 'Git 请求失败，请查看 Git 输出。';
+  }
+
   bool _gitEnabled(String? directory) {
     final root = directory == null ? null : _closestExplorerRoot(directory);
     return _currentExplorerSettings.configuration
@@ -46000,6 +46068,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   bool _configureGit() {
     final settings = _currentExplorerSettings;
+    _gitOutput.configure(
+        settings.configuration.forResource().getValue('git.commandsToLog'));
     final discovery = _gitDiscovery ??= GitDiscovery(_core!);
     final changed = discovery.configure(
       settings.configuration.forResource().getValue('git.path'),
@@ -46008,12 +46078,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final enabled = _gitEnabled(_workspaceRoot);
     final toggled = enabled != _primaryGitEnabled;
     _primaryGitEnabled = enabled;
+    _commands.context.setValues({'gitOutputEnabled': enabled});
     if (toggled) discovery.invalidate();
     return changed || toggled;
   }
 
   void _retireGitCommands() {
     _gitRefreshGeneration++;
+    if (!_disposing) _gitOutput.detach();
     _gitRefreshCommands?.close();
     _gitRefreshCommands = null;
     _gitCommands?.close();
@@ -46050,11 +46122,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<Process> _startSearchProcess(String executable, List<String> args,
       {String? workingDirectory}) async {
-    if (executable == 'git') {
-      executable = (await _resolveGit(workingDirectory)).executable;
+    if (executable != 'git') {
+      return widget.searchProcessStarter(executable, args,
+          workingDirectory: workingDirectory);
     }
-    return widget.searchProcessStarter(executable, args,
-        workingDirectory: workingDirectory);
+    final grep = args.contains('grep');
+    final op = _gitOutput.begin(workingDirectory ?? _workspaceRoot ?? '.',
+        [if (grep) 'grep' else 'rev-parse']);
+    try {
+      final tool = (await _resolveGit(workingDirectory)).executable;
+      final process = await widget.searchProcessStarter(tool, args,
+          workingDirectory: workingDirectory);
+      unawaited(process.exitCode.then((code) {
+        if (code < 0) {
+          op?.failed(const GitRunFailure('cancelled'));
+        } else {
+          op?.complete(code, allowed: grep && code == 1);
+        }
+      }, onError: (Object error) => op?.failed(error)));
+      return process;
+    } catch (error) {
+      op?.failed(error);
+      throw const ProcessException('git', [], 'Git 搜索进程启动失败');
+    }
   }
 
   Future<void> _refreshGit({bool reportFailure = false}) async {
@@ -46094,6 +46184,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           : GitCli(
               root: git.root,
               commands: commands,
+              output: _gitOutput,
               resolveInstallation: () async => tool,
             );
       String? worktreeRoot;
@@ -46123,10 +46214,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitError = null;
       });
     } catch (error) {
-      if (!current()) return;
+      if (!current() || error is GitRunFailure && error.status == 'cancelled') {
+        return;
+      }
       setState(() {
         _setGitReady(false);
-        _gitError = '$error';
+        _gitError = _gitFailureText(error);
         _gitEntries = [];
       });
       if (git != null && (wasReady || reportFailure)) {
@@ -46142,19 +46235,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _notifyGitOperationFailure(GitCli git, String operation, Object error) {
+    if (error is GitRunFailure && error.status == 'cancelled') return;
+    final repository = _gitOutput.label(git.root);
     if (error is GitRunFailure &&
         error.status == 'writeUnknown' &&
         identical(git, _git)) {
       unawaited(_refreshGit());
     }
     _notifyOperationFailure(
-      message: '$operation 失败：$error',
+      message: '[$repository] $operation 失败 · ${_gitFailureText(error)}',
       source: '源代码管理',
       sourceId: 'alula.git',
       retryLabel: '刷新仓库状态',
-      retry: () async {
-        if (identical(git, _git)) await _refreshGit(reportFailure: true);
-      },
+      retry: () => _retryGitOutput(repository),
     );
   }
 
@@ -46166,8 +46259,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (mounted && !_disposing && identical(git, _git)) await _refreshGit();
     } catch (error) {
       if (!mounted || _disposing || !identical(git, _git)) return;
-      setState(() => _gitError = '$error');
-      _notifyGitOperationFailure(git, '暂存 $path', error);
+      setState(() => _gitError = _gitFailureText(error));
+      _notifyGitOperationFailure(git, '暂存 ${gitDisplayName(path)}', error);
     }
   }
 
@@ -46179,8 +46272,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (mounted && !_disposing && identical(git, _git)) await _refreshGit();
     } catch (error) {
       if (!mounted || _disposing || !identical(git, _git)) return;
-      setState(() => _gitError = '$error');
-      _notifyGitOperationFailure(git, '取消暂存 $path', error);
+      setState(() => _gitError = _gitFailureText(error));
+      _notifyGitOperationFailure(git, '取消暂存 ${gitDisplayName(path)}', error);
     }
   }
 
@@ -46193,16 +46286,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     try {
-      final summary = await git.commit(message);
+      await git.commit(message);
       if (!mounted || _disposing || !identical(git, _git)) return;
       if (_commitMessage.text == message) _commitMessage.clear();
       await _refreshGit();
       if (mounted && !_disposing && identical(git, _git)) {
-        setState(() => _statusDetail = summary);
+        setState(() => _statusDetail = '更改已提交');
       }
     } catch (error) {
       if (!mounted || _disposing || !identical(git, _git)) return;
-      setState(() => _gitError = '$error');
+      setState(() => _gitError = _gitFailureText(error));
       _notifyGitOperationFailure(git, '提交更改', error);
     }
   }
@@ -46240,8 +46333,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } catch (err) {
       if (mounted && generation == _gitDiffGeneration &&
           identical(git, _git) && root == _workspaceRoot) {
-        setState(() => _gitError = '$err');
-        _notifyGitOperationFailure(git, '读取 ${e.path} 的差异', err);
+        if (err is GitRunFailure && err.status == 'cancelled') return;
+        setState(() => _gitError = _gitFailureText(err));
+        _notifyGitOperationFailure(git, '读取 ${gitDisplayName(e.path)} 的差异', err);
       }
     }
   }
@@ -47136,6 +47230,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _gitOutput.dispose();
+    _gitOutputFocus.dispose();
     _retireGitCommands();
     _gitDiscovery?.invalidate();
     _wordHighlights.close();
@@ -50338,6 +50434,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               _gitError ?? '当前文件夹不是 Git 仓库',
               style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
             ),
+            GitProgress(output: _gitOutput, compact: true),
+            if (_primaryGitEnabled)
+              TextButton.icon(
+                key: const ValueKey('git-show-output'),
+                onPressed: _showGitOutput,
+                icon: const Icon(Icons.subject, size: 15),
+                label: const Text('显示 Git 输出'),
+              ),
             if (_gitInstallation case final tool? when tool.path != null)
               SelectableText(tool.details, style: const TextStyle(fontSize: 12)),
             if (_primaryGitEnabled)
@@ -50373,6 +50477,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ),
                 ),
                 IconButton(
+                  key: const ValueKey('git-show-output'),
+                  tooltip: '显示 Git 输出',
+                  onPressed: _showGitOutput,
+                  icon: const Icon(Icons.subject, size: 15),
+                  visualDensity: VisualDensity.compact,
+                ),
+                IconButton(
                   tooltip: '刷新',
                   onPressed: () => _refreshGit(reportFailure: true),
                   icon: const Icon(Icons.refresh, size: 15),
@@ -50381,6 +50492,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ],
             ),
           ),
+          GitProgress(output: _gitOutput, compact: true),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
             child: Column(
@@ -57988,6 +58100,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         PanelViewTab.completions => '补全',
         PanelViewTab.syntax => '语法 (Tree-sitter)',
         PanelViewTab.gitDiff => 'Git Diff',
+        PanelViewTab.output => '输出',
       };
 
   Widget _buildStandardPanelBody(PanelViewTab tab) {
@@ -58007,6 +58120,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       PanelViewTab.completions => _buildCompletionPanel(),
       PanelViewTab.syntax => _buildSyntaxPanel(),
       PanelViewTab.gitDiff => _buildGitDiffPanel(),
+      PanelViewTab.output => GitOutputPanel(
+          output: _gitOutput,
+          focus: _gitOutputFocus,
+          onExport: _exportGitOutput,
+          onRefresh: _retryGitOutput,
+        ),
     };
     final before = _layout.groupedPanelViews(tab, before: true);
     final after = _layout.groupedPanelViews(tab, before: false);
@@ -58028,6 +58147,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               PanelViewTab.completions => Icons.lightbulb_outline,
               PanelViewTab.syntax => Icons.data_object,
               PanelViewTab.gitDiff => Icons.compare_arrows,
+              PanelViewTab.output => Icons.subject,
             }
           : switch (view) {
               'search' => Icons.search,
@@ -59372,6 +59492,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!mounted || _disposing || _layout.isCollapsed('panel')) return;
       final focus = switch (_activePanelHostedView) {
         'search' when _searchViewFocus.context != null => _searchViewFocus,
+        _ when _panelTab.index == PanelViewTab.output.index &&
+            _gitOutputFocus.context != null => _gitOutputFocus,
         _ when _problemsViewActive && _problemsResultsFocus.context != null =>
           _problemsResultsFocus,
         _ when _problemsViewActive => _problemsPanelFocus,

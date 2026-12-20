@@ -24,6 +24,7 @@ pub struct Invocation {
 }
 
 pub struct Execution {
+    pub command: String,
     pub pid: u32,
     pub exit_code: i32,
     pub stdout: Vec<u8>,
@@ -159,6 +160,7 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
                         .map_err(io_failed)
                 };
                 let result = Execution {
+                    command: name.clone(),
                     pid: child.id(),
                     exit_code: exit.code().ok_or_else(|| failure(Failure::Unavailable))?,
                     stdout: collect(stdout)?,

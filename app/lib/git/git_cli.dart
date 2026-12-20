@@ -15,6 +15,7 @@ import 'package:path/path.dart' as p;
 
 import '../bridge/alula_core.dart';
 import 'git_installation.dart';
+import 'git_output.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
 typedef ProcessRunner = Future<ProcessResult> Function(
@@ -90,6 +91,7 @@ class GitCli {
     required this.root,
     this.runner,
     this.resolveInstallation,
+    this.output,
     AlulaGitRunner? commands,
   }) : _commands = commands;
 
@@ -100,6 +102,7 @@ class GitCli {
   final String root;
 
   /// Injected runner for tests or callers that provide their own process policy.
+  final GitOutput? output;
   final ProcessRunner? runner;
   final Future<GitInstallation> Function()? resolveInstallation;
 
@@ -108,39 +111,63 @@ class GitCli {
     int? allowedExitCode,
     bool binaryOutput = false,
   }) async {
-    final installation = await (resolveInstallation?.call() ??
-        (runner == null ? _discovery.resolve() : null));
-    final executable = installation?.executable ?? 'git';
-    if (installation != null &&
-        args.first == '--no-optional-locks' &&
-        !installation.optionalLocks) {
-      args = args.sublist(1);
+    final op = output?.begin(root, args);
+    try {
+      final installation = await (resolveInstallation?.call() ??
+          (runner == null ? _discovery.resolve() : null));
+      final executable = installation?.executable ?? 'git';
+      if (installation != null &&
+          args.first == '--no-optional-locks' &&
+          !installation.optionalLocks) {
+        args = args.sublist(1);
+      }
+      final customRunner = runner;
+      final result = customRunner != null
+          ? await customRunner(executable, args, workingDirectory: root)
+          : await _runTracked(executable, args,
+              binaryOutput: binaryOutput,
+              operation: op,
+              allowedExitCode: allowedExitCode);
+      final ok = result.exitCode == 0 || result.exitCode == allowedExitCode;
+      if (customRunner != null) {
+        op?.complete(result.exitCode, allowed: ok);
+      }
+      if (!ok) {
+        final reason = customRunner == null
+            ? result.stderr as String
+            : gitDiagnostic(null);
+        throw GitError(
+            'git ${op?.command ?? args.first} (exit ${result.exitCode}) · $reason');
+      }
+      return result;
+    } catch (error) {
+      op?.failed(error);
+      rethrow;
     }
-    final customRunner = runner;
-    final r = customRunner != null
-        ? await customRunner(executable, args, workingDirectory: root)
-        : await _runTracked(executable, args, binaryOutput: binaryOutput);
-    if (r.exitCode != 0 && r.exitCode != allowedExitCode) {
-      final err = (r.stderr as String).trim();
-      throw GitError(err.isEmpty ? 'git ${args.first} 失败' : err);
-    }
-    return r;
   }
 
   Future<ProcessResult> _runTracked(
     String executable,
     List<String> args, {
     required bool binaryOutput,
+    required GitOperation? operation,
+    required int? allowedExitCode,
   }) async {
     final commands = _commands ??= AlulaGitRunner(AlulaCore.load());
     final result = await commands.execute(executable, root, args,
         binaryOutput: binaryOutput,
+        logStdout: operation?.logStdout ?? false,
+        onStarted: operation?.started,
         timeout: Duration(
             seconds: const {'commit', 'reset', 'add'}.contains(args.first)
                 ? 120
                 : 15));
-    return ProcessResult(
-        result.pid, result.exitCode, result.stdout, result.stderr);
+    operation?.complete(result.exitCode,
+        diagnostic: result.diagnostic,
+        stdoutPreview: result.stdoutPreview,
+        allowed: result.exitCode == allowedExitCode);
+    return ProcessResult(result.pid, result.exitCode, result.stdout,
+        gitDiagnostic(result.diagnostic));
   }
 
   /// 是否在 Git 工作树内。

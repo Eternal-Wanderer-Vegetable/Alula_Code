@@ -46,6 +46,14 @@ Future<Map<String, Object?>> _runGitProbe(String request) => Isolate.run(() {
       return jsonDecode(raw) as Map<String, Object?>;
     });
 
+typedef GitExecution = ({
+  int pid,
+  int exitCode,
+  Object stdout,
+  String? diagnostic,
+  String? stdoutPreview,
+});
+
 /// Owned by one workbench or refresh. Closing an owner also prevents a
 /// request delayed by installation discovery from starting in a new root.
 class AlulaGitRunner {
@@ -69,11 +77,13 @@ class AlulaGitRunner {
     _active.clear();
   }
 
-  Future<({int pid, int exitCode, Object stdout, String stderr})> execute(
+  Future<GitExecution> execute(
     String executable,
     String root,
     List<String> args, {
     bool binaryOutput = false,
+    bool logStdout = false,
+    void Function(void Function())? onStarted,
     Duration timeout = const Duration(seconds: 30),
   }) async {
     if (_closed) throw const GitRunFailure('cancelled');
@@ -84,8 +94,11 @@ class AlulaGitRunner {
     final ticket = start['ticket'] as int;
     _active.add(ticket);
     try {
+      onStarted?.call(() {
+        if (_active.remove(ticket)) _retire(ticket);
+      });
       final result = await _executeGit(
-          ticket, executable, root, args, binaryOutput, timeout);
+          ticket, executable, root, args, binaryOutput, logStdout, timeout);
       if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
       return result;
     } finally {
@@ -111,18 +124,20 @@ class GitRunFailure extends ProcessException {
       };
 }
 
-Future<({int pid, int exitCode, Object stdout, String stderr})> _executeGit(
+Future<GitExecution> _executeGit(
         int ticket,
         String executable,
         String root,
         List<String> args,
         bool binaryOutput,
+        bool logStdout,
         Duration timeout) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
       final raw = ffi.gitProbe(jsonEncode({
         'action': 'execute',
+        'logStdout': logStdout,
         'ticket': ticket,
         'executable': executable,
         'root': root,
@@ -139,7 +154,7 @@ Future<({int pid, int exitCode, Object stdout, String stderr})> _executeGit(
         pid: result['pid'] as int,
         exitCode: result['exitCode'] as int,
         stdout: binaryOutput ? bytes : utf8.decode(bytes),
-        stderr: utf8.decode(base64Decode(result['stderr'] as String),
-            allowMalformed: true)
+        diagnostic: result['diagnostic'] as String?,
+        stdoutPreview: result['stdoutPreview'] as String?,
       );
     });
