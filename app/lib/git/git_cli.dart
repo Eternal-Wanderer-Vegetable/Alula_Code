@@ -1,6 +1,6 @@
 /// Git CLI 封装（docs/03 Git 行 / docs/09 W4）。
 ///
-/// 通过 `git` 子进程操作工作区仓库，并把默认启动的 PID 登记给 Rust 监督器。
+/// 默认由 Rust 监督器启动 Git，跟踪并回收命令和子进程。
 /// [runner] 可注入：单测用假 runner 验证参数与解析。
 ///
 /// 口径约定：
@@ -10,11 +10,10 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
-import '../process/process_lifecycle.dart';
+import '../bridge/alula_core.dart';
 import 'git_installation.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
@@ -91,28 +90,29 @@ class GitCli {
     required this.root,
     this.runner,
     this.resolveInstallation,
-    this.registerProcess,
-    this.unregisterProcess,
-  });
+    AlulaGitRunner? commands,
+  }) : _commands = commands;
+
+  AlulaGitRunner? _commands;
+  late final _discovery = GitDiscovery(AlulaCore.load());
 
   /// 工作区根（git 命令的 cwd）。
   final String root;
 
   /// Injected runner for tests or callers that provide their own process policy.
-  /// The default path uses Process.start so the Rust supervisor can track its PID.
   final ProcessRunner? runner;
   final Future<GitInstallation> Function()? resolveInstallation;
-  final ProcessRegistrar? registerProcess;
-  final ProcessUnregistrar? unregisterProcess;
 
   Future<ProcessResult> _git(
     List<String> args, {
     int? allowedExitCode,
     bool binaryOutput = false,
   }) async {
-    final installation = await resolveInstallation?.call();
+    final installation = await (resolveInstallation?.call() ??
+        (runner == null ? _discovery.resolve() : null));
     final executable = installation?.executable ?? 'git';
-    if (installation != null && args.first == '--no-optional-locks' &&
+    if (installation != null &&
+        args.first == '--no-optional-locks' &&
         !installation.optionalLocks) {
       args = args.sublist(1);
     }
@@ -132,32 +132,15 @@ class GitCli {
     List<String> args, {
     required bool binaryOutput,
   }) async {
-    final process = await Process.start(
-      executable,
-      args,
-      workingDirectory: root,
-    );
-    // Git may be mutating the worktree. A supervisor registration error must not
-    // interrupt a command after it has started (for example during `git commit`).
-    try {
-      registerProcess?.call(process.pid, 'git', 'git ${args.first}', root);
-    } catch (_) {}
-    final Future<Object> stdout = binaryOutput
-        ? process.stdout.fold(BytesBuilder(copy: false), (output, chunk) {
-            output.add(chunk);
-            return output;
-          }).then((output) => output.takeBytes())
-        : process.stdout.transform(utf8.decoder).join();
-    final stderr = process.stderr.transform(utf8.decoder).join();
-    try {
-      final exitCode = await process.exitCode;
-      final output = await Future.wait([stdout, stderr]);
-      return ProcessResult(process.pid, exitCode, output[0], output[1]);
-    } finally {
-      try {
-        unregisterProcess?.call(process.pid);
-      } catch (_) {}
-    }
+    final commands = _commands ??= AlulaGitRunner(AlulaCore.load());
+    final result = await commands.execute(executable, root, args,
+        binaryOutput: binaryOutput,
+        timeout: Duration(
+            seconds: const {'commit', 'reset', 'add'}.contains(args.first)
+                ? 120
+                : 15));
+    return ProcessResult(
+        result.pid, result.exitCode, result.stdout, result.stderr);
   }
 
   /// 是否在 Git 工作树内。

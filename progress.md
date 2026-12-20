@@ -5,6 +5,13 @@
 
 ## Current State（当前状态，2026-12-20 更新）
 
+### P09 / feat-031 · 受监督的 Git 请求（#612）
+
+- 从 #611 的 [PR #711](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/711) 合并提交 ac52c6e6 继续。上票 19 项 CI 通过，已关闭。本票 GitCli 接入 Rust 进程监督，ABI 119。同一刷新序号内查询，切根、关窗、设置变化取消旧读。已开始的写入不因登记失败被终止，结果不明时重新读取当前仓库。
+- [夹具与验收](docs/diagnostics/2026-12-20-p09/parity-git-20-runner.md) 覆盖真实 Git 仓库、限额、带后代的慢进程、编辑保存、切根和退出。原生窗口关闭先等到 14.58 秒超时，移到原生关闭前取消后复测耗时 168 ms，父子 PID 在 73 ms 内退出。空窗 Private Bytes 稳定态 216.8 MiB。
+- cargo fmt、flutter analyze、bash init.sh 和仓库校验通过。Rust 288 通过 / 31 忽略。Flutter 全部 528 个文件 3,378 通过 / 13 跳过。GitNexus 完整分析为 CRITICAL，涉及 ABI 版本，复跑流程数有波动。
+- 下一步在 #612 合并后继续 #613。P06 与平台验收缺口仍保留，阶段审查留到 #710。
+
 ### P09 / feat-031 · Git 工具探测（#611）
 
 - Rust editor-git 通过 ABI 118 返回位置、版本、能力与错误分类。SCM、Timeline 和搜索应用同一可执行文件和资源开关。[固定版对照、复测与证据](docs/diagnostics/2026-12-20-p09/parity-git-01-probe.md)
