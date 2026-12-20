@@ -4,7 +4,7 @@ Last Updated: 2026-12-20
 
 ## Current Objective
 
-P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。#612 经 PR #712 合入 main 9f081c28，已关闭。本轮 #613 接入 Git 输出、进度、取消和脱敏诊断，详见[验收记录](docs/diagnostics/2026-12-20-p09/parity-git-20-output.md)。
+P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。#612 经 PR #712 合入 main 9f081c28，已关闭。本轮 #613 在 PR #713 接入 Git 输出、进度、取消和脱敏诊断，处理 Ubuntu 探测夹具并发问题，详见[验收记录](docs/diagnostics/2026-12-20-p09/parity-git-20-output.md)。
 
 ## Blockers
 

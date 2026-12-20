@@ -37,6 +37,12 @@ cargo fmt --check、cargo test --workspace（290 通过、31 忽略，嵌套子�
 
 修正后 `bash init.sh` 全量通过。Flutter 逐文件清点 529 个文件，七组分别通过 58、64、630、847、593、552、638 项，合计 3,382 通过、13 跳过。使用同一 SDK 分组执行，Git 组串行，语言服务组并发 3，其他组并发 6。
 
+## PR #713 的 Ubuntu 检查
+
+[首轮](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50579795812/job/156070176232)与[同提交复跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50579795812/job/156072653734)都在 ecb47529 的 unicode_path_symlink_and_slow_child 返回 Unusable。第一次在慢脚本期待 Timeout 时失败，第二次在首次执行期待 Legacy 时失败。两次均远早于 500 ms 截止时间。原日志没有底层 errno，无法确认唯一原因。
+
+Unix 测试进程内其他探测可以在脚本写入时 fork，短暂继承可写文件描述符。给三个能启动探测进程的单元测试共用一把仅 Unix 测试编译的锁，覆盖初次创建和后续改写，保留原脚本、超时和全部断言。产品路径和不同窗口之间的并发不变。Windows 不编译该测试，验证以修复后 Ubuntu 作业为准。
+
 ## 未验证项
 
 Linux/macOS 桌面实机、原生键鼠与 IME、同字体 DPI 和尺寸下的逐像素差异、其他通道、多视图编辑恢复、真实远端凭据与断网、磁盘满和强杀恢复仍未验证。两张图的主题、尺寸和布局不同，仅用于核查入口和内容。托管 CI 按 PR 当前提交单独核对。P06 前置与 #710 审查保持原状态。

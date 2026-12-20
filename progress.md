@@ -11,6 +11,7 @@
 - #613 接入 git.showOutput、git.commandsToLog、进度、取消读查询和按仓库刷新。Rust 只向诊断层提供分类和受限摘要，ABI 120。日志与 JSON 共用记录，写操作不自动重放。
 - [夹具与验收](docs/diagnostics/2026-12-20-p09/parity-git-20-output.md) 记录固定版与工作台截图、两个同名仓库交错执行、失败、取消、焦点、历史淘汰、通知、重试和导出。Windows 空窗 Private Bytes 稳定态 220.6 MiB。
 - 首轮全量测试发现输出组件硬编码字体。改用工作台等宽字体后，cargo fmt、构建核心、Rust 工作区、Clippy、flutter analyze 与 bash init.sh 全绿。Flutter 共 529 个文件，3,382 通过、13 跳过。GitNexus 变更分析为 CRITICAL，覆盖 ABI 握手和共享 Git 调用路径。
+- PR #713 首轮 Ubuntu Git 探测测试两次在不同步骤返回 Unusable。为可能并发启动进程的三个 Unix 单元测试加互斥保护，保留原始断言、超时和产品行为。
 - 下一步在 #613 合并且关闭后继续 #614。P06 前置仍保留，阶段审查留到 #710。
 
 ### P09 / feat-031 · 受监督的 Git 请求（#612）
