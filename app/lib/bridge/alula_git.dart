@@ -51,6 +51,7 @@ typedef GitExecution = ({
   int exitCode,
   Object stdout,
   String? diagnostic,
+  String? retryStamp,
   String? stdoutPreview,
 });
 
@@ -106,6 +107,7 @@ class AlulaGitRunner {
     List<String> args, {
     bool binaryOutput = false,
     bool logStdout = false,
+    String? retryStamp,
     void Function(void Function())? onStarted,
     Duration timeout = const Duration(seconds: 30),
   }) async {
@@ -120,8 +122,8 @@ class AlulaGitRunner {
       onStarted?.call(() {
         if (_active.remove(ticket)) _retire(ticket);
       });
-      final result = await _executeGit(
-          ticket, executable, root, args, binaryOutput, logStdout, timeout);
+      final result = await _executeGit(ticket, executable, root, args,
+          binaryOutput, logStdout, timeout, retryStamp);
       if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
       return result;
     } finally {
@@ -142,6 +144,7 @@ class GitRunFailure extends ProcessException {
         'cancelled' => 'Git 请求已取消。',
         'outputLimit' => 'Git 输出超过大小限制，未使用不完整结果。',
         'timeout' => 'Git 请求超时。',
+        'writeChanged' => '仓库、文件或提交输入已变化，已停止重试，请核对后重新操作。',
         'writeUnknown' => 'Git 写入结果不明，请核对仓库状态后再操作。',
         _ => '无法执行 Git 命令。',
       };
@@ -154,13 +157,15 @@ Future<GitExecution> _executeGit(
         List<String> args,
         bool binaryOutput,
         bool logStdout,
-        Duration timeout) =>
+        Duration timeout,
+        String? retryStamp) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
       final raw = ffi.gitProbe(jsonEncode({
         'action': 'execute',
         'logStdout': logStdout,
+        if (retryStamp != null) 'retryStamp': retryStamp,
         'ticket': ticket,
         'executable': executable,
         'root': root,
@@ -178,6 +183,7 @@ Future<GitExecution> _executeGit(
         exitCode: result['exitCode'] as int,
         stdout: binaryOutput ? bytes : utf8.decode(bytes),
         diagnostic: result['diagnostic'] as String?,
+        retryStamp: result['retryStamp'] as String?,
         stdoutPreview: result['stdoutPreview'] as String?,
       );
     });

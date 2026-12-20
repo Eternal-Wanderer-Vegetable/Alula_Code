@@ -1,0 +1,235 @@
+//! Short-lived evidence for an explicit retry. Never acquire or remove a Git
+//! lock here. Git remains the writer and owns the final locking transaction.
+use crate::Invocation;
+use sha2::{Digest, Sha256};
+use std::{
+    fs::File,
+    io::{ErrorKind, Read},
+    path::{Component, Path},
+    sync::atomic::{AtomicBool, Ordering},
+};
+
+pub(crate) const STAGED: [&str; 4] = ["ls-files", "--stage", "-v", "-z"];
+
+fn field(hash: &mut Sha256, bytes: &[u8]) {
+    hash.update((bytes.len() as u64).to_le_bytes());
+    hash.update(bytes);
+}
+
+// Length-delimit files, including missing vs empty. Refuse devices, links,
+// large inputs and unstable reads rather than issuing a partial receipt.
+fn file(hash: &mut Sha256, path: &Path, cancelled: &AtomicBool) -> Option<bool> {
+    let meta = match path.symlink_metadata() {
+        Ok(meta) if meta.is_file() && meta.len() <= 64 * 1024 * 1024 => meta,
+        Err(e) if e.kind() == ErrorKind::NotFound => {
+            hash.update([0]);
+            return Some(false);
+        }
+        _ => return None,
+    };
+    hash.update([1]);
+    hash.update(meta.len().to_le_bytes());
+    let mut stream = File::open(path).ok()?;
+    let mut buf = [0; 32768];
+    let mut left = meta.len();
+    while left > 0 {
+        if cancelled.load(Ordering::Acquire) {
+            return None;
+        }
+        let n = stream.read(&mut buf).ok()?;
+        if n == 0 {
+            return None;
+        }
+        left = left.checked_sub(n as u64)?;
+        hash.update(&buf[..n]);
+    }
+    if stream.read(&mut buf).ok()? != 0
+        || meta.modified().ok()? != stream.metadata().ok()?.modified().ok()?
+    {
+        return None;
+    }
+    Some(true)
+}
+
+fn line(path: &Path) -> Option<String> {
+    let meta = path.symlink_metadata().ok()?;
+    if !meta.is_file() || meta.len() > 4096 {
+        return None;
+    }
+    let mut value = String::new();
+    File::open(path)
+        .ok()?
+        .take(4097)
+        .read_to_string(&mut value)
+        .ok()?;
+    if value.len() > 4096 {
+        return None;
+    }
+    Some(value.trim_end_matches(['\n', '\r']).to_owned())
+}
+
+fn relative(name: &str) -> Option<&Path> {
+    let path = Path::new(name);
+    if name.is_empty()
+        || !path
+            .components()
+            .all(|part| matches!(part, Component::Normal(_)))
+    {
+        return None;
+    }
+    Some(path)
+}
+
+/// Only the exact single-file commands and ordinary staged commit produced
+/// by SCM can be retried. Unsupported layouts keep the read-only recovery.
+pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<String> {
+    let target = match request.args.as_slice() {
+        [op, sep, path] if op == "add" && sep == "--" => Some(relative(path)?),
+        [op, q, head, sep, path] if op == "reset" && q == "-q" && head == "HEAD" && sep == "--" => {
+            Some(relative(path)?)
+        }
+        [op, flag, _] if op == "commit" && flag == "-m" => None,
+        _ => return None,
+    };
+    if [
+        "GIT_DIR",
+        "GIT_COMMON_DIR",
+        "GIT_INDEX_FILE",
+        "GIT_WORK_TREE",
+        "GIT_NAMESPACE",
+    ]
+    .iter()
+    .any(|key| std::env::var_os(key).is_some())
+    {
+        return None;
+    }
+    let root = request.root.canonicalize().ok()?;
+    let mut hash = Sha256::new();
+    field(&mut hash, root.to_str()?.as_bytes());
+    field(&mut hash, request.executable.to_str()?.as_bytes());
+    for arg in &request.args {
+        field(&mut hash, arg.as_bytes());
+    }
+    let marker = root.join(".git");
+    let git = if marker.symlink_metadata().ok()?.is_dir() {
+        marker
+    } else {
+        root.join(line(&marker)?.strip_prefix("gitdir: ")?)
+            .canonicalize()
+            .ok()?
+    };
+    let common = if git.join("commondir").try_exists().ok()? {
+        git.join(line(&git.join("commondir"))?)
+            .canonicalize()
+            .ok()?
+    } else {
+        git.clone()
+    };
+    if common.join("reftable").try_exists().ok()? {
+        return None;
+    }
+    for dir in [&git, &common] {
+        field(&mut hash, dir.to_str()?.as_bytes());
+    }
+    if let Some(path) = target {
+        let path = root.join(path);
+        if !path.parent()?.canonicalize().ok()?.starts_with(&root) {
+            return None;
+        }
+        #[cfg(unix)]
+        if let Ok(meta) = path.symlink_metadata() {
+            use std::os::unix::fs::PermissionsExt;
+            hash.update((meta.permissions().mode() & 0o111).to_le_bytes());
+        }
+        file(&mut hash, &path, cancelled)?;
+    }
+    if target.is_some() {
+        file(&mut hash, &git.join("index"), cancelled)?;
+    } else {
+        // Even a failed commit can rewrite cache-tree and stat data. Compare
+        // the actual staged modes, blobs, stages, flags and NUL-delimited
+        // paths. The supervised read has a 4 MiB cap and no optional locks.
+        let staged = crate::execute(
+            Invocation {
+                executable: request.executable.clone(),
+                root: request.root.clone(),
+                args: STAGED.map(String::from).into(),
+                timeout_ms: request.timeout_ms.min(5000),
+            },
+            cancelled,
+        )
+        .ok()?;
+        if staged.exit_code != 0 {
+            return None;
+        }
+        field(&mut hash, &staged.stdout);
+    }
+    for state in ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"] {
+        file(&mut hash, &git.join(state), cancelled)?;
+    }
+    let head = line(&git.join("HEAD"))?;
+    field(&mut hash, head.as_bytes());
+    if let Some(name) = head.strip_prefix("ref: ") {
+        if !name.starts_with("refs/heads/") {
+            return None;
+        }
+        let reference = common.join(relative(name)?);
+        if !file(&mut hash, &reference, cancelled)? {
+            file(&mut hash, &common.join("packed-refs"), cancelled)?;
+        } else if line(&reference)?.starts_with("ref: ") {
+            return None;
+        }
+    } else if !matches!(head.len(), 40 | 64) || !head.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    Some(format!("{:x}", hash.finalize()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn receipt_binds_worktree_ref_index_path_bytes_and_operation() {
+        let tmp = tempfile::tempdir().unwrap();
+        let repo = tmp.path();
+        let git = repo.join(".git");
+        fs::create_dir_all(git.join("refs/heads")).unwrap();
+        fs::write(git.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+        let name = "-仓库 👨‍💻 e\u{301}.txt";
+        let req = Invocation {
+            root: repo.to_owned(),
+            executable: repo.join("git"),
+            timeout_ms: 1000,
+            args: vec!["add".into(), "--".into(), name.into()],
+        };
+        let token = AtomicBool::new(false);
+        let bytes = "\u{feff}👩‍💻 e\u{301}\r\n";
+        fs::write(repo.join(name), bytes).unwrap();
+        let first = stamp(&req, &token).unwrap();
+        fs::write(git.join("index.lock"), "other process").unwrap();
+        assert_eq!(stamp(&req, &token).unwrap(), first);
+        fs::write(repo.join(name), bytes.replace("👩", "👨")).unwrap();
+        assert_ne!(stamp(&req, &token).unwrap(), first);
+        fs::write(repo.join(name), bytes).unwrap();
+        fs::write(git.join("index"), "new").unwrap();
+        let index = stamp(&req, &token).unwrap();
+        assert_ne!(index, first);
+        fs::write(git.join("refs/heads/main"), "a".repeat(40)).unwrap();
+        let updated = stamp(&req, &token).unwrap();
+        assert_ne!(updated, index);
+        let other = Invocation {
+            args: vec![
+                "reset".into(),
+                "-q".into(),
+                "HEAD".into(),
+                "--".into(),
+                name.into(),
+            ],
+            ..req
+        };
+        assert_ne!(stamp(&other, &token).unwrap(), updated);
+        assert_eq!(fs::read(git.join("index.lock")).unwrap(), b"other process");
+    }
+}

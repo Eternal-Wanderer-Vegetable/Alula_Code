@@ -41,7 +41,10 @@ Future<ProcessResult> processRunnerUtf8(
 }
 
 class GitError implements Exception {
-  GitError(this.message, {this.diagnostic});
+  GitError(this.message, {this.diagnostic, this.retryStamp});
+
+  // Opaque native precondition. Never include it in output or persistence.
+  final String? retryStamp;
 
   final String? diagnostic;
 
@@ -117,6 +120,7 @@ class GitCli {
 
   Future<ProcessResult> _git(
     List<String> args, {
+    String? retryStamp,
     int? allowedExitCode,
     bool binaryOutput = false,
   }) async {
@@ -131,9 +135,13 @@ class GitCli {
         args = args.sublist(1);
       }
       final customRunner = runner;
-      final result = customRunner != null
-          ? await customRunner(executable, args, workingDirectory: root)
+      if (customRunner != null && retryStamp != null) {
+        throw const GitRunFailure('writeChanged');
+      }
+      final (result, receipt) = customRunner != null
+          ? (await customRunner(executable, args, workingDirectory: root), null)
           : await _runTracked(executable, args,
+              retryStamp: retryStamp,
               binaryOutput: binaryOutput,
               operation: op,
               allowedExitCode: allowedExitCode);
@@ -146,7 +154,8 @@ class GitCli {
             customRunner == null ? result.stderr as String? : null;
         throw GitError(
             'git ${op?.command ?? args.first} (exit ${result.exitCode}) · ${gitDiagnostic(diagnostic)}',
-            diagnostic: diagnostic);
+            diagnostic: diagnostic,
+            retryStamp: receipt);
       }
       return result;
     } catch (error) {
@@ -155,16 +164,18 @@ class GitCli {
     }
   }
 
-  Future<ProcessResult> _runTracked(
+  Future<(ProcessResult, String?)> _runTracked(
     String executable,
     List<String> args, {
     required bool binaryOutput,
+    required String? retryStamp,
     required GitOperation? operation,
     required int? allowedExitCode,
   }) async {
     final commands = _commands ??= AlulaGitRunner(AlulaCore.load());
     final result = await commands.execute(executable, root, args,
         binaryOutput: binaryOutput,
+        retryStamp: retryStamp,
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
@@ -175,9 +186,11 @@ class GitCli {
         diagnostic: result.diagnostic,
         stdoutPreview: result.stdoutPreview,
         allowed: result.exitCode == allowedExitCode);
-    // Only the redacted diagnostic code crosses the native boundary.
-    return ProcessResult(
-        result.pid, result.exitCode, result.stdout, result.diagnostic);
+    return (
+      ProcessResult(
+          result.pid, result.exitCode, result.stdout, result.diagnostic),
+      result.retryStamp
+    );
   }
 
   /// 是否在 Git 工作树内。
@@ -347,23 +360,24 @@ class GitCli {
   }
 
   /// 暂存文件（paths 为相对仓库根路径）。
-  Future<void> stage(List<String> paths) async {
+  Future<void> stage(List<String> paths, {String? retryStamp}) async {
     if (paths.isEmpty) return;
-    await _git(['add', '--', ...paths]);
+    await _git(['add', '--', ...paths], retryStamp: retryStamp);
   }
 
   /// 取消暂存。
-  Future<void> unstage(List<String> paths) async {
+  Future<void> unstage(List<String> paths, {String? retryStamp}) async {
     if (paths.isEmpty) return;
-    await _git(['reset', '-q', 'HEAD', '--', ...paths]);
+    await _git(['reset', '-q', 'HEAD', '--', ...paths], retryStamp: retryStamp);
   }
 
   /// 提交暂存内容；成功返回提交摘要首行，失败抛 GitError（如缺 user.email）。
-  Future<String> commit(String message) async {
+  Future<String> commit(String message, {String? retryStamp}) async {
     if (message.trim().isEmpty) {
       throw GitError('提交信息不能为空');
     }
-    final r = await _git(['commit', '-m', message.trim()]);
+    final r =
+        await _git(['commit', '-m', message.trim()], retryStamp: retryStamp);
     final out = (r.stdout as String).trim();
     return out.split('\n').first;
   }

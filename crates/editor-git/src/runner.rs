@@ -29,6 +29,7 @@ pub struct Execution {
     pub exit_code: i32,
     pub stdout: Vec<u8>,
     pub stderr: Vec<u8>,
+    pub retry_stamp: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -40,6 +41,7 @@ pub enum Failure {
     OutputLimit,
     Unavailable,
     WriteUnknown,
+    WriteChanged,
 }
 
 fn drain(mut stream: impl Read, limit: usize, overflow: &AtomicBool) -> io::Result<Vec<u8>> {
@@ -88,6 +90,14 @@ fn exact_directory_grant(request: &Invocation) -> bool {
 }
 
 pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution, Failure> {
+    execute_checked(request, None, cancelled)
+}
+
+pub fn execute_checked(
+    request: Invocation,
+    expected: Option<&str>,
+    cancelled: &AtomicBool,
+) -> Result<Execution, Failure> {
     let args = &request.args;
     let name = args
         .iter()
@@ -100,6 +110,7 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
             false
         }
+        "ls-files" if args.as_slice() == crate::write_guard::STAGED => false,
         "config" if exact_directory_grant(&request) => true,
         "add" | "reset" | "commit" => true,
         _ => return Err(Failure::Invalid),
@@ -123,7 +134,7 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
                 .timeout_ms
                 .clamp(1, if write { 120_000 } else { 30_000 }),
         );
-    let mut command = Command::new(request.executable);
+    let mut command = Command::new(&request.executable);
     command
         .args(args)
         .current_dir(&request.root)
@@ -142,6 +153,24 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
+    }
+    let write_scm = matches!(name.as_str(), "add" | "reset" | "commit");
+    if write_scm {
+        command.env("LC_ALL", "C").env("LANGUAGE", "C");
+        if name != "commit" && args.iter().any(|a| a == "--") {
+            command.env("GIT_LITERAL_PATHSPECS", "1");
+        }
+    }
+    let stamp = if write_scm {
+        crate::write_guard::stamp(&request, cancelled)
+    } else {
+        None
+    };
+    if cancelled.load(Ordering::Acquire) {
+        return Err(Failure::Cancelled);
+    }
+    if expected.is_some() && expected != stamp.as_deref() {
+        return Err(Failure::WriteChanged);
     }
     let label = format!("git {name}");
     let workspace = request.root.to_string_lossy().into_owned();
@@ -194,7 +223,8 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
                         .map_err(|_| failure(Failure::Unavailable))?
                         .map_err(io_failed)
                 };
-                let result = Execution {
+                let mut result = Execution {
+                    retry_stamp: None,
                     command: name.clone(),
                     pid: child.id(),
                     exit_code: exit.code().ok_or_else(|| failure(Failure::Unavailable))?,
@@ -203,6 +233,23 @@ pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution,
                 };
                 if overflow.load(Ordering::Acquire) {
                     return Err(failure(Failure::OutputLimit));
+                }
+                if expected.is_none()
+                    && stamp.is_some()
+                    && result.exit_code != 0
+                    && matches!(
+                        crate::diagnose(&result.stderr, result.exit_code),
+                        Some(
+                            crate::Diagnostic::IndexLocked
+                                | crate::Diagnostic::RefLocked
+                                | crate::Diagnostic::Permission
+                                | crate::Diagnostic::DiskFull
+                                | crate::Diagnostic::WriteFailed
+                        )
+                    )
+                    && stamp == crate::write_guard::stamp(&request, cancelled)
+                {
+                    result.retry_stamp = stamp;
                 }
                 return Ok(result);
             }

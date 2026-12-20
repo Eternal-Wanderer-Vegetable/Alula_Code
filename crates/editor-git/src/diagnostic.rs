@@ -6,6 +6,10 @@ use serde::Serialize;
 #[serde(rename_all = "camelCase")]
 pub enum Diagnostic {
     IndexLocked,
+    RefLocked,
+    RefChanged,
+    DiskFull,
+    WriteFailed,
     IdentityMissing,
     NotRepository,
     UnsafeRepository,
@@ -34,8 +38,64 @@ pub fn diagnose(stderr: &[u8], code: i32) -> Option<Diagnostic> {
     {
         return Some(Diagnostic::UnsafeRepository);
     }
+    // A permission or storage failure can name the very same .lock file.
+    // Never turn a failed compare-and-swap into a retryable lock conflict.
+    if code != 0 {
+        if [
+            "no space left on device",
+            "disk quota exceeded",
+            "not enough space on the disk",
+            "disk is full",
+        ]
+        .iter()
+        .any(|s| text.contains(s))
+        {
+            return Some(Diagnostic::DiskFull);
+        }
+        if [
+            "permission denied",
+            "access is denied",
+            "read-only file system",
+            "insufficient permission for adding an object",
+            "operation not permitted",
+        ]
+        .iter()
+        .any(|s| text.contains(s))
+            && !text.contains("authentication failed")
+        {
+            return Some(Diagnostic::Permission);
+        }
+        if text.contains("cannot lock ref")
+            && (text.contains("but expected") || text.contains("reference already exists"))
+        {
+            return Some(Diagnostic::RefChanged);
+        }
+        if text.contains("index.lock")
+            && (text.contains("unable to create") || text.contains("file exists"))
+        {
+            return Some(Diagnostic::IndexLocked);
+        }
+        if text.contains("cannot lock ref")
+            || text.contains("unable to lock ref")
+            || (text.contains("file exists")
+                && (text.contains("head.lock") || text.contains("packed-refs.lock")))
+        {
+            return Some(Diagnostic::RefLocked);
+        }
+        if [
+            "unable to write",
+            "error writing",
+            "failed to write",
+            "could not write",
+            "input/output error",
+        ]
+        .iter()
+        .any(|s| text.contains(s))
+        {
+            return Some(Diagnostic::WriteFailed);
+        }
+    }
     for (pattern, kind) in [
-        ("index.lock", Diagnostic::IndexLocked),
         ("author identity unknown", Diagnostic::IdentityMissing),
         ("auto-detect email", Diagnostic::IdentityMissing),
         ("not a git repository", Diagnostic::NotRepository),
@@ -140,6 +200,44 @@ mod tests {
             Some(Diagnostic::Other)
         );
         assert_eq!(diagnose(b"", 0), None);
+    }
+
+    #[test]
+    fn lock_names_do_not_hide_the_failure_cause() {
+        for (message, kind) in [
+            (
+                "fatal: Unable to create '仓库 👨‍💻/.git/index.lock': File exists.",
+                Diagnostic::IndexLocked,
+            ),
+            (
+                "fatal: Unable to create 'foo/index.lock': Permission denied",
+                Diagnostic::Permission,
+            ),
+            (
+                "fatal: Unable to create 'foo/index.lock': Read-only file system",
+                Diagnostic::Permission,
+            ),
+            (
+                "fatal: cannot lock ref 'HEAD': Unable to create 'main.lock': File exists",
+                Diagnostic::RefLocked,
+            ),
+            (
+                "fatal: cannot lock ref 'HEAD': is at abc but expected def",
+                Diagnostic::RefChanged,
+            ),
+            (
+                "fatal: cannot lock ref 'HEAD': Permission denied",
+                Diagnostic::Permission,
+            ),
+            (
+                "fatal: unable to write new index file: No space left on device",
+                Diagnostic::DiskFull,
+            ),
+            ("error: unable to write index", Diagnostic::WriteFailed),
+            ("fatal: bad path 'index.lock'", Diagnostic::Other),
+        ] {
+            assert_eq!(diagnose(message.as_bytes(), 128), Some(kind));
+        }
     }
 
     #[test]

@@ -17,6 +17,8 @@ enum Request {
         ticket: u64,
         #[serde(default, rename = "logStdout")]
         log_stdout: bool,
+        #[serde(default, rename = "retryStamp")]
+        retry_stamp: Option<String>,
         #[serde(flatten)]
         invocation: editor_git::Invocation,
     },
@@ -98,12 +100,18 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                 Request::Execute {
                     invocation,
                     log_stdout,
+                    retry_stamp,
                     ..
                 } => {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
-                    match editor_git::execute(invocation, &cancelled) {
+                    match editor_git::execute_checked(
+                        invocation,
+                        retry_stamp.as_deref(),
+                        &cancelled,
+                    ) {
                         Ok(output) => json!({
                             "status":"done", "pid":output.pid, "exitCode":output.exit_code,
+                            "retryStamp":output.retry_stamp,
                             "diagnostic":editor_git::diagnose(&output.stderr, output.exit_code),
                             "stdoutPreview":if log_stdout {
                                 editor_git::stdout_preview(&output.command, &output.stdout)
