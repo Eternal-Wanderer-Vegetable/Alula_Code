@@ -1,0 +1,683 @@
+{
+  "issue": 617,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssChangeFields": [
+    "Git API Status number",
+    "original",
+    "rename"
+  ],
+  "codeOssDevelopmentWindow": {
+    "initial": {
+      "focused": false,
+      "count": 1,
+      "branch": "initial",
+      "head": null,
+      "index": [],
+      "working": [
+        [
+          7,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "add": {
+      "focused": false,
+      "count": 1,
+      "branch": "initial",
+      "head": null,
+      "index": [],
+      "working": [
+        [
+          7,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "addManual": {
+      "focused": false,
+      "count": 2,
+      "branch": "initial",
+      "head": null,
+      "index": [
+        [
+          1,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "working": [],
+      "untracked": []
+    },
+    "commit": {
+      "focused": false,
+      "count": 2,
+      "branch": "initial",
+      "head": null,
+      "index": [
+        [
+          1,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "working": [],
+      "untracked": []
+    },
+    "commitManual": {
+      "focused": false,
+      "count": 3,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [],
+      "untracked": []
+    },
+    "rename": {
+      "focused": false,
+      "count": 3,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [],
+      "untracked": []
+    },
+    "renameManual": {
+      "focused": false,
+      "count": 4,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [
+        [
+          3,
+          "-中文 👩‍💻 é.txt",
+          "新 名字 😀.txt"
+        ]
+      ],
+      "working": [],
+      "untracked": []
+    },
+    "reset": {
+      "focused": false,
+      "count": 4,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [
+        [
+          3,
+          "-中文 👩‍💻 é.txt",
+          "新 名字 😀.txt"
+        ]
+      ],
+      "working": [],
+      "untracked": []
+    },
+    "resetManual": {
+      "focused": false,
+      "count": 5,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [],
+      "untracked": []
+    },
+    "switch": {
+      "focused": false,
+      "count": 5,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [],
+      "untracked": []
+    },
+    "switchManual": {
+      "focused": false,
+      "count": 6,
+      "branch": "next",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [],
+      "untracked": []
+    },
+    "burst": {
+      "focused": false,
+      "count": 6,
+      "branch": "next",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [],
+      "untracked": []
+    },
+    "burstManual": {
+      "focused": false,
+      "count": 7,
+      "branch": "next",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "both": {
+      "focused": false,
+      "count": 7,
+      "branch": "next",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "bothManual": {
+      "focused": false,
+      "count": 8,
+      "branch": "next",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [
+        [
+          0,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "off": {
+      "focused": false,
+      "count": 8,
+      "branch": "next",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [
+        [
+          0,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "frozen": {
+      "focused": false,
+      "count": 8,
+      "branch": "next",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [
+        [
+          0,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "manual": {
+      "focused": false,
+      "count": 9,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "resume": {
+      "focused": false,
+      "count": 9,
+      "branch": "initial",
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    },
+    "detached": {
+      "focused": false,
+      "count": 10,
+      "branch": null,
+      "head": "f44a1faf623fb18c468a7ebd7ce60f3847721459",
+      "index": [],
+      "working": [
+        [
+          5,
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "untracked": []
+    }
+  },
+  "alulaStatusFields": [
+    "XY",
+    "current",
+    "original"
+  ],
+  "alulaReleaseWorkbench": {
+    "initial": {
+      "entries": [
+        [
+          "??",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 1,
+      "git.autorefresh": true,
+      "git.head": "",
+      "scmActiveRepositoryBranchName": "initial",
+      "gitRepositoryAvailable": true
+    },
+    "add": {
+      "entries": [
+        [
+          "A ",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 2,
+      "git.autorefresh": true,
+      "git.head": "",
+      "scmActiveRepositoryBranchName": "initial",
+      "gitRepositoryAvailable": true
+    },
+    "commit": {
+      "entries": [],
+      "git.statusVersion": 3,
+      "git.autorefresh": true,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "initial",
+      "gitRepositoryAvailable": true
+    },
+    "rename": {
+      "entries": [
+        [
+          "R ",
+          "新 名字 😀.txt",
+          "-中文 👩‍💻 é.txt"
+        ]
+      ],
+      "git.statusVersion": 4,
+      "git.autorefresh": true,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "initial",
+      "gitRepositoryAvailable": true
+    },
+    "reset": {
+      "entries": [],
+      "git.statusVersion": 5,
+      "git.autorefresh": true,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "initial",
+      "gitRepositoryAvailable": true
+    },
+    "switch": {
+      "entries": [],
+      "git.statusVersion": 6,
+      "git.autorefresh": true,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "next",
+      "gitRepositoryAvailable": true
+    },
+    "burst": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 7,
+      "git.autorefresh": true,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "next",
+      "gitRepositoryAvailable": true
+    },
+    "both": {
+      "entries": [
+        [
+          "MM",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 8,
+      "git.autorefresh": true,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "next",
+      "gitRepositoryAvailable": true
+    },
+    "off": {
+      "entries": [
+        [
+          "MM",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 8,
+      "git.autorefresh": false,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "next",
+      "gitRepositoryAvailable": true
+    },
+    "frozen": {
+      "entries": [
+        [
+          "MM",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 8,
+      "git.autorefresh": false,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "next",
+      "gitRepositoryAvailable": true
+    },
+    "manual": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 9,
+      "git.autorefresh": false,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "initial",
+      "gitRepositoryAvailable": true
+    },
+    "resume": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "git.statusVersion": 10,
+      "git.autorefresh": true,
+      "git.head": "c728b7a326bc4437a3491003e934d86dd87f199d",
+      "scmActiveRepositoryBranchName": "HEAD",
+      "gitRepositoryAvailable": true
+    },
+    "closed": {
+      "entries": [],
+      "git.statusVersion": 0,
+      "git.autorefresh": true,
+      "git.head": "",
+      "scmActiveRepositoryBranchName": "",
+      "gitRepositoryAvailable": false
+    },
+    "postClose": {
+      "entries": [],
+      "git.statusVersion": 0,
+      "git.autorefresh": true,
+      "git.head": "",
+      "scmActiveRepositoryBranchName": "",
+      "gitRepositoryAvailable": false
+    }
+  },
+  "sha256": {
+    "fixtureBeforeAndAfterWritingAB": [
+      "D64C02B36075EA65465B1DAF30BFDC3E6C9C42DC3E918FA9FF6E1FDD5907D0F0",
+      "B8E6C919E9F0B0FDBEED10D5D209124DD2BCF99259F01299DB91729EA9B0665F"
+    ],
+    "localPng": {
+      "alula-git-refresh-rename.png": "7927f6bc329d5df89b5710a63dae0c5c97b80528fd6ec1c8ed201b3911107dc3",
+      "alula-git-refresh-both.png": "446cbdf1d1364b5b7b291349ed599087aa21f5da4b9dc2dc126eafe7193dae7a",
+      "alula-git-refresh-manual.png": "305393ca8ebf6ec04eca23fd5a4495fa97f46aa4b20be15452074304e395b4d5"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "21269519E21A5AF732ED3806FA340DC07EBBF448663059FFF5B7FB79B4D4D069",
+        "File": "app.so"
+      },
+      {
+        "Hash": "A46A93B8D3661DC599F9E8DA886DA50B4DD00B7C329B600B1875B392A512F37D",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "28dd8369fb6da894748ee4764fddd694f2310eabf1bcde7e9d0c8bb2e08e4482"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-20 08:44:14 UTC",
+    "samples": [
+      {
+        "t": 3.2e-06,
+        "total_private": 1003520,
+        "total_working_set": 4907008,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0010865,
+        "total_private": 210567168,
+        "total_working_set": 148918272,
+        "n_processes": 1
+      },
+      {
+        "t": 2.002479,
+        "total_private": 241221632,
+        "total_working_set": 163909632,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0034673,
+        "total_private": 241876992,
+        "total_working_set": 164507648,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0053654,
+        "total_private": 241876992,
+        "total_working_set": 164507648,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0062225,
+        "total_private": 230371328,
+        "total_working_set": 164474880,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0071595,
+        "total_private": 229314560,
+        "total_working_set": 164470784,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0082434,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0098542,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0104925,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0110913,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0123578,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0132533,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 13.014416,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0153985,
+        "total_private": 227196928,
+        "total_working_set": 164438016,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0162441,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0173137,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0186478,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 18.019761,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0202512,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0214413,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0224352,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0234172,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0242318,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0253521,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0261728,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 26.027905,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0288648,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0295153,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0310007,
+        "total_private": 227196928,
+        "total_working_set": 164450304,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 241876992,
+      "stable_private": 227196928,
+      "final_private": 227196928,
+      "final_working_set": 164450304
+    }
+  }
+}

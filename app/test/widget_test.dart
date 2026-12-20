@@ -3448,11 +3448,11 @@ void main() {
         sessionStore: session,
         keybindingsStore: keybindings,
       ));
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      await tester.pump();
+      await _waitForWidget(tester, find.text('alpha.txt'),
+          reason: 'Explorer has mounted the keyboard fixture');
       await tester.tap(find.byMaterialTooltip('源代码管理'));
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      await tester.pump();
+      await _waitForWidget(tester, find.byKey(const ValueKey('git-w-beta.txt')),
+          reason: 'The repository snapshot has published both changed files');
 
       final listFocus = tester
           .widget<Focus>(find.byKey(const ValueKey('git-changes-list-focus')))
