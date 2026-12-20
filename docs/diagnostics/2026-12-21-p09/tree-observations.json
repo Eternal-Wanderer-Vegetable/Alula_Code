@@ -1,0 +1,905 @@
+{
+  "issue": 620,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssDevelopment": {
+    "version": "1.145.0",
+    "mode": "list",
+    "sort": "path",
+    "compact": true
+  },
+  "codeOssRowsByAriaLabel": {
+    "default": [
+      [
+        "2",
+        "1",
+        "Staged Changes"
+      ],
+      [
+        "3",
+        "2",
+        "dup.txt, Index Modified, aa\\deep"
+      ],
+      [
+        "4",
+        "2",
+        "dup.txt, Index Modified, bb"
+      ],
+      [
+        "5",
+        "1",
+        "Changes"
+      ],
+      [
+        "6",
+        "2",
+        "file2.txt, Modified"
+      ],
+      [
+        "7",
+        "2",
+        "file10.txt, Modified"
+      ],
+      [
+        "8",
+        "2",
+        "dup.txt, Modified, aa\\deep"
+      ],
+      [
+        "9",
+        "2",
+        "new.txt, Untracked, aa\\deep"
+      ],
+      [
+        "10",
+        "2",
+        "dup.txt, Modified, bb"
+      ],
+      [
+        "11",
+        "2",
+        "deleted.txt, Deleted, z"
+      ]
+    ],
+    "setSortKey.name": [
+      [
+        "2",
+        "1",
+        "Staged Changes"
+      ],
+      [
+        "3",
+        "2",
+        "dup.txt, Index Modified, aa\\deep"
+      ],
+      [
+        "4",
+        "2",
+        "dup.txt, Index Modified, bb"
+      ],
+      [
+        "5",
+        "1",
+        "Changes"
+      ],
+      [
+        "6",
+        "2",
+        "deleted.txt, Deleted, z"
+      ],
+      [
+        "7",
+        "2",
+        "dup.txt, Modified, aa\\deep"
+      ],
+      [
+        "8",
+        "2",
+        "dup.txt, Modified, bb"
+      ],
+      [
+        "9",
+        "2",
+        "file2.txt, Modified"
+      ],
+      [
+        "10",
+        "2",
+        "file10.txt, Modified"
+      ],
+      [
+        "11",
+        "2",
+        "new.txt, Untracked, aa\\deep"
+      ]
+    ],
+    "setSortKey.status": [
+      [
+        "2",
+        "1",
+        "Staged Changes"
+      ],
+      [
+        "3",
+        "2",
+        "dup.txt, Index Modified, aa\\deep"
+      ],
+      [
+        "4",
+        "2",
+        "dup.txt, Index Modified, bb"
+      ],
+      [
+        "5",
+        "1",
+        "Changes"
+      ],
+      [
+        "6",
+        "2",
+        "deleted.txt, Deleted, z"
+      ],
+      [
+        "7",
+        "2",
+        "file2.txt, Modified"
+      ],
+      [
+        "8",
+        "2",
+        "file10.txt, Modified"
+      ],
+      [
+        "9",
+        "2",
+        "dup.txt, Modified, aa\\deep"
+      ],
+      [
+        "10",
+        "2",
+        "dup.txt, Modified, bb"
+      ],
+      [
+        "11",
+        "2",
+        "new.txt, Untracked, aa\\deep"
+      ]
+    ],
+    "setTreeViewMode": [
+      [
+        "2",
+        "1",
+        "Staged Changes"
+      ],
+      [
+        "3",
+        "2",
+        "aa\\deep"
+      ],
+      [
+        "4",
+        "3",
+        "dup.txt, Index Modified, aa\\deep"
+      ],
+      [
+        "5",
+        "2",
+        "bb"
+      ],
+      [
+        "6",
+        "3",
+        "dup.txt, Index Modified, bb"
+      ],
+      [
+        "7",
+        "1",
+        "Changes"
+      ],
+      [
+        "8",
+        "2",
+        "aa\\deep"
+      ],
+      [
+        "9",
+        "3",
+        "dup.txt, Modified, aa\\deep"
+      ],
+      [
+        "10",
+        "3",
+        "new.txt, Untracked, aa\\deep"
+      ],
+      [
+        "11",
+        "2",
+        "bb"
+      ],
+      [
+        "12",
+        "3",
+        "dup.txt, Modified, bb"
+      ],
+      [
+        "13",
+        "2",
+        "z"
+      ],
+      [
+        "14",
+        "3",
+        "deleted.txt, Deleted, z"
+      ],
+      [
+        "15",
+        "2",
+        "file2.txt, Modified"
+      ],
+      [
+        "16",
+        "2",
+        "file10.txt, Modified"
+      ]
+    ],
+    "uncompressed": [
+      [
+        "2",
+        "1",
+        "Staged Changes"
+      ],
+      [
+        "3",
+        "2",
+        "aa"
+      ],
+      [
+        "4",
+        "3",
+        "aa\\deep"
+      ],
+      [
+        "5",
+        "4",
+        "dup.txt, Index Modified, aa\\deep"
+      ],
+      [
+        "6",
+        "2",
+        "bb"
+      ],
+      [
+        "7",
+        "3",
+        "dup.txt, Index Modified, bb"
+      ],
+      [
+        "8",
+        "1",
+        "Changes"
+      ],
+      [
+        "9",
+        "2",
+        "aa"
+      ],
+      [
+        "10",
+        "3",
+        "aa\\deep"
+      ],
+      [
+        "11",
+        "4",
+        "dup.txt, Modified, aa\\deep"
+      ],
+      [
+        "12",
+        "4",
+        "new.txt, Untracked, aa\\deep"
+      ],
+      [
+        "13",
+        "2",
+        "bb"
+      ],
+      [
+        "14",
+        "3",
+        "dup.txt, Modified, bb"
+      ],
+      [
+        "15",
+        "2",
+        "z"
+      ],
+      [
+        "16",
+        "3",
+        "deleted.txt, Deleted, z"
+      ],
+      [
+        "17",
+        "2",
+        "file2.txt, Modified"
+      ],
+      [
+        "18",
+        "2",
+        "file10.txt, Modified"
+      ]
+    ],
+    "setListViewMode": [
+      [
+        "2",
+        "1",
+        "Staged Changes"
+      ],
+      [
+        "3",
+        "2",
+        "dup.txt, Index Modified, aa\\deep"
+      ],
+      [
+        "4",
+        "2",
+        "dup.txt, Index Modified, bb"
+      ],
+      [
+        "5",
+        "1",
+        "Changes"
+      ],
+      [
+        "6",
+        "2",
+        "deleted.txt, Deleted, z"
+      ],
+      [
+        "7",
+        "2",
+        "file2.txt, Modified"
+      ],
+      [
+        "8",
+        "2",
+        "file10.txt, Modified"
+      ],
+      [
+        "9",
+        "2",
+        "dup.txt, Modified, aa\\deep"
+      ],
+      [
+        "10",
+        "2",
+        "dup.txt, Modified, bb"
+      ],
+      [
+        "11",
+        "2",
+        "new.txt, Untracked, aa\\deep"
+      ]
+    ],
+    "setSortKey.path": [
+      [
+        "2",
+        "1",
+        "Staged Changes"
+      ],
+      [
+        "3",
+        "2",
+        "dup.txt, Index Modified, aa\\deep"
+      ],
+      [
+        "4",
+        "2",
+        "dup.txt, Index Modified, bb"
+      ],
+      [
+        "5",
+        "1",
+        "Changes"
+      ],
+      [
+        "6",
+        "2",
+        "file2.txt, Modified"
+      ],
+      [
+        "7",
+        "2",
+        "file10.txt, Modified"
+      ],
+      [
+        "8",
+        "2",
+        "dup.txt, Modified, aa\\deep"
+      ],
+      [
+        "9",
+        "2",
+        "new.txt, Untracked, aa\\deep"
+      ],
+      [
+        "10",
+        "2",
+        "dup.txt, Modified, bb"
+      ],
+      [
+        "11",
+        "2",
+        "deleted.txt, Deleted, z"
+      ]
+    ]
+  },
+  "codeOssInteraction": {
+    "click": {
+      "rowCount": 11,
+      "selected": [
+        "folder-w-aa/deep"
+      ],
+      "focused": [
+        "folder-w-aa/deep"
+      ]
+    },
+    "right": {
+      "rowCount": 13,
+      "selected": [
+        "folder-w-aa/deep"
+      ],
+      "focused": [
+        "folder-w-aa/deep"
+      ]
+    },
+    "rightAgain": {
+      "rowCount": 13,
+      "selected": [
+        "folder-w-aa/deep"
+      ],
+      "focused": [
+        "w-aa/deep/dup.txt"
+      ]
+    },
+    "left": {
+      "rowCount": 13,
+      "selected": [
+        "folder-w-aa/deep"
+      ],
+      "focused": [
+        "folder-w-aa/deep"
+      ]
+    },
+    "leftAgain": {
+      "rowCount": 11,
+      "selected": [
+        "folder-w-aa/deep"
+      ],
+      "focused": [
+        "folder-w-aa/deep"
+      ]
+    },
+    "ctrl9": {
+      "rowCount": 13,
+      "selected": [
+        "folder-w-aa/deep",
+        "w-aa/deep/dup.txt"
+      ],
+      "focused": [
+        "w-aa/deep/dup.txt"
+      ]
+    },
+    "shift12": {
+      "rowCount": 13,
+      "selected": [
+        "w-aa/deep/dup.txt",
+        "w-aa/deep/new.txt",
+        "folder-w-bb",
+        "w-bb/dup.txt"
+      ],
+      "focused": [
+        "w-bb/dup.txt"
+      ]
+    },
+    "shiftUp": {
+      "rowCount": 13,
+      "selected": [
+        "w-aa/deep/dup.txt",
+        "w-aa/deep/new.txt",
+        "folder-w-bb"
+      ],
+      "focused": [
+        "folder-w-bb"
+      ]
+    }
+  },
+  "alulaReleaseWorkbench": {
+    "default": {
+      "mode": "list",
+      "sort": "path",
+      "compact": true,
+      "version": 1,
+      "visible": [
+        "s-aa/deep/dup.txt",
+        "s-bb/dup.txt",
+        "w-file2.txt",
+        "w-file10.txt",
+        "w-aa/deep/dup.txt",
+        "w-aa/deep/new.txt",
+        "w-bb/dup.txt",
+        "w-z/deleted.txt"
+      ],
+      "collapsed": []
+    },
+    "setSortKey.name": {
+      "mode": "list",
+      "sort": "name",
+      "compact": true,
+      "version": 1,
+      "visible": [
+        "s-aa/deep/dup.txt",
+        "s-bb/dup.txt",
+        "w-z/deleted.txt",
+        "w-aa/deep/dup.txt",
+        "w-bb/dup.txt",
+        "w-file2.txt",
+        "w-file10.txt",
+        "w-aa/deep/new.txt"
+      ],
+      "collapsed": []
+    },
+    "setSortKey.status": {
+      "mode": "list",
+      "sort": "status",
+      "compact": true,
+      "version": 1,
+      "visible": [
+        "s-aa/deep/dup.txt",
+        "s-bb/dup.txt",
+        "w-z/deleted.txt",
+        "w-file2.txt",
+        "w-file10.txt",
+        "w-aa/deep/dup.txt",
+        "w-bb/dup.txt",
+        "w-aa/deep/new.txt"
+      ],
+      "collapsed": []
+    },
+    "setTreeViewMode": {
+      "mode": "tree",
+      "sort": "path",
+      "compact": true,
+      "version": 1,
+      "visible": [
+        "folder-s-aa/deep",
+        "s-aa/deep/dup.txt",
+        "folder-s-bb",
+        "s-bb/dup.txt",
+        "folder-w-aa/deep",
+        "w-aa/deep/dup.txt",
+        "w-aa/deep/new.txt",
+        "folder-w-bb",
+        "w-bb/dup.txt",
+        "folder-w-z",
+        "w-z/deleted.txt",
+        "w-file2.txt",
+        "w-file10.txt"
+      ],
+      "collapsed": []
+    },
+    "uncompressed": {
+      "mode": "tree",
+      "sort": "path",
+      "compact": false,
+      "version": 1,
+      "visible": [
+        "folder-s-aa",
+        "folder-s-aa/deep",
+        "s-aa/deep/dup.txt",
+        "folder-s-bb",
+        "s-bb/dup.txt",
+        "folder-w-aa",
+        "folder-w-aa/deep",
+        "w-aa/deep/dup.txt",
+        "w-aa/deep/new.txt",
+        "folder-w-bb",
+        "w-bb/dup.txt",
+        "folder-w-z",
+        "w-z/deleted.txt",
+        "w-file2.txt",
+        "w-file10.txt"
+      ],
+      "collapsed": []
+    },
+    "folded": {
+      "mode": "tree",
+      "sort": "path",
+      "compact": false,
+      "version": 1,
+      "visible": [
+        "folder-s-aa",
+        "folder-s-aa/deep",
+        "s-aa/deep/dup.txt",
+        "folder-s-bb",
+        "s-bb/dup.txt",
+        "folder-w-aa",
+        "folder-w-bb",
+        "folder-w-z",
+        "w-file2.txt",
+        "w-file10.txt"
+      ],
+      "collapsed": [
+        "w/aa",
+        "w/aa/deep",
+        "w/bb",
+        "w/z"
+      ]
+    },
+    "setListViewMode": {
+      "mode": "list",
+      "sort": "status",
+      "compact": false,
+      "version": 1,
+      "visible": [
+        "s-aa/deep/dup.txt",
+        "s-bb/dup.txt",
+        "w-z/deleted.txt",
+        "w-file2.txt",
+        "w-file10.txt",
+        "w-aa/deep/dup.txt",
+        "w-bb/dup.txt",
+        "w-aa/deep/new.txt"
+      ],
+      "collapsed": [
+        "w/aa",
+        "w/aa/deep",
+        "w/bb",
+        "w/z"
+      ]
+    },
+    "indexUnchanged": true,
+    "statusUnchanged": true,
+    "setSortKey.path": {
+      "mode": "list",
+      "sort": "path",
+      "compact": false,
+      "version": 1,
+      "visible": [
+        "s-aa/deep/dup.txt",
+        "s-bb/dup.txt",
+        "w-file2.txt",
+        "w-file10.txt",
+        "w-aa/deep/dup.txt",
+        "w-aa/deep/new.txt",
+        "w-bb/dup.txt",
+        "w-z/deleted.txt"
+      ],
+      "collapsed": [
+        "w/aa",
+        "w/aa/deep",
+        "w/bb",
+        "w/z"
+      ]
+    }
+  },
+  "matchedRowCount": 68,
+  "sha256": {
+    "workingCopyDupBeforeAfter": [
+      "9252A75C942DA16F7B52CAB752797DEA4FCA18474DB9D7EFF102842A459B25B3",
+      "9252A75C942DA16F7B52CAB752797DEA4FCA18474DB9D7EFF102842A459B25B3"
+    ],
+    "localPng": {
+      "alula-git-tree-path.png": "a238bae29498c633a224f6dac174984c05b41f212584cd64664fdee4c7989334",
+      "alula-git-tree-status.png": "7d171a093767cfc53d1229e434e11265dff349d5aa8d80003393a828f21c1129",
+      "alula-git-tree-compact.png": "be4fe972e3ef433f276a7824e10913019f29ea17596242db4fb4666770fdc41b",
+      "alula-git-tree-folded.png": "d3cf1b777b373d8bf7252c98716f5da5e90907da6ae8e6d427a2ff3b1d11ebfc",
+      "alula-git-tree-expanded.png": "7a745148aa292d7534c710273886cecf41627d5ec3c272a6e5959179824e7fae"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "EF6914059EC64BE95CF4BC47B3F2C76445D3B59EEC4DDFF12C36EE012711B3F3",
+        "File": "app.so"
+      },
+      {
+        "Hash": "7491E6C8050B4B93C2D2750ACB503E43FBC8675FE8D60D1F7B4856B63A4D2620",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "b3e84fef40203b12101a8f57ec19b1b865f77f3d6f62a075802185441452387f"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-20 23:25:31 UTC",
+    "samples": [
+      {
+        "t": 2.3e-06,
+        "total_private": 454656,
+        "total_working_set": 2981888,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0015424,
+        "total_private": 244105216,
+        "total_working_set": 169299968,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0024166,
+        "total_private": 246128640,
+        "total_working_set": 171311104,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0033609,
+        "total_private": 246128640,
+        "total_working_set": 171311104,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044264,
+        "total_private": 235655168,
+        "total_working_set": 171298816,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0054557,
+        "total_private": 235655168,
+        "total_working_set": 171298816,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0060766,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0071273,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0083714,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094382,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0100648,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0110895,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0120294,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 13.013477,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0142928,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0150957,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0164049,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0175278,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0185449,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0194726,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0202964,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0215666,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0221668,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0230985,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0243899,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0250797,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0265122,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0274829,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0282469,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0292217,
+        "total_private": 232484864,
+        "total_working_set": 171261952,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 246128640,
+      "stable_private": 232484864,
+      "final_private": 232484864,
+      "final_working_set": 171261952
+    }
+  }
+}

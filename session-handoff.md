@@ -1,10 +1,10 @@
 # Session Handoff
 
-Last Updated: 2026-12-20
+Last Updated: 2026-12-21
 
 ## Current Objective
 
-P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。#612 经 PR #712 合入 main 9f081c28，已关闭。#613 经 PR #713 合入 main 0e84f89a，已关闭。#614 经 PR #714 合入 main 9061d949，已关闭。#615 经 PR #715 合入 main 1dba7f88，已关闭。#616 经 PR #716 合入 main c3f792ab，已关闭。#617 经 PR #717 合入 main 945a9a77，已关闭。#618 经 PR #718 合入 main bcbb60fe，已关闭。本轮 #619 实现按仓库呈现 SCM 四组、状态标记、空态和焦点保持，详见[验收记录](docs/diagnostics/2026-12-20-p09/parity-git-02-groups.md)。
+P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。#612 经 PR #712 合入 main 9f081c28，已关闭。#613 经 PR #713 合入 main 0e84f89a，已关闭。#614 经 PR #714 合入 main 9061d949，已关闭。#615 经 PR #715 合入 main 1dba7f88，已关闭。#616 经 PR #716 合入 main c3f792ab，已关闭。#617 经 PR #717 合入 main 945a9a77，已关闭。#618 经 PR #718 合入 main bcbb60fe，已关闭。#619 经 PR #719 合入 main 426e5276，已关闭。本轮 #620 实现 SCM 树、紧凑目录与资源排序，详见[验收记录](docs/diagnostics/2026-12-21-p09/parity-git-02-tree.md)。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P06 前置仍未闭合，P07、G-P08 与 #564 保留原范围。Linux/macOS 实�
 
 ## Files and Next Session
 
-- 核对 #619 关联 PR、当前 head 的 CI、合并及关闭状态，确认已合入再从最新 main 处理 #620。跟踪 #610 的直接前置和各票验收。
+- 核对 #620 关联 PR、当前 head 的 CI、合并及关闭状态，确认已合入再从最新 main 处理 #621。跟踪 #610 的直接前置和各票验收。
 - 入口为 crates/editor-git、crates/editor-core/src/ffi_git.rs、app/lib/bridge/alula_git.dart、app/lib/git、workbench_page.dart。ABI 123，先构建核心、准备固定语言服务，再使用 Flutter 3.50.3。
 - 保留原始 P07 工作区。当前 P09 验证在独立工作树进行。
 
