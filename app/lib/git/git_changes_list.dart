@@ -4,13 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import 'git_change_view.dart';
 import 'git_cli.dart';
 import 'git_resource.dart';
 
-typedef _GitRow = ({GitStatusEntry entry, GitChangeGroup group});
-typedef _GitIdentity = ({String path, GitChangeGroup group});
+typedef _GitRow = ({GitChangeItem item, GitChangeGroup group});
+typedef _GitIdentity = ({String path, GitChangeGroup group, bool folder});
 
 extension on _GitRow {
+  GitStatusEntry get entry => item.file!;
+  bool get folder => item.folder;
+  _GitIdentity get id => (path: item.path, group: group, folder: folder);
+  String get collapseKey => GitChangeView.key(group, item.path);
   bool get staged => group == GitChangeGroup.staged;
 }
 
@@ -22,6 +27,12 @@ class GitChangesList extends StatefulWidget {
     this.untracked = GitUntrackedMode.mixed,
     this.alwaysShowStaged = false,
     this.repository = '',
+    this.tree = false,
+    this.compact = true,
+    this.sort = GitChangeSort.path,
+    this.collapsed = const {},
+    this.onCollapsed,
+    this.onCollapseAll,
     required this.onOpen,
     required this.onStage,
     required this.onUnstage,
@@ -31,6 +42,12 @@ class GitChangesList extends StatefulWidget {
   final GitUntrackedMode untracked;
   final bool alwaysShowStaged;
   final String repository;
+  final bool tree;
+  final bool compact;
+  final GitChangeSort sort;
+  final Set<String> collapsed;
+  final ValueChanged<Set<String>>? onCollapsed;
+  final ValueChanged<GitChangeGroup>? onCollapseAll;
   final Future<void> Function(GitStatusEntry entry,
       {required bool preserveFocus, required bool staged}) onOpen;
   final Future<void> Function(String path) onStage;
@@ -43,15 +60,15 @@ class GitChangesList extends StatefulWidget {
 // The header positions and visible rows share one layout for hit testing,
 // keyboard reveal, selection and ListView child identity.
 class _GitLayout {
-  _GitLayout(GitChangesList view, Set<GitChangeGroup> collapsed) {
-    final buckets = <GitChangeGroup, List<_GitRow>>{};
+  _GitLayout(GitChangesList view, Set<String> collapsed) {
+    final buckets = <GitChangeGroup, List<GitStatusEntry>>{};
     for (final entry in view.entries) {
       for (final group in entry.groups(view.untracked)) {
-        (buckets[group] ??= []).add((entry: entry, group: group));
+        (buckets[group] ??= []).add(entry);
       }
     }
     for (final group in GitChangeGroup.values) {
-      final members = buckets[group] ?? const <_GitRow>[];
+      final members = buckets[group] ?? const <GitStatusEntry>[];
       if (members.isEmpty &&
           group != GitChangeGroup.workingTree &&
           !(group == GitChangeGroup.staged && view.alwaysShowStaged)) {
@@ -59,11 +76,21 @@ class _GitLayout {
       }
       headers[items.length] = (group: group, count: members.length);
       items.add(null);
-      for (final row in members) {
-        final path = row.entry.path;
+      for (final entry in members) {
+        final path = entry.path;
         byPath[path] = byPath.containsKey(path) ? null : group;
-        if (collapsed.contains(group)) continue;
-        positions[(path: path, group: group)] = items.length;
+        if (view.tree) files.add((path: path, group: group, folder: false));
+      }
+      if (collapsed.contains(GitChangeView.key(group))) continue;
+      final visible = view.tree
+          ? gitChangeTree(members,
+              compact: view.compact,
+              collapsed: (path) =>
+                  collapsed.contains(GitChangeView.key(group, path)))
+          : gitChangeList(members, group, view.sort);
+      for (final item in visible) {
+        final row = (item: item, group: group);
+        positions[row.id] = items.length;
         items.add(row);
         rows.add(row);
       }
@@ -74,6 +101,7 @@ class _GitLayout {
   final items = <_GitRow?>[];
   final rows = <_GitRow>[];
   final positions = <_GitIdentity, int>{};
+  final files = <_GitIdentity>{};
   // A null group means the path belongs to more than one side, even if
   // one of those groups is currently collapsed.
   final byPath = <String, GitChangeGroup?>{};
@@ -91,7 +119,7 @@ class _GitChangesListState extends State<GitChangesList> {
   LogicalKeyboardKey? _contextMenuKeyDown;
   bool _contextMenuOpen = false;
   final Set<VoidCallback> _openMenuInvalidators = {};
-  final _collapsed = <GitChangeGroup>{};
+  late Set<String> _collapsed = widget.collapsed;
   late _GitLayout _layout = _rowsFor(widget);
   List<_GitRow> get _rows => _layout.rows;
   _GitLayout _rowsFor(GitChangesList view) => _GitLayout(view, _collapsed);
@@ -103,8 +131,30 @@ class _GitChangesListState extends State<GitChangesList> {
     return (item - headers) * _rowHeight + headers * _headerHeight;
   }
 
-  _GitIdentity _identity(_GitRow row) =>
-      (path: row.entry.path, group: row.group);
+  _GitIdentity _identity(_GitRow row) => row.id;
+
+  void _toggle(String key, {_GitRow? folder, GitChangeGroup? header}) {
+    final next = {..._collapsed};
+    if (!next.remove(key)) next.add(key);
+    setState(() {
+      _collapsed = GitChangeView.bounded(next.toList().reversed);
+      _layout = _rowsFor(widget);
+      if (header != null && next.contains(key)) {
+        _selected.removeWhere((id) => id.group == header);
+        if (_focused?.group == header) _focused = null;
+        if (_anchor?.group == header) _anchor = null;
+      }
+      if (folder != null) _focused = folder.id;
+      _selected
+          .removeWhere((id) => id.folder && !_layout.positions.containsKey(id));
+      if (!_layout.positions.containsKey(_anchor)) _anchor = null;
+      for (final invalidate in _openMenuInvalidators.toList()) {
+        invalidate();
+      }
+    });
+    widget.onCollapsed?.call(_collapsed);
+    if (folder != null) _select(folder, focusList: true, updateAnchor: false);
+  }
 
   @override
   void didUpdateWidget(covariant GitChangesList oldWidget) {
@@ -112,8 +162,13 @@ class _GitChangesListState extends State<GitChangesList> {
     final previous = _layout;
     final previousOffset = _focusOffset(previous, _focused);
     final switched = widget.repository != oldWidget.repository;
-    if (switched) _collapsed.clear();
+    final changedCollapse = widget.collapsed != oldWidget.collapsed;
+    if (switched || changedCollapse) _collapsed = widget.collapsed;
     if (switched ||
+        changedCollapse ||
+        widget.tree != oldWidget.tree ||
+        widget.compact != oldWidget.compact ||
+        widget.sort != oldWidget.sort ||
         widget.entries != oldWidget.entries ||
         widget.untracked != oldWidget.untracked ||
         widget.alwaysShowStaged != oldWidget.alwaysShowStaged) {
@@ -125,6 +180,8 @@ class _GitChangesListState extends State<GitChangesList> {
     _GitIdentity? retained(_GitIdentity? identity) {
       if (identity == null || switched) return null;
       if (_layout.positions.containsKey(identity)) return identity;
+      if (identity.folder) return null;
+      if (_layout.files.contains(identity)) return identity;
       // Follow a single file through stage/unstage or regrouping. A conflict
       // or a vanished half of a mixed path must never select another side.
       final path = identity.path;
@@ -135,12 +192,38 @@ class _GitChangesListState extends State<GitChangesList> {
           identity.group == GitChangeGroup.merge) {
         return null;
       }
-      final moved = (path: path, group: group);
-      return _layout.positions.containsKey(moved) ? moved : null;
+      final moved = (path: path, group: group, folder: false);
+      return _layout.positions.containsKey(moved) ||
+              _layout.files.contains(moved)
+          ? moved
+          : null;
     }
 
-    _focused = retained(_focused);
+    final oldFocus = _focused;
+    _focused = retained(oldFocus);
+    if (!switched &&
+        widget.tree &&
+        oldFocus != null &&
+        !_layout.positions.containsKey(_focused)) {
+      // A collapsed parent is the visible keyboard target. Never give
+      // focus to an unrelated sibling that took over the old index.
+      final group = _focused?.group ?? oldFocus.group;
+      final path = oldFocus.path;
+      final hidden = _focused != null;
+      _focused = null;
+      if (oldFocus.folder || hidden) {
+        for (final row in _rows) {
+          if (row.folder &&
+              row.group == group &&
+              (path.startsWith('${row.item.path}/') ||
+                  (oldFocus.folder && row.item.path.startsWith('$path/')))) {
+            _focused = row.id;
+          }
+        }
+      }
+    }
     _anchor = retained(_anchor);
+    if (!_layout.positions.containsKey(_anchor)) _anchor = null;
     final selected = _selected.map(retained).whereType<_GitIdentity>().toSet();
     _selected
       ..clear()
@@ -286,6 +369,9 @@ class _GitChangesListState extends State<GitChangesList> {
   }
 
   bool _isListNavigationKey(LogicalKeyboardKey key) =>
+      (widget.tree &&
+          (key == LogicalKeyboardKey.arrowLeft ||
+              key == LogicalKeyboardKey.arrowRight)) ||
       key == LogicalKeyboardKey.arrowUp ||
       key == LogicalKeyboardKey.arrowDown ||
       key == LogicalKeyboardKey.home ||
@@ -301,6 +387,7 @@ class _GitChangesListState extends State<GitChangesList> {
 
   Future<void> _showContextMenu(_GitRow row, Offset globalPosition) async {
     if (!mounted ||
+        row.folder ||
         _contextMenuOpen ||
         !_rows.any((candidate) => _identity(candidate) == _identity(row))) {
       return;
@@ -310,10 +397,12 @@ class _GitChangesListState extends State<GitChangesList> {
     final origin = entry.origPath;
     var targetInvalidated = false;
     final repository = widget.repository;
+    final presentation = (widget.tree, widget.sort, widget.compact);
     void invalidateTargetOnRefresh() {
       final index = _layout.positions[identity];
       final candidate = index == null ? null : _layout.items[index]?.entry;
       if (widget.repository != repository ||
+          presentation != (widget.tree, widget.sort, widget.compact) ||
           candidate == null ||
           candidate.origPath != origin ||
           candidate.x != entry.x ||
@@ -358,7 +447,8 @@ class _GitChangesListState extends State<GitChangesList> {
       if (mounted) setState(() => _contextMenuOpen = false);
       if (!mounted || selected == null || targetInvalidated) return;
       final current = _rows.where((candidate) =>
-          candidate.entry.path == identity.path &&
+          !candidate.folder &&
+          candidate.item.path == identity.path &&
           candidate.group == identity.group &&
           candidate.entry.origPath == origin);
       if (current.length != 1) return;
@@ -389,7 +479,7 @@ class _GitChangesListState extends State<GitChangesList> {
   void _openKeyboardContextMenu() {
     final rows = _rows;
     final index = rows.indexWhere((row) => _identity(row) == _focused);
-    if (index < 0 || _contextMenuOpen) return;
+    if (index < 0 || _contextMenuOpen || rows[index].folder) return;
     final row = rows[index];
     final identity = _identity(row);
     final top = _focusOffset(_layout, _focused);
@@ -463,6 +553,28 @@ class _GitChangesListState extends State<GitChangesList> {
           ? KeyEventResult.handled
           : KeyEventResult.ignored;
     }
+    if (widget.tree &&
+        index >= 0 &&
+        (key == LogicalKeyboardKey.arrowLeft ||
+            key == LogicalKeyboardKey.arrowRight)) {
+      final row = rows[index];
+      final right = key == LogicalKeyboardKey.arrowRight;
+      if (row.folder && _collapsed.contains(row.collapseKey) == right) {
+        _toggle(row.collapseKey, folder: row);
+      } else if (right && row.folder && index + 1 < rows.length) {
+        _select(rows[index + 1], focusList: true);
+      } else if (!right && row.item.parent != null) {
+        final parent = _layout.positions[(
+          path: row.item.parent!,
+          group: row.group,
+          folder: true
+        )];
+        if (parent != null) {
+          _select(_layout.items[parent]!, focusList: true, updateAnchor: false);
+        }
+      }
+      return KeyEventResult.handled;
+    }
     if (toggleModifier && key == LogicalKeyboardKey.keyA) {
       if (event is KeyDownEvent) {
         setState(() {
@@ -470,9 +582,10 @@ class _GitChangesListState extends State<GitChangesList> {
             ..clear()
             ..addAll(rows.map(_identity));
         });
-        if (rows.length == 1) {
-          unawaited(widget.onOpen(rows.single.entry,
-              staged: rows.single.staged, preserveFocus: true));
+        if (rows.length == 1 && !rows.single.folder) {
+          final only = rows.single;
+          unawaited(widget.onOpen(only.entry,
+              staged: only.staged, preserveFocus: true));
         }
       }
       return KeyEventResult.handled;
@@ -491,8 +604,12 @@ class _GitChangesListState extends State<GitChangesList> {
         (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space)) {
       if (index < 0) return KeyEventResult.ignored;
       if (event is KeyDownEvent) {
-        unawaited(
-            _open(rows[index], preserveFocus: key == LogicalKeyboardKey.space));
+        final row = rows[index];
+        if (row.folder) {
+          _toggle(row.collapseKey, folder: row);
+        } else {
+          unawaited(_open(row, preserveFocus: key == LogicalKeyboardKey.space));
+        }
       }
       return KeyEventResult.handled;
     } else {
@@ -512,7 +629,7 @@ class _GitChangesListState extends State<GitChangesList> {
         } else {
           _selected.add(destination);
         }
-        preview = _selected.length == 1;
+        preview = _selected.length == 1 && !rows[next].folder;
       });
       if (preview) {
         unawaited(widget.onOpen(rows[next].entry,
@@ -534,13 +651,53 @@ class _GitChangesListState extends State<GitChangesList> {
       : widget.onStage(row.entry.path);
 
   Widget _tile(_GitRow row) {
+    final left = 14.0 + 10 * row.item.depth.clamp(0, 6);
+    if (row.folder) {
+      final folded = _collapsed.contains(row.collapseKey);
+      final selected = _selected.contains(row.id);
+      return Semantics(
+        selected: selected,
+        expanded: !folded,
+        child: InkWell(
+          key: ValueKey('git-folder-${row.group.rowKey}-${row.item.path}'),
+          onFocusChange: (focused) {
+            if (focused) _select(row, updateAnchor: false);
+          },
+          onTap: () {
+            if (_hasUnsupportedModifiers) return;
+            if (_hasToggleModifier ||
+                HardwareKeyboard.instance.isShiftPressed) {
+              _onModifiedTap(row);
+              return;
+            }
+            _select(row, select: true, focusList: true);
+            _toggle(row.collapseKey, folder: row);
+          },
+          child: Container(
+            color: selected ? const Color(0xFF29343F) : null,
+            padding: EdgeInsets.only(left: left - 4, right: 4),
+            child: Row(children: [
+              Icon(folded ? Icons.chevron_right : Icons.expand_more, size: 16),
+              const SizedBox(width: 4),
+              Expanded(
+                  child: Tooltip(
+                      message: row.item.path,
+                      child: Text(row.item.label.replaceAll('/', p.separator),
+                          style: const TextStyle(fontSize: 12),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis))),
+            ]),
+          ),
+        ),
+      );
+    }
     final entry = row.entry;
     final name = p.posix.basename(entry.path);
     final folder = p.posix.dirname(entry.path);
     final origin = entry.origPath;
     final detail = origin != null && (row.staged || entry.y == 'R')
         ? '$origin → ${entry.path}'
-        : folder == '.'
+        : widget.tree || folder == '.'
             ? null
             : folder;
     final mark = entry.mark(staged: row.staged);
@@ -561,7 +718,7 @@ class _GitChangesListState extends State<GitChangesList> {
           hoverColor: const Color(0xFF222A33),
           minLeadingWidth: 16,
           horizontalTitleGap: 8,
-          contentPadding: const EdgeInsets.only(left: 14, right: 4),
+          contentPadding: EdgeInsets.only(left: left, right: 4),
           leading: Tooltip(
             message: '$owner${row.group.label} · ${mark.label} · ${entry.path}',
             child: Text(mark.letter,
@@ -661,24 +818,12 @@ class _GitChangesListState extends State<GitChangesList> {
               final group = header.group;
               return InkWell(
                   key: ValueKey('git-group-${group.headerKey}'),
-                  onTap: () => setState(() {
-                        if (!_collapsed.remove(group)) {
-                          _collapsed.add(group);
-                          _selected.removeWhere((id) => id.group == group);
-                          if (_focused?.group == group) _focused = null;
-                          if (_anchor?.group == group) _anchor = null;
-                        }
-                        _layout = _rowsFor(widget);
-                        for (final invalidate
-                            in _openMenuInvalidators.toList()) {
-                          invalidate();
-                        }
-                      }),
+                  onTap: () => _toggle(GitChangeView.key(group), header: group),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Row(children: [
                       Icon(
-                          _collapsed.contains(group)
+                          _collapsed.contains(GitChangeView.key(group))
                               ? Icons.chevron_right
                               : Icons.expand_more,
                           size: 14),
@@ -691,6 +836,17 @@ class _GitChangesListState extends State<GitChangesList> {
                                   color: Colors.grey.shade400,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold))),
+                      if (widget.tree &&
+                          widget.onCollapseAll != null &&
+                          header.count > 0)
+                        IconButton(
+                            key: ValueKey('git-collapse-${group.rowKey}'),
+                            tooltip: '全部折叠',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                                width: 24, height: 24),
+                            icon: const Icon(Icons.unfold_less, size: 14),
+                            onPressed: () => widget.onCollapseAll!(group)),
                     ]),
                   ));
             }
@@ -699,8 +855,8 @@ class _GitChangesListState extends State<GitChangesList> {
               key: ValueKey<_GitIdentity>(_identity(row)),
               height: _rowHeight,
               child: Semantics(
-                key:
-                    ValueKey('git-focus-${row.group.rowKey}-${row.entry.path}'),
+                key: ValueKey(
+                    'git-focus-${row.folder ? 'folder-' : ''}${row.group.rowKey}-${row.item.path}'),
                 focused: _identity(row) == _focused,
                 child: DecoratedBox(
                   decoration: BoxDecoration(

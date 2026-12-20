@@ -108,6 +108,7 @@ import '../git/git_cli.dart';
 import '../git/git_installation.dart';
 import '../git/git_output.dart';
 import '../git/git_repositories.dart';
+import '../git/git_change_view.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
@@ -2896,6 +2897,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               key == 'discoveryTime' ? 'discovery time' : key),
           when: 'gitOpenRepositoryCount > 1');
     }
+    for (final tree in [false, true]) {
+      for (final suffix in ['', 'Navigation']) {
+        reg('workbench.scm.action.set${tree ? 'Tree' : 'List'}ViewMode$suffix',
+            '源代码管理', tree ? '树形视图' : '列表视图',
+            () => _setGitChangeView(tree: tree), showInPalette: false);
+      }
+    }
+    for (final key in GitChangeSort.values) {
+      reg('workbench.scm.action.setSortKey.${key.name}', '源代码管理', key.label,
+          () => _setGitChangeView(sort: key),
+          enablement: 'scmViewMode == list', showInPalette: false);
+    }
+    reg('workbench.scm.action.collapseAll', '源代码管理', '全部折叠',
+        () async {}, runWithArguments: _collapseGitGroup,
+        enablement: 'scmViewMode == tree', showInPalette: false);
     reg('git.openRepositoriesInParentFolders', 'Git', '打开父文件夹中的仓库',
         () => _manageGitCandidate(unsafe: false),
         when: 'git.parentRepositoryCount > 0',
@@ -46181,6 +46197,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         jsonEncode([_userSettingsPath, _untrustedFileWorkspaceIdentity]),
         _workspaceRoots.paths);
     if (workspaceChanged && _gitWorktreeRoot != null) _clearGitTarget();
+    final changes = _gitSelection.changes
+      ..defaultTree = window.getValue('scm.defaultViewMode') == 'tree'
+      ..defaultSort = GitChangeSort.parse(window.getValue('scm.defaultViewSortKey')) ?? GitChangeSort.path
+      ..compact = window.getValue('scm.compactFolders') != false;
+    _commands.context.setValues(changes.context);
     final viewChanged = _gitSelection.configure(
       singleMode: window.getValue('scm.repositories.selectionMode') == 'single',
       sort: window.getValue('scm.repositories.sortOrder'),
@@ -46351,6 +46372,40 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !_disposing) _gitRepositoryFocus.requestFocus();
     });
+  }
+
+  Future<void> _setGitChangeView({bool? tree, GitChangeSort? sort}) async {
+    final view = _gitSelection.changes;
+    if (!mounted || _disposing || (sort != null && view.tree)) return;
+    setState(() {
+      if (tree != null) view.modeOverride = tree;
+      if (sort != null) view.sortOverride = sort;
+      _commands.context.setValues(view.context);
+    });
+    _scheduleStateSave();
+  }
+
+  void _saveGitFolders(String repository, Set<String> collapsed) {
+    setState(() => _gitSelection.changes.save(repository, collapsed));
+    _scheduleStateSave();
+  }
+
+  Future<void> _collapseGitGroup(Object? argument) async {
+    final repository = _gitWorktreeRoot;
+    final view = _gitSelection.changes;
+    if (argument is! GitChangeGroup || repository == null || !view.tree ||
+        !_gitReady || _gitSelection.active != repository) {
+      return;
+    }
+    final untracked = _gitUntracked(repository);
+    final members = _gitEntries.where((entry) =>
+        entry.groups(untracked).contains(argument)).toList();
+    final collapsed = <String>{
+      for (final row in gitChangeTree(members, compact: view.compact, collapsed: (_) => false))
+        if (row.folder) GitChangeView.key(argument, row.path),
+      ...view.collapsed(repository),
+    };
+    _saveGitFolders(repository, collapsed);
   }
 
   Future<void> _setGitViewSetting(String key, String value) async {
@@ -51171,6 +51226,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     }
     final repository = owner!.root;
+    final view = _gitSelection.changes;
     final settings = _currentExplorerSettings.configuration.forResource(localFileUri(repository));
     final untracked = GitUntrackedMode.fromSetting(settings.getValue('git.untrackedChanges'));
     final staged = _gitEntries.where((e) => e.hasStagedChanges).length;
@@ -51182,10 +51238,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
             child: Row(
               children: [
-                const Text('源代码管理',
-                    style:
-                        TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                const Spacer(),
+                const Expanded(child: Text('源代码管理', maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold))),
                 Tooltip(
                   key: const ValueKey('git-repository-roots'),
                   message: [
@@ -51207,6 +51262,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     child: Text(_gitBranch, overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: Colors.grey.shade400, fontSize: 11)),
                   ),
+                ),
+                PopupMenuButton<String>(
+                  key: const ValueKey('git-change-view'),
+                  tooltip: '视图和排序',
+                  icon: Icon(view.tree ? Icons.account_tree_outlined : Icons.sort, size: 15),
+                  style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+                  itemBuilder: (_) => [
+                    for (final tree in [false, true])
+                      CheckedPopupMenuItem(
+                        key: ValueKey(tree ? 'git-view-tree' : 'git-view-list'),
+                        value: tree ? 'setTreeViewMode' : 'setListViewMode',
+                        checked: view.tree == tree,
+                        child: Text(tree ? '树形视图' : '列表视图')),
+                    const PopupMenuDivider(),
+                    for (final sort in GitChangeSort.values)
+                      CheckedPopupMenuItem(
+                        key: ValueKey('git-sort-${sort.name}'),
+                        value: 'setSortKey.${sort.name}', enabled: !view.tree,
+                        checked: view.sort == sort, child: Text(sort.label)),
+                  ],
+                  onSelected: (action) {
+                    if (live()) unawaited(_commands.execute('workbench.scm.action.$action'));
+                  },
                 ),
                 IconButton(
                   key: const ValueKey('git-show-output'),
@@ -51293,6 +51371,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             child: GitChangesList(
                     key: ValueKey('git-changes-$_gitWorktreeRoot'),
                     repository: repository,
+                    tree: view.tree,
+                    sort: view.sort,
+                    compact: view.compact,
+                    collapsed: view.collapsed(repository),
+                    onCollapsed: (paths) {
+                      if (live()) _saveGitFolders(repository, paths);
+                    },
+                    onCollapseAll: (group) {
+                      if (live()) {
+                        unawaited(_commands.execute('workbench.scm.action.collapseAll',
+                            arguments: group));
+                      }
+                    },
                     untracked: untracked,
                     alwaysShowStaged: settings.getValue('git.alwaysShowStagedChangesResourceGroup') == true,
                     entries: _gitEntries,

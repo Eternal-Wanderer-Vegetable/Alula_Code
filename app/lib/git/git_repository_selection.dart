@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import 'git_change_view.dart';
+
 /// Window state uses physical roots exclusively. Neither a label nor a row
 /// index survives repository discovery, sorting or a workspace change.
 class GitRepositorySelection {
@@ -23,6 +25,7 @@ class GitRepositorySelection {
   List<String> open = const [];
   List<String> _folders = const [];
   Object? pendingRestore;
+  final changes = GitChangeView();
 
   bool bind(String identity, List<String> folders) {
     if (identity == _workspace) {
@@ -31,6 +34,7 @@ class GitRepositorySelection {
             p.equals(root, old) || p.isWithin(old, root);
         closed.removeWhere(removed);
         manual.removeWhere(removed);
+        changes.removeWhere(removed);
         drafts.removeWhere((root, _) => removed(root));
       }
       _folders = folders;
@@ -46,6 +50,9 @@ class GitRepositorySelection {
     manual.clear();
     drafts.clear();
     final data = pendingRestore;
+    changes.restore(
+        data is Map && data['workspace'] == identity ? data['changes'] : null,
+        _valid);
     if (data is! Map || data['workspace'] != identity) return true;
     pendingRestore = null;
     List<String> paths(Object? list) => list is List
@@ -97,6 +104,7 @@ class GitRepositorySelection {
       'active': active,
       'expanded': expanded,
       'drafts': saved,
+      'changes': changes.encode(),
     };
   }
 
@@ -151,6 +159,8 @@ class GitRepositorySelection {
     visible.removeWhere((path) => !next.contains(path));
     if (!single) visible.addAll(next.where((path) => !open.contains(path)));
     open = List.unmodifiable(next);
+    changes
+        .removeWhere((root) => !open.contains(root) && !closed.contains(root));
     if (!open.contains(active)) {
       active = visible.firstOrNull ?? open.firstOrNull;
     }
