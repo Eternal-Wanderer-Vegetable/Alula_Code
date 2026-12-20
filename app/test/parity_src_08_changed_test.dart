@@ -119,8 +119,8 @@ void main() {
     final toggle = find.byKey(const ValueKey('search-only-changed-files'));
     final status = find.byKey(const ValueKey('search-status'));
     await tester.runAsync(() async {
+      late CommandService commands;
       Future<void> mount(Directory workspace) async {
-        late CommandService commands;
         await tester.pumpWidget(MaterialApp(
           home: WorkbenchPage(
             key: ValueKey(workspace.path),
@@ -146,19 +146,30 @@ void main() {
       Future<void> count(int total) => _wait(
           tester,
           () =>
-              tester.widget<Text>(status).data?.contains('$total 个匹配') ??
-              false);
+              tester.widget<Text>(status).data?.contains('$total 个匹配') ?? false,
+          reason: () => 'Expected $total matches, '
+              'status=${tester.widget<Text>(status).data}, '
+              'changed=${tester.widget<IconButton>(toggle).isSelected}, '
+              'SCM=${commands.context["gitRepositoryAvailable"]}');
       Future<void> search() async {
-        await tester.enterText(
-            find.byKey(const ValueKey('search-input')), query);
+        final input = find.byKey(const ValueKey('search-input'));
+        await tester.enterText(input, query);
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(input).focusNode!.hasFocus, isTrue);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       }
 
       await mount(repo);
+      // Search can see changed paths before SCM has finished validating
+      // the workspace. Wait for both publications before sending Enter.
       await _wait(
-          tester, () => tester.widget<IconButton>(toggle).onPressed != null);
+          tester,
+          () =>
+              commands.context['gitRepositoryAvailable'] == true &&
+              tester.widget<IconButton>(toggle).onPressed != null);
       await tester.tap(toggle);
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(tester.widget<IconButton>(toggle).isSelected, isTrue);
       await search();
       await count(4);
       for (final path in files('changed')) {
@@ -188,12 +199,13 @@ void main() {
   }, skip: !hasGit || !hasRipgrep);
 }
 
-Future<void> _wait(WidgetTester tester, bool Function() ready) async {
+Future<void> _wait(WidgetTester tester, bool Function() ready,
+    {String Function()? reason}) async {
   for (var attempt = 0; attempt < 100 && !ready(); attempt++) {
     await Future<void>.delayed(const Duration(milliseconds: 25));
     await tester.pump(const Duration(milliseconds: 25));
   }
-  expect(ready(), isTrue);
+  expect(ready(), isTrue, reason: reason?.call());
 }
 
 bool _hasTool(String executable) {
