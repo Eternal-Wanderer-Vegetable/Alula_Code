@@ -68,11 +68,23 @@ class GitScanPlan {
     required String? activeFile,
     required GitCli Function(String) query,
     Future<Iterable<String>> Function()? rememberedParents,
+    Iterable<String> manual = const [],
   }) async {
-    if (firstFolder == null && (!looseFiles || activeFile == null)) {
+    if (manual.isEmpty &&
+        firstFolder == null &&
+        (!looseFiles || activeFile == null)) {
       return const GitRepositories.empty();
     }
-    final result = await commands.scan({..._options, 'activeFile': activeFile});
+    final result = await commands.scan({
+      ..._options,
+      'activeFile': activeFile,
+      if (manual.isNotEmpty)
+        'folders': [
+          ..._options['folders'] as List,
+          for (final path in manual)
+            {'path': path, 'depth': 0, 'include': const [], 'skip': const []},
+        ],
+    });
     final roots = <String>[];
     final parents = <String>[];
     final unsafe = <String>[];
@@ -84,6 +96,12 @@ class GitScanPlan {
       String? mode;
       for (final (i, folder) in folders.indexed) {
         if (folder == null) continue;
+        if (i >= _parentModes.length) {
+          // An explicit open is exact. A missing marker must not promote
+          // a different ancestor to an approved repository.
+          if (p.equals(folder, candidate)) return null;
+          continue;
+        }
         if (p.equals(folder, candidate) || p.isWithin(folder, candidate)) {
           return null;
         }
@@ -93,6 +111,16 @@ class GitScanPlan {
     }
 
     for (final candidate in (result['candidates'] as List).cast<String>()) {
+      if (manual.isNotEmpty &&
+          !folders.take(_parentModes.length).any((path) =>
+              path != null &&
+              (p.equals(candidate, path) ||
+                  p.isWithin(path, candidate) ||
+                  p.isWithin(candidate, path))) &&
+          !manual.any((path) => p.equals(path, candidate)) &&
+          !(looseFiles && activeFile != null)) {
+        continue;
+      }
       // A .git entry is only a hint. Never let a bogus marker open an
       // ignored ancestor, and never issue commands relative to a subfolder.
       var rejected = false;
