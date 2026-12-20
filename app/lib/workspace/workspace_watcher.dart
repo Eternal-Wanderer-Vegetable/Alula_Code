@@ -28,6 +28,10 @@ class WorkspaceChanges {
   final Map<String, bool> _paths;
   final Set<String> _parents;
 
+  /// Normalized keys for consumers that route a batch to nested roots.
+  Iterable<String> get paths => _paths.keys;
+  bool structural(String key) => _paths[key] == true;
+
   bool affects(String path) => _affectsKey(_pathKey(path));
 
   /// A directory replacement can add a matching file anywhere below it.

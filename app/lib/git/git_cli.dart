@@ -88,6 +88,13 @@ typedef GitFileCommit = ({
   String subject,
 });
 
+typedef GitStatusData = ({
+  String branch,
+  String? head,
+  List<GitStatusEntry> entries,
+  List<String> metadata,
+});
+
 class GitCli {
   GitCli({
     required this.root,
@@ -236,6 +243,55 @@ class GitCli {
     final r = await _git(['symbolic-ref', '--quiet', '--short', 'HEAD'],
         allowedExitCode: 1);
     return r.exitCode == 1 ? 'HEAD' : (r.stdout as String).trim();
+  }
+
+  Future<String?> _headRevision() async {
+    final result = await _git(['rev-parse', '--verify', '--quiet', 'HEAD'],
+        allowedExitCode: 1);
+    if (result.exitCode == 1) return null;
+    final id = (result.stdout as String).trim();
+    if (!RegExp(r'^(?:[0-9a-f]{40}|[0-9a-f]{64})$').hasMatch(id)) {
+      throw GitError('Git 返回了无效的 HEAD。');
+    }
+    return id;
+  }
+
+  Future<List<String>> _linkedMetadata() async {
+    if (!await File(p.join(root, '.git')).exists()) return const [];
+    final paths = <String>{};
+    for (final flag in ['--git-dir', '--git-common-dir']) {
+      final result = await _git(['rev-parse', flag]);
+      final path =
+          (result.stdout as String).replaceFirst(RegExp(r'\r?\n$'), '');
+      if (path.isEmpty) continue;
+      final dir = p.normalize(p.join(root, path));
+      if (await Directory(dir).exists()) paths.add(dir);
+      if (flag == '--git-common-dir') {
+        final refs = p.join(dir, 'refs');
+        if (await Directory(refs).exists()) paths.add(refs);
+      }
+    }
+    return paths.toList();
+  }
+
+  /// Keep the porcelain v1 -z parser shared with search and the redacted
+  /// Output preview. Retry once if checkout moved HEAD during the read.
+  Future<GitStatusData> readStatus() async {
+    final metadata = await _linkedMetadata();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final branch = await currentBranch();
+      final head = await _headRevision();
+      final entries = await status();
+      if (head == await _headRevision() && branch == await currentBranch()) {
+        return (
+          branch: branch,
+          head: head,
+          entries: entries,
+          metadata: metadata
+        );
+      }
+    }
+    throw GitError('读取状态时 HEAD 连续变化，请重新刷新。');
   }
 
   /// 工作区状态（含未跟踪）。

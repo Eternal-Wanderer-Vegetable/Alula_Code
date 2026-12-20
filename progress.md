@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-20 更新）
 
+### P09 / feat-031 · 仓库状态刷新（#617）
+
+- #616 的 [PR #716](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/716) 在 492d9c82 上重跑失败作业后 19 项通过，合并到 c3f792ab，issue 已关闭。首轮 Windows 运行时文件占用，SRC-08 在 SCM 就绪时筛选被清空。后者本地四次单跑通过，根因未确认。
+- #617 按物理根记录版本、HEAD、分支和双列状态，合并文件与 Git 元数据变化，按窗口读取 git.autorefresh。手动刷新可替换首次慢读，旧结果不回写。中断或拒绝的 Git 读取保留搜索上次可用范围。
+- [固定版、复测步骤与证据](docs/diagnostics/2026-12-20-p09/parity-git-01-refresh.md) 记录 Windows Release 和临时 Git 夹具。普通入口空窗稳定态 216.7 MiB。固定版窗口失焦时等待焦点，自动刷新时序和跨平台设备仍有验收缺口。
+- 修正键盘测试固定延时，HTML 重命名临时目录文件占用在单跑及再跑全量时未复现。最终 Rust 294 通过、31 忽略，Flutter 533 个文件共 3,392 通过、13 跳过。格式、核心构建、Clippy、静态检查、bash init.sh 通过。
+- 下一步在 #617 合并且关闭后继续 #618。P06 和 #710 保持原状态。
+
 ### P09 / feat-031 · 仓库选择与重开（#616）
 
 - #615 的 [PR #715](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/715) 在 13cf2d8e 上 19 项检查通过，已合并到 1dba7f88，issue 已关闭。

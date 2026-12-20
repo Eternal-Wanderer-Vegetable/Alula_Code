@@ -110,6 +110,7 @@ import '../git/git_output.dart';
 import '../git/git_repositories.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
+import '../git/git_status_store.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_diff_commands.dart';
@@ -1388,13 +1389,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'gitRepositoryAvailable': value,
       'scmActiveRepositoryName': value ? _workspaceRoots.label(_git!.root) : '',
       'scmActiveRepositoryBranchName': value ? _gitBranch : '',
+      'git.head': value ? _gitSnapshot?.head ?? '' : '',
+      'git.statusVersion': value ? _gitSnapshot?.version ?? 0 : 0,
       'scmProvider': value ? 'git' : '',
     });
   }
   int _gitRefreshGeneration = 0;
   String? _gitWorktreeRoot;
-  String _gitBranch = '';
-  List<GitStatusEntry> _gitEntries = [];
+  GitStatusSnapshot? _gitSnapshot;
+  String get _gitBranch => _gitSnapshot?.branch ?? '';
+  List<GitStatusEntry> get _gitEntries => _gitSnapshot?.entries ?? const [];
+  late final _gitStatuses = GitStatusStore(
+    read: _readGitStatus,
+    onChanged: _acceptGitStatus,
+    onError: _gitStatusError,
+    onDiscover: () => _refreshGit(),
+  );
   String? _gitError;
   final _commitMessage = TextEditingController();
   String _gitDiff = '';
@@ -2887,7 +2897,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('git.showOutput', 'Git', '显示 Git 输出', _showGitOutput,
         when: 'gitOutputEnabled', enablement: 'gitOutputEnabled');
     reg('git.refresh', 'Git', '刷新', () => _refreshGit(reportFailure: true),
-        when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
+        when: 'gitRepositoryAvailable || git.statusPending',
+        enablement: 'gitRepositoryAvailable || git.statusPending');
     reg(
       'workbench.action.moveView',
       '查看',
@@ -20044,7 +20055,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _updateLanguageServicePolling();
     _syncCommandContext();
     _onFindTextChanged();
-    unawaited(_refreshGit());
+    _gitStatuses.invalidateAll();
     setState(() => _statusDetail = status);
   }
 
@@ -20698,7 +20709,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _showRepositories = false;
     _commitMessage.clear();
     _setGitReady(false);
-    _gitEntries = [];
+    _gitSnapshot = null;
     _gitError = null;
     for (final cancel in _quickOpenCancellations.toList()) {
       cancel();
@@ -21785,7 +21796,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 .where((node) => _pathsEqual(node.path, first))
                 .firstOrNull;
             if (row != null) _focusExplorerNode(row);
-            unawaited(_refreshGit());
+            _gitStatuses.invalidateAll();
           }
         }
         if (current()) {
@@ -22018,7 +22029,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (current()) {
         if (copied.isNotEmpty) {
           _refreshTree();
-          unawaited(_refreshGit());
+          _gitStatuses.invalidateAll();
         }
         if (!focusEditor) _treeFocusNode.requestFocus();
       }
@@ -22272,7 +22283,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _refreshTree();
       _syncCommandContext();
       _scheduleStateSave();
-      unawaited(_refreshGit());
+      _gitStatuses.invalidateAll();
     }
     if (failure != null) {
       _notifyOperationFailure(
@@ -22461,7 +22472,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _treeFind.close();
         _refreshTree();
         _scheduleStateSave();
-        unawaited(_refreshGit());
+        _gitStatuses.invalidateAll();
         final undo = !trash && result.backups.isNotEmpty
             ? ' · 可使用“撤销永久删除”恢复 ${result.backups.length} 个文件'
             : '';
@@ -22498,7 +22509,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ];
       if (!mounted || _disposing || !identical(roots, _workspaceRoots)) return;
       _refreshTree();
-      unawaited(_refreshGit());
+      _gitStatuses.invalidateAll();
       if (failures.isNotEmpty) {
         _reportExplorerDeleteFailure(
           '恢复失败（${failures.length} 项）：'
@@ -22691,7 +22702,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncCommandContext();
     setState(() => _statusDetail = '已重命名为 $input');
     _scheduleStateSave();
-    unawaited(_refreshGit());
+    _gitStatuses.invalidateAll();
   }
 
   String? _explorerCreatePath(String value) {
@@ -44458,6 +44469,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final files = await git.changedSearchPaths();
             if (!current()) return;
             if (files.isNotEmpty) changed[root] = files;
+          } on GitRunFailure {
+            // A cancelled or rejected read does not establish a clean tree.
+            if (!current()) return;
+            final previous = _searchChangedPaths[root];
+            if (previous != null) changed[root] = previous;
           } on GitError {
             if (!current()) return;
           } on ProcessException {
@@ -45828,9 +45844,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || !_workspaceRoots.paths.contains(root)) return;
     _queueConfigurationReload(changes.affects);
     _refreshTree(changes: changes);
-    if (_workspaceRoot == root) {
-      _refreshGit();
-    } else {
+    _gitStatuses.changed(changes);
+    if (!_gitStatuses.automatic || _gitStatuses.repositoryCount == 0) {
       _invalidateSearchChanges();
     }
     await _checkExternalChanges(affects: changes.affects);
@@ -46111,7 +46126,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // Never replay a write or switch to a different repository on retry.
     final git = _timelineGitForDirectory(root);
     try {
-      await git.status();
+      if (_gitSelection.open.contains(root)) {
+        final result = await _gitStatuses.refresh(root);
+        if (result != null) _acceptGitStatus(result);
+      } else {
+        await git.status();
+      }
     } catch (error) {
       if (mounted && !_disposing && _gitOutput.rootFor(repository) == root) {
         _notifyGitOperationFailure(git, '刷新仓库状态', error);
@@ -46144,6 +46164,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final nextPlan = GitScanPlan.from(settings.configuration,
         unavailable: _unavailableWorkspaceRoots);
     final window = settings.configuration.forResource();
+    _gitStatuses.configure(window.getValue('git.autorefresh') != false,
+        _workspaceRoots.paths);
+    _commands.context.setValues({'git.autorefresh': _gitStatuses.automatic});
     final workspaceChanged = _gitSelection.bind(
         jsonEncode([_userSettingsPath, _untrustedFileWorkspaceIdentity]),
         _workspaceRoots.paths);
@@ -46175,11 +46198,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _retireGitCommands() {
+    _gitStatuses.clear();
     _gitViewRevision++;
     _gitRefreshGeneration++;
     _gitPendingRoot = null;
     if (!_disposing) {
       _gitOutput.detach();
+      _commands.context.setValues({'git.statusPending': false});
       _setGitCandidates(const GitRepositories.empty());
     }
     _gitRefreshCommands?.close();
@@ -46195,7 +46220,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     _gitInstallation = null;
-    _gitEntries = [];
+    _gitSnapshot = null;
     _gitError = null;
     _setGitReady(false);
     _retireGitCommands();
@@ -46263,7 +46288,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     scheduleMicrotask(() {
       if (mounted && !_disposing && _gitActivePath == path &&
           generation == _gitRefreshGeneration) {
-        unawaited(_refreshGit());
+        unawaited(_refreshGit(followEditor: true));
       }
     });
   }
@@ -46302,7 +46327,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _clearGitTarget() {
     _git = null;
     _setGitReady(false);
-    _gitEntries = [];
+    _gitSnapshot = null;
     _gitWorktreeRoot = null;
     _commitMessage.clear();
     _gitDiffGeneration++;
@@ -46338,6 +46363,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final closing = selection.open.where((path) => targets.contains(path) != others).toList();
     if (closing.isEmpty) return;
     selection.close(closing);
+    _gitStatuses.reconcile(selection.open);
     _showRepositories = true;
     await _updateGitTarget();
     if (mounted && !_disposing && _gitRepositoryFocus.canRequestFocus) {
@@ -46554,6 +46580,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<GitStatusData> _readGitStatus(
+      String root, void Function(void Function()) bindCancel) async {
+    final commands = AlulaGitRunner(_core!);
+    bindCancel(commands.close);
+    final installation = _gitInstallation!;
+    final reader = GitCli(root: root, commands: commands, output: _gitOutput,
+        resolveInstallation: () async => installation);
+    try {
+      // A deleted .git marker must not redirect a stale automatic read to
+      // a parent worktree.
+      final actual = await reader.worktreeRoot(reportUnsafe: true);
+      if (actual == null || !p.equals(root, actual)) {
+        throw GitError('仓库路径已变化，请重新刷新。');
+      }
+      return await reader.readStatus();
+    } finally {
+      commands.close();
+    }
+  }
+
+  void _acceptGitStatus(GitStatusSnapshot snapshot) {
+    if (_disposing || !mounted || _closingWorkbenchWindow) return;
+    if (_git?.root == snapshot.root && _gitSelection.active == snapshot.root &&
+        _gitPendingRoot != snapshot.root) {
+      setState(() {
+        _gitViewRevision++;
+        _gitSnapshot = snapshot;
+        _gitError = null;
+        _setGitReady(true);
+      });
+    } else if (_gitSelection.open.contains(snapshot.root)) {
+      // Inactive roots can update Explorer badges without taking SCM focus.
+      setState(() {});
+    }
+    _invalidateSearchChanges();
+  }
+
+  void _gitStatusError(String root, Object error) {
+    if (_disposing || !mounted || _git?.root != root ||
+        error is GitRunFailure && error.status == 'cancelled') {
+      return;
+    }
+    setState(() => _gitError = _gitFailureText(error));
+  }
+
   void _publishGitRepositories(GitRepositories repositories, GitCli? selected) {
     final previous = _gitWorktreeRoot;
     final root = selected?.root;
@@ -46569,12 +46640,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _git = selected;
   }
 
-  Future<void> _refreshGit({bool reportFailure = false, String? requested}) async {
+  Future<void> _refreshGit({bool reportFailure = false, String? requested,
+      bool followEditor = false}) async {
     if (_closingWorkbenchWindow || _disposing || _core == null) return;
     if (_gitScanPlan == null) _configureGit();
     final plan = _gitScanPlan!;
     final active = _gitActivePath = _active?.path;
     var git = _git;
+    _gitStatuses.pause(_gitPendingRoot);
     if (reportFailure) _gitDiscovery?.invalidate();
     _gitRefreshCommands?.close();
     final commands = _gitRefreshCommands = AlulaGitRunner(_core!);
@@ -46616,6 +46689,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitSelection.reconcile(repositories.roots, repositories.activeFile,
             repositories.activeRoot, requested: requested);
       }
+      _gitStatuses.reconcile(tool.path == null ? const [] : _gitSelection.open);
       final selected = tool.path == null ? null : _gitSelection.active;
       if (selected != _git?.root && _git != null) {
         setState(_clearGitTarget);
@@ -46627,22 +46701,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _gitError = tool.path == null
               ? tool.message
               : repositories.truncated ? '仓库扫描已达上限' : null;
-          _gitEntries = [];
+          _gitSnapshot = null;
         });
         return;
       }
       if (git?.root != selected) git = _timelineGitForDirectory(selected);
       _gitPendingRoot = selected;
-      final query = reader(selected);
-      final branch = await query.currentBranch();
-      if (!current()) return;
-      final entries = await query.status();
-      if (!current()) return;
+      _commands.context.setValues({'git.statusPending': true});
+      final cached = followEditor && !_gitStatuses.automatic
+          ? _gitStatuses[selected] : null;
+      final snapshot = cached ?? await _gitStatuses.refresh(selected);
+      if (!current() || snapshot == null) return;
       setState(() {
         _publishGitRepositories(repositories, git);
-        _gitBranch = branch;
+        _gitSnapshot = snapshot;
         _setGitReady(true);
-        _gitEntries = entries;
         _gitError = null;
       });
     } catch (error) {
@@ -46652,7 +46725,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() {
         _setGitReady(false);
         _gitError = _gitFailureText(error);
-        _gitEntries = [];
+        _gitSnapshot = null;
       });
       if (git != null && (wasReady || reportFailure)) {
         _notifyGitOperationFailure(git, '刷新仓库状态', error);
@@ -46662,6 +46735,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (current()) {
         _gitRefreshCommands = null;
         _gitPendingRoot = null;
+        _commands.context.setValues({'git.statusPending': false});
+        _gitStatuses.resume();
         _invalidateSearchChanges();
       }
     }
@@ -53741,12 +53816,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   _ExplorerScmDecoration? _explorerScmDecoration(TreeNode node) {
-    final git = _git;
-    if (!_gitReady || git == null || node.path.isEmpty) return null;
+    if (node.path.isEmpty) return null;
+    final root = _gitRepositories.ownerOf(node.path) ?? _gitWorktreeRoot;
+    if (root == null || !_gitSelection.open.contains(root)) return null;
+    final status = root == _gitWorktreeRoot ? _gitSnapshot : _gitStatuses[root];
+    if (status == null) return null;
     final path = _canonicalPath(node.path);
     GitStatusEntry? match;
-    for (final entry in _gitEntries) {
-      final absolute = _canonicalPath(p.join(git.root, entry.path));
+    for (final entry in status.entries) {
+      final absolute = _canonicalPath(p.join(root, entry.path));
       if (absolute == path || (node.isDir && p.isWithin(path, absolute))) {
         match = entry;
         break;
