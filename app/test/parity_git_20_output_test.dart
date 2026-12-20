@@ -252,7 +252,11 @@ void main() {
     center.dismissToast(failure.id);
     await tester.pumpAndSettle();
     final seq = out.rows.last.sequence;
-    await tester.tap(key('git-output-retry-${row.sequence}'));
+    // Post-failure status reads can move the original failure off screen.
+    final retry = key('git-output-retry-${row.sequence}');
+    await tester.ensureVisible(retry);
+    await tester.pumpAndSettle();
+    await tester.tap(retry);
     await until(
         () => out.rows.any((r) =>
             r.sequence > seq && r.command == 'status' && r.state == '成功'),

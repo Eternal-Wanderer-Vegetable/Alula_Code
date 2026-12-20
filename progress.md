@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-20 更新）
 
+### P09 / feat-031 · Git 写入失败恢复（#618）
+
+- #617 的 [PR #717](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/717) 在 68881e28 上重跑后 19 项通过，合并到 945a9a77，issue 已关闭。首轮 LNG-09 清理临时本地历史时失败。
+- #618 增加索引锁、引用锁、引用变化、权限和空间分类。失败后重读原根，保留只读刷新。仅当写入前后状态可核对且一致时提供一次显式重试。Git 在引用锁失败时仍可能重建 TREE，因此提交按暂存条目比对。ABI 两端同步到 123。
+- [固定版、复测与证据](docs/diagnostics/2026-12-20-p09/parity-git-20-lock.md) 记录 Windows Release 独立仓库、ACL 和外部锁，以及工作台测试中的模拟 ENOSPC 和未保存编辑。普通空窗稳态 218.7 MiB。跨平台设备及完整视觉验收仍待补。
+- 全量门禁通过，Rust 296 通过、31 忽略，Flutter 534 个文件共 3,394 通过、13 跳过。初测发现 TREE 缓存变化、BOM 被解码跳过及输出行需滚动，已修正并回归。
+- 下一步在 #618 合并且关闭后继续 #619。P06 和 #710 保持原状态。
+
 ### P09 / feat-031 · 仓库状态刷新（#617）
 
 - #616 的 [PR #716](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/716) 在 492d9c82 上重跑失败作业后 19 项通过，合并到 c3f792ab，issue 已关闭。首轮 Windows 运行时文件占用，SRC-08 在 SCM 就绪时筛选被清空。后者本地四次单跑通过，根因未确认。

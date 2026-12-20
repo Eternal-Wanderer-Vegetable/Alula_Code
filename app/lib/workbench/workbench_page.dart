@@ -483,6 +483,15 @@ class _ProblemsMessageLines {
   }
 }
 
+enum _GitWrite {
+  stage('暂存'),
+  unstage('取消暂存'),
+  commit('提交');
+
+  const _GitWrite(this.label);
+  final String label;
+}
+
 enum _ProblemsFilterOption {
   errors('显示错误', 'toggleErrors', severity: 1),
   warnings('显示警告', 'toggleWarnings', severity: 2),
@@ -46742,73 +46751,103 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  void _notifyGitOperationFailure(GitCli git, String operation, Object error) {
+  void _notifyGitOperationFailure(GitCli git, String operation, Object error,
+      {_GitWrite? retry, String? path}) {
     if (error is GitRunFailure && error.status == 'cancelled') return;
     final repository = _gitOutput.label(git.root);
-    if (error is GitRunFailure &&
-        error.status == 'writeUnknown' &&
-        identical(git, _git)) {
-      unawaited(_refreshGit());
+    final message = '[$repository] $operation 失败 · ${_gitFailureText(error)}';
+    if (_notifications.items.any(
+        (item) => item.sourceId == 'alula.git' && item.message == message)) {
+      return;
     }
-    _notifyOperationFailure(
-      message: '[$repository] $operation 失败 · ${_gitFailureText(error)}',
+    final stamp = error is GitError ? error.retryStamp : null;
+    var consumed = false;
+    _notifications.notify(
+      severity: WorkbenchNotificationSeverity.error,
+      message: message,
       source: '源代码管理',
       sourceId: 'alula.git',
-      retryLabel: '刷新仓库状态',
-      retry: () => _retryGitOutput(repository),
+      actions: [
+        WorkbenchNotificationAction(
+          label: '刷新仓库状态',
+          key: _workspaceRetryActionKey,
+          run: () => _retryGitOutput(repository),
+        ),
+        if (retry != null && stamp != null)
+          WorkbenchNotificationAction(
+            label: '重试${retry.label}',
+            key: _workspaceRetryActionKey,
+            run: () async {
+              if (consumed || !identical(git, _git)) return;
+              consumed = true;
+              await _writeGit(retry, path: path, retryStamp: stamp);
+            },
+          ),
+      ],
     );
   }
 
-  Future<void> _gitStage(String path) async {
-    final git = _git;
-    if (git == null) return;
-    try {
-      await git.stage([path]);
-      if (mounted && !_disposing && identical(git, _git)) await _refreshGit();
-    } catch (error) {
-      if (!mounted || _disposing || !identical(git, _git)) return;
-      setState(() => _gitError = _gitFailureText(error));
-      _notifyGitOperationFailure(git, '暂存 ${gitDisplayName(path)}', error);
-    }
-  }
+  Future<void> _gitStage(String path) => _writeGit(_GitWrite.stage, path: path);
+  Future<void> _gitUnstage(String path) =>
+      _writeGit(_GitWrite.unstage, path: path);
+  Future<void> _gitCommit() => _writeGit(_GitWrite.commit);
 
-  Future<void> _gitUnstage(String path) async {
-    final git = _git;
-    if (git == null) return;
-    try {
-      await git.unstage([path]);
-      if (mounted && !_disposing && identical(git, _git)) await _refreshGit();
-    } catch (error) {
-      if (!mounted || _disposing || !identical(git, _git)) return;
-      setState(() => _gitError = _gitFailureText(error));
-      _notifyGitOperationFailure(git, '取消暂存 ${gitDisplayName(path)}', error);
-    }
-  }
+  bool _gitWriting = false;
 
-  Future<void> _gitCommit() async {
+  Future<void> _writeGit(_GitWrite action,
+      {String? path, String? retryStamp}) async {
     final git = _git;
-    if (git == null) return;
-    final message = _commitMessage.text;
-    if (message.trim().isEmpty) {
-      setState(() => _gitError = '提交信息不能为空');
-      return;
-    }
+    if (git == null || _gitWriting || !_gitReady) return;
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        identical(git, _git) && _gitSelection.active == git.root;
+    if (!current()) return;
+    _gitWriting = true;
     try {
-      await git.commit(message);
-      if (!mounted || _disposing || !identical(git, _git)) return;
-      if (_commitMessage.text == message) {
-        _commitMessage.clear();
-        _gitSelection.drafts.remove(git.root);
-        _scheduleStateSave();
+      switch (action) {
+        case _GitWrite.stage:
+          await git.stage([path!], retryStamp: retryStamp);
+        case _GitWrite.unstage:
+          await git.unstage([path!], retryStamp: retryStamp);
+        case _GitWrite.commit:
+          final message = _commitMessage.text;
+          if (message.trim().isEmpty) {
+            setState(() => _gitError = '提交信息不能为空');
+            return;
+          }
+          await git.commit(message, retryStamp: retryStamp);
+          if (!current()) return;
+          if (_commitMessage.text == message) {
+            _commitMessage.clear();
+            _gitSelection.drafts.remove(git.root);
+            _scheduleStateSave();
+          }
       }
-      await _refreshGit();
-      if (mounted && !_disposing && identical(git, _git)) {
+      if (current()) await _refreshGit();
+      if (current() && action == _GitWrite.commit) {
         setState(() => _statusDetail = '更改已提交');
       }
     } catch (error) {
-      if (!mounted || _disposing || !identical(git, _git)) return;
+      if (!current() || error is GitRunFailure && error.status == 'cancelled') {
+        return;
+      }
+      // Even an unsuccessful Git command can have changed HEAD or the index.
+      // Reconcile this root without selecting another repository. A failed or
+      // superseded read leaves only the read-only refresh action.
+      GitStatusSnapshot? snapshot;
+      try {
+        snapshot = await _gitStatuses.refresh(git.root);
+      } catch (_) {
+        // Keep the original write error. Read failures also appear in Git output.
+      }
+      if (!current()) return;
+      if (snapshot != null) _acceptGitStatus(snapshot);
+      final verified = snapshot != null && identical(snapshot, _gitSnapshot);
+      final target = path == null ? '提交更改' : '${action.label} ${gitDisplayName(path)}';
       setState(() => _gitError = _gitFailureText(error));
-      _notifyGitOperationFailure(git, '提交更改', error);
+      _notifyGitOperationFailure(git, target, error,
+          retry: verified && retryStamp == null ? action : null, path: path);
+    } finally {
+      _gitWriting = false;
     }
   }
 

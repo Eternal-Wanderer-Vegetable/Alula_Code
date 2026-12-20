@@ -1,0 +1,499 @@
+{
+  "issue": 618,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssChangeFields": [
+    "HEAD",
+    "ls-files -s",
+    "worktree bytes"
+  ],
+  "codeOssDevelopmentWindow": {
+    "version": "1.145.0",
+    "index": {
+      "code": "RepositoryIsLocked",
+      "ms": 19973,
+      "changed": [
+        false,
+        false,
+        false
+      ],
+      "lock": "fixture",
+      "staged": 0,
+      "work": 1
+    },
+    "indexRetry": {
+      "code": "ok",
+      "ms": 157,
+      "changed": [
+        false,
+        true,
+        false
+      ],
+      "lock": null,
+      "staged": 1,
+      "work": 0
+    },
+    "ref": {
+      "code": "RepositoryIsLocked",
+      "ms": 23169,
+      "changed": [
+        false,
+        false,
+        false
+      ],
+      "lock": "fixture",
+      "staged": 1,
+      "work": 0
+    },
+    "refRetry": {
+      "code": "ok",
+      "ms": 411,
+      "changed": [
+        true,
+        false,
+        false
+      ],
+      "lock": null,
+      "staged": 0,
+      "work": 0
+    },
+    "readonly": {
+      "code": 128,
+      "ms": 150,
+      "changed": [
+        false,
+        false,
+        false
+      ],
+      "lock": null,
+      "staged": 0,
+      "work": 1
+    },
+    "readonlyRetry": {
+      "code": "ok",
+      "ms": 157,
+      "changed": [
+        false,
+        true,
+        false
+      ],
+      "lock": null,
+      "staged": 1,
+      "work": 0
+    }
+  },
+  "alulaStatusFields": [
+    "XY",
+    "current",
+    "original"
+  ],
+  "alulaReleaseWorkbench": {
+    "readonly-start": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 2,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 74ca342665f4cef5ea813d21cbc6040e01c38c2b 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    },
+    "readonly-failed": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 3,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 74ca342665f4cef5ea813d21cbc6040e01c38c2b 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": [
+        [
+          "[root · R1] 暂存 -中文 👩‍💻 é.txt 失败 · git add (exit 128) · Git 访问被拒绝，请检查目录权限和只读状态。",
+          "刷新仓库状态",
+          "重试暂存"
+        ]
+      ]
+    },
+    "readonly-retry": {
+      "entries": [
+        [
+          "M ",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 4,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 0bce63e70a8db0ebce02b4c4cace29aaf3db429d 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    },
+    "unstage-start": {
+      "entries": [
+        [
+          "M ",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 4,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 0bce63e70a8db0ebce02b4c4cace29aaf3db429d 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    },
+    "unstage-failed": {
+      "entries": [
+        [
+          "M ",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 5,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 0bce63e70a8db0ebce02b4c4cace29aaf3db429d 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": [
+        [
+          "[root · R1] 取消暂存 -中文 👩‍💻 é.txt 失败 · git reset (exit 128) · 索引被锁定 (index.lock)，请检查其他 Git 操作。",
+          "刷新仓库状态",
+          "重试取消暂存"
+        ]
+      ]
+    },
+    "unstage-lock": "held",
+    "unstage-retry": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 6,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 74ca342665f4cef5ea813d21cbc6040e01c38c2b 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    },
+    "stage-start": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 6,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 74ca342665f4cef5ea813d21cbc6040e01c38c2b 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    },
+    "stage-failed": {
+      "entries": [
+        [
+          " M",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 7,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 74ca342665f4cef5ea813d21cbc6040e01c38c2b 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": [
+        [
+          "[root · R1] 暂存 -中文 👩‍💻 é.txt 失败 · git add (exit 128) · 索引被锁定 (index.lock)，请检查其他 Git 操作。",
+          "刷新仓库状态",
+          "重试暂存"
+        ]
+      ]
+    },
+    "stage-lock": "held",
+    "stage-retry": {
+      "entries": [
+        [
+          "M ",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 8,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 0bce63e70a8db0ebce02b4c4cace29aaf3db429d 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    },
+    "ref-start": {
+      "entries": [
+        [
+          "M ",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 8,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 0bce63e70a8db0ebce02b4c4cace29aaf3db429d 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    },
+    "ref-failed": {
+      "entries": [
+        [
+          "M ",
+          "-中文 👩‍💻 é.txt",
+          null
+        ]
+      ],
+      "version": 9,
+      "head": "bd3b290ef6c530eae46d6157c7c084743cd0a851",
+      "index": "100644 0bce63e70a8db0ebce02b4c4cace29aaf3db429d 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": [
+        [
+          "[root · R1] 提交更改 失败 · git commit (exit 128) · 引用被锁定，请等待其他 Git 操作结束后重试。",
+          "刷新仓库状态",
+          "重试提交"
+        ]
+      ]
+    },
+    "ref-lock": "held",
+    "ref-retry": {
+      "entries": [],
+      "version": 10,
+      "head": "d9c0942d8bc64978128c41a7e8af60d3d9f0c8dc",
+      "index": "100644 0bce63e70a8db0ebce02b4c4cace29aaf3db429d 0\t\"-\\344\\270\\255\\346\\226\\207 \\360\\237\\221\\251\\342\\200\\215\\360\\237\\222\\273 e\\314\\201.txt\"",
+      "working": "0bce63e70a8db0ebce02b4c4cace29aaf3db429d",
+      "notices": []
+    }
+  },
+  "sha256": {
+    "worktreeBeforeAndAfter": [
+      "6CF48BB784DB849C53866D7BB6BAC110E7C5396AF04D2C47B666079B84BF0A30",
+      "6CF48BB784DB849C53866D7BB6BAC110E7C5396AF04D2C47B666079B84BF0A30"
+    ],
+    "localPng": {
+      "alula-git-lock-readonly.png": "2182fd19b73fb49f3a84751de2de45be8b4830b4b3d77e1a3a8a5237260fb089",
+      "alula-git-lock-stage.png": "7a7d5571b68bb00fb6794e028bbc7c846a0f04ecd9e512bdfe91bffb6a29a5e7",
+      "alula-git-lock-unstage.png": "e12cd2630ce8bd91b994cf89663a722a6406d6d6109fe04a886b1789dd78c204",
+      "alula-git-lock-ref.png": "9834a3410f009bed08766d40e496e8ad19e8a64f4d72f4df797aeba17646a4b0",
+      "alula-git-lock-success.png": "bf2cd25528e6594e38005b5e115ca287d340b2b3e107bb689b666d67fb1ba4e3"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "BD0265AB686D8F2016B5C4B538F5A2DCBD6E249E5783261C5EA4AA28B3179ACF",
+        "File": "app.so"
+      },
+      {
+        "Hash": "7491E6C8050B4B93C2D2750ACB503E43FBC8675FE8D60D1F7B4856B63A4D2620",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "fc47b04bae60ac0f825671e88bd75995a52849c6b571b5f40590699b2b80de13"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-20 10:47:50 UTC",
+    "samples": [
+      {
+        "t": 2.8e-06,
+        "total_private": 471040,
+        "total_working_set": 3186688,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0012769,
+        "total_private": 243265536,
+        "total_working_set": 167473152,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022603,
+        "total_private": 243986432,
+        "total_working_set": 168169472,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0033369,
+        "total_private": 243986432,
+        "total_working_set": 168169472,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0042093,
+        "total_private": 232480768,
+        "total_working_set": 168169472,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0053078,
+        "total_private": 232480768,
+        "total_working_set": 168169472,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0062473,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0074834,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0082238,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094434,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0107885,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0112835,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0125217,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0132059,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 14.014243,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0151032,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 16.016116,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0171639,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 18.018205,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192568,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0204376,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0210747,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223638,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 23.02317,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0240852,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0255352,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0264647,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0272383,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0280447,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0293278,
+        "total_private": 229302272,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 243986432,
+      "stable_private": 229302272,
+      "final_private": 229302272,
+      "final_working_set": 168132608
+    }
+  }
+}
