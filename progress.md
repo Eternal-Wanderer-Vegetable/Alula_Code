@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · SCM 打开文件和定位（#623）
+
+- #622 的 [PR #722](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/722) 在 6ae643c8 上 19 项检查通过，合入 ef14a8b5，issue 已关闭。
+- #623 增加 Git 文件命令、行内操作与上下文菜单。多选按根与资源组识别，跳过删除项，工作区和暂存区同路径只打开一次。复用当前编辑器组、脏文档、文件树与系统文件管理器。
+- [固定版和 Windows Release 复测](docs/diagnostics/2026-12-21-p09/parity-git-02-reveal.md) 记录跨仓库同名文件、键盘、选区、外部移动与两类定位。普通入口空窗稳态 220.7 MiB。
+- 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 与 `bash init.sh` 全部通过。Rust 298 通过、31 忽略，Clippy 零告警。Flutter 分七批覆盖 539 个文件，3,413 通过、13 跳过。首次全量时 FS-07 三个变体未等到未跟踪标记，原断言下独立与整套复测都通过。
+- 下一步在 #623 合并且关闭后继续 #624。P06 与 #710 保留原状态。
+
 ### P09 / feat-031 · SCM 操作按钮和状态栏（#622）
 
 - #621 的 [PR #721](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/721) 在 7b474021 上 19 项检查通过，合入 990a4606，issue 已关闭。

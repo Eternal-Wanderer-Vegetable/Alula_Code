@@ -20,6 +20,21 @@ extension on _GitRow {
   bool get staged => group == GitChangeGroup.staged;
 }
 
+typedef GitFileTarget = ({GitStatusEntry entry, GitChangeGroup group});
+typedef GitFileSelection = ({
+  String root,
+  List<GitFileTarget> targets,
+  bool preserveFocus,
+  bool selected,
+});
+
+String? gitRevealCommand(TargetPlatform platform) => switch (platform) {
+      TargetPlatform.windows => 'git.revealFileInOS.windows',
+      TargetPlatform.macOS => 'git.revealFileInOS.mac',
+      TargetPlatform.linux => 'git.revealFileInOS.linux',
+      _ => null,
+    };
+
 /// Basic SCM resource navigation. Hover never changes the keyboard target.
 class GitChangesList extends StatefulWidget {
   const GitChangesList({
@@ -36,10 +51,27 @@ class GitChangesList extends StatefulWidget {
     this.collapsed = const {},
     this.onCollapsed,
     this.onCollapseAll,
+    this.onFileAction,
+    this.onFileSelection,
+    this.showInlineOpen = true,
+    this.openDiffOnClick = true,
     required this.onOpen,
     required this.onStage,
     required this.onUnstage,
   });
+
+  final Future<void> Function(String, GitFileSelection)? onFileAction;
+  final ValueChanged<GitFileSelection?>? onFileSelection;
+  final bool showInlineOpen;
+  final bool openDiffOnClick;
+
+  static GitFileSelection? focusedSelection() {
+    final state = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<_GitChangesListState>();
+    if (state == null || !state.mounted || !state._focus.hasFocus) return null;
+    final row = state._rows.where((r) => r.id == state._focused).firstOrNull;
+    return row == null || row.folder ? null : state._selection(row);
+  }
 
   final List<GitStatusEntry> entries;
   final GitUntrackedMode untracked;
@@ -346,6 +378,7 @@ class _GitChangesListState extends State<GitChangesList> {
       _select(row, select: true);
       return;
     }
+    widget.onFileSelection?.call(_selection(row, selectionOnly: true));
     if (!_focus.hasFocus) _focus.requestFocus();
     _revealSelection();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -367,10 +400,65 @@ class _GitChangesListState extends State<GitChangesList> {
     _scroll.jumpTo(target.clamp(0.0, position.maxScrollExtent));
   }
 
-  Future<void> _open(_GitRow row, {required bool preserveFocus}) {
-    _select(row, focusList: !_focus.hasFocus, select: true);
+  // A command on a selected resource receives the selection in selection
+  // order. A right click outside that set only targets the clicked row.
+  GitFileSelection _selection(_GitRow row,
+      {bool preserveFocus = true, bool selectionOnly = false}) {
+    final targets = <GitFileTarget>[];
+    final folders = <(String, GitChangeGroup)>{};
+    for (final id
+        in selectionOnly || _selected.contains(row.id) ? _selected : {row.id}) {
+      final index = _layout.positions[id];
+      if (index == null) continue;
+      if (id.folder) {
+        folders.add((id.path, id.group));
+      } else {
+        targets.add((entry: _layout.items[index]!.entry, group: id.group));
+      }
+    }
+    // Expand selected directories once, including their collapsed children.
+    if (folders.isNotEmpty) {
+      for (final entry in widget.entries) {
+        for (final group in entry.groups(widget.untracked)) {
+          var directory = p.posix.dirname(entry.path);
+          while (directory != '.' && directory != '/') {
+            if (folders.contains((directory, group))) {
+              targets.add((entry: entry, group: group));
+              break;
+            }
+            directory = p.posix.dirname(directory);
+          }
+        }
+      }
+    }
+    return (
+      root: widget.repository,
+      targets: targets,
+      preserveFocus: preserveFocus,
+      selected: _selected.contains(row.id)
+    );
+  }
+
+  Future<void> _fileAction(String command, _GitRow row,
+      {bool preserveFocus = true}) async {
+    final run = widget.onFileAction;
+    if (run == null) return;
+    _select(row, focusList: true, updateAnchor: false);
+    await run(command, _selection(row, preserveFocus: preserveFocus));
+  }
+
+  Future<void> _activate(_GitRow row, {required bool preserveFocus}) {
+    if (!widget.openDiffOnClick && widget.onFileAction != null) {
+      return _fileAction('git.openFile', row, preserveFocus: preserveFocus);
+    }
     return widget.onOpen(row.entry,
         staged: row.staged, preserveFocus: preserveFocus);
+  }
+
+  Future<void> _open(_GitRow row, {required bool preserveFocus}) {
+    widget.onFileSelection?.call(null);
+    _select(row, focusList: !_focus.hasFocus, select: true);
+    return _activate(row, preserveFocus: preserveFocus);
   }
 
   bool _isListNavigationKey(LogicalKeyboardKey key) =>
@@ -430,10 +518,32 @@ class _GitChangesListState extends State<GitChangesList> {
           Offset.zero & overlay.size,
         ),
         items: [
+          if (widget.onFileAction != null)
+            const PopupMenuItem(
+                value: 'git.openFile',
+                key: ValueKey('scm-context-open-file'),
+                child: Text('打开文件')),
           const PopupMenuItem(
               value: 'open',
               key: ValueKey('scm-context-open'),
               child: Text('打开差异')),
+          if (widget.onFileAction != null &&
+              row.group != GitChangeGroup.untracked) ...[
+            if (gitRevealCommand(Theme.of(context).platform)
+                case final String command)
+              PopupMenuItem(
+                  value: command,
+                  key: const ValueKey('scm-context-system'),
+                  child: Text(switch (Theme.of(context).platform) {
+                    TargetPlatform.windows => '在文件资源管理器中显示',
+                    TargetPlatform.macOS => '在访达中显示',
+                    _ => '打开所在文件夹',
+                  })),
+            const PopupMenuItem(
+                value: 'git.revealInExplorer',
+                key: ValueKey('scm-context-explorer'),
+                child: Text('在资源管理器中显示')),
+          ],
           if (row.staged)
             const PopupMenuItem(
               value: 'unstage',
@@ -458,14 +568,18 @@ class _GitChangesListState extends State<GitChangesList> {
           candidate.entry.origPath == origin);
       if (current.length != 1) return;
       final target = current.single;
-      if (selected == 'open') {
+      if (selected == 'open' || selected.startsWith('git.')) {
         _focus.requestFocus();
         await Future<void>.value();
         if (!mounted || targetInvalidated) return;
         FocusManager.instance.applyFocusChangesIfNeeded();
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
-        await widget.onOpen(target.entry,
-            staged: target.staged, preserveFocus: false);
+        if (selected == 'open') {
+          await widget.onOpen(target.entry,
+              staged: target.staged, preserveFocus: false);
+        } else {
+          await _fileAction(selected, target);
+        }
       } else if (selected == 'stage' && !target.staged) {
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
         await widget.onStage(target.entry.path);
@@ -587,10 +701,11 @@ class _GitChangesListState extends State<GitChangesList> {
             ..clear()
             ..addAll(rows.map(_identity));
         });
+        widget.onFileSelection
+            ?.call(_selection(rows.first, selectionOnly: true));
         if (rows.length == 1 && !rows.single.folder) {
           final only = rows.single;
-          unawaited(widget.onOpen(only.entry,
-              staged: only.staged, preserveFocus: true));
+          unawaited(_activate(only, preserveFocus: true));
         }
       }
       return KeyEventResult.handled;
@@ -636,9 +751,9 @@ class _GitChangesListState extends State<GitChangesList> {
         }
         preview = _selected.length == 1 && !rows[next].folder;
       });
+      widget.onFileSelection?.call(_selection(rows[next], selectionOnly: true));
       if (preview) {
-        unawaited(widget.onOpen(rows[next].entry,
-            staged: rows[next].staged, preserveFocus: true));
+        unawaited(_activate(rows[next], preserveFocus: true));
       }
       _focus.requestFocus();
       _revealSelection();
@@ -759,30 +874,51 @@ class _GitChangesListState extends State<GitChangesList> {
           },
           trailing: entry.isIgnored
               ? null
-              : Focus(
-                  canRequestFocus: false,
-                  onFocusChange: (focused) {
-                    if (focused) _select(row);
-                  },
-                  onKeyEvent: (node, event) {
-                    if (_hasModifiers ||
-                        (event is! KeyDownEvent && event is! KeyRepeatEvent) ||
-                        (event.logicalKey != LogicalKeyboardKey.enter &&
-                            event.logicalKey != LogicalKeyboardKey.space)) {
-                      return KeyEventResult.ignored;
-                    }
-                    if (event is KeyDownEvent) unawaited(_runAction(row));
-                    return KeyEventResult.handled;
-                  },
-                  child: IconButton(
-                    key: ValueKey(
-                        'git-action-${row.group.rowKey}-${entry.path}'),
-                    tooltip: row.staged ? '取消暂存' : '暂存',
-                    onPressed: () => unawaited(_runAction(row)),
-                    icon: Icon(row.staged ? Icons.remove : Icons.add,
-                        size: 15, color: Colors.grey.shade400),
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (widget.onFileAction != null && widget.showInlineOpen)
+                    IconButton(
+                      key: ValueKey(
+                          'git-inline-${row.group.rowKey}-${entry.path}'),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      tooltip: widget.openDiffOnClick ? '打开文件' : '打开差异',
+                      onPressed: () => unawaited(widget.openDiffOnClick
+                          ? _fileAction('git.openFile2', row)
+                          : widget.onOpen(entry,
+                              staged: row.staged, preserveFocus: true)),
+                      icon: Icon(
+                          widget.openDiffOnClick
+                              ? Icons.file_open_outlined
+                              : Icons.difference_outlined,
+                          size: 15,
+                          color: Colors.grey.shade400),
+                    ),
+                  Focus(
+                    canRequestFocus: false,
+                    onFocusChange: (focused) {
+                      if (focused) _select(row);
+                    },
+                    onKeyEvent: (node, event) {
+                      if (_hasModifiers ||
+                          (event is! KeyDownEvent &&
+                              event is! KeyRepeatEvent) ||
+                          (event.logicalKey != LogicalKeyboardKey.enter &&
+                              event.logicalKey != LogicalKeyboardKey.space)) {
+                        return KeyEventResult.ignored;
+                      }
+                      if (event is KeyDownEvent) unawaited(_runAction(row));
+                      return KeyEventResult.handled;
+                    },
+                    child: IconButton(
+                      key: ValueKey(
+                          'git-action-${row.group.rowKey}-${entry.path}'),
+                      tooltip: row.staged ? '取消暂存' : '暂存',
+                      onPressed: () => unawaited(_runAction(row)),
+                      icon: Icon(row.staged ? Icons.remove : Icons.add,
+                          size: 15, color: Colors.grey.shade400),
+                    ),
                   ),
-                ),
+                ]),
         ),
       ),
     );
