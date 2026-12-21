@@ -3,7 +3,15 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-21 更新）
+## Current State（当前状态，2026-12-22 更新）
+
+### P09 / feat-031 · 按行和多段选区暂存修改（#630）
+
+- #629 的 [PR #729](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/729) 在 2f3cd83a 上 19 项检查通过，合入 80bab79e，issue 已关闭。
+- #630 接入普通编辑器、工作区比较右侧和快捷键，按 UTF-16 选区投影到行。基于索引原文保留已有暂存，重新校验文档、选区与索引后写入，未保存编辑不落盘。
+- [固定版和 Windows Release 实测](docs/diagnostics/2026-12-21-p09/parity-git-03-lines.md)中 14 组索引、磁盘、cached 和剩余补丁一致。显式传入旧内容时固定版可暂存，Alula 拒绝等待期间已失效的选区。普通入口空窗稳态 217.6 MiB。
+- 前两轮分别遇到文件树标记等待超时、Emmet 清理文件占用和 Git 通知等待超时。第三轮 Flutter 全绿，Rust P08 LSP 进程数断言失败。保留原用例与断言，Rust 设 RUST_TEST_THREADS=1，Flutter 分批降低并发。最终通过 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh`。Rust 300 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 546 个文件，3,435 通过、13 跳过。
+- 下一步核对 #630 的 PR 和关闭状态，再从最新 main 继续 #631。阶段审查留给 #710。
 
 ### P09 / feat-031 · 单个差异块暂存和取消暂存（#629）
 

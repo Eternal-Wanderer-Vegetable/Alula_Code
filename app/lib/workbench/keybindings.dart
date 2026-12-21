@@ -652,6 +652,7 @@ class KeybindingSet {
     'editor.action.quickFix': 'ctrl+.',
     'editor.action.formatDocument': 'shift+alt+f',
     'editor.action.formatSelection': 'ctrl+k ctrl+f',
+    'git.stageSelectedRanges': 'ctrl+k ctrl+alt+s',
     'editor.action.refactor': 'ctrl+shift+r',
     'editor.action.organizeImports': 'shift+alt+o',
     'view.panelSyntax': 'f3',
@@ -721,6 +722,7 @@ class KeybindingSet {
     'editor.action.rename':
         'editorHasRenameProvider && editorTextFocus && !editorReadonly',
     'editor.action.formatDocument': 'editorTextFocus && !editorReadonly',
+    'git.stageSelectedRanges': '(editorTextFocus || gitWorkingTreeCompare) && editorHasPath',
     'editor.action.formatSelection':
         'editorHasDocumentSelectionFormattingProvider && editorTextFocus && !editorReadonly',
     'editor.action.quickFix':
@@ -906,6 +908,7 @@ class KeybindingSet {
         result['editor.action.pasteAs'] = 'cmd+shift+v';
         result['editor.action.quickFix'] = 'cmd+.';
         result['editor.action.formatSelection'] = 'cmd+k cmd+f';
+        result['git.stageSelectedRanges'] = 'cmd+k cmd+alt+s';
         result[focusOpenEditorsViewCommandId] = 'cmd+k e';
         result[copyFilePathCommandId] = 'cmd+alt+c';
         result[copyRelativeFilePathCommandId] = 'cmd+shift+alt+c';

@@ -1,0 +1,1089 @@
+{
+  "issue": 630,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOss": {
+    "single": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          1,
+          0,
+          1,
+          2
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          4,
+          6
+        ]
+      ],
+      "selection": [
+        [
+          4,
+          6
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/single.txt b/single.txt\nindex 8408f76..3afecb3 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,5 +1,5 @@\n-﻿基线\r\n-旧甲\r\n+﻿索引\r\n+新甲\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n",
+      "remaining": "diff --git a/single.txt b/single.txt\nindex 3afecb3..19ed323 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "5ab1c445ae2e4467a1bbcb81f9cc35be8fc8860c8935c11b84e10c8edcf048d3",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "partial": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          9,
+          11
+        ]
+      ],
+      "selection": [
+        [
+          9,
+          11
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/partial.txt b/partial.txt\nindex 8408f76..3c7ee7e 100644\n--- a/partial.txt\n+++ b/partial.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/partial.txt b/partial.txt\nindex 3c7ee7e..19ed323 100644\n--- a/partial.txt\n+++ b/partial.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "reverse": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          3,
+          1,
+          2,
+          1
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          16,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          16,
+          9
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n新丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/reverse.txt b/reverse.txt\nindex 8408f76..b5b980a 100644\n--- a/reverse.txt\n+++ b/reverse.txt\n@@ -1,7 +1,7 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n 旧尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/reverse.txt b/reverse.txt\nindex b5b980a..19ed323 100644\n--- a/reverse.txt\n+++ b/reverse.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n 新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "325d83e597a467d8c2d550d94d41f6296754d0588d56163fb7e48a01d7a8260a",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "end": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          1,
+          1,
+          2,
+          0
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          5,
+          8
+        ]
+      ],
+      "selection": [
+        [
+          5,
+          8
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/end.txt b/end.txt\nindex 8408f76..90c2ca8 100644\n--- a/end.txt\n+++ b/end.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n-旧甲\r\n-旧乙\r\n+﻿索引\r\n+新甲\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/end.txt b/end.txt\nindex 90c2ca8..19ed323 100644\n--- a/end.txt\n+++ b/end.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "3e2052786430d851c546123174fd271df65e2a4029b7bea48398b0934bc879b5",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "multi": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          5,
+          0,
+          5,
+          2
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          5,
+          6
+        ],
+        [
+          23,
+          25
+        ]
+      ],
+      "selection": [
+        [
+          5,
+          6
+        ],
+        [
+          23,
+          25
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex 8408f76..a7df66c 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,7 +1,7 @@\n-﻿基线\r\n-旧甲\r\n+﻿索引\r\n+新甲\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex a7df66c..19ed323 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n 新尾\r\n 锚点\r\n",
+      "indexSha256": "8ef82453d4eb54fc9a8c21ca88e2a8c5a6caec4e1dd16166c5402ecba4fd236a",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "split": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          1,
+          0,
+          1,
+          2
+        ],
+        [
+          3,
+          0,
+          3,
+          2
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          4,
+          6
+        ],
+        [
+          15,
+          17
+        ]
+      ],
+      "selection": [
+        [
+          4,
+          6
+        ],
+        [
+          15,
+          17
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/split.txt b/split.txt\nindex 8408f76..3afecb3 100644\n--- a/split.txt\n+++ b/split.txt\n@@ -1,5 +1,5 @@\n-﻿基线\r\n-旧甲\r\n+﻿索引\r\n+新甲\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n",
+      "remaining": "diff --git a/split.txt b/split.txt\nindex 3afecb3..19ed323 100644\n--- a/split.txt\n+++ b/split.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "5ab1c445ae2e4467a1bbcb81f9cc35be8fc8860c8935c11b84e10c8edcf048d3",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "empty": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          9,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          9,
+          9
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/empty.txt b/empty.txt\nindex 8408f76..3c7ee7e 100644\n--- a/empty.txt\n+++ b/empty.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/empty.txt b/empty.txt\nindex 3c7ee7e..19ed323 100644\n--- a/empty.txt\n+++ b/empty.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "none": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          4,
+          1,
+          4,
+          1
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          20,
+          20
+        ]
+      ],
+      "selection": [
+        [
+          20,
+          20
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/none.txt b/none.txt\nindex 8408f76..d3492b2 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -1,4 +1,4 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n 旧乙\r\n 旧丙\r\n",
+      "remaining": "diff --git a/none.txt b/none.txt\nindex d3492b2..19ed323 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n-旧乙\r\n-旧丙\r\n+新甲\r\n+中😀é\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "insert": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          3,
+          1,
+          3,
+          2
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          13,
+          14
+        ]
+      ],
+      "selection": [
+        [
+          13,
+          14
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n插B\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/insert.txt b/insert.txt\nindex 8408f76..3311f05 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,5 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n+插B\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n",
+      "remaining": "diff --git a/insert.txt b/insert.txt\nindex 3311f05..7ae0e69 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,8 +1,10 @@\n ﻿索引\r\n 旧甲\r\n+插A\r\n 插B\r\n+插C\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "88ec8566d746091001c5b521d067ca757c8328f23ab348734756b0b0e31c4239",
+      "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6"
+    },
+    "remove": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          2,
+          0,
+          2,
+          1
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          8,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          8,
+          9
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/remove.txt b/remove.txt\nindex 8408f76..9f279ec 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -1,7 +1,5 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n-旧丙\r\n 间隔\r\n 旧尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/remove.txt b/remove.txt\nindex 9f279ec..ddbd08b 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -1,5 +1,5 @@\n ﻿索引\r\n 旧甲\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "28ac2b20a9f7358ad953b439f21c756591d8e4ad1dc3701a6068e2c312cb5749",
+      "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1"
+    },
+    "unequal": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          2,
+          0,
+          2,
+          1
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          8,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          8,
+          9
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n短B\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/unequal.txt b/unequal.txt\nindex 8408f76..1d736ed 100644\n--- a/unequal.txt\n+++ b/unequal.txt\n@@ -1,7 +1,5 @@\n-﻿基线\r\n-旧甲\r\n-旧乙\r\n-旧丙\r\n+﻿索引\r\n+短B\r\n 间隔\r\n 旧尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/unequal.txt b/unequal.txt\nindex 1d736ed..0cad170 100644\n--- a/unequal.txt\n+++ b/unequal.txt\n@@ -1,5 +1,6 @@\n ﻿索引\r\n+短A\r\n 短B\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "f5ea058efc4b9e79238097338f69d9e414f78e9535a8edc1c41633143b5d45dc",
+      "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369"
+    },
+    "dirty": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          9,
+          11
+        ]
+      ],
+      "selection": [
+        [
+          9,
+          11
+        ]
+      ],
+      "dirty": true,
+      "text": "索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/dirty.txt b/dirty.txt\nindex 8408f76..3c7ee7e 100644\n--- a/dirty.txt\n+++ b/dirty.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/dirty.txt b/dirty.txt\nindex 3c7ee7e..213b1d2 100644\n--- a/dirty.txt\n+++ b/dirty.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 旧甲\r\n-中😀é\r\n+旧乙\r\n 旧丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc"
+    },
+    "diff": {
+      "command": "git.stageSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          9,
+          11
+        ]
+      ],
+      "selection": [
+        [
+          9,
+          11
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/diff.txt b/diff.txt\nindex 8408f76..3c7ee7e 100644\n--- a/diff.txt\n+++ b/diff.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/diff.txt b/diff.txt\nindex 3c7ee7e..19ed323 100644\n--- a/diff.txt\n+++ b/diff.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "toolbar": {
+      "command": "git.diff.stageSelection",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          9,
+          11
+        ]
+      ],
+      "selection": [
+        [
+          9,
+          11
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/toolbar.txt b/toolbar.txt\nindex 8408f76..3c7ee7e 100644\n--- a/toolbar.txt\n+++ b/toolbar.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/toolbar.txt b/toolbar.txt\nindex 3c7ee7e..19ed323 100644\n--- a/toolbar.txt\n+++ b/toolbar.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "stale": {
+      "command": "git.diff.stageSelection",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "original": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "before": [
+        [
+          9,
+          11
+        ]
+      ],
+      "selection": [
+        [
+          9,
+          10
+        ]
+      ],
+      "dirty": true,
+      "text": "索引\r\n新甲\r\n改后\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/stale.txt b/stale.txt\nindex 8408f76..3c7ee7e 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/stale.txt b/stale.txt\nindex 3c7ee7e..19ed323 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    }
+  },
+  "alula": {
+    "single": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          3,
+          5
+        ]
+      ],
+      "selection": [
+        [
+          3,
+          5
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/single.txt b/single.txt\nindex 8408f76..3afecb3 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,5 +1,5 @@\n-﻿基线\r\n-旧甲\r\n+﻿索引\r\n+新甲\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n",
+      "remaining": "diff --git a/single.txt b/single.txt\nindex 3afecb3..19ed323 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "5ab1c445ae2e4467a1bbcb81f9cc35be8fc8860c8935c11b84e10c8edcf048d3",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "partial": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          7,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          7,
+          9
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/partial.txt b/partial.txt\nindex 8408f76..3c7ee7e 100644\n--- a/partial.txt\n+++ b/partial.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/partial.txt b/partial.txt\nindex 3c7ee7e..19ed323 100644\n--- a/partial.txt\n+++ b/partial.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "reverse": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          13,
+          7
+        ]
+      ],
+      "selection": [
+        [
+          13,
+          7
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n新丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/reverse.txt b/reverse.txt\nindex 8408f76..b5b980a 100644\n--- a/reverse.txt\n+++ b/reverse.txt\n@@ -1,7 +1,7 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n 旧尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/reverse.txt b/reverse.txt\nindex b5b980a..19ed323 100644\n--- a/reverse.txt\n+++ b/reverse.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n 新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "325d83e597a467d8c2d550d94d41f6296754d0588d56163fb7e48a01d7a8260a",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "end": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          4,
+          6
+        ]
+      ],
+      "selection": [
+        [
+          4,
+          6
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/end.txt b/end.txt\nindex 8408f76..90c2ca8 100644\n--- a/end.txt\n+++ b/end.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n-旧甲\r\n-旧乙\r\n+﻿索引\r\n+新甲\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/end.txt b/end.txt\nindex 90c2ca8..19ed323 100644\n--- a/end.txt\n+++ b/end.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "3e2052786430d851c546123174fd271df65e2a4029b7bea48398b0934bc879b5",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "multi": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          3,
+          4
+        ],
+        [
+          18,
+          19
+        ]
+      ],
+      "selection": [
+        [
+          3,
+          4
+        ],
+        [
+          18,
+          19
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex 8408f76..a7df66c 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,7 +1,7 @@\n-﻿基线\r\n-旧甲\r\n+﻿索引\r\n+新甲\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex a7df66c..19ed323 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n 新尾\r\n 锚点\r\n",
+      "indexSha256": "8ef82453d4eb54fc9a8c21ca88e2a8c5a6caec4e1dd16166c5402ecba4fd236a",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "split": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          3,
+          4
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "selection": [
+        [
+          3,
+          4
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n新甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/split.txt b/split.txt\nindex 8408f76..3afecb3 100644\n--- a/split.txt\n+++ b/split.txt\n@@ -1,5 +1,5 @@\n-﻿基线\r\n-旧甲\r\n+﻿索引\r\n+新甲\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n",
+      "remaining": "diff --git a/split.txt b/split.txt\nindex 3afecb3..19ed323 100644\n--- a/split.txt\n+++ b/split.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 新甲\r\n-旧乙\r\n-旧丙\r\n+中😀é\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "5ab1c445ae2e4467a1bbcb81f9cc35be8fc8860c8935c11b84e10c8edcf048d3",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "empty": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          7,
+          7
+        ]
+      ],
+      "selection": [
+        [
+          7,
+          7
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/empty.txt b/empty.txt\nindex 8408f76..3c7ee7e 100644\n--- a/empty.txt\n+++ b/empty.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/empty.txt b/empty.txt\nindex 3c7ee7e..19ed323 100644\n--- a/empty.txt\n+++ b/empty.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "none": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          16,
+          16
+        ]
+      ],
+      "selection": [
+        [
+          16,
+          16
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/none.txt b/none.txt\nindex 8408f76..d3492b2 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -1,4 +1,4 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n 旧乙\r\n 旧丙\r\n",
+      "remaining": "diff --git a/none.txt b/none.txt\nindex d3492b2..19ed323 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n-旧乙\r\n-旧丙\r\n+新甲\r\n+中😀é\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "insert": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          10,
+          11
+        ]
+      ],
+      "selection": [
+        [
+          10,
+          11
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n旧甲\n插A\n插B\n插C\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n插B\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/insert.txt b/insert.txt\nindex 8408f76..3311f05 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,5 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n+插B\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n",
+      "remaining": "diff --git a/insert.txt b/insert.txt\nindex 3311f05..7ae0e69 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,8 +1,10 @@\n ﻿索引\r\n 旧甲\r\n+插A\r\n 插B\r\n+插C\r\n 旧乙\r\n 旧丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "88ec8566d746091001c5b521d067ca757c8328f23ab348734756b0b0e31c4239",
+      "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6"
+    },
+    "remove": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          6,
+          7
+        ]
+      ],
+      "selection": [
+        [
+          6,
+          7
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/remove.txt b/remove.txt\nindex 8408f76..9f279ec 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -1,7 +1,5 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n-旧丙\r\n 间隔\r\n 旧尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/remove.txt b/remove.txt\nindex 9f279ec..ddbd08b 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -1,5 +1,5 @@\n ﻿索引\r\n 旧甲\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "28ac2b20a9f7358ad953b439f21c756591d8e4ad1dc3701a6068e2c312cb5749",
+      "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1"
+    },
+    "unequal": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          6,
+          7
+        ]
+      ],
+      "selection": [
+        [
+          6,
+          7
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n短A\n短B\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n短B\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/unequal.txt b/unequal.txt\nindex 8408f76..1d736ed 100644\n--- a/unequal.txt\n+++ b/unequal.txt\n@@ -1,7 +1,5 @@\n-﻿基线\r\n-旧甲\r\n-旧乙\r\n-旧丙\r\n+﻿索引\r\n+短B\r\n 间隔\r\n 旧尾\r\n 锚点\r\n",
+      "remaining": "diff --git a/unequal.txt b/unequal.txt\nindex 1d736ed..0cad170 100644\n--- a/unequal.txt\n+++ b/unequal.txt\n@@ -1,5 +1,6 @@\n ﻿索引\r\n+短A\r\n 短B\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "f5ea058efc4b9e79238097338f69d9e414f78e9535a8edc1c41633143b5d45dc",
+      "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369"
+    },
+    "dirty": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          7,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          7,
+          9
+        ]
+      ],
+      "dirty": true,
+      "text": "索引\n旧甲\n中😀é\n旧丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/dirty.txt b/dirty.txt\nindex 8408f76..3c7ee7e 100644\n--- a/dirty.txt\n+++ b/dirty.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/dirty.txt b/dirty.txt\nindex 3c7ee7e..213b1d2 100644\n--- a/dirty.txt\n+++ b/dirty.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n 旧甲\r\n-中😀é\r\n+旧乙\r\n 旧丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc"
+    },
+    "diff": {
+      "command": "git.stageSelectedRanges",
+      "before": [
+        [
+          7,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          7,
+          9
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/diff.txt b/diff.txt\nindex 8408f76..3c7ee7e 100644\n--- a/diff.txt\n+++ b/diff.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/diff.txt b/diff.txt\nindex 3c7ee7e..19ed323 100644\n--- a/diff.txt\n+++ b/diff.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "toolbar": {
+      "command": "git.diff.stageSelection",
+      "before": [
+        [
+          7,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          7,
+          9
+        ]
+      ],
+      "dirty": false,
+      "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/toolbar.txt b/toolbar.txt\nindex 8408f76..3c7ee7e 100644\n--- a/toolbar.txt\n+++ b/toolbar.txt\n@@ -1,6 +1,6 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n-旧乙\r\n+中😀é\r\n 旧丙\r\n 间隔\r\n 旧尾\r\n",
+      "remaining": "diff --git a/toolbar.txt b/toolbar.txt\nindex 3c7ee7e..19ed323 100644\n--- a/toolbar.txt\n+++ b/toolbar.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n+新甲\r\n 中😀é\r\n-旧丙\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "9199cfa792bca02fd30e281adb3fb3f666d0b1a8d25bc246618b744dffda3d7c",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    },
+    "stale": {
+      "command": "git.diff.stageSelection",
+      "before": [
+        [
+          7,
+          9
+        ]
+      ],
+      "selection": [
+        [
+          8,
+          8
+        ]
+      ],
+      "dirty": true,
+      "text": "索引\n新甲\n改后\n新丙\n间隔\n新尾\n锚点\n",
+      "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+      "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+      "cached": "diff --git a/stale.txt b/stale.txt\nindex 8408f76..d3492b2 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -1,4 +1,4 @@\n-﻿基线\r\n+﻿索引\r\n 旧甲\r\n 旧乙\r\n 旧丙\r\n",
+      "remaining": "diff --git a/stale.txt b/stale.txt\nindex d3492b2..19ed323 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -1,7 +1,7 @@\n ﻿索引\r\n-旧甲\r\n-旧乙\r\n-旧丙\r\n+新甲\r\n+中😀é\r\n+新丙\r\n 间隔\r\n-旧尾\r\n+新尾\r\n 锚点\r\n",
+      "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923",
+      "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb"
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-lines",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 33764,
+    "platform": "windows",
+    "captured_at": "2026-12-21 14:36:53 UTC",
+    "samples": [
+      {
+        "t": 3.3e-06,
+        "total_private": 1323008,
+        "total_working_set": 4960256,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0014835,
+        "total_private": 221827072,
+        "total_working_set": 149876736,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023748,
+        "total_private": 242933760,
+        "total_working_set": 161599488,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0031457,
+        "total_private": 243064832,
+        "total_working_set": 161738752,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0045418,
+        "total_private": 243064832,
+        "total_working_set": 161738752,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0053316,
+        "total_private": 231374848,
+        "total_working_set": 161738752,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0064318,
+        "total_private": 230318080,
+        "total_working_set": 161730560,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0070457,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 8.009045,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0112028,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0125288,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0132329,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0151694,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0165401,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0174978,
+        "total_private": 228200448,
+        "total_working_set": 161697792,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0183831,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0190642,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0212845,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 18.022178,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0231487,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0247102,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0260248,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0270624,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0296144,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0302943,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 25.032366,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 26.033228,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0342477,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0352982,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0361554,
+        "total_private": 228200448,
+        "total_working_set": 161710080,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 33764,
+        "ppid": 3748,
+        "name": "alula_app.exe",
+        "working_set": 161714176,
+        "private": 228200448,
+        "peak_private": 246517760,
+        "pss": 228200448
+      }
+    ],
+    "summary": {
+      "peak_private": 243064832,
+      "stable_private": 228200448,
+      "final_private": 228200448,
+      "final_working_set": 161710080
+    }
+  }
+}
