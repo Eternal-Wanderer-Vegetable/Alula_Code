@@ -219,13 +219,14 @@ class GitCli {
     required int? allowedExitCode,
   }) async {
     final commands = _commands ??= AlulaGitRunner(AlulaCore.load());
+    final verb = args.first == '--literal-pathspecs' ? args[1] : args.first;
     final result = await commands.execute(executable, root, args,
         binaryOutput: binaryOutput,
         retryStamp: retryStamp,
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: const {'commit', 'reset', 'add'}.contains(args.first)
+            seconds: const {'commit', 'reset', 'add'}.contains(verb)
                 ? 120
                 : 15));
     operation?.complete(result.exitCode,
@@ -464,13 +465,17 @@ class GitCli {
   /// 暂存文件（paths 为相对仓库根路径）。
   Future<void> stage(List<String> paths, {String? retryStamp}) async {
     if (paths.isEmpty) return;
-    await _git(['add', '--', ...paths], retryStamp: retryStamp);
+    await _git(['--literal-pathspecs', 'add', '--', ...paths],
+        retryStamp: retryStamp);
   }
 
   /// 取消暂存。
   Future<void> unstage(List<String> paths, {String? retryStamp}) async {
     if (paths.isEmpty) return;
-    await _git(['reset', '-q', 'HEAD', '--', ...paths], retryStamp: retryStamp);
+    // Path-limited reset uses the empty tree on an unborn branch. Unlike
+    // rm --cached it also handles an added file edited again after staging.
+    await _git(['--literal-pathspecs', 'reset', '-q', 'HEAD', '--', ...paths],
+        retryStamp: retryStamp);
   }
 
   /// 提交暂存内容；成功返回提交摘要首行，失败抛 GitError（如缺 user.email）。

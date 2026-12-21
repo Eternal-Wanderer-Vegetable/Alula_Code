@@ -1,0 +1,467 @@
+{
+  "issue": 624,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOssActionRows": {
+    "empty": [
+      {
+        "label": "-中 😀 [ab].txt, Untracked",
+        "actions": [
+          "Open File",
+          "Discard Changes",
+          "Stage Changes"
+        ]
+      }
+    ],
+    "am": [
+      {
+        "label": "-中 😀 [ab].txt, Index Added",
+        "actions": [
+          "Open File",
+          "Unstage Changes"
+        ]
+      },
+      {
+        "label": "-中 😀 [ab].txt, Modified",
+        "actions": [
+          "Open File",
+          "Discard Changes",
+          "Stage Changes"
+        ]
+      }
+    ],
+    "mm": [
+      {
+        "label": "-中 😀 [ab].txt, Index Modified",
+        "actions": [
+          "Open File",
+          "Unstage Changes"
+        ]
+      },
+      {
+        "label": "-中 😀 [ab].txt, Modified",
+        "actions": [
+          "Open File",
+          "Discard Changes",
+          "Stage Changes"
+        ]
+      }
+    ],
+    "removed": [
+      {
+        "label": "-中 😀 [ab].txt, Index Deleted",
+        "actions": [
+          "Open File",
+          "Unstage Changes"
+        ]
+      }
+    ]
+  },
+  "codeOss": {
+    "empty": {
+      "index": null,
+      "neighbor": null,
+      "disk": "﻿base 👩‍💻 é\r\n",
+      "xy": "?? -中 😀 [ab].txt\u0000?? -中 😀 a.txt\u0000"
+    },
+    "added": {
+      "index": "﻿base 👩‍💻 é\r\n",
+      "neighbor": "﻿base 👩‍💻 é\r\n",
+      "disk": "﻿base 👩‍💻 é\r\n",
+      "xy": "A  -中 😀 [ab].txt\u0000A  -中 😀 a.txt\u0000"
+    },
+    "am": {
+      "index": "﻿base 👩‍💻 é\r\n",
+      "neighbor": "﻿base 👩‍💻 é\r\n",
+      "disk": "﻿am 👩‍💻 é\r\n",
+      "xy": "AM -中 😀 [ab].txt\u0000A  -中 😀 a.txt\u0000"
+    },
+    "afterAm": {
+      "index": "﻿base 👩‍💻 é\r\n",
+      "neighbor": "﻿base 👩‍💻 é\r\n",
+      "disk": "﻿am 👩‍💻 é\r\n",
+      "xy": "AM -中 😀 [ab].txt\u0000A  -中 😀 a.txt\u0000"
+    },
+    "modified": {
+      "index": "﻿base 👩‍💻 é\r\n",
+      "neighbor": "﻿base 👩‍💻 é\r\n",
+      "disk": "staged\r\n",
+      "xy": " M -中 😀 [ab].txt\u0000 M -中 😀 a.txt\u0000"
+    },
+    "staged": {
+      "index": "staged\r\n",
+      "neighbor": "neighbor\r\n",
+      "disk": "staged\r\n",
+      "xy": "M  -中 😀 [ab].txt\u0000M  -中 😀 a.txt\u0000"
+    },
+    "mm": {
+      "index": "staged\r\n",
+      "neighbor": "neighbor\r\n",
+      "disk": "﻿mm 👩‍💻 é\r\n",
+      "xy": "MM -中 😀 [ab].txt\u0000M  -中 😀 a.txt\u0000"
+    },
+    "restored": {
+      "index": "﻿base 👩‍💻 é\r\n",
+      "neighbor": "﻿base 👩‍💻 é\r\n",
+      "disk": "﻿mm 👩‍💻 é\r\n",
+      "xy": " M -中 😀 [ab].txt\u0000 M -中 😀 a.txt\u0000"
+    },
+    "deleted": {
+      "index": "﻿base 👩‍💻 é\r\n",
+      "neighbor": "﻿base 👩‍💻 é\r\n",
+      "disk": null,
+      "xy": " D -中 😀 [ab].txt\u0000 M -中 😀 a.txt\u0000"
+    },
+    "removed": {
+      "index": "",
+      "neighbor": "neighbor\r\n",
+      "disk": null,
+      "xy": "D  -中 😀 [ab].txt\u0000M  -中 😀 a.txt\u0000"
+    },
+    "end": {
+      "index": "﻿base 👩‍💻 é\r\n",
+      "neighbor": "﻿base 👩‍💻 é\r\n",
+      "disk": null,
+      "xy": " D -中 😀 [ab].txt\u0000 M -中 😀 a.txt\u0000"
+    }
+  },
+  "alulaReleaseWorkbenchBase64": {
+    "empty": {
+      "branch": "main",
+      "xy": "??",
+      "disk": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "neighbor": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "blob": null,
+      "other": null,
+      "rows": [
+        "w"
+      ]
+    },
+    "added": {
+      "branch": "main",
+      "xy": "A ",
+      "disk": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "neighbor": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "blob": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "other": null,
+      "rows": [
+        "s"
+      ]
+    },
+    "am": {
+      "branch": "main",
+      "xy": "AM",
+      "disk": "77u/YW0g8J+RqeKAjfCfkrsgZcyBDQo=",
+      "neighbor": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "blob": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "other": null,
+      "rows": [
+        "s",
+        "w"
+      ]
+    },
+    "afterAm": {
+      "branch": "main",
+      "xy": "??",
+      "disk": "77u/YW0g8J+RqeKAjfCfkrsgZcyBDQo=",
+      "neighbor": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "blob": null,
+      "other": null,
+      "rows": [
+        "w"
+      ]
+    },
+    "modified": {
+      "branch": "main",
+      "xy": " M",
+      "disk": "c3RhZ2VkDQo=",
+      "neighbor": "bmVpZ2hib3INCg==",
+      "blob": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "other": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "rows": [
+        "w"
+      ]
+    },
+    "staged": {
+      "branch": "main",
+      "xy": "M ",
+      "disk": "c3RhZ2VkDQo=",
+      "neighbor": "bmVpZ2hib3INCg==",
+      "blob": "c3RhZ2VkDQo=",
+      "other": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "rows": [
+        "s"
+      ]
+    },
+    "mm": {
+      "branch": "main",
+      "xy": "MM",
+      "disk": "77u/bW0g8J+RqeKAjfCfkrsgZcyBDQo=",
+      "neighbor": "bmVpZ2hib3INCg==",
+      "blob": "c3RhZ2VkDQo=",
+      "other": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "rows": [
+        "s",
+        "w"
+      ]
+    },
+    "restored": {
+      "branch": "main",
+      "xy": " M",
+      "disk": "77u/bW0g8J+RqeKAjfCfkrsgZcyBDQo=",
+      "neighbor": "bmVpZ2hib3INCg==",
+      "blob": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "other": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "rows": [
+        "w"
+      ]
+    },
+    "deleted": {
+      "branch": "main",
+      "xy": " D",
+      "disk": null,
+      "neighbor": "bmVpZ2hib3INCg==",
+      "blob": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "other": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "rows": [
+        "w"
+      ]
+    },
+    "removed": {
+      "branch": "main",
+      "xy": "D ",
+      "disk": null,
+      "neighbor": "bmVpZ2hib3INCg==",
+      "blob": null,
+      "other": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "rows": [
+        "s"
+      ]
+    },
+    "end": {
+      "branch": "main",
+      "xy": " D",
+      "disk": null,
+      "neighbor": "bmVpZ2hib3INCg==",
+      "blob": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "other": "77u/YmFzZSDwn5Gp4oCN8J+SuyBlzIENCg==",
+      "rows": [
+        "w"
+      ]
+    }
+  },
+  "sha256": {
+    "localPng": {
+      "alula-git-file-am.png": "eba7186f2b388e500d2fd38f05f2db997b0af031ad0f3d46e86b62306620f921",
+      "alula-git-file-afterAm.png": "8dd7bb8e5a8a7dc189c2bc234713c5537989d45d5744e918f6e2ebd1bdca1747",
+      "alula-git-file-mm.png": "66d24b0454bdfd0ea8b2319c9e0c5eaaf26da8173aaac52f99da64e7e4a195d8",
+      "alula-git-file-end.png": "72e397a6c3da1f1368729343a3195b93348b5ee62062496766fc017dd687e91a"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "CE2A963A13E3FA229911D46C865E1EB2400950B8FC4C23A17F17F2634E35D5DA",
+        "File": "app.so"
+      },
+      {
+        "Hash": "EBD32192E17CA59D4F2AA2453886A36BEB60B03A22E80EC17B228294C5169F0C",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "6be787b0c129b360d5669e873404df057ebf744902ede1ba222e015040ef7b97"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-21 03:56:28 UTC",
+    "samples": [
+      {
+        "t": 3.1e-06,
+        "total_private": 385024,
+        "total_working_set": 2580480,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0013498,
+        "total_private": 244846592,
+        "total_working_set": 167833600,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023126,
+        "total_private": 244846592,
+        "total_working_set": 167833600,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0030826,
+        "total_private": 244846592,
+        "total_working_set": 167833600,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044278,
+        "total_private": 233340928,
+        "total_working_set": 167833600,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0050646,
+        "total_private": 233340928,
+        "total_working_set": 167833600,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0061698,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0072795,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0081974,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0092254,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0101102,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0113057,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0124557,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0130887,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0145012,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0153039,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0163994,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0174852,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0184902,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192187,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0202603,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0213943,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0221434,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0234298,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0243676,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0254531,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0261151,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0272568,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0282962,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      },
+      {
+        "t": 29.029288,
+        "total_private": 230166528,
+        "total_working_set": 167792640,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 244846592,
+      "stable_private": 230166528,
+      "final_private": 230166528,
+      "final_working_set": 167792640
+    }
+  }
+}

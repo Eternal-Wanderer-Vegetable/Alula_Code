@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · SCM 单文件暂存和取消暂存（#624）
+
+- #623 的 [PR #723](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/723) 在 316d6264 上 19 项检查通过，合入 6c1a6870，issue 已关闭。
+- #624 在单仓写入期间复核 HEAD、分组、路径和状态，拦截目录替换和旧控件。对注入的 Git 执行器也使用字面路径。保留单路径 reset 对空仓和部分暂存的恢复行为。
+- [固定版和 Windows Release 复测](docs/diagnostics/2026-12-21-p09/parity-git-03-file.md) 记录索引 blob、工作树字节、同名双组和邻近文件。普通入口空窗稳态 219.5 MiB。
+- 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 与 `bash init.sh` 全部通过。Rust 299 通过、31 忽略，Clippy 零告警。Flutter 分七批覆盖 540 个文件，3,417 通过、13 跳过。
+- 下一步在 #624 合并且关闭后继续 #625。P06 与 #710 保留原状态。
+
 ### P09 / feat-031 · SCM 打开文件和定位（#623）
 
 - #622 的 [PR #722](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/722) 在 6ae643c8 上 19 项检查通过，合入 ef14a8b5，issue 已关闭。

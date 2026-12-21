@@ -80,10 +80,42 @@ fn relative(name: &str) -> Option<&Path> {
     Some(path)
 }
 
+// A literal Git pathspec still recurses into a directory. Recheck as
+// close to spawn as possible, independently of whether a retry is available.
+pub(crate) fn single_file(root: &Path, name: &str) -> bool {
+    let Some(path) = relative(name) else {
+        return false;
+    };
+    if !root
+        .join(".git")
+        .symlink_metadata()
+        .is_ok_and(|m| m.is_dir() || m.is_file())
+    {
+        return false;
+    }
+    let mut current = root.to_path_buf();
+    let mut parts = path.components().peekable();
+    while let Some(part) = parts.next() {
+        current.push(part);
+        match current.symlink_metadata() {
+            // The file and even its parent directory may have been deleted.
+            Err(e) => return e.kind() == ErrorKind::NotFound,
+            Ok(meta) if parts.peek().is_none() => return meta.is_file() || meta.is_symlink(),
+            Ok(meta) if !meta.is_dir() => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
 /// Only the exact single-file commands and ordinary staged commit produced
 /// by SCM can be retried. Unsupported layouts keep the read-only recovery.
 pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<String> {
-    let target = match request.args.as_slice() {
+    let args = match request.args.as_slice() {
+        [flag, rest @ ..] if flag == "--literal-pathspecs" => rest,
+        args => args,
+    };
+    let target = match args {
         [op, sep, path] if op == "add" && sep == "--" => Some(relative(path)?),
         [op, q, head, sep, path] if op == "reset" && q == "-q" && head == "HEAD" && sep == "--" => {
             Some(relative(path)?)
@@ -189,6 +221,22 @@ pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<Stri
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn exact_path_rejects_directories_and_parent_repository_fallback() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        assert!(!single_file(root, "missing"));
+        fs::create_dir(root.join(".git")).unwrap();
+        assert!(single_file(root, "missing/file"));
+        fs::create_dir(root.join("original")).unwrap();
+        fs::write(root.join("original/other"), "neighbor").unwrap();
+        assert!(!single_file(root, "original"));
+        assert!(single_file(root, "original/other"));
+        assert!(!single_file(root, "original/other/sub"));
+        assert!(!single_file(root, "../outside"));
+        assert!(!single_file(root, "."));
+    }
 
     #[test]
     fn receipt_binds_worktree_ref_index_path_bytes_and_operation() {
