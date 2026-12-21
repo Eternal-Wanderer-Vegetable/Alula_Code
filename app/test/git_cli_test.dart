@@ -94,7 +94,8 @@ void main() {
 
   test('diff/log 转发', () async {
     final fake = FakeRunner((exe, args) {
-      if (args.first == 'diff') return ok('diff --git a/a.txt\n+line\n');
+      if (args.contains('--numstat')) return ok('1\t0\ta.txt\u0000');
+      if (args.contains('diff')) return ok('diff --git a/a.txt\n+line\n');
       if (args.first == 'log') return ok('abc123 first\ndef456 second\n');
       return ok('');
     });
@@ -102,7 +103,8 @@ void main() {
     final d = await git.diff(path: 'a.txt', staged: true);
     expect(d, contains('+line'));
     expect(fake.calls.last.$2,
-        ['diff', '--no-color', '--cached', '--', 'a.txt']);
+        ['--literal-pathspecs', 'diff', '--no-color', '--no-ext-diff',
+         '--no-textconv', '--cached', '--', 'a.txt']);
 
     final log = await git.log(limit: 2);
     expect(log, ['abc123 first', 'def456 second']);

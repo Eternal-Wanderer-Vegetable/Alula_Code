@@ -116,8 +116,10 @@ class _IndexRows {
         live.x == e.x &&
         live.y == e.y &&
         live.origPath == e.origPath &&
-        !directories.contains(e.path) &&
-        !_parents(e.path).any(paths.contains);
+        e.pathsForSide(staged: target.group == GitChangeGroup.staged).every(
+            (path) =>
+                !directories.contains(path) &&
+                !_parents(path).any(paths.contains));
   }
 }
 
@@ -151,7 +153,7 @@ Future<List<GitBatchFailure>> applyGitBatch({
         throw GitError('请单独核对冲突内容或删除选择');
       }
       if (target.group == GitChangeGroup.staged) {
-        await git.unstage([e.path]);
+        await git.unstage(e.pathsForSide(staged: true));
       } else {
         final type = await FileSystemEntity.type(p.join(git.root, e.path),
             followLinks: false);
@@ -159,7 +161,7 @@ Future<List<GitBatchFailure>> applyGitBatch({
           throw GitError('文件已移走或重新出现');
         }
         if (!current()) break;
-        await git.stage([e.path]);
+        await git.stage(e.pathsForSide(staged: false));
       }
     } catch (error) {
       failures.add((target: target, error: error));

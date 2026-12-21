@@ -84,6 +84,18 @@ class GitStatusEntry {
   bool get hasUnstagedChanges =>
       !isConflict && const {'M', 'D', 'A', 'R', 'T', 'C'}.contains(y);
 
+  // An index rename and a subsequent worktree edit are independent.
+  // The old name is no longer in the index for RM. Copies never remove it.
+  List<String> pathsForSide({required bool staged}) {
+    if ((staged ? x : y) != 'R') return [path];
+    final old = origPath;
+    if (old == null || old.isEmpty || old == path) {
+      throw GitError('重命名路径已变化，请刷新后重新操作。');
+    }
+    // Preserve case even on a case-insensitive worktree.
+    return [old, path];
+  }
+
   /// 展示状态码（未跟踪显示 ??）。
   String get code => isUntracked ? '??' : (x.trim() + y.trim());
 }
@@ -337,7 +349,9 @@ class GitCli {
   /// Keep the porcelain v1 -z parser shared with search and the redacted
   /// Output preview. Retry once if checkout moved HEAD during the read.
   Future<GitStatusData> readStatus(
-      {bool hideUntracked = false, bool includeIgnored = false}) async {
+      {bool hideUntracked = false,
+      bool includeIgnored = false,
+      num similarityThreshold = 50}) async {
     final metadata = await _linkedMetadata();
     for (var attempt = 0; attempt < 2; attempt++) {
       final branch = await currentBranch();
@@ -346,6 +360,7 @@ class GitCli {
       final entries = await status(
           expandUntracked: !hideUntracked,
           hideUntracked: hideUntracked,
+          similarityThreshold: similarityThreshold,
           onBranch: (field) => header = field);
       final gitDir = metadata.firstOrNull ?? p.join(root, '.git');
       final remotes = await _git(['remote']);
@@ -402,6 +417,7 @@ class GitCli {
   /// SCM chooses all/none per root. Other callers keep their own policy.
   Future<List<GitStatusEntry>> status(
       {bool expandUntracked = false,
+      num similarityThreshold = 50,
       bool hideUntracked = false,
       void Function(String)? onBranch}) async {
     final r = await _git([
@@ -410,6 +426,7 @@ class GitCli {
       '--porcelain',
       '-z',
       if (onBranch != null) ...['--branch', '--ahead-behind'],
+      ..._renameOptions(similarityThreshold),
       if (hideUntracked)
         '--untracked-files=no'
       else if (expandUntracked)
@@ -489,13 +506,36 @@ class GitCli {
     return out.split('\n').first;
   }
 
-  /// diff 文本：默认工作区未暂存变更；[staged] 取暂存区；[path] 限定文件。
-  Future<String> diff({String? path, bool staged = false}) async {
-    final args = <String>['diff', '--no-color'];
-    if (staged) args.add('--cached');
-    if (path != null) args.addAll(['--', path]);
-    final r = await _git(args);
-    return r.stdout as String;
+  // Let Git honor status.renames at the default threshold, as upstream does.
+  List<String> _renameOptions(num value) => [
+        if (value > 0 && value <= 100 && value != 50) '--find-renames=$value%',
+      ];
+
+  static const binaryDiff = '二进制文件 · 仅支持整文件操作';
+
+  /// Read only the selected side. Ask Git to classify binary content using
+  /// attributes and both blobs, including a replacement with zero bytes.
+  Future<String> diff(
+      {String? path,
+      bool staged = false,
+      GitStatusEntry? resource,
+      num similarityThreshold = 50}) async {
+    final paths =
+        resource?.pathsForSide(staged: staged) ?? [if (path != null) path];
+    final args = [
+      '--literal-pathspecs',
+      'diff',
+      '--no-color',
+      '--no-ext-diff',
+      '--no-textconv',
+      if (staged) '--cached',
+      ..._renameOptions(similarityThreshold),
+    ];
+    if (paths.isEmpty) return (await _git(args)).stdout as String;
+    final scope = ['--', ...paths];
+    final stats = await _git([...args, '--numstat', '-z', ...scope]);
+    if ((stats.stdout as String).startsWith('-\t-\t')) return binaryDiff;
+    return (await _git([...args, ...scope])).stdout as String;
   }
 
   /// 提交历史（oneline，最新在前）。

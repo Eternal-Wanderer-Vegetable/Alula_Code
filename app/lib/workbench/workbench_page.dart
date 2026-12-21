@@ -46272,6 +46272,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         settings.forResource(localFileUri(root)).getValue('git.untrackedChanges'));
   }
 
+  num _gitSimilarity(String root, [WorkspaceConfiguration? configuration]) {
+    final version = _gitInstallation?.version?.split('.');
+    if (version == null || version.length < 2) return 50;
+    final major = int.tryParse(version[0]) ?? 0;
+    final minor = int.tryParse(version[1]) ?? 0;
+    if (major < 2 || major == 2 && minor < 18) return 50;
+    final settings = configuration ?? _currentExplorerSettings.configuration;
+    final value = settings.forResource(localFileUri(root)).getValue('git.similarityThreshold');
+    return value is num && value > 0 && value <= 100 ? value : 50;
+  }
+
   // Resource settings are explicit changes, even with automatic watching off.
   // Keep the existing list and repository owner while re-reading changed roots.
   Future<void> _refreshGitVisibility(List<String> roots) async {
@@ -46299,9 +46310,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         for (final root in _gitSelection.open) {
           final before = _gitUntracked(root, previous);
           final after = _gitUntracked(root);
-          if (before == after) continue;
+          final thresholdChanged = _gitSimilarity(root, previous) != _gitSimilarity(root);
+          if (before == after && !thresholdChanged) continue;
           if (root == _gitWorktreeRoot) _gitViewRevision++;
-          if (before == GitUntrackedMode.hidden || after == GitUntrackedMode.hidden) {
+          if (thresholdChanged || before == GitUntrackedMode.hidden || after == GitUntrackedMode.hidden) {
             changed.add(root);
           }
         }
@@ -46753,10 +46765,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       bool hidden() => _gitUntracked(root) == GitUntrackedMode.hidden;
       final hide = hidden();
-      final data = await reader.readStatus(hideUntracked: hide, includeIgnored: true);
-      if (hide == hidden()) return data;
+      final threshold = _gitSimilarity(root);
+      final data = await reader.readStatus(hideUntracked: hide, includeIgnored: true,
+          similarityThreshold: threshold);
+      if (hide == hidden() && threshold == _gitSimilarity(root)) return data;
       // A settings reload may have arrived while initial discovery was pending.
-      return await reader.readStatus(hideUntracked: hidden(), includeIgnored: true);
+      return await reader.readStatus(hideUntracked: hidden(), includeIgnored: true,
+          similarityThreshold: _gitSimilarity(root));
     } finally {
       commands.close();
     }
@@ -46975,7 +46990,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // Resolve one side only. A staged deletion and an untracked replacement
   // can be two different porcelain records with exactly the same path.
-  Future<void> _checkGitFile(GitCli git, String path, _GitWrite action) async {
+  Future<List<String>> _checkGitFile(GitCli git, String path, _GitWrite action) async {
     final snapshot = _gitSnapshot;
     final mode = _gitUntracked(git.root);
     GitStatusEntry? target(List<GitStatusEntry> entries) {
@@ -46997,11 +47012,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // Even literal pathspecs include descendants in the index or HEAD.
     if (status.head != snapshot.head || status.branch != snapshot.branch ||
         before == null || now == null || now.x != before.x || now.y != before.y ||
-        now.origPath != before.origPath ||
-        status.entries.any((e) =>
-            e.path.startsWith('$path/') || path.startsWith('${e.path}/'))) {
+        now.origPath != before.origPath) {
       throw GitError('文件状态已变化，请核对后重新操作。');
     }
+    final paths = now.pathsForSide(staged: action == _GitWrite.unstage);
+    for (final name in paths) {
+      if (status.entries.any((e) =>
+          e.path.startsWith('$name/') || name.startsWith('${e.path}/'))) {
+        throw GitError('文件与目录路径冲突，请核对后重新操作。');
+      }
+    }
+    return paths;
   }
 
   // A write only retires controls in its own repository. Keep the lock
@@ -47016,16 +47037,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(git, _git) && _gitSelection.active == git.root;
     if (!current() || !_gitWrites.add(git.root)) return;
     try {
+      var paths = [if (path != null) path];
       if (path != null && retryStamp == null) {
         final revision = _gitViewRevision;
-        await _checkGitFile(git, path, action);
+        paths = await _checkGitFile(git, path, action);
         if (!current() || !_gitReady || !_gitViewCurrent(revision)) return;
       }
       switch (action) {
         case _GitWrite.stage:
-          await git.stage([path!], retryStamp: retryStamp);
+          await git.stage(paths, retryStamp: retryStamp);
         case _GitWrite.unstage:
-          await git.unstage([path!], retryStamp: retryStamp);
+          await git.unstage(paths, retryStamp: retryStamp);
         case _GitWrite.commit:
           final message = _commitMessage.text;
           if (message.trim().isEmpty) {
@@ -47318,7 +47340,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final generation = ++_gitDiffGeneration;
     final sourceFocus = FocusManager.instance.primaryFocus;
     try {
-      final d = await git.diff(path: e.path, staged: staged);
+      final d = await git.diff(resource: e, staged: staged,
+          similarityThreshold: _gitSimilarity(git.root));
       if (!mounted || generation != _gitDiffGeneration ||
           !identical(git, _git) || root != _workspaceRoot) {
         return;
@@ -59933,12 +59956,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
           const Divider(height: 1),
           Expanded(
-            child: GitDiffPatchView(
-              patch: _gitDiff,
-              navigationController: _gitDiffNavigation,
-              onNavigationAvailabilityChanged:
-                  _onGitDiffNavigationAvailabilityChanged,
-            ),
+            child: _gitDiff == GitCli.binaryDiff
+                ? const Center(child: Text(GitCli.binaryDiff,
+                    key: ValueKey('git-diff-binary')))
+                : GitDiffPatchView(
+                    patch: _gitDiff,
+                    navigationController: _gitDiffNavigation,
+                    onNavigationAvailabilityChanged:
+                        _onGitDiffNavigationAvailabilityChanged,
+                  ),
           ),
         ],
       ),
