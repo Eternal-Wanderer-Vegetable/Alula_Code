@@ -1,5 +1,6 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
+use crate::discard::Discard;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -142,7 +143,12 @@ pub fn execute_checked(
         .ok_or(Failure::Invalid)?;
     // Only known reads may be interrupted on refresh. New commands must
     // explicitly declare their policy here before they can be dispatched.
+    let discard = Discard::parse(args);
     let write = match name.as_str() {
+        "ls-files" if matches!(discard, Some(Discard::Inspect(_))) => false,
+        "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
+            true
+        }
         "rev-parse" | "status" | "log" | "cat-file" | "diff" => false,
         "remote" if args.as_slice() == ["remote"] => false,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
@@ -179,8 +185,26 @@ pub fn execute_checked(
                 .clamp(1, if write { 120_000 } else { 30_000 }),
         );
     let mut command = Command::new(&request.executable);
+    let staging = if let Some(Discard::Restore(path)) = &discard {
+        let temp = tempfile::tempdir_in(&request.root).map_err(|_| Failure::Unavailable)?;
+        let prefix = temp
+            .path()
+            .file_name()
+            .and_then(|s| s.to_str())
+            .ok_or(Failure::Invalid)?;
+        command.args([
+            "--literal-pathspecs",
+            "checkout-index",
+            &format!("--prefix={prefix}/"),
+            "--",
+            path,
+        ]);
+        Some(temp)
+    } else {
+        command.args(args);
+        None
+    };
     command
-        .args(args)
         .current_dir(&request.root)
         .env("GIT_TERMINAL_PROMPT", "0")
         .stdin(Stdio::null())
@@ -205,7 +229,13 @@ pub fn execute_checked(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if write_scm {
+    let stamp = if let Some(action) = &discard {
+        Some(
+            action
+                .receipt(&request, cancelled)
+                .ok_or(Failure::WriteChanged)?,
+        )
+    } else if write_scm {
         crate::write_guard::stamp(&request, cancelled)
     } else {
         None
@@ -285,6 +315,25 @@ pub fn execute_checked(
                 };
                 if overflow.load(Ordering::Acquire) {
                     return Err(failure(Failure::OutputLimit));
+                }
+                if let Some(action) = &discard {
+                    if result.exit_code == 0 {
+                        if let Some(temp) = staging.as_ref() {
+                            action.publish(
+                                &request,
+                                temp,
+                                expected.ok_or(Failure::Invalid)?,
+                                cancelled,
+                            )?;
+                        } else if action.regular_entry(&result.stdout)
+                            && stamp == action.receipt(&request, cancelled)
+                        {
+                            result.retry_stamp = stamp;
+                        } else {
+                            return Err(Failure::WriteChanged);
+                        }
+                    }
+                    return Ok(result);
                 }
                 if expected.is_none()
                     && stamp.is_some()

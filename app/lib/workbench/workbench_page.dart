@@ -116,6 +116,7 @@ import '../git/git_actions.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_index_batch.dart';
+import '../git/git_discard.dart';
 import '../git/git_hunk.dart';
 import '../git/git_selected_lines.dart';
 import '../git/git_index_selection_dialog.dart';
@@ -47355,7 +47356,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final before = _gitSnapshot;
     if (git == null || !_gitReady || before == null || before.root != git.root) return;
     final mode = _gitUntracked(git.root);
-    final selected = command == 'git.stage' || command == 'git.unstage';
+    final discard = command.startsWith('git.clean');
+    final selected = command == 'git.clean' || command == 'git.stage' || command == 'git.unstage';
     GitFileSelection? selection;
     if (selected) {
       selection = switch (argument) {
@@ -47384,7 +47386,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final targets = gitIndexTargets(command, before, mode, selection);
     if (targets.isEmpty) return;
-    if (selection != null && selection.targets.length == 1) {
+    if (!discard && selection != null && selection.targets.length == 1) {
       final path = targets.single.entry.path;
       if (command == 'git.stage') {
         await _gitStage(path);
@@ -47403,8 +47405,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       final live = await _gitStatuses.refresh(git.root);
       if (!current() || live == null) return;
-      failures.addAll(await applyGitBatch(git: git, targets: targets,
-          before: before, live: live, mode: mode, current: current));
+      if (discard) {
+        final result = await discardGitFiles(
+          git: git, targets: targets, before: before, live: live, current: current,
+          dirty: (path) {
+            final doc = _findOpenDocumentByPath(p.join(git.root, path));
+            return doc != null && (doc.isDirty || doc.doc.isDirty);
+          },
+          confirm: (dialog) async => await showDialog<bool>(
+            context: context, builder: (_) => dialog,
+          ) == true,
+        );
+        if (result == null) return;
+        failures.addAll(result);
+      } else {
+        failures.addAll(await applyGitBatch(git: git, targets: targets,
+            before: before, live: live, mode: mode, current: current));
+      }
       if (!current()) return;
       final after = await _gitStatuses.refresh(git.root);
       if (!current() || after == null) return;
@@ -47424,11 +47441,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _gitWrites.remove(git.root);
     }
     if (current() && failures.isNotEmpty) {
-      await _showGitBatchFailures(label, failures);
+      await _showGitBatchFailures(label, failures, discard: discard);
     }
   }
 
-  Future<void> _showGitBatchFailures(String label, List<GitBatchFailure> failures) async {
+  Future<void> _showGitBatchFailures(String label, List<GitBatchFailure> failures, {required bool discard}) async {
     final revision = _gitViewRevision;
     final available = {
       for (final entry in _gitEntries)
@@ -47444,7 +47461,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           itemBuilder: (context, index) {
             final (:target, :error) = failures[index];
             final path = target.entry.path;
-            final canRetry = available.contains((path, target.group));
+            final canRetry = !discard && available.contains((path, target.group));
             return ListTile(
               title: Text(path),
               subtitle: Text(_gitFailureText(error)),

@@ -575,6 +575,12 @@ class _GitChangesListState extends State<GitChangesList> {
                 key: ValueKey('scm-context-explorer'),
                 child: Text('在资源管理器中显示')),
           ],
+          if (_canDiscard(row))
+            PopupMenuItem(
+              value: 'discard',
+              key: const ValueKey('scm-context-discard'),
+              child: Text(multiple ? '放弃所选更改' : '放弃更改'),
+            ),
           if (row.staged)
             PopupMenuItem(
               value: 'unstage',
@@ -599,7 +605,10 @@ class _GitChangesListState extends State<GitChangesList> {
           candidate.entry.origPath == origin);
       if (current.length != 1) return;
       final target = current.single;
-      if (selected == 'open' || selected.startsWith('git.')) {
+      if (selected == 'discard' && _canDiscard(target)) {
+        _openMenuInvalidators.remove(invalidateTargetOnRefresh);
+        await widget.onIndexAction!('git.clean', selection);
+      } else if (selected == 'open' || selected.startsWith('git.')) {
         _focus.requestFocus();
         await Future<void>.value();
         if (!mounted || targetInvalidated) return;
@@ -821,6 +830,41 @@ class _GitChangesListState extends State<GitChangesList> {
     }
   }
 
+  bool _canDiscard(_GitRow row) =>
+      widget.onIndexAction != null &&
+      row.group == GitChangeGroup.workingTree &&
+      (row.folder || row.entry.hasUnstagedChanges);
+
+  Widget _discardButton(_GitRow row) => IconButton(
+      style:
+          IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+      key: ValueKey('git-discard-${row.item.path}'),
+      tooltip: '放弃更改',
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+      icon: const Icon(Icons.undo, size: 15),
+      onPressed: () =>
+          unawaited(widget.onIndexAction!('git.clean', _selection(row))));
+
+  Future<void> _folderDiscardMenu(_GitRow row, Offset point) async {
+    final run = widget.onIndexAction!;
+    final selection = _selection(row);
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
+    final chosen = await showMenu<bool>(
+        context: context,
+        position: RelativeRect.fromRect(
+            overlay.globalToLocal(point) & Size.zero,
+            Offset.zero & overlay.size),
+        items: const [
+          PopupMenuItem(
+              value: true,
+              key: ValueKey('scm-folder-discard'),
+              child: Text('放弃更改'))
+        ]);
+    if (mounted && chosen == true) await run('git.clean', selection);
+  }
+
   Widget _tile(_GitRow row) {
     final left = 14.0 + 10 * row.item.depth.clamp(0, 6);
     if (row.folder) {
@@ -831,6 +875,10 @@ class _GitChangesListState extends State<GitChangesList> {
         expanded: !folded,
         child: InkWell(
           key: ValueKey('git-folder-${row.group.rowKey}-${row.item.path}'),
+          onSecondaryTapDown: !_canDiscard(row)
+              ? null
+              : (details) =>
+                  unawaited(_folderDiscardMenu(row, details.globalPosition)),
           onFocusChange: (focused) {
             if (focused) _select(row, updateAnchor: false);
           },
@@ -857,6 +905,7 @@ class _GitChangesListState extends State<GitChangesList> {
                           style: const TextStyle(fontSize: 12),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis))),
+              if (_canDiscard(row)) _discardButton(row),
             ]),
           ),
         ),
@@ -928,9 +977,12 @@ class _GitChangesListState extends State<GitChangesList> {
               : Row(mainAxisSize: MainAxisSize.min, children: [
                   if (widget.onFileAction != null && widget.showInlineOpen)
                     IconButton(
+                      style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                       key: ValueKey(
                           'git-inline-${row.group.rowKey}-${entry.path}'),
-                      visualDensity: VisualDensity.compact,
+                      constraints:
+                          const BoxConstraints.tightFor(width: 24, height: 24),
                       padding: EdgeInsets.zero,
                       tooltip: widget.openDiffOnClick ? '打开文件' : '打开差异',
                       onPressed: () => unawaited(widget.openDiffOnClick
@@ -944,6 +996,7 @@ class _GitChangesListState extends State<GitChangesList> {
                           size: 15,
                           color: Colors.grey.shade400),
                     ),
+                  if (_canDiscard(row)) _discardButton(row),
                   Focus(
                     canRequestFocus: false,
                     onFocusChange: (focused) {
@@ -961,8 +1014,13 @@ class _GitChangesListState extends State<GitChangesList> {
                       return KeyEventResult.handled;
                     },
                     child: IconButton(
+                      style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                       key: ValueKey(
                           'git-action-${row.group.rowKey}-${entry.path}'),
+                      constraints:
+                          const BoxConstraints.tightFor(width: 24, height: 24),
+                      padding: EdgeInsets.zero,
                       tooltip: row.staged ? '取消暂存' : '暂存',
                       onPressed: () => unawaited(_runAction(row)),
                       icon: Icon(row.staged ? Icons.remove : Icons.add,
@@ -975,24 +1033,30 @@ class _GitChangesListState extends State<GitChangesList> {
     );
   }
 
-  Future<void> _groupMenu(Offset point, String command, String label) async {
+  Future<void> _groupMenu(
+      Offset point, String command, String label, String? discard) async {
     final run = widget.onIndexAction;
     if (run == null) return;
     final overlay =
         Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
     final local = overlay.globalToLocal(point);
-    final chosen = await showMenu<bool>(
+    final chosen = await showMenu<String>(
         context: context,
         position: RelativeRect.fromRect(
             local & Size.zero, Offset.zero & overlay.size),
         items: [
+          if (discard != null)
+            PopupMenuItem(
+                key: ValueKey('scm-group-$discard'),
+                value: discard,
+                child: const Text('放弃所有已跟踪的更改')),
           PopupMenuItem(
               key: ValueKey('scm-group-$command'),
-              value: true,
+              value: command,
               child: Text(label))
         ]);
     // The captured callback checks its original root and view revision.
-    if (mounted && chosen == true) await run(command, null);
+    if (mounted && chosen != null) await run(chosen, null);
   }
 
   @override
@@ -1044,11 +1108,17 @@ class _GitChangesListState extends State<GitChangesList> {
                   ),
               };
               final run = header.count == 0 ? null : widget.onIndexAction;
+              final discard = group == GitChangeGroup.workingTree &&
+                      widget.entries.any((e) => e.hasUnstagedChanges)
+                  ? (widget.untracked == GitUntrackedMode.mixed
+                      ? 'git.cleanAll'
+                      : 'git.cleanAllTracked')
+                  : null;
               return InkWell(
                   onSecondaryTapDown: run == null
                       ? null
-                      : (details) => unawaited(
-                          _groupMenu(details.globalPosition, command, label)),
+                      : (details) => unawaited(_groupMenu(
+                          details.globalPosition, command, label, discard)),
                   key: ValueKey('git-group-${group.headerKey}'),
                   onTap: () => _toggle(GitChangeView.key(group), header: group),
                   child: Padding(
@@ -1068,8 +1138,22 @@ class _GitChangesListState extends State<GitChangesList> {
                                   color: Colors.grey.shade400,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold))),
+                      if (run != null && discard != null)
+                        IconButton(
+                            style: IconButton.styleFrom(
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap),
+                            key: ValueKey('scm-inline-$discard'),
+                            tooltip: '放弃所有已跟踪的更改',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                                width: 24, height: 24),
+                            icon: const Icon(Icons.undo, size: 15),
+                            onPressed: () => unawaited(run(discard, null))),
                       if (run != null)
                         IconButton(
+                          style: IconButton.styleFrom(
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                           key: ValueKey('scm-inline-$command'),
                           tooltip: label,
                           padding: EdgeInsets.zero,
@@ -1086,6 +1170,9 @@ class _GitChangesListState extends State<GitChangesList> {
                           widget.onCollapseAll != null &&
                           header.count > 0)
                         IconButton(
+                            style: IconButton.styleFrom(
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap),
                             key: ValueKey('git-collapse-${group.rowKey}'),
                             tooltip: '全部折叠',
                             padding: EdgeInsets.zero,

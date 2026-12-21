@@ -10,6 +10,9 @@ import 'git_resource.dart';
 import 'git_status_store.dart';
 
 const gitIndexCommands = {
+  'git.clean': '放弃更改',
+  'git.cleanAll': '放弃所有更改',
+  'git.cleanAllTracked': '放弃所有已跟踪的更改',
   'git.stage': '暂存更改',
   'git.unstage': '取消暂存更改',
   'git.stageAll': '暂存所有更改',
@@ -23,7 +26,9 @@ const gitIndexCommands = {
 /// staged deletion can share its path with a separate untracked resource.
 List<GitFileTarget> gitIndexTargets(String command, GitStatusSnapshot snapshot,
     GitUntrackedMode mode, GitFileSelection? selection) {
-  final selected = command == 'git.stage' || command == 'git.unstage';
+  final selected = command == 'git.clean' ||
+      command == 'git.stage' ||
+      command == 'git.unstage';
   if (selected && (selection == null || selection.root != snapshot.root)) {
     return [];
   }
@@ -50,7 +55,11 @@ List<GitFileTarget> gitIndexTargets(String command, GitStatusSnapshot snapshot,
       'git.unstage' || 'git.unstageAll' => group == GitChangeGroup.staged,
       'git.stageAll' =>
         tracked || (mode == GitUntrackedMode.mixed && entry.isUntracked),
-      'git.stageAllTracked' => tracked,
+      'git.clean' ||
+      'git.cleanAll' ||
+      'git.cleanAllTracked' ||
+      'git.stageAllTracked' =>
+        tracked,
       'git.stageAllUntracked' => entry.isUntracked,
       'git.stageAllMerge' => group == GitChangeGroup.merge,
       _ => false,

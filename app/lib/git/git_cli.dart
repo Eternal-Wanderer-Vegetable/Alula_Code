@@ -180,6 +180,7 @@ class GitCli {
     List<String> args, {
     String? retryStamp,
     int? allowedExitCode,
+    void Function(String?)? onReceipt,
     bool binaryOutput = false,
     bool Function()? current,
   }) async {
@@ -217,6 +218,7 @@ class GitCli {
             diagnostic: diagnostic,
             retryStamp: receipt);
       }
+      onReceipt?.call(receipt);
       return result;
     } catch (error) {
       op?.failed(error);
@@ -240,7 +242,8 @@ class GitCli {
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: const {'commit', 'reset', 'add', 'apply'}.contains(verb)
+            seconds: const {'commit', 'reset', 'add', 'apply', 'checkout-index'}
+                    .contains(verb)
                 ? 120
                 : 15));
     operation?.complete(result.exitCode,
@@ -503,6 +506,23 @@ class GitCli {
       if (await file.exists()) await file.delete();
       await dir.delete();
     }
+  }
+
+  /// The runner binds the worktree bytes, index and branch to this path.
+  Future<String> inspectDiscard(String path, {required bool deleted}) async {
+    String? receipt;
+    await _git(['--literal-pathspecs', 'ls-files', '--stage', '-z', '--', path],
+        binaryOutput: true, onReceipt: (stamp) => receipt = stamp);
+    if (receipt?.startsWith(deleted ? 'missing:' : 'file:') != true) {
+      throw GitError('无法确认索引或磁盘文件状态，请刷新后重试。');
+    }
+    return receipt!;
+  }
+
+  Future<void> discardTracked(
+      String path, String receipt, bool Function() current) async {
+    await _git(['--literal-pathspecs', 'checkout-index', '--', path],
+        retryStamp: receipt, current: current);
   }
 
   /// 暂存文件（paths 为相对仓库根路径）。
