@@ -112,6 +112,7 @@ import '../git/git_change_view.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
+import '../git/git_actions.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_resource.dart';
@@ -46948,16 +46949,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _writeGit(_GitWrite.unstage, path: path);
   Future<void> _gitCommit() => _writeGit(_GitWrite.commit);
 
-  bool _gitWriting = false;
+  // A write only retires controls in its own repository. Keep the lock
+  // through the final refresh, even if the active repository changes.
+  final _gitWrites = <String>{};
 
   Future<void> _writeGit(_GitWrite action,
       {String? path, String? retryStamp}) async {
     final git = _git;
-    if (git == null || _gitWriting || !_gitReady) return;
+    if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
         identical(git, _git) && _gitSelection.active == git.root;
-    if (!current()) return;
-    _gitWriting = true;
+    if (!current() || !_gitWrites.add(git.root)) return;
     try {
       switch (action) {
         case _GitWrite.stage:
@@ -47003,7 +47005,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _notifyGitOperationFailure(git, target, error,
           retry: verified && retryStamp == null ? action : null, path: path);
     } finally {
-      _gitWriting = false;
+      _gitWrites.remove(git.root);
     }
   }
 
@@ -48679,6 +48681,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   listenable: Listenable.merge([_layout, _commandChord]),
                   builder: (context, _) => AlulaStatusBar(
                     keyboardFocus: _statusBarFocus,
+                    gitStatus: _gitReady ? _gitActionView((actions) => GitStatusItems(
+                      actions: actions,
+                      branchFocus: _statusBarFocus.entry(StatusBarEntry.gitBranch),
+                      syncFocus: _statusBarFocus.entry(StatusBarEntry.gitSync),
+                    )) : null,
                     onLeaveFocus: () {
                       final editor = _active;
                       if (editor != null) {
@@ -51212,6 +51219,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
+  GitActions? _currentGitActions() {
+    final snapshot = _gitSnapshot;
+    if (!_gitReady || snapshot == null || snapshot.root != _git?.root ||
+        snapshot.root != _gitSelection.active) {
+      return null;
+    }
+    final settings = _currentExplorerSettings.configuration.forResource(localFileUri(snapshot.root));
+    return GitActions(snapshot, (key) => settings.getValue(key), _gitOutput);
+  }
+
+  Widget _gitActionView(Widget Function(GitActions) builder) => ListenableBuilder(
+    listenable: _gitOutput,
+    builder: (context, _) {
+      final actions = _currentGitActions();
+      return actions == null ? const SizedBox.shrink() : builder(actions);
+    },
+  );
+
   Widget _buildGitChanges() {
     final owner = _git;
     final revision = _gitViewRevision;
@@ -51243,7 +51268,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 onPressed: _openGitRepository,
                 child: const Text('打开仓库'),
               ),
-            GitProgress(output: _gitOutput, compact: true),
+            if (_gitSelection.active case final String root)
+              GitProgress(output: _gitOutput, compact: true, root: root),
             if (_primaryGitEnabled)
               TextButton.icon(
                 key: const ValueKey('git-show-output'),
@@ -51268,8 +51294,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final view = _gitSelection.changes;
     final settings = _currentExplorerSettings.configuration.forResource(localFileUri(repository));
     final untracked = GitUntrackedMode.fromSetting(settings.getValue('git.untrackedChanges'));
-    final staged = _gitEntries.where((e) => e.hasStagedChanges).length;
-    final conflicts = _gitEntries.any((e) => e.isConflict);
     return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -51353,7 +51377,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               },
             ),
           ..._gitCandidateActions(),
-          GitProgress(output: _gitOutput, compact: true),
+          GitProgress(output: _gitOutput, compact: true, root: repository),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
             child: Column(
@@ -51376,21 +51400,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     contentPadding: EdgeInsets.all(8),
                   ),
                 ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    key: const ValueKey('commit-button'),
-                    onPressed: conflicts || staged == 0 ? null : () { if (live()) unawaited(_gitCommit()); },
-                    icon: const Icon(Icons.check, size: 14),
-                    label: Text(
-                        conflicts ? '提交前请解决冲突' : staged == 0 ? '没有暂存的更改' : '提交（$staged）'),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      textStyle: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ),
+                _gitActionView((actions) => GitActionButton(
+                  key: ValueKey(('git-actions', repository)),
+                  actions: actions,
+                  commit: () {
+                    // A menu route may have outlived the repository or settings.
+                    if (live() && _currentGitActions()?.canCommit == true) {
+                      unawaited(_gitCommit());
+                    }
+                  },
+                )),
                 if (_gitError != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),

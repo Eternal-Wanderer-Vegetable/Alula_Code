@@ -74,6 +74,7 @@ String gitDisplayName(String path) {
 }
 
 const _reads = {
+  'remote',
   'ls-files',
   'status',
   'symbolic-ref',
@@ -92,8 +93,10 @@ const _commands = {
   'fetch',
   'push',
   'pull',
+  'checkout',
+  'sync',
+  'publish',
   'clone',
-  'remote',
   '--version'
 };
 

@@ -136,6 +136,11 @@ pub fn stdout_preview(command: &str, bytes: &[u8]) -> Option<String> {
                 if field.is_empty() {
                     break;
                 }
+                // Porcelain -b emits the branch and upstream before paths.
+                // Neither belongs in diagnostics.
+                if statuses.is_empty() && field.starts_with(b"## ") {
+                    continue;
+                }
                 if field.len() < 4
                     || field[2] != b' '
                     || !field[..2].iter().all(|c| b" MADRCUT?!".contains(c))
@@ -242,7 +247,7 @@ mod tests {
 
     #[test]
     fn hook_payload_paths_and_binary_blobs_stay_private() {
-        let status = "R  token=CANARY\0旧名 👩‍💻\0?? 秘密.txt\0";
+        let status = "## CANARY...private/ref [ahead 1]\0R  token=CANARY\0旧名 👩‍💻\0?? 秘密.txt\0";
         assert_eq!(
             stdout_preview("status", status.as_bytes()).unwrap(),
             "R  [path] | ?? [path]"

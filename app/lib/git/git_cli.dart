@@ -96,7 +96,48 @@ typedef GitFileCommit = ({
   String subject,
 });
 
+/// Tracking information from the first NUL field of porcelain v1 -b.
+class GitBranchStatus {
+  const GitBranchStatus(
+      {this.upstream,
+      this.ahead = 0,
+      this.behind = 0,
+      this.hasRemotes = false,
+      this.merging = false,
+      this.rebasing = false});
+
+  final String? upstream;
+  final int ahead;
+  final int behind;
+  final bool hasRemotes;
+  final bool merging;
+  final bool rebasing;
+
+  factory GitBranchStatus.parse(String field, String branch,
+      {required bool hasRemotes,
+      required bool merging,
+      required bool rebasing}) {
+    final prefix = '## $branch...';
+    final tracking = branch != 'HEAD' && field.startsWith(prefix)
+        ? field.substring(prefix.length)
+        : '';
+    final upstream = tracking.split(' ').first;
+    int count(String name) =>
+        int.tryParse(
+            RegExp('$name ([0-9]+)').firstMatch(tracking)?.group(1) ?? '') ??
+        0;
+    return GitBranchStatus(
+        upstream: upstream.isEmpty ? null : upstream,
+        ahead: count('ahead'),
+        behind: count('behind'),
+        hasRemotes: hasRemotes,
+        merging: merging,
+        rebasing: rebasing);
+  }
+}
+
 typedef GitStatusData = ({
+  GitBranchStatus tracking,
   String branch,
   String? head,
   List<GitStatusEntry> entries,
@@ -300,8 +341,18 @@ class GitCli {
     for (var attempt = 0; attempt < 2; attempt++) {
       final branch = await currentBranch();
       final head = await _headRevision();
+      var header = '';
       final entries = await status(
-          expandUntracked: !hideUntracked, hideUntracked: hideUntracked);
+          expandUntracked: !hideUntracked,
+          hideUntracked: hideUntracked,
+          onBranch: (field) => header = field);
+      final gitDir = metadata.firstOrNull ?? p.join(root, '.git');
+      final remotes = await _git(['remote']);
+      final tracking = GitBranchStatus.parse(header, branch,
+          hasRemotes: (remotes.stdout as String).trim().isNotEmpty,
+          merging: await File(p.join(gitDir, 'MERGE_HEAD')).exists(),
+          rebasing: await Directory(p.join(gitDir, 'rebase-merge')).exists() ||
+              await Directory(p.join(gitDir, 'rebase-apply')).exists());
       if (includeIgnored) {
         // An optional decoration lookup must never make a valid status
         // unusable on a repository with excessive ignored output.
@@ -339,7 +390,8 @@ class GitCli {
           branch: branch,
           head: head,
           entries: entries,
-          metadata: metadata
+          metadata: metadata,
+          tracking: tracking,
         );
       }
     }
@@ -348,12 +400,15 @@ class GitCli {
 
   /// SCM chooses all/none per root. Other callers keep their own policy.
   Future<List<GitStatusEntry>> status(
-      {bool expandUntracked = false, bool hideUntracked = false}) async {
+      {bool expandUntracked = false,
+      bool hideUntracked = false,
+      void Function(String)? onBranch}) async {
     final r = await _git([
       if (expandUntracked || resolveInstallation != null) '--no-optional-locks',
       'status',
       '--porcelain',
       '-z',
+      if (onBranch != null) ...['--branch', '--ahead-behind'],
       if (hideUntracked)
         '--untracked-files=no'
       else if (expandUntracked)
@@ -364,6 +419,10 @@ class GitCli {
     final out = <GitStatusEntry>[];
     for (var i = 0; i < fields.length; i++) {
       final f = fields[i];
+      if (i == 0 && onBranch != null && f.startsWith('## ')) {
+        onBranch(f);
+        continue;
+      }
       if (f.isEmpty) continue;
       if (f.length < 4) continue; // 'XY ' 至少 4 字符
       final x = f[0];

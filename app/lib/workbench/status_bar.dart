@@ -56,6 +56,8 @@ class ProblemsStatusCounts {
 
 enum StatusBarEntry {
   notification,
+  gitBranch,
+  gitSync,
   problems,
   lockedScrolling,
   indentation,
@@ -81,7 +83,7 @@ class StatusBarKeyboardFocus {
   FocusNode entry(StatusBarEntry item) => _entries[item]!;
 
   bool _isAvailable(FocusNode node) =>
-      node.context != null &&
+      node.context?.mounted == true &&
       node.canRequestFocus &&
       node.ancestors.contains(root);
 
@@ -136,6 +138,8 @@ class StatusBarKeyboardFocus {
 
     final visible = [
       if (notificationAtStart) StatusBarEntry.notification,
+      StatusBarEntry.gitBranch,
+      StatusBarEntry.gitSync,
       StatusBarEntry.problems,
       StatusBarEntry.lockedScrolling,
       StatusBarEntry.indentation,
@@ -177,6 +181,7 @@ class AlulaStatusBar extends StatelessWidget {
     required this.lspStatus,
     required this.problems,
     this.onToggleProblems,
+    this.gitStatus,
     required this.tabCount,
     required this.abiVersion,
     this.resourcePressure,
@@ -245,6 +250,7 @@ class AlulaStatusBar extends StatelessWidget {
   final bool overtypeMode;
   final VoidCallback? onToggleOvertype;
 
+  final Widget? gitStatus;
   final Widget? notificationButton;
   final bool notificationAtStart;
   final StatusBarKeyboardFocus? keyboardFocus;
@@ -291,6 +297,7 @@ class AlulaStatusBar extends StatelessWidget {
                   notificationButton!,
                   const SizedBox(width: 8),
                 ],
+                if (gitStatus != null) Flexible(flex: 6, child: gitStatus!),
                 _stateIcon(),
                 const SizedBox(width: 8),
                 Expanded(

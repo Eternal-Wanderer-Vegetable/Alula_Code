@@ -9,13 +9,19 @@ import 'git_decorations.dart';
 
 class GitStatusSnapshot {
   GitStatusSnapshot(this.root, this.version, GitStatusData data)
-      : branch = data.branch,
+      : tracking = data.tracking,
+        branch = data.branch,
         head = data.head,
         entries = List.unmodifiable(data.entries.where((e) => !e.isIgnored)),
         decorations = GitDecorationIndex(data.entries);
 
   final String root;
   final int version;
+  final GitBranchStatus tracking;
+  late final bool staged = entries.any((e) => e.hasStagedChanges);
+  late final bool unstaged = entries.any((e) => e.hasUnstagedChanges);
+  late final bool untracked = entries.any((e) => e.isUntracked);
+  late final bool conflicts = entries.any((e) => e.isConflict);
   final String branch;
   final String? head;
   final List<GitStatusEntry> entries;
@@ -160,6 +166,8 @@ class GitStatusStore {
           'merge_head',
           'cherry_pick_head',
           'rebase_head',
+          'rebase-merge',
+          'rebase-apply',
           'revert_head',
           'fetch_head',
           'orig_head',

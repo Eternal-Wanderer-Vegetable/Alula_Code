@@ -5,15 +5,20 @@ import 'git_output.dart';
 
 /// A compact SCM indicator; the Output tab lists all concurrent operations.
 class GitProgress extends StatelessWidget {
-  const GitProgress({super.key, required this.output, this.compact = false});
+  const GitProgress(
+      {super.key, required this.output, this.compact = false, this.root});
   final GitOutput output;
   final bool compact;
+  final String? root;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: output,
         builder: (context, _) {
-          final active = output.running;
+          final active = output.running
+              .where(
+                  (op) => root == null || output.rootFor(op.repository) == root)
+              .toList();
           if (active.isEmpty) return const SizedBox.shrink();
           return Column(mainAxisSize: MainAxisSize.min, children: [
             for (final op in compact ? active.take(1) : active)

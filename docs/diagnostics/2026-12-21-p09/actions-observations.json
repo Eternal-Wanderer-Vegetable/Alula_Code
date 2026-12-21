@@ -1,0 +1,840 @@
+{
+  "issue": 622,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "referenceWindows": {
+    "unborn": {
+      "head": {
+        "name": "initial",
+        "type": 0
+      },
+      "controls": [
+        [
+          "",
+          "Publish Branch",
+          "Publish Branch \"initial\"",
+          "monaco-button monaco-text-button"
+        ],
+        [
+          "status.scm.0",
+          " initial",
+          "root (Git) - initial, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          "",
+          "root (Git) - Publish to GitHub",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "staged": {
+      "head": {
+        "name": "initial",
+        "type": 0
+      },
+      "controls": [
+        [
+          "",
+          "Commit",
+          "Commit Changes on \"initial\"",
+          "monaco-button monaco-text-button"
+        ],
+        [
+          "",
+          "",
+          "More Actions...",
+          "monaco-button monaco-dropdown-button codicon codicon-drop-down-button"
+        ],
+        [
+          "status.scm.0",
+          " initial+",
+          "root (Git) - initial+, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          "",
+          "root (Git) - Publish to GitHub",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "clean": {
+      "head": {
+        "type": 0,
+        "name": "initial",
+        "commit": "d39e1953f69f65efa2d269b3852af718c5a2af2b",
+        "ahead": 0,
+        "behind": 0
+      },
+      "controls": [
+        [
+          "",
+          "Publish Branch",
+          "Publish Branch \"initial\"",
+          "monaco-button monaco-text-button"
+        ],
+        [
+          "status.scm.0",
+          " initial",
+          "root (Git) - initial, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          "",
+          "root (Git) - Publish to GitHub",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "working": {
+      "head": {
+        "type": 0,
+        "name": "initial",
+        "commit": "d39e1953f69f65efa2d269b3852af718c5a2af2b",
+        "ahead": 0,
+        "behind": 0
+      },
+      "controls": [
+        [
+          "",
+          "Commit",
+          "Commit Changes on \"initial\"",
+          "monaco-button monaco-text-button"
+        ],
+        [
+          "",
+          "",
+          "More Actions...",
+          "monaco-button monaco-dropdown-button codicon codicon-drop-down-button"
+        ],
+        [
+          "status.scm.0",
+          " initial*",
+          "root (Git) - initial*, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          "",
+          "root (Git) - Publish to GitHub",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "detached": {
+      "head": {
+        "commit": "d39e1953f69f65efa2d269b3852af718c5a2af2b",
+        "type": 0
+      },
+      "controls": [
+        [
+          "",
+          "Commit",
+          "Commit Changes",
+          "monaco-button disabled monaco-text-button"
+        ],
+        [
+          "status.scm.0",
+          " d39e1953",
+          "root (Git) - d39e1953, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          "",
+          "root (Git) - Publish to GitHub",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "remote": {
+      "head": {
+        "type": 0,
+        "name": "other",
+        "commit": "d39e1953f69f65efa2d269b3852af718c5a2af2b",
+        "ahead": 0,
+        "behind": 0
+      },
+      "controls": [
+        [
+          "",
+          "Publish Branch",
+          "Publish Branch \"other\"",
+          "monaco-button monaco-text-button"
+        ],
+        [
+          "status.scm.0",
+          " other",
+          "root (Git) - other, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          "",
+          "root (Git) - Publish Branch",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "behind": {
+      "head": {
+        "type": 0,
+        "name": "other",
+        "upstream": {
+          "name": "other",
+          "remote": "origin",
+          "commit": "97dc1f614efa1a062f3629cd7750eb8dd3ec62dd"
+        },
+        "commit": "d39e1953f69f65efa2d269b3852af718c5a2af2b",
+        "ahead": 0,
+        "behind": 1
+      },
+      "controls": [
+        [
+          "",
+          "1\nSync Changes 1",
+          "Pull 1 commits from origin/other",
+          "monaco-button monaco-text-button-with-short-label monaco-text-button"
+        ],
+        [
+          "status.scm.0",
+          " other",
+          "root (Git) - other, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          " 1↓ 0↑",
+          "root (Git) - Pull 1 commits from origin/other",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "both": {
+      "head": {
+        "type": 0,
+        "name": "other",
+        "upstream": {
+          "name": "other",
+          "remote": "origin",
+          "commit": "97dc1f614efa1a062f3629cd7750eb8dd3ec62dd"
+        },
+        "commit": "3499f08daf40a25fdb2041c80e5fca89aee6d658",
+        "ahead": 1,
+        "behind": 1
+      },
+      "controls": [
+        [
+          "",
+          "1\n1\nSync Changes 1\n1",
+          "Pull 1 and push 1 commits between origin/other",
+          "monaco-button monaco-text-button-with-short-label monaco-text-button"
+        ],
+        [
+          "status.scm.0",
+          " other",
+          "root (Git) - other, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          " 1↓ 1↑",
+          "root (Git) - Pull 1 and push 1 commits between origin/other",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "ahead": {
+      "head": {
+        "type": 0,
+        "name": "other",
+        "upstream": {
+          "name": "other",
+          "remote": "origin",
+          "commit": "d39e1953f69f65efa2d269b3852af718c5a2af2b"
+        },
+        "commit": "3499f08daf40a25fdb2041c80e5fca89aee6d658",
+        "ahead": 1,
+        "behind": 0
+      },
+      "controls": [
+        [
+          "",
+          "1\nSync Changes 1",
+          "Push 1 commits to origin/other",
+          "monaco-button monaco-text-button-with-short-label monaco-text-button"
+        ],
+        [
+          "status.scm.0",
+          " other",
+          "root (Git) - other, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          " 0↓ 1↑",
+          "root (Git) - Push 1 commits to origin/other",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    },
+    "even": {
+      "head": {
+        "type": 0,
+        "name": "other",
+        "upstream": {
+          "name": "other",
+          "remote": "origin",
+          "commit": "3499f08daf40a25fdb2041c80e5fca89aee6d658"
+        },
+        "commit": "3499f08daf40a25fdb2041c80e5fca89aee6d658",
+        "ahead": 0,
+        "behind": 0
+      },
+      "controls": [
+        [
+          "",
+          "Commit",
+          "Commit Changes on \"other\"",
+          "monaco-button disabled monaco-text-button"
+        ],
+        [
+          "",
+          "",
+          "More Actions...",
+          "monaco-button monaco-dropdown-button codicon codicon-drop-down-button disabled"
+        ],
+        [
+          "status.scm.0",
+          " other",
+          "root (Git) - other, Checkout Branch/Tag...",
+          "statusbar-item left has-command compact-right"
+        ],
+        [
+          "status.scm.1",
+          "",
+          "root (Git) - Synchronize Changes",
+          "statusbar-item left has-command compact-left"
+        ]
+      ]
+    }
+  },
+  "referenceControls": [
+    "id",
+    "innerText",
+    "ariaLabel",
+    "class"
+  ],
+  "referenceMenu": [
+    [
+      "Commit",
+      "action-item"
+    ],
+    [
+      "Commit (Amend)",
+      "action-item"
+    ],
+    [
+      "",
+      "action-item disabled"
+    ],
+    [
+      "Commit & Push",
+      "action-item"
+    ],
+    [
+      "Commit & Sync",
+      "action-item"
+    ]
+  ],
+  "referenceSettings": {
+    "hiddenCommit": [
+      [
+        "",
+        "Publish Branch",
+        "Publish Branch \"initial\"",
+        "monaco-button monaco-text-button"
+      ],
+      [
+        "status.scm.0",
+        " initial+",
+        "root (Git) - initial+, Checkout Branch/Tag...",
+        "statusbar-item left has-command compact-right"
+      ],
+      [
+        "status.scm.1",
+        "",
+        "root (Git) - Publish to GitHub",
+        "statusbar-item left has-command compact-left"
+      ]
+    ],
+    "hiddenSync": [
+      [
+        "",
+        "Publish Branch",
+        "Publish Branch \"initial\"",
+        "monaco-button monaco-text-button"
+      ],
+      [
+        "status.scm.0",
+        " initial+",
+        "root (Git) - initial+, Checkout Branch/Tag...",
+        "statusbar-item left has-command"
+      ]
+    ],
+    "hiddenAll": [
+      [
+        "status.scm.0",
+        " initial+",
+        "root (Git) - initial+, Checkout Branch/Tag...",
+        "statusbar-item left has-command"
+      ]
+    ]
+  },
+  "alulaReleaseWorkbench": {
+    "unborn": {
+      "branch": "initial",
+      "primary": "publish",
+      "title": "发布分支",
+      "hint": "发布分支“initial”（暂不可用）",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · initial · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 发布到 GitHub（暂不可用）"
+      }
+    },
+    "staged": {
+      "branch": "initial+",
+      "primary": "commit",
+      "title": "提交",
+      "hint": "在“initial”上提交更改",
+      "enabled": true,
+      "menu": true,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · initial+ · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 发布到 GitHub（暂不可用）"
+      }
+    },
+    "clean": {
+      "branch": "initial",
+      "primary": "publish",
+      "title": "发布分支",
+      "hint": "发布分支“initial”（暂不可用）",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · initial · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 发布到 GitHub（暂不可用）"
+      }
+    },
+    "working": {
+      "branch": "initial*",
+      "primary": "commit",
+      "title": "提交",
+      "hint": "没有暂存的更改",
+      "enabled": false,
+      "menu": true,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · initial* · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 发布到 GitHub（暂不可用）"
+      }
+    },
+    "detached": {
+      "branch": "e3f42523",
+      "primary": "commit",
+      "title": "提交",
+      "hint": "没有暂存的更改",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · e3f42523 · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 发布到 GitHub（暂不可用）"
+      }
+    },
+    "remote": {
+      "branch": "other",
+      "primary": "publish",
+      "title": "发布分支",
+      "hint": "发布分支“other”（暂不可用）",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · other · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 发布分支（暂不可用）"
+      }
+    },
+    "behind": {
+      "branch": "other",
+      "primary": "sync",
+      "title": "同步更改 1↓",
+      "hint": "从 origin/other 拉取 1 个提交（暂不可用）",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 0,
+      "behind": 1,
+      "upstream": "origin/other",
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · other · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 从 origin/other 拉取 1 个提交（暂不可用）"
+      }
+    },
+    "both": {
+      "branch": "other",
+      "primary": "sync",
+      "title": "同步更改 1↓ 1↑",
+      "hint": "与 origin/other 同步，拉取 1 个提交，推送 1 个提交（暂不可用）",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 1,
+      "behind": 1,
+      "upstream": "origin/other",
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · other · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 与 origin/other 同步，拉取 1 个提交，推送 1 个提交（暂不可用）"
+      }
+    },
+    "ahead": {
+      "branch": "other",
+      "primary": "sync",
+      "title": "同步更改 1↑",
+      "hint": "向 origin/other 推送 1 个提交（暂不可用）",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 1,
+      "behind": 0,
+      "upstream": "origin/other",
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · other · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 向 origin/other 推送 1 个提交（暂不可用）"
+      }
+    },
+    "even": {
+      "branch": "other",
+      "primary": "commit",
+      "title": "提交",
+      "hint": "没有暂存的更改",
+      "enabled": false,
+      "menu": true,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": "origin/other",
+      "root": "left",
+      "tooltips": {
+        "[<'git-status-branch'>]": "left · other · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "left · 同步更改（暂不可用）"
+      }
+    },
+    "right": {
+      "branch": "second+",
+      "primary": "commit",
+      "title": "提交",
+      "hint": "在“second”上提交更改",
+      "enabled": true,
+      "menu": true,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "right",
+      "tooltips": {
+        "[<'git-status-branch'>]": "right · second+ · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "right · 发布到 GitHub（暂不可用）"
+      }
+    },
+    "hidden": {
+      "branch": "second+",
+      "primary": "publish",
+      "title": "发布分支",
+      "hint": "发布分支“second”（暂不可用）",
+      "enabled": false,
+      "menu": false,
+      "sync": false,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "right",
+      "tooltips": {
+        "[<'git-status-branch'>]": "right · second+ · 签出分支或标记（暂不可用）"
+      }
+    },
+    "hiddenAll": {
+      "branch": "second+",
+      "primary": null,
+      "title": "",
+      "hint": "在“second”上提交更改",
+      "enabled": false,
+      "menu": false,
+      "sync": true,
+      "ahead": 0,
+      "behind": 0,
+      "upstream": null,
+      "root": "right",
+      "tooltips": {
+        "[<'git-status-branch'>]": "right · second+ · 签出分支或标记（暂不可用）",
+        "[<'git-status-sync'>]": "right · 发布到 GitHub（暂不可用）"
+      }
+    }
+  },
+  "sha256": {
+    "rightBeforeAndAfter": [
+      "24C43F07D542DC7F1B488DB24289E2965AEA4FED4B0071483E6696D816720A14",
+      "24C43F07D542DC7F1B488DB24289E2965AEA4FED4B0071483E6696D816720A14"
+    ],
+    "localPng": {
+      "alula-git-actions-unborn.png": "0edb39f0ffd202dbd69508eac8cb5774c06c1a7e61b4af5192f97b098b89db79",
+      "alula-git-actions-staged.png": "bc92b104b2ea0dd585c93bd5450828a1171580f747194c63a78d3d2b67f5276a",
+      "alula-git-actions-detached.png": "807b0d1f3d9f0d0b73f7dab55c3e0ccf28913073a9b936d70ebb9a6a4450d88a",
+      "alula-git-actions-both.png": "211fcee5bc5dd3eb1b33d72ee5d5a69be97c33c92691281ee645983e3d94cdbc",
+      "alula-git-actions-hidden.png": "ed98756625c5d64c1c38eeafd408ffd0c68252ee8fa89eb569bbf44e950e8ca4",
+      "alula-git-actions-right.png": "814ca88f0655d2289de9c66f3af890a92b6ef6d845e98e127d6a0ebed756e01a"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "712E1253958727A11F2FA783A9B6B7E3DB487A5BBAFED500FB29EA16EC0EB36B",
+        "File": "app.so"
+      },
+      {
+        "Hash": "04292F80C5589893401DA2FA94E6279DCD533CE6DDA6F18C52338C9FEC485600",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "049bde4a42748a0f7bc1041559db229f9ad859df403cfbe09c6e3457c6978346"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-21 01:18:07 UTC",
+    "samples": [
+      {
+        "t": 3.3e-06,
+        "total_private": 389120,
+        "total_working_set": 2580480,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0011023,
+        "total_private": 244469760,
+        "total_working_set": 167555072,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0024854,
+        "total_private": 244469760,
+        "total_working_set": 167555072,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0034565,
+        "total_private": 244469760,
+        "total_working_set": 167555072,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0042964,
+        "total_private": 232812544,
+        "total_working_set": 167555072,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0052082,
+        "total_private": 232812544,
+        "total_working_set": 167555072,
+        "n_processes": 1
+      },
+      {
+        "t": 6.006306,
+        "total_private": 229642240,
+        "total_working_set": 167514112,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0072179,
+        "total_private": 229642240,
+        "total_working_set": 167514112,
+        "n_processes": 1
+      },
+      {
+        "t": 8.008872,
+        "total_private": 229642240,
+        "total_working_set": 167514112,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0095291,
+        "total_private": 230166528,
+        "total_working_set": 167518208,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0102407,
+        "total_private": 230166528,
+        "total_working_set": 167546880,
+        "n_processes": 1
+      },
+      {
+        "t": 11.011094,
+        "total_private": 230166528,
+        "total_working_set": 167546880,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0120903,
+        "total_private": 230166528,
+        "total_working_set": 167567360,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0134955,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0142085,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0151234,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0162229,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0172736,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0183509,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192231,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 20.020217,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0211576,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0222897,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 23.023177,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0245139,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251442,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0261852,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0274134,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0284934,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      },
+      {
+        "t": 29.029232,
+        "total_private": 230166528,
+        "total_working_set": 167645184,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 244469760,
+      "stable_private": 230166528,
+      "final_private": 230166528,
+      "final_working_set": 167645184
+    }
+  }
+}
