@@ -1399,6 +1399,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _setGitReady(bool value) {
     _gitReady = value;
+    if (value && _gitChanges.active != null) unawaited(_reloadGitChanges());
     _commands.context.setValues({
       'gitRepositoryAvailable': value,
       'scmActiveRepositoryName': value ? _workspaceRoots.label(_git!.root) : '',
@@ -1423,6 +1424,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _commitMessage = TextEditingController();
   final _gitChanges = GitChangeDeck();
   ModalRoute<dynamic>? _gitCompareRoute;
+  _SnapshotCompareBinding? _gitCompareBinding;
+  Timer? _gitDocumentTimer;
+  AlulaGitRunner? _gitPreviewReader;
   int _gitDiffGeneration = 0;
   final FocusNode _gitDiffFocus = FocusNode(debugLabel: 'git-diff-panel');
   final _workbenchKeyboardFocus = FocusNode(debugLabel: 'workbench shortcuts');
@@ -2941,6 +2945,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           showInPalette: const {'git.openFile', 'git.openChange', 'git.openHEADFile'}.contains(action.key));
     }
     reg('git.closeAllDiffEditors', 'Git', '关闭所有差异编辑器', () async => _closeGitDiffEditors(),
+        when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
+    reg('git.closeAllUnmodifiedEditors', 'Git', '关闭所有未修改的编辑器',
+        _closeGitUnmodifiedEditors,
         when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
     for (final command in gitIndexCommands.entries) {
       reg(command.key, 'Git', command.value, () => _runGitIndexAction(command.key),
@@ -5771,6 +5778,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required String originalText,
     required DiffViewModelResult initialDiff,
     required String keyPrefix,
+    GitChangePreview? gitChange,
   }) async {
     final view = OpenDoc.viewOf(source);
     final binding = _SnapshotCompareBinding(
@@ -5779,6 +5787,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       originalText: originalText,
       initialDiff: initialDiff,
     );
+    if (gitChange != null) {
+      binding.gitChange = gitChange;
+      _gitCompareBinding = binding;
+    }
     _snapshotCompareViews[view] = binding;
     _commands.context.setValue('diffEditorActive', true);
     try {
@@ -5828,15 +5840,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             control: !isMac,
             meta: isMac,
           )] = _redo;
-          return CallbackShortcuts(
-            bindings: dialogBindings,
-            child: SnapshotComparePreview(
+          Widget compare() => SnapshotComparePreview(
               title: title,
-              originalLabel: originalLabel,
-              modifiedLabel: modifiedLabel,
+              originalLabel: binding.gitChange?.left?.label ?? originalLabel,
+              modifiedLabel: binding.gitChange?.right.label ?? modifiedLabel,
               diff: initialDiff,
               keyPrefix: keyPrefix,
-              originalText: originalText,
+              originalText: binding.originalText,
               presentation: binding.presentation,
               modifiedEditorBuilder: (context, state) => _buildCompareEditor(
                 binding,
@@ -5850,12 +5860,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 requireNonCollapsed: true,
               ),
               onClose: binding.closeRoute!,
-            ),
+            );
+          return CallbackShortcuts(
+            bindings: dialogBindings,
+            child: gitChange == null ? compare() :
+                ValueListenableBuilder<SnapshotComparePresentation>(
+                  valueListenable: binding.presentation,
+                  builder: (_, __, ___) => compare(),
+                ),
           );
         },
       );
     } finally {
-      if (keyPrefix == 'git-change') _gitCompareRoute = null;
+      if (identical(_gitCompareBinding, binding)) {
+        _gitCompareRoute = null;
+        _gitCompareBinding = null;
+      }
       _snapshotCompareViews.remove(view);
       _commands.context
           .setValue('diffEditorActive', _snapshotCompareViews.isNotEmpty);
@@ -11242,6 +11262,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             (doc.diskState == DiskDocumentState.missing ||
                 doc.diskState == DiskDocumentState.unavailable);
     _notifySearchBufferChanged();
+    _scheduleGitBufferPreview(doc);
     _scheduleAutoSave(doc);
     if (publishToAuxiliary && _auxiliarySharedDocuments.containsKey(doc.id)) {
       _publishSharedDocumentChange(doc);
@@ -30126,6 +30147,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       welcome.index--;
     }
     owner.docs.remove(doc);
+    if (isLastView && _hasGitBufferPreview(doc)) {
+      unawaited(_reloadGitChanges());
+    }
     final languageRoot = doc._shared.lspRoot;
     if (isLastView && languageRoot?.jsonLanguage == true &&
         !_workspaceRoots.paths.contains(languageRoot!.path) &&
@@ -46046,6 +46070,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           d.doc.markSaved();
           d.savedFileOptions = disk.options;
           d.dirtyDisk = false;
+          _scheduleGitBufferPreview(d);
           if (d.diskState != DiskDocumentState.readOnly) {
             d.diskState = DiskDocumentState.current;
             d.conflictBaselineKnown = true;
@@ -46095,6 +46120,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           d.fileOptions = disk.options;
           d.savedFileOptions = disk.options;
           d.dirtyDisk = false;
+          _scheduleGitBufferPreview(d);
           d.undoStack.clear();
           d.lastEditAt = null;
           if (d.diskState != DiskDocumentState.readOnly) {
@@ -46257,6 +46283,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _retireGitCommands() {
+    _clearGitChanges();
     _gitStatuses.clear();
     _gitFileSelections.clear();
     _gitViewRevision++;
@@ -46474,8 +46501,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitSnapshot = null;
     _gitWorktreeRoot = null;
     _commitMessage.clear();
-    _gitDiffGeneration++;
-    _gitChanges.clear();
+    _clearGitChanges();
     _gitError = null;
   }
 
@@ -46814,8 +46840,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final root = selected?.root;
     if (previous != root) {
       _commitMessage.value = _gitSelection.drafts[root] ?? TextEditingValue.empty;
-      _gitDiffGeneration++;
-      _gitChanges.clear();
+      _clearGitChanges();
     }
     _gitViewRevision++;
     _setGitCandidates(repositories);
@@ -47361,6 +47386,131 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _clearGitChanges() {
+    _gitDiffGeneration++;
+    _gitDocumentTimer?.cancel();
+    _gitPreviewReader?.close();
+    _gitPreviewReader = null;
+    _gitChanges.clear();
+  }
+
+  bool _hasGitBufferPreview(OpenDoc doc) => doc.path != null &&
+      _gitChanges.items.any((item) => item.working &&
+          _pathsEqual(item.right.uri.toFilePath(), doc.path!));
+
+  void _scheduleGitBufferPreview(OpenDoc doc) {
+    if (_disposing || _gitChanges.active == null || !_hasGitBufferPreview(doc)) return;
+    _gitDocumentTimer?.cancel();
+    _gitDocumentTimer = Timer(const Duration(milliseconds: 90), () {
+      if (!mounted || _disposing) return;
+      for (final item in _gitChanges.items.where((e) => e.working).toList()) {
+        try {
+          _publishGitPreview(item);
+        } catch (error) {
+          setState(() => _gitError = _gitFailureText(error));
+        }
+      }
+    });
+  }
+
+  GitChangePreview _gitBufferPreview(GitChangePreview item) {
+    if (!item.working) return item;
+    final doc = _findOpenDocumentByPath(item.right.uri.toFilePath());
+    if (doc == null || doc._shared.closed ||
+        item.documentVersion == doc.doc.version && item.dirty == doc.dirtyDisk) {
+      return item;
+    }
+    final length = doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+    if (length + item.left!.text!.length > _maxExplorerCompareUtf16) {
+      throw GitError('两侧文本合计超过预览大小限制。');
+    }
+    return item.withDocument(_readDocumentRange(doc, 0, length), doc.doc.version,
+        dirty: doc.dirtyDisk, crlf: doc.fileOptions.lineEnding == TextLineEnding.crlf);
+  }
+
+  void _publishGitPreview(GitChangePreview input) {
+    final previous = _gitChanges.find(input.source);
+    if (previous == null) return;
+    final item = _gitBufferPreview(input);
+    if (identical(previous, item)) return;
+    _gitChanges.update(item);
+    final binding = _gitCompareBinding;
+    if (binding != null && binding.gitChange?.source == item.source && item.working) {
+      final original = item.left!.text!.replaceAll('\r\n', '\n');
+      final changed = binding.originalText != original ||
+          binding.gitChange!.left!.label != item.left!.label ||
+          binding.gitChange!.dirty != item.dirty;
+      binding.gitChange = item;
+      if (changed) {
+        binding.originalText = original;
+        _scheduleSnapshotCompareDiff(binding);
+      }
+    }
+    setState(() {});
+  }
+
+  Future<void> _reloadGitChanges() async {
+    final git = _git;
+    final snapshot = _gitSnapshot;
+    if (!_gitReady || _disposing || git == null || snapshot == null ||
+        snapshot.root != git.root || _gitChanges.active == null) {
+      return;
+    }
+    _gitPreviewReader?.close();
+    final reader = _gitPreviewReader = AlulaGitRunner(_core!);
+    final cli = GitCli(root: git.root, commands: reader, output: _gitOutput,
+        resolveInstallation: () => _resolveGit(git.root));
+    try {
+      await _gitChanges.synchronize(
+        current: () => mounted && !_disposing && !_closingWorkbenchWindow && _gitReady &&
+            identical(reader, _gitPreviewReader) && identical(git, _git) &&
+            identical(snapshot, _gitSnapshot),
+        read: (source) => GitChangePreview.open(cli, source.entry,
+            staged: source.staged, head: snapshot.head, owner: source,
+            similarityThreshold: _gitSimilarity(git.root),
+            compare: source.compare, workspace: snapshot.workspace, openHead: source.openHead,
+            preferIndex: snapshot.entries.any((e) =>
+                e.path == source.entry.path && e.hasStagedChanges)),
+        publish: _publishGitPreview,
+        failed: (error) => setState(() => _gitError = _gitFailureText(error)),
+      );
+    } finally {
+      if (identical(reader, _gitPreviewReader)) _gitPreviewReader = null;
+      reader.close();
+    }
+  }
+
+  Future<void> _closeGitUnmodifiedEditors() async {
+    final git = _git;
+    if (git == null || !_gitReady) return;
+    final changed = <String>{};
+    for (final root in _gitSelection.open) {
+      final status = root == _gitSnapshot?.root ? _gitSnapshot : _gitStatuses[root];
+      if (status == null) return;
+      for (final entry in status.entries) {
+        changed.add(localFilePathKey(p.join(root, entry.path)));
+      }
+    }
+    bool clean(OpenDoc doc) => doc.path != null &&
+        !changed.contains(localFilePathKey(doc.path!)) &&
+        !doc.dirtyDisk && !doc.doc.isDirty && doc._shared.pendingSave == null &&
+        doc.mergeResultSession == null && !_viewsOf(doc).any((view) =>
+            _snapshotCompareViews.containsKey(view) || view.inputWindow.hasComposition ||
+            view.inputWindow.pendingCount > 0 || view.inputWindow.pendingText != null);
+    for (final item in _gitChanges.items.toList()) {
+      if (item.left == null &&
+          !changed.contains(localFilePathKey(p.join(git.root, item.path)))) {
+        _gitChanges.close(item);
+      }
+    }
+    setState(() {});
+    await _requestCloseEditorViews([
+      for (final group in _groups.values)
+        for (final doc in group.docs)
+          if (clean(doc)) (group: group, doc: doc),
+    ]);
+  }
+
   Future<void> _resolveGitChangeAction(String command, GitFileSelection selection) async {
     final git = _git;
     final snapshot = _gitSnapshot;
@@ -47379,6 +47529,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final sourceFocus = FocusManager.instance.primaryFocus;
     bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
         generation == _gitDiffGeneration && identical(git, _git) &&
+        identical(snapshot, _gitSnapshot) &&
         _gitReady && _gitSelection.active == git.root;
     for (final target in targets) {
       final entry = target.entry;
@@ -47395,7 +47546,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (!live()) return;
           continue;
         }
-        _gitChanges.show(preview);
+        _gitChanges.show(_gitBufferPreview(preview));
         setState(() {});
         _layout.showRegion('panel');
         _panelTab.index = 3;
@@ -47439,23 +47590,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final path = preview.right.uri.toFilePath();
     final generation = _gitDiffGeneration;
     bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
-        generation == _gitDiffGeneration && identical(_gitChanges.active, preview);
+        generation == _gitDiffGeneration && identical(_gitChanges.active?.source, preview.source);
     if (!live()) return;
     await _openFileByPath(path, pinPreview: true, openInModal: false,
         targetForOpen: (_) => live() ? _focused : null);
     final source = _active;
-    final left = preview.left;
-    if (!live() || left == null || source == null || source.path == null ||
+    final current = _gitChanges.active;
+    final left = current?.left;
+    if (!live() || left?.text == null || source == null || source.path == null ||
         !_pathsEqual(source.path!, path)) {
       return;
     }
     _flushHistoryViews(source);
     final length = source.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
-    if (left.text!.length + length > _maxExplorerCompareUtf16) {
+    final original = left!.text!.replaceAll('\r\n', '\n');
+    if (original.length + length > _maxExplorerCompareUtf16) {
       _gitViewFailure('两侧文本合计超过预览大小限制。');
       return;
     }
-    final diff = computeDiffViewModel(left.text!, _readDocumentRange(source, 0, length));
+    final diff = computeDiffViewModel(original, _readDocumentRange(source, 0, length));
     if (diff.isApproximate) {
       _gitViewFailure('差异超过当前预览预算。');
       return;
@@ -47463,7 +47616,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _showEditableSnapshotCompare(
       source: source, title: preview.title, originalLabel: left.label,
       modifiedLabel: source.dirtyDisk ? '工作区（未保存）' : '工作区',
-      originalText: left.text!, initialDiff: diff, keyPrefix: 'git-change',
+      originalText: original, initialDiff: diff, keyPrefix: 'git-change', gitChange: current,
     );
   }
 
@@ -47475,10 +47628,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _gitDiffGeneration++;
     final route = _gitCompareRoute;
-    if (!operation && _gitChanges.active?.gitDiff == true && route != null && route.isActive) {
+    final binding = _gitCompareBinding;
+    setState(() => _gitChanges.closeDiffs(staged: staged, paths: paths));
+    if (binding != null && route != null && route.isActive &&
+        _gitChanges.find(binding.gitChange!.source) == null) {
+      _flushInput(binding.view, commitComposition: true);
       route.navigator?.removeRoute(route);
     }
-    setState(() => _gitChanges.closeDiffs(staged: staged, paths: paths));
   }
 
   /// 侧栏视图切换（W4）：重复点当前视图 = 折叠/展开侧栏。
@@ -60045,9 +60201,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         onAvailability: _onGitDiffNavigationAvailabilityChanged,
         openWorkingFile: () => unawaited(_openGitChangeSide(item)),
         onSelect: (chosen) {
-          if (!_gitChanges.items.contains(chosen)) return;
+          final latest = _gitChanges.find(chosen.source);
+          if (latest == null) return;
           _gitDiffGeneration++;
-          setState(() => _gitChanges.show(chosen));
+          setState(() => _gitChanges.show(latest));
         },
         onClose: () {
           _gitDiffGeneration++;
@@ -63750,7 +63907,8 @@ class _SnapshotCompareBinding {
 
   final OpenDoc source;
   final OpenDoc view;
-  final String originalText;
+  String originalText;
+  GitChangePreview? gitChange;
   final ValueNotifier<SnapshotComparePresentation> presentation;
   final Completer<void> closed = Completer<void>();
   Timer? timer;

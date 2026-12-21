@@ -213,6 +213,10 @@ void main() {
     expect(code(target), 'R ');
     repo.check(target, edited);
     repo.check(source, null);
+    // The worktree now matches the index, so there is no patch widget
+    // until a new resource with differences has finished loading.
+    await until(() => find.text('没有文本差异').evaluate().isNotEmpty,
+        'refreshed worktree matches index');
     final stagedIndex = repo.index;
     settings(100);
     await until(() => code(target) == 'A ' && code(source) == 'D ',
@@ -223,9 +227,8 @@ void main() {
     await tester.tap(key('git-s-$target'));
     await until(
         () => tester
-            .widget<GitDiffPatchView>(find.byType(GitDiffPatchView))
-            .patch
-            .contains('rename from'),
+            .widgetList<GitDiffPatchView>(find.byType(GitDiffPatchView))
+            .any((view) => view.patch.contains('rename from')),
         'rename patch');
     await button('git-action-s-$target');
     expect(repo.git(['rev-parse', ':$source']), original);

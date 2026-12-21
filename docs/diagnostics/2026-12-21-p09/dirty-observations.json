@@ -1,0 +1,1425 @@
+{
+  "issue": 628,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOss": {
+    "initial": {
+      "provider": "👩‍💻 é\r\nindex\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": false,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": false,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndisk\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndisk\r\n",
+          "dirty": false,
+          "anchor": 10,
+          "caret": 10
+        }
+      ],
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c",
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c"
+    },
+    "input": {
+      "provider": "👩‍💻 é\r\nindex\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": true,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndraft 😀\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndraft 😀\r\n",
+          "dirty": true,
+          "anchor": 18,
+          "caret": 18
+        }
+      ],
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c",
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c"
+    },
+    "undo": {
+      "provider": "👩‍💻 é\r\nindex\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": false,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": false,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndisk\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndisk\r\n",
+          "dirty": false,
+          "anchor": 10,
+          "caret": 14
+        }
+      ],
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c",
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c"
+    },
+    "redo": {
+      "provider": "👩‍💻 é\r\nindex\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": true,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndraft 😀\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndraft 😀\r\n",
+          "dirty": true,
+          "anchor": 10,
+          "caret": 18
+        }
+      ],
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c",
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c"
+    },
+    "save": {
+      "provider": "👩‍💻 é\r\nindex\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": false,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": false,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndraft 😀\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\ndraft 😀\r\n",
+          "dirty": false,
+          "anchor": 10,
+          "caret": 18
+        }
+      ],
+      "sha256": "ced1787008e33a44685ecb3112777d1ff0c6fc88b61f5c87d88b3631b46e5ab1",
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c"
+    },
+    "pending": {
+      "provider": "👩‍💻 é\r\nindex\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": true,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 20,
+          "caret": 20
+        }
+      ],
+      "sha256": "ced1787008e33a44685ecb3112777d1ff0c6fc88b61f5c87d88b3631b46e5ab1",
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c"
+    },
+    "stage": {
+      "provider": "👩‍💻 é\r\ndraft 😀\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": true,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 20,
+          "caret": 20
+        }
+      ],
+      "sha256": "ced1787008e33a44685ecb3112777d1ff0c6fc88b61f5c87d88b3631b46e5ab1",
+      "branch": "main",
+      "index": "ca07825a864bcf4ec9cb2c68e7754e46a452fb9b"
+    },
+    "branch": {
+      "provider": "👩‍💻 é\r\ntopic\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "clean.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": true,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 20,
+          "caret": 20
+        }
+      ],
+      "sha256": "385e128fcafd51335b07ed0ddf3e42dc3afd9361e2995a0777b43070e6b011b9",
+      "branch": "topic",
+      "index": "e81308a1f34ad637c3eb53aefd25d44993b770b5"
+    },
+    "close": {
+      "provider": "👩‍💻 é\r\ntopic\r\n",
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "same.txt (Working Tree)",
+            "dirty": true,
+            "diff": true
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "name": "same.txt",
+          "ref": "~",
+          "text": "👩‍💻 é\r\nindex\r\n",
+          "dirty": false,
+          "anchor": 0,
+          "caret": 0
+        },
+        {
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 20,
+          "caret": 20
+        }
+      ],
+      "sha256": "385e128fcafd51335b07ed0ddf3e42dc3afd9361e2995a0777b43070e6b011b9",
+      "branch": "topic",
+      "index": "e81308a1f34ad637c3eb53aefd25d44993b770b5"
+    },
+    "auto": {
+      "provider": null,
+      "focused": false,
+      "tabs": [
+        [
+          {
+            "title": "draft.txt",
+            "dirty": true,
+            "diff": false
+          },
+          {
+            "title": "neighbor.txt",
+            "dirty": false,
+            "diff": false
+          },
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ],
+        [
+          {
+            "title": "same.txt",
+            "dirty": true,
+            "diff": false
+          }
+        ]
+      ],
+      "visible": [
+        {
+          "group": 1,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "group": 2,
+          "name": "same.txt",
+          "ref": null,
+          "text": "👩‍💻 é\r\npending 🔖\r\n",
+          "dirty": true,
+          "anchor": 0,
+          "caret": 0
+        }
+      ],
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c",
+      "branch": "topic",
+      "index": "d12cf072eeefa397c39cb9db0106d00a6795b82d"
+    }
+  },
+  "alula": {
+    "initial": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\ndisk\r\n",
+        "readOnly": false
+      },
+      "version": 1,
+      "dirty": false,
+      "previewVersion": 1,
+      "previewDirty": false,
+      "compareOriginal": null,
+      "compareModified": null,
+      "views": [
+        {
+          "text": "👩‍💻 é\ndisk\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\ndisk\n",
+          "anchor": 9,
+          "caret": 9
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt",
+        "未命名",
+        "same.txt"
+      ],
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c",
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c"
+    },
+    "input": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\ndraft 😀\r\n",
+        "readOnly": false
+      },
+      "version": 3,
+      "dirty": true,
+      "previewVersion": 3,
+      "previewDirty": true,
+      "compareOriginal": null,
+      "compareModified": null,
+      "views": [
+        {
+          "text": "👩‍💻 é\ndraft 😀\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\ndraft 😀\n",
+          "anchor": 17,
+          "caret": 17
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt •",
+        "未命名",
+        "same.txt •"
+      ],
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c",
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c"
+    },
+    "undo": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\ndisk\r\n",
+        "readOnly": false
+      },
+      "version": 5,
+      "dirty": false,
+      "previewVersion": 5,
+      "previewDirty": false,
+      "compareOriginal": null,
+      "compareModified": null,
+      "views": [
+        {
+          "text": "👩‍💻 é\ndisk\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\ndisk\n",
+          "anchor": 9,
+          "caret": 9
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt",
+        "未命名",
+        "same.txt"
+      ],
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c",
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c"
+    },
+    "redo": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\ndraft 😀\r\n",
+        "readOnly": false
+      },
+      "version": 7,
+      "dirty": true,
+      "previewVersion": 7,
+      "previewDirty": true,
+      "compareOriginal": null,
+      "compareModified": null,
+      "views": [
+        {
+          "text": "👩‍💻 é\ndraft 😀\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\ndraft 😀\n",
+          "anchor": 17,
+          "caret": 17
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt •",
+        "未命名",
+        "same.txt •"
+      ],
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c",
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c"
+    },
+    "save": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\ndraft 😀\r\n",
+        "readOnly": false
+      },
+      "version": 7,
+      "dirty": false,
+      "previewVersion": 7,
+      "previewDirty": false,
+      "compareOriginal": null,
+      "compareModified": null,
+      "views": [
+        {
+          "text": "👩‍💻 é\ndraft 😀\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\ndraft 😀\n",
+          "anchor": 17,
+          "caret": 17
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt",
+        "未命名",
+        "same.txt"
+      ],
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c",
+      "sha256": "ced1787008e33a44685ecb3112777d1ff0c6fc88b61f5c87d88b3631b46e5ab1"
+    },
+    "pending": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\npending 🔖\r\n",
+        "readOnly": false
+      },
+      "version": 9,
+      "dirty": true,
+      "previewVersion": 9,
+      "previewDirty": true,
+      "compareOriginal": "👩‍💻 é\nindex\n",
+      "compareModified": "👩‍💻 é\npending 🔖\n",
+      "views": [
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt •",
+        "未命名",
+        "same.txt •"
+      ],
+      "branch": "main",
+      "index": "eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c",
+      "sha256": "ced1787008e33a44685ecb3112777d1ff0c6fc88b61f5c87d88b3631b46e5ab1"
+    },
+    "stage": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\ndraft 😀\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\npending 🔖\r\n",
+        "readOnly": false
+      },
+      "version": 9,
+      "dirty": true,
+      "previewVersion": 9,
+      "previewDirty": true,
+      "compareOriginal": "👩‍💻 é\ndraft 😀\n",
+      "compareModified": "👩‍💻 é\npending 🔖\n",
+      "views": [
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt •",
+        "未命名",
+        "same.txt •"
+      ],
+      "branch": "main",
+      "index": "ca07825a864bcf4ec9cb2c68e7754e46a452fb9b",
+      "sha256": "ced1787008e33a44685ecb3112777d1ff0c6fc88b61f5c87d88b3631b46e5ab1"
+    },
+    "branch": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\ntopic\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\npending 🔖\r\n",
+        "readOnly": false
+      },
+      "version": 9,
+      "dirty": true,
+      "previewVersion": 9,
+      "previewDirty": true,
+      "compareOriginal": "👩‍💻 é\ntopic\n",
+      "compareModified": "👩‍💻 é\npending 🔖\n",
+      "views": [
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "clean.txt",
+        "neighbor.txt",
+        "same.txt •",
+        "未命名",
+        "same.txt •"
+      ],
+      "branch": "topic",
+      "index": "e81308a1f34ad637c3eb53aefd25d44993b770b5",
+      "sha256": "385e128fcafd51335b07ed0ddf3e42dc3afd9361e2995a0777b43070e6b011b9"
+    },
+    "close": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\ntopic\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\npending 🔖\r\n",
+        "readOnly": false
+      },
+      "version": 9,
+      "dirty": true,
+      "previewVersion": 9,
+      "previewDirty": true,
+      "compareOriginal": "👩‍💻 é\ntopic\n",
+      "compareModified": "👩‍💻 é\npending 🔖\n",
+      "views": [
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        }
+      ],
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "neighbor.txt",
+        "same.txt •",
+        "未命名",
+        "same.txt •"
+      ],
+      "branch": "topic",
+      "index": "e81308a1f34ad637c3eb53aefd25d44993b770b5",
+      "sha256": "385e128fcafd51335b07ed0ddf3e42dc3afd9361e2995a0777b43070e6b011b9"
+    },
+    "auto": {
+      "title": "same.txt（暂存区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "HEAD",
+        "text": "👩‍💻 é\r\ntopic\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "",
+        "text": "👩‍💻 é\r\ndisk\r\n",
+        "readOnly": true
+      },
+      "version": 9,
+      "dirty": true,
+      "previewVersion": null,
+      "previewDirty": false,
+      "compareOriginal": null,
+      "compareModified": null,
+      "views": [
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 0,
+          "caret": 5
+        },
+        {
+          "text": "👩‍💻 é\npending 🔖\n",
+          "anchor": 19,
+          "caret": 19
+        }
+      ],
+      "tabs": [
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "neighbor.txt",
+        "same.txt •",
+        "未命名",
+        "same.txt •"
+      ],
+      "branch": "topic",
+      "index": "d12cf072eeefa397c39cb9db0106d00a6795b82d",
+      "sha256": "28f27777830211b6976dae4e64de68d39dd6837ee8c538f144473182b16ee49c"
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-dirty",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 28784,
+    "platform": "windows",
+    "captured_at": "2026-12-21 10:35:30 UTC",
+    "samples": [
+      {
+        "t": 2.7e-06,
+        "total_private": 389120,
+        "total_working_set": 2584576,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0011472,
+        "total_private": 241332224,
+        "total_working_set": 158666752,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023774,
+        "total_private": 249278464,
+        "total_working_set": 170926080,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0032863,
+        "total_private": 249278464,
+        "total_working_set": 171020288,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0040656,
+        "total_private": 248770560,
+        "total_working_set": 171180032,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0053917,
+        "total_private": 241790976,
+        "total_working_set": 171315200,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0062602,
+        "total_private": 238620672,
+        "total_working_set": 171409408,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0071603,
+        "total_private": 238620672,
+        "total_working_set": 171606016,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0082147,
+        "total_private": 234946560,
+        "total_working_set": 167464960,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094869,
+        "total_private": 234946560,
+        "total_working_set": 167608320,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0101338,
+        "total_private": 234946560,
+        "total_working_set": 167673856,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0111231,
+        "total_private": 234946560,
+        "total_working_set": 167739392,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0121911,
+        "total_private": 234946560,
+        "total_working_set": 167739392,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0134413,
+        "total_private": 234946560,
+        "total_working_set": 167804928,
+        "n_processes": 1
+      },
+      {
+        "t": 14.014371,
+        "total_private": 234946560,
+        "total_working_set": 167804928,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0153556,
+        "total_private": 234946560,
+        "total_working_set": 167804928,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0162352,
+        "total_private": 234946560,
+        "total_working_set": 167870464,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0175317,
+        "total_private": 234946560,
+        "total_working_set": 167870464,
+        "n_processes": 1
+      },
+      {
+        "t": 18.018207,
+        "total_private": 234946560,
+        "total_working_set": 167870464,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192014,
+        "total_private": 234946560,
+        "total_working_set": 167936000,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0201109,
+        "total_private": 234946560,
+        "total_working_set": 167936000,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0212229,
+        "total_private": 234946560,
+        "total_working_set": 167936000,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0224845,
+        "total_private": 235470848,
+        "total_working_set": 167944192,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0231276,
+        "total_private": 235470848,
+        "total_working_set": 167964672,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0244717,
+        "total_private": 235470848,
+        "total_working_set": 167985152,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0252573,
+        "total_private": 235470848,
+        "total_working_set": 168067072,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0265025,
+        "total_private": 235470848,
+        "total_working_set": 168067072,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0271949,
+        "total_private": 235470848,
+        "total_working_set": 168067072,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0283199,
+        "total_private": 235470848,
+        "total_working_set": 168067072,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0290778,
+        "total_private": 235470848,
+        "total_working_set": 168132608,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 28784,
+        "ppid": 5248,
+        "name": "alula_app.exe",
+        "working_set": 168132608,
+        "private": 235470848,
+        "peak_private": 252248064,
+        "pss": 235470848
+      }
+    ],
+    "summary": {
+      "peak_private": 249278464,
+      "stable_private": 235470848,
+      "final_private": 235470848,
+      "final_working_set": 168132608
+    }
+  }
+}
