@@ -59,6 +59,16 @@ class ColorThemeSettings {
   final Map<String, Object?> _tokenCustomizations;
   final Map<String, Object?> _semanticCustomizations;
   WorkbenchColors? _cachedPalette;
+  ({String theme, Map<String,int?> values})? _gitColors;
+
+  Map<String,int?> gitColorsFor(String theme) {
+    final cached=_gitColors;
+    if (cached != null && cached.theme==theme) return cached.values;
+    final values=resolveGitDecorationColors(theme,_customizations);
+    _gitColors=(theme:theme,values:values);
+    return values;
+  }
+
   ({BundledColorTheme source, TextMateTheme resolved})? _cachedTextMate;
   ({BundledColorTheme source, SemanticTokenTheme resolved})? _cachedSemantic;
 

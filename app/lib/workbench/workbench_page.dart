@@ -46683,6 +46683,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool get _gitDecorationsEnabled => _currentExplorerSettings.configuration
+      .forResource().getValue('git.decorations.enabled') != false;
+
+  Map<String, int?> get _gitPalette => _currentExplorerSettings.colorThemes
+      .gitColorsFor(WorkbenchColors.of(context).id);
+
+  int _gitChangeCount(String root) {
+    final snapshot = _gitStatuses[root];
+    if (snapshot == null) return 0;
+    final settings = _currentExplorerSettings.configuration.forResource(localFileUri(root));
+    return snapshot.decorations.count(settings.getValue('git.countBadge'),
+        GitUntrackedMode.fromSetting(settings.getValue('git.untrackedChanges')));
+  }
+
+  Map<String, ActivityBarBadge> _gitActivityBadges() {
+    if (_gitSelection.open.isEmpty || _gitInstallation?.path == null) return const {};
+    final policy = _currentExplorerSettings.configuration.forResource().getValue('scm.countBadge');
+    if (policy == 'off') return const {};
+    var total = 0;
+    for (final root in _gitSelection.open) {
+      if (policy == 'focused' ? root == _gitSelection.active
+          : _gitSelection.visible.contains(root)) {
+        total += _gitChangeCount(root);
+      }
+    }
+    return total == 0 ? const {} : {
+      'git': ActivityBarBadge.number(value: total, description: '$total 项待处理的更改'),
+    };
+  }
+
   Future<GitStatusData> _readGitStatus(
       String root, void Function(void Function()) bindCancel) async {
     final commands = AlulaGitRunner(_core!);
@@ -46699,10 +46729,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       bool hidden() => _gitUntracked(root) == GitUntrackedMode.hidden;
       final hide = hidden();
-      final data = await reader.readStatus(hideUntracked: hide);
+      final data = await reader.readStatus(hideUntracked: hide, includeIgnored: true);
       if (hide == hidden()) return data;
       // A settings reload may have arrived while initial discovery was pending.
-      return await reader.readStatus(hideUntracked: hidden());
+      return await reader.readStatus(hideUntracked: hidden(), includeIgnored: true);
     } finally {
       commands.close();
     }
@@ -46826,6 +46856,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _setGitReady(true);
         _gitError = null;
       });
+      // Explicit refresh covers inactive providers too. With watching off,
+      // also prime new roots once so their badges need no prior activation.
+      if (reportFailure || !_gitStatuses.automatic) {
+        final others = _gitSelection.open.where((root) => root != selected &&
+            (reportFailure || _gitStatuses[root] == null)).toList();
+        if (others.isNotEmpty) unawaited(_refreshGitVisibility(others));
+      }
     } catch (error) {
       if (!current() || error is GitRunFailure && error.status == 'cancelled') {
         return;
@@ -48325,6 +48362,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       DiskDocumentState.unavailable => 'Unavailable',
     };
     if (diskState != null) return diskState;
+    if (!_gitDecorationsEnabled) return null;
     final gitRoot = _gitReady ? _gitWorktreeRoot : null;
     if (gitRoot == null || _gitEntries.isEmpty) return null;
     var editorPath = path;
@@ -48597,6 +48635,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 ..._layout.sidebarViews(secondarySidebarViewLocation),
                               ..._layout.root.sidebarViewPlacements.keys,
                               ],
+                              badges: _gitActivityBadges(),
                               badgeDisabledViews:
                                   _layout.activityBarBadgesDisabledViews,
                               accountsVisible: _layout.activityBarAccountsVisible,
@@ -51373,6 +51412,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     repository: repository,
                     tree: view.tree,
                     sort: view.sort,
+                    decorationColors: _gitPalette,
+                    decorations: _gitDecorationsEnabled,
                     compact: view.compact,
                     collapsed: view.collapsed(repository),
                     onCollapsed: (paths) {
@@ -53753,6 +53794,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 ))));
     final activePaths = _allDocs.map((doc) => doc.path).toSet();
     final scm = _explorerScmDecoration(node);
+    final options = _currentExplorerSettings.configuration.forResource();
+    final showScmCode = scm != null && scm.code.isNotEmpty &&
+        options.getValue('explorer.decorations.badges') != false;
+    final scmColor = options.getValue('explorer.decorations.colors') != false
+        ? scm?.color : null;
     final compareSelection = _explorerCompareSelection;
     final isSelectedForCompare =
         compareSelection != null &&
@@ -53794,7 +53840,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     Widget label(String text, {bool active = false}) {
       final style = TextStyle(
         fontSize: 12,
-        color: foreground,
+        color: foreground ?? scmColor,
         decoration: active ? TextDecoration.underline : null,
       );
       if (!_treeFind.isOpen || _treeFind.query.isEmpty) {
@@ -53921,7 +53967,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               color: const Color(0xFFE2C08D),
             ),
           ),
-        if (scm != null)
+        if (showScmCode)
           Padding(
             padding: const EdgeInsets.only(left: 5, right: 6),
             child: Text(
@@ -54011,26 +54057,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  _ExplorerScmDecoration? _explorerScmDecoration(TreeNode node) {
-    if (node.path.isEmpty) return null;
-    final root = _gitRepositories.ownerOf(node.path) ?? _gitWorktreeRoot;
+  _ExplorerScmDecoration? _explorerScmDecoration(TreeNode node) =>
+      _gitPathDecoration(node.path, directory: node.isDir);
+
+  _ExplorerScmDecoration? _gitPathDecoration(String path, {bool directory = false}) {
+    if (path.isEmpty || _gitInstallation?.path == null) return null;
+    final root = _gitRepositories.ownerOf(path);
     if (root == null || !_gitSelection.open.contains(root)) return null;
-    final status = root == _gitWorktreeRoot ? _gitSnapshot : _gitStatuses[root];
-    if (status == null) return null;
-    final path = _canonicalPath(node.path);
-    GitStatusEntry? match;
-    late final hidden = _gitUntracked(root) == GitUntrackedMode.hidden;
-    for (final entry in status.entries) {
-      final absolute = _canonicalPath(p.join(root, entry.path));
-      if (absolute == path || (node.isDir && p.isWithin(path, absolute))) {
-        if ((entry.isUntracked || entry.isIgnored) && hidden) continue;
-        match = entry;
-        break;
-      }
-    }
-    if (match == null) return null;
-    final mark = match.mark(staged: !match.hasUnstagedChanges);
-    return _ExplorerScmDecoration(code: mark.letter, color: mark.color);
+    final snapshot = _gitStatuses[root];
+    if (snapshot == null) return null;
+    final relative = p.relative(path, from: root).replaceAll(p.separator, '/');
+    final result = snapshot.decorations.lookup(relative, directory: directory,
+        mode: _gitUntracked(root), palette: _gitPalette);
+    // Ignored paths are provided independently of the Git status colors.
+    if (result == null || (!_gitDecorationsEnabled && result.code.isNotEmpty)) return null;
+    return _ExplorerScmDecoration(code: result.code, color: result.color);
+  }
+
+  ({String code, Color? color, Color badge})? _gitTabDecoration(_EditorTabInput doc) {
+    if (doc is! OpenDoc || doc.path == null) return null;
+    final mark = _gitPathDecoration(doc.path!);
+    if (mark == null) return null;
+    final settings = _currentExplorerSettings.configuration.forResource();
+    return (
+      code: settings.getValue('workbench.editor.decorations.badges') == false ? '' : mark.code,
+      color: settings.getValue('workbench.editor.decorations.colors') == false ? null : mark.color,
+      badge: mark.color,
+    );
   }
 
   Widget _workspaceRootDropRow(TreeNode node, String label, Widget row) {
@@ -55183,6 +55236,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         (reserveActionSpace ? 18 : 0) +
         14 +
         (group.stickyDocIds.contains(doc.id) ? 15 : 0) +
+        (_gitTabDecoration(doc)?.code.isNotEmpty == true ? 17 : 0) +
         (doc.diskState == DiskDocumentState.current ? 0 : 17);
   }
 
@@ -56126,6 +56180,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       selected: isSelected,
       focusedGroup: g.region == _focusedRegion,
     );
+    final scm = _gitTabDecoration(d);
     final label = Tooltip(
       message: isSticky ? '$displayLabel（已固定）' : displayLabel,
       child: Semantics(
@@ -56137,7 +56192,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: workbenchEditorTabLabelStyle(defaultTargetPlatform).copyWith(
-            color: tabColors.foreground,
+            color: scm?.color ?? tabColors.foreground,
             fontStyle:
                 g.previewDocId == d.id ? FontStyle.italic : FontStyle.normal,
           ),
@@ -56237,6 +56292,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         Flexible(fit: FlexFit.tight, child: label)
                       else
                         label,
+                      if (!shrink && scm != null && scm.code.isNotEmpty) ...[
+                        const SizedBox(width: 4),
+                        SizedBox(width: 13, child: Text(scm.code,
+                            key: ValueKey('tab-scm-decoration-${g.region}-${d.id}'),
+                            style: TextStyle(fontSize: 11, color: scm.badge))),
+                      ],
                       if (d.diskState != DiskDocumentState.current) ...[
                         const SizedBox(width: 4),
                         Icon(

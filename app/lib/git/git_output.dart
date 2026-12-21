@@ -74,6 +74,7 @@ String gitDisplayName(String path) {
 }
 
 const _reads = {
+  'ls-files',
   'status',
   'symbolic-ref',
   'rev-parse',
@@ -141,8 +142,8 @@ class GitOutput extends ChangeNotifier {
             (a) => a == '--no-optional-locks' || a == '--literal-pathspecs')
         .firstOrNull;
     final command = _commands.contains(verb) ? verb! : '[已隐藏]';
-    final op =
-        GitOperation._(this, label(root), command, _include.contains(command));
+    final op = GitOperation._(this, label(root), command,
+        command != 'ls-files' && _include.contains(command));
     _active.add(op);
     notifyListeners();
     return op;

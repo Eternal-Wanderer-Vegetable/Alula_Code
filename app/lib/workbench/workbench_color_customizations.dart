@@ -32,6 +32,18 @@ Map<String, int?> resolveWorkbenchColorOverrides(
   return changed;
 }
 
+/// Resolve Git's extension colors from the full registry, including scoped
+/// overrides that are outside the smaller workbench chrome palette.
+Map<String,int?> resolveGitDecorationColors(String theme,Map<String,Object?> rules) {
+  final resolver=_ColorResolver(workbenchThemeSchemes[theme]!,
+      workbenchExplicitColors[theme]!,themeColorRecipes,
+      _colorOverrides(theme,rules,themeColorRecipes));
+  return Map.unmodifiable({
+    for(final id in themeColorRecipes.keys)
+      if(id.startsWith('gitDecoration.')) id:resolver.color(id)?.argb,
+  });
+}
+
 /// Resolve the six occurrence colors without exporting the entire theme.
 Map<String, int?> resolveWordHighlightColors(
   String theme,

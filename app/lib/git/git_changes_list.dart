@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import 'git_change_view.dart';
 import 'git_cli.dart';
+import 'git_decorations.dart';
 import 'git_resource.dart';
 
 typedef _GitRow = ({GitChangeItem item, GitChangeGroup group});
@@ -28,6 +29,8 @@ class GitChangesList extends StatefulWidget {
     this.alwaysShowStaged = false,
     this.repository = '',
     this.tree = false,
+    this.decorationColors = const {},
+    this.decorations = true,
     this.compact = true,
     this.sort = GitChangeSort.path,
     this.collapsed = const {},
@@ -43,6 +46,8 @@ class GitChangesList extends StatefulWidget {
   final bool alwaysShowStaged;
   final String repository;
   final bool tree;
+  final Map<String, int?> decorationColors;
+  final bool decorations;
   final bool compact;
   final GitChangeSort sort;
   final Set<String> collapsed;
@@ -700,7 +705,7 @@ class _GitChangesListState extends State<GitChangesList> {
         : widget.tree || folder == '.'
             ? null
             : folder;
-    final mark = entry.mark(staged: row.staged);
+    final mark = entry.themedMark(row.staged, widget.decorationColors);
     final owner = widget.repository.isEmpty ? '' : '${widget.repository} · ';
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -731,7 +736,7 @@ class _GitChangesListState extends State<GitChangesList> {
               maxLines: 1,
               style: TextStyle(
                   fontSize: 12,
-                  color: mark.color,
+                  color: widget.decorations ? mark.color : null,
                   decoration: mark.deleted ? TextDecoration.lineThrough : null),
               overflow: TextOverflow.ellipsis),
           subtitle: detail == null

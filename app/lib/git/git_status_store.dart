@@ -5,18 +5,21 @@ import 'package:path/path.dart' as p;
 import '../workspace/local_file_uri.dart';
 import '../workspace/workspace_watcher.dart';
 import 'git_cli.dart';
+import 'git_decorations.dart';
 
 class GitStatusSnapshot {
   GitStatusSnapshot(this.root, this.version, GitStatusData data)
       : branch = data.branch,
         head = data.head,
-        entries = List.unmodifiable(data.entries);
+        entries = List.unmodifiable(data.entries.where((e) => !e.isIgnored)),
+        decorations = GitDecorationIndex(data.entries);
 
   final String root;
   final int version;
   final String branch;
   final String? head;
   final List<GitStatusEntry> entries;
+  final GitDecorationIndex decorations;
 }
 
 typedef GitStatusRead = Future<GitStatusData> Function(

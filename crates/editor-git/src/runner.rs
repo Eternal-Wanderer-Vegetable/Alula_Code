@@ -89,6 +89,17 @@ fn exact_directory_grant(request: &Invocation) -> bool {
             .is_ok_and(|m| m.is_file() || m.is_dir())
 }
 
+// Decoration lookup emits repository-relative NUL-delimited paths only.
+// Compress ignored directories rather than enumerating their entire contents.
+const IGNORED_PATHS: [&str; 6] = [
+    "ls-files",
+    "--others",
+    "--ignored",
+    "--exclude-standard",
+    "--directory",
+    "-z",
+];
+
 pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution, Failure> {
     execute_checked(request, None, cancelled)
 }
@@ -110,7 +121,12 @@ pub fn execute_checked(
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
             false
         }
-        "ls-files" if args.as_slice() == crate::write_guard::STAGED => false,
+        "ls-files"
+            if args.as_slice() == crate::write_guard::STAGED
+                || args.as_slice() == IGNORED_PATHS =>
+        {
+            false
+        }
         "config" if exact_directory_grant(&request) => true,
         "add" | "reset" | "commit" => true,
         _ => return Err(Failure::Invalid),
@@ -261,6 +277,28 @@ pub fn execute_checked(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ignored_path_query_is_exact_and_cancellable() {
+        let tmp = tempfile::tempdir().unwrap();
+        let stopped = AtomicBool::new(true);
+        let request = |args| Invocation {
+            executable: tmp.path().join("unused.exe"),
+            root: tmp.path().into(),
+            args,
+            timeout_ms: 1000,
+        };
+        let mut args = IGNORED_PATHS.map(String::from).to_vec();
+        assert_eq!(
+            execute(request(args.clone()), &stopped).err(),
+            Some(Failure::Cancelled)
+        );
+        args.push("--stage".into());
+        assert_eq!(
+            execute(request(args), &stopped).err(),
+            Some(Failure::Invalid)
+        );
+    }
 
     #[test]
     fn config_is_limited_to_the_selected_physical_worktree() {

@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · SCM 徽章和文件装饰（#621）
+
+- #620 的 [PR #720](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/720) 在 208ae987 上 19 项检查通过，合入 42123426，issue 已关闭。
+- #621 按 Git 资源组与可见仓库汇总活动栏数量，Explorer、编辑器标签和 SCM 资源行按主题显示。忽略文件只有灰色，目录汇总跳过删除。仓库关闭、设置热切或外部清空后清理状态。
+- [固定版和 Windows Release 对照](docs/diagnostics/2026-12-21-p09/parity-git-02-badge.md) 覆盖双仓八组计数和 61 处状态颜色，验证仅显示左仓、恢复双仓和关闭右仓。普通入口空窗稳态 218.7 MiB。
+- 本地全量门禁通过，Rust 297 通过、31 忽略，Flutter 537 个文件共 3,405 通过、13 跳过。
+- 下一步在 #621 合并且关闭后继续 #622。P06 与 #710 保留原状态。
+
 ### P09 / feat-031 · SCM 树、紧凑目录和排序（#620）
 
 - #619 的 [PR #719](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/719) 在 670d6087 上 19 项检查通过，合入 426e5276，issue 已关闭。
