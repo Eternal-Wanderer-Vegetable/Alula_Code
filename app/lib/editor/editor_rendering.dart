@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../bridge/alula_core.dart';
+import 'editor_quick_diff.dart';
 
 /// Returns one attached editor viewport even while a rebuild is replacing the
 /// bounded text window and both old and new ScrollPositions are briefly live.
@@ -413,6 +414,7 @@ double editorUnwrappedTextWidth({
 
 class EditorGutterPainter extends CustomPainter {
   EditorGutterPainter({
+    this.quickDiff,
     required this.text,
     required this.firstLineNumber,
     required this.style,
@@ -449,6 +451,7 @@ class EditorGutterPainter extends CustomPainter {
   final Set<int> hiddenLineIndices;
   final Set<int> foldableLineIndices;
   final Set<int> collapsedLineIndices;
+  final EditorQuickDiff? quickDiff;
   final bool showLineNumbers;
   final double terminalGapHeight;
 
@@ -492,6 +495,17 @@ class EditorGutterPainter extends CustomPainter {
       // The empty row after the last newline has no glyphs to move.
       final gap = line.startUtf16 == text.length ? terminalGapHeight : 0;
       final lineTop = padding.top + caret.dy - scrollY + gap;
+      final marker = quickDiff?.lines[firstLineNumber + index + 1];
+      if (marker != null && lineTop <= size.height) {
+        final end = textPainter.getOffsetForCaret(
+          TextPosition(offset: line.contentEndUtf16),
+          Rect.fromLTWH(0, 0, 1.5, lineHeight),
+        );
+        final bottom = lineTop + (end.dy - caret.dy) + lineHeight;
+        if (bottom >= 0) {
+          paintQuickDiff(canvas, marker, quickDiff!.style, size.width, lineTop, bottom);
+        }
+      }
       final numberTop = lineTop + (lineHeight - numberPainter.height) / 2;
       if (showLineNumbers &&
           numberTop + numberPainter.height >= 0 &&
@@ -535,6 +549,7 @@ class EditorGutterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant EditorGutterPainter oldDelegate) =>
+      oldDelegate.quickDiff != quickDiff ||
       oldDelegate.text != text ||
       oldDelegate.firstLineNumber != firstLineNumber ||
       oldDelegate.style != style ||

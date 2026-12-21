@@ -40,7 +40,11 @@ Map<String,int?> resolveGitDecorationColors(String theme,Map<String,Object?> rul
       _colorOverrides(theme,rules,themeColorRecipes));
   return Map.unmodifiable({
     for(final id in themeColorRecipes.keys)
-      if(id.startsWith('gitDecoration.')) id:resolver.color(id)?.argb,
+      if (id.startsWith('gitDecoration.') ||
+          id.startsWith('editorGutter.added') ||
+          id.startsWith('editorGutter.modified') ||
+          id.startsWith('editorGutter.deleted'))
+        id: resolver.color(id)?.argb,
   });
 }
 

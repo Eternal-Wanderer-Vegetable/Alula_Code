@@ -27,6 +27,7 @@ import 'editor_document_colors.dart';
 import 'editor_inlay_hints.dart';
 import 'editor_folding.dart';
 import 'editor_rendering.dart';
+import 'editor_quick_diff.dart';
 import 'editor_scroll_controller.dart';
 import 'inline_suggestions.dart';
 import 'language_document_rules.dart';
@@ -572,6 +573,7 @@ typedef ColumnSelectionDragChanged = void Function(
 });
 
 class RustTextInputFieldState extends State<RustTextInputField> {
+  bool _quickDiffHovered = false;
   late _SyntaxTextEditingController _controller;
   EditorCodeLensController? _codeLenses;
   EditorInlayController? _inlayHints;
@@ -3678,8 +3680,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
         .resolve(Directionality.of(context));
     final textDirection = Directionality.of(context);
     final textScaler = MediaQuery.textScalerOf(context);
-    final showGutter =
-        widget.showLineNumbers || foldLayout.foldableByLine.isNotEmpty;
+    final quickDiff = QuickDiffScope.of(context);
+    final showGutter = widget.showLineNumbers ||
+        foldLayout.foldableByLine.isNotEmpty || quickDiff != null;
     final gutterWidth = widget.showLineNumbers
         ? editorGutterWidth(
             lineCount: _documentLineCount,
@@ -4082,6 +4085,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                       children: [
                         CustomPaint(
                           painter: EditorGutterPainter(
+                            quickDiff: quickDiff?.style.hover == true && !_quickDiffHovered
+                                ? null : quickDiff,
                             text: editingValue.text,
                             textSpan: editorTextSpan,
                             strutStyle: gutterStrut,
@@ -4177,7 +4182,13 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                         ),
                                 child: SizedBox(
                                   width: gutterWidth,
-                                  child: gutterContents,
+                                  child: quickDiff?.style.hover == true
+                                      ? MouseRegion(
+                                          onEnter: (_) => setState(() => _quickDiffHovered = true),
+                                          onExit: (_) => setState(() => _quickDiffHovered = false),
+                                          child: gutterContents,
+                                        )
+                                      : gutterContents,
                                 ),
                               ),
                             Expanded(child: dragDropViewport),
