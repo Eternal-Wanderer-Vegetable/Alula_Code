@@ -86,11 +86,6 @@ String gitHunkPatch(GitHunkTarget target) {
   }
   if (selected.isNotEmpty) invalid();
   final path = item.path;
-  if (path.contains(RegExp(r'[\x00-\x1f]')) ||
-      path.split('/').any((e) => e.isEmpty || e == '.' || e == '..')) {
-    invalid();
-  }
-  final escaped = path.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
   // With diff.context=0 a pure insertion may have no index-side line
   // number. Never guess that an unanchored block belongs at the start.
   final base = reverse ? item.right.text : item.left!.text;
@@ -98,8 +93,16 @@ String gitHunkPatch(GitHunkTarget target) {
   final first = start ?? 1;
   final oldStart = oldCount == 0 ? first - 1 : first;
   final newStart = newCount == 0 ? first - 1 : first;
-  return '--- "a/$escaped"\n+++ "b/$escaped"\n'
-      '@@ -$oldStart,$oldCount +$newStart,$newCount @@\n$body';
+  return '${gitPatchHeader(path)}@@ -$oldStart,$oldCount +$newStart,$newCount @@\n$body';
+}
+
+String gitPatchHeader(String path) {
+  if (path.contains(RegExp(r'[\x00-\x1f]')) ||
+      path.split('/').any((e) => e.isEmpty || e == '.' || e == '..')) {
+    throw GitError('补丁路径无效。');
+  }
+  final escaped = path.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+  return '--- "a/$escaped"\n+++ "b/$escaped"\n';
 }
 
 Future<void> applyGitHunk(

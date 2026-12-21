@@ -117,6 +117,7 @@ import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_index_batch.dart';
 import '../git/git_hunk.dart';
+import '../git/git_selected_lines.dart';
 import '../git/git_resource.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
@@ -2950,6 +2951,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('git.closeAllUnmodifiedEditors', 'Git', '关闭所有未修改的编辑器',
         _closeGitUnmodifiedEditors,
         when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
+    reg('git.stageSelectedRanges', 'Git', '暂存所选范围',
+        () => _stageGitSelectedRanges(),
+        when: 'gitRepositoryAvailable && editorHasPath');
+    reg('git.diff.stageSelection', 'Git', '暂存所选行',
+        () => _stageGitSelectedRanges(compareOnly: true),
+        when: 'gitRepositoryAvailable && gitWorkingTreeCompare');
     for (final command in gitHunkCommands.entries) {
       reg(command.key, 'Git', command.value, () => _runGitHunkAction(command.key),
           runWithArguments: (argument) => _runGitHunkAction(command.key, argument),
@@ -5797,6 +5804,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (gitChange != null) {
       binding.gitChange = gitChange;
       _gitCompareBinding = binding;
+      _commands.context.setValue('gitWorkingTreeCompare', gitChange.gitDiff);
     }
     _snapshotCompareViews[view] = binding;
     _commands.context.setValue('diffEditorActive', true);
@@ -5866,15 +5874,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 binding,
                 requireNonCollapsed: true,
               ),
+              onStageSelection: gitChange?.gitDiff == true
+                  ? () => _runCommand('git.diff.stageSelection')
+                  : null,
               onClose: binding.closeRoute!,
             );
           return CallbackShortcuts(
             bindings: dialogBindings,
-            child: gitChange == null ? compare() :
-                ValueListenableBuilder<SnapshotComparePresentation>(
-                  valueListenable: binding.presentation,
-                  builder: (_, __, ___) => compare(),
-                ),
+            child: gitChange == null ? compare() : Focus(
+              canRequestFocus: false,
+              onKeyEvent: (_, event) {
+                if (!gitChange.gitDiff || event is! KeyDownEvent ||
+                    binding.view.inputWindow.hasComposition) {
+                  return KeyEventResult.ignored;
+                }
+                return _advanceCommandChord(event, _commandChordForEvent(event),
+                    permittedCommands: const {'git.stageSelectedRanges'})
+                    ? KeyEventResult.handled : KeyEventResult.ignored;
+              },
+              child: ValueListenableBuilder<SnapshotComparePresentation>(
+                valueListenable: binding.presentation,
+                builder: (_, __, ___) => compare(),
+              ),
+            ),
           );
         },
       );
@@ -5882,6 +5904,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (identical(_gitCompareBinding, binding)) {
         _gitCompareRoute = null;
         _gitCompareBinding = null;
+        _commands.context.setValue('gitWorkingTreeCompare', false);
       }
       _snapshotCompareViews.remove(view);
       _commands.context
@@ -47134,6 +47157,64 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   int _gitBatchRevision = 0;
+
+  Future<void> _stageGitSelectedRanges({bool compareOnly = false}) async {
+    final git = _git;
+    final snapshot = _gitSnapshot;
+    final binding = _gitCompareBinding;
+    final view = binding?.view ?? _active;
+    final path = view?.path;
+    if (git == null || !_gitReady || snapshot == null || git.root != snapshot.root ||
+        view == null || path == null || !p.isWithin(git.root, path) ||
+        view._shared.closed || view.inputWindow.hasComposition ||
+        binding == null && (compareOnly || _snapshotCompareViews.isNotEmpty) ||
+        binding != null && !binding.gitChange!.gitDiff) {
+      return;
+    }
+    _flushInput(view);
+    final original = binding?.originalText;
+    final version = view.doc.version;
+    final selected = [view.selection, ...view.additionalSelections];
+    final relative = p.relative(path, from: git.root).replaceAll(p.separator, '/');
+    bool owner() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        _gitReady && identical(_git, git) && _gitSelection.active == git.root;
+    bool current() => owner() && identical(snapshot, _gitSnapshot) &&
+        identical(binding, _gitCompareBinding) && binding?.originalText == original &&
+        identical(view, binding?.view ?? _active) && !view._shared.closed &&
+        view.path == path && view.doc.version == version &&
+        !view.inputWindow.hasComposition && view.inputWindow.pendingCount == 0 &&
+        view.inputWindow.pendingText == null &&
+        listEquals(selected, [view.selection, ...view.additionalSelections]);
+    if (!current() || !_gitWrites.add(git.root)) return;
+    try {
+      final length = view.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+      if (length > _maxExplorerCompareUtf16) throw GitError('文件超过选区暂存预算。');
+      final ranges = [
+        for (final selection in selected)
+          (start: view.doc.lineBoundary(selection.start).line,
+           end: view.doc.lineBoundary(selection.end).line),
+      ];
+      final text = _readDocumentRange(view, 0, length);
+      final changed = await applyGitSelection(git, relative, text, ranges,
+          current: current, expectedIndex: original);
+      if (!owner()) return;
+      if (changed) {
+        _closeGitDiffEditors(operation: true, staged: false, paths: {relative});
+      } else {
+        const message = '所选行没有可暂存的更改。';
+        if (binding != null) _setSnapshotCompareActionMessage(binding, message);
+        setState(() => _statusDetail = message);
+        return;
+      }
+    } catch (error) {
+      if (!owner()) return;
+      _notifyGitOperationFailure(git, '暂存所选范围', error);
+      if (binding != null) _setSnapshotCompareActionMessage(binding, _gitFailureText(error));
+    } finally {
+      _gitWrites.remove(git.root);
+    }
+    if (owner()) await _refreshGit();
+  }
 
   Future<void> _runGitHunkAction(String command, [Object? argument]) async {
     final git = _git;

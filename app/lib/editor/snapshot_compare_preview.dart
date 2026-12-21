@@ -35,6 +35,7 @@ class SnapshotComparePreview extends StatelessWidget {
     this.modifiedEditorBuilder,
     this.onRevertBlock,
     this.onRevertSelection,
+    this.onStageSelection,
   });
 
   final String title;
@@ -52,6 +53,7 @@ class SnapshotComparePreview extends StatelessWidget {
   )? modifiedEditorBuilder;
   final ValueChanged<int>? onRevertBlock;
   final VoidCallback? onRevertSelection;
+  final VoidCallback? onStageSelection;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +81,13 @@ class SnapshotComparePreview extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (onStageSelection != null)
+                      TextButton.icon(
+                        key: ValueKey('$keyPrefix-stage-selection'),
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('暂存所选行'),
+                        onPressed: onStageSelection,
+                      ),
                     IconButton(
                       key: ValueKey('$keyPrefix-close'),
                       tooltip: closeTooltip,
@@ -208,7 +217,8 @@ class SnapshotComparePreview extends StatelessWidget {
                               key: ValueKey('$keyPrefix-original-text'),
                               style: TextStyle(
                                 fontFamily: WorkbenchFonts.editorFamily(),
-                                fontFamilyFallback: WorkbenchFonts.editorFallback(),
+                                fontFamilyFallback:
+                                    WorkbenchFonts.editorFallback(),
                                 fontSize: 12,
                               ),
                             ),
