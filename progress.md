@@ -10,7 +10,8 @@
 - #632 的 [PR #732](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/732) 在 aef19933 上 19 项检查通过，合入 611f968f，issue 已关闭。
 - #633 行号栏支持点击显示与关闭内嵌比较。Alt+F3 在同一来源内循环，Alt+F5 只跳转，Shift 反向。支持来源切换、键盘回焦与编辑后更新。修复原本干净的文件保存后、Git 尚未刷新时预览提前消失的问题。
 - [Windows 实测](docs/diagnostics/2026-12-22-p09/parity-git-06-peek.md)16 个共同步骤的活动行、显隐及打开时的来源和序号一致。仅展示改动行，固定版另有上下文与操作。整行替换的列位置因输入方式不同。普通入口空窗稳态 219.7 MiB。
-- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 300 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 549 个文件，3,443 通过、13 跳过。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 300 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 549 个文件，3,444 通过、13 跳过。
+- [首次 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50888467399) 中 Linux 等待未保存导航超时。将保存测试移至独立仓库，先核对初始编辑器文本和工作台内 Git 列表。Windows Rust 进程生命周期测试也超时，本地并发重测两项通过，未改 Rust。
 - 下一步核对 #633 的关联 PR 合并与关闭状态，再从最新 main 继续 #634。阶段审查留给 #710。
 
 ### P09 / feat-031 · 编辑器行号栏的 Git 增删改（#632）
