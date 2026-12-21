@@ -1,0 +1,718 @@
+{
+  "issue": 631,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOss": {
+    "single": {
+      "range": [
+        2,
+        1,
+        2,
+        3
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        9,
+        11
+      ],
+      "selection": [
+        9,
+        11
+      ],
+      "active": true,
+      "ref": "",
+      "text": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n旧乙\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/single.txt b/single.txt\nindex 9ebfb5c..b473ae8 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n+﻿新首\r\n+新甲\r\n 旧乙\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/single.txt b/single.txt\nindex b473ae8..20de675 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,8 +1,8 @@\n ﻿新首\r\n 新甲\r\n-旧乙\r\n+中😀é\r\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "203b81c53ade74de02887fbe205ddd3c5554814cd4b7556b34fabb63130244f0"
+    },
+    "cross": {
+      "range": [
+        4,
+        1,
+        2,
+        1
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        20,
+        9
+      ],
+      "selection": [
+        20,
+        9
+      ],
+      "active": true,
+      "ref": "",
+      "text": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/cross.txt b/cross.txt\nindex 9ebfb5c..1e013c4 100644\n--- a/cross.txt\n+++ b/cross.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n+﻿新首\r\n+新甲\r\n 旧乙\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/cross.txt b/cross.txt\nindex 1e013c4..20de675 100644\n--- a/cross.txt\n+++ b/cross.txt\n@@ -1,8 +1,8 @@\n ﻿新首\r\n 新甲\r\n-旧乙\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "0b5dccda48a088254bd4ef231a67b1be309f3cf8a02f3f24537d55306bbba61e"
+    },
+    "remove": {
+      "range": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿首行\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿首行\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        5,
+        6
+      ],
+      "selection": [
+        5,
+        6
+      ],
+      "active": true,
+      "ref": "",
+      "text": "首行\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿首行\r\n间隔\r\n旧丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/remove.txt b/remove.txt\nindex 9ebfb5c..356bb6b 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -5,4 +5,4 @@\n 旧丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/remove.txt b/remove.txt\nindex 356bb6b..b85032c 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -1,8 +1,6 @@\n ﻿首行\r\n-旧甲\r\n-旧乙\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "1a6eb56ea59689ab2fc07773242f8be09e7bd2f7c6652bad200904db68deab38",
+      "indexSha256": "403af19ef317775687b1ac18ddc87fa0a68d74c9713baacafecce7e33a95c637"
+    },
+    "insert": {
+      "range": [
+        4,
+        1,
+        4,
+        2
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿首行\r\n旧甲\r\n旧乙\r\n插A\r\n插B\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿首行\r\n旧甲\r\n旧乙\r\n插A\r\n插B\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        17,
+        18
+      ],
+      "selection": [
+        17,
+        18
+      ],
+      "active": true,
+      "ref": "",
+      "text": "首行\r\n旧甲\r\n旧乙\r\n插A\r\n插B\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿首行\r\n旧甲\r\n旧乙\r\n插A\r\n插B\r\n间隔\r\n旧丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿首行\r\n旧甲\r\n旧乙\r\n插A\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/insert.txt b/insert.txt\nindex 9ebfb5c..11d9da8 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,8 +1,9 @@\n ﻿首行\r\n 旧甲\r\n 旧乙\r\n+插A\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/insert.txt b/insert.txt\nindex 11d9da8..237ac56 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -2,8 +2,9 @@\n 旧甲\r\n 旧乙\r\n 插A\r\n+插B\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "cb278101623cb3abf5b2bf4c56bd5d3ee0b1f58011c47f88161b33519461d19f",
+      "indexSha256": "dabab752683817488e278d6fa7b3ef92af3675f0eec55cbf47a86a24c8d15429"
+    },
+    "first": {
+      "range": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        0,
+        1
+      ],
+      "selection": [
+        0,
+        1
+      ],
+      "active": true,
+      "ref": "",
+      "text": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿首行\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/first.txt b/first.txt\nindex 9ebfb5c..9ce916a 100644\n--- a/first.txt\n+++ b/first.txt\n@@ -1,8 +1,8 @@\n ﻿首行\r\n-旧甲\r\n-旧乙\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/first.txt b/first.txt\nindex 9ce916a..20de675 100644\n--- a/first.txt\n+++ b/first.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n+﻿新首\r\n 新甲\r\n 中😀é\r\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "eaea67a9f749770978ac9957e05c3804fa3acf581d567a41df5b8b9590877c23"
+    },
+    "last": {
+      "range": [
+        7,
+        1,
+        7,
+        1
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        32,
+        32
+      ],
+      "selection": [
+        32,
+        32
+      ],
+      "active": true,
+      "ref": "",
+      "text": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n旧尾",
+      "cached": "diff --git a/last.txt b/last.txt\nindex 9ebfb5c..c2a4dee 100644\n--- a/last.txt\n+++ b/last.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n-旧乙\r\n+﻿新首\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n 旧尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/last.txt b/last.txt\nindex c2a4dee..20de675 100644\n--- a/last.txt\n+++ b/last.txt\n@@ -4,5 +4,5 @@\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n-旧尾\n\\ No newline at end of file\n+另有编辑\r\n+新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "fd8c340c5c5120a2590f3f9d34d13926a21bd0843d1e80c80fe36f3ddc60045c"
+    },
+    "none": {
+      "range": [
+        3,
+        1,
+        3,
+        1
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        16,
+        16
+      ],
+      "selection": [
+        16,
+        16
+      ],
+      "active": true,
+      "ref": "",
+      "text": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/none.txt b/none.txt\nindex 9ebfb5c..7ffd8d8 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n-旧乙\r\n+﻿新首\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/none.txt b/none.txt\nindex 7ffd8d8..20de675 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -4,5 +4,5 @@\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "0bbff0a99ab4c4f0a33e9131f26e76b2edfa600d122083abf83633b68464bfc1"
+    },
+    "wrong": {
+      "range": [
+        2,
+        1,
+        2,
+        3
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "before": [
+        9,
+        11
+      ],
+      "selection": [
+        9,
+        11
+      ],
+      "active": true,
+      "ref": "file",
+      "text": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/wrong.txt b/wrong.txt\nindex 9ebfb5c..7ffd8d8 100644\n--- a/wrong.txt\n+++ b/wrong.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n-旧乙\r\n+﻿新首\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/wrong.txt b/wrong.txt\nindex 7ffd8d8..20de675 100644\n--- a/wrong.txt\n+++ b/wrong.txt\n@@ -4,5 +4,5 @@\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "0bbff0a99ab4c4f0a33e9131f26e76b2edfa600d122083abf83633b68464bfc1"
+    },
+    "stale": {
+      "range": [
+        2,
+        1,
+        2,
+        3
+      ],
+      "head": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "before": [
+        9,
+        11
+      ],
+      "selection": [
+        9,
+        11
+      ],
+      "active": true,
+      "ref": "",
+      "text": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n旧乙\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/stale.txt b/stale.txt\nindex 9ebfb5c..b473ae8 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n+﻿新首\r\n+新甲\r\n 旧乙\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/stale.txt b/stale.txt\nindex b473ae8..20de675 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -1,8 +1,8 @@\n ﻿新首\r\n 新甲\r\n-旧乙\r\n+中😀é\r\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "203b81c53ade74de02887fbe205ddd3c5554814cd4b7556b34fabb63130244f0"
+    }
+  },
+  "alula": {
+    "single": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        7,
+        9
+      ],
+      "selection": [
+        7,
+        9
+      ],
+      "active": true,
+      "text": "新首\n新甲\n旧乙\n间隔\n新丙\n旧丁\n工作\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n旧乙\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/single.txt b/single.txt\nindex 9ebfb5c..b473ae8 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n+﻿新首\r\n+新甲\r\n 旧乙\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/single.txt b/single.txt\nindex b473ae8..20de675 100644\n--- a/single.txt\n+++ b/single.txt\n@@ -1,8 +1,8 @@\n ﻿新首\r\n 新甲\r\n-旧乙\r\n+中😀é\r\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "203b81c53ade74de02887fbe205ddd3c5554814cd4b7556b34fabb63130244f0"
+    },
+    "cross": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        16,
+        7
+      ],
+      "selection": [
+        16,
+        7
+      ],
+      "active": true,
+      "text": "新首\n新甲\n旧乙\n间隔\n旧丙\n旧丁\n工作\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/cross.txt b/cross.txt\nindex 9ebfb5c..1e013c4 100644\n--- a/cross.txt\n+++ b/cross.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n+﻿新首\r\n+新甲\r\n 旧乙\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/cross.txt b/cross.txt\nindex 1e013c4..20de675 100644\n--- a/cross.txt\n+++ b/cross.txt\n@@ -1,8 +1,8 @@\n ﻿新首\r\n 新甲\r\n-旧乙\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "0b5dccda48a088254bd4ef231a67b1be309f3cf8a02f3f24537d55306bbba61e"
+    },
+    "remove": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        4,
+        5
+      ],
+      "selection": [
+        4,
+        5
+      ],
+      "active": true,
+      "text": "首行\n旧甲\n旧乙\n间隔\n旧丙\n旧丁\n工作\n新尾",
+      "disk": "﻿首行\r\n间隔\r\n旧丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "首行\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "首行\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/remove.txt b/remove.txt\nindex 9ebfb5c..356bb6b 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -5,4 +5,4 @@\n 旧丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/remove.txt b/remove.txt\nindex 356bb6b..b85032c 100644\n--- a/remove.txt\n+++ b/remove.txt\n@@ -1,8 +1,6 @@\n ﻿首行\r\n-旧甲\r\n-旧乙\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "1a6eb56ea59689ab2fc07773242f8be09e7bd2f7c6652bad200904db68deab38",
+      "indexSha256": "403af19ef317775687b1ac18ddc87fa0a68d74c9713baacafecce7e33a95c637"
+    },
+    "insert": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        13,
+        14
+      ],
+      "selection": [
+        13,
+        14
+      ],
+      "active": true,
+      "text": "首行\n旧甲\n旧乙\n插A\n间隔\n旧丙\n旧丁\n工作\n新尾",
+      "disk": "﻿首行\r\n旧甲\r\n旧乙\r\n插A\r\n插B\r\n间隔\r\n旧丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "首行\r\n旧甲\r\n旧乙\r\n插A\r\n插B\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "首行\r\n旧甲\r\n旧乙\r\n插A\r\n插B\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿首行\r\n旧甲\r\n旧乙\r\n插A\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/insert.txt b/insert.txt\nindex 9ebfb5c..11d9da8 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,8 +1,9 @@\n ﻿首行\r\n 旧甲\r\n 旧乙\r\n+插A\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/insert.txt b/insert.txt\nindex 11d9da8..237ac56 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -2,8 +2,9 @@\n 旧甲\r\n 旧乙\r\n 插A\r\n+插B\r\n 间隔\r\n 旧丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "cb278101623cb3abf5b2bf4c56bd5d3ee0b1f58011c47f88161b33519461d19f",
+      "indexSha256": "dabab752683817488e278d6fa7b3ef92af3675f0eec55cbf47a86a24c8d15429"
+    },
+    "first": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        0,
+        1
+      ],
+      "selection": [
+        0,
+        1
+      ],
+      "active": true,
+      "text": "首行\n新甲\n中😀é\n间隔\n新丙\n旧丁\n工作\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿首行\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/first.txt b/first.txt\nindex 9ebfb5c..9ce916a 100644\n--- a/first.txt\n+++ b/first.txt\n@@ -1,8 +1,8 @@\n ﻿首行\r\n-旧甲\r\n-旧乙\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/first.txt b/first.txt\nindex 9ce916a..20de675 100644\n--- a/first.txt\n+++ b/first.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n+﻿新首\r\n 新甲\r\n 中😀é\r\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "eaea67a9f749770978ac9957e05c3804fa3acf581d567a41df5b8b9590877c23"
+    },
+    "last": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        25,
+        25
+      ],
+      "selection": [
+        25,
+        25
+      ],
+      "active": true,
+      "text": "新首\n新甲\n中😀é\n间隔\n新丙\n旧丁\n工作\n旧尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n旧尾",
+      "cached": "diff --git a/last.txt b/last.txt\nindex 9ebfb5c..c2a4dee 100644\n--- a/last.txt\n+++ b/last.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n-旧乙\r\n+﻿新首\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n 旧尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/last.txt b/last.txt\nindex c2a4dee..20de675 100644\n--- a/last.txt\n+++ b/last.txt\n@@ -4,5 +4,5 @@\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n-旧尾\n\\ No newline at end of file\n+另有编辑\r\n+新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "fd8c340c5c5120a2590f3f9d34d13926a21bd0843d1e80c80fe36f3ddc60045c"
+    },
+    "none": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        13,
+        13
+      ],
+      "selection": [
+        13,
+        13
+      ],
+      "active": true,
+      "text": "新首\n新甲\n中😀é\n间隔\n新丙\n旧丁\n工作\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/none.txt b/none.txt\nindex 9ebfb5c..7ffd8d8 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n-旧乙\r\n+﻿新首\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/none.txt b/none.txt\nindex 7ffd8d8..20de675 100644\n--- a/none.txt\n+++ b/none.txt\n@@ -4,5 +4,5 @@\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "0bbff0a99ab4c4f0a33e9131f26e76b2edfa600d122083abf83633b68464bfc1"
+    },
+    "wrong": {
+      "status": "CommandExecutionStatus.hidden",
+      "before": null,
+      "selection": null,
+      "active": null,
+      "text": null,
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/wrong.txt b/wrong.txt\nindex 9ebfb5c..7ffd8d8 100644\n--- a/wrong.txt\n+++ b/wrong.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n-旧乙\r\n+﻿新首\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n 工作\r\n-旧尾\n\\ No newline at end of file\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "diff --git a/wrong.txt b/wrong.txt\nindex 7ffd8d8..20de675 100644\n--- a/wrong.txt\n+++ b/wrong.txt\n@@ -4,5 +4,5 @@\n 间隔\r\n 新丙\r\n 旧丁\r\n-工作\r\n+另有编辑\r\n 新尾\n\\ No newline at end of file\n",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "0bbff0a99ab4c4f0a33e9131f26e76b2edfa600d122083abf83633b68464bfc1"
+    },
+    "stale": {
+      "status": "CommandExecutionStatus.executed",
+      "before": [
+        7,
+        9
+      ],
+      "selection": [
+        7,
+        9
+      ],
+      "active": true,
+      "text": "新首\n新甲\n中😀é\n间隔\n新丙\n旧丁\n工作\n新尾",
+      "disk": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "index": "﻿新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "cached": "diff --git a/stale.txt b/stale.txt\nindex 9ebfb5c..20de675 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -1,8 +1,8 @@\n-﻿首行\r\n-旧甲\r\n-旧乙\r\n+﻿新首\r\n+新甲\r\n+中😀é\r\n 间隔\r\n-旧丙\r\n+新丙\r\n 旧丁\r\n-工作\r\n-旧尾\n\\ No newline at end of file\n+另有编辑\r\n+新尾\n\\ No newline at end of file\n",
+      "remaining": "",
+      "headAfter": "﻿首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "49bf10d773c539b40a2f35d377b576449579220e5a3502101382b2d25fa6e9a8",
+      "diskSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691",
+      "indexSha256": "565154cf9a31ed0ff23a7da84204db249edfbec2e48c2b942c616960b3e22691"
+    },
+    "binary": {
+      "status": "CommandExecutionStatus.hidden",
+      "before": null,
+      "selection": null,
+      "active": null,
+      "text": null,
+      "disk": "\u0000新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n另有编辑\r\n新尾",
+      "head": "\u0000首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "original": "\u0000新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "atDispatch": "\u0000新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "index": "\u0000新首\r\n新甲\r\n中😀é\r\n间隔\r\n新丙\r\n旧丁\r\n工作\r\n新尾",
+      "cached": "diff --git a/binary.txt b/binary.txt\nindex 0e6c12b..b9511a6 100644\nBinary files a/binary.txt and b/binary.txt differ\n",
+      "remaining": "diff --git a/binary.txt b/binary.txt\nindex b9511a6..da831ba 100644\nBinary files a/binary.txt and b/binary.txt differ\n",
+      "headAfter": "\u0000首行\r\n旧甲\r\n旧乙\r\n间隔\r\n旧丙\r\n旧丁\r\n工作\r\n旧尾",
+      "headAfterSha256": "76a9596f69d77bd42db30594bce4eba5f03f189c2452910106f0fce492f3fb03",
+      "diskSha256": "7f52c9e3c11349422db30b0faf364b3eb945e36b298d899885c4d209896ae956",
+      "indexSha256": "368a24dedaf3cc3ebf418caa565197c3f3e28e83477f3be8fe8d52c7b5f767cb"
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-unlines",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 24024,
+    "platform": "windows",
+    "captured_at": "2026-12-21 17:17:52 UTC",
+    "samples": [
+      {
+        "t": 3.4e-06,
+        "total_private": 3108864,
+        "total_working_set": 11452416,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0015204,
+        "total_private": 241020928,
+        "total_working_set": 159891456,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0021036,
+        "total_private": 244346880,
+        "total_working_set": 163246080,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0033892,
+        "total_private": 244346880,
+        "total_working_set": 163246080,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044555,
+        "total_private": 232841216,
+        "total_working_set": 163213312,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0053308,
+        "total_private": 232841216,
+        "total_working_set": 163213312,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0065178,
+        "total_private": 229662720,
+        "total_working_set": 163176448,
+        "n_processes": 1
+      },
+      {
+        "t": 7.00715,
+        "total_private": 229662720,
+        "total_working_set": 163176448,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0086328,
+        "total_private": 229662720,
+        "total_working_set": 163176448,
+        "n_processes": 1
+      },
+      {
+        "t": 9.009174,
+        "total_private": 229662720,
+        "total_working_set": 163176448,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0104072,
+        "total_private": 229662720,
+        "total_working_set": 163176448,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0110819,
+        "total_private": 229662720,
+        "total_working_set": 163176448,
+        "n_processes": 1
+      },
+      {
+        "t": 12.012187,
+        "total_private": 230187008,
+        "total_working_set": 163307520,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0136483,
+        "total_private": 230187008,
+        "total_working_set": 163438592,
+        "n_processes": 1
+      },
+      {
+        "t": 14.014379,
+        "total_private": 230187008,
+        "total_working_set": 163635200,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0150978,
+        "total_private": 230711296,
+        "total_working_set": 163721216,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0164012,
+        "total_private": 230711296,
+        "total_working_set": 163897344,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0179509,
+        "total_private": 230711296,
+        "total_working_set": 164159488,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0182143,
+        "total_private": 231239680,
+        "total_working_set": 164282368,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0194676,
+        "total_private": 231239680,
+        "total_working_set": 164356096,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0205634,
+        "total_private": 231239680,
+        "total_working_set": 164487168,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0212908,
+        "total_private": 231239680,
+        "total_working_set": 164618240,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223017,
+        "total_private": 231239680,
+        "total_working_set": 164749312,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0232973,
+        "total_private": 231763968,
+        "total_working_set": 164880384,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0240805,
+        "total_private": 231763968,
+        "total_working_set": 164945920,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0253845,
+        "total_private": 231763968,
+        "total_working_set": 165011456,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0261902,
+        "total_private": 231763968,
+        "total_working_set": 165011456,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0272218,
+        "total_private": 231763968,
+        "total_working_set": 165011456,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0282953,
+        "total_private": 231763968,
+        "total_working_set": 165076992,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0293514,
+        "total_private": 231763968,
+        "total_working_set": 165076992,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 24024,
+        "ppid": 3104,
+        "name": "alula_app.exe",
+        "working_set": 165081088,
+        "private": 231763968,
+        "peak_private": 247058432,
+        "pss": 231763968
+      }
+    ],
+    "summary": {
+      "peak_private": 244346880,
+      "stable_private": 231763968,
+      "final_private": 231763968,
+      "final_working_set": 165076992
+    }
+  }
+}
