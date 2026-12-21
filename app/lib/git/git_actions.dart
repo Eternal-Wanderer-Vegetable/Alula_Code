@@ -1,0 +1,306 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'git_output.dart';
+import 'git_status_store.dart';
+
+enum GitAction { commit, publish, sync }
+
+/// Both surfaces derive from the same immutable status and only this root's
+/// live operations. Displaying a command never grants the ability to run it.
+class GitActions {
+  GitActions(this.status, this.setting, GitOutput output)
+      : operations = {
+          for (final op in output.running)
+            if (output.rootFor(op.repository) == status.root) op.command
+        };
+
+  final GitStatusSnapshot status;
+  final Object? Function(String) setting;
+  final Set<String> operations;
+  bool get detached => status.branch == 'HEAD';
+  bool get committing => operations.contains('commit');
+  bool get syncing =>
+      operations.any(const {'sync', 'push', 'pull', 'publish'}.contains);
+  bool get checkingOut => operations.contains('checkout');
+  bool get busy => committing || syncing || checkingOut;
+  bool get continuing => status.tracking.merging || status.tracking.rebasing;
+  bool get _newFiles =>
+      status.untracked && setting('git.untrackedChanges') != 'hidden';
+
+  String get branchLabel {
+    final name =
+        detached ? status.head?.substring(0, 8) ?? 'HEAD' : status.branch;
+    return name +
+        (status.unstaged || _newFiles ? '*' : '') +
+        (status.staged ? '+' : '') +
+        (continuing ? '!' : '') +
+        (status.tracking.rebasing ? '（正在变基）' : '');
+  }
+
+  bool get _suggestCommit {
+    if (status.staged) return true;
+    final smart = setting('git.enableSmartCommit') == true;
+    if (!smart && setting('git.suggestSmartCommit') == false) return false;
+    if (smart && setting('git.smartCommitChanges') == 'tracked') {
+      return status.unstaged;
+    }
+    return status.unstaged ||
+        _newFiles && setting('git.untrackedChanges') != 'separate';
+  }
+
+  bool get diverged => status.tracking.ahead > 0 || status.tracking.behind > 0;
+  GitAction? get primary {
+    if (setting('scm.showActionButton') == false) return null;
+    final show = setting('git.showActionButton');
+    bool visible(String key) => show is! Map || show[key] != false;
+    final commit = visible('commit') ? GitAction.commit : null;
+    if (commit != null && _suggestCommit) return commit;
+    if (!detached && !continuing && !committing) {
+      if (status.tracking.upstream == null) {
+        if (visible('publish')) return GitAction.publish;
+      } else if (diverged && visible('sync')) {
+        return GitAction.sync;
+      }
+    }
+    return commit;
+  }
+
+  bool get menu => primary == GitAction.commit && !continuing && !detached;
+  String? get postCommit => !menu
+      ? null
+      : switch (setting('git.postCommitCommand')) {
+          'push' => '提交并推送',
+          'sync' => '提交并同步',
+          _ => null,
+        };
+
+  bool get canCommit =>
+      primary == GitAction.commit &&
+      !busy &&
+      !operations.contains('add') &&
+      !operations.contains('reset') &&
+      status.staged &&
+      !status.conflicts &&
+      !status.tracking.rebasing;
+
+  String get syncCounts {
+    final t = status.tracking;
+    return [
+      if (t.behind > 0) '${t.behind}↓',
+      if (t.ahead > 0) '${t.ahead}↑',
+    ].join(' ');
+  }
+
+  String get syncHint {
+    final t = status.tracking;
+    if (t.behind > 0 && t.ahead > 0) {
+      return '与 ${t.upstream} 同步，拉取 ${t.behind} 个提交，推送 ${t.ahead} 个提交';
+    }
+    if (t.behind > 0) return '从 ${t.upstream} 拉取 ${t.behind} 个提交';
+    if (t.ahead > 0) return '向 ${t.upstream} 推送 ${t.ahead} 个提交';
+    return '同步更改';
+  }
+
+  IconData get branchIcon {
+    if (checkingOut) return Icons.hourglass_top;
+    if (detached) return Icons.commit;
+    if (continuing) return Icons.warning_amber;
+    if (status.staged) return Icons.playlist_add_check;
+    if (status.unstaged || _newFiles) return Icons.edit_outlined;
+    return Icons.call_split;
+  }
+
+  String get progress {
+    if (checkingOut) return '正在签出更改…';
+    if (committing) return continuing ? '正在继续…' : '正在提交更改…';
+    return status.tracking.upstream == null ? '正在发布分支…' : '正在同步更改…';
+  }
+
+  String get title => switch (primary) {
+        GitAction.publish => '发布分支',
+        GitAction.sync => '同步更改 $syncCounts',
+        GitAction.commit => continuing ? '继续' : postCommit ?? '提交',
+        null => '',
+      };
+
+  String get hint {
+    if (busy) return progress;
+    if (primary == GitAction.publish) return '发布分支“${status.branch}”（暂不可用）';
+    if (primary == GitAction.sync) return '$syncHint（暂不可用）';
+    if (postCommit != null) return '$postCommit（暂不可用）';
+    if (status.conflicts) return '提交前请解决冲突';
+    if (status.tracking.rebasing) return '继续变基（暂不可用）';
+    if (!status.staged) return '没有暂存的更改';
+    if (status.tracking.merging) return '继续合并';
+    return detached ? '提交更改' : '在“${status.branch}”上提交更改';
+  }
+}
+
+class GitActionButton extends StatelessWidget {
+  const GitActionButton(
+      {super.key, required this.actions, required this.commit});
+
+  final GitActions actions;
+  final VoidCallback commit;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = actions.primary;
+    if (action == null) return const SizedBox.shrink();
+    final enabled = actions.canCommit;
+    return Row(children: [
+      Expanded(
+          child: Tooltip(
+              message: actions.hint,
+              child: FilledButton.icon(
+                key: ValueKey('${action.name}-button'),
+                onPressed:
+                    enabled && actions.postCommit == null ? commit : null,
+                icon: Icon(
+                    actions.busy
+                        ? Icons.hourglass_top
+                        : switch (action) {
+                            GitAction.commit => Icons.check,
+                            GitAction.publish => Icons.cloud_upload_outlined,
+                            GitAction.sync => Icons.sync,
+                          },
+                    size: 14),
+                label: Text(actions.title,
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    textStyle: const TextStyle(fontSize: 12)),
+              ))),
+      if (actions.menu)
+        PopupMenuButton<String>(
+          key: const ValueKey('git-commit-menu'),
+          enabled: enabled,
+          tooltip: '更多提交操作',
+          icon: const Icon(Icons.arrow_drop_down),
+          onSelected: (value) {
+            if (value == 'commit') commit();
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'commit', child: Text('提交')),
+            PopupMenuItem(enabled: false, child: Text('提交（修改上次提交）')),
+            PopupMenuDivider(),
+            PopupMenuItem(enabled: false, child: Text('提交并推送')),
+            PopupMenuItem(enabled: false, child: Text('提交并同步')),
+          ],
+        ),
+    ]);
+  }
+}
+
+class GitStatusItems extends StatelessWidget {
+  const GitStatusItems(
+      {super.key,
+      required this.actions,
+      required this.branchFocus,
+      required this.syncFocus});
+  final GitActions actions;
+  final FocusNode branchFocus;
+  final FocusNode syncFocus;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = actions;
+    final showSync = a.setting('git.enableStatusBarSync') != false;
+    if (!showSync && syncFocus.hasPrimaryFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted && branchFocus.context?.mounted == true) {
+          branchFocus.requestFocus();
+        }
+      });
+    }
+    final t = a.status.tracking;
+    final branch = a.branchLabel;
+    final named = !a.detached && a.status.head != null;
+    final publish = !t.hasRemotes || named && t.upstream == null;
+    final counts = named && t.upstream != null && a.diverged
+        ? '${t.behind}↓ ${t.ahead}↑'
+        : '';
+    final sync = !t.hasRemotes
+        ? '发布到 GitHub'
+        : !named
+            ? '没有可同步的分支'
+            : publish
+                ? '发布分支'
+                : a.syncHint;
+    return Row(children: [
+      Expanded(
+          flex: 3,
+          child: _GitItem(
+              node: branchFocus,
+              id: 'git-status-branch',
+              icon: a.branchIcon,
+              text: branch,
+              hint:
+                  '${a.status.root} · $branch · ${a.busy ? a.progress : "签出分支或标记（暂不可用）"}')),
+      if (showSync)
+        Flexible(
+            flex: 2,
+            child: _GitItem(
+                node: syncFocus,
+                id: 'git-status-sync',
+                icon: a.busy
+                    ? Icons.hourglass_top
+                    : publish
+                        ? Icons.cloud_upload_outlined
+                        : Icons.sync,
+                text: counts,
+                hint:
+                    '${a.status.root} · ${a.busy ? a.progress : "$sync（暂不可用）"}')),
+    ]);
+  }
+}
+
+/// Disabled commands are readable via the status bar's arrow navigation,
+/// but never become tab stops or dispatch a write on Enter.
+class _GitItem extends StatelessWidget {
+  const _GitItem(
+      {required this.node,
+      required this.id,
+      required this.icon,
+      required this.text,
+      required this.hint});
+  final FocusNode node;
+  final String id;
+  final IconData icon;
+  final String text;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+      focusNode: node,
+      skipTraversal: true,
+      child: Semantics(
+          enabled: false,
+          label: hint,
+          excludeSemantics: true,
+          child: Tooltip(
+              key: ValueKey(id),
+              message: hint,
+              child: ListenableBuilder(
+                  listenable: node,
+                  builder: (context, _) => DecoratedBox(
+                      decoration: BoxDecoration(
+                          border: Border.all(
+                              color: node.hasFocus
+                                  ? DefaultTextStyle.of(context).style.color ??
+                                      Colors.white
+                                  : Colors.transparent)),
+                      child: LayoutBuilder(
+                          builder: (context, constraints) =>
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                                if (constraints.maxWidth >= 18)
+                                  Icon(icon, size: 14),
+                                if (text.isNotEmpty)
+                                  Flexible(
+                                      child: Text(' $text',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style:
+                                              const TextStyle(fontSize: 12))),
+                              ])))))));
+}

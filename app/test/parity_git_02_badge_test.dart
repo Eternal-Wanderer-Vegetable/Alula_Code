@@ -31,6 +31,7 @@ void main() {
     final snapshot = GitStatusSnapshot('root', 1, (
       branch: 'initial',
       head: null,
+      tracking: const GitBranchStatus(),
       metadata: const <String>[],
       entries: [
         entry('MM', 'same'),

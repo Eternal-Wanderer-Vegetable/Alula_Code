@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · SCM 操作按钮和状态栏（#622）
+
+- #621 的 [PR #721](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/721) 在 7b474021 上 19 项检查通过，合入 990a4606，issue 已关闭。
+- #622 从活动仓库快照选择提交、发布分支或同步更改，显示分支名、修改标记和上下行计数。已暂存的普通提交复用原写入路径。未交付的签出、发布、修改上次提交和同步仍禁用。
+- [固定版和 Windows Release 对照](docs/diagnostics/2026-12-21-p09/parity-git-02-actions.md) 覆盖空仓、游离 HEAD、上游和分叉等十种状态，另测切仓、设置、键盘焦点与旧进度。普通入口空窗稳态 219.5 MiB。
+- 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 与 `bash init.sh` 全部通过。Rust 298 通过、31 忽略，Clippy 零告警。Flutter 分七批覆盖 538 个文件，3,408 通过、13 跳过。
+- 下一步在 #622 合并且关闭后继续 #623。P06 与 #710 保留原状态。
+
 ### P09 / feat-031 · SCM 徽章和文件装饰（#621）
 
 - #620 的 [PR #720](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/720) 在 208ae987 上 19 项检查通过，合入 42123426，issue 已关闭。

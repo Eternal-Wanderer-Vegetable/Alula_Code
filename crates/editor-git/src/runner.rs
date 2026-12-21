@@ -118,6 +118,7 @@ pub fn execute_checked(
     // explicitly declare their policy here before they can be dispatched.
     let write = match name.as_str() {
         "rev-parse" | "status" | "log" | "cat-file" | "diff" => false,
+        "remote" if args.as_slice() == ["remote"] => false,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
             false
         }
@@ -288,6 +289,16 @@ mod tests {
             args,
             timeout_ms: 1000,
         };
+        assert_eq!(
+            execute(request(vec!["remote".into()]), &stopped).err(),
+            Some(Failure::Cancelled)
+        );
+        for option in ["-v", "add", "remove", "update"] {
+            assert_eq!(
+                execute(request(vec!["remote".into(), option.into()]), &stopped).err(),
+                Some(Failure::Invalid)
+            );
+        }
         let mut args = IGNORED_PATHS.map(String::from).to_vec();
         assert_eq!(
             execute(request(args.clone()), &stopped).err(),

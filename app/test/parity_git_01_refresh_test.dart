@@ -42,6 +42,7 @@ GitStatusData _data(String branch) => (
       branch: branch,
       head: null,
       entries: const [],
+      tracking: const GitBranchStatus(),
       metadata: const [],
     );
 
