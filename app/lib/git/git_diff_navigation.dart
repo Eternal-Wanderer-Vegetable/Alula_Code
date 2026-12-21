@@ -11,6 +11,8 @@ class GitDiffPatchNavigationController {
   Object? _owner;
   void Function(int direction)? _navigateToChange;
   bool _canNavigate = false;
+  int? Function()? _currentRow;
+  int? get currentChangeRow => _currentRow?.call();
 
   bool get canNavigate => _canNavigate && _navigateToChange != null;
 
@@ -18,8 +20,10 @@ class GitDiffPatchNavigationController {
     required Object owner,
     required void Function(int direction) navigateToChange,
     required bool canNavigate,
+    int? Function()? currentRow,
   }) {
     _owner = owner;
+    _currentRow = currentRow;
     _navigateToChange = navigateToChange;
     _canNavigate = canNavigate;
   }
@@ -32,6 +36,7 @@ class GitDiffPatchNavigationController {
   void detach({required Object owner}) {
     if (!identical(_owner, owner)) return;
     _owner = null;
+    _currentRow = null;
     _navigateToChange = null;
     _canNavigate = false;
   }

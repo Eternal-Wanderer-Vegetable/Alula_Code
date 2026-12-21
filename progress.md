@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · 单个差异块暂存和取消暂存（#629）
+
+- #628 的 [PR #728](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/728) 在 2ece0e94 上 19 项检查通过，合入 792a3660，issue 已关闭。
+- #629 将面板内联和并排视图的块首行映射回补丁。写入前复核状态、两侧资源和补丁。Rust 监督器限制为索引写入，反向操作保留其他已暂存片段。最终统一按钮列宽度，测试核对相邻行左边缘。
+- [固定版与 Windows Release 对照](docs/diagnostics/2026-12-21-p09/parity-git-03-hunk.md)记录七个一致步骤，以及外部改写后拒绝旧操作的差异。仅支持可定位的 Git 文本补丁。普通入口空窗稳态 223.7 MiB。
+- 最终完整重跑 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 300 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 545 个文件，3,432 通过、13 跳过。
+- 下一步核对 #629 的 PR 和关闭状态，再从最新 main 继续 #630。阶段审查留给 #710。
+
 ### P09 / feat-031 · Git 比较同步未保存内容与索引变化（#628）
 
 - #627 的 [PR #727](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/727) 在 7c008c5c 上 19 项检查通过，合入 1442f60c，issue 已关闭。

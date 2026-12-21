@@ -100,6 +100,32 @@ const IGNORED_PATHS: [&str; 6] = [
     "-z",
 ];
 
+// Only the bounded, index-only form produced by the hunk editor is a
+// supported write. In particular never accept apply's worktree defaults.
+fn checked_patch(args: &[String]) -> bool {
+    let Some((file, options)) = args.split_last() else {
+        return false;
+    };
+    if options != ["apply", "--cached", "--whitespace=nowarn", "--"]
+        && options
+            != [
+                "apply",
+                "--cached",
+                "--whitespace=nowarn",
+                "--reverse",
+                "--",
+            ]
+    {
+        return false;
+    }
+    let file = std::path::Path::new(file);
+    file.is_absolute()
+        && file.file_name().is_some_and(|name| name == "change.patch")
+        && file
+            .symlink_metadata()
+            .is_ok_and(|m| m.is_file() && (1..=8_000_000).contains(&m.len()))
+}
+
 pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution, Failure> {
     execute_checked(request, None, cancelled)
 }
@@ -129,6 +155,7 @@ pub fn execute_checked(
             false
         }
         "config" if exact_directory_grant(&request) => true,
+        "apply" if checked_patch(args) => true,
         "add" | "reset" | "commit" => true,
         _ => return Err(Failure::Invalid),
     };
@@ -171,7 +198,7 @@ pub fn execute_checked(
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
     }
-    let write_scm = matches!(name.as_str(), "add" | "reset" | "commit");
+    let write_scm = matches!(name.as_str(), "add" | "reset" | "commit" | "apply");
     if write_scm {
         command.env("LC_ALL", "C").env("LANGUAGE", "C");
         if name != "commit" && args.iter().any(|a| a == "--") {
@@ -286,6 +313,36 @@ pub fn execute_checked(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apply_is_index_only_and_requires_one_bounded_patch() {
+        let dir = tempfile::tempdir().unwrap();
+        let patch = dir.path().join("change.patch");
+        let command = |args: &[&str]| {
+            let mut args = args.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+            args.push(patch.to_string_lossy().into_owned());
+            checked_patch(&args)
+        };
+        let forward = ["apply", "--cached", "--whitespace=nowarn", "--"];
+        assert!(!command(&forward));
+        std::fs::write(&patch, "test").unwrap();
+        assert!(command(&forward));
+        assert!(command(&[
+            "apply",
+            "--cached",
+            "--whitespace=nowarn",
+            "--reverse",
+            "--"
+        ]));
+        assert!(!command(&["apply", "--"]));
+        assert!(!command(&["apply", "--index", "--whitespace=nowarn", "--"]));
+        assert!(!command(&["apply", "--cached", "--unsafe-paths", "--"]));
+        std::fs::File::create(&patch)
+            .unwrap()
+            .set_len(8_000_001)
+            .unwrap();
+        assert!(!command(&forward));
+    }
 
     #[test]
     fn ignored_path_query_is_exact_and_cancellable() {
