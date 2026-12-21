@@ -189,6 +189,14 @@ pub fn execute_checked(
     if expected.is_some() && expected != stamp.as_deref() {
         return Err(Failure::WriteChanged);
     }
+    if matches!(name.as_str(), "add" | "reset") {
+        let mut paths = args.iter().skip_while(|arg| *arg != "--").skip(1);
+        if let (Some(path), None) = (paths.next(), paths.next()) {
+            if !crate::write_guard::single_file(&request.root, path) {
+                return Err(Failure::WriteChanged);
+            }
+        }
+    }
     let label = format!("git {name}");
     let workspace = request.root.to_string_lossy().into_owned();
     let supervisor = ProcessSupervisor::global();

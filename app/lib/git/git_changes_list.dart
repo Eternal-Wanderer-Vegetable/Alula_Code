@@ -766,9 +766,17 @@ class _GitChangesListState extends State<GitChangesList> {
     return KeyEventResult.handled;
   }
 
-  Future<void> _runAction(_GitRow row) => row.staged
-      ? widget.onUnstage(row.entry.path)
-      : widget.onStage(row.entry.path);
+  Future<void> _runAction(_GitRow row) async {
+    final index = _layout.positions[row.id];
+    if (!mounted || index == null || _layout.items[index] != row) {
+      return;
+    }
+    if (row.staged) {
+      await widget.onUnstage(row.entry.path);
+    } else {
+      await widget.onStage(row.entry.path);
+    }
+  }
 
   Widget _tile(_GitRow row) {
     final left = 14.0 + 10 * row.item.depth.clamp(0, 6);

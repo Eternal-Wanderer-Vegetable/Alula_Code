@@ -57,10 +57,10 @@ void main() {
     final git = GitCli(root: '/repo', runner: fake.run);
 
     await git.stage(['a b.txt', '中文.rs']);
-    expect(fake.calls.last.$2, ['add', '--', 'a b.txt', '中文.rs']);
+    expect(fake.calls.last.$2, ['--literal-pathspecs', 'add', '--', 'a b.txt', '中文.rs']);
 
     await git.unstage(['a b.txt']);
-    expect(fake.calls.last.$2, ['reset', '-q', 'HEAD', '--', 'a b.txt']);
+    expect(fake.calls.last.$2, ['--literal-pathspecs', 'reset', '-q', 'HEAD', '--', 'a b.txt']);
 
     final summary = await git.commit('修复 中文 问题\n\n正文');
     expect(summary, '[main abc] msg');

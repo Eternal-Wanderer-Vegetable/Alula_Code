@@ -46967,6 +46967,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _writeGit(_GitWrite.unstage, path: path);
   Future<void> _gitCommit() => _writeGit(_GitWrite.commit);
 
+  // Resolve one side only. A staged deletion and an untracked replacement
+  // can be two different porcelain records with exactly the same path.
+  Future<void> _checkGitFile(GitCli git, String path, _GitWrite action) async {
+    final snapshot = _gitSnapshot;
+    final mode = _gitUntracked(git.root);
+    GitStatusEntry? target(List<GitStatusEntry> entries) {
+      final matches = entries.where((e) => e.path == path && !e.isIgnored &&
+          e.groups(mode).any((g) => action == _GitWrite.unstage
+              ? g == GitChangeGroup.staged
+              : g != GitChangeGroup.staged));
+      return matches.singleOrNull;
+    }
+
+    if (snapshot == null || snapshot.root != git.root) {
+      throw GitError('仓库已变化，请刷新后重新操作。');
+    }
+    final before = target(snapshot.entries);
+    // The status store also verifies the worktree root and owns cancellation.
+    final status = await _gitStatuses.refresh(git.root);
+    if (status == null) throw const GitRunFailure('cancelled');
+    final now = target(status.entries);
+    // Even literal pathspecs include descendants in the index or HEAD.
+    if (status.head != snapshot.head || status.branch != snapshot.branch ||
+        before == null || now == null || now.x != before.x || now.y != before.y ||
+        now.origPath != before.origPath ||
+        status.entries.any((e) =>
+            e.path.startsWith('$path/') || path.startsWith('${e.path}/'))) {
+      throw GitError('文件状态已变化，请核对后重新操作。');
+    }
+  }
+
   // A write only retires controls in its own repository. Keep the lock
   // through the final refresh, even if the active repository changes.
   final _gitWrites = <String>{};
@@ -46979,6 +47010,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(git, _git) && _gitSelection.active == git.root;
     if (!current() || !_gitWrites.add(git.root)) return;
     try {
+      if (path != null && retryStamp == null) {
+        final revision = _gitViewRevision;
+        await _checkGitFile(git, path, action);
+        if (!current() || !_gitReady || !_gitViewCurrent(revision)) return;
+      }
       switch (action) {
         case _GitWrite.stage:
           await git.stage([path!], retryStamp: retryStamp);
