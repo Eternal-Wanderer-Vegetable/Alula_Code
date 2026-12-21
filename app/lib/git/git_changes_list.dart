@@ -57,6 +57,7 @@ class GitChangesList extends StatefulWidget {
     this.batchRevision = 0,
     this.showInlineOpen = true,
     this.openDiffOnClick = true,
+    this.linkedWorktree = false,
     required this.onOpen,
     required this.onStage,
     required this.onUnstage,
@@ -68,6 +69,7 @@ class GitChangesList extends StatefulWidget {
   final int batchRevision;
   final bool showInlineOpen;
   final bool openDiffOnClick;
+  final bool linkedWorktree;
 
   static GitFileSelection? focusedSelection() {
     final state = FocusManager.instance.primaryFocus?.context
@@ -543,6 +545,19 @@ class _GitChangesListState extends State<GitChangesList> {
               value: 'open',
               key: ValueKey('scm-context-open'),
               child: Text('打开差异')),
+          if (widget.onFileAction != null)
+            const PopupMenuItem(
+                value: 'git.openHEADFile',
+                key: ValueKey('scm-context-head'),
+                child: Text('打开 HEAD 版本')),
+          if (widget.onFileAction != null &&
+              widget.linkedWorktree &&
+              row.group != GitChangeGroup.untracked &&
+              row.group != GitChangeGroup.merge)
+            const PopupMenuItem(
+                value: 'git.compareWithWorkspace',
+                key: ValueKey('scm-context-workspace'),
+                child: Text('与工作区比较')),
           if (widget.onFileAction != null &&
               row.group != GitChangeGroup.untracked) ...[
             if (gitRevealCommand(Theme.of(context).platform)
@@ -590,7 +605,17 @@ class _GitChangesListState extends State<GitChangesList> {
         if (!mounted || targetInvalidated) return;
         FocusManager.instance.applyFocusChangesIfNeeded();
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
-        if (selected == 'open') {
+        if (selected == 'open' && widget.onFileAction != null) {
+          await _fileAction('git.openChange', target, preserveFocus: false);
+        } else if (selected == 'git.openHEADFile' ||
+            selected == 'git.compareWithWorkspace') {
+          await widget.onFileAction!(selected, (
+            root: widget.repository,
+            targets: [(entry: target.entry, group: target.group)],
+            selected: false,
+            preserveFocus: false,
+          ));
+        } else if (selected == 'open') {
           await widget.onOpen(target.entry,
               staged: target.staged, preserveFocus: false);
         } else {

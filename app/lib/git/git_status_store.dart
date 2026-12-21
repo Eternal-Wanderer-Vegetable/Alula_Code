@@ -9,7 +9,13 @@ import 'git_decorations.dart';
 
 class GitStatusSnapshot {
   GitStatusSnapshot(this.root, this.version, GitStatusData data)
-      : tracking = data.tracking,
+      : workspace = data.metadata.length >= 2 &&
+                p.basename(data.metadata[1]) == '.git' &&
+                p.equals(p.dirname(data.metadata.first),
+                    p.join(data.metadata[1], 'worktrees'))
+            ? p.dirname(data.metadata[1])
+            : null,
+        tracking = data.tracking,
         branch = data.branch,
         head = data.head,
         entries = List.unmodifiable(data.entries.where((e) => !e.isIgnored)),
@@ -17,6 +23,8 @@ class GitStatusSnapshot {
 
   final String root;
   final int version;
+  // Only linked worktrees have a distinct common .git directory.
+  final String? workspace;
   final GitBranchStatus tracking;
   late final bool staged = entries.any((e) => e.hasStagedChanges);
   late final bool unstaged = entries.any((e) => e.hasUnstagedChanges);
