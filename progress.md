@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · Git 比较同步未保存内容与索引变化（#628）
+
+- #627 的 [PR #727](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/727) 在 7c008c5c 上 19 项检查通过，合入 1442f60c，issue 已关闭。
+- #628 的工作区比较读取共享文档，按版本和 dirty 更新。Git 快照变化时重读基准，丢弃过期结果。关闭未修改编辑器时保留脏文档、修改路径和比较，暂存后按设置关闭匹配的工作区比较。
+- [十步 Windows 对照和截图](docs/diagnostics/2026-12-21-p09/parity-git-06-dirty.md)记录两端文本、选区、dirty、磁盘哈希、索引及分支。失焦刷新与撤销选区存在差异。普通入口空窗稳态 224.6 MiB。
+- 改名回归先验证默认设置下暂存后的空差异，再等待改名补丁。修正后完整重跑 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 与 `bash init.sh` 全绿。Rust 299 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 544 个文件，3,430 通过、13 跳过。
+- 下一步核对 #628 的关联 PR 与合并状态，确认关闭后从最新 main 接续 #629。阶段审查留给 #710。
+
 ### P09 / feat-031 · Git 差异版本选择（#627）
 
 - #626 的 [PR #726](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/726) 在 93376597 上 19 项检查通过，合入 abc15c9a，issue 已关闭。

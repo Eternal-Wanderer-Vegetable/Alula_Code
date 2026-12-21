@@ -17,9 +17,40 @@ class GitChangeSide {
   bool get readOnly => uri.scheme == 'git';
 }
 
+/// Stable for one open resource, including when the status row disappears.
+class GitPreviewSource {
+  GitPreviewSource(this.entry, this.staged, this.openHead, this.compare);
+  final GitStatusEntry entry;
+  final bool staged;
+  final bool openHead;
+  final bool compare;
+}
+
 class GitChangePreview {
   const GitChangePreview._(
-      this.title, this.path, this.left, this.right, this.patch);
+      this.title, this.path, this.left, this.right, this.patch, this.source,
+      {this.documentVersion, this.dirty = false});
+
+  final GitPreviewSource source;
+  final int? documentVersion;
+  final bool dirty;
+  bool get working => left != null && !right.readOnly && !binary;
+
+  GitChangePreview withDocument(String text, int version,
+      {required bool dirty, required bool crlf}) {
+    if (!working) return this;
+    final value = crlf ? text.replaceAll('\n', '\r\n') : text;
+    final side = GitChangeSide(right.uri, dirty ? '工作区（未保存）' : '工作区', value);
+    return GitChangePreview._(
+        title,
+        path,
+        left,
+        side,
+        value == right.text ? patch : _workspacePatch(left!.text!, value),
+        source,
+        documentVersion: version,
+        dirty: dirty);
+  }
 
   final String title;
   final String path;
@@ -48,7 +79,10 @@ class GitChangePreview {
     bool openHead = false,
     bool compare = false,
     String? workspace,
+    GitPreviewSource? owner,
+    bool? preferIndex,
   }) async {
+    final source = owner ?? GitPreviewSource(entry, staged, openHead, compare);
     final path = entry.path;
     final status = staged ? entry.x : entry.y;
     final rename = status == 'R';
@@ -82,7 +116,8 @@ class GitChangePreview {
     }
 
     Future<GitChangeSide> blob(String relative, String ref) async {
-      final index = ref.isEmpty || ref == '~' && entry.hasStagedChanges;
+      final index =
+          ref.isEmpty || ref == '~' && (preferIndex ?? entry.hasStagedChanges);
       final revision = index ? '' : head;
       if (revision == null) throw GitError('当前文件没有可用的 HEAD 版本。');
       final file = absolute(git.root, relative);
@@ -125,7 +160,7 @@ class GitChangePreview {
     }
     if (openHead) {
       if (left == null) throw GitError('“$name” 没有可用的 HEAD 版本。');
-      return GitChangePreview._('$name（HEAD）', path, null, left, null);
+      return GitChangePreview._('$name（HEAD）', path, null, left, null, source);
     }
 
     final right = status == 'D' && !entry.isConflict
@@ -142,7 +177,7 @@ class GitChangePreview {
               staged: staged,
               similarityThreshold: similarityThreshold);
     }
-    return GitChangePreview._(title, path, left, right, patch);
+    return GitChangePreview._(title, path, left, right, patch, source);
   }
 
   // A linked worktree's parent file is outside the Git pathspec. Project
@@ -175,14 +210,57 @@ class GitChangeDeck {
   final _items = <GitChangePreview>[];
   Iterable<GitChangePreview> get items => _items.reversed;
   GitChangePreview? get active => _items.lastOrNull;
-  void clear() => _items.clear();
-  void close(GitChangePreview item) => _items.remove(item);
+  int _revision = 0;
+  void clear() {
+    _revision++;
+    _items.clear();
+  }
+
+  void close(GitChangePreview item) =>
+      _items.removeWhere((e) => e.source == item.source);
+
+  GitChangePreview? find(GitPreviewSource source) =>
+      _items.where((e) => e.source == source).firstOrNull;
+
+  void update(GitChangePreview item) {
+    final index = _items.indexWhere((e) => e.source == item.source);
+    if (index < 0) return;
+    if (item.cost > 8000000) throw GitError('差异超过预览大小限制。');
+    _items[index] = item;
+    _trim();
+  }
+
+  // A fresh status supersedes all outstanding reads. Edits only replace
+  // the presentation, so a late blob still gets the newest document.
+  Future<void> synchronize({
+    required Future<GitChangePreview> Function(GitPreviewSource) read,
+    required bool Function() current,
+    required void Function(GitChangePreview) publish,
+    required void Function(Object) failed,
+  }) async {
+    final revision = ++_revision;
+    bool live() => revision == _revision && current();
+    for (final source in items.map((e) => e.source).toList()) {
+      if (!live()) return;
+      if (find(source) == null) continue;
+      try {
+        final item = await read(source);
+        if (live() && find(source) != null) publish(item);
+      } catch (error) {
+        if (live() && find(source) != null) failed(error);
+      }
+    }
+  }
 
   void show(GitChangePreview item) {
     if (item.cost > 8000000) throw GitError('差异超过预览大小限制。');
     _items.removeWhere((other) =>
         other.left?.uri == item.left?.uri && other.right.uri == item.right.uri);
     _items.add(item);
+    _trim();
+  }
+
+  void _trim() {
     while (_items.length > 8 ||
         _items.fold<int>(0, (sum, e) => sum + e.cost) > 8000000) {
       _items.removeAt(0);
