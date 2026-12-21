@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 从暂存差异中按选区取消暂存（#631）
+
+- #630 的 [PR #730](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/730) 在 fdf0c20b 上 19 项检查通过，合入 13131dbf，issue 已关闭。
+- #631 接入索引侧只读选区和组合快捷键。先定位右侧选区，再反向应用对应的索引补丁。写入前复核 HEAD、两侧内容、补丁和选区，工作树新增编辑保持不变。
+- [Windows 对拍](docs/diagnostics/2026-12-22-p09/parity-git-03-unlines.md)中八组索引、工作树和补丁一致。外部暂存后 Alula 拒绝旧选择。固定版采样时仍显示旧文本，Alula 已更新并保持焦点。另验二进制不可用。普通入口空窗稳态 221.0 MiB。
+- 首轮字体规范检查发现硬编码字体，改用 WorkbenchFonts.editorText 后重采、重测，18 项专测通过。`cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 300 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 547 个文件，3,438 通过、13 跳过。
+- 下一步核对 #631 关联 PR 合并和关闭状态，再从最新 main 继续 #632。阶段审查留给 #710。
+
 ### P09 / feat-031 · 按行和多段选区暂存修改（#630）
 
 - #629 的 [PR #729](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/729) 在 2f3cd83a 上 19 项检查通过，合入 80bab79e，issue 已关闭。

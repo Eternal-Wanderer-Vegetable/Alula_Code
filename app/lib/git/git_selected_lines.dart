@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../editor/line_diff.dart';
+import 'git_change_preview.dart';
 import 'git_cli.dart';
 import 'git_hunk.dart';
 
@@ -30,13 +31,17 @@ List<GitLineRange> _ranges(List<GitLineRange> ranges) {
 /// Both documents use editor LF coordinates. Keep unchanged lines from
 /// the index, including edits that were staged before this selection.
 String gitSelectedLines(
-    String index, String document, List<GitLineRange> selections) {
+    String index, String document, List<GitLineRange> selections,
+    {bool reverse = false}) {
   final diff = computeLineDiff(index, document);
   if (diff.fallbackReason != null) throw GitError('差异超过精确比较预算，未暂存。');
   final ranges = _ranges(selections);
   final old = index.split('\n');
   final current = document.split('\n');
   if (ranges.any((s) => s.end >= current.length)) throw GitError('选区已变化。');
+  // Ranges always address the right side. For unstaging, first intersect
+  // HEAD -> index, then invert each selected change (including deletions).
+  final base = reverse ? current : old;
   final result = <String>[];
   var previous = 0;
   for (final h in diff.hunks) {
@@ -53,11 +58,12 @@ String gitSelectedLines(
     final paired = h.originalLineCount == h.modifiedLineCount;
     final before = h.originalStartLine - 1 + (paired ? from - start : 0);
     final after = h.originalEndLineExclusive - 1 - (paired ? end - to : 0);
-    result.addAll(old.getRange(previous, before));
-    result.addAll(current.getRange(from, to));
-    previous = after;
+    result.addAll(base.getRange(previous, reverse ? from : before));
+    result.addAll(
+        reverse ? old.getRange(before, after) : current.getRange(from, to));
+    previous = reverse ? to : after;
   }
-  result.addAll(old.skip(previous));
+  result.addAll(base.skip(previous));
   return result.join('\n');
 }
 
@@ -98,19 +104,7 @@ String _patch(String path, String old, String next) {
 Future<bool> applyGitSelection(
     GitCli git, String path, String document, List<GitLineRange> selections,
     {required bool Function() current, String? expectedIndex}) async {
-  Future<String> read() async {
-    final bytes = await git.readFileVersion(
-        (commit: '', path: path, exists: true),
-        maxBytes: 2000000);
-    if (bytes.contains(0)) throw GitError('二进制文件不支持选区暂存。');
-    final bom = bytes.length >= 3 &&
-        bytes[0] == 0xef &&
-        bytes[1] == 0xbb &&
-        bytes[2] == 0xbf;
-    return (bom ? '\ufeff' : '') + utf8.decode(bytes);
-  }
-
-  final raw = await read();
+  final raw = await _readGitIndex(git, path);
   final bom = raw.startsWith('\ufeff') ? '\ufeff' : '';
   final text = raw.substring(bom.length);
   final lf = text.replaceAll('\r\n', '\n');
@@ -127,6 +121,87 @@ Future<bool> applyGitSelection(
   await git.applyHunk(_patch(path, raw, next),
       reverse: false,
       current: current,
-      verify: () async => current() && await read() == raw);
+      verify: () async => current() && await _readGitIndex(git, path) == raw);
   return true;
+}
+
+Future<String> _readGitIndex(GitCli git, String path) async {
+  final bytes = await git.readFileVersion(
+      (commit: '', path: path, exists: true),
+      maxBytes: 2000000);
+  if (bytes.contains(0)) throw GitError('二进制文件不支持选区暂存。');
+  final bom = bytes.length >= 3 &&
+      bytes[0] == 0xef &&
+      bytes[1] == 0xbb &&
+      bytes[2] == 0xbf;
+  return (bom ? '\ufeff' : '') + utf8.decode(bytes);
+}
+
+bool canUnstageGitLines(GitChangePreview item) =>
+    item.source.staged &&
+    !item.source.compare &&
+    !item.source.openHead &&
+    !item.source.entry.isConflict &&
+    item.left?.readOnly == true &&
+    item.right.readOnly &&
+    canApplyGitHunk(item);
+
+/// Return the new index text (LF) or null for a selection outside changes.
+Future<String?> applyGitUnstageSelection(
+  GitCli git,
+  GitChangePreview preview,
+  List<GitLineRange> selections, {
+  required String? head,
+  required num similarityThreshold,
+  required bool Function() current,
+}) async {
+  Never stale() => throw GitError('暂存差异已变化，请刷新后重新选择。');
+  if (!current() || head == null || !canUnstageGitLines(preview)) stale();
+  final path = preview.path;
+  final raw = await _readGitIndex(git, path);
+  final bom = raw.startsWith('\ufeff') ? '\ufeff' : '';
+  final text = raw.substring(bom.length);
+  if (text != preview.right.text || !current()) stale();
+  final original = preview.left!.text!;
+  final crlf = text.contains('\r\n') ||
+      !text.contains('\n') && original.contains('\r\n');
+  String normalized(String source) {
+    final lf = source.replaceAll('\r\n', '\n');
+    if (lf.contains('\r') ||
+        crlf && lf.replaceAll('\n', '\r\n') != source ||
+        !crlf && lf != source) {
+      throw GitError('换行格式不一致，无法安全取消暂存。');
+    }
+    return lf;
+  }
+
+  final index = normalized(text);
+  final result =
+      gitSelectedLines(normalized(original), index, selections, reverse: true);
+  if (result == index) return null;
+  final next = bom + (crlf ? result.replaceAll('\n', '\r\n') : result);
+  await git.applyHunk(_patch(path, next, raw), reverse: true, current: current,
+      verify: () async {
+    if (!current()) return false;
+    final status =
+        await git.readStatus(similarityThreshold: similarityThreshold);
+    final entry = status.entries.where((e) => e.path == path).firstOrNull;
+    if (!current() ||
+        status.head != head ||
+        entry == null ||
+        entry.isConflict ||
+        entry.x != 'M') {
+      return false;
+    }
+    final fresh = await GitChangePreview.open(git, entry,
+        staged: true, head: head, similarityThreshold: similarityThreshold);
+    return current() &&
+        fresh.left?.uri == preview.left?.uri &&
+        fresh.right.uri == preview.right.uri &&
+        fresh.left?.text == original &&
+        fresh.right.text == text &&
+        fresh.patch == preview.patch &&
+        await _readGitIndex(git, path) == raw;
+  });
+  return result;
 }

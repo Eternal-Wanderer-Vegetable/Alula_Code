@@ -118,6 +118,7 @@ import '../git/git_changes_list.dart';
 import '../git/git_index_batch.dart';
 import '../git/git_hunk.dart';
 import '../git/git_selected_lines.dart';
+import '../git/git_index_selection_dialog.dart';
 import '../git/git_resource.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
@@ -2951,6 +2952,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('git.closeAllUnmodifiedEditors', 'Git', '关闭所有未修改的编辑器',
         _closeGitUnmodifiedEditors,
         when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
+    reg('git.unstageSelectedRanges', 'Git', '取消暂存所选范围',
+        () async { await _gitIndexKey.currentState?.unstage(); },
+        when: 'gitRepositoryAvailable && gitIndexCompare',
+        enablement: 'gitRepositoryAvailable && gitIndexCompare');
     reg('git.stageSelectedRanges', 'Git', '暂存所选范围',
         () => _stageGitSelectedRanges(),
         when: 'gitRepositoryAvailable && editorHasPath');
@@ -47158,6 +47163,71 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   int _gitBatchRevision = 0;
 
+  final _gitIndexKey = GlobalKey<GitIndexSelectionState>();
+
+  Future<void> _showGitIndexSelection(GitChangePreview initial) async {
+    final git = _git;
+    final head = _gitSnapshot?.head;
+    if (git == null || !_gitReady || head == null ||
+        !identical(initial, _gitChanges.active) || !canUnstageGitLines(initial) ||
+        _gitIndexKey.currentState != null) {
+      return;
+    }
+    const command = 'git.unstageSelectedRanges';
+    bool owner() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        _gitReady && identical(git, _git) && _gitSelection.active == git.root &&
+        _gitChanges.active?.source == initial.source && _gitSnapshot?.head == head;
+
+    Future<GitChangePreview?> apply(
+        GitChangePreview item, GitLineRange range, bool Function() live) async {
+      final snapshot = _gitSnapshot;
+      bool current() {
+        if (!owner() || !live() || !identical(snapshot, _gitSnapshot)) return false;
+        final active = _gitChanges.active!;
+        return active.left?.text == item.left?.text &&
+            active.right.text == item.right.text && active.patch == item.patch;
+      }
+      if (!current()) throw GitError('暂存差异已变化，请重新打开。');
+      if (!_gitWrites.add(git.root)) throw GitError('仓库正在写入，请稍后重试。');
+      try {
+        final result = await applyGitUnstageSelection(git, item, [range],
+            head: head, similarityThreshold: _gitSimilarity(git.root), current: current);
+        if (result == null) return item;
+        if (!owner()) return null;
+        _closeGitDiffEditors(operation: true, staged: true, paths: {item.path});
+        await _refreshGit();
+        if (!owner()) return null;
+        await _reloadGitChanges();
+        if (!owner()) return null;
+        final updated = _gitChanges.active!;
+        if (updated.right.text?.replaceAll('\r\n', '\n') != result) return null;
+        return updated;
+      } catch (error) {
+        if (owner()) _notifyGitOperationFailure(git, '取消暂存所选行', error);
+        rethrow;
+      } finally {
+        _gitWrites.remove(git.root);
+      }
+    }
+
+    _commands.context.setValue('gitIndexCompare', true);
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => GitIndexSelectionDialog(
+          key: _gitIndexKey, initial: initial,
+          onApply: apply, onCommand: () => _runCommand(command),
+          onKey: (event) => event is KeyDownEvent &&
+              _advanceCommandChord(event, _commandChordForEvent(event),
+                  permittedCommands: const {command})
+              ? KeyEventResult.handled : KeyEventResult.ignored,
+        ),
+      );
+    } finally {
+      if (mounted) _commands.context.setValue('gitIndexCompare', false);
+    }
+  }
+
   Future<void> _stageGitSelectedRanges({bool compareOnly = false}) async {
     final git = _git;
     final snapshot = _gitSnapshot;
@@ -60335,6 +60405,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         onHunk: canApplyGitHunk(item) ? (row) => unawaited(_runGitHunkAction(
             item.source.staged ? 'git.unstageChange' : 'git.stageChange',
             (preview: item, sourceRow: row))) : null,
+        openIndex: canUnstageGitLines(item) ? () => unawaited(_showGitIndexSelection(item)) : null,
         openWorkingFile: () => unawaited(_openGitChangeSide(item)),
         onSelect: (chosen) {
           final latest = _gitChanges.find(chosen.source);

@@ -18,6 +18,7 @@ class GitChangeEditor extends StatelessWidget {
     required this.onClose,
     required this.openWorkingFile,
     this.onHunk,
+    this.openIndex,
   });
 
   final GitChangeDeck deck;
@@ -27,6 +28,7 @@ class GitChangeEditor extends StatelessWidget {
   final ValueChanged<GitChangePreview> onSelect;
   final VoidCallback onClose;
   final VoidCallback openWorkingFile;
+  final VoidCallback? openIndex;
   final ValueChanged<int>? onHunk;
 
   @override
@@ -43,26 +45,28 @@ class GitChangeEditor extends StatelessWidget {
         icon:
             Icon(readonly ? Icons.lock_outline : Icons.edit_outlined, size: 13),
         label: Text(input.label, style: const TextStyle(fontSize: 11)),
-        onPressed: readonly
-            ? () => showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text('${preview.title} · ${input.label}（只读）'),
-                    content: SizedBox(
-                        width: 740,
-                        height: 480,
-                        child: SingleChildScrollView(
-                            child: SelectableText(preview.binary
-                                ? GitCli.binaryDiff
-                                : input.text!))),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('关闭'))
-                    ],
-                  ),
-                )
-            : openWorkingFile,
+        onPressed: key == 'right' && openIndex != null
+            ? openIndex
+            : readonly
+                ? () => showDialog<void>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: Text('${preview.title} · ${input.label}（只读）'),
+                        content: SizedBox(
+                            width: 740,
+                            height: 480,
+                            child: SingleChildScrollView(
+                                child: SelectableText(preview.binary
+                                    ? GitCli.binaryDiff
+                                    : input.text!))),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('关闭'))
+                        ],
+                      ),
+                    )
+                : openWorkingFile,
       );
     }
 
