@@ -1,0 +1,932 @@
+{
+  "issue": 626,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOss": {
+    "edited": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "xy": " M data.bin\u0000RM dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "新 😀.txt, Index Renamed, dst",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "新 😀.txt, Modified, dst"
+      ]
+    },
+    "staged": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "新 😀.txt, Index Renamed, dst",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified"
+      ]
+    },
+    "strict": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "xy": " M data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000D  src/原 file.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "新 😀.txt, Index Added, dst",
+        "原 file.txt, Index Deleted, src",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified"
+      ]
+    },
+    "unstage": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "新 😀.txt, Index Renamed, dst",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified"
+      ]
+    },
+    "reverted": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "xy": " M data.bin\u0000 M empty.bin\u0000 M neighbor.txt\u0000D  src/原 file.txt\u0000?? dst/新 😀.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "原 file.txt, Index Deleted, src",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "新 😀.txt, Untracked, dst"
+      ]
+    },
+    "intent": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": " M data.bin\u0000 R dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "新 😀.txt, Intent to Rename, dst"
+      ]
+    },
+    "intentAdded": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": " M data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "新 😀.txt, Index Added, dst",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "原 file.txt, Deleted, src"
+      ]
+    },
+    "binary": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": " M data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "新 😀.txt, Index Added, dst",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "原 file.txt, Deleted, src"
+      ]
+    },
+    "binaryIndex": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 1fed610eff17ae7d65f8518bac5d7fa58ec02fd2 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": "M  data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "data.bin, Index Modified",
+        "新 😀.txt, Index Added, dst",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "原 file.txt, Deleted, src"
+      ]
+    },
+    "empty": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": " M data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "新 😀.txt, Index Added, dst",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "原 file.txt, Deleted, src"
+      ]
+    },
+    "emptyIndex": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": " M data.bin\u0000A  dst/新 😀.txt\u0000M  empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "rows": [
+        "empty.bin, Index Modified",
+        "新 😀.txt, Index Added, dst",
+        "data.bin, Modified",
+        "neighbor.txt, Modified",
+        "原 file.txt, Deleted, src"
+      ]
+    },
+    "case": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tcase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": "R  case.txt\u0000Case.txt\u0000 M data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "case.txt"
+      ],
+      "rows": [
+        "case.txt, Index Renamed",
+        "新 😀.txt, Index Added, dst",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "原 file.txt, Deleted, src"
+      ]
+    },
+    "caseEnd": {
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "xy": "D  Case.txt\u0000 M data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000?? case.txt\u0000",
+      "old": null,
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "case.txt"
+      ],
+      "rows": [
+        "Case.txt, Index Deleted",
+        "新 😀.txt, Index Added, dst",
+        "case.txt, Untracked",
+        "data.bin, Modified",
+        "empty.bin, Modified",
+        "neighbor.txt, Modified",
+        "原 file.txt, Deleted, src"
+      ]
+    }
+  },
+  "alulaReleaseWorkbench": {
+    "edited": {
+      "xy": " M data.bin\u0000RM dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "RM",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": false,
+      "next": false
+    },
+    "staged": {
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": false,
+      "next": false
+    },
+    "strict": {
+      "xy": " M data.bin\u0000A  dst/新 😀.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000D  src/原 file.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "A ",
+          "dst/新 😀.txt",
+          null
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ],
+        [
+          "D ",
+          "src/原 file.txt",
+          null
+        ]
+      ],
+      "binary": false,
+      "next": false
+    },
+    "unstage": {
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": false,
+      "next": false
+    },
+    "reverted": {
+      "xy": " M data.bin\u0000 M empty.bin\u0000 M neighbor.txt\u0000 D src/原 file.txt\u0000?? dst/新 😀.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ],
+        [
+          " D",
+          "src/原 file.txt",
+          null
+        ],
+        [
+          "??",
+          "dst/新 😀.txt",
+          null
+        ]
+      ],
+      "binary": false,
+      "next": false
+    },
+    "intent": {
+      "xy": " M data.bin\u0000 R dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000100644 6568d62ecd4f95723cca61900e352ec5d354e62e 0\tsrc/原 file.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          " R",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": false,
+      "next": false
+    },
+    "intentAdded": {
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": false,
+      "next": false
+    },
+    "binary": {
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": true,
+      "next": false
+    },
+    "binaryIndex": {
+      "xy": "M  data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 1fed610eff17ae7d65f8518bac5d7fa58ec02fd2 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          "M ",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": true,
+      "next": false
+    },
+    "empty": {
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": true,
+      "next": false
+    },
+    "emptyIndex": {
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000M  empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "Case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          "M ",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": true,
+      "next": false
+    },
+    "case": {
+      "xy": "R  case.txt\u0000Case.txt\u0000 M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tcase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "case.txt"
+      ],
+      "entries": [
+        [
+          "R ",
+          "case.txt",
+          "Case.txt"
+        ],
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": true,
+      "next": false
+    },
+    "caseEnd": {
+      "xy": " M data.bin\u0000R  dst/新 😀.txt\u0000src/原 file.txt\u0000 M empty.bin\u0000 M neighbor.txt\u0000",
+      "index": "100644 291377b6b38e3d3e4d381d108f70d0687c21b040 0\t.gitattributes\u0000100644 4f5ee5018563ee2c466389ecef8fb857fb681ab7 0\tCase.txt\u0000100644 d7e3efc4c226da8bbff9a18b8b1582b78f49fa66 0\tdata.bin\u0000100644 1a248f489222210b0e5d37358d14fa388fc21318 0\tdst/新 😀.txt\u0000100644 666518bc4709c548e14d99254b63b53a2357bffd 0\tempty.bin\u0000100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\tneighbor.txt\u0000",
+      "target": "efbbbff09f91a9e2808df09f92bb2065cc810d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a73616d650d0a656469740d0a",
+      "old": null,
+      "data": "0500ff2a",
+      "empty": "",
+      "case": [
+        "case.txt"
+      ],
+      "entries": [
+        [
+          " M",
+          "data.bin",
+          null
+        ],
+        [
+          "R ",
+          "dst/新 😀.txt",
+          "src/原 file.txt"
+        ],
+        [
+          " M",
+          "empty.bin",
+          null
+        ],
+        [
+          " M",
+          "neighbor.txt",
+          null
+        ]
+      ],
+      "binary": true,
+      "next": false
+    }
+  },
+  "sha256": {
+    "neighborBeforeAndAfter": [
+      "25299ACC86E20A16225EA3CB15107AFDB907D7F1210D6E7DE8D6907CC1F78B29",
+      "25299ACC86E20A16225EA3CB15107AFDB907D7F1210D6E7DE8D6907CC1F78B29"
+    ],
+    "localPng": {
+      "alula-git-special-edited.png": "17efad3f17c2622d09c609a41bf47aaf46c2798e5364de6b17bf5b9464b7e11c",
+      "alula-git-special-strict.png": "a3f7d1bd91e84ec3ea9df4824687c6cb9c50b576ed45426aa2d0ae9da8e93e68",
+      "alula-git-special-reverted.png": "d5083cda60626de2178ef821df6f4c348cafc95e42f7c599c2f7446e9cd2395c",
+      "alula-git-special-emptyIndex.png": "55c80d1f4350f30b03e206513029a06e98e9348990031d69e954588fc1a87f06",
+      "alula-git-special-caseEnd.png": "f220fc7ccda71ae0d467bc54daf90f26dd637c323ad0492109e4c6000e15707e"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "3A69B69498660F2727B246E1E9F79005D897C930B965BCB23ACDCA4F68B2BCC3",
+        "File": "app.so"
+      },
+      {
+        "Hash": "2B99CBBA856BB4B91900AC33F86CDD72512146E9AE5B42374A8583FD31729100",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "2f89e973d8a78c93891231178aa3c703bbdab2580469088e8689d14ce7724860"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-21 06:06:11 UTC",
+    "samples": [
+      {
+        "t": 3.2e-06,
+        "total_private": 385024,
+        "total_working_set": 2621440,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0019831,
+        "total_private": 209866752,
+        "total_working_set": 147714048,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022585,
+        "total_private": 240394240,
+        "total_working_set": 164073472,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0034912,
+        "total_private": 240697344,
+        "total_working_set": 164560896,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0051257,
+        "total_private": 240697344,
+        "total_working_set": 164560896,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0070465,
+        "total_private": 229093376,
+        "total_working_set": 164560896,
+        "n_processes": 1
+      },
+      {
+        "t": 6.008371,
+        "total_private": 228036608,
+        "total_working_set": 164552704,
+        "n_processes": 1
+      },
+      {
+        "t": 7.009641,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0101874,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0114162,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0128185,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0135304,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0144778,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0151569,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0170056,
+        "total_private": 225923072,
+        "total_working_set": 164524032,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0187111,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0190816,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0204534,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0211587,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0224049,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0230652,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0247208,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0257594,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0263733,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0275003,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0293372,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0304231,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0313953,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0326118,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0343339,
+        "total_private": 225923072,
+        "total_working_set": 164532224,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 240697344,
+      "stable_private": 225923072,
+      "final_private": 225923072,
+      "final_working_set": 164532224
+    }
+  }
+}

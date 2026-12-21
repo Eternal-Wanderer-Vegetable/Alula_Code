@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · SCM 重命名和二进制文件（#626）
+
+- #625 的 [PR #725](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/725) 在 4c68cb0e 上 19 项检查通过，合入 9287208a，issue 已关闭。
+- #626 在单项和批量路径上按资源侧识别改名，旧新路径在同一条 Git 命令处理，复制和改名后的继续编辑只更新目标。接入 git.similarityThreshold，按 Git 的二进制判定关闭文本行操作。
+- [固定版和 Windows Release 对照](docs/diagnostics/2026-12-21-p09/parity-git-03-special.md) 记录路径、对象 ID、零字节替换、目录冲突与仅大小写变化。普通入口空窗稳态 215.5 MiB。
+- 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 与 `bash init.sh` 全部通过。Rust 299 通过、31 忽略，Clippy 零告警。Flutter 分七批覆盖 542 个文件，3,425 通过、13 跳过。首次运行中 FS-07 三个平台变体和 Git 失败通知用例超时，未改动的 main 9287208a 在相同负载下复现了四处断言失败。负载回落后原样复测两个文件 11 项全过，再跑完整门禁通过。
+- 下一步在 #626 合并且关闭后继续 #627。P06 与 #710 保留原状态。
+
 ### P09 / feat-031 · SCM 多选与分组暂存（#625）
 
 - #624 的 [PR #724](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/724) 在 e466f18e 上首次 CI 的 LNG-18 过滤断言失败。独立复测通过，原提交重跑失败任务后 19 项检查通过，合入 3f998df7，issue 已关闭。
