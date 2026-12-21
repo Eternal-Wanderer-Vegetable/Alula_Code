@@ -146,9 +146,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> confirm({bool failure = false}) async {
+    Future<void> confirm(
+        {bool failure = false, bool trackedOnly = false}) async {
       final old = version();
-      await tester.tap(key('git-discard-confirm'));
+      await tester.tap(
+          key(trackedOnly ? 'git-discard-tracked' : 'git-discard-confirm'));
       await until(() => version() > old, 'refresh');
       if (failure) {
         await until(() => find.textContaining('项需核对').evaluate().isNotEmpty,
@@ -188,9 +190,9 @@ void main() {
     expect(file('e').readAsStringSync(), 'external');
     expect(file('f').readAsBytesSync(), utf8.encode(work('f')));
     await show('scm-inline-git.cleanAll');
-    expect(find.text('放弃全部 2 个文件'), findsOneWidget);
-    expect(find.textContaining('放弃  d.txt'), findsNothing);
-    await confirm();
+    expect(find.text('仅放弃 2 个已跟踪文件的更改'), findsOneWidget);
+    expect(find.textContaining('  d.txt'), findsOneWidget);
+    await confirm(trackedOnly: true);
     expect(file('e').readAsStringSync(), 'base e\r\n');
     expect(file('f').readAsStringSync(), 'base f\r\n');
     expect(git(['status', '--porcelain', '-z']).replaceAll('\u0000', '|'),

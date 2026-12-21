@@ -832,8 +832,15 @@ class _GitChangesListState extends State<GitChangesList> {
 
   bool _canDiscard(_GitRow row) =>
       widget.onIndexAction != null &&
-      row.group == GitChangeGroup.workingTree &&
-      (row.folder || row.entry.hasUnstagedChanges);
+      (row.group == GitChangeGroup.workingTree ||
+          row.group == GitChangeGroup.untracked) &&
+      (row.folder || row.entry.hasUnstagedChanges || row.entry.isUntracked);
+
+  String _discardLabel(String command) => switch (command) {
+        'git.cleanAllUntracked' => '删除所有未跟踪的文件',
+        'git.cleanAllTracked' => '放弃所有已跟踪的更改',
+        _ => '放弃所有更改',
+      };
 
   Widget _discardButton(_GitRow row) => IconButton(
       style:
@@ -1049,7 +1056,7 @@ class _GitChangesListState extends State<GitChangesList> {
             PopupMenuItem(
                 key: ValueKey('scm-group-$discard'),
                 value: discard,
-                child: const Text('放弃所有已跟踪的更改')),
+                child: Text(_discardLabel(discard))),
           PopupMenuItem(
               key: ValueKey('scm-group-$command'),
               value: command,
@@ -1108,12 +1115,14 @@ class _GitChangesListState extends State<GitChangesList> {
                   ),
               };
               final run = header.count == 0 ? null : widget.onIndexAction;
-              final discard = group == GitChangeGroup.workingTree &&
-                      widget.entries.any((e) => e.hasUnstagedChanges)
-                  ? (widget.untracked == GitUntrackedMode.mixed
+              final discard = switch (group) {
+                GitChangeGroup.untracked => 'git.cleanAllUntracked',
+                GitChangeGroup.workingTree =>
+                  widget.untracked == GitUntrackedMode.mixed
                       ? 'git.cleanAll'
-                      : 'git.cleanAllTracked')
-                  : null;
+                      : 'git.cleanAllTracked',
+                _ => null,
+              };
               return InkWell(
                   onSecondaryTapDown: run == null
                       ? null
@@ -1144,7 +1153,7 @@ class _GitChangesListState extends State<GitChangesList> {
                                 tapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap),
                             key: ValueKey('scm-inline-$discard'),
-                            tooltip: '放弃所有已跟踪的更改',
+                            tooltip: _discardLabel(discard),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints.tightFor(
                                 width: 24, height: 24),

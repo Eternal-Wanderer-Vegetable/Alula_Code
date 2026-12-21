@@ -108,6 +108,51 @@ pub(crate) fn single_file(root: &Path, name: &str) -> bool {
     false
 }
 
+/// The only untracked query allowed to issue a receipt. Never use a
+/// directory pathspec, a linked ancestor, or a path inside another repo.
+pub(crate) fn untracked_path(args: &[String]) -> Option<&str> {
+    match args {
+        [literal, op, other, exclude, z, sep, name]
+            if literal == "--literal-pathspecs"
+                && op == "ls-files"
+                && other == "--others"
+                && exclude == "--exclude-standard"
+                && z == "-z"
+                && sep == "--" =>
+        {
+            Some(name)
+        }
+        _ => None,
+    }
+}
+
+fn untracked_file<'a>(root: &Path, name: &'a str) -> Option<&'a Path> {
+    if !single_file(root, name)
+        || name
+            .split('/')
+            .any(|s| s.is_empty() || s == "." || s.eq_ignore_ascii_case(".git"))
+        || (cfg!(windows) && name.contains(['\\', ':']))
+    {
+        return None;
+    }
+    let rel = relative(name)?;
+    let mut parts = rel.components().peekable();
+    let mut current = root.to_owned();
+    while let Some(part) = parts.next() {
+        current.push(part);
+        let meta = current.symlink_metadata().ok()?;
+        if parts.peek().is_none() {
+            return (meta.is_file() || meta.is_symlink()).then_some(rel);
+        }
+        if !meta.is_dir()
+            || !matches!(current.join(".git").symlink_metadata(),Err(e) if e.kind()==ErrorKind::NotFound)
+        {
+            return None;
+        }
+    }
+    None
+}
+
 /// Only the exact single-file commands and ordinary staged commit produced
 /// by SCM can be retried. Unsupported layouts keep the read-only recovery.
 pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<String> {
@@ -115,7 +160,9 @@ pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<Stri
         [flag, rest @ ..] if flag == "--literal-pathspecs" => rest,
         args => args,
     };
+    let query = untracked_path(&request.args);
     let target = match args {
+        _ if query.is_some() => Some(untracked_file(&request.root, query?)?),
         [op, sep, path] if (op == "add" || op == "checkout-index") && sep == "--" => {
             Some(relative(path)?)
         }
@@ -181,7 +228,15 @@ pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<Stri
             use std::os::unix::fs::PermissionsExt;
             hash.update((meta.permissions().mode() & 0o111).to_le_bytes());
         }
-        file(&mut hash, &path, cancelled)?;
+        if query.is_some() && path.symlink_metadata().ok()?.is_symlink() {
+            hash.update([2]);
+            field(
+                &mut hash,
+                path.read_link().ok()?.as_os_str().as_encoded_bytes(),
+            );
+        } else if !file(&mut hash, &path, cancelled)? && query.is_some() {
+            return None;
+        }
     }
     if target.is_some() {
         file(&mut hash, &git.join("index"), cancelled)?;

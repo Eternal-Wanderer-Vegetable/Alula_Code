@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 安全清理未跟踪文件和目录（#635）
+
+- #634 的 [PR #734](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/734) 在 f99ec15f 上 19 项检查通过，合入 f5d09bde，issue 已关闭。首次 CI 中 Windows P08 语言服务进程状态等待、Linux LNG-09 本地历史清理超时，同一提交重跑通过。
+- #635 逐一复核未跟踪路径及磁盘内容，区分混合操作、仅还原已跟踪项和只清理未跟踪项。回收失败后另行确认剩余清单，取消不做永久删除。忽略文件、嵌套仓库和链接目标均保留。
+- [Windows 实测](docs/diagnostics/2026-12-22-p09/parity-git-04-clean.md)对照回收、永久删除及占用后取消，共 15 步。规范化 Windows 路径后，系统回收站核实两端各有对应的 3 个条目。空窗稳态 219.1 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 302 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 551 个文件，3,450 通过、13 跳过。
+- 下一步核对 #635 的关联 PR 合并与关闭状态，再从最新 main 继续 #636。#633、#634 均见 P08 Windows 同一测试超时，单独排查时保留并发条件。阶段审查留给 #710。
+
 ### P09 / feat-031 · 确认并丢弃已跟踪文件的工作区修改（#634）
 
 - #633 的 [PR #733](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/733) 在 d38d3dde 上 19 项检查通过，合入 2d0479c0，issue 已关闭。

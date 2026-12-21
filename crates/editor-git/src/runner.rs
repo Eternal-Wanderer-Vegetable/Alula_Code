@@ -143,9 +143,10 @@ pub fn execute_checked(
         .ok_or(Failure::Invalid)?;
     // Only known reads may be interrupted on refresh. New commands must
     // explicitly declare their policy here before they can be dispatched.
+    let untracked = crate::write_guard::untracked_path(args);
     let discard = Discard::parse(args);
     let write = match name.as_str() {
-        "ls-files" if matches!(discard, Some(Discard::Inspect(_))) => false,
+        "ls-files" if untracked.is_some() || matches!(discard, Some(Discard::Inspect(_))) => false,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
             true
         }
@@ -235,6 +236,8 @@ pub fn execute_checked(
                 .receipt(&request, cancelled)
                 .ok_or(Failure::WriteChanged)?,
         )
+    } else if untracked.is_some() {
+        Some(crate::write_guard::stamp(&request, cancelled).ok_or(Failure::WriteChanged)?)
     } else if write_scm {
         crate::write_guard::stamp(&request, cancelled)
     } else {
@@ -315,6 +318,16 @@ pub fn execute_checked(
                 };
                 if overflow.load(Ordering::Acquire) {
                     return Err(failure(Failure::OutputLimit));
+                }
+                if let Some(path) = untracked {
+                    if result.exit_code != 0
+                        || result.stdout.strip_suffix(&[0]) != Some(path.as_bytes())
+                        || stamp != crate::write_guard::stamp(&request, cancelled)
+                    {
+                        return Err(Failure::WriteChanged);
+                    }
+                    result.retry_stamp = stamp;
+                    return Ok(result);
                 }
                 if let Some(action) = &discard {
                     if result.exit_code == 0 {
