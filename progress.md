@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 编辑器行号栏的 Git 增删改（#632）
+
+- #631 的 [PR #731](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/731) 在 31d4d78f 上 19 项检查通过，合入 2da792ec，issue 已关闭。
+- #632 复用现有行号绘制器和 Git 主题颜色，以索引、可选 HEAD 与实时缓冲区比较。按视图合并输入并复用基准，滚动沿用行表。仓库切换取消旧读取，忽略过期结果，关闭装饰清空标记。
+- [Windows 实测](docs/diagnostics/2026-12-22-p09/parity-git-06-quick.md)含未保存、撤销、空白变化、分屏、首行删除和空文件。暂存后固定版仍显示旧分类，重开后与 Alula 一致。快速切换为受控异步测试。普通入口空窗稳态 220.4 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 300 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 548 个文件，3,441 通过、13 跳过。
+- 下一步核对 #632 的关联 PR 合并与关闭状态，再从最新 main 继续 #633。阶段审查留给 #710。
+
 ### P09 / feat-031 · 从暂存差异中按选区取消暂存（#631）
 
 - #630 的 [PR #730](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/730) 在 fdf0c20b 上 19 项检查通过，合入 13131dbf，issue 已关闭。

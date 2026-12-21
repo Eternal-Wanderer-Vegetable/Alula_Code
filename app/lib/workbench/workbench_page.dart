@@ -124,6 +124,7 @@ import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
 import '../git/git_change_editor.dart';
 import '../git/git_change_preview.dart';
+import '../git/git_quick_diff.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_editor_document.dart';
@@ -58695,6 +58696,60 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Widget _gitQuickDiff(OpenDoc doc, WorkbenchColors colors, {required Widget child}) {
+    final path = doc.path;
+    final core = _core;
+    final tool = _gitInstallation;
+    final root = path == null ? null : _gitRepositories.ownerOf(path);
+    final snapshot = root == null ? null : _gitStatuses[root];
+    GitQuickDiffSource? source;
+    Object? setting(String key) => _languageEditingSetting(doc, key);
+    if (_gitReady && core != null && tool?.path != null && snapshot != null &&
+        path != null && root != null && _gitSelection.open.contains(root) &&
+        !doc._shared.closed && const {'all', 'gutter'}.contains(setting('scm.diffDecorations'))) {
+      final relative = p.relative(path, from: root).replaceAll(p.separator, '/');
+      final entry = snapshot.decorations.fileEntry(relative);
+      if ((doc.dirtyDisk || entry != null) && entry?.isIgnored != true &&
+          entry?.isConflict != true && entry?.isUntracked != true &&
+          entry?.x != 'D' && !relative.split('/').contains('.git')) {
+        source = (snapshot: snapshot, root: root, path: entry?.path ?? relative,
+            head: entry?.x == 'M' ? snapshot.head : null);
+      }
+    }
+    final version = source == null ? -1 : doc.doc.version;
+    final palette = source == null ? const <String, int?>{} : _gitPalette;
+    final trim = source == null ? null : setting('scm.diffDecorationsIgnoreTrimWhitespace');
+    final pattern = source == null ? null : setting('scm.diffDecorationsGutterPattern');
+    final width = source == null ? null : setting('scm.diffDecorationsGutterWidth');
+    return GitQuickDiffHost(
+      source: source, version: version,
+      readBase: (input, cancel) => readGitQuickDiffBase(input, core!, tool!, cancel),
+      readText: () {
+        if (!mounted || _disposing || doc._shared.closed || doc.path != path ||
+            doc.doc.version != version || !identical(snapshot, _gitStatuses[root!])) {
+          return null;
+        }
+        final length = doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+        if (length > 512 * 1024) return null;
+        return _readDocumentRange(doc, 0, length);
+      },
+      ignoreTrimWhitespace: trim == 'true' ||
+          trim == 'inherit' && setting('diffEditor.ignoreTrimWhitespace') == true,
+      style: (
+        width: width is int && width >= 1 && width <= 5 ? width : 3,
+        hover: source != null && setting('scm.diffDecorationsGutterVisibility') == 'hover',
+        addedPattern: pattern is Map && pattern['added'] == true,
+        modifiedPattern: pattern is! Map || pattern['modified'] != false,
+        color: (line) {
+          final suffix = line.secondary ? 'SecondaryBackground' : 'Background';
+          final value = palette['editorGutter.${line.kind.name}$suffix'];
+          return value == null ? colors.foreground : Color(value);
+        },
+      ),
+      child: child,
+    );
+  }
+
   Widget _buildEditor(EditorGroup g, {OpenDoc? view}) {
     final colors = WorkbenchColors.of(context);
     // 为当前编辑视图补挂同步监听，回调依据有效锁定状态处理。
@@ -58959,7 +59014,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 },
                                 child: _markdownExplorerDropTarget(
                                 active,
-                                child: RustTextInputField(
+                                child: _gitQuickDiff(active, colors, child: RustTextInputField(
                                 key: active.inputFieldKey,
                                 inputWindow: active.inputWindow,
                                 codeLensProvider: _codeLensProviderFor(active),
@@ -59296,7 +59351,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 ),
                                 fitTextViewport: true,
                                 decoration: workbenchEditorDecoration,
-                              ),
+                              )),
                               ),
                               ),
                             ),

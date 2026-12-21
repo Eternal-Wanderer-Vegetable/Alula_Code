@@ -88,6 +88,18 @@ class GitDecorationIndex {
     node.direct = entry;
   }
 
+  /// Exact file status without walking every change for each keystroke.
+  GitStatusEntry? fileEntry(String relative) {
+    var node = _root;
+    for (final part in _key(relative).split('/')) {
+      final child = node.children?[part];
+      if (child == null) return null;
+      node = child;
+      if (node.direct?.isIgnored == true) return node.direct;
+    }
+    return node.direct;
+  }
+
   ({String code, Color color})? lookup(String relative,
       {required bool directory,
       required GitUntrackedMode mode,
