@@ -1,0 +1,1009 @@
+{
+  "issue": 633,
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssEditors": {
+    "version": "1.145.0",
+    "first": {
+      "name": "main.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "sameSource": {
+      "name": "main.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "closed": {
+      "name": "main.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "middle": {
+      "name": "main.txt",
+      "line": 10,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "removed": {
+      "name": "main.txt",
+      "line": 12,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "back": {
+      "name": "main.txt",
+      "line": 10,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "last": {
+      "name": "main.txt",
+      "line": 85,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "wrapped": {
+      "name": "main.txt",
+      "line": 6,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "wrappedBack": {
+      "name": "main.txt",
+      "line": 85,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "goNext": {
+      "name": "main.txt",
+      "line": 12,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "goBack": {
+      "name": "main.txt",
+      "line": 10,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "draft": {
+      "name": "only.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": true,
+      "active": true
+    },
+    "edited": {
+      "name": "only.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": true,
+      "active": true
+    },
+    "saved": {
+      "name": "only.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": false,
+      "active": true
+    },
+    "cleared": {
+      "name": "only.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": true,
+      "active": true
+    },
+    "none": {
+      "name": "only.txt",
+      "line": 2,
+      "col": 0,
+      "dirty": true,
+      "active": true
+    }
+  },
+  "codeOssPeek": {
+    "first": [
+      {
+        "title": "main.txt\nGit Local Changes (Index) - 1 of 1 changes",
+        "source": "Git Local Changes (Index)",
+        "labels": [
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 1",
+          "line 2",
+          "line 3",
+          "line 4",
+          "line 5",
+          "line 6",
+          "line 7",
+          "line 2",
+          "line 1",
+          "index",
+          "line 3",
+          "line 4",
+          "line 5",
+          "insert",
+          "line 6",
+          "line 7"
+        ],
+        "text": "main.txt\nGit Local Changes (Index) - 1 of 1 changes\n1\n2\n3\n4\n5\n6\n7\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\n1\n2\n3\n4\n5\n6\n7\n8\nline 2\nline 1\nindex\nline 3\nline 4\nline 5\ninsert\nline 6\nline 7",
+        "rect": [
+          200,
+          179
+        ]
+      }
+    ],
+    "sameSource": [
+      {
+        "title": "main.txt\nGit Local Changes (Index) - 1 of 1 changes",
+        "source": "Git Local Changes (Index)",
+        "labels": [
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 1",
+          "line 2",
+          "line 3",
+          "line 4",
+          "line 5",
+          "line 6",
+          "line 7",
+          "line 2",
+          "line 1",
+          "index",
+          "line 3",
+          "line 4",
+          "line 5",
+          "insert",
+          "line 6",
+          "line 7"
+        ],
+        "text": "main.txt\nGit Local Changes (Index) - 1 of 1 changes\n1\n2\n3\n4\n5\n6\n7\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\n1\n2\n3\n4\n5\n6\n7\n8\nline 2\nline 1\nindex\nline 3\nline 4\nline 5\ninsert\nline 6\nline 7",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "closed": [],
+    "middle": [
+      {
+        "title": "main.txt\nGit Local Changes (Working Tree) - 2 of 5 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 6",
+          "line 7",
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 9",
+          "line 12",
+          "insert",
+          "line 6",
+          "line 7",
+          "line 8",
+          "中😀é",
+          "line 10",
+          "line 11"
+        ],
+        "text": "main.txt\nGit Local Changes (Working Tree) - 2 of 5 changes\n6\n7\n8\n9\n10\n11\n12\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\n6\n7\n8\n9\n10\n11\n12\nline 9\nline 12\ninsert\nline 6\nline 7\nline 8\n中😀é\nline 10\nline 11",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "removed": [
+      {
+        "title": "main.txt\nGit Local Changes (Working Tree) - 3 of 5 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 13",
+          "line 14",
+          "line 15",
+          "line 9",
+          "line 12",
+          "line 15",
+          "中😀é",
+          "line 10",
+          "line 11",
+          "line 13",
+          "line 14"
+        ],
+        "text": "main.txt\nGit Local Changes (Working Tree) - 3 of 5 changes\n9\n10\n11\n12\n13\n14\n15\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\n10\n11\n12\n13\n14\nline 9\nline 12\nline 15\n中😀é\nline 10\nline 11\nline 13\nline 14",
+        "rect": [
+          702,
+          160
+        ]
+      }
+    ],
+    "back": [
+      {
+        "title": "main.txt\nGit Local Changes (Working Tree) - 2 of 5 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 6",
+          "line 7",
+          "line 8",
+          "line 9",
+          "line 12",
+          "中😀é",
+          "line 10",
+          "line 11",
+          "insert",
+          "line 6",
+          "line 7",
+          "line 8"
+        ],
+        "text": "main.txt\nGit Local Changes (Working Tree) - 2 of 5 changes\n9\n10\n11\n12\n6\n7\n8\nline 9\nline 10\nline 11\nline 12\nline 6\nline 7\nline 8\n10\n11\n12\n6\n7\n8\n9\nline 9\nline 12\n中😀é\nline 10\nline 11\ninsert\nline 6\nline 7\nline 8",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "last": [
+      {
+        "title": "main.txt\nGit Local Changes (Working Tree) - 5 of 5 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 81",
+          "line 82",
+          "line 83",
+          "line 84",
+          "line 85",
+          "line 86",
+          "line 87",
+          "line 88",
+          "line 85",
+          "line 81",
+          "line 82",
+          "line 83",
+          "line 84",
+          "far",
+          "line 86",
+          "line 87",
+          "line 88"
+        ],
+        "text": "main.txt\nGit Local Changes (Working Tree) - 5 of 5 changes\n81\n82\n83\n84\n85\n86\n87\n88\nline 81\nline 82\nline 83\nline 84\nline 85\nline 86\nline 87\nline 88\n81\n82\n83\n84\n85\n86\n87\n88\nline 85\nline 81\nline 82\nline 83\nline 84\nfar\nline 86\nline 87\nline 88",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "wrapped": [
+      {
+        "title": "main.txt\nGit Local Changes (Working Tree) - 1 of 5 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "index",
+          "line 3",
+          "line 4",
+          "line 5",
+          "line 6",
+          "line 7",
+          "line 8",
+          "index",
+          "line 3",
+          "line 4",
+          "line 5",
+          "insert",
+          "line 6",
+          "line 7",
+          "line 8"
+        ],
+        "text": "main.txt\nGit Local Changes (Working Tree) - 1 of 5 changes\n2\n3\n4\n5\n6\n7\n8\nindex\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n2\n3\n4\n5\n6\n7\n8\n9\nindex\nline 3\nline 4\nline 5\ninsert\nline 6\nline 7\nline 8",
+        "rect": [
+          702,
+          160
+        ]
+      }
+    ],
+    "wrappedBack": [
+      {
+        "title": "main.txt\nGit Local Changes (Working Tree) - 5 of 5 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 81",
+          "line 82",
+          "line 83",
+          "line 84",
+          "line 85",
+          "line 86",
+          "line 87",
+          "line 88",
+          "line 85",
+          "line 81",
+          "line 82",
+          "line 83",
+          "line 84",
+          "far",
+          "line 86",
+          "line 87",
+          "line 88"
+        ],
+        "text": "main.txt\nGit Local Changes (Working Tree) - 5 of 5 changes\n81\n82\n83\n84\n85\n86\n87\n88\nline 81\nline 82\nline 83\nline 84\nline 85\nline 86\nline 87\nline 88\n81\n82\n83\n84\n85\n86\n87\n88\nline 85\nline 81\nline 82\nline 83\nline 84\nfar\nline 86\nline 87\nline 88",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "goNext": [],
+    "goBack": [],
+    "draft": [
+      {
+        "title": "only.txt\nGit Local Changes (Working Tree) - 1 of 1 change",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "top",
+          "old",
+          "bottom",
+          "old",
+          "top",
+          "fresh",
+          "bottom"
+        ],
+        "text": "only.txt\nGit Local Changes (Working Tree) - 1 of 1 change\n1\n2\n3\ntop\nold\nbottom\n1\n2\n3\nold\ntop\nfresh\nbottom",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "edited": [
+      {
+        "title": "only.txt\nGit Local Changes (Working Tree) - 1 of 1 change",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "top",
+          "old",
+          "bottom",
+          "old",
+          "top",
+          "changed again",
+          "bottom"
+        ],
+        "text": "only.txt\nGit Local Changes (Working Tree) - 1 of 1 change\n1\n2\n3\ntop\nold\nbottom\n1\n2\n3\nold\ntop\nchanged again\nbottom",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "saved": [
+      {
+        "title": "only.txt\nGit Local Changes (Working Tree) - 1 of 1 change",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "top",
+          "old",
+          "bottom",
+          "old",
+          "top",
+          "changed again",
+          "bottom"
+        ],
+        "text": "only.txt\nGit Local Changes (Working Tree) - 1 of 1 change\n1\n2\n3\ntop\nold\nbottom\n1\n2\n3\nold\ntop\nchanged again\nbottom",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "cleared": [],
+    "none": []
+  },
+  "alula": {
+    "first": {
+      "line": 2,
+      "offset": 7,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 2,
+        "end": 2,
+        "secondary": true,
+        "before": [
+          "line 2"
+        ],
+        "after": [
+          "index"
+        ],
+        "number": 1,
+        "total": 1,
+        "switchable": true
+      }
+    },
+    "sameSource": {
+      "line": 2,
+      "offset": 7,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 2,
+        "end": 2,
+        "secondary": true,
+        "before": [
+          "line 2"
+        ],
+        "after": [
+          "index"
+        ],
+        "number": 1,
+        "total": 1,
+        "switchable": true
+      }
+    },
+    "closed": {
+      "line": 2,
+      "offset": 7,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": false,
+      "peek": null
+    },
+    "middle": {
+      "line": 10,
+      "offset": 62,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 10,
+        "end": 10,
+        "secondary": false,
+        "before": [
+          "line 9"
+        ],
+        "after": [
+          "中😀é"
+        ],
+        "number": 2,
+        "total": 5,
+        "switchable": true
+      }
+    },
+    "removed": {
+      "line": 12,
+      "offset": 76,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 12,
+        "end": 12,
+        "secondary": false,
+        "before": [
+          "line 12"
+        ],
+        "after": [],
+        "number": 3,
+        "total": 5,
+        "switchable": true
+      }
+    },
+    "back": {
+      "line": 10,
+      "offset": 62,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 10,
+        "end": 10,
+        "secondary": false,
+        "before": [
+          "line 9"
+        ],
+        "after": [
+          "中😀é"
+        ],
+        "number": 2,
+        "total": 5,
+        "switchable": true
+      }
+    },
+    "source": {
+      "line": 10,
+      "offset": 62,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 2,
+        "end": 2,
+        "secondary": true,
+        "before": [
+          "line 2"
+        ],
+        "after": [
+          "index"
+        ],
+        "number": 1,
+        "total": 1,
+        "switchable": true
+      }
+    },
+    "last": {
+      "line": 85,
+      "offset": 665,
+      "active": true,
+      "enabled": true,
+      "scroll": 1267.6,
+      "inline": true,
+      "peek": {
+        "start": 85,
+        "end": 85,
+        "secondary": false,
+        "before": [
+          "line 85"
+        ],
+        "after": [
+          "far"
+        ],
+        "number": 5,
+        "total": 5,
+        "switchable": true
+      }
+    },
+    "wrapped": {
+      "line": 6,
+      "offset": 34,
+      "active": true,
+      "enabled": true,
+      "scroll": 95.19999999999987,
+      "inline": true,
+      "peek": {
+        "start": 6,
+        "end": 6,
+        "secondary": false,
+        "before": [],
+        "after": [
+          "insert"
+        ],
+        "number": 1,
+        "total": 5,
+        "switchable": true
+      }
+    },
+    "wrappedBack": {
+      "line": 85,
+      "offset": 665,
+      "active": true,
+      "enabled": true,
+      "scroll": 1267.6,
+      "inline": true,
+      "peek": {
+        "start": 85,
+        "end": 85,
+        "secondary": false,
+        "before": [
+          "line 85"
+        ],
+        "after": [
+          "far"
+        ],
+        "number": 5,
+        "total": 5,
+        "switchable": true
+      }
+    },
+    "goNext": {
+      "line": 12,
+      "offset": 76,
+      "active": true,
+      "enabled": true,
+      "scroll": 209.0,
+      "inline": false,
+      "peek": null
+    },
+    "goBack": {
+      "line": 10,
+      "offset": 62,
+      "active": true,
+      "enabled": true,
+      "scroll": 171.2,
+      "inline": false,
+      "peek": null
+    },
+    "draft": {
+      "line": 2,
+      "offset": 4,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 2,
+        "end": 2,
+        "secondary": false,
+        "before": [
+          "old"
+        ],
+        "after": [
+          "fresh"
+        ],
+        "number": 1,
+        "total": 1,
+        "switchable": false
+      }
+    },
+    "edited": {
+      "line": 2,
+      "offset": 17,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 2,
+        "end": 2,
+        "secondary": false,
+        "before": [
+          "old"
+        ],
+        "after": [
+          "changed again"
+        ],
+        "number": 1,
+        "total": 1,
+        "switchable": false
+      }
+    },
+    "saved": {
+      "line": 2,
+      "offset": 17,
+      "active": true,
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "peek": {
+        "start": 2,
+        "end": 2,
+        "secondary": false,
+        "before": [
+          "old"
+        ],
+        "after": [
+          "changed again"
+        ],
+        "number": 1,
+        "total": 1,
+        "switchable": false
+      }
+    },
+    "cleared": {
+      "line": 2,
+      "offset": 7,
+      "active": true,
+      "enabled": false,
+      "scroll": 0.0,
+      "inline": false,
+      "peek": null
+    },
+    "none": {
+      "line": 2,
+      "offset": 7,
+      "active": true,
+      "enabled": false,
+      "scroll": 0.0,
+      "inline": false,
+      "peek": null
+    }
+  },
+  "afterSha256": {
+    "main.txt": {
+      "head": "24748a1dbf7632bdd1c8e7c49836dc2ee110cf911d372d65ae8968a61dcd42ec",
+      "index": "d64c0a9f6cfdbcd6c10c693a09d4a6fe1a2159f8e2ca9f977dbf16ebaa6fc420",
+      "disk": "d13d557cb787df2e72f020786980d464f3edd9573e0530f05437d26ea3f9962d"
+    },
+    "only.txt": {
+      "head": "0549b56fb4a1566148a75735fc11d71a430e8ac6141df6718e3b75ebb9f76823",
+      "index": "0549b56fb4a1566148a75735fc11d71a430e8ac6141df6718e3b75ebb9f76823",
+      "disk": "bec09e9ffe00ea45566d4d2ad463675079333d22164f4fed56deadec90e234ff"
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-peek",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 24944,
+    "platform": "windows",
+    "captured_at": "2026-12-21 19:46:52 UTC",
+    "samples": [
+      {
+        "t": 2.6e-06,
+        "total_private": 2543616,
+        "total_working_set": 6225920,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0012654,
+        "total_private": 245051392,
+        "total_working_set": 163897344,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022722,
+        "total_private": 245051392,
+        "total_working_set": 163905536,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0032624,
+        "total_private": 245051392,
+        "total_working_set": 163971072,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0043302,
+        "total_private": 233545728,
+        "total_working_set": 163971072,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0052475,
+        "total_private": 233545728,
+        "total_working_set": 163971072,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0060276,
+        "total_private": 230375424,
+        "total_working_set": 163930112,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0073586,
+        "total_private": 230375424,
+        "total_working_set": 163930112,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0084353,
+        "total_private": 230375424,
+        "total_working_set": 163930112,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094502,
+        "total_private": 230375424,
+        "total_working_set": 163930112,
+        "n_processes": 1
+      },
+      {
+        "t": 10.010183,
+        "total_private": 230375424,
+        "total_working_set": 163930112,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0110639,
+        "total_private": 230375424,
+        "total_working_set": 163930112,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0121086,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0135034,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0140921,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0152922,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0161512,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0172492,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0181453,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0194845,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0201452,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0212869,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0222452,
+        "total_private": 230375424,
+        "total_working_set": 163995648,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0234684,
+        "total_private": 230375424,
+        "total_working_set": 164192256,
+        "n_processes": 1
+      },
+      {
+        "t": 24.024408,
+        "total_private": 230375424,
+        "total_working_set": 164192256,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0255135,
+        "total_private": 230375424,
+        "total_working_set": 164192256,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0264481,
+        "total_private": 230375424,
+        "total_working_set": 164192256,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0271134,
+        "total_private": 230375424,
+        "total_working_set": 164192256,
+        "n_processes": 1
+      },
+      {
+        "t": 28.028371,
+        "total_private": 230375424,
+        "total_working_set": 164192256,
+        "n_processes": 1
+      },
+      {
+        "t": 29.029222,
+        "total_private": 230375424,
+        "total_working_set": 164192256,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 24944,
+        "ppid": 39132,
+        "name": "alula_app.exe",
+        "working_set": 164196352,
+        "private": 230375424,
+        "peak_private": 248479744,
+        "pss": 230375424
+      }
+    ],
+    "summary": {
+      "peak_private": 245051392,
+      "stable_private": 230375424,
+      "final_private": 230375424,
+      "final_working_set": 164192256
+    }
+  }
+}

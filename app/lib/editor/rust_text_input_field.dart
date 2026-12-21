@@ -2296,6 +2296,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   }
 
   void _handleFoldGutterTap({
+    required double gutterWidth,
     required TapUpDetails details,
     required EditorFoldLayout layout,
     required TextSpan textSpan,
@@ -2305,7 +2306,10 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     required EdgeInsets padding,
     required double textWidth,
   }) {
-    if (details.localPosition.dx > 14 || layout.foldableByLine.isEmpty) return;
+    final quick = QuickDiffScope.of(context);
+    final markerTap = quick?.onTap != null &&
+        details.localPosition.dx >= gutterWidth - 8;
+    if (!markerTap && (details.localPosition.dx > 14 || layout.foldableByLine.isEmpty)) return;
     final painter = TextPainter(
       text: textSpan,
       textDirection: textDirection,
@@ -2320,6 +2324,25 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     final scrollY = editorScrollOffset(widget.scrollController);
     final lineHeight = painter.preferredLineHeight;
     final lines = editorLogicalLines(_controller.text);
+    if (markerTap) {
+      final y = details.localPosition.dy;
+      for (final entry in quick!.lines.entries) {
+        final index = entry.key - _firstLineNumber - 1;
+        if (index < 0 || index >= lines.length || layout.hiddenLineIndices.contains(index)) continue;
+        double dy(int offset) => padding.top - scrollY +
+            painter.getOffsetForCaret(TextPosition(offset: offset),
+                Rect.fromLTWH(0, 0, 1.5, lineHeight)).dy;
+        final bottom = dy(lines[index].contentEndUtf16) + lineHeight;
+        if (entry.value.kind == QuickDiffKind.deleted
+            ? (y - bottom).abs() <= 5
+            : y >= dy(lines[index].startUtf16) && y < bottom) {
+          quick.onTap!(entry.key);
+          break;
+        }
+      }
+      painter.dispose();
+      return;
+    }
     EditorFoldSymbol? hit;
     for (final entry in layout.foldableByLine.entries) {
       final line = lines[entry.key];
@@ -4168,9 +4191,10 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 key: const ValueKey<String>(
                                     'rust-editor-gutter'),
                                 behavior: HitTestBehavior.opaque,
-                                onTapUp: foldLayout.foldableByLine.isEmpty
+                                onTapUp: foldLayout.foldableByLine.isEmpty && quickDiff?.onTap == null
                                     ? null
                                     : (details) => _handleFoldGutterTap(
+                                          gutterWidth: gutterWidth,
                                           details: details,
                                           layout: foldLayout,
                                           textSpan: editorTextSpan,

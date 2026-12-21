@@ -579,6 +579,11 @@ class KeybindingSet {
     'editor.completion': 'ctrl+space',
     'editor.action.marker.nextInFiles': 'f8',
     'editor.action.marker.prevInFiles': 'shift+f8',
+    'editor.action.dirtydiff.next': 'alt+f3',
+    'editor.action.dirtydiff.previous': 'alt+shift+f3',
+    'workbench.action.editor.nextChange': 'alt+f5',
+    'workbench.action.editor.previousChange': 'alt+shift+f5',
+    'toggleQuickDiffWidgetFocus': 'ctrl+k f2',
     'editor.action.marker.next': 'alt+f8',
     'editor.action.marker.prev': 'alt+shift+f8',
     'editor.action.pasteAs': 'ctrl+shift+v',
@@ -691,6 +696,12 @@ class KeybindingSet {
     'editor.action.revealDefinition': 'editorTextFocus',
     'editor.action.marker.nextInFiles': 'editorTextFocus',
     'editor.action.marker.prevInFiles': 'editorTextFocus',
+    'editor.action.dirtydiff.next': 'quickDiffAvailable && (editorTextFocus || isQuickDiffVisible)',
+    'editor.action.dirtydiff.previous': 'quickDiffAvailable && (editorTextFocus || isQuickDiffVisible)',
+    'workbench.action.editor.nextChange': 'quickDiffAvailable && editorTextFocus',
+    'workbench.action.editor.previousChange': 'quickDiffAvailable && editorTextFocus',
+    'toggleQuickDiffWidgetFocus': 'isQuickDiffVisible',
+    'closeQuickDiff': 'isQuickDiffVisible',
     'editor.action.marker.next': 'editorTextFocus',
     'editor.action.marker.prev': 'editorTextFocus',
     'references-view.showCallHierarchy':
@@ -824,6 +835,7 @@ class KeybindingSet {
         'notifications.hideToasts': 'escape',
         // A focused Problems filter takes precedence over an unfocused toast.
         closeMarkersNavigationCommandId: 'escape,shift+escape',
+        'closeQuickDiff': 'escape,shift+escape',
         problemsClearFilterTextCommandId: 'escape',
         'notifications.hideList': 'escape',
         'closeReferenceSearch': 'escape,shift+escape',
@@ -887,6 +899,7 @@ class KeybindingSet {
         result['workbench.action.closeAllGroups'] = 'cmd+k cmd+w';
         result['workbench.action.toggleMaximizeEditorGroup'] = 'cmd+k cmd+m';
         result['togglePeekWidgetFocus'] = 'cmd+k f2';
+        result['toggleQuickDiffWidgetFocus'] = 'cmd+k f2';
         result['editor.action.revealDefinitionAside'] = 'cmd+k f12';
         result['workbench.action.toggleSplitEditorInGroup'] =
             r'cmd+k cmd+shift+\';

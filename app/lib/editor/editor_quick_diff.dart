@@ -6,7 +6,8 @@ typedef QuickDiffLine = ({QuickDiffKind kind, bool secondary});
 
 /// One-based document coordinates, independent of each view's input window.
 class EditorQuickDiff {
-  const EditorQuickDiff(this.lines, this.style);
+  const EditorQuickDiff(this.lines, this.style, {this.onTap});
+  final ValueChanged<int>? onTap;
   final Map<int, QuickDiffLine> lines;
   final QuickDiffStyle style;
 }
