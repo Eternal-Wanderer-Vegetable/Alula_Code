@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 确认并丢弃已跟踪文件的工作区修改（#634）
+
+- #633 的 [PR #733](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/733) 在 d38d3dde 上 19 项检查通过，合入 2d0479c0，issue 已关闭。
+- #634 支持从行内、右键、命令和工作树组确认还原。按路径从索引生成临时副本，复核磁盘、索引和引用后替换。取消、外部改写、只读和部分失败逐项核对，保留暂存与未保存编辑。
+- [Windows 实测](docs/diagnostics/2026-12-22-p09/parity-git-04-discard.md)含 MM、MD、双仓库、选择范围与失败清单。固定版在确认后覆盖外部改写及普通只读文件，Alula 拒绝这些写入。固定版额外加锁后其余项仍成功。窄侧栏原有 Ctrl 多选测试暴露点击区域重叠，把操作按钮限制在 24 像素后通过。空窗稳态 217.8 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 301 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 550 个文件，3,445 通过、13 跳过。
+- 下一步核对 #634 的关联 PR 合并与关闭状态，再从最新 main 继续 #635。阶段审查留给 #710。
+
 ### P09 / feat-031 · 从行号栏预览并导航修改（#633）
 
 - #632 的 [PR #732](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/732) 在 aef19933 上 19 项检查通过，合入 611f968f，issue 已关闭。

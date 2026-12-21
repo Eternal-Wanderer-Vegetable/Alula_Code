@@ -1,5 +1,6 @@
 //! On-demand discovery of the system Git executable, independent of the editor UI.
 mod diagnostic;
+mod discard;
 mod runner;
 mod scan;
 mod write_guard;

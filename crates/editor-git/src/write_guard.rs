@@ -116,7 +116,9 @@ pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<Stri
         args => args,
     };
     let target = match args {
-        [op, sep, path] if op == "add" && sep == "--" => Some(relative(path)?),
+        [op, sep, path] if (op == "add" || op == "checkout-index") && sep == "--" => {
+            Some(relative(path)?)
+        }
         [op, q, head, sep, path] if op == "reset" && q == "-q" && head == "HEAD" && sep == "--" => {
             Some(relative(path)?)
         }
@@ -165,7 +167,13 @@ pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<Stri
     }
     if let Some(path) = target {
         let path = root.join(path);
-        if !path.parent()?.canonicalize().ok()?.starts_with(&root) {
+        let mut parent = path.parent()?;
+        if args[0] == "checkout-index" {
+            while !parent.try_exists().ok()? {
+                parent = parent.parent()?;
+            }
+        }
+        if !parent.canonicalize().ok()?.starts_with(&root) {
             return None;
         }
         #[cfg(unix)]

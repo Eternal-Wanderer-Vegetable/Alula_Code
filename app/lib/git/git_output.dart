@@ -95,6 +95,7 @@ const _commands = {
   'push',
   'pull',
   'checkout',
+  'checkout-index',
   'sync',
   'publish',
   'clone',

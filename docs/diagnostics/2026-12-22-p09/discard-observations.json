@@ -1,0 +1,705 @@
+{
+  "issue": 634,
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "fixed": {
+    "version": "1.145.0",
+    "initial": {
+      "xy": "MM a.txt\u0000MD b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a disk 😀 é\r\n",
+        "b": null,
+        "c": "﻿c disk 😀 é\r\n",
+        "d": "﻿d disk 😀 é\r\n",
+        "e": "﻿e disk 😀 é\r\n",
+        "f": "﻿f disk 😀 é\r\n",
+        "g": "﻿g disk 😀 é\r\n",
+        "h": "﻿h disk 😀 é\r\n"
+      }
+    },
+    "cancel": {
+      "xy": "MM a.txt\u0000MD b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a disk 😀 é\r\n",
+        "b": null,
+        "c": "﻿c disk 😀 é\r\n",
+        "d": "﻿d disk 😀 é\r\n",
+        "e": "﻿e disk 😀 é\r\n",
+        "f": "﻿f disk 😀 é\r\n",
+        "g": "﻿g disk 😀 é\r\n",
+        "h": "﻿h disk 😀 é\r\n"
+      }
+    },
+    "single": {
+      "xy": "M  a.txt\u0000MD b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a staged 😀 é\r\n",
+        "b": null,
+        "c": "﻿c disk 😀 é\r\n",
+        "d": "﻿d disk 😀 é\r\n",
+        "e": "﻿e disk 😀 é\r\n",
+        "f": "﻿f disk 😀 é\r\n",
+        "g": "﻿g disk 😀 é\r\n",
+        "h": "﻿h disk 😀 é\r\n"
+      }
+    },
+    "restore": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a staged 😀 é\r\n",
+        "b": "﻿b staged 😀 é\r\n",
+        "c": "﻿c disk 😀 é\r\n",
+        "d": "﻿d disk 😀 é\r\n",
+        "e": "﻿e disk 😀 é\r\n",
+        "f": "﻿f disk 😀 é\r\n",
+        "g": "﻿g disk 😀 é\r\n",
+        "h": "﻿h disk 😀 é\r\n"
+      }
+    },
+    "selected": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a staged 😀 é\r\n",
+        "b": "﻿b staged 😀 é\r\n",
+        "c": "﻿c head 😀 é\r\n",
+        "d": "﻿d head 😀 é\r\n",
+        "e": "﻿e disk 😀 é\r\n",
+        "f": "﻿f disk 😀 é\r\n",
+        "g": "﻿g disk 😀 é\r\n",
+        "h": "﻿h disk 😀 é\r\n"
+      }
+    },
+    "dirty": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a staged 😀 é\r\n",
+        "b": "﻿b staged 😀 é\r\n",
+        "c": "﻿c head 😀 é\r\n",
+        "d": "﻿d head 😀 é\r\n",
+        "e": "﻿e head 😀 é\r\n",
+        "f": "﻿f disk 😀 é\r\n",
+        "g": "﻿g disk 😀 é\r\n",
+        "h": "﻿h disk 😀 é\r\n"
+      },
+      "buffer": "unsaved e disk 😀 é\r\n",
+      "dirty": true
+    },
+    "external": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a staged 😀 é\r\n",
+        "b": "﻿b staged 😀 é\r\n",
+        "c": "﻿c head 😀 é\r\n",
+        "d": "﻿d head 😀 é\r\n",
+        "e": "﻿e head 😀 é\r\n",
+        "f": "﻿f head 😀 é\r\n",
+        "g": "﻿g disk 😀 é\r\n",
+        "h": "﻿h disk 😀 é\r\n"
+      },
+      "buffer": "e head 😀 é\r\n",
+      "dirty": false
+    },
+    "group": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "﻿a staged 😀 é\r\n",
+        "b": "﻿b staged 😀 é\r\n",
+        "c": "﻿c head 😀 é\r\n",
+        "d": "﻿d head 😀 é\r\n",
+        "e": "﻿e head 😀 é\r\n",
+        "f": "﻿f head 😀 é\r\n",
+        "g": "﻿g head 😀 é\r\n",
+        "h": "﻿h head 😀 é\r\n"
+      },
+      "buffer": "e head 😀 é\r\n",
+      "dirty": false
+    }
+  },
+  "fixedDialogs": {
+    "cancel": {
+      "dialog": {
+        "text": "Discard File\nCancel\nAre you sure you want to discard changes in 'a.txt'?",
+        "buttons": [
+          "Discard File",
+          "Cancel"
+        ]
+      },
+      "follow": null,
+      "selection": []
+    },
+    "single": {
+      "dialog": {
+        "text": "Discard File\nCancel\nAre you sure you want to discard changes in 'a.txt'?",
+        "buttons": [
+          "Discard File",
+          "Cancel"
+        ]
+      },
+      "follow": null,
+      "selection": []
+    },
+    "restore": {
+      "dialog": {
+        "text": "Restore File\nCancel\nAre you sure you want to restore 'b.txt'?",
+        "buttons": [
+          "Restore File",
+          "Cancel"
+        ]
+      },
+      "follow": null,
+      "selection": []
+    },
+    "selected": {
+      "dialog": {
+        "text": "Discard All 2 Files\nCancel\nAre you sure you want to discard ALL changes in 2 files?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+        "buttons": [
+          "Discard All 2 Files",
+          "Cancel"
+        ]
+      },
+      "follow": null,
+      "selection": [
+        "c.txt",
+        "d.txt"
+      ]
+    },
+    "dirty": {
+      "dialog": {
+        "text": "Discard File\nCancel\nAre you sure you want to discard changes in 'e.txt'?",
+        "buttons": [
+          "Discard File",
+          "Cancel"
+        ]
+      },
+      "follow": null,
+      "selection": [
+        "e.txt"
+      ]
+    },
+    "external": {
+      "dialog": {
+        "text": "Discard File\nCancel\nAre you sure you want to discard changes in 'f.txt'?",
+        "buttons": [
+          "Discard File",
+          "Cancel"
+        ]
+      },
+      "follow": null,
+      "selection": []
+    },
+    "group": {
+      "dialog": {
+        "text": "Discard All 2 Files\nCancel\nAre you sure you want to discard ALL changes in 2 files?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+        "buttons": [
+          "Discard All 2 Files",
+          "Cancel"
+        ]
+      },
+      "follow": null,
+      "selection": []
+    }
+  },
+  "fixedLockedGroup": {
+    "xy": "M  a.txt\u0000M  b.txt\u0000 M g.txt\u0000",
+    "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+    "disk": {
+      "a": "﻿a staged 😀 é\r\n",
+      "b": "﻿b staged 😀 é\r\n",
+      "c": "﻿c head 😀 é\r\n",
+      "d": "﻿d head 😀 é\r\n",
+      "e": "﻿e head 😀 é\r\n",
+      "f": "﻿f head 😀 é\r\n",
+      "g": "﻿g disk 😀 é\r\n",
+      "h": "﻿h head 😀 é\r\n"
+    },
+    "buffer": "e head 😀 é\r\n",
+    "dirty": false
+  },
+  "fixedLockedDialog": {
+    "text": "Open Git Log\nShow Command Output\nCancel\nGit: unable to unlink old 'g.txt': Invalid argument",
+    "buttons": [
+      "Open Git Log",
+      "Show Command Output",
+      "Cancel"
+    ]
+  },
+  "alula": {
+    "initial": {
+      "xy": "MM a.txt\u0000MD b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a disk 😀 é\r\n",
+        "b": null,
+        "c": "c disk 😀 é\r\n",
+        "d": "d disk 😀 é\r\n",
+        "e": "e disk 😀 é\r\n",
+        "f": "f disk 😀 é\r\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h disk 😀 é\r\n"
+      },
+      "buffer": "e disk 😀 é\n",
+      "dialog": []
+    },
+    "cancel": {
+      "xy": "MM a.txt\u0000MD b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a disk 😀 é\r\n",
+        "b": null,
+        "c": "c disk 😀 é\r\n",
+        "d": "d disk 😀 é\r\n",
+        "e": "e disk 😀 é\r\n",
+        "f": "f disk 😀 é\r\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h disk 😀 é\r\n"
+      },
+      "buffer": "e disk 😀 é\n",
+      "dialog": []
+    },
+    "single": {
+      "xy": "M  a.txt\u0000MD b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a staged 😀 é\r\n",
+        "b": null,
+        "c": "c disk 😀 é\r\n",
+        "d": "d disk 😀 é\r\n",
+        "e": "e disk 😀 é\r\n",
+        "f": "f disk 😀 é\r\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h disk 😀 é\r\n"
+      },
+      "buffer": "e disk 😀 é\n",
+      "dialog": []
+    },
+    "restore": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M c.txt\u0000 M d.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a staged 😀 é\r\n",
+        "b": "b staged 😀 é\r\n",
+        "c": "c disk 😀 é\r\n",
+        "d": "d disk 😀 é\r\n",
+        "e": "e disk 😀 é\r\n",
+        "f": "f disk 😀 é\r\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h disk 😀 é\r\n"
+      },
+      "buffer": "e disk 😀 é\n",
+      "dialog": []
+    },
+    "selected": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M e.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a staged 😀 é\r\n",
+        "b": "b staged 😀 é\r\n",
+        "c": "c head 😀 é\r\n",
+        "d": "d head 😀 é\r\n",
+        "e": "e disk 😀 é\r\n",
+        "f": "f disk 😀 é\r\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h disk 😀 é\r\n"
+      },
+      "buffer": "e disk 😀 é\n",
+      "dialog": []
+    },
+    "dirty": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a staged 😀 é\r\n",
+        "b": "b staged 😀 é\r\n",
+        "c": "c head 😀 é\r\n",
+        "d": "d head 😀 é\r\n",
+        "e": "e head 😀 é\r\n",
+        "f": "f disk 😀 é\r\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h disk 😀 é\r\n"
+      },
+      "buffer": "unsaved e disk 😀 é\n",
+      "dialog": []
+    },
+    "external": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M f.txt\u0000 M g.txt\u0000 M h.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a staged 😀 é\r\n",
+        "b": "b staged 😀 é\r\n",
+        "c": "c head 😀 é\r\n",
+        "d": "d head 😀 é\r\n",
+        "e": "e head 😀 é\r\n",
+        "f": "external edit\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h disk 😀 é\r\n"
+      },
+      "buffer": "unsaved e disk 😀 é\n",
+      "dialog": [
+        "放弃更改 · 1 项需核对"
+      ]
+    },
+    "group": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000 M g.txt\u0000",
+      "index": "100644 28f659f0997e2b90de3be176887f4c82265ffbb5 0\ta.txt\n100644 79762624d81c3f7e682ff25043a7ebeb0747ce5b 0\tb.txt\n100644 9b1d5e5a854032b40c940000384a54a1333310bb 0\tc.txt\n100644 d019988fd6da524f209db0406373e4e790bada9c 0\td.txt\n100644 0da27f4a844a638d8cab4c1fde4e45a73f802855 0\te.txt\n100644 e830a1c7b874eac508209cc50554d4d737a6c8c9 0\tf.txt\n100644 cf2e8529b189abde8e2aef5afb8f9641cf131a54 0\tg.txt\n100644 44474f6a7860f0cb33c17b7213cc9d89ecef0a73 0\th.txt\n",
+      "disk": {
+        "a": "a staged 😀 é\r\n",
+        "b": "b staged 😀 é\r\n",
+        "c": "c head 😀 é\r\n",
+        "d": "d head 😀 é\r\n",
+        "e": "e head 😀 é\r\n",
+        "f": "f head 😀 é\r\n",
+        "g": "g disk 😀 é\r\n",
+        "h": "h head 😀 é\r\n"
+      },
+      "buffer": "unsaved e disk 😀 é\n",
+      "dialog": [
+        "放弃所有更改 · 1 项需核对"
+      ]
+    }
+  },
+  "afterSHA256": {
+    "alula": {
+      "a.txt": {
+        "head": "f421df56417a2ec387d9ae21e676a73312ec1ea9271f7f1867e53e7c26b654c7",
+        "index": "a9e3e8c1d20394ed29ec9111f582cf86abc505088a7f211dbd8d4930b2db49c6",
+        "disk": "a9e3e8c1d20394ed29ec9111f582cf86abc505088a7f211dbd8d4930b2db49c6"
+      },
+      "b.txt": {
+        "head": "b42ab24e340fd690870705bee96ec1695ae8f58c679626078bc65ee4a3b0935c",
+        "index": "5668d9ebbdd89b0c66486e247f94d3194e97941c67a45f8f04c9e1e1e4adc5f0",
+        "disk": "5668d9ebbdd89b0c66486e247f94d3194e97941c67a45f8f04c9e1e1e4adc5f0"
+      },
+      "c.txt": {
+        "head": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1",
+        "index": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1",
+        "disk": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1"
+      },
+      "d.txt": {
+        "head": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04",
+        "index": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04",
+        "disk": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04"
+      },
+      "e.txt": {
+        "head": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6",
+        "index": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6",
+        "disk": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6"
+      },
+      "f.txt": {
+        "head": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722",
+        "index": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722",
+        "disk": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722"
+      },
+      "g.txt": {
+        "head": "ed975e7d96ff920d5cc015b8ad1552cf179fdd04c6c2050898a643dbc0d81aae",
+        "index": "ed975e7d96ff920d5cc015b8ad1552cf179fdd04c6c2050898a643dbc0d81aae",
+        "disk": "50d4449b22ef39b81b2f42c72a802fb3203acf0fae2bd053cda06fe80bb18a41"
+      },
+      "h.txt": {
+        "head": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6",
+        "index": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6",
+        "disk": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6"
+      }
+    },
+    "fixedReadOnly": {
+      "a.txt": {
+        "head": "f421df56417a2ec387d9ae21e676a73312ec1ea9271f7f1867e53e7c26b654c7",
+        "index": "a9e3e8c1d20394ed29ec9111f582cf86abc505088a7f211dbd8d4930b2db49c6",
+        "disk": "a9e3e8c1d20394ed29ec9111f582cf86abc505088a7f211dbd8d4930b2db49c6"
+      },
+      "b.txt": {
+        "head": "b42ab24e340fd690870705bee96ec1695ae8f58c679626078bc65ee4a3b0935c",
+        "index": "5668d9ebbdd89b0c66486e247f94d3194e97941c67a45f8f04c9e1e1e4adc5f0",
+        "disk": "5668d9ebbdd89b0c66486e247f94d3194e97941c67a45f8f04c9e1e1e4adc5f0"
+      },
+      "c.txt": {
+        "head": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1",
+        "index": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1",
+        "disk": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1"
+      },
+      "d.txt": {
+        "head": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04",
+        "index": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04",
+        "disk": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04"
+      },
+      "e.txt": {
+        "head": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6",
+        "index": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6",
+        "disk": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6"
+      },
+      "f.txt": {
+        "head": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722",
+        "index": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722",
+        "disk": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722"
+      },
+      "g.txt": {
+        "head": "ed975e7d96ff920d5cc015b8ad1552cf179fdd04c6c2050898a643dbc0d81aae",
+        "index": "ed975e7d96ff920d5cc015b8ad1552cf179fdd04c6c2050898a643dbc0d81aae",
+        "disk": "ed975e7d96ff920d5cc015b8ad1552cf179fdd04c6c2050898a643dbc0d81aae"
+      },
+      "h.txt": {
+        "head": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6",
+        "index": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6",
+        "disk": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6"
+      }
+    },
+    "fixedLocked": {
+      "a.txt": {
+        "head": "f421df56417a2ec387d9ae21e676a73312ec1ea9271f7f1867e53e7c26b654c7",
+        "index": "a9e3e8c1d20394ed29ec9111f582cf86abc505088a7f211dbd8d4930b2db49c6",
+        "disk": "a9e3e8c1d20394ed29ec9111f582cf86abc505088a7f211dbd8d4930b2db49c6"
+      },
+      "b.txt": {
+        "head": "b42ab24e340fd690870705bee96ec1695ae8f58c679626078bc65ee4a3b0935c",
+        "index": "5668d9ebbdd89b0c66486e247f94d3194e97941c67a45f8f04c9e1e1e4adc5f0",
+        "disk": "5668d9ebbdd89b0c66486e247f94d3194e97941c67a45f8f04c9e1e1e4adc5f0"
+      },
+      "c.txt": {
+        "head": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1",
+        "index": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1",
+        "disk": "64b77b2a5799c2e03c5bd5615ef73be3125444274289be703a411a8be1267cd1"
+      },
+      "d.txt": {
+        "head": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04",
+        "index": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04",
+        "disk": "37ebc8f13aa411a5514d85031ba45da0bf8926eaef20caf52df8baf8e7a97d04"
+      },
+      "e.txt": {
+        "head": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6",
+        "index": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6",
+        "disk": "8749f769bb0b518d3f50ab07f292157390cb0a8315fc7fe25dd712ee224c42d6"
+      },
+      "f.txt": {
+        "head": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722",
+        "index": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722",
+        "disk": "ebe6d4dc0823f41199c543b8511072b4338fea45879f87b78692f95f1fd74722"
+      },
+      "g.txt": {
+        "head": "ed975e7d96ff920d5cc015b8ad1552cf179fdd04c6c2050898a643dbc0d81aae",
+        "index": "ed975e7d96ff920d5cc015b8ad1552cf179fdd04c6c2050898a643dbc0d81aae",
+        "disk": "50d4449b22ef39b81b2f42c72a802fb3203acf0fae2bd053cda06fe80bb18a41"
+      },
+      "h.txt": {
+        "head": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6",
+        "index": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6",
+        "disk": "9db799456347c518d51506e75a16961da7877ceb7e22e541379fb95a15b1b3d6"
+      }
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-discard",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 5448,
+    "platform": "windows",
+    "captured_at": "2026-12-21 21:52:41 UTC",
+    "samples": [
+      {
+        "t": 3.6e-06,
+        "total_private": 3035136,
+        "total_working_set": 10420224,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0015409,
+        "total_private": 237658112,
+        "total_working_set": 156540928,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0021349,
+        "total_private": 240988160,
+        "total_working_set": 159694848,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0035465,
+        "total_private": 240988160,
+        "total_working_set": 159891456,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0042526,
+        "total_private": 230514688,
+        "total_working_set": 160022528,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0055166,
+        "total_private": 230006784,
+        "total_working_set": 160153600,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0060566,
+        "total_private": 226828288,
+        "total_working_set": 160247808,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0072783,
+        "total_private": 226828288,
+        "total_working_set": 160378880,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0085416,
+        "total_private": 226828288,
+        "total_working_set": 160509952,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094403,
+        "total_private": 227352576,
+        "total_working_set": 160567296,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0104142,
+        "total_private": 227352576,
+        "total_working_set": 160706560,
+        "n_processes": 1
+      },
+      {
+        "t": 11.011327,
+        "total_private": 227352576,
+        "total_working_set": 160772096,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0122928,
+        "total_private": 227352576,
+        "total_working_set": 160903168,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0131036,
+        "total_private": 227352576,
+        "total_working_set": 160968704,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0144186,
+        "total_private": 227880960,
+        "total_working_set": 161071104,
+        "n_processes": 1
+      },
+      {
+        "t": 15.01548,
+        "total_private": 227880960,
+        "total_working_set": 161165312,
+        "n_processes": 1
+      },
+      {
+        "t": 16.016273,
+        "total_private": 227880960,
+        "total_working_set": 161296384,
+        "n_processes": 1
+      },
+      {
+        "t": 17.017252,
+        "total_private": 227880960,
+        "total_working_set": 161361920,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0184001,
+        "total_private": 227880960,
+        "total_working_set": 161427456,
+        "n_processes": 1
+      },
+      {
+        "t": 19.019313,
+        "total_private": 227880960,
+        "total_working_set": 161492992,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0201782,
+        "total_private": 227880960,
+        "total_working_set": 161558528,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0214996,
+        "total_private": 228405248,
+        "total_working_set": 161595392,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223008,
+        "total_private": 228405248,
+        "total_working_set": 161689600,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0246585,
+        "total_private": 228405248,
+        "total_working_set": 161820672,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0253055,
+        "total_private": 228405248,
+        "total_working_set": 161886208,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0261286,
+        "total_private": 228405248,
+        "total_working_set": 161951744,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0272342,
+        "total_private": 228405248,
+        "total_working_set": 162017280,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0283965,
+        "total_private": 228929536,
+        "total_working_set": 162099200,
+        "n_processes": 1
+      },
+      {
+        "t": 28.029561,
+        "total_private": 228929536,
+        "total_working_set": 162111488,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0302626,
+        "total_private": 228929536,
+        "total_working_set": 162123776,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 5448,
+        "ppid": 22368,
+        "name": "alula_app.exe",
+        "working_set": 162131968,
+        "private": 228929536,
+        "peak_private": 245669888,
+        "pss": 228929536
+      }
+    ],
+    "summary": {
+      "peak_private": 240988160,
+      "stable_private": 228405248,
+      "final_private": 228929536,
+      "final_working_set": 162123776
+    }
+  }
+}
