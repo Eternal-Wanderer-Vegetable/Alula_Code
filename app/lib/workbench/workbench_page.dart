@@ -115,6 +115,7 @@ import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
+import '../git/git_index_batch.dart';
 import '../git/git_resource.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
@@ -2935,6 +2936,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           runWithArguments: (argument) => _runGitFileAction(action.key, argument),
           when: 'gitRepositoryAvailable',
           showInPalette: action.key == 'git.openFile');
+    }
+    for (final command in gitIndexCommands.entries) {
+      reg(command.key, 'Git', command.value, () => _runGitIndexAction(command.key),
+          runWithArguments: (argument) => _runGitIndexAction(command.key, argument),
+          when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
     }
     reg('git.refresh', 'Git', '刷新', () => _refreshGit(reportFailure: true),
         when: 'gitRepositoryAvailable || git.statusPending',
@@ -47063,6 +47069,122 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  int _gitBatchRevision = 0;
+
+  Future<void> _runGitIndexAction(String command, [Object? argument]) async {
+    final git = _git;
+    final before = _gitSnapshot;
+    if (git == null || !_gitReady || before == null || before.root != git.root) return;
+    final mode = _gitUntracked(git.root);
+    final selected = command == 'git.stage' || command == 'git.unstage';
+    GitFileSelection? selection;
+    if (selected) {
+      selection = switch (argument) {
+        GitFileSelection value => value,
+        null => GitChangesList.focusedSelection(),
+        _ => null,
+      };
+      if (selection == null) {
+        final active = switch (argument) {
+          null => _activeGitFile(),
+          String path => _activeGitFile(path),
+          Uri uri when uri.scheme == 'file' => _activeGitFile(uri.toFilePath()),
+          _ => null,
+        };
+        if (active == null) return;
+        final path = active.targets.single.entry.path;
+        selection = (root: git.root, selected: false, preserveFocus: true, targets: [
+          for (final e in before.entries)
+            if (e.path == path)
+              for (final group in e.groups(mode)) (entry: e, group: group),
+        ]);
+      }
+    } else if (argument != null && argument != git.root) {
+      return;
+    }
+
+    final targets = gitIndexTargets(command, before, mode, selection);
+    if (targets.isEmpty) return;
+    if (selection != null && selection.targets.length == 1) {
+      final path = targets.single.entry.path;
+      if (command == 'git.stage') {
+        await _gitStage(path);
+      } else {
+        await _gitUnstage(path);
+      }
+      return;
+    }
+
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        identical(git, _git) && _gitReady && _gitSelection.active == git.root &&
+        _gitUntracked(git.root) == mode;
+    if (!current() || !_gitWrites.add(git.root)) return;
+    final label = gitIndexCommands[command]!;
+    final failures = <GitBatchFailure>[];
+    try {
+      final live = await _gitStatuses.refresh(git.root);
+      if (!current() || live == null) return;
+      failures.addAll(await applyGitBatch(git: git, targets: targets,
+          before: before, live: live, mode: mode, current: current));
+      if (!current()) return;
+      final after = await _gitStatuses.refresh(git.root);
+      if (!current() || after == null) return;
+      verifyGitBatch(targets, failures, after, mode);
+      _gitBatchRevision++;
+      _acceptGitStatus(after);
+    } catch (error) {
+      if (current()) {
+        _notifyGitOperationFailure(git, label, error);
+        await _refreshGit();
+      }
+      return;
+    } finally {
+      _gitWrites.remove(git.root);
+    }
+    if (current() && failures.isNotEmpty) {
+      await _showGitBatchFailures(label, failures);
+    }
+  }
+
+  Future<void> _showGitBatchFailures(String label, List<GitBatchFailure> failures) async {
+    final revision = _gitViewRevision;
+    final available = {
+      for (final entry in _gitEntries)
+        for (final group in entry.groups(_gitUntracked(_gitWorktreeRoot!)))
+          (entry.path, group),
+    };
+    final chosen = await showDialog<GitFileTarget>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('$label · ${failures.length} 项需核对'),
+        content: SizedBox(width: 480, height: 260, child: ListView.builder(
+          itemCount: failures.length,
+          itemBuilder: (context, index) {
+            final (:target, :error) = failures[index];
+            final path = target.entry.path;
+            final canRetry = available.contains((path, target.group));
+            return ListTile(
+              title: Text(path),
+              subtitle: Text(_gitFailureText(error)),
+              trailing: canRetry ? TextButton(
+                key: ValueKey('git-batch-retry-$path'),
+                onPressed: () => Navigator.pop(context, target),
+                child: const Text('单独处理'),
+              ) : null,
+            );
+          },
+        )),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('关闭'))],
+      ),
+    );
+    if (chosen == null || !_gitViewCurrent(revision)) return;
+    if (chosen.group == GitChangeGroup.staged) {
+      await _gitUnstage(chosen.entry.path);
+    } else {
+      await _gitStage(chosen.entry.path);
+    }
+  }
+
   // Only explicit range/toggle selections span visible repository tabs.
   // Each value references rows in one live, bounded snapshot.
   final _gitFileSelections = <String, GitFileSelection>{};
@@ -51635,6 +51757,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       } else {
                         _gitFileSelections[repository] = selection;
                       }
+                    },
+                    batchRevision: _gitBatchRevision,
+                    onIndexAction: (command, selection) async {
+                      if (live()) await _commands.execute(command, arguments: selection);
                     },
                     onFileAction: (command, selection) async {
                       if (live()) await _commands.execute(command, arguments: selection);

@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · SCM 多选与分组暂存（#625）
+
+- #624 的 [PR #724](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/724) 在 e466f18e 上首次 CI 的 LNG-18 过滤断言失败。独立复测通过，原提交重跑失败任务后 19 项检查通过，合入 3f998df7，issue 已关闭。
+- #625 复用 SCM 选择和单仓写入锁，按资源侧区分选中、全部、已跟踪、未跟踪、已解决冲突与取消暂存。读回状态并显示失败路径，允许单独处理。
+- [固定版和 Windows Release 复测](docs/diagnostics/2026-12-21-p09/parity-git-03-batch.md) 记录跨组同名项、右键未选行、剩余选择、索引与部分失败。普通入口空窗稳态 212.3 MiB。
+- 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 与 `bash init.sh` 全部通过。Rust 299 通过、31 忽略，Clippy 零告警。Flutter 分七批覆盖 541 个文件，3,422 通过、13 跳过。
+- 下一步在 #625 合并且关闭后继续 #626。P06 与 #710 保留原状态。
+
 ### P09 / feat-031 · SCM 单文件暂存和取消暂存（#624）
 
 - #623 的 [PR #723](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/723) 在 316d6264 上 19 项检查通过，合入 6c1a6870，issue 已关闭。
