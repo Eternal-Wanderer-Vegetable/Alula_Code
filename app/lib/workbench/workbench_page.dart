@@ -119,7 +119,8 @@ import '../git/git_index_batch.dart';
 import '../git/git_resource.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
-import '../git/git_diff_patch_view.dart';
+import '../git/git_change_editor.dart';
+import '../git/git_change_preview.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_editor_document.dart';
@@ -1420,9 +1421,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   );
   String? _gitError;
   final _commitMessage = TextEditingController();
-  String _gitDiff = '';
-  String _gitDiffPath = '';
-  bool _gitDiffStaged = false;
+  final _gitChanges = GitChangeDeck();
+  ModalRoute<dynamic>? _gitCompareRoute;
   int _gitDiffGeneration = 0;
   final FocusNode _gitDiffFocus = FocusNode(debugLabel: 'git-diff-panel');
   final _workbenchKeyboardFocus = FocusNode(debugLabel: 'workbench shortcuts');
@@ -2925,6 +2925,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('git.showOutput', 'Git', '显示 Git 输出', _showGitOutput,
         when: 'gitOutputEnabled', enablement: 'gitOutputEnabled');
     for (final action in const {
+      'git.openChange': '打开差异',
+      'git.openHEADFile': '打开 HEAD 版本',
+      'git.compareWithWorkspace': '与工作区比较',
       'git.openFile': '打开文件',
       'git.openFile2': '打开文件',
       'git.revealInExplorer': '在资源管理器中显示',
@@ -2935,8 +2938,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(action.key, 'Git', action.value, () => _runGitFileAction(action.key),
           runWithArguments: (argument) => _runGitFileAction(action.key, argument),
           when: 'gitRepositoryAvailable',
-          showInPalette: action.key == 'git.openFile');
+          showInPalette: const {'git.openFile', 'git.openChange', 'git.openHEADFile'}.contains(action.key));
     }
+    reg('git.closeAllDiffEditors', 'Git', '关闭所有差异编辑器', () async => _closeGitDiffEditors(),
+        when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
     for (final command in gitIndexCommands.entries) {
       reg(command.key, 'Git', command.value, () => _runGitIndexAction(command.key),
           runWithArguments: (argument) => _runGitIndexAction(command.key, argument),
@@ -5780,6 +5785,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       await showDialog<void>(
         context: context,
         builder: (dialogContext) {
+          if (keyPrefix == 'git-change') _gitCompareRoute = ModalRoute.of(dialogContext);
           binding.closeRoute = () {
             if (Navigator.of(dialogContext, rootNavigator: true).canPop()) {
               Navigator.of(dialogContext, rootNavigator: true).pop();
@@ -5849,6 +5855,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
       );
     } finally {
+      if (keyPrefix == 'git-change') _gitCompareRoute = null;
       _snapshotCompareViews.remove(view);
       _commands.context
           .setValue('diffEditorActive', _snapshotCompareViews.isNotEmpty);
@@ -7898,7 +7905,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final c in _commands.all)
         if (c.showInPalette &&
             _referencePaletteVisible(c.id) &&
-            (c.id != 'git.openFile' || _activeGitFile() != null) &&
+            (!const {'git.openFile', 'git.openChange', 'git.openHEADFile'}.contains(c.id) || _activeGitFile() != null) &&
             c.id != 'breadcrumbs.toggleToOn' &&
             c.id != copyActiveFilePathCommandId &&
             c.id != exitZenModeCommandId &&
@@ -46468,8 +46475,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitWorktreeRoot = null;
     _commitMessage.clear();
     _gitDiffGeneration++;
-    _gitDiff = '';
-    _gitDiffPath = '';
+    _gitChanges.clear();
     _gitError = null;
   }
 
@@ -46809,8 +46815,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != root) {
       _commitMessage.value = _gitSelection.drafts[root] ?? TextEditingValue.empty;
       _gitDiffGeneration++;
-      _gitDiff = '';
-      _gitDiffPath = '';
+      _gitChanges.clear();
     }
     _gitViewRevision++;
     _setGitCandidates(repositories);
@@ -47062,7 +47067,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _scheduleStateSave();
           }
       }
-      if (current()) await _refreshGit();
+      if (current()) {
+        _closeGitDiffEditors(operation: true,
+            staged: action == _GitWrite.commit ? null : action == _GitWrite.unstage,
+            paths: path == null ? null : {path});
+        await _refreshGit();
+      }
       if (current() && action == _GitWrite.commit) {
         setState(() => _statusDetail = '更改已提交');
       }
@@ -47152,6 +47162,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final after = await _gitStatuses.refresh(git.root);
       if (!current() || after == null) return;
       verifyGitBatch(targets, failures, after, mode);
+      final failed = failures.map((f) => f.target).toSet();
+      _closeGitDiffEditors(operation: true, staged: command.startsWith('git.unstage'),
+          paths: {for (final target in targets) if (!failed.contains(target)) target.entry.path});
       _gitBatchRevision++;
       _acceptGitStatus(after);
     } catch (error) {
@@ -47219,12 +47232,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final relative = p.relative(path, from: root).replaceAll(p.separator, '/');
     final entry = _gitEntries.where((e) => p.equals(e.path, relative)).firstOrNull;
-    final group = entry?.groups(_gitUntracked(root)).firstOrNull;
+    final groups = entry?.groups(_gitUntracked(root));
+    final group = groups?.contains(GitChangeGroup.workingTree) == true
+        ? GitChangeGroup.workingTree : groups?.firstOrNull;
     if (entry == null || group == null) return null;
     return (root: root, targets: [(entry: entry, group: group)], preserveFocus: false, selected: false);
   }
 
   Future<void> _runGitFileAction(String command, [Object? argument]) async {
+    if (argument is Uri && argument.scheme == 'git') {
+      try {
+        final params = jsonDecode(Uri.decodeComponent(argument.query));
+        if (params is! Map || params['path'] is! String) return;
+        argument = params['path'];
+      } on FormatException {
+        return;
+      }
+    }
     final selection = switch (argument) {
       GitFileSelection value => value,
       String path => _activeGitFile(path),
@@ -47233,6 +47257,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _ => null,
     };
     if (selection == null || selection.targets.isEmpty) return;
+    if (command == 'git.openChange' || command == 'git.openHEADFile' ||
+        command == 'git.compareWithWorkspace') {
+      await _resolveGitChangeAction(command, selection);
+      return;
+    }
     final root = selection.root;
     final owner = _git;
     final group = _focused;
@@ -47332,45 +47361,124 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _resolveGitChangeAction(String command, GitFileSelection selection) async {
+    final git = _git;
+    final snapshot = _gitSnapshot;
+    if (git == null || !_gitReady || snapshot == null || snapshot.root != git.root ||
+        git.root != selection.root || _gitSelection.active != git.root) {
+      return;
+    }
+    final targets = selection.targets;
+    final available = snapshot.entries.toSet();
+    final mode = _gitUntracked(git.root);
+    if (targets.isEmpty || targets.any((t) => !available.contains(t.entry) ||
+        !t.entry.groups(mode).contains(t.group))) {
+      return;
+    }
+    final generation = ++_gitDiffGeneration;
+    final sourceFocus = FocusManager.instance.primaryFocus;
+    bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        generation == _gitDiffGeneration && identical(git, _git) &&
+        _gitReady && _gitSelection.active == git.root;
+    for (final target in targets) {
+      final entry = target.entry;
+      final staged = target.group == GitChangeGroup.staged;
+      try {
+        final preview = await GitChangePreview.open(git, entry,
+            head: snapshot.head, staged: staged, similarityThreshold: _gitSimilarity(git.root),
+            openHead: command == 'git.openHEADFile',
+            compare: command == 'git.compareWithWorkspace', workspace: snapshot.workspace);
+        if (!live()) return;
+        if (preview.left == null && !preview.right.readOnly && !preview.binary) {
+          await _openFileByPath(preview.right.uri.toFilePath(), pinPreview: true,
+              openInModal: false, targetForOpen: (_) => live() ? _focused : null);
+          if (!live()) return;
+          continue;
+        }
+        _gitChanges.show(preview);
+        setState(() {});
+        _layout.showRegion('panel');
+        _panelTab.index = 3;
+        if (!selection.preserveFocus) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (live() && FocusManager.instance.primaryFocus == sourceFocus) {
+              _gitDiffFocus.requestFocus();
+            }
+          });
+        }
+      } catch (err) {
+        if (!live() || err is GitRunFailure && err.status == 'cancelled') return;
+        if (err is GitError && command == 'git.openHEADFile') {
+          _gitViewFailure(err.message);
+          return;
+        }
+        setState(() => _gitError = _gitFailureText(err));
+        _notifyGitOperationFailure(git, '读取 ${gitDisplayName(entry.path)} 的差异', err);
+        return;
+      }
+    }
+  }
+
   Future<void> _showGitDiff(GitStatusEntry e,
       {required bool preserveFocus, required bool staged}) async {
     final git = _git;
     if (git == null) return;
-    final root = _workspaceRoot;
-    final generation = ++_gitDiffGeneration;
-    final sourceFocus = FocusManager.instance.primaryFocus;
-    try {
-      final d = await git.diff(resource: e, staged: staged,
-          similarityThreshold: _gitSimilarity(git.root));
-      if (!mounted || generation != _gitDiffGeneration ||
-          !identical(git, _git) || root != _workspaceRoot) {
-        return;
-      }
-      setState(() {
-        _gitDiff = d.isEmpty ? '（无文本差异：可能是二进制文件或全新文件）' : d;
-        _gitDiffPath =
-            e.origPath == null ? e.path : '${e.origPath} → ${e.path}';
-        _gitDiffStaged = staged;
-      });
-      _layout.showRegion('panel');
-      _panelTab.index = 3;
-      if (!preserveFocus) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && generation == _gitDiffGeneration &&
-              identical(git, _git) && root == _workspaceRoot &&
-              FocusManager.instance.primaryFocus == sourceFocus) {
-            _gitDiffFocus.requestFocus();
-          }
-        });
-      }
-    } catch (err) {
-      if (mounted && generation == _gitDiffGeneration &&
-          identical(git, _git) && root == _workspaceRoot) {
-        if (err is GitRunFailure && err.status == 'cancelled') return;
-        setState(() => _gitError = _gitFailureText(err));
-        _notifyGitOperationFailure(git, '读取 ${gitDisplayName(e.path)} 的差异', err);
-      }
+    final group = e.groups(_gitUntracked(git.root))
+        .where((g) => (g == GitChangeGroup.staged) == staged).firstOrNull;
+    if (group == null) return;
+    await _resolveGitChangeAction('git.openChange', (
+      root: git.root, targets: [(entry: e, group: group)],
+      preserveFocus: preserveFocus, selected: false,
+    ));
+  }
+
+  // Worktree edits share the real document, dirty state, undo and save path.
+  // Git resources remain immutable, even when both sides name the same file.
+  Future<void> _openGitChangeSide(GitChangePreview preview) async {
+    if (preview.right.readOnly || preview.binary) return;
+    final path = preview.right.uri.toFilePath();
+    final generation = _gitDiffGeneration;
+    bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        generation == _gitDiffGeneration && identical(_gitChanges.active, preview);
+    if (!live()) return;
+    await _openFileByPath(path, pinPreview: true, openInModal: false,
+        targetForOpen: (_) => live() ? _focused : null);
+    final source = _active;
+    final left = preview.left;
+    if (!live() || left == null || source == null || source.path == null ||
+        !_pathsEqual(source.path!, path)) {
+      return;
     }
+    _flushHistoryViews(source);
+    final length = source.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+    if (left.text!.length + length > _maxExplorerCompareUtf16) {
+      _gitViewFailure('两侧文本合计超过预览大小限制。');
+      return;
+    }
+    final diff = computeDiffViewModel(left.text!, _readDocumentRange(source, 0, length));
+    if (diff.isApproximate) {
+      _gitViewFailure('差异超过当前预览预算。');
+      return;
+    }
+    await _showEditableSnapshotCompare(
+      source: source, title: preview.title, originalLabel: left.label,
+      modifiedLabel: source.dirtyDisk ? '工作区（未保存）' : '工作区',
+      originalText: left.text!, initialDiff: diff, keyPrefix: 'git-change',
+    );
+  }
+
+  void _closeGitDiffEditors({bool? staged, Set<String>? paths, bool operation = false}) {
+    final git = _git;
+    if (operation && (git == null || _currentExplorerSettings.configuration
+        .forResource(localFileUri(git.root)).getValue('git.closeDiffOnOperation') != true)) {
+      return;
+    }
+    _gitDiffGeneration++;
+    final route = _gitCompareRoute;
+    if (!operation && _gitChanges.active?.gitDiff == true && route != null && route.isActive) {
+      route.navigator?.removeRoute(route);
+    }
+    setState(() => _gitChanges.closeDiffs(staged: staged, paths: paths));
   }
 
   /// 侧栏视图切换（W4）：重复点当前视图 = 折叠/展开侧栏。
@@ -51769,6 +51877,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       }
                     },
                     untracked: untracked,
+                    linkedWorktree: _gitSnapshot?.workspace != null,
                     openDiffOnClick: settings.getValue('git.openDiffOnClick') != false,
                     showInlineOpen: settings.getValue('git.showInlineOpenFileAction') != false,
                     onFileSelection: (selection) {
@@ -59918,7 +60027,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildGitDiffPanel() {
-    if (_gitDiff.isEmpty) {
+    final item = _gitChanges.active;
+    if (item == null) {
       return Center(
         child: Text('在源代码管理中点击更改文件查看差异',
             textAlign: TextAlign.center,
@@ -59928,45 +60038,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return Focus(
       key: const ValueKey('git-diff-panel-focus'),
       focusNode: _gitDiffFocus,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '$_gitDiffPath（${_gitDiffStaged ? '暂存区' : '工作区'}）',
-                    style: const TextStyle(fontSize: 11),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                IconButton(
-                  tooltip: '清除',
-                  onPressed: () {
-                    setState(() => _gitDiff = '');
-                    _onGitDiffNavigationAvailabilityChanged(false);
-                  },
-                  icon: const Icon(Icons.close, size: 14),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: _gitDiff == GitCli.binaryDiff
-                ? const Center(child: Text(GitCli.binaryDiff,
-                    key: ValueKey('git-diff-binary')))
-                : GitDiffPatchView(
-                    patch: _gitDiff,
-                    navigationController: _gitDiffNavigation,
-                    onNavigationAvailabilityChanged:
-                        _onGitDiffNavigationAvailabilityChanged,
-                  ),
-          ),
-        ],
+      child: GitChangeEditor(
+        preview: item,
+        deck: _gitChanges,
+        navigation: _gitDiffNavigation,
+        onAvailability: _onGitDiffNavigationAvailabilityChanged,
+        openWorkingFile: () => unawaited(_openGitChangeSide(item)),
+        onSelect: (chosen) {
+          if (!_gitChanges.items.contains(chosen)) return;
+          _gitDiffGeneration++;
+          setState(() => _gitChanges.show(chosen));
+        },
+        onClose: () {
+          _gitDiffGeneration++;
+          setState(() => _gitChanges.close(item));
+        },
       ),
     );
   }

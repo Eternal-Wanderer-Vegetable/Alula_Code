@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-21 更新）
 
+### P09 / feat-031 · Git 差异版本选择（#627）
+
+- #626 的 [PR #726](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/726) 在 93376597 上 19 项检查通过，合入 abc15c9a，issue 已关闭。
+- #627 为 SCM 两组资源绑定显式 URI 与版本。补丁面板复用 P04，工作区侧可进入共享文档编辑器。新增、删除与无 HEAD 用单资源展示，关闭 Git 差异时保留这些单资源与普通文件。
+- [固定版与 Windows Release 对照](docs/diagnostics/2026-12-21-p09/parity-git-06-diff.md) 记录 13 个场景。工作区行的“打开 HEAD”在 MM 上取索引内容，两端一致。Alula 保留独立 Git 面板和有界预览。普通入口空窗稳态 219.7 MiB。
+- 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 与 `bash init.sh` 全部通过。Rust 299 通过、31 忽略，Clippy 零告警。Flutter 分七批覆盖 543 个文件，3,428 通过、13 跳过。
+- #627 合并且关闭后继续 #628。P06 与 #710 保留原状态。
+
 ### P09 / feat-031 · SCM 重命名和二进制文件（#626）
 
 - #625 的 [PR #725](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/725) 在 4c68cb0e 上 19 项检查通过，合入 9287208a，issue 已关闭。

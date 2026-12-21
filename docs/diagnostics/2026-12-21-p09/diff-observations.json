@@ -1,0 +1,1041 @@
+{
+  "issue": 627,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOss": {
+    "index": {
+      "active": {
+        "title": "same.txt (Index)",
+        "left": {
+          "scheme": "git",
+          "name": "same.txt",
+          "ref": "HEAD",
+          "parent": "root"
+        },
+        "right": {
+          "scheme": "git",
+          "name": "same.txt",
+          "ref": "",
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "same.txt",
+            "ref": "HEAD",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nHEAD\r\n"
+        },
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "same.txt",
+            "ref": "",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nindex\r\n"
+        }
+      ]
+    },
+    "working": {
+      "active": {
+        "title": "same.txt (Working Tree)",
+        "left": {
+          "scheme": "git",
+          "name": "same.txt",
+          "ref": "~",
+          "parent": "root"
+        },
+        "right": {
+          "scheme": "file",
+          "name": "same.txt",
+          "ref": null,
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "same.txt",
+            "ref": "~",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nindex\r\n"
+        },
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "same.txt",
+            "ref": null,
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\ndisk\r\n"
+        }
+      ]
+    },
+    "head": {
+      "active": {
+        "title": "same.txt (HEAD)",
+        "left": null,
+        "right": {
+          "scheme": "git",
+          "name": "same.txt",
+          "ref": "~",
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "same.txt",
+            "ref": "~",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nindex\r\n"
+        }
+      ]
+    },
+    "command": {
+      "active": {
+        "title": "same.txt (Working Tree)",
+        "left": {
+          "scheme": "git",
+          "name": "same.txt",
+          "ref": "~",
+          "parent": "root"
+        },
+        "right": {
+          "scheme": "file",
+          "name": "same.txt",
+          "ref": null,
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "same.txt",
+            "ref": "~",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nindex\r\n"
+        },
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "same.txt",
+            "ref": null,
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\ndisk\r\n"
+        }
+      ]
+    },
+    "added": {
+      "active": {
+        "title": "add.txt (Index)",
+        "left": null,
+        "right": {
+          "scheme": "git",
+          "name": "add.txt",
+          "ref": "",
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "add.txt",
+            "ref": "",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nadded\r\n"
+        }
+      ]
+    },
+    "deleted": {
+      "active": {
+        "title": "gone.txt (Deleted)",
+        "left": null,
+        "right": {
+          "scheme": "git",
+          "name": "gone.txt",
+          "ref": "HEAD",
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "gone.txt",
+            "ref": "HEAD",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\ngone\r\n"
+        }
+      ]
+    },
+    "rename": {
+      "active": {
+        "title": "new.txt (Index)",
+        "left": {
+          "scheme": "git",
+          "name": "old.txt",
+          "ref": "HEAD",
+          "parent": "root"
+        },
+        "right": {
+          "scheme": "git",
+          "name": "new.txt",
+          "ref": "",
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "old.txt",
+            "ref": "HEAD",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nrename\r\n"
+        },
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "new.txt",
+            "ref": "",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nrename\r\n"
+        }
+      ]
+    },
+    "binary": {
+      "active": {
+        "title": "data.bin (Working Tree)",
+        "left": {
+          "scheme": "git",
+          "name": "data.bin",
+          "ref": "~",
+          "parent": "root"
+        },
+        "right": {
+          "scheme": "file",
+          "name": "data.bin",
+          "ref": null,
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "data.bin",
+            "ref": "~",
+            "parent": "root"
+          },
+          "text": "\u0001"
+        },
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "data.bin",
+            "ref": null,
+            "parent": "root"
+          },
+          "text": "\u0002"
+        }
+      ]
+    },
+    "untracked": {
+      "active": {
+        "title": "other.txt",
+        "left": null,
+        "right": {
+          "scheme": "file",
+          "name": "other.txt",
+          "ref": null,
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "other.txt",
+            "ref": null,
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nother\r\n"
+        }
+      ]
+    },
+    "close": {
+      "active": {
+        "title": "other.txt",
+        "left": null,
+        "right": {
+          "scheme": "file",
+          "name": "other.txt",
+          "ref": null,
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "other.txt",
+            "ref": null,
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nother\r\n"
+        }
+      ],
+      "tabs": [
+        {
+          "title": "add.txt (Index)",
+          "left": null,
+          "right": {
+            "scheme": "git",
+            "name": "add.txt",
+            "ref": "",
+            "parent": "root"
+          }
+        },
+        {
+          "title": "gone.txt (Deleted)",
+          "left": null,
+          "right": {
+            "scheme": "git",
+            "name": "gone.txt",
+            "ref": "HEAD",
+            "parent": "root"
+          }
+        },
+        {
+          "title": "other.txt",
+          "left": null,
+          "right": {
+            "scheme": "file",
+            "name": "other.txt",
+            "ref": null,
+            "parent": "root"
+          }
+        },
+        {
+          "title": "same.txt (HEAD)",
+          "left": null,
+          "right": {
+            "scheme": "git",
+            "name": "same.txt",
+            "ref": "~",
+            "parent": "root"
+          }
+        }
+      ]
+    },
+    "clickFile": {
+      "active": {
+        "title": "same.txt",
+        "left": null,
+        "right": {
+          "scheme": "file",
+          "name": "same.txt",
+          "ref": null,
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "same.txt",
+            "ref": null,
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\ndisk\r\n"
+        }
+      ]
+    },
+    "unborn": {
+      "active": {
+        "title": "first.txt (Index)",
+        "left": null,
+        "right": {
+          "scheme": "git",
+          "name": "first.txt",
+          "ref": "",
+          "parent": "root"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "git",
+            "name": "first.txt",
+            "ref": "",
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nfirst\r\n"
+        }
+      ]
+    },
+    "linked": {
+      "active": {
+        "title": "same.txt (Working Tree)",
+        "left": {
+          "scheme": "file",
+          "name": "same.txt",
+          "ref": null,
+          "parent": "root"
+        },
+        "right": {
+          "scheme": "file",
+          "name": "same.txt",
+          "ref": null,
+          "parent": "peer"
+        }
+      },
+      "visible": [
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "same.txt",
+            "ref": null,
+            "parent": "root"
+          },
+          "text": "👩‍💻 é\r\nworkspace\r\n"
+        },
+        {
+          "uri": {
+            "scheme": "file",
+            "name": "same.txt",
+            "ref": null,
+            "parent": "peer"
+          },
+          "text": "👩‍💻 é\r\nlinked\r\n"
+        }
+      ]
+    }
+  },
+  "alulaReleaseWorkbench": {
+    "index": {
+      "title": "same.txt（暂存区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "HEAD",
+        "text": "👩‍💻 é\r\nHEAD\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "patch": "diff --git a/same.txt b/same.txt\nindex 28994bf..eb9bd2e 100644\n--- a/same.txt\n+++ b/same.txt\n@@ -1,2 +1,2 @@\n ﻿👩‍💻 é\r\n-HEAD\r\n+index\r\n",
+      "binary": false,
+      "next": true,
+      "tabs": [
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "working": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\ndisk\r\n",
+        "readOnly": false
+      },
+      "patch": "diff --git a/same.txt b/same.txt\nindex eb9bd2e..d12cf07 100644\n--- a/same.txt\n+++ b/same.txt\n@@ -1,2 +1,2 @@\n ﻿👩‍💻 é\r\n-index\r\n+disk\r\n",
+      "binary": false,
+      "next": true,
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "head": {
+      "title": "same.txt（HEAD）",
+      "left": null,
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "patch": null,
+      "binary": false,
+      "next": false,
+      "tabs": [
+        "same.txt（HEAD）",
+        "same.txt（工作区）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "command": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": "~",
+        "text": "👩‍💻 é\r\nindex\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\ndisk\r\n",
+        "readOnly": false
+      },
+      "patch": "diff --git a/same.txt b/same.txt\nindex eb9bd2e..d12cf07 100644\n--- a/same.txt\n+++ b/same.txt\n@@ -1,2 +1,2 @@\n ﻿👩‍💻 é\r\n-index\r\n+disk\r\n",
+      "binary": false,
+      "next": true,
+      "tabs": [
+        "same.txt（工作区）",
+        "same.txt（HEAD）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "added": {
+      "title": "add.txt（暂存区）",
+      "left": null,
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "add.txt",
+        "ref": "",
+        "text": "👩‍💻 é\r\nadded\r\n",
+        "readOnly": true
+      },
+      "patch": null,
+      "binary": false,
+      "next": false,
+      "tabs": [
+        "add.txt（暂存区）",
+        "same.txt（工作区）",
+        "same.txt（HEAD）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "deleted": {
+      "title": "gone.txt（已删除）",
+      "left": null,
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "gone.txt",
+        "ref": "HEAD",
+        "text": "👩‍💻 é\r\ngone\r\n",
+        "readOnly": true
+      },
+      "patch": null,
+      "binary": false,
+      "next": false,
+      "tabs": [
+        "gone.txt（已删除）",
+        "add.txt（暂存区）",
+        "same.txt（工作区）",
+        "same.txt（HEAD）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "rename": {
+      "title": "new.txt（暂存区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "old.txt",
+        "ref": "HEAD",
+        "text": "👩‍💻 é\r\nrename\r\n",
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "new.txt",
+        "ref": "",
+        "text": "👩‍💻 é\r\nrename\r\n",
+        "readOnly": true
+      },
+      "patch": "diff --git a/old.txt b/new.txt\nsimilarity index 100%\nrename from old.txt\nrename to new.txt\n",
+      "binary": false,
+      "next": false,
+      "tabs": [
+        "new.txt（暂存区）",
+        "gone.txt（已删除）",
+        "add.txt（暂存区）",
+        "same.txt（工作区）",
+        "same.txt（HEAD）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "binary": {
+      "title": "data.bin（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "data.bin",
+        "ref": "~",
+        "text": null,
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "data.bin",
+        "ref": null,
+        "text": null,
+        "readOnly": false
+      },
+      "patch": null,
+      "binary": true,
+      "next": false,
+      "tabs": [
+        "data.bin（工作区）",
+        "new.txt（暂存区）",
+        "gone.txt（已删除）",
+        "add.txt（暂存区）",
+        "same.txt（工作区）",
+        "same.txt（HEAD）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "untracked": {
+      "title": "data.bin（工作区）",
+      "left": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "data.bin",
+        "ref": "~",
+        "text": null,
+        "readOnly": true
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "data.bin",
+        "ref": null,
+        "text": null,
+        "readOnly": false
+      },
+      "patch": null,
+      "binary": true,
+      "next": false,
+      "tabs": [
+        "data.bin（工作区）",
+        "new.txt（暂存区）",
+        "gone.txt（已删除）",
+        "add.txt（暂存区）",
+        "same.txt（工作区）",
+        "same.txt（HEAD）",
+        "same.txt（暂存区）"
+      ],
+      "files": [
+        "未命名",
+        "other.txt"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "close": {
+      "title": "gone.txt（已删除）",
+      "left": null,
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "gone.txt",
+        "ref": "HEAD",
+        "text": "👩‍💻 é\r\ngone\r\n",
+        "readOnly": true
+      },
+      "patch": null,
+      "binary": false,
+      "next": false,
+      "tabs": [
+        "gone.txt（已删除）",
+        "add.txt（暂存区）",
+        "same.txt（HEAD）"
+      ],
+      "files": [
+        "未命名",
+        "other.txt"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "clickFile": {
+      "title": "gone.txt（已删除）",
+      "left": null,
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "gone.txt",
+        "ref": "HEAD",
+        "text": "👩‍💻 é\r\ngone\r\n",
+        "readOnly": true
+      },
+      "patch": null,
+      "binary": false,
+      "next": false,
+      "tabs": [
+        "gone.txt（已删除）",
+        "add.txt（暂存区）",
+        "same.txt（HEAD）"
+      ],
+      "files": [
+        "未命名",
+        "other.txt",
+        "same.txt"
+      ],
+      "xy": "A  add.txt\u0000 M data.bin\u0000 D gone.txt\u0000R  new.txt\u0000old.txt\u0000MM same.txt\u0000?? other.txt\u0000",
+      "index": "100644 89a0cb9e6a0d2f99acd3289fa2fa8f303d5316ec 0\tadd.txt\u0000100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\tnew.txt\u0000100644 eb9bd2e1caaa0eaf0136d56a92b7155efa6d951c 0\tsame.txt\u0000"
+    },
+    "unborn": {
+      "title": "first.txt（暂存区）",
+      "left": null,
+      "right": {
+        "scheme": "git",
+        "parent": "root",
+        "name": "first.txt",
+        "ref": "",
+        "text": "👩‍💻 é\r\nfirst\r\n",
+        "readOnly": true
+      },
+      "patch": null,
+      "binary": false,
+      "next": false,
+      "tabs": [
+        "first.txt（暂存区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": "A  first.txt\u0000",
+      "index": "100644 500529bf9bff9f0b45632b339125f6867ca116f4 0\tfirst.txt\u0000"
+    },
+    "linked": {
+      "title": "same.txt（工作区）",
+      "left": {
+        "scheme": "file",
+        "parent": "root",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\nworkspace\r\n",
+        "readOnly": false
+      },
+      "right": {
+        "scheme": "file",
+        "parent": "peer",
+        "name": "same.txt",
+        "ref": null,
+        "text": "👩‍💻 é\r\nlinked\r\n",
+        "readOnly": false
+      },
+      "patch": "--- a/workspace\n+++ b/worktree\n@@ -1,3 +1,3 @@\n 👩‍💻 é\r\n-workspace\r\n+linked\r\n \n",
+      "binary": false,
+      "next": true,
+      "tabs": [
+        "same.txt（工作区）"
+      ],
+      "files": [
+        "未命名"
+      ],
+      "xy": " M same.txt\u0000",
+      "index": "100644 d4a0ce60ccfabfe1e2ca9da49cec19239e4b68ae 0\tdata.bin\u0000100644 ee4c23b0e20f71ae92b523771bd9502fee0aa16f 0\tgone.txt\u0000100644 af3cf8e262eb1df98de05bb65330042749d969a1 0\told.txt\u0000100644 28994bf72dfbf380221e7ce0d0fd7d78a929fcf9 0\tsame.txt\u0000"
+    }
+  },
+  "sha256": {
+    "unchangedSamplePerFixture": {
+      "normal": "28F27777830211B6976DAE4E64DE68D39DD6837EE8C538F144473182B16EE49C",
+      "unborn": "BBAE8D1B06957B5CB17EFB0443C3598DF249BAC6BFB6600FC0D1A953E1575237",
+      "linked": "E3384961C289BA3F16AE8942ED5F2912D1550BC9CCAA99128E9E07447911B35A"
+    },
+    "localPng": {
+      "alula-git-diff-index.png": "d29623312fa55b746b17aecc648f856470c89bc8f490de703827681de20f77ca",
+      "alula-git-diff-working.png": "059eaa63dfb33d25375757ba080a5dc521a3c5b9a477087109221d32023161cc",
+      "alula-git-diff-head.png": "900a973af7971c40c7ce70d55cb04689c2b634d502639f5fd027358dc489d9e0",
+      "alula-git-diff-deleted.png": "181ebbab15f844234742bad518ce555fcb8f9506cc3e53467e4388c7ae115453",
+      "alula-git-diff-binary.png": "155c51d9154476bbeeac57bd35e316cc774ac986e0f96f3d201e2abcfe4ae361",
+      "alula-git-diff-unborn.png": "c4505c9c8079b6540f915016913fdb19746d9348a9431a67f20241315f088be8",
+      "alula-git-diff-linked.png": "61ad70d670dea2255e4f5f56882378cfea611924e923e955748c99d7c48819f2"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "495298A45D846C8636D5458D5636503029B3BAC52008AF24A3ACC37FC9E2DA03",
+        "File": "app.so"
+      },
+      {
+        "Hash": "2B99CBBA856BB4B91900AC33F86CDD72512146E9AE5B42374A8583FD31729100",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "6f3ca4976733b1853f46525baea30b972ddd58eff09b13ac5768f09ecc48d2ba"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-21 09:14:23 UTC",
+    "samples": [
+      {
+        "t": 2.9e-06,
+        "total_private": 524288,
+        "total_working_set": 4173824,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0012825,
+        "total_private": 245506048,
+        "total_working_set": 166604800,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0020455,
+        "total_private": 245035008,
+        "total_working_set": 166232064,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0034787,
+        "total_private": 245035008,
+        "total_working_set": 166232064,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0040305,
+        "total_private": 233525248,
+        "total_working_set": 166232064,
+        "n_processes": 1
+      },
+      {
+        "t": 5.005139,
+        "total_private": 233525248,
+        "total_working_set": 166232064,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0062682,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 7.007238,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0083904,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0090587,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0103257,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 11.011395,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 12.012309,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0131545,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0142916,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0153396,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0163731,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0175072,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0183987,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 19.019112,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 20.02051,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0213085,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0225051,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0234163,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0245555,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251454,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0265079,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0273793,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0282258,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0292178,
+        "total_private": 230354944,
+        "total_working_set": 166195200,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 245506048,
+      "stable_private": 230354944,
+      "final_private": 230354944,
+      "final_working_set": 166195200
+    }
+  }
+}
