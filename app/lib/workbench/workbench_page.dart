@@ -125,6 +125,7 @@ import '../git/git_diff_navigation.dart';
 import '../git/git_change_editor.dart';
 import '../git/git_change_preview.dart';
 import '../git/git_quick_diff.dart';
+import '../git/git_quick_diff_peek.dart';
 import '../search/search_buffer_results.dart';
 import '../search/search_path_filter.dart';
 import '../search/search_editor_document.dart';
@@ -2953,6 +2954,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('git.closeAllUnmodifiedEditors', 'Git', '关闭所有未修改的编辑器',
         _closeGitUnmodifiedEditors,
         when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
+    for (final entry in gitQuickDiffCommands.entries) {
+      final navigate = entry.key.startsWith('editor.') || entry.key.startsWith('workbench.');
+      reg(entry.key, '转到', entry.value, () async => _quickDiffCommand(entry.key),
+          enablement: navigate ? 'quickDiffAvailable' : 'isQuickDiffVisible',
+          when: navigate ? 'editorActive' : 'isQuickDiffVisible');
+    }
     reg('git.unstageSelectedRanges', 'Git', '取消暂存所选范围',
         () async { await _gitIndexKey.currentState?.unstage(); },
         when: 'gitRepositoryAvailable && gitIndexCompare',
@@ -6633,7 +6640,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final currentMergeConflict = active == null
         ? null
         : _mergeConflictAtSelection(active);
+    if (_gitPeek?.doc != active) _gitPeek = null;
     _commands.context.setValues({
+      'quickDiffAvailable': _quickDiffFor(active).isNotEmpty,
+      'isQuickDiffVisible': _gitPeek != null,
       'editorActive': active != null,
       ..._inlineContext(),
       'editorReadonly': active?.doc.readOnly ?? false,
@@ -7742,6 +7752,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             'editor.action.marker.prevInFiles',
             restoreFocus: false,
           ),
+          separator,
+          action('下一处修改(&&C)', 'editor.action.dirtydiff.next', restoreFocus: false),
+          action('上一处修改(&&H)', 'editor.action.dirtydiff.previous', restoreFocus: false),
         ],
       ),
       (
@@ -37835,6 +37848,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (plainEscape && _handleNotificationEscape(centerOnly: true)) {
           return KeyEventResult.handled;
         }
+        if (!activeHasComposition && _gitPeek?.doc == doc &&
+            key == LogicalKeyboardKey.escape && !ctrl && !meta && !alt) {
+          _closeQuickDiff();
+          return KeyEventResult.handled;
+        }
         if (plainEscape && identical(_tokenInspectorField, doc.inputFieldKey)) {
           _closeTokenInspector();
           return KeyEventResult.handled;
@@ -58696,6 +58714,114 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  final _quickDiffKey = GlobalKey<GitQuickDiffPeekState>();
+  final _quickDiffModels = Expando<({int version, Object snapshot, List<GitQuickDiffBlock> blocks})>();
+  ({OpenDoc doc, GitQuickDiffBlock block})? _gitPeek;
+
+  List<GitQuickDiffBlock> _quickDiffFor(OpenDoc? doc) {
+    if (doc == null || doc._shared.closed || !_gitReady) return const [];
+    final data = _quickDiffModels[doc];
+    if (data == null || data.version != doc.doc.version || doc.path == null) return const [];
+    final root = _gitRepositories.ownerOf(doc.path!);
+    if (root == null || !identical(_gitStatuses[root], data.snapshot)) return const [];
+    return data.blocks;
+  }
+
+  void _quickDiffChanged(OpenDoc doc, GitQuickDiffSource? source, int version,
+      List<GitQuickDiffBlock> blocks) {
+    if (_disposing || !mounted || doc._shared.closed) return;
+    _quickDiffModels[doc] = blocks.isEmpty || source == null
+        ? null : (version: version, snapshot: source.snapshot, blocks: blocks);
+    if (doc != _active) return;
+    final current = _quickDiffFor(doc);
+    final previous = _gitPeek;
+    if (previous?.doc == doc) {
+      if (current.isEmpty) {
+        _closeQuickDiff();
+      } else {
+        final nearest = current.where((b) => b.secondary == previous!.block.secondary);
+        final group = nearest.isEmpty ? current : nearest;
+        final line = previous!.block.end;
+        final block = group.reduce((a,b) =>
+            (a.end - line).abs() <= (b.end - line).abs() ? a : b);
+        setState(() => _gitPeek = (doc:doc,block:block));
+      }
+    }
+    _commands.context.setValue('quickDiffAvailable', current.isNotEmpty);
+  }
+
+  void _closeQuickDiff() {
+    final doc = _gitPeek?.doc;
+    if (doc == null) return;
+    setState(() => _gitPeek = null);
+    _commands.context.setValue('isQuickDiffVisible', false);
+    if (doc == _active && !doc._shared.closed) _focusNodeFor(_focused, doc).requestFocus();
+  }
+
+  void _quickDiffCommand(String command, {int? clicked}) {
+    final doc = _active;
+    if (doc == null || doc._shared.closed || doc.inputWindow.hasComposition) return;
+    if (command == 'closeQuickDiff') {
+      _closeQuickDiff();
+      return;
+    }
+    if (command == 'toggleQuickDiffWidgetFocus') {
+      final node = _quickDiffKey.currentState?.focus;
+      if (node != null) {
+        (node.hasFocus ? _focusNodeFor(_focused, doc) : node).requestFocus();
+      }
+      return;
+    }
+    final blocks = _quickDiffFor(doc);
+    if (blocks.isEmpty) return;
+    final opened = _gitPeek?.doc == doc ? _gitPeek!.block : null;
+    if (command == 'quickDiff.base.switch') {
+      if (opened == null) return;
+      final others = blocks.where((b) => b.secondary != opened.secondary);
+      if (others.isEmpty) return;
+      final next = others.reduce((a,b) => (a.end-opened.end).abs() <=
+          (b.end-opened.end).abs() ? a : b);
+      setState(() => _gitPeek = (doc:doc,block:next));
+      _focusNodeFor(_focused, doc).requestFocus();
+      return;
+    }
+    final jump = command.startsWith('workbench.');
+    final line = clicked ?? doc.doc.lineBoundary(doc.selection.extentOffset).line + 1;
+    final next = gitQuickDiffTarget(blocks, line,
+        forward: command.contains('next'), jump:jump, opened:clicked == null ? opened : null);
+    if (clicked != null && next == opened) {
+      _closeQuickDiff();
+      return;
+    }
+    final position = doc.doc.positionOffset((jump ? next.start : next.end)-1,0);
+    _setDocSelection(doc, TextSelection.collapsed(offset:position.offsetUtf16));
+    setState(() => _gitPeek = jump ? null : (doc:doc,block:next));
+    _commands.context.setValue('isQuickDiffVisible', !jump);
+    _focusNodeFor(_focused, doc).requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_disposing && doc == _active && !doc._shared.closed) {
+        doc.inputFieldKey.currentState?.revealSelection();
+      }
+    });
+  }
+
+  GitQuickDiffPeek? _buildQuickDiffPeek(OpenDoc doc) {
+    final active = _gitPeek;
+    if (active == null || active.doc != doc || doc != _active) return null;
+    final all = _quickDiffFor(doc);
+    final block = active.block;
+    final group = all.where((b) => b.secondary == block.secondary).toList();
+    final index = group.indexOf(block);
+    if (index < 0) return null;
+    return GitQuickDiffPeek(
+      key: _quickDiffKey, block:block,
+      anchor:doc.doc.positionOffset(block.end-1,0).offsetUtf16,
+      count:group.length,index:index,switchable:group.length!=all.length,
+      onCommand:(id)=>_runCommand(id),
+      onKey:(event)=>_handleCommandChord(event,permittedCommands:gitQuickDiffCommands.keys.toSet()),
+    );
+  }
+
   Widget _gitQuickDiff(OpenDoc doc, WorkbenchColors colors, {required Widget child}) {
     final path = doc.path;
     final core = _core;
@@ -58709,7 +58835,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !doc._shared.closed && const {'all', 'gutter'}.contains(setting('scm.diffDecorations'))) {
       final relative = p.relative(path, from: root).replaceAll(p.separator, '/');
       final entry = snapshot.decorations.fileEntry(relative);
-      if ((doc.dirtyDisk || entry != null) && entry?.isIgnored != true &&
+      // A save clears dirtyDisk before Git reports a newly modified file.
+      // Keep comparing a mounted view with known changes across that gap.
+      if ((doc.dirtyDisk || entry != null || _quickDiffModels[doc] != null) &&
+          entry?.isIgnored != true &&
           entry?.isConflict != true && entry?.isUntracked != true &&
           entry?.x != 'D' && !relative.split('/').contains('.git')) {
         source = (snapshot: snapshot, root: root, path: entry?.path ?? relative,
@@ -58723,6 +58852,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final width = source == null ? null : setting('scm.diffDecorationsGutterWidth');
     return GitQuickDiffHost(
       source: source, version: version,
+      owner: doc,
+      onDetach: () => _quickDiffModels[doc] = null,
+      onChanged: (blocks) => _quickDiffChanged(doc, source, version, blocks),
+      onTap: source == null || setting('scm.diffDecorationsGutterAction') == 'none' ? null : (line) {
+        final group = _ownerOfView(doc);
+        if (group == null) return;
+        _activateSplitEditorView(group,doc);
+        if (_active == doc) _quickDiffCommand('editor.action.dirtydiff.next',clicked:line);
+      },
       readBase: (input, cancel) => readGitQuickDiffBase(input, core!, tool!, cancel),
       readText: () {
         if (!mounted || _disposing || doc._shared.closed || doc.path != path ||
@@ -58942,6 +59080,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _buildCallHierarchy(active) ??
         choiceOverlay ??
         _buildDiagnosticNavigation(active) ??
+        _buildQuickDiffPeek(active) ??
         _ghostFor(active) ??
         _buildCodeActionLightBulb(active, diagnosticDecorations);
     return _EditorViewportPadding(
@@ -59078,13 +59217,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 },
                                 caretOverlay: caretOverlay,
                                 reserveCaretOverlayLineSpace:
+                                    caretOverlay is GitQuickDiffPeek ||
                                     caretOverlay is DiagnosticNavigationPeek ||
                                     caretOverlay is InlineGhostText && caretOverlay.extraLines > 0,
                                 caretOverlayHeightInLines:
+                                    caretOverlay is GitQuickDiffPeek ? caretOverlay.heightInLines :
                                     caretOverlay is DiagnosticNavigationPeek
                                         ? caretOverlay.preferredHeightInEditorLines
                                         : null,
                                 caretOverlayAnchorUtf16:
+                                    caretOverlay is GitQuickDiffPeek ? caretOverlay.anchor :
                                     caretOverlay is DiagnosticNavigationPeek
                                         ? _diagnosticNavigation?.anchorUtf16
                                         : caretOverlay is InlineGhostText
