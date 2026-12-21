@@ -1,0 +1,1029 @@
+{
+  "issue": 621,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "referenceWindows": {
+    "all": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 2,
+          "untracked": 0
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 4,
+          "untracked": 0
+        }
+      ],
+      "count": 8,
+      "labelColors": {
+        "left": "ffe2c08d",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffe2c08d",
+        "left/both.txt": "ffe2c08d",
+        "left/conflict.txt": "ffe4676b",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ff73c991",
+        "right": "ff73c991",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ff73c991",
+        "right/right.txt": "ffe2c08d",
+        "tab/both.txt": "ffe2c08d"
+      }
+    },
+    "tracked": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 2,
+          "untracked": 0
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 4,
+          "untracked": 0
+        }
+      ],
+      "count": 6,
+      "labelColors": {
+        "left": "ffe2c08d",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffe2c08d",
+        "left/both.txt": "ffe2c08d",
+        "left/conflict.txt": "ffe4676b",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ff73c991",
+        "right": "ff73c991",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ff73c991",
+        "right/right.txt": "ffe2c08d",
+        "tab/both.txt": "ffe2c08d"
+      }
+    },
+    "off": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 2,
+          "untracked": 0
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 4,
+          "untracked": 0
+        }
+      ],
+      "count": 0,
+      "labelColors": {
+        "left": "ffe2c08d",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffe2c08d",
+        "left/both.txt": "ffe2c08d",
+        "left/conflict.txt": "ffe4676b",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ff73c991",
+        "right": "ff73c991",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ff73c991",
+        "right/right.txt": "ffe2c08d",
+        "tab/both.txt": "ffe2c08d"
+      }
+    },
+    "allAgain": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 2,
+          "untracked": 0
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 4,
+          "untracked": 0
+        }
+      ],
+      "count": 8,
+      "labelColors": {
+        "left": "ffe2c08d",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffe2c08d",
+        "left/both.txt": "ffe2c08d",
+        "left/conflict.txt": "ffe4676b",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ff73c991",
+        "right": "ff73c991",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ff73c991",
+        "right/right.txt": "ffe2c08d",
+        "tab/both.txt": "ffe2c08d"
+      }
+    },
+    "noColors": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 2,
+          "untracked": 0
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 4,
+          "untracked": 0
+        }
+      ],
+      "count": 8,
+      "labelColors": {
+        "left": "ffcccccc",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffcccccc",
+        "left/both.txt": "ffcccccc",
+        "left/conflict.txt": "ffcccccc",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ffcccccc",
+        "right": "ffcccccc",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ffcccccc",
+        "right/right.txt": "ffcccccc",
+        "tab/both.txt": "ffcccccc"
+      }
+    },
+    "restored": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 2,
+          "untracked": 0
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 4,
+          "untracked": 0
+        }
+      ],
+      "count": 8,
+      "labelColors": {
+        "left": "ffe2c08d",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffe2c08d",
+        "left/both.txt": "ffe2c08d",
+        "left/conflict.txt": "ffe4676b",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ff73c991",
+        "right": "ff73c991",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ff73c991",
+        "right/right.txt": "ffe2c08d",
+        "tab/both.txt": "ffe2c08d"
+      }
+    },
+    "separate": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 1,
+          "untracked": 1
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 3,
+          "untracked": 1
+        }
+      ],
+      "count": 8,
+      "labelColors": {
+        "left": "ffe2c08d",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffe2c08d",
+        "left/both.txt": "ffe2c08d",
+        "left/conflict.txt": "ffe4676b",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ff73c991",
+        "right": "ff73c991",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ff73c991",
+        "right/right.txt": "ffe2c08d",
+        "tab/both.txt": "ffe2c08d"
+      }
+    },
+    "hidden": {
+      "groups": [
+        {
+          "root": "right",
+          "merge": 0,
+          "index": 0,
+          "work": 1,
+          "untracked": 0
+        },
+        {
+          "root": "left",
+          "merge": 1,
+          "index": 1,
+          "work": 3,
+          "untracked": 0
+        }
+      ],
+      "count": 6,
+      "labelColors": {
+        "left": "ffe2c08d",
+        "left/cache": "ff8c8c8c",
+        "left/gone": "ffcccccc",
+        "left/src": "ffe2c08d",
+        "left/both.txt": "ffe2c08d",
+        "left/conflict.txt": "ffe4676b",
+        "left/ignored.txt": "ff8c8c8c",
+        "left/new.txt": "ffcccccc",
+        "right": "ffe2c08d",
+        "right/cache": "ff8c8c8c",
+        "right/ignored.txt": "ff8c8c8c",
+        "right/new.txt": "ffcccccc",
+        "right/right.txt": "ffe2c08d",
+        "tab/both.txt": "ffe2c08d"
+      }
+    }
+  },
+  "alulaRowFields": [
+    "label",
+    "argb"
+  ],
+  "alulaReleaseWorkbench": {
+    "all": {
+      "count": 8,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "explorer-scm-decoration:left/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right": [
+          "●",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/right.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": "ff73c991",
+        "right.txt": "ffe2c08d"
+      }
+    },
+    "tracked": {
+      "count": 6,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "explorer-scm-decoration:left/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right": [
+          "●",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/right.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": "ff73c991",
+        "right.txt": "ffe2c08d"
+      }
+    },
+    "off": {
+      "count": 0,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "explorer-scm-decoration:left/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right": [
+          "●",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/right.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": "ff73c991",
+        "right.txt": "ffe2c08d"
+      }
+    },
+    "allAgain": {
+      "count": 8,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "explorer-scm-decoration:left/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right": [
+          "●",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/right.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": "ff73c991",
+        "right.txt": "ffe2c08d"
+      }
+    },
+    "noColors": {
+      "count": 8,
+      "rows": {
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffbfbfbf"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": null,
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": null,
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": null,
+        "right.txt": null
+      }
+    },
+    "restored": {
+      "count": 8,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "explorer-scm-decoration:left/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right": [
+          "●",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/right.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": "ff73c991",
+        "right.txt": "ffe2c08d"
+      }
+    },
+    "separate": {
+      "count": 8,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "explorer-scm-decoration:left/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right": [
+          "●",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/new.txt": [
+          "U",
+          "ff73c991"
+        ],
+        "explorer-scm-decoration:right/right.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": "ff73c991",
+        "right.txt": "ffe2c08d"
+      }
+    },
+    "hidden": {
+      "count": 6,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "explorer-scm-decoration:right": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:right/right.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": "ff8c8c8c",
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": "ff8c8c8c",
+        "new.txt": null,
+        "right.txt": "ffe2c08d"
+      }
+    },
+    "leftOnly": {
+      "count": 5,
+      "rows": {
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "conflict.txt": "ffe4676b",
+        "both.txt": "ff8c8c8c",
+        "gone": "ff9e9e9e",
+        "src": "ff9e9e9e"
+      }
+    },
+    "bothVisible": {
+      "count": 6,
+      "rows": {
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "right.txt": "ffe2c08d",
+        "both.txt": "ff8c8c8c"
+      }
+    },
+    "closed": {
+      "count": 5,
+      "rows": {
+        "explorer-scm-decoration:left": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/src": [
+          "●",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/both.txt": [
+          "M",
+          "ffe2c08d"
+        ],
+        "explorer-scm-decoration:left/conflict.txt": [
+          "!",
+          "ffe4676b"
+        ],
+        "editor-tab-label-editor-1": [
+          "未命名",
+          "ff8c8c8c"
+        ],
+        "editor-tab-label-editor-2": [
+          "both.txt",
+          "ffe2c08d"
+        ],
+        "tab-scm-decoration-editor-2": [
+          "M",
+          "ffe2c08d"
+        ]
+      },
+      "labels": {
+        "cache": null,
+        "gone": null,
+        "src": "ffe2c08d",
+        "both.txt": "ff8c8c8c",
+        "conflict.txt": "ffe4676b",
+        "ignored.txt": null,
+        "new.txt": null,
+        "right.txt": null
+      }
+    }
+  },
+  "matchedColorCount": 61,
+  "sha256": {
+    "bothBeforeAndAfter": [
+      "4C7A03F2C9A663A0678EEF8293F7609A609C92A6B3BCCB2E556301F8B290C7F2",
+      "4C7A03F2C9A663A0678EEF8293F7609A609C92A6B3BCCB2E556301F8B290C7F2"
+    ],
+    "localPng": {
+      "alula-git-badge-all.png": "b5176bf8511cea06f7d305ba6845ddd765b6dc8fc2a8a4aa325cfccf9c7fd9c0",
+      "alula-git-badge-tracked.png": "18a19b0f4cf38be68e135f983e6406464d81139f81527ec1a658b31961b97620",
+      "alula-git-badge-off.png": "28f17a7e1b7222792574d45bc93d2ec0b9ffe9dbefcf20e8e97bb9f48f614e79",
+      "alula-git-badge-noColors.png": "c7aa2384a9cfd3d3915df072c568b0c79963a8bd654d0956fa3298ffcd45f09e",
+      "alula-git-badge-hidden.png": "923b28bfec62f5568bc3d13c34a550898d12c6a7b23268ab8da2afb21b7b79a0",
+      "alula-git-badge-closed.png": "6b043ec2605cc2b4355af33397aeca2390e5eca6de1592246342d431ee88c582"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "6A37887B668CD7BCE406BBE88FDC541020EA7979A0AA4C4704EF9EB16C6A9B69",
+        "File": "app.so"
+      },
+      {
+        "Hash": "62D0B53AA9E0A33A8E7EBEC14798BE48E04950860F677F96634EFEC9369CE6DE",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "0bf362604bbeaca0c40cca119186d5ac6ea758601c07b03d39792ce8f005dff8"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-21 00:16:37 UTC",
+    "samples": [
+      {
+        "t": 2.9e-06,
+        "total_private": 544768,
+        "total_working_set": 4317184,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0011522,
+        "total_private": 240074752,
+        "total_working_set": 164552704,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023596,
+        "total_private": 241872896,
+        "total_working_set": 166359040,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0031997,
+        "total_private": 241872896,
+        "total_working_set": 166359040,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044745,
+        "total_private": 232525824,
+        "total_working_set": 166424576,
+        "n_processes": 1
+      },
+      {
+        "t": 5.00529,
+        "total_private": 232525824,
+        "total_working_set": 166424576,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0061112,
+        "total_private": 229351424,
+        "total_working_set": 166391808,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0070696,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 8.008392,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094313,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0100949,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 11.011443,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0122441,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0131859,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0143857,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0154103,
+        "total_private": 229351424,
+        "total_working_set": 166457344,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0162768,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0174795,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0180334,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0194742,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0202403,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0215163,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0220885,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 23.02325,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0244053,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 25.025382,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 26.02627,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0271952,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0282457,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      },
+      {
+        "t": 29.029366,
+        "total_private": 229351424,
+        "total_working_set": 166522880,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 241872896,
+      "stable_private": 229351424,
+      "final_private": 229351424,
+      "final_working_set": 166522880
+    }
+  }
+}

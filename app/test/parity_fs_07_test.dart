@@ -170,7 +170,7 @@ void main() {
     }
     expect(row('untracked.txt'), findsOneWidget);
     expect(scm('untracked.txt'), findsOneWidget);
-    expect(find.text('U'), findsOneWidget);
+    expect(tester.widget<Text>(scm('untracked.txt')).data, 'U');
 
     final modifier = defaultTargetPlatform == TargetPlatform.macOS
         ? LogicalKeyboardKey.metaLeft
@@ -204,7 +204,13 @@ void main() {
       );
     }
     expect(scm('tracked.txt'), findsOneWidget);
-    expect(find.text('M'), findsOneWidget);
+    expect(tester.widget<Text>(scm('tracked.txt')).data, 'M');
+    final tabMark = find.byWidgetPredicate((w) =>
+        w is Text &&
+        w.key is ValueKey<String> &&
+        (w.key as ValueKey<String>).value.startsWith('tab-scm-decoration-'));
+    expect(tabMark, findsOneWidget);
+    expect(tester.widget<Text>(tabMark).data, 'M');
     await tester.runAsync(
       () => Process.run(
           'git',
@@ -223,6 +229,7 @@ void main() {
       );
     }
     expect(scm('tracked.txt'), findsNothing);
+    expect(tabMark, findsNothing);
 
     await tester.runAsync(() async {
       await Process.run(

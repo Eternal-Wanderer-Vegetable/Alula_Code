@@ -235,6 +235,13 @@ void main() {
     expect(row.exitCode, 128);
     expect(failure.message, contains(row.repository));
     expect(out.rows.any((r) => r.stdout == ' M [path]'), isTrue);
+    // The post-write status and ignored-path reads can push the original
+    // failure outside the lazily built history. Locate it by sequence.
+    final history = find.descendant(
+        of: key('git-output-history'), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(key('git-output-row-${row.sequence}'), 120,
+        scrollable: history, maxScrolls: 30);
+    await tester.pumpAndSettle();
     expect(find.text(row.text), findsOneWidget);
     checkSafe(row.text);
     final exported = File(path('report.json'));

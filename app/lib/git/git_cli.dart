@@ -294,13 +294,46 @@ class GitCli {
 
   /// Keep the porcelain v1 -z parser shared with search and the redacted
   /// Output preview. Retry once if checkout moved HEAD during the read.
-  Future<GitStatusData> readStatus({bool hideUntracked = false}) async {
+  Future<GitStatusData> readStatus(
+      {bool hideUntracked = false, bool includeIgnored = false}) async {
     final metadata = await _linkedMetadata();
     for (var attempt = 0; attempt < 2; attempt++) {
       final branch = await currentBranch();
       final head = await _headRevision();
       final entries = await status(
           expandUntracked: !hideUntracked, hideUntracked: hideUntracked);
+      if (includeIgnored) {
+        // An optional decoration lookup must never make a valid status
+        // unusable on a repository with excessive ignored output.
+        try {
+          final ignored = await _git([
+            'ls-files',
+            '--others',
+            '--ignored',
+            '--exclude-standard',
+            '--directory',
+            '-z'
+          ]);
+          // Limit the optional paths retained by each repository snapshot.
+          var remaining = 256 * 1024;
+          var slots = 4096;
+          for (final raw in (ignored.stdout as String).split('\u0000')) {
+            if (raw.isEmpty) continue;
+            if (slots == 0 || raw.length > remaining) break;
+            remaining -= raw.length;
+            slots--;
+            final path =
+                raw.endsWith('/') ? raw.substring(0, raw.length - 1) : raw;
+            if (path.isNotEmpty) {
+              entries.add(GitStatusEntry(x: '!', y: '!', path: path));
+            }
+          }
+        } on GitRunFailure catch (error) {
+          if (error.status == 'cancelled') rethrow;
+        } on GitError {
+          // The redacted output channel already records the failure.
+        }
+      }
       if (head == await _headRevision() && branch == await currentBranch()) {
         return (
           branch: branch,
