@@ -2923,6 +2923,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         enablement: 'git.unsafeRepositoryCount > 0');
     reg('git.showOutput', 'Git', '显示 Git 输出', _showGitOutput,
         when: 'gitOutputEnabled', enablement: 'gitOutputEnabled');
+    for (final action in const {
+      'git.openFile': '打开文件',
+      'git.openFile2': '打开文件',
+      'git.revealInExplorer': '在资源管理器中显示',
+      'git.revealFileInOS.windows': '在文件资源管理器中显示',
+      'git.revealFileInOS.linux': '打开所在文件夹',
+      'git.revealFileInOS.mac': '在访达中显示',
+    }.entries) {
+      reg(action.key, 'Git', action.value, () => _runGitFileAction(action.key),
+          runWithArguments: (argument) => _runGitFileAction(action.key, argument),
+          when: 'gitRepositoryAvailable',
+          showInPalette: action.key == 'git.openFile');
+    }
     reg('git.refresh', 'Git', '刷新', () => _refreshGit(reportFailure: true),
         when: 'gitRepositoryAvailable || git.statusPending',
         enablement: 'gitRepositoryAvailable || git.statusPending');
@@ -7879,6 +7892,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final c in _commands.all)
         if (c.showInPalette &&
             _referencePaletteVisible(c.id) &&
+            (c.id != 'git.openFile' || _activeGitFile() != null) &&
             c.id != 'breadcrumbs.toggleToOn' &&
             c.id != copyActiveFilePathCommandId &&
             c.id != exitZenModeCommandId &&
@@ -46231,6 +46245,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _retireGitCommands() {
     _gitStatuses.clear();
+    _gitFileSelections.clear();
     _gitViewRevision++;
     _gitRefreshGeneration++;
     _gitPendingRoot = null;
@@ -46594,6 +46609,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _setGitCandidates(GitRepositories repositories) {
     _gitRepositories = repositories;
+    _gitFileSelections.removeWhere((root, _) =>
+        repositories.roots.isEmpty || !_gitSelection.visible.contains(root));
     final count = repositories.roots.isEmpty ? 0 : _gitSelection.open.length;
     _commands.context.setValues({
       'scm.providerCount': count,
@@ -46741,6 +46758,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _acceptGitStatus(GitStatusSnapshot snapshot) {
     if (_disposing || !mounted || _closingWorkbenchWindow) return;
+    _gitFileSelections.remove(snapshot.root);
     if (_git?.root == snapshot.root && _gitSelection.active == snapshot.root &&
         _gitPendingRoot != snapshot.root) {
       setState(() {
@@ -47006,6 +47024,131 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           retry: verified && retryStamp == null ? action : null, path: path);
     } finally {
       _gitWrites.remove(git.root);
+    }
+  }
+
+  // Only explicit range/toggle selections span visible repository tabs.
+  // Each value references rows in one live, bounded snapshot.
+  final _gitFileSelections = <String, GitFileSelection>{};
+
+  GitFileSelection? _activeGitFile([String? path]) {
+    final root = _gitWorktreeRoot;
+    path ??= _active?.path;
+    if (!_gitReady || root == null || path == null || !p.isWithin(root, path)) {
+      return null;
+    }
+    final relative = p.relative(path, from: root).replaceAll(p.separator, '/');
+    final entry = _gitEntries.where((e) => p.equals(e.path, relative)).firstOrNull;
+    final group = entry?.groups(_gitUntracked(root)).firstOrNull;
+    if (entry == null || group == null) return null;
+    return (root: root, targets: [(entry: entry, group: group)], preserveFocus: false, selected: false);
+  }
+
+  Future<void> _runGitFileAction(String command, [Object? argument]) async {
+    final selection = switch (argument) {
+      GitFileSelection value => value,
+      String path => _activeGitFile(path),
+      Uri uri when uri.scheme == 'file' => _activeGitFile(uri.toFilePath()),
+      null => GitChangesList.focusedSelection() ?? _activeGitFile(),
+      _ => null,
+    };
+    if (selection == null || selection.targets.isEmpty) return;
+    final root = selection.root;
+    final owner = _git;
+    final group = _focused;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool current() => mounted && !_closingWorkbenchWindow && !_disposing &&
+        generation == _quickOpenWorkspaceGeneration && owner != null &&
+        identical(_git, owner) && _gitReady && owner.root == root &&
+        _gitSelection.active == root && _groups.containsValue(group);
+    if (!current()) return;
+
+    final systemCommand = gitRevealCommand(Theme.of(context).platform);
+    final opening = command == 'git.openFile' || command == 'git.openFile2';
+    final paths = <String>[];
+    final seen = <String>{};
+    final batches = [
+      if (opening && selection.selected && _gitFileSelections.containsKey(root))
+        for (final prior in _gitFileSelections.values)
+          if (prior.root != root && _gitSelection.visible.contains(prior.root)) prior,
+      selection,
+    ];
+    for (final batch in batches) {
+      final snapshot = _gitStatuses[batch.root];
+      if (snapshot == null) return;
+      final available = snapshot.entries.toSet();
+      final mode = _gitUntracked(batch.root);
+      for (final target in batch.targets) {
+        final entry = target.entry;
+        if (!available.contains(entry) || !entry.groups(mode).contains(target.group)) {
+          if (batch.root == root) return;
+          continue;
+        }
+        // Deletion belongs to a side. MD still has a valid index row, and
+        // an unrelated new file can occupy the old path of a staged deletion.
+        if (opening && (target.group == GitChangeGroup.staged
+            ? entry.x == 'D' : entry.y == 'D' && !entry.isConflict)) {
+          continue;
+        }
+        final path = p.normalize(p.join(batch.root, entry.path));
+        if (!p.isWithin(batch.root, path)) return;
+        if (seen.add(localFilePathKey(path))) paths.add(path);
+        if (!opening) break;
+      }
+    }
+    if (paths.isEmpty) return;
+
+    final failures = <String>[];
+    final files = <String>[];
+    for (final path in paths) {
+      final exists = await File(path).exists();
+      if (!current()) return;
+      if (!exists) {
+        failures.add(p.basename(path));
+        continue;
+      }
+      if (command == 'git.revealInExplorer') {
+        final explorerRoot = _closestExplorerRoot(path);
+        if (explorerRoot == null ||
+            !_selectExplorerResource(explorerRoot, path, scroll: false)) {
+          _gitViewFailure('无法在资源管理器中显示 ${p.basename(path)}。');
+          return;
+        }
+        _revealInExplorer(path);
+        return;
+      }
+      if (!opening) {
+        if (command != systemCommand) return;
+        var revealed = false;
+        try {
+          revealed = await (widget.explorerPathRevealer ??
+              WorkbenchPathActions.revealInFileManager)(path);
+        } on Exception {
+          // A missing desktop service is a recoverable navigation failure.
+        }
+        if (!revealed && current()) {
+          _gitViewFailure('无法在系统文件管理器中显示 ${p.basename(path)}。');
+        }
+        return;
+      }
+
+      files.add(path);
+    }
+
+    for (final path in files) {
+      if (!current()) return;
+      await _openFileByPath(path, pinPreview: true, openInModal: false,
+          targetForOpen: (_) => current() ? group : null);
+      if (!current()) return;
+    }
+    if (failures.isNotEmpty) {
+      _gitViewFailure('找不到 ${failures.first}${failures.length > 1 ? " 等 ${failures.length} 个文件" : ""}，请刷新仓库状态。');
+    }
+    if (opening && !selection.preserveFocus && failures.isEmpty) {
+      final view = group.active;
+      if (view != null && view.path != null && _pathsEqual(view.path!, paths.last)) {
+        _focusEditorAfterLayout(group, view);
+      }
     }
   }
 
@@ -51445,6 +51588,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       }
                     },
                     untracked: untracked,
+                    openDiffOnClick: settings.getValue('git.openDiffOnClick') != false,
+                    showInlineOpen: settings.getValue('git.showInlineOpenFileAction') != false,
+                    onFileSelection: (selection) {
+                      if (!live()) return;
+                      if (selection == null) {
+                        _gitFileSelections.clear();
+                      } else if (selection.targets.isEmpty) {
+                        _gitFileSelections.remove(repository);
+                      } else {
+                        _gitFileSelections[repository] = selection;
+                      }
+                    },
+                    onFileAction: (command, selection) async {
+                      if (live()) await _commands.execute(command, arguments: selection);
+                    },
                     alwaysShowStaged: settings.getValue('git.alwaysShowStagedChangesResourceGroup') == true,
                     entries: _gitEntries,
                     onOpen: (entry, {required preserveFocus, required staged}) async {

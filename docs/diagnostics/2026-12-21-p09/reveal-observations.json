@@ -1,0 +1,490 @@
+{
+  "issue": 623,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOssSelection": [
+    {
+      "label": "app 😀.txt, Index Modified",
+      "actions": [
+        "Open File",
+        "Unstage Changes"
+      ],
+      "selected": "true"
+    },
+    {
+      "label": "app 😀.txt, Modified",
+      "actions": [
+        "Open File",
+        "Discard Changes",
+        "Stage Changes"
+      ],
+      "selected": "true"
+    },
+    {
+      "label": "gone.txt, Deleted",
+      "actions": [
+        "Open File",
+        "Discard Changes",
+        "Stage Changes"
+      ],
+      "selected": "true"
+    },
+    {
+      "label": "second.txt, Modified",
+      "actions": [
+        "Open File",
+        "Discard Changes",
+        "Stage Changes"
+      ],
+      "selected": "true"
+    },
+    {
+      "label": "app 😀.txt, Index Modified",
+      "actions": [
+        "Open File",
+        "Unstage Changes"
+      ],
+      "selected": "false"
+    },
+    {
+      "label": "app 😀.txt, Modified",
+      "actions": [
+        "Open File",
+        "Discard Changes",
+        "Stage Changes"
+      ],
+      "selected": "true"
+    }
+  ],
+  "resourceMenu": [
+    "Open Changes",
+    "Open File",
+    "Open File (HEAD)",
+    "",
+    "Discard Changes",
+    "Stage Changes",
+    "Add to .gitignore",
+    "",
+    "Reveal in File Explorer",
+    "Reveal in Explorer View"
+  ],
+  "codeOssBefore": {
+    "path": "root/left/same/app 😀.txt",
+    "text": "draft left 👩‍💻 é\r\n",
+    "selection": {
+      "start": {
+        "line": 0,
+        "character": 2
+      },
+      "end": {
+        "line": 0,
+        "character": 5
+      },
+      "active": {
+        "line": 0,
+        "character": 5
+      },
+      "anchor": {
+        "line": 0,
+        "character": 2
+      }
+    },
+    "groups": [
+      [
+        {
+          "path": "root/left/same/app 😀.txt",
+          "preview": false,
+          "dirty": true,
+          "active": true
+        }
+      ]
+    ]
+  },
+  "codeOssAfter": {
+    "path": "root/right/same/app 😀.txt",
+    "text": "right 👩‍💻 é\r\n",
+    "selection": {
+      "start": {
+        "line": 0,
+        "character": 0
+      },
+      "end": {
+        "line": 0,
+        "character": 0
+      },
+      "active": {
+        "line": 0,
+        "character": 0
+      },
+      "anchor": {
+        "line": 0,
+        "character": 0
+      }
+    },
+    "groups": [
+      [
+        {
+          "path": "root/left/same/app 😀.txt",
+          "preview": false,
+          "dirty": true,
+          "active": false
+        },
+        {
+          "path": "root/left/same/second.txt",
+          "preview": false,
+          "dirty": false,
+          "active": false
+        },
+        {
+          "path": "root/right/same/app 😀.txt",
+          "preview": false,
+          "dirty": false,
+          "active": true
+        }
+      ]
+    ]
+  },
+  "codeOssFocus": "monaco-list list_id_5 mouse-support last-focused element-focused selection-single",
+  "codeOssAfterOpenDiffOnClickOff": [
+    [
+      "Open Changes",
+      "Unstage Changes"
+    ],
+    [
+      "Open Changes",
+      "Discard Changes",
+      "Stage Changes"
+    ],
+    [
+      "Open Changes",
+      "Discard Changes",
+      "Stage Changes"
+    ],
+    [
+      "Open Changes",
+      "Discard Changes",
+      "Stage Changes"
+    ],
+    [
+      "Open Changes",
+      "Unstage Changes"
+    ],
+    [
+      "Open Changes",
+      "Discard Changes",
+      "Stage Changes"
+    ]
+  ],
+  "alulaReleaseWorkbench": {
+    "initial": {
+      "branch": "left",
+      "list": true,
+      "focus": null,
+      "tabs": [
+        [
+          "未命名",
+          "normal",
+          "[<'editor-tab-label-editor-1'>]"
+        ]
+      ],
+      "inline": true,
+      "explorer": false
+    },
+    "inline": {
+      "branch": "left",
+      "list": true,
+      "focus": null,
+      "tabs": [
+        [
+          "未命名",
+          "normal",
+          "[<'editor-tab-label-editor-1'>]"
+        ],
+        [
+          "app 😀.txt",
+          "normal",
+          "[<'editor-tab-label-editor-2'>]"
+        ]
+      ],
+      "inline": true,
+      "explorer": false
+    },
+    "both": {
+      "branch": "right",
+      "list": true,
+      "focus": null,
+      "tabs": [
+        [
+          "未命名",
+          "normal",
+          "[<'editor-tab-label-editor-1'>]"
+        ],
+        [
+          "app 😀.txt — left/same",
+          "normal",
+          "[<'editor-tab-label-editor-2'>]"
+        ],
+        [
+          "second.txt",
+          "normal",
+          "[<'editor-tab-label-editor-3'>]"
+        ],
+        [
+          "app 😀.txt — right/same",
+          "normal",
+          "[<'editor-tab-label-editor-4'>]"
+        ]
+      ],
+      "inline": true,
+      "explorer": false
+    },
+    "explorer": {
+      "branch": "right",
+      "list": false,
+      "focus": null,
+      "tabs": [
+        [
+          "未命名",
+          "normal",
+          "[<'editor-tab-label-editor-1'>]"
+        ],
+        [
+          "app 😀.txt — left/same",
+          "normal",
+          "[<'editor-tab-label-editor-2'>]"
+        ],
+        [
+          "second.txt",
+          "normal",
+          "[<'editor-tab-label-editor-3'>]"
+        ],
+        [
+          "app 😀.txt — right/same",
+          "normal",
+          "[<'editor-tab-label-editor-4'>]"
+        ]
+      ],
+      "inline": false,
+      "explorer": true
+    }
+  },
+  "windowsShellSelectedItemRelativeToRoot": "right/same/app 😀.txt",
+  "sha256": {
+    "rightBeforeAndAfter": [
+      "CB95474F14C4A14D0864F31471D5B88EB9385F72F19C55AB00CA3BE08B2E04AF",
+      "CB95474F14C4A14D0864F31471D5B88EB9385F72F19C55AB00CA3BE08B2E04AF"
+    ],
+    "localPng": {
+      "alula-git-reveal-initial.png": "c594daf568a48ed7c006ca861599561946ad1c11930fc3a0101291cfe4e16d33",
+      "alula-git-reveal-inline.png": "de52decdea0fee22b7e14819aadd7a970a55ce38b33158607edeef2725ea8fad",
+      "alula-git-reveal-both.png": "f75f8d3d4e12bc69415d5652e6196c565086b21c1a6ecae0214205eba8f84f66",
+      "alula-git-reveal-explorer.png": "d988d8d3af94229fbcabe5a4df66bbd43628242d751c4e5c953670506b7fc29b"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "68339173978AA34829E037E0A1E59F1923F1170B9E5B3235D48B999C2A7B0F1B",
+        "File": "app.so"
+      },
+      {
+        "Hash": "04292F80C5589893401DA2FA94E6279DCD533CE6DDA6F18C52338C9FEC485600",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "7cbf580015709081d9d311aac6d0c41ab13b173245f73086a39f63d842d10b9e"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-21 02:23:02 UTC",
+    "samples": [
+      {
+        "t": 3.5e-06,
+        "total_private": 380928,
+        "total_working_set": 2617344,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0014892,
+        "total_private": 241770496,
+        "total_working_set": 162918400,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0020944,
+        "total_private": 245088256,
+        "total_working_set": 169926656,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0030619,
+        "total_private": 245088256,
+        "total_working_set": 169930752,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0048469,
+        "total_private": 236900352,
+        "total_working_set": 169930752,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0063508,
+        "total_private": 234610688,
+        "total_working_set": 169930752,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0079332,
+        "total_private": 233553920,
+        "total_working_set": 169922560,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0084799,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0093278,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0102289,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0113257,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0120638,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0132829,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0146262,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 14.015309,
+        "total_private": 231432192,
+        "total_working_set": 169889792,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0163483,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0172882,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0183888,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 18.019156,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0201085,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0213433,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0225466,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0232731,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0242306,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0255806,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0266384,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0271891,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0283042,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0295563,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0300861,
+        "total_private": 231432192,
+        "total_working_set": 169902080,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 245088256,
+      "stable_private": 231432192,
+      "final_private": 231432192,
+      "final_working_set": 169902080
+    }
+  }
+}
