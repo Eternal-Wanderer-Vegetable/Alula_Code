@@ -1,0 +1,485 @@
+{
+  "issue": 629,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOss": {
+    "initial": {
+      "file": "multi.txt",
+      "cursor": 0,
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..bbe3d8d 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex bbe3d8d..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "stageChange": {
+      "file": "multi.txt",
+      "cursor": 24,
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..30e5dc1 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex 30e5dc1..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "stageHunk": {
+      "file": "multi.txt",
+      "cursor": 24,
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "remaining": "",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "unstageChange": {
+      "file": "multi.txt",
+      "cursor": 24,
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..30e5dc1 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex 30e5dc1..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "insert": {
+      "file": "insert.txt",
+      "cursor": 2,
+      "index": "a\ninsert 😀\nb\n",
+      "disk": "a\ninsert 😀\nb\n",
+      "cached": "diff --git a/insert.txt b/insert.txt\nindex 422c2b7..aa83ed9 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,2 +1,3 @@\n a\n+insert 😀\n b\n",
+      "remaining": "",
+      "diskSha256": "4fd2a630ac879ab7c97c44509ff764e204d7cf9c980abc77820aa5a5d7cc4426"
+    },
+    "delete": {
+      "file": "delete.txt",
+      "cursor": 1,
+      "index": "a\nd\n",
+      "disk": "a\nd\n",
+      "cached": "diff --git a/delete.txt b/delete.txt\nindex d68dd40..88c5bcc 100644\n--- a/delete.txt\n+++ b/delete.txt\n@@ -1,4 +1,2 @@\n a\n-b\n-c\n d\n",
+      "remaining": "",
+      "diskSha256": "17fd9b113e176bf5553086aacd510a6ad704c19af6fcc3ad866fd79725e68cd8"
+    },
+    "eof": {
+      "file": "eof.txt",
+      "cursor": 1,
+      "index": "one\nTWO",
+      "disk": "one\nTWO",
+      "cached": "diff --git a/eof.txt b/eof.txt\nindex 9ed40b4..530cc72 100644\n--- a/eof.txt\n+++ b/eof.txt\n@@ -1,2 +1,2 @@\n one\n-two\n\\ No newline at end of file\n+TWO\n\\ No newline at end of file\n",
+      "remaining": "",
+      "diskSha256": "b11871ddccd749592204ab24fdf302c9b4f7dbce2a98863e66f33b0762cd1321"
+    },
+    "stale": {
+      "file": "stale.txt",
+      "cursor": 0,
+      "index": "line 01\nline 02\nline 03\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nline 03\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nexternal\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/stale.txt b/stale.txt\nindex c06d75c..81490d4 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n",
+      "remaining": "diff --git a/stale.txt b/stale.txt\nindex 81490d4..4e946f2 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-first 😀\n+external\n line 14\n line 15\n line 16\n",
+      "diskSha256": "e387211f832e372dbe0275755c11ae290e89e7f2b1e718d7bcc84b2e6b4d587c"
+    }
+  },
+  "alula": {
+    "initial": {
+      "file": "multi.txt",
+      "target": null,
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..bbe3d8d 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex bbe3d8d..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "side": "worktree",
+      "blocks": [
+        {
+          "row": 8,
+          "original": 13,
+          "modified": 13
+        },
+        {
+          "row": 17,
+          "original": 24,
+          "modified": 24
+        }
+      ],
+      "patch": "diff --git a/multi.txt b/multi.txt\nindex bbe3d8d..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "stageChange": {
+      "file": "multi.txt",
+      "target": {
+        "command": "git.stageChange",
+        "row": 17,
+        "original": 24,
+        "modified": 24
+      },
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..30e5dc1 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex 30e5dc1..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n",
+      "side": "worktree",
+      "blocks": [
+        {
+          "row": 8,
+          "original": 13,
+          "modified": 13
+        }
+      ],
+      "patch": "diff --git a/multi.txt b/multi.txt\nindex 30e5dc1..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "stageHunk": {
+      "file": "multi.txt",
+      "target": {
+        "command": "git.diff.stageHunk",
+        "row": 8,
+        "original": 13,
+        "modified": 13
+      },
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "remaining": "",
+      "side": "worktree",
+      "blocks": [],
+      "patch": "",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "beforeUnstage": {
+      "file": "multi.txt",
+      "target": null,
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "remaining": "",
+      "side": "cached",
+      "blocks": [
+        {
+          "row": 7,
+          "original": 3,
+          "modified": 3
+        },
+        {
+          "row": 16,
+          "original": 13,
+          "modified": 13
+        },
+        {
+          "row": 25,
+          "original": 24,
+          "modified": 24
+        }
+      ],
+      "patch": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "unstageChange": {
+      "file": "multi.txt",
+      "target": {
+        "command": "git.unstageChange",
+        "row": 16,
+        "original": 13,
+        "modified": 13
+      },
+      "index": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nindex\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nfirst 😀\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nsecond\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..30e5dc1 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "remaining": "diff --git a/multi.txt b/multi.txt\nindex 30e5dc1..312e3c7 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+first 😀\n line 14\n line 15\n line 16\n",
+      "side": "cached",
+      "blocks": [
+        {
+          "row": 7,
+          "original": 3,
+          "modified": 3
+        },
+        {
+          "row": 16,
+          "original": 24,
+          "modified": 24
+        }
+      ],
+      "patch": "diff --git a/multi.txt b/multi.txt\nindex c06d75c..30e5dc1 100644\n--- a/multi.txt\n+++ b/multi.txt\n@@ -1,6 +1,6 @@\n line 01\n line 02\n-line 03\n+index\n line 04\n line 05\n line 06\n@@ -21,7 +21,7 @@ line 20\n line 21\n line 22\n line 23\n-line 24\n+second\n line 25\n line 26\n line 27\n",
+      "diskSha256": "3f860e7c7a927e7680f416475b0a3d13863631834906a8c764735ef00ef79936"
+    },
+    "insert": {
+      "file": "insert.txt",
+      "target": {
+        "command": "git.stageChange",
+        "row": 6,
+        "original": null,
+        "modified": 2
+      },
+      "index": "a\ninsert 😀\nb\n",
+      "disk": "a\ninsert 😀\nb\n",
+      "cached": "diff --git a/insert.txt b/insert.txt\nindex 422c2b7..aa83ed9 100644\n--- a/insert.txt\n+++ b/insert.txt\n@@ -1,2 +1,3 @@\n a\n+insert 😀\n b\n",
+      "remaining": "",
+      "side": "worktree",
+      "blocks": [],
+      "patch": "",
+      "diskSha256": "4fd2a630ac879ab7c97c44509ff764e204d7cf9c980abc77820aa5a5d7cc4426"
+    },
+    "delete": {
+      "file": "delete.txt",
+      "target": {
+        "command": "git.stageChange",
+        "row": 6,
+        "original": 2,
+        "modified": null
+      },
+      "index": "a\nd\n",
+      "disk": "a\nd\n",
+      "cached": "diff --git a/delete.txt b/delete.txt\nindex d68dd40..88c5bcc 100644\n--- a/delete.txt\n+++ b/delete.txt\n@@ -1,4 +1,2 @@\n a\n-b\n-c\n d\n",
+      "remaining": "",
+      "side": "worktree",
+      "blocks": [],
+      "patch": "",
+      "diskSha256": "17fd9b113e176bf5553086aacd510a6ad704c19af6fcc3ad866fd79725e68cd8"
+    },
+    "eof": {
+      "file": "eof.txt",
+      "target": {
+        "command": "git.stageChange",
+        "row": 6,
+        "original": 2,
+        "modified": 2
+      },
+      "index": "one\nTWO",
+      "disk": "one\nTWO",
+      "cached": "diff --git a/eof.txt b/eof.txt\nindex 9ed40b4..530cc72 100644\n--- a/eof.txt\n+++ b/eof.txt\n@@ -1,2 +1,2 @@\n one\n-two\n\\ No newline at end of file\n+TWO\n\\ No newline at end of file\n",
+      "remaining": "",
+      "side": "worktree",
+      "blocks": [],
+      "patch": "",
+      "diskSha256": "b11871ddccd749592204ab24fdf302c9b4f7dbce2a98863e66f33b0762cd1321"
+    },
+    "stale": {
+      "file": "stale.txt",
+      "target": {
+        "command": "git.diff.stageHunk",
+        "row": 8,
+        "original": 13,
+        "modified": 13
+      },
+      "index": "line 01\nline 02\nline 03\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "disk": "line 01\nline 02\nline 03\nline 04\nline 05\nline 06\nline 07\nline 08\nline 09\nline 10\nline 11\nline 12\nexternal\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\n",
+      "cached": "",
+      "remaining": "diff --git a/stale.txt b/stale.txt\nindex c06d75c..4e946f2 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+external\n line 14\n line 15\n line 16\n",
+      "side": "worktree",
+      "blocks": [
+        {
+          "row": 8,
+          "original": 13,
+          "modified": 13
+        }
+      ],
+      "patch": "diff --git a/stale.txt b/stale.txt\nindex c06d75c..4e946f2 100644\n--- a/stale.txt\n+++ b/stale.txt\n@@ -10,7 +10,7 @@ line 09\n line 10\n line 11\n line 12\n-line 13\n+external\n line 14\n line 15\n line 16\n",
+      "diskSha256": "e387211f832e372dbe0275755c11ae290e89e7f2b1e718d7bcc84b2e6b4d587c"
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-hunk-checked",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 32548,
+    "platform": "windows",
+    "captured_at": "2026-12-21 12:22:31 UTC",
+    "samples": [
+      {
+        "t": 3.3e-06,
+        "total_private": 389120,
+        "total_working_set": 2584576,
+        "n_processes": 1
+      },
+      {
+        "t": 1.001489,
+        "total_private": 242737152,
+        "total_working_set": 162590720,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023067,
+        "total_private": 245166080,
+        "total_working_set": 164958208,
+        "n_processes": 1
+      },
+      {
+        "t": 3.003413,
+        "total_private": 245166080,
+        "total_working_set": 165158912,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0043639,
+        "total_private": 237154304,
+        "total_working_set": 167849984,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0052479,
+        "total_private": 237682688,
+        "total_working_set": 168009728,
+        "n_processes": 1
+      },
+      {
+        "t": 6.006477,
+        "total_private": 234512384,
+        "total_working_set": 168034304,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0072887,
+        "total_private": 233480192,
+        "total_working_set": 168099840,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0080504,
+        "total_private": 233480192,
+        "total_working_set": 168165376,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0095231,
+        "total_private": 233480192,
+        "total_working_set": 168230912,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0102194,
+        "total_private": 233480192,
+        "total_working_set": 168296448,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0112399,
+        "total_private": 233480192,
+        "total_working_set": 168296448,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0125308,
+        "total_private": 234004480,
+        "total_working_set": 168493056,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0134243,
+        "total_private": 234004480,
+        "total_working_set": 168558592,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0140898,
+        "total_private": 234004480,
+        "total_working_set": 168689664,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0156159,
+        "total_private": 234004480,
+        "total_working_set": 168820736,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0292076,
+        "total_private": 234004480,
+        "total_working_set": 168886272,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0454709,
+        "total_private": 234528768,
+        "total_working_set": 168939520,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0464686,
+        "total_private": 234528768,
+        "total_working_set": 169082880,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0524323,
+        "total_private": 234528768,
+        "total_working_set": 169148416,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0533187,
+        "total_private": 234528768,
+        "total_working_set": 169213952,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0631901,
+        "total_private": 234528768,
+        "total_working_set": 169279488,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0763822,
+        "total_private": 234528768,
+        "total_working_set": 169279488,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0862414,
+        "total_private": 234528768,
+        "total_working_set": 169279488,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0909074,
+        "total_private": 234528768,
+        "total_working_set": 169279488,
+        "n_processes": 1
+      },
+      {
+        "t": 25.1024586,
+        "total_private": 234528768,
+        "total_working_set": 169345024,
+        "n_processes": 1
+      },
+      {
+        "t": 26.1093598,
+        "total_private": 234528768,
+        "total_working_set": 169345024,
+        "n_processes": 1
+      },
+      {
+        "t": 27.1116702,
+        "total_private": 234528768,
+        "total_working_set": 169410560,
+        "n_processes": 1
+      },
+      {
+        "t": 28.1159664,
+        "total_private": 235053056,
+        "total_working_set": 169467904,
+        "n_processes": 1
+      },
+      {
+        "t": 29.116659,
+        "total_private": 235053056,
+        "total_working_set": 169607168,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 32548,
+        "ppid": 6980,
+        "name": "alula_app.exe",
+        "working_set": 169725952,
+        "private": 235012096,
+        "peak_private": 247820288,
+        "pss": 235012096
+      }
+    ],
+    "summary": {
+      "peak_private": 245166080,
+      "stable_private": 234528768,
+      "final_private": 235053056,
+      "final_working_set": 169607168
+    }
+  }
+}

@@ -116,6 +116,7 @@ import '../git/git_actions.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_index_batch.dart';
+import '../git/git_hunk.dart';
 import '../git/git_resource.dart';
 import '../git/git_diff_commands.dart';
 import '../git/git_diff_navigation.dart';
@@ -2949,6 +2950,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('git.closeAllUnmodifiedEditors', 'Git', '关闭所有未修改的编辑器',
         _closeGitUnmodifiedEditors,
         when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
+    for (final command in gitHunkCommands.entries) {
+      reg(command.key, 'Git', command.value, () => _runGitHunkAction(command.key),
+          runWithArguments: (argument) => _runGitHunkAction(command.key, argument),
+          when: 'gitRepositoryAvailable && gitDiffNavigationAvailable',
+          showInPalette: command.key == 'git.diff.stageHunk');
+    }
     for (final command in gitIndexCommands.entries) {
       reg(command.key, 'Git', command.value, () => _runGitIndexAction(command.key),
           runWithArguments: (argument) => _runGitIndexAction(command.key, argument),
@@ -47128,6 +47135,51 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   int _gitBatchRevision = 0;
 
+  Future<void> _runGitHunkAction(String command, [Object? argument]) async {
+    final git = _git;
+    final snapshot = _gitSnapshot;
+    final item = _gitChanges.active;
+    if (git == null || snapshot == null || git.root != snapshot.root ||
+        item == null || !canApplyGitHunk(item) ||
+        item.source.staged != (command == 'git.unstageChange')) {
+      return;
+    }
+    final row = switch (argument) {
+      GitHunkTarget target when identical(target.preview, item) => target.sourceRow,
+      null => _gitDiffNavigation.currentChangeRow,
+      _ => null,
+    };
+    if (row == null) return;
+    bool owner() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        identical(git, _git) && _gitReady && _gitSelection.active == git.root;
+    bool current() {
+      if (!owner() || !identical(snapshot, _gitSnapshot) ||
+          !identical(item, _gitChanges.active)) {
+        return false;
+      }
+      if (item.source.staged) return true;
+      final doc = _findOpenDocumentByPath(item.right.uri.toFilePath());
+      return doc == null || !doc.isDirty && !doc.doc.isDirty &&
+          (item.documentVersion == null || item.documentVersion == doc.doc.version) &&
+          _viewsOf(doc).every((v) => !v.inputWindow.hasComposition &&
+              v.inputWindow.pendingCount == 0 && v.inputWindow.pendingText == null);
+    }
+    if (!owner() || !_gitWrites.add(git.root)) return;
+    try {
+      await applyGitHunk(git, (preview: item, sourceRow: row),
+          head: snapshot.head, similarityThreshold: _gitSimilarity(git.root),
+          current: current);
+      if (owner()) {
+        _closeGitDiffEditors(operation: true, staged: item.source.staged, paths: {item.path});
+      }
+    } catch (error) {
+      if (owner()) _notifyGitOperationFailure(git, gitHunkCommands[command]!, error);
+    } finally {
+      _gitWrites.remove(git.root);
+      if (owner()) await _refreshGit();
+    }
+  }
+
   Future<void> _runGitIndexAction(String command, [Object? argument]) async {
     final git = _git;
     final before = _gitSnapshot;
@@ -60199,6 +60251,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         deck: _gitChanges,
         navigation: _gitDiffNavigation,
         onAvailability: _onGitDiffNavigationAvailabilityChanged,
+        onHunk: canApplyGitHunk(item) ? (row) => unawaited(_runGitHunkAction(
+            item.source.staged ? 'git.unstageChange' : 'git.stageChange',
+            (preview: item, sourceRow: row))) : null,
         openWorkingFile: () => unawaited(_openGitChangeSide(item)),
         onSelect: (chosen) {
           final latest = _gitChanges.find(chosen.source);

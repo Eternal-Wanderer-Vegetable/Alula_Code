@@ -17,6 +17,7 @@ class GitChangeEditor extends StatelessWidget {
     required this.onSelect,
     required this.onClose,
     required this.openWorkingFile,
+    this.onHunk,
   });
 
   final GitChangeDeck deck;
@@ -26,6 +27,7 @@ class GitChangeEditor extends StatelessWidget {
   final ValueChanged<GitChangePreview> onSelect;
   final VoidCallback onClose;
   final VoidCallback openWorkingFile;
+  final ValueChanged<int>? onHunk;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +120,8 @@ class GitChangeEditor extends StatelessWidget {
                       ? const Center(child: Text('没有文本差异'))
                       : GitDiffPatchView(
                           patch: preview.patch!,
+                          onHunk: onHunk,
+                          unstage: preview.source.staged,
                           navigationController: navigation,
                           onNavigationAvailabilityChanged: onAvailability)),
     ]);

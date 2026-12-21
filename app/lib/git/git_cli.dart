@@ -181,6 +181,7 @@ class GitCli {
     String? retryStamp,
     int? allowedExitCode,
     bool binaryOutput = false,
+    bool Function()? current,
   }) async {
     final op = output?.begin(root, args);
     try {
@@ -192,6 +193,7 @@ class GitCli {
           !installation.optionalLocks) {
         args = args.sublist(1);
       }
+      if (current != null && !current()) throw GitError('差异已变化，请重新选择。');
       final customRunner = runner;
       if (customRunner != null && retryStamp != null) {
         throw const GitRunFailure('writeChanged');
@@ -238,7 +240,7 @@ class GitCli {
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: const {'commit', 'reset', 'add'}.contains(verb)
+            seconds: const {'commit', 'reset', 'add', 'apply'}.contains(verb)
                 ? 120
                 : 15));
     operation?.complete(result.exitCode,
@@ -477,6 +479,30 @@ class GitCli {
       }
     }
     return paths;
+  }
+
+  /// Keep patch bytes out of command lines, diagnostics and the worktree.
+  Future<void> applyHunk(String patch,
+      {required bool reverse,
+      required Future<bool> Function() verify,
+      required bool Function() current}) async {
+    final dir = await Directory.systemTemp.createTemp('alula-hunk-');
+    final file = File(p.join(dir.path, 'change.patch'));
+    try {
+      await file.writeAsString(patch, flush: true);
+      if (!await verify()) throw GitError('差异上下文已变化，请刷新后重新选择。');
+      await _git([
+        'apply',
+        '--cached',
+        '--whitespace=nowarn',
+        if (reverse) '--reverse',
+        '--',
+        file.absolute.path
+      ], current: current);
+    } finally {
+      if (await file.exists()) await file.delete();
+      await dir.delete();
+    }
   }
 
   /// 暂存文件（paths 为相对仓库根路径）。

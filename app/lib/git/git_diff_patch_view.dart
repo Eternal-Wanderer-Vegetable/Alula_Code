@@ -29,10 +29,14 @@ class GitDiffPatchView extends StatefulWidget {
     required this.patch,
     this.navigationController,
     this.onNavigationAvailabilityChanged,
+    this.onHunk,
+    this.unstage = false,
     super.key,
   });
 
   final String patch;
+  final ValueChanged<int>? onHunk;
+  final bool unstage;
   final GitDiffPatchNavigationController? navigationController;
   final ValueChanged<bool>? onNavigationAvailabilityChanged;
 
@@ -56,6 +60,8 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
   final Map<int, _GitDiffMovedBlockLineMarker> _originalMovedLineMarkers = {};
   final Map<int, _GitDiffMovedBlockLineMarker> _modifiedMovedLineMarkers = {};
   int _currentChangeIndex = -1;
+  final _inlineTargets = <int, int>{};
+  final _alignedTargets = <int, int>{};
   bool? _reportedNavigationAvailability;
   final ScrollController _inlineScrollController = ScrollController();
   final ScrollController _sideBySideScrollController = ScrollController();
@@ -107,6 +113,9 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
     widget.navigationController?.attach(
       owner: _navigationOwner,
       navigateToChange: _navigateToChange,
+      currentRow: () => _currentChangeIndex < 0
+          ? null
+          : _projection.changes[_currentChangeIndex].firstRowIndex,
       canNavigate: _projection.changes.isNotEmpty,
     );
   }
@@ -132,6 +141,12 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
     _result = parseGitDiffPatch(widget.patch);
     _projection = projectGitDiffPatchIgnoringTrimWhitespace(_result);
     _currentChangeIndex = -1;
+    _inlineTargets.clear();
+    _alignedTargets.clear();
+    for (final change in _projection.changes) {
+      _inlineTargets[change.firstRowIndex] = change.firstRowIndex;
+      _alignedTargets[change.sideBySideRowIndex] = change.firstRowIndex;
+    }
     _foldUnchangedRegions = false;
     _revealedUnchangedLinesByRegion.clear();
     _unchangedRegionsProjection = null;
@@ -483,6 +498,33 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
     );
   }
 
+  Widget _gitHunkButton(int? sourceRow, Widget child) {
+    final action = widget.onHunk;
+    if (action == null) return child;
+    // Material themes have different minimum tap targets. Give every
+    // source row the same gutter, independent of the button's theme.
+    return Row(children: [
+      SizedBox(
+          width: 24,
+          height: _diffRowHeight,
+          child: sourceRow == null
+              ? null
+              : IconButton(
+                  key: ValueKey('git-hunk-$sourceRow'),
+                  tooltip: widget.unstage ? '取消暂存更改块' : '暂存更改块',
+                  padding: EdgeInsets.zero,
+                  style: IconButton.styleFrom(
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon:
+                      Icon(widget.unstage ? Icons.remove : Icons.add, size: 16),
+                  onPressed: () => action(sourceRow),
+                )),
+      Expanded(child: child),
+    ]);
+  }
+
   Widget _buildInlineList() {
     final folded =
         _foldUnchangedRegions && _unchangedRegionsProjection?.canRender == true
@@ -507,11 +549,13 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
         final isCurrentChangeTarget = _currentChangeIndex >= 0 &&
             _inlineRowForChange(_projection.changes[_currentChangeIndex]) ==
                 index;
-        return _GitDiffPatchRow(
-          line: line,
-          wordChanges: row.wordChanges,
-          isCurrentChangeTarget: isCurrentChangeTarget,
-        );
+        return _gitHunkButton(
+            _inlineTargets[line.rowIndex],
+            _GitDiffPatchRow(
+              line: line,
+              wordChanges: row.wordChanges,
+              isCurrentChangeTarget: isCurrentChangeTarget,
+            ));
       },
     );
   }
@@ -560,10 +604,12 @@ class _GitDiffPatchViewState extends State<GitDiffPatchView> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemExtent: _diffRowHeight,
       itemCount: rows.length,
-      itemBuilder: (context, index) => _buildSideBySideRow(
-        rows[index],
-        isCurrentChangeTarget: index == currentRowIndex,
-      ),
+      itemBuilder: (context, index) => _gitHunkButton(
+          _alignedTargets[index],
+          _buildSideBySideRow(
+            rows[index],
+            isCurrentChangeTarget: index == currentRowIndex,
+          )),
     );
     final movedBlocks = _movedBlocksProjection?.blocks ?? const [];
     return Stack(
