@@ -53,6 +53,8 @@ class GitChangesList extends StatefulWidget {
     this.onCollapseAll,
     this.onFileAction,
     this.onFileSelection,
+    this.onIndexAction,
+    this.batchRevision = 0,
     this.showInlineOpen = true,
     this.openDiffOnClick = true,
     required this.onOpen,
@@ -62,6 +64,8 @@ class GitChangesList extends StatefulWidget {
 
   final Future<void> Function(String, GitFileSelection)? onFileAction;
   final ValueChanged<GitFileSelection?>? onFileSelection;
+  final Future<void> Function(String, GitFileSelection?)? onIndexAction;
+  final int batchRevision;
   final bool showInlineOpen;
   final bool openDiffOnClick;
 
@@ -261,7 +265,13 @@ class _GitChangesListState extends State<GitChangesList> {
     }
     _anchor = retained(_anchor);
     if (!_layout.positions.containsKey(_anchor)) _anchor = null;
-    final selected = _selected.map(retained).whereType<_GitIdentity>().toSet();
+    // On a bulk write keep the surviving resource identities only. A new
+    // index row must not inherit the selection of the old worktree row.
+    final batch = oldWidget.batchRevision != widget.batchRevision;
+    final selected = _selected
+        .map((id) => batch && retained(id) != id ? null : retained(id))
+        .whereType<_GitIdentity>()
+        .toSet();
     _selected
       ..clear()
       ..addAll(selected);
@@ -353,10 +363,14 @@ class _GitChangesListState extends State<GitChangesList> {
       final runStart = anchorIndex < 0 ? index : anchorIndex;
       var runLow = runStart;
       var runHigh = runStart;
-      while (runLow > 0 && _selected.contains(_identity(rows[runLow - 1]))) {
+      // Resource headers break a contiguous run in the reference tree.
+      while (runLow > 0 &&
+          rows[runLow - 1].group == rows[runLow].group &&
+          _selected.contains(_identity(rows[runLow - 1]))) {
         runLow--;
       }
       while (runHigh + 1 < rows.length &&
+          rows[runHigh + 1].group == rows[runHigh].group &&
           _selected.contains(_identity(rows[runHigh + 1]))) {
         runHigh++;
       }
@@ -489,6 +503,8 @@ class _GitChangesListState extends State<GitChangesList> {
     final entry = row.entry;
     final origin = entry.origPath;
     var targetInvalidated = false;
+    final selection = widget.onIndexAction == null ? null : _selection(row);
+    final multiple = selection != null && selection.targets.length > 1;
     final repository = widget.repository;
     final presentation = (widget.tree, widget.sort, widget.compact);
     void invalidateTargetOnRefresh() {
@@ -545,16 +561,16 @@ class _GitChangesListState extends State<GitChangesList> {
                 child: Text('在资源管理器中显示')),
           ],
           if (row.staged)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'unstage',
-              key: ValueKey('scm-context-unstage'),
-              child: Text('取消暂存此文件'),
+              key: const ValueKey('scm-context-unstage'),
+              child: Text(multiple ? '取消暂存所选更改' : '取消暂存此文件'),
             )
           else if (!entry.isIgnored)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'stage',
-              key: ValueKey('scm-context-stage'),
-              child: Text('暂存此文件'),
+              key: const ValueKey('scm-context-stage'),
+              child: Text(multiple ? '暂存所选更改' : '暂存此文件'),
             ),
         ],
       );
@@ -580,12 +596,9 @@ class _GitChangesListState extends State<GitChangesList> {
         } else {
           await _fileAction(selected, target);
         }
-      } else if (selected == 'stage' && !target.staged) {
+      } else if (selected == (target.staged ? 'unstage' : 'stage')) {
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
-        await widget.onStage(target.entry.path);
-      } else if (selected == 'unstage' && target.staged) {
-        _openMenuInvalidators.remove(invalidateTargetOnRefresh);
-        await widget.onUnstage(target.entry.path);
+        await _runAction(target, selection);
       }
     } finally {
       _openMenuInvalidators.remove(invalidateTargetOnRefresh);
@@ -766,12 +779,17 @@ class _GitChangesListState extends State<GitChangesList> {
     return KeyEventResult.handled;
   }
 
-  Future<void> _runAction(_GitRow row) async {
+  Future<void> _runAction(_GitRow row, [GitFileSelection? selection]) async {
     final index = _layout.positions[row.id];
     if (!mounted || index == null || _layout.items[index] != row) {
       return;
     }
-    if (row.staged) {
+    final run = widget.onIndexAction;
+    if (run != null) {
+      _select(row, focusList: true, updateAnchor: false);
+      await run(row.staged ? 'git.unstage' : 'git.stage',
+          selection ?? _selection(row));
+    } else if (row.staged) {
       await widget.onUnstage(row.entry.path);
     } else {
       await widget.onStage(row.entry.path);
@@ -932,6 +950,26 @@ class _GitChangesListState extends State<GitChangesList> {
     );
   }
 
+  Future<void> _groupMenu(Offset point, String command, String label) async {
+    final run = widget.onIndexAction;
+    if (run == null) return;
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
+    final local = overlay.globalToLocal(point);
+    final chosen = await showMenu<bool>(
+        context: context,
+        position: RelativeRect.fromRect(
+            local & Size.zero, Offset.zero & overlay.size),
+        items: [
+          PopupMenuItem(
+              key: ValueKey('scm-group-$command'),
+              value: true,
+              child: Text(label))
+        ]);
+    // The captured callback checks its original root and view revision.
+    if (mounted && chosen == true) await run(command, null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final layout = _layout;
@@ -965,7 +1003,27 @@ class _GitChangesListState extends State<GitChangesList> {
             final header = layout.headers[index];
             if (header != null) {
               final group = header.group;
+              final (command, label) = switch (group) {
+                GitChangeGroup.merge => ('git.stageAllMerge', '暂存所有已解决的冲突'),
+                GitChangeGroup.staged => ('git.unstageAll', '取消暂存所有更改'),
+                GitChangeGroup.untracked => (
+                    'git.stageAllUntracked',
+                    '暂存所有未跟踪的更改'
+                  ),
+                GitChangeGroup.workingTree
+                    when widget.untracked == GitUntrackedMode.mixed =>
+                  ('git.stageAll', '暂存所有更改'),
+                GitChangeGroup.workingTree => (
+                    'git.stageAllTracked',
+                    '暂存所有已跟踪的更改'
+                  ),
+              };
+              final run = header.count == 0 ? null : widget.onIndexAction;
               return InkWell(
+                  onSecondaryTapDown: run == null
+                      ? null
+                      : (details) => unawaited(
+                          _groupMenu(details.globalPosition, command, label)),
                   key: ValueKey('git-group-${group.headerKey}'),
                   onTap: () => _toggle(GitChangeView.key(group), header: group),
                   child: Padding(
@@ -985,6 +1043,20 @@ class _GitChangesListState extends State<GitChangesList> {
                                   color: Colors.grey.shade400,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold))),
+                      if (run != null)
+                        IconButton(
+                          key: ValueKey('scm-inline-$command'),
+                          tooltip: label,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                              width: 24, height: 24),
+                          icon: Icon(
+                              group == GitChangeGroup.staged
+                                  ? Icons.remove
+                                  : Icons.add,
+                              size: 15),
+                          onPressed: () => unawaited(run(command, null)),
+                        ),
                       if (widget.tree &&
                           widget.onCollapseAll != null &&
                           header.count > 0)

@@ -1,0 +1,612 @@
+{
+  "issue": 625,
+  "platform": "Windows x64",
+  "git": "git version 2.56.0.windows.3",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOssVersion": "1.145.0",
+  "codeOss": {
+    "unselected": {
+      "index": "100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "xy": "MM a.txt\u0000 M b.txt\u0000 M c.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [
+        "a.txt, Index Modified",
+        "a.txt, Modified",
+        "b.txt, Modified"
+      ],
+      "selectedAfterAction": [
+        "a.txt, Index Modified",
+        "a.txt, Modified",
+        "b.txt, Modified"
+      ],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Changes",
+          "Stage All Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "selection": {
+      "index": "100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "xy": "MM a.txt\u0000 M b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [
+        "a.txt, Index Modified",
+        "a.txt, Modified",
+        "b.txt, Modified"
+      ],
+      "selectedAfterAction": [
+        "a.txt, Index Modified"
+      ],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Changes",
+          "Stage All Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "unstage": {
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [
+        "a.txt, Index Modified",
+        "b.txt, Index Modified"
+      ],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Changes",
+          "Stage All Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "tracked": {
+      "index": "100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "xy": " M a.txt\u0000 M b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Tracked Changes",
+          "Stage All Tracked Changes"
+        ],
+        "Untracked Changes": [
+          "Open Untracked Changes",
+          "Discard All Untracked Changes",
+          "Stage All Untracked Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "untracked": {
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Tracked Changes",
+          "Stage All Tracked Changes"
+        ],
+        "Untracked Changes": [
+          "Open Untracked Changes",
+          "Discard All Untracked Changes",
+          "Stage All Untracked Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "allIndex": {
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000100644 b7d5d316b4791cec1eab454d51a88401b9d7c005 0\td.txt\u0000",
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000A  d.txt\u0000",
+      "selectedBeforeAction": [],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Tracked Changes",
+          "Stage All Tracked Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "allMixed": {
+      "index": "100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "xy": " M a.txt\u0000 M b.txt\u0000 M c.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Changes": [
+          "Open Changes",
+          "Discard All Changes",
+          "Stage All Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "beforeMerge": {
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000100644 b7d5d316b4791cec1eab454d51a88401b9d7c005 0\td.txt\u0000",
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000A  d.txt\u0000",
+      "selectedBeforeAction": [],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Changes",
+          "Stage All Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "merge": {
+      "index": "100644 a5f21290d2284f12c6e3fcbff036e8133c794938 1\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 2\ta.txt\u0000100644 49e265afd115a48df178397bdac763b9e5a5895c 3\ta.txt\u0000100644 a86904275e2f2bcd33685a1e76685ca817d33763 1\tb.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 2\tb.txt\u0000100644 49e265afd115a48df178397bdac763b9e5a5895c 3\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "xy": "UU a.txt\u0000UU b.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Merge Changes": [
+          "Stage All Merge Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Changes",
+          "Stage All Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    },
+    "end": {
+      "index": "100644 4a5370ae18398de9c678ccfccff219a539ea56f1 0\ta.txt\u0000100644 43377b650153dceb70b8f9268dc1398041aff6e3 0\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "xy": "M  a.txt\u0000M  b.txt\u0000?? d.txt\u0000",
+      "selectedBeforeAction": [],
+      "selectedAfterAction": [],
+      "groupActions": {
+        "Staged Changes": [
+          "Open Staged Changes",
+          "Unstage All Changes"
+        ],
+        "Changes": [
+          "Open Changes",
+          "Discard All Changes",
+          "Stage All Changes"
+        ],
+        "ours, fixture": [
+          "Open Changes"
+        ],
+        "base, fixture": [
+          "Open Changes"
+        ]
+      }
+    }
+  },
+  "alulaReleaseWorkbench": {
+    "unselected": {
+      "xy": "MM a.txt\u0000 M b.txt\u0000 M c.txt\u0000?? d.txt\u0000",
+      "index": "100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "selected": [
+        "[<'git-s-a.txt'>]",
+        "[<'git-w-a.txt'>]",
+        "[<'git-w-b.txt'>]"
+      ],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "selection": {
+      "xy": "MM a.txt\u0000 M b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "index": "100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "selected": [
+        "[<'git-s-a.txt'>]",
+        "[<'git-w-a.txt'>]",
+        "[<'git-w-b.txt'>]"
+      ],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "unstage": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "selected": [
+        "[<'git-s-a.txt'>]"
+      ],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "tracked": {
+      "xy": " M a.txt\u0000 M b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "index": "100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "selected": [],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "untracked": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000?? d.txt\u0000",
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000",
+      "selected": [],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "allIndex": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000A  d.txt\u0000",
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000100644 b7d5d316b4791cec1eab454d51a88401b9d7c005 0\td.txt\u0000",
+      "selected": [],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]"
+      ],
+      "failed": []
+    },
+    "allMixed": {
+      "xy": " M a.txt\u0000 M b.txt\u0000 M c.txt\u0000?? d.txt\u0000",
+      "index": "100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "selected": [],
+      "buttons": [
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "beforeMerge": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000M  c.txt\u0000A  d.txt\u0000",
+      "index": "100644 48410ad8acef967bc5587389a6e40f99b3e1d1f2 0\ta.txt\u0000100644 9061153529c676974619596e8a2506a63095971f 0\tb.txt\u0000100644 070d67474ae82227f80cae0b7e440d00d7fff0bb 0\tc.txt\u0000100644 b7d5d316b4791cec1eab454d51a88401b9d7c005 0\td.txt\u0000",
+      "selected": [],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]"
+      ],
+      "failed": []
+    },
+    "merge": {
+      "xy": "UU a.txt\u0000UU b.txt\u0000?? d.txt\u0000",
+      "index": "100644 a5f21290d2284f12c6e3fcbff036e8133c794938 1\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 2\ta.txt\u0000100644 49e265afd115a48df178397bdac763b9e5a5895c 3\ta.txt\u0000100644 a86904275e2f2bcd33685a1e76685ca817d33763 1\tb.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 2\tb.txt\u0000100644 49e265afd115a48df178397bdac763b9e5a5895c 3\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "selected": [],
+      "buttons": [
+        "[<'scm-inline-git.stageAllMerge'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "end": {
+      "xy": "M  a.txt\u0000M  b.txt\u0000?? d.txt\u0000",
+      "index": "100644 4a5370ae18398de9c678ccfccff219a539ea56f1 0\ta.txt\u0000100644 43377b650153dceb70b8f9268dc1398041aff6e3 0\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "selected": [],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": []
+    },
+    "partial": {
+      "xy": "M  a.txt\u0000 D b.txt\u0000?? d.txt\u0000",
+      "index": "100644 4a5370ae18398de9c678ccfccff219a539ea56f1 0\ta.txt\u0000100644 5ceb74c33e20b6403147273f8a3ed7adaea55900 0\tb.txt\u0000100644 50d8c5e074d4a69ab52fd2ede1584aff13d83073 0\tc.txt\u0000",
+      "selected": [
+        "[<'git-w-b.txt'>]"
+      ],
+      "buttons": [
+        "[<'scm-inline-git.unstageAll'>]",
+        "[<'scm-inline-git.stageAll'>]"
+      ],
+      "failed": [
+        "[<'git-batch-retry-b.txt'>]"
+      ]
+    }
+  },
+  "samePorcelainAndStageEntries": [
+    "unselected",
+    "selection",
+    "unstage",
+    "tracked",
+    "untracked",
+    "allIndex",
+    "allMixed",
+    "beforeMerge",
+    "merge",
+    "end"
+  ],
+  "sha256": {
+    "dBeforeAndAfter": [
+      "FE9520752FCEA6FEEE67B466B3FB248B5E5C37F2006D4D7AB3D4F3D6C2677737",
+      "FE9520752FCEA6FEEE67B466B3FB248B5E5C37F2006D4D7AB3D4F3D6C2677737"
+    ],
+    "localPng": {
+      "alula-git-batch-unselected.png": "bd31200696a777342adad27180a4d9e120f95cdf560f6e326c21b88910033d12",
+      "alula-git-batch-unstage.png": "87e03249c3a93f225f6999bb05d2f78efc8c2db67d604f6c614e5a520f40c72c",
+      "alula-git-batch-merge.png": "e64d0eacb7a54cd7ac0f2a83e458e0f52c5dc709b1dba67c26848cda50302933",
+      "alula-git-batch-partial.png": "76517d5b00a7caad4e8d18c6e259563358e0c01bb165ac1d1cc0c1c3857d5c3f"
+    },
+    "normalBuildAndCore": [
+      {
+        "Hash": "2E319790D82B35CD5E5779AFAA51DB81F141FEBBE1B1133E55B4A90C0BF820DE",
+        "File": "app.so"
+      },
+      {
+        "Hash": "EBD32192E17CA59D4F2AA2453886A36BEB60B03A22E80EC17B228294C5169F0C",
+        "File": "alula_core.dll"
+      }
+    ],
+    "workbenchEvidenceAppSo": "9949231d79cb447f99c6cdab70666306a86095a399078bad2e3e08754a0156da"
+  },
+  "normalReleaseEmptyWindow": {
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "captured_at": "2026-12-21 05:00:21 UTC",
+    "samples": [
+      {
+        "t": 3.2e-06,
+        "total_private": 667648,
+        "total_working_set": 4440064,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0012541,
+        "total_private": 237142016,
+        "total_working_set": 161705984,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0020511,
+        "total_private": 237928448,
+        "total_working_set": 162414592,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0035235,
+        "total_private": 237928448,
+        "total_working_set": 162414592,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0043787,
+        "total_private": 226320384,
+        "total_working_set": 162414592,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0052058,
+        "total_private": 226320384,
+        "total_working_set": 162414592,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0064807,
+        "total_private": 222089216,
+        "total_working_set": 162361344,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0074977,
+        "total_private": 222089216,
+        "total_working_set": 162361344,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0084958,
+        "total_private": 222089216,
+        "total_working_set": 162361344,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094254,
+        "total_private": 222089216,
+        "total_working_set": 162361344,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0100888,
+        "total_private": 222089216,
+        "total_working_set": 162361344,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0115089,
+        "total_private": 222613504,
+        "total_working_set": 162365440,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0122384,
+        "total_private": 222613504,
+        "total_working_set": 162365440,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0134514,
+        "total_private": 222613504,
+        "total_working_set": 162377728,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0141416,
+        "total_private": 222613504,
+        "total_working_set": 162385920,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0150486,
+        "total_private": 222613504,
+        "total_working_set": 162385920,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0164981,
+        "total_private": 222613504,
+        "total_working_set": 162385920,
+        "n_processes": 1
+      },
+      {
+        "t": 17.017494,
+        "total_private": 222613504,
+        "total_working_set": 162394112,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0183778,
+        "total_private": 222613504,
+        "total_working_set": 162394112,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0191095,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0200618,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0215105,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0224644,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0233476,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0242717,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0255231,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0263094,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0274509,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0284831,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0294668,
+        "total_private": 222613504,
+        "total_working_set": 162557952,
+        "n_processes": 1
+      }
+    ],
+    "summary": {
+      "peak_private": 237928448,
+      "stable_private": 222613504,
+      "final_private": 222613504,
+      "final_working_set": 162557952
+    }
+  }
+}
