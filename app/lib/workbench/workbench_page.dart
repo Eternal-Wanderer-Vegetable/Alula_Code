@@ -105,6 +105,7 @@ import '../editor/undo_stack.dart';
 import '../editor/workspace_edit.dart';
 import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
+import '../git/git_graph_pane.dart';
 import '../git/git_installation.dart';
 import '../git/git_output.dart';
 import '../git/git_repositories.dart';
@@ -1405,6 +1406,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _gitActivePath;
   String? _gitPendingRoot;
   final _gitSelection = GitRepositorySelection();
+  final _gitGraph = GlobalKey<GitGraphPaneState>();
   final _gitRepositoryFocus = FocusNode(debugLabel: 'git-repositories');
   bool _showRepositories = false;
   int _gitViewRevision = 0;
@@ -2888,6 +2890,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
     }
+    reg('workbench.scm.history.focus', '源代码管理', '聚焦提交图', () async {
+      await _commands.execute('workbench.view.scm');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_disposing) _gitGraph.currentState?.focusGraph();
+      });
+    }, when: 'gitRepositoryAvailable');
+    reg('workbench.scm.action.graph.refresh', '源代码管理', '刷新提交图',
+        () async { _gitGraph.currentState?.refresh(); },
+        when: 'gitRepositoryAvailable', showInPalette: false);
     reg('git.undoCommit', 'Git', '撤销上次提交', _undoGitCommit,
         when: 'gitRepositoryAvailable');
     for (final variant in GitAmend.values) {
@@ -52976,7 +52987,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool current() => _gitViewCurrent(revision);
     final show = _primaryGitEnabled && (_showRepositories || state.alwaysShow ||
         state.open.length > 1 || state.closed.isNotEmpty);
-    final content = _buildGitChanges();
+    Widget content = _buildGitChanges();
+    final owner = _git;
+    if (_gitReady && owner != null && owner.root == state.active) {
+      final settings = _currentExplorerSettings.configuration.forResource(localFileUri(owner.root));
+      final pageSize = settings.getValue('scm.graph.pageSize');
+      content = GitGraphPane(
+        key: _gitGraph,
+        repository: owner,
+        head: _gitSnapshot?.head,
+        branch: _gitBranch,
+        colors: _gitPalette,
+        pageSize: pageSize is num ? pageSize.toInt().clamp(1, 1000) : 50,
+        pageOnScroll: settings.getValue('scm.graph.pageOnScroll') != false,
+        allBadges: settings.getValue('scm.graph.badges') == 'all',
+        changes: content,
+      );
+    }
     if (!show || _gitInstallation?.path == null) return content;
     return LayoutBuilder(builder: (context, size) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

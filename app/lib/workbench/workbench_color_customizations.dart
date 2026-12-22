@@ -41,6 +41,7 @@ Map<String,int?> resolveGitDecorationColors(String theme,Map<String,Object?> rul
   return Map.unmodifiable({
     for(final id in themeColorRecipes.keys)
       if (id.startsWith('gitDecoration.') ||
+          id.startsWith('scmGraph.') ||
           id.startsWith('editorGutter.added') ||
           id.startsWith('editorGutter.modified') ||
           id.startsWith('editorGutter.deleted'))
