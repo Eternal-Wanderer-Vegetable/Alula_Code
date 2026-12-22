@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 为 SCM Graph 分页读取仓库提交历史（#649）
+
+- #648 的 [PR #748](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/748) 在 752847c8 首轮 19 项检查通过，合入 c7bd511f，issue 已关闭。
+- #649 按仓库及选定起点读取拓扑序和有序父边，保留完整 ID 与引用。快速请求共用一次读取，引用改写后从头重读，切仓或关闭取消并释放最近一页。单文件时间线仍按路径跟随重命名。
+- [Windows 双端对照](docs/diagnostics/2026-12-23-p09/parity-git-07-history.md)覆盖 5 组查询、20 页、54 条记录和 53 条父边，逐页一致。常规 Release 空窗稳态 214.3 MiB。图形视图、真实滚动和完整视觉验收待后续票。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 308 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 564 个文件，3,483 通过、13 跳过。
+- 下一步核对 #649 合并与关闭状态，再从最新 main 处理 #650。阶段审查留给 #710。
+
 ### P09 / feat-031 · 撤销最近一次提交并恢复 SCM 输入（#648）
 
 - #647 的 [PR #747](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/747) 在 093a5095 首轮 19 项检查通过，合入 1f4be30b，issue 已关闭。

@@ -1,0 +1,1762 @@
+{
+  "fixture": {
+    "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+    "baseCommit": "c7bd511f5acf0b9cbb0ee64e65f71bf5b4d01483",
+    "platform": "Windows x64",
+    "git": "2.56.0.windows.3",
+    "authorAndCommitterDate": "2026-01-02T03:04:05Z",
+    "requestsPerPageAlula": 32,
+    "rightTrackedSha256BeforeAfter": [
+      "83F94D79B509C0FDCFE7894D8CF72C5C6F733868D6FFA85E64BC7A3438D45263",
+      "83F94D79B509C0FDCFE7894D8CF72C5C6F733868D6FFA85E64BC7A3438D45263"
+    ]
+  },
+  "comparisons": {
+    "main": {
+      "counts": [
+        3,
+        3,
+        3,
+        3,
+        1
+      ],
+      "records": 13,
+      "edges": 13,
+      "duplicates": 0,
+      "differences": 0
+    },
+    "multi": {
+      "counts": [
+        4,
+        4,
+        4,
+        2
+      ],
+      "records": 14,
+      "edges": 14,
+      "duplicates": 0,
+      "differences": 0
+    },
+    "shallow": {
+      "counts": [
+        2,
+        1
+      ],
+      "records": 3,
+      "edges": 2,
+      "duplicates": 0,
+      "differences": 0
+    },
+    "pinned": {
+      "counts": [
+        3,
+        3,
+        3,
+        3,
+        1
+      ],
+      "records": 13,
+      "edges": 13,
+      "duplicates": 0,
+      "differences": 0
+    },
+    "reloaded": {
+      "counts": [
+        3,
+        3,
+        3,
+        2
+      ],
+      "records": 11,
+      "edges": 11,
+      "duplicates": 0,
+      "differences": 0
+    }
+  },
+  "reference": {
+    "version": "1.145.0",
+    "setting": 3,
+    "main": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103"
+      ],
+      "limit": 3,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 3,
+          "rows": [
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 6,
+          "rows": [
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 9,
+          "rows": [
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 12,
+          "rows": [
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "multi": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103",
+        "3d603d6438ff8ce90bad30fa142b575e638beec6"
+      ],
+      "limit": 4,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 4,
+          "rows": [
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3d603d6438ff8ce90bad30fa142b575e638beec6",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "other",
+              "refs": [
+                "refs/heads/other"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 8,
+          "rows": [
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 12,
+          "rows": [
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "shallow": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103"
+      ],
+      "limit": 2,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "refs": [
+                "refs/heads/main",
+                "refs/remotes/origin/main"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 2,
+          "rows": [
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [],
+              "subject": "line 3",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "pinned": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103"
+      ],
+      "limit": 3,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 3,
+          "rows": [
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 6,
+          "rows": [
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 9,
+          "rows": [
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 12,
+          "rows": [
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "reloaded": {
+      "historyItemRefs": [
+        "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+      ],
+      "limit": 3,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 3,
+          "rows": [
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 6,
+          "rows": [
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 9,
+          "rows": [
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "refs": [],
+              "author": "SCM Fixture",
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "cancelled": 0
+  },
+  "alula": {
+    "main": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103"
+      ],
+      "limit": 3,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 3,
+          "rows": [
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 6,
+          "rows": [
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 9,
+          "rows": [
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 12,
+          "rows": [
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "mainReadMs": [
+      204,
+      167,
+      167,
+      166,
+      166
+    ],
+    "multi": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103",
+        "3d603d6438ff8ce90bad30fa142b575e638beec6"
+      ],
+      "limit": 4,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 4,
+          "rows": [
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3d603d6438ff8ce90bad30fa142b575e638beec6",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "other",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/other"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 8,
+          "rows": [
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 12,
+          "rows": [
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "multiReadMs": [
+      200,
+      166,
+      166,
+      165
+    ],
+    "shallow": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103"
+      ],
+      "limit": 2,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/main",
+                "refs/remotes/origin/main"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 2,
+          "rows": [
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [],
+              "subject": "line 3",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "shallowReadMs": [
+      199,
+      168
+    ],
+    "rewrite": {
+      "before": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103"
+      ],
+      "after": [
+        "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+      ],
+      "skip": 0,
+      "first": "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+    },
+    "pinned": {
+      "historyItemRefs": [
+        "362d73dad08cb00096fb26a8e58612fedb8cb103"
+      ],
+      "limit": 3,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "362d73dad08cb00096fb26a8e58612fedb8cb103",
+              "parents": [
+                "a0dbdae227e30b95a4297b1a03ca59a6447872fb"
+              ],
+              "subject": "终点 😀",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "a0dbdae227e30b95a4297b1a03ca59a6447872fb",
+              "parents": [
+                "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+              ],
+              "subject": "line 4",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 3,
+          "rows": [
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 6,
+          "rows": [
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 9,
+          "rows": [
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 12,
+          "rows": [
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "pinnedReadMs": [
+      199,
+      165,
+      166,
+      167,
+      165
+    ],
+    "reloaded": {
+      "historyItemRefs": [
+        "7039b05467889bc2af40cd0917d6ce1e2320f1ec"
+      ],
+      "limit": 3,
+      "pages": [
+        {
+          "skip": 0,
+          "rows": [
+            {
+              "id": "7039b05467889bc2af40cd0917d6ce1e2320f1ec",
+              "parents": [
+                "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e"
+              ],
+              "subject": "line 3",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "6e4a8c09b0eb43d9efd3a12fa87e426f9c1a471e",
+              "parents": [
+                "c5feef428b0c9456cb2624a517a8db258277ba7f"
+              ],
+              "subject": "line 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "c5feef428b0c9456cb2624a517a8db258277ba7f",
+              "parents": [
+                "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c"
+              ],
+              "subject": "line 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 3,
+          "rows": [
+            {
+              "id": "3ede362e5da6ee64346404c8ae0ab6b4d05f8e7c",
+              "parents": [
+                "148d6fb32d851149112bc6bb730749de51331e0d"
+              ],
+              "subject": "line 0",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "148d6fb32d851149112bc6bb730749de51331e0d",
+              "parents": [
+                "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+                "51780516810673e317f12858de727b943fe96048"
+              ],
+              "subject": "merge side",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "51780516810673e317f12858de727b943fe96048",
+              "parents": [
+                "2655c1274fb7c2ee548f855ac6cb7bce00072f80"
+              ],
+              "subject": "side 2",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/heads/side",
+                "refs/remotes/origin/side",
+                "refs/tags/side-tag"
+              ],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 6,
+          "rows": [
+            {
+              "id": "2655c1274fb7c2ee548f855ac6cb7bce00072f80",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "side 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "5cdfa989450c0f7fe97b7f591e2cda7c03917bfc",
+              "parents": [
+                "ab8942e024f555cde9b38577a799126077e51b1f"
+              ],
+              "subject": "main 2",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab8942e024f555cde9b38577a799126077e51b1f",
+              "parents": [
+                "3bc8f0add403f0b5ae07e5a2d3a384598867e7af"
+              ],
+              "subject": "main 1",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        },
+        {
+          "skip": 9,
+          "rows": [
+            {
+              "id": "3bc8f0add403f0b5ae07e5a2d3a384598867e7af",
+              "parents": [
+                "ab900890d6b7736b296f6b8017468b94592fd4c7"
+              ],
+              "subject": "base",
+              "author": "SCM Fixture",
+              "refs": [
+                "refs/tags/base-1"
+              ],
+              "timestamp": 1767323045000
+            },
+            {
+              "id": "ab900890d6b7736b296f6b8017468b94592fd4c7",
+              "parents": [],
+              "subject": "root",
+              "author": "SCM Fixture",
+              "refs": [],
+              "timestamp": 1767323045000
+            }
+          ]
+        }
+      ]
+    },
+    "reloadedReadMs": [
+      197,
+      166,
+      166,
+      165
+    ],
+    "switch": {
+      "obsolete": 0,
+      "skip": 0,
+      "first": "362d73dad08cb00096fb26a8e58612fedb8cb103"
+    },
+    "cancelled": 0,
+    "retained": 0
+  },
+  "emptyWindow": {
+    "label": "p09-git-history",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 20368,
+    "platform": "windows",
+    "captured_at": "2026-12-22 21:30:58 UTC",
+    "samples": [
+      {
+        "t": 3.3e-06,
+        "total_private": 389120,
+        "total_working_set": 2002944,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0014241,
+        "total_private": 239259648,
+        "total_working_set": 157913088,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023325,
+        "total_private": 239366144,
+        "total_working_set": 158023680,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0033341,
+        "total_private": 239366144,
+        "total_working_set": 158023680,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0043019,
+        "total_private": 227840000,
+        "total_working_set": 158023680,
+        "n_processes": 1
+      },
+      {
+        "t": 5.005039,
+        "total_private": 227840000,
+        "total_working_set": 158023680,
+        "n_processes": 1
+      },
+      {
+        "t": 6.006393,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0074108,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 8.008275,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0093584,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0102664,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0112782,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0125162,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0134171,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0144943,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0151451,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0161243,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0173641,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0181351,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192216,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0201851,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0215053,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223286,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0233128,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0241399,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251936,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0262731,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0271811,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0284308,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0292879,
+        "total_private": 224661504,
+        "total_working_set": 157982720,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 20368,
+        "ppid": 6104,
+        "name": "alula_app.exe",
+        "working_set": 157986816,
+        "private": 224661504,
+        "peak_private": 244125696,
+        "pss": 224661504
+      }
+    ],
+    "summary": {
+      "peak_private": 239366144,
+      "stable_private": 224661504,
+      "final_private": 224661504,
+      "final_working_set": 157982720
+    }
+  }
+}
