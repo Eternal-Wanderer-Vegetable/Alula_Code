@@ -1,0 +1,1363 @@
+{
+  "revision": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOSS": {
+    "version": "1.145.0",
+    "focus": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "中文",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "",
+          "diags": []
+        },
+        {
+          "text": "中文",
+          "diags": []
+        }
+      ]
+    },
+    "compose": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "中文😀abc",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "",
+          "diags": []
+        },
+        {
+          "text": "中文😀abc",
+          "diags": []
+        }
+      ]
+    },
+    "committed": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "中文😀abc",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "",
+          "diags": []
+        },
+        {
+          "text": "中文😀abc",
+          "diags": []
+        }
+      ]
+    },
+    "paste": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "",
+          "diags": []
+        },
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": []
+        }
+      ]
+    },
+    "next": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "",
+          "diags": []
+        },
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": []
+        }
+      ]
+    },
+    "right": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "右侧",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "右侧",
+          "diags": []
+        },
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": []
+        }
+      ]
+    },
+    "previous": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "右侧",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "右侧",
+          "diags": []
+        },
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": []
+        }
+      ]
+    },
+    "disabled": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "右侧",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": []
+        },
+        {
+          "text": "右侧",
+          "diags": []
+        }
+      ]
+    },
+    "enabled": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "右侧",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "3 characters over 4 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": "右侧",
+          "diags": []
+        }
+      ]
+    },
+    "fallback": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "右侧",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "1 character over 6 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": "右侧",
+          "diags": []
+        }
+      ]
+    },
+    "hidden": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "右侧",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "1 character over 6 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": "右侧",
+          "diags": []
+        }
+      ]
+    },
+    "shown": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "右侧",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "1 character over 6 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": "右侧",
+          "diags": []
+        }
+      ]
+    },
+    "whitespace": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": " \r\n  ",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "1 character over 6 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": " \r\n  ",
+          "diags": [
+            {
+              "code": "empty_message",
+              "message": "Current commit message only contains whitespace characters",
+              "range": [
+                0,
+                0,
+                1,
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "empty": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "1 character over 6 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": "",
+          "diags": []
+        }
+      ]
+    },
+    "beforeFail": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "右侧",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "1 character over 6 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": "右侧",
+          "diags": []
+        }
+      ]
+    },
+    "failed": {
+      "repos": [
+        {
+          "name": "left",
+          "value": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "selected": false,
+          "head": "f2e7f434e1c7ef4f704b4eb110719b3e0f09216c"
+        },
+        {
+          "name": "right",
+          "value": "右侧",
+          "selected": true,
+          "head": "1fcd465846cae3581d164b47997116d063fbf3d0"
+        }
+      ],
+      "docs": [
+        {
+          "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+          "diags": [
+            {
+              "code": "line_length",
+              "message": "1 character over 6 in current line",
+              "range": [
+                0,
+                0,
+                0,
+                7
+              ]
+            },
+            {
+              "code": "line_length",
+              "message": "2 characters over 6 in current line",
+              "range": [
+                2,
+                0,
+                2,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "text": "右侧",
+          "diags": []
+        }
+      ]
+    }
+  },
+  "codeOSSDom": {
+    "focus": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            ""
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            ""
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "compose": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            ""
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            "中文"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "committed": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            ""
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            "中文😀abc"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "paste": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            ""
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "next": {
+      "inputs": [
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            ""
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "right": {
+      "inputs": [
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "previous": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "disabled": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "enabled": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "fallback": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "hidden": {
+      "inputs": []
+    },
+    "shown": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "whitespace": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": false,
+          "height": 46,
+          "lines": [
+            " ",
+            "  "
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "empty": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            ""
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "beforeFail": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": true,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        }
+      ]
+    },
+    "failed": {
+      "inputs": [
+        {
+          "focus": false,
+          "height": 66,
+          "lines": [
+            "中文😀abc",
+            "正文😀",
+            "七个字🙂abc"
+          ],
+          "warnings": 0
+        },
+        {
+          "focus": false,
+          "height": 26,
+          "lines": [
+            "右侧"
+          ],
+          "warnings": 0
+        }
+      ],
+      "dialog": "Open Git Log\nShow Command Output\nCancel\nGit: fixture-block"
+    }
+  },
+  "alula": {
+    "focus": {
+      "repo": "left",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "compose": {
+      "repo": "left",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "中文",
+      "composing": true,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "committed": {
+      "repo": "left",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "中文😀abc",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "paste": {
+      "repo": "left",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "next": {
+      "repo": "right",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "157117d299a8103a242c2afd9ba6618caa38c0c7"
+    },
+    "right": {
+      "repo": "right",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "右侧",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "157117d299a8103a242c2afd9ba6618caa38c0c7"
+    },
+    "previous": {
+      "repo": "left",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "enabled": {
+      "repo": "left",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [
+        "第 3 行 超出 2 个字符（上限 6） · 共 2 条"
+      ],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "fallback": {
+      "repo": "left",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [
+        "第 3 行 超出 2 个字符（上限 6） · 共 2 条"
+      ],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "hidden": {
+      "repo": "left",
+      "visible": false,
+      "focused": null,
+      "context": false,
+      "text": null,
+      "composing": null,
+      "height": [
+        null,
+        null
+      ],
+      "messages": [],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "shown": {
+      "repo": "left",
+      "visible": true,
+      "focused": false,
+      "context": false,
+      "text": "中文😀abc\r\n正文😀\r\n七个字🙂abc",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [
+        "第 3 行 超出 2 个字符（上限 6） · 共 2 条"
+      ],
+      "head": "0316b69d270dc9f26de7183397a4f6216c67e38e"
+    },
+    "whitespace": {
+      "repo": "right",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": " \r\n  ",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [
+        "提交信息仅含空白字符"
+      ],
+      "head": "157117d299a8103a242c2afd9ba6618caa38c0c7"
+    },
+    "empty": {
+      "repo": "right",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [
+        "提交信息不能为空"
+      ],
+      "head": "157117d299a8103a242c2afd9ba6618caa38c0c7"
+    },
+    "beforeFail": {
+      "repo": "right",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "右侧",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "157117d299a8103a242c2afd9ba6618caa38c0c7"
+    },
+    "failed": {
+      "repo": "right",
+      "visible": true,
+      "focused": true,
+      "context": true,
+      "text": "右侧",
+      "composing": false,
+      "height": [
+        1,
+        10
+      ],
+      "messages": [],
+      "head": "157117d299a8103a242c2afd9ba6618caa38c0c7"
+    }
+  },
+  "memory": {
+    "label": "p09-git-input",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 27448,
+    "platform": "windows",
+    "captured_at": "2026-12-22 05:27:46 UTC",
+    "samples": [
+      {
+        "t": 2.7e-06,
+        "total_private": 512000,
+        "total_working_set": 4038656,
+        "n_processes": 1
+      },
+      {
+        "t": 1.001285,
+        "total_private": 245919744,
+        "total_working_set": 173240320,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023089,
+        "total_private": 246476800,
+        "total_working_set": 173830144,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0033698,
+        "total_private": 246476800,
+        "total_working_set": 173830144,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044921,
+        "total_private": 237166592,
+        "total_working_set": 173801472,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0053221,
+        "total_private": 237166592,
+        "total_working_set": 173801472,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0063864,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0073054,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0084745,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094474,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0102401,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0113336,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0121107,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0132833,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0144355,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0150661,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0164157,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0172728,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0183023,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 19.019307,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0204708,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0212687,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223527,
+        "total_private": 233996288,
+        "total_working_set": 173760512,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0232287,
+        "total_private": 234520576,
+        "total_working_set": 173764608,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0240665,
+        "total_private": 234520576,
+        "total_working_set": 173809664,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0253271,
+        "total_private": 234520576,
+        "total_working_set": 173891584,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0264251,
+        "total_private": 234520576,
+        "total_working_set": 173891584,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0275914,
+        "total_private": 234520576,
+        "total_working_set": 173891584,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0285006,
+        "total_private": 234520576,
+        "total_working_set": 173957120,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0291135,
+        "total_private": 234520576,
+        "total_working_set": 173957120,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 27448,
+        "ppid": 40848,
+        "name": "alula_app.exe",
+        "working_set": 173961216,
+        "private": 234520576,
+        "peak_private": 249335808,
+        "pss": 234520576
+      }
+    ],
+    "summary": {
+      "peak_private": 246476800,
+      "stable_private": 234520576,
+      "final_private": 234520576,
+      "final_working_set": 173957120
+    }
+  }
+}

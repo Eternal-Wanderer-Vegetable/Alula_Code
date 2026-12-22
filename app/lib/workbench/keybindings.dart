@@ -759,6 +759,7 @@ class KeybindingSet {
         'referenceSearchVisible && !config.editor.stablePeek && editorTextFocus',
     'notification.acceptPrimaryAction': notificationPrimaryActionWhen,
     'mergeEditor.acceptMerge': 'mergeEditorActive',
+    'scm.acceptInput': 'scmRepository',
     'list.find': 'listFocus && listSupportsFind',
     'list.closeFind': 'listFocus && treeFindOpen',
     'problems.action.focusFilter': 'problemsViewFocus',
@@ -825,6 +826,8 @@ class KeybindingSet {
         'mergeEditor.acceptMerge':
             platform == TargetPlatform.macOS ? 'cmd+enter' : 'ctrl+enter',
         'openReferenceToSide': 'ctrl+enter',
+        'scm.acceptInput':
+            platform == TargetPlatform.macOS ? 'cmd+enter' : 'ctrl+enter',
         'list.find':
             platform == TargetPlatform.macOS ? 'cmd+alt+f,f3' : 'ctrl+alt+f,f3',
         'list.closeFind': 'escape',
