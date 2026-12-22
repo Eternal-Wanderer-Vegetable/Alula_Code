@@ -117,6 +117,7 @@ import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
 import '../git/git_commit_hooks.dart';
+import '../git/git_empty_commit.dart';
 import '../git/git_smart_commit.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
@@ -2897,6 +2898,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () => _finishGitEditor(_active, discard: false), when: 'gitCommitEditorActive');
     reg('git.commitMessageDiscard', 'Git', '放弃提交消息',
         () => _finishGitEditor(_active, discard: true), when: 'gitCommitEditorActive');
+    reg('git.commitEmpty', 'Git', '创建空提交', () => _gitCommit(empty: true),
+        when: 'gitRepositoryAvailable');
+    reg('git.commitEmptyNoVerify', 'Git', '创建空提交（跳过验证）',
+        () => _gitCommit(empty: true, noVerify: true),
+        when: 'gitRepositoryAvailable && gitAllowNoVerify');
     reg('git.commit', 'Git', '提交', () => _gitCommit(),
         when: 'gitRepositoryAvailable');
     reg('git.commitAll', 'Git', '提交全部更改',
@@ -47447,7 +47453,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _gitCommit({bool stagedOnly = false, bool all = false,
-      bool signOff = false, bool noVerify = false}) async {
+      bool signOff = false, bool noVerify = false, bool empty = false}) async {
     if (noVerify && !_allowNoVerify) return;
     final actions = _currentGitActions();
     if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
@@ -47455,8 +47461,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() => _gitError = '没有暂存的更改');
       return;
     }
-    if (!all && !actions.canAcceptInput) return;
-    await _writeGit(_GitWrite.commit, commitAll: all, signOff: signOff, noVerify: noVerify);
+    final noChanges = !actions.status.staged && !actions.continuing &&
+        !canStageForCommit(actions.status, gitCommitPolicy(actions.setting));
+    if (!empty && !noChanges && !all && !actions.canAcceptInput) return;
+    await _writeGit(_GitWrite.commit, commitAll: all, signOff: signOff, noVerify: noVerify,
+        empty: empty ? GitEmptyCommit.explicit : noChanges ? GitEmptyCommit.noChanges : null);
   }
 
   Future<void> _rememberSmartCommit(bool always) async {
@@ -47608,8 +47617,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // through the final refresh, even if the active repository changes.
   final _gitWrites = <String>{};
 
+  Future<bool> _confirmEmptyCommit(GitEmptyCommit mode, GitStatusSnapshot status,
+      bool Function() current) async {
+    final settings = _currentExplorerSettings.configuration.forResource(localFileUri(status.root));
+    if (mode == GitEmptyCommit.explicit && settings.getValue('git.confirmEmptyCommits') == false) {
+      return true;
+    }
+    final answer = await showDialog<GitEmptyChoice>(
+        context: context, builder: (_) => GitEmptyCommitDialog(mode: mode, staged: status.staged));
+    if (!current() || answer == null) return false;
+    if (answer == GitEmptyChoice.remember) {
+      await _updateSettingsJson(SettingsJsonWrite(SettingsJsonScope.user,
+          JsoncPropertyEdit.set(['git.confirmEmptyCommits'], false)));
+      if (!current()) return false;
+      _reloadExplorerSettings(paths: {_userSettingsPath});
+    }
+    return current();
+  }
+
   Future<void> _writeGit(_GitWrite action,
-      {String? path, String? retryStamp, bool commitAll = false, bool signOff = false, bool noVerify = false}) async {
+      {String? path, String? retryStamp, bool commitAll = false, bool signOff = false,
+      bool noVerify = false, GitEmptyCommit? empty}) async {
     final git = _git;
     if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
@@ -47631,10 +47659,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           await git.unstage(paths, retryStamp: retryStamp);
         case _GitWrite.commit:
           if (!_gitInputVisible(git.root) || _commitMessage.value.composing.isValid) return;
-          final message = _commitMessage.text;
+          var message = _commitMessage.text;
           final useEditor = message.isEmpty && retryStamp == null &&
               _currentExplorerSettings.configuration.forResource().getValue('git.useEditorAsCommitInput') != false;
-          if (!useEditor && message.trim().isEmpty) {
+          if (empty == null && !useEditor && message.trim().isEmpty) {
             setState(() => _gitError = _emptyGitMessage);
             return;
           }
@@ -47671,7 +47699,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           var checkedByStaging = false;
           // A retry is bound to the original message and index in Rust.
           // Never repeat a save or an add when replaying that receipt.
-          if (retryStamp == null) {
+          // --allow-empty uses the existing index. Never save or smart-stage
+          // files on this path, even if the user enabled smart commit.
+          final original = empty == null ? null : await git.commitState();
+          if (!live()) return;
+          if (empty != null) {
+            final initial = _gitSnapshot!;
+            final status = await _gitStatuses.refresh(git.root);
+            if (!live() || status == null) return;
+            if (status.head != original!.head || status.branch != original.branch ||
+                initial.head != status.head || initial.branch != status.branch ||
+                initial.staged != status.staged || status.conflicts || status.tracking.rebasing ||
+                empty == GitEmptyCommit.noChanges &&
+                    (status.staged || status.tracking.merging || canStageForCommit(status, policy))) {
+              throw GitError('仓库状态已变化，请核对后重新提交。');
+            }
+            if (!await _confirmEmptyCommit(empty, status, live)) return;
+          } else if (retryStamp == null) {
             final initial = _gitSnapshot!;
             final saved = <String>{};
             if (prompt != 'never' && prompt != false &&
@@ -47706,6 +47750,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
           if (needsCheck && !checkedByStaging && !await approve()) return;
           if (!live()) return;
+          if (empty != null) {
+            if (!useEditor && message.isEmpty) {
+              if (!mounted) return;
+              final input = await showDialog<String>(
+                  context: context, builder: (_) => const GitEmptyMessageDialog());
+              if (!live() || input == null) return;
+              // Retain the supplied message if Git subsequently rejects it.
+              message = input;
+              _commitMessage.text = input;
+              _gitSelection.edit(git.root, _commitMessage.value);
+              _scheduleStateSave();
+            }
+            if (!useEditor && message.trim().isEmpty) {
+              setState(() => _gitError = _emptyGitMessage);
+              return;
+            }
+            if (await git.commitState() != original) {
+              throw GitError('确认期间分支或索引已变化，请核对后重新提交。');
+            }
+            if (!live()) return;
+          }
           dispatched = true;
           if (_statusDetail == '更改已提交') setState(() => _statusDetail = '');
           final requireIdentity = settings.getValue('git.requireGitUserConfig') != false;
@@ -47715,6 +47780,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               requireUserConfig: requireIdentity,
               signOff: addTrailer,
               signCommit: signCommit,
+              allowEmpty: empty != null,
               noVerify: noVerify,
               verbose: settings.getValue('git.verboseCommit') == true,
               edit: (text) {
@@ -47726,7 +47792,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           } else {
             await git.commit(message, retryStamp: retryStamp, current: live,
                 requireUserConfig: requireIdentity, signOff: addTrailer, signCommit: signCommit,
-                noVerify: noVerify);
+                allowEmpty: empty != null, noVerify: noVerify);
           }
           if (!current()) return;
           if (!useEditor && _commitMessage.text == message && _gitInputRevision == revision) {
@@ -47776,7 +47842,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
       _notifyGitOperationFailure(git, target, error,
-          retry: !noVerify && dispatched && verified && retryStamp == null ? action : null,
+          retry: empty == null && !noVerify && dispatched && verified && retryStamp == null ? action : null,
           path: path, signOff: signOff);
     } finally {
       final session = editor;

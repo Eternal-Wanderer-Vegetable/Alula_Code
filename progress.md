@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 区分空提交、无可提交更改和空消息（#646）
+
+- #645 的 [PR #745](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/745) 在 0abb1c4e 首轮 19 项检查通过，合入 948b7d53，issue 已关闭。
+- #646 支持 git.commitEmpty、git.commitEmptyNoVerify 和 git.confirmEmptyCommits。无更改时需显式选择创建。沿用现有索引，不自动暂存，空白说明或确认期间索引变化时保留草稿并停止。
+- [Windows 双仓对照](docs/diagnostics/2026-12-23-p09/parity-git-05-empty.md)覆盖 15 个场景。8 次提交哈希一致，6 次共同停止。固定版另接受纯空白生成空消息，Alula 依验收要求拒绝。普通 Release 空窗稳态 219.7 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 307 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 561 个文件，3,476 通过、13 跳过。
+- 下一步核对 #646 合并与关闭状态，再从最新 main 处理 #647。阶段审查留给 #710。
+
 ### P09 / feat-031 · 提交钩子、诊断提示和跳过验证（#645）
 
 - #644 的 [PR #744](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/744) 在 baf5613d 首轮 19 项检查通过，合入 bd967107，issue 已关闭。
