@@ -101,6 +101,35 @@ class AlulaGitRunner {
     }
   }
 
+  // Only an interactive command schedules this check. The first offer
+  // consumes the text, so an inactive tab never causes another editor.
+  Future<void> _offerEditor(
+      int ticket, Future<String?> Function(String) edit, Timer timer) async {
+    if (!_active.contains(ticket)) return;
+    final raw =
+        _ffi.gitProbe(jsonEncode({'action': 'readEditor', 'ticket': ticket}));
+    _check(raw);
+    final text = (jsonDecode(raw) as Map)['text'] as String?;
+    if (text == null || !_active.contains(ticket)) return;
+    timer.cancel();
+    String? reply;
+    try {
+      reply = await edit(text);
+    } finally {
+      if (_active.contains(ticket)) {
+        final response = _ffi.gitProbe(jsonEncode({
+          'action': 'finishEditor',
+          'ticket': ticket,
+          'text': reply,
+        }));
+        _check(response);
+        if ((jsonDecode(response) as Map)['accepted'] != true) {
+          if (_active.remove(ticket)) _retire(ticket);
+        }
+      }
+    }
+  }
+
   Future<GitExecution> execute(
     String executable,
     String root,
@@ -109,6 +138,7 @@ class AlulaGitRunner {
     bool logStdout = false,
     String? retryStamp,
     void Function(void Function())? onStarted,
+    Future<String?> Function(String)? edit,
     Duration timeout = const Duration(seconds: 30),
   }) async {
     if (_closed) throw const GitRunFailure('cancelled');
@@ -118,15 +148,29 @@ class AlulaGitRunner {
     if (start['status'] == 'busy') throw const GitRunFailure('busy');
     final ticket = start['ticket'] as int;
     _active.add(ticket);
+    Timer? offer;
     try {
       onStarted?.call(() {
         if (_active.remove(ticket)) _retire(ticket);
       });
+      if (edit != null) {
+        offer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+          if (!_active.contains(ticket)) {
+            timer.cancel();
+            return;
+          }
+          unawaited(_offerEditor(ticket, edit, timer)
+              .catchError((Object error, StackTrace stack) {
+            if (_active.remove(ticket)) _retire(ticket);
+          }));
+        });
+      }
       final result = await _executeGit(ticket, executable, root, args,
-          binaryOutput, logStdout, timeout, retryStamp);
+          binaryOutput, logStdout, timeout, retryStamp, edit != null);
       if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
       return result;
     } finally {
+      offer?.cancel();
       if (_active.remove(ticket)) _retire(ticket);
     }
   }
@@ -158,12 +202,14 @@ Future<GitExecution> _executeGit(
         bool binaryOutput,
         bool logStdout,
         Duration timeout,
-        String? retryStamp) =>
+        String? retryStamp,
+        bool editor) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
       final raw = ffi.gitProbe(jsonEncode({
         'action': 'execute',
+        if (editor) 'editor': true,
         'logStdout': logStdout,
         if (retryStamp != null) 'retryStamp': retryStamp,
         'ticket': ticket,

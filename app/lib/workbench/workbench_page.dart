@@ -115,6 +115,7 @@ import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
+import '../git/git_commit_editor.dart';
 import '../git/git_smart_commit.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
@@ -2885,6 +2886,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
     }
+    reg('git.commitMessageAccept', 'Git', '接受提交消息',
+        () => _finishGitEditor(_active, discard: false), when: 'gitCommitEditorActive');
+    reg('git.commitMessageDiscard', 'Git', '放弃提交消息',
+        () => _finishGitEditor(_active, discard: true), when: 'gitCommitEditorActive');
     reg('git.commit', 'Git', '提交', () => _gitCommit(),
         when: 'gitRepositoryAvailable');
     reg('git.commitAll', 'Git', '提交全部更改',
@@ -6773,6 +6778,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'activeEditorGroupLocked': _groups[_focusedRegion]?.locked == true,
       'editorHasPath': active?.path != null,
       'editorDirty': active?.isDirty ?? false,
+      'gitCommitEditorActive': _gitEditors.containsKey(active?.id),
       'editorTextFocus': active != null && _isEditorRegion(_focusedRegion),
       'editorHasSignatureHelpProvider': _signatureProvider(active)?.supported == true,
       'tsSupportsSourceDefinition': _typescript.supportsSourceDefinition(active),
@@ -10705,7 +10711,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 for (final d in g.region == _focusedRegion
                     ? g.docs.followedBy(_modalDraftsForRecovery)
                     : g.docs)
-                  if (d.uri != defaultSettingsUri &&
+                  if (!_gitEditors.containsKey(d.id) && d.uri != defaultSettingsUri &&
                       d.uri != defaultKeybindingsUri &&
                       d.uri != keybindingsTableUri &&
                       d.uri != settingsEditorUri &&
@@ -20683,6 +20689,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _newUntitledFile({
+    GitCommitEditorSession? commitEditor,
     String? name,
     String initialText = '',
     EditorGroup? targetGroup,
@@ -20695,14 +20702,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final id = _nextDocId++;
     try {
       final doc = core.openDoc(id, initialText);
-      if (initialText.isNotEmpty) doc.setSavepoint('');
+      if (initialText.isNotEmpty && commitEditor == null) doc.setSavepoint('');
       final untitled = OpenDoc(
         id: id,
         name: name ?? '未命名-$id',
         doc: doc,
         undoBudget: _undoHistoryBudget,
       );
-      if (initialText.isNotEmpty) _updateDirty(untitled);
+      if (initialText.isNotEmpty && commitEditor == null) _updateDirty(untitled);
       final target = targetGroup ?? _editorGroupForImplicitOpen();
       if (target == null) {
         untitled.disposeView();
@@ -20710,6 +20717,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       setState(() {
         _focusedRegion = target.region;
+        if (commitEditor != null) {
+          _gitEditors[id] = commitEditor;
+          untitled._shared.languageOverride = 'git-commit';
+        }
         target.docs.add(untitled);
         target.activeDocId = id;
         _noteActiveDocument(target, id);
@@ -30298,7 +30309,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _editorTabHeldWidths.remove(owner.region);
     }
     doc.disposeView(deferScrollControllerDisposal: true);
-    if (isLastView) _navigationHistory.closeDocument(id);
+    if (isLastView) {
+      _navigationHistory.closeDocument(id);
+      _gitEditors.remove(id)?.close();
+    }
     setState(() {
       _semanticTokensByDoc = nextSemanticTokens;
       _semanticTokensVersionByDoc = nextSemanticTokensVersion;
@@ -35303,6 +35317,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<bool> _saveAsDoc(OpenDoc doc, {bool Function()? isCurrent}) async {
     if (doc.doc.readOnly) return false;
+    if (_gitEditors[doc.id] case final session?) {
+      return isCurrent?.call() != false && _saveGitEditor(doc, session);
+    }
     final path = await _showSaveAsDialog(doc);
     if (path == null || isCurrent?.call() == false) return false;
     return _saveDocToPath(doc, path, isCurrent: isCurrent);
@@ -46425,6 +46442,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _retireGitCommands() {
+    for (final session in _gitEditors.values.toSet()) {
+      _abortGitEditor(session);
+    }
     _clearGitChanges();
     _gitStatuses.clear();
     _gitFileSelections.clear();
@@ -46766,6 +46786,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (targets.isEmpty || !targets.every(selection.open.contains)) return;
     final closing = selection.open.where((path) => targets.contains(path) != others).toList();
     if (closing.isEmpty) return;
+    for (final session in _gitEditors.values.toSet()) {
+      if (closing.contains(session.root)) _abortGitEditor(session);
+    }
     selection.close(closing);
     _gitStatuses.reconcile(selection.open);
     _showRepositories = true;
@@ -47252,6 +47275,64 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
   Future<void> _gitUnstage(String path) =>
       _writeGit(_GitWrite.unstage, path: path);
+  // Document IDs are shared by split views. A different SCM selection
+  // never retargets the waiting process or authorizes a reply to its ticket.
+  final _gitEditors = <int, GitCommitEditorSession>{};
+
+  Future<String?> _openGitEditor(GitCommitEditorSession session) async {
+    if (!mounted || _disposing || _closingWorkbenchWindow ||
+        !_gitSelection.open.contains(session.root)) {
+      return null;
+    }
+    await _newUntitledFile(name: 'COMMIT_EDITMSG', initialText: session.saved, commitEditor: session);
+    if (!_gitEditors.containsValue(session)) return null;
+    return session.result;
+  }
+
+  bool _saveGitEditor(OpenDoc doc, GitCommitEditorSession session) {
+    if (session.finished || doc._shared.closed) return false;
+    for (final view in _viewsOf(doc).toList()) {
+      _flushInput(view, commitComposition: true);
+    }
+    final text = doc.doc.resync().content;
+    if (text.contains('\x00') || utf8.encode(text).length > 4 * 1024 * 1024) {
+      setState(() => _statusDetail = '提交消息不能包含 NUL 或超过 4 MiB。');
+      return false;
+    }
+    doc.doc.setSavepoint(text);
+    session.saved = text;
+    doc.savedFileOptions = doc.fileOptions;
+    setState(() => _updateDirty(doc));
+    _syncCommandContext();
+    return true;
+  }
+
+  void _abortGitEditor(GitCommitEditorSession session) {
+    session.close(discard: true);
+    if (!mounted || _disposing || _closingWorkbenchWindow) return;
+    for (final group in _groups.values.toList()) {
+      for (final view in group.docs.toList()) {
+        if (identical(_gitEditors[view.id], session)) _closeDocNow(group, view);
+      }
+    }
+  }
+
+  Future<void> _finishGitEditor(OpenDoc? doc, {required bool discard}) async {
+    if (doc == null) return;
+    final session = _gitEditors[doc.id];
+    if (session == null || session.finished) return;
+    if (discard) {
+      _abortGitEditor(session);
+    } else {
+      if (!_saveGitEditor(doc, session)) return;
+      await _requestCloseEditorViews([
+        for (final group in _groups.values)
+          for (final view in group.docs)
+            if (view.id == doc.id) (group: group, doc: view),
+      ]);
+    }
+  }
+
   Future<void> _gitCommit({bool stagedOnly = false, bool all = false}) async {
     final actions = _currentGitActions();
     if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
@@ -47420,6 +47501,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(git, _git) && _gitSelection.active == git.root;
     if (!current() || !_gitWrites.add(git.root)) return;
     var dispatched = action != _GitWrite.commit;
+    GitCommitEditorSession? editor;
     try {
       var paths = [if (path != null) path];
       if (path != null && retryStamp == null) {
@@ -47435,7 +47517,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         case _GitWrite.commit:
           if (!_gitInputVisible(git.root) || _commitMessage.value.composing.isValid) return;
           final message = _commitMessage.text;
-          if (message.trim().isEmpty) {
+          final useEditor = message.isEmpty && retryStamp == null &&
+              _currentExplorerSettings.configuration.forResource().getValue('git.useEditorAsCommitInput') != false;
+          if (!useEditor && message.trim().isEmpty) {
             setState(() => _gitError = _emptyGitMessage);
             return;
           }
@@ -47482,10 +47566,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
           if (!live()) return;
           dispatched = true;
-          await git.commit(message, retryStamp: retryStamp, current: live,
-              requireUserConfig: settings.getValue('git.requireGitUserConfig') != false);
+          final requireIdentity = settings.getValue('git.requireGitUserConfig') != false;
+          if (useEditor) {
+            await git.commitInEditor(
+              current: live,
+              requireUserConfig: requireIdentity,
+              verbose: settings.getValue('git.verboseCommit') == true,
+              edit: (text) {
+                final session = GitCommitEditorSession(git.root, text);
+                editor = session;
+                return _openGitEditor(session);
+              },
+            );
+          } else {
+            await git.commit(message, retryStamp: retryStamp, current: live,
+                requireUserConfig: requireIdentity);
+          }
           if (!current()) return;
-          if (_commitMessage.text == message && _gitInputRevision == revision) {
+          if (!useEditor && _commitMessage.text == message && _gitInputRevision == revision) {
             history.remember(message);
             history.suggest(null);
             _commitMessage.clear();
@@ -47503,6 +47601,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         setState(() => _statusDetail = '更改已提交');
       }
     } catch (error) {
+      if (!current() && editor != null && mounted && !_disposing &&
+          !_closingWorkbenchWindow && _gitSelection.open.contains(git.root)) {
+        _notifyGitOperationFailure(git, '提交更改', error);
+      }
       if (!current() || error is GitRunFailure && error.status == 'cancelled') {
         return;
       }
@@ -47523,6 +47625,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _notifyGitOperationFailure(git, target, error,
           retry: dispatched && verified && retryStamp == null ? action : null, path: path);
     } finally {
+      final session = editor;
+      if (session != null) {
+        if (!session.finished) _abortGitEditor(session);
+        if (mounted && !_disposing && !_closingWorkbenchWindow && _gitSelection.open.contains(git.root)) {
+          if (!current()) {
+            try {
+              final snapshot = await _gitStatuses.refresh(git.root);
+              if (snapshot != null) _acceptGitStatus(snapshot);
+            } catch (error) {
+              _gitStatusError(git.root, error);
+            }
+          } else if (_active == null && _commitFocus.context?.mounted == true) {
+            _commitFocus.requestFocus();
+          }
+        }
+      }
       _gitWrites.remove(git.root);
     }
   }
@@ -54829,7 +54947,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _activateOpenEditorsRow(owner, input);
       lastDraft = (group: owner, doc: input);
       await _saveAsDoc(input, isCurrent: isCurrent);
-      if (input.isUntitled) break;
+      if (input.isUntitled && !_gitEditors.containsKey(input.id)) break;
     }
     if (lastDraft case final draft?) {
       if (mounted &&
@@ -59640,6 +59758,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return _EditorViewportPadding(
       child: Column(
         children: [
+          if (_gitEditors[active.id] case final session?)
+            GitCommitEditorBar(
+              repository: _gitOutput.label(session.root),
+              accept: () => unawaited(_finishGitEditor(active, discard: false)),
+              discard: () => unawaited(_finishGitEditor(active, discard: true)),
+            ),
           if (_journalRecoveryNotice != null)
             _buildJournalNoticeBanner(
               key: 'journal-recovery-banner',

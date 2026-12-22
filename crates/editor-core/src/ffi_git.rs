@@ -13,7 +13,16 @@ use std::sync::{Arc, Mutex, OnceLock};
 enum Request {
     Begin,
     BeginCommand,
+    ReadEditor {
+        ticket: u64,
+    },
+    FinishEditor {
+        ticket: u64,
+        text: Option<String>,
+    },
     Execute {
+        #[serde(default)]
+        editor: bool,
         ticket: u64,
         #[serde(default, rename = "logStdout")]
         log_stdout: bool,
@@ -40,6 +49,7 @@ enum Request {
 struct Ticket {
     command: bool,
     running: bool,
+    editor: Arc<editor_git::CommitEditor>,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -67,6 +77,20 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
             );
             Ok(json!({"ok":true,"ticket":ticket}))
         }
+        Request::ReadEditor { ticket } => {
+            let text = active
+                .get(&ticket)
+                .filter(|t| t.running && !t.cancelled.load(Ordering::Acquire))
+                .and_then(|t| t.editor.take_text());
+            drop(active);
+            Ok(json!({"ok":true, "text":text}))
+        }
+        Request::FinishEditor { ticket, text } => {
+            let accepted = active.get(&ticket).is_some_and(|t| {
+                t.running && !t.cancelled.load(Ordering::Acquire) && t.editor.finish(text)
+            });
+            Ok(json!({"ok":true,"accepted":accepted}))
+        }
         Request::Cancel { ticket } => {
             if let Some(probe) = active.get(&ticket) {
                 probe.cancelled.store(true, Ordering::Release);
@@ -89,6 +113,7 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                 return Err("GitProbeBusy");
             }
             probe.running = true;
+            let editor = probe.editor.clone();
             let cancelled = probe.cancelled.clone();
             drop(active);
             let result = std::panic::catch_unwind(|| match request {
@@ -98,16 +123,18 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                 },
                 Request::Run { options, .. } => json!(editor_git::probe(options, &cancelled)),
                 Request::Execute {
+                    editor: interactive,
                     invocation,
                     log_stdout,
                     retry_stamp,
                     ..
                 } => {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
-                    match editor_git::execute_checked(
+                    match editor_git::execute_with_editor(
                         invocation,
                         retry_stamp.as_deref(),
                         &cancelled,
+                        interactive.then_some(&editor),
                     ) {
                         Ok(output) => json!({
                             "status":"done", "pid":output.pid, "exitCode":output.exit_code,
@@ -166,6 +193,15 @@ mod tests {
         assert_eq!(reserve()["status"], "busy");
         for ticket in tickets {
             dispatch(Request::Cancel { ticket }).unwrap();
+            assert!(dispatch(Request::ReadEditor { ticket }).unwrap()["text"].is_null());
+            assert_eq!(
+                dispatch(Request::FinishEditor {
+                    ticket,
+                    text: Some("late".into())
+                })
+                .unwrap()["accepted"],
+                false
+            );
             let request=serde_json::from_value(json!({"action":"execute","ticket":ticket,
                 "root":"仓库😀","executable":"missing","args":["commit","-m","\u{feff}e\u{301}👨‍💻\r\n"],"timeoutMs":10})).unwrap();
             assert_eq!(dispatch(request).unwrap()["status"], "cancelled");

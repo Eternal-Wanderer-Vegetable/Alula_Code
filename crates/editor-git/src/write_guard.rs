@@ -157,6 +157,14 @@ fn untracked_file<'a>(root: &Path, name: &'a str) -> Option<&'a Path> {
 /// arbitrary config overrides. The receipt still binds every original arg.
 pub(crate) fn scm_args(args: &[String]) -> &[String] {
     match args {
+        [flag, policy, rest @ ..]
+            if flag == "-c"
+                && policy == "user.useConfigOnly=true"
+                && (rest == ["commit", "--edit", "--quiet"]
+                    || rest == ["commit", "--edit", "--quiet", "--verbose"]) =>
+        {
+            rest
+        }
         [flag, policy, op, message, _]
             if flag == "-c"
                 && policy == "user.useConfigOnly=true"

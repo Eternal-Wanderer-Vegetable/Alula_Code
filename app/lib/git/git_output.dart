@@ -55,6 +55,7 @@ String gitDiagnostic(String? code) => switch (code) {
       'unknownRevision' => '无法解析 Git 修订版本。',
       'pathspec' => '没有匹配的 Git 路径。',
       'conflict' => '存在未解决的 Git 冲突。',
+      'messageUnchanged' => '提交消息为空或模板未修改，已中止提交。',
       'nothingToCommit' => '没有可提交的更改。',
       'warning' => 'Git 返回了警告，原始消息已隐藏。',
       _ => 'Git 命令失败，原始消息已隐藏。',

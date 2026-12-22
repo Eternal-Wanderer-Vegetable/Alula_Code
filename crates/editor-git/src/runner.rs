@@ -136,8 +136,29 @@ pub fn execute_checked(
     expected: Option<&str>,
     cancelled: &AtomicBool,
 ) -> Result<Execution, Failure> {
+    execute_with_editor(request, expected, cancelled, None)
+}
+
+pub fn execute_with_editor(
+    request: Invocation,
+    expected: Option<&str>,
+    cancelled: &AtomicBool,
+    editor: Option<&crate::CommitEditor>,
+) -> Result<Execution, Failure> {
     let args = &request.args;
-    let name = crate::write_guard::scm_args(args)
+    let operation = crate::write_guard::scm_args(args);
+    if editor.is_some()
+        && (expected.is_some()
+            || operation != ["commit", "--edit", "--quiet"]
+                && operation != ["commit", "--edit", "--quiet", "--verbose"])
+    {
+        return Err(Failure::Invalid);
+    }
+    if editor.is_none() && matches!(operation, [op, mode, ..] if op == "commit" && mode == "--edit")
+    {
+        return Err(Failure::Invalid);
+    }
+    let name = operation
         .iter()
         .find(|arg| !matches!(arg.as_str(), "--no-optional-locks" | "--literal-pathspecs"))
         .ok_or(Failure::Invalid)?;
@@ -180,12 +201,12 @@ pub fn execute_checked(
     if cancelled.load(Ordering::Acquire) {
         return Err(Failure::Cancelled);
     }
-    let deadline = Instant::now()
-        + Duration::from_millis(
-            request
-                .timeout_ms
-                .clamp(1, if write { 120_000 } else { 30_000 }),
-        );
+    let timeout = Duration::from_millis(
+        request
+            .timeout_ms
+            .clamp(1, if write { 120_000 } else { 30_000 }),
+    );
+    let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
     let staging = if let Some(Discard::Restore(path)) = &discard {
         let temp = tempfile::tempdir_in(&request.root).map_err(|_| Failure::Unavailable)?;
@@ -258,6 +279,9 @@ pub fn execute_checked(
             }
         }
     }
+    let mut interaction = editor
+        .map(|session| crate::commit_editor::EditorProcess::prepare(&mut command, session))
+        .transpose()?;
     let label = format!("git {name}");
     let workspace = request.root.to_string_lossy().into_owned();
     let supervisor = ProcessSupervisor::global();
@@ -270,6 +294,9 @@ pub fn execute_checked(
         )
     }
     .map_err(|_| Failure::Unavailable)?;
+    if let Some(session) = interaction.as_mut() {
+        session.stdin = Some(child.take_stdin().ok_or(Failure::Unavailable)?);
+    }
     let failure = |cause| if write { Failure::WriteUnknown } else { cause };
     let io_failed = |_| failure(Failure::Unavailable);
     let overflow = Arc::new(AtomicBool::new(false));
@@ -289,6 +316,9 @@ pub fn execute_checked(
         .map_err(io_failed)?;
     let mut status = None;
     loop {
+        if let Some(session) = interaction.as_mut() {
+            session.update(cancelled.load(Ordering::Acquire), &mut deadline, timeout)?;
+        }
         if !write && cancelled.load(Ordering::Acquire) {
             return Err(Failure::Cancelled);
         }
@@ -319,6 +349,9 @@ pub fn execute_checked(
                 };
                 if overflow.load(Ordering::Acquire) {
                     return Err(failure(Failure::OutputLimit));
+                }
+                if result.exit_code != 0 && interaction.as_ref().is_some_and(|s| s.discarded) {
+                    return Err(Failure::Cancelled);
                 }
                 if let Some(path) = untracked {
                     if result.exit_code != 0
