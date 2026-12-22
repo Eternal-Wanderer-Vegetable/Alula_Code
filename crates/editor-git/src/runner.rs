@@ -161,6 +161,7 @@ pub fn execute_checked(
         {
             false
         }
+        "config" if args.as_slice() == ["config", "--get", "commit.template"] => false,
         "config" if exact_directory_grant(&request) => true,
         "apply" if checked_patch(args) => true,
         "add" | "reset" | "commit" => true,
@@ -436,6 +437,36 @@ mod tests {
             execute(request(args), &stopped).err(),
             Some(Failure::Invalid)
         );
+    }
+
+    #[test]
+    fn template_query_is_exact_and_cancellable() {
+        let tmp = tempfile::tempdir().unwrap();
+        let stopped = AtomicBool::new(true);
+        let run = |args: &[&str]| {
+            execute(
+                Invocation {
+                    executable: tmp.path().join("unused.exe"),
+                    root: tmp.path().into(),
+                    args: args.iter().map(|s| s.to_string()).collect(),
+                    timeout_ms: 1000,
+                },
+                &stopped,
+            )
+            .err()
+        };
+        assert_eq!(
+            run(&["config", "--get", "commit.template"]),
+            Some(Failure::Cancelled)
+        );
+        for args in [
+            &["config", "--get", "user.email"][..],
+            &["config", "commit.template", "other"],
+            &["config", "--get", "commit.template", "other"],
+            &["config", "--global", "--get", "commit.template"],
+        ] {
+            assert_eq!(run(args), Some(Failure::Invalid));
+        }
     }
 
     #[test]

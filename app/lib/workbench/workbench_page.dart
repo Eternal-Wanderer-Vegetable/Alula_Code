@@ -110,6 +110,7 @@ import '../git/git_output.dart';
 import '../git/git_repositories.dart';
 import '../git/git_change_view.dart';
 import '../git/git_commit_input.dart';
+import '../git/git_input_history.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
@@ -1407,6 +1408,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _setGitReady(bool value) {
     _gitReady = value;
+    if (value) unawaited(_loadGitTemplate());
     if (value && _gitChanges.active != null) unawaited(_reloadGitChanges());
     _commands.context.setValues({
       'gitRepositoryAvailable': value,
@@ -2881,6 +2883,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.scm.repositories.focus']) {
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
+    }
+    reg('git.restoreCommitTemplate', 'Git', '恢复提交模板',
+        () => _loadGitTemplate(manual: true), when: 'gitRepositoryAvailable');
+    for (final (id, step) in const [
+      ('scm.viewPreviousCommit', -1), ('scm.viewNextCommit', 1),
+      ('scm.forceViewPreviousCommit', -1), ('scm.forceViewNextCommit', 1),
+    ]) {
+      reg(id, '源代码管理', step < 0 ? '上一条提交信息' : '下一条提交信息',
+          () async => _moveGitInput(step), when: 'scmRepository', showInPalette: false);
     }
     reg('scm.acceptInput', '源代码管理', '提交输入', () async {
       if (_commitFocus.hasFocus && _currentGitActions()?.canAcceptInput == true) {
@@ -5135,6 +5146,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (context['inputFocus'] == true || context['filesExplorerFocus'] == true) {
       return context.matches(expression, overrides: {
         'editorTextFocus': context['activeEditorTextFocus'],
+        if (_commitFocus.hasFocus) ...{
+          'scmInputIsInFirstPosition': _commitMessage.selection.extentOffset == 0,
+          'scmInputIsInLastPosition': _commitMessage.selection.extentOffset == _commitMessage.text.length,
+        },
       });
     }
     return context.matches(expression);
@@ -46462,6 +46477,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (previous != null && _gitInstallation?.path != null) {
         final changed = <String>[];
         for (final root in _gitSelection.open) {
+          if (root == _gitWorktreeRoot &&
+              previous.forResource(localFileUri(root)).getValue('git.showCommitInput') == false &&
+              _gitInputVisible(root)) {
+            unawaited(_loadGitTemplate());
+          }
           final before = _gitUntracked(root, previous);
           final after = _gitUntracked(root);
           final thresholdChanged = _gitSimilarity(root, previous) != _gitSimilarity(root);
@@ -46548,6 +46568,67 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         unawaited(_refreshGit(followEditor: true));
       }
     });
+  }
+
+  int _gitInputRevision = 0;
+
+  Future<void> _loadGitTemplate({bool manual = false}) async {
+    final owner = _git;
+    if (!_gitReady || owner == null || _disposing || _closingWorkbenchWindow ||
+        !_gitInputVisible(owner.root) || !_currentExplorerSettings.workspaceTrusted ||
+        _gitWrites.contains(owner.root) && manual) {
+      return;
+    }
+    final root = owner.root;
+    final history = _gitSelection.history(root);
+    if (!manual && (!history.acceptsTemplate || _gitSelection.drafts.containsKey(root))) return;
+    final before = _commitMessage.value;
+    if (before.composing.isValid) return;
+    final revision = ++_gitInputRevision;
+    final template = await owner.commitTemplate(automatic: !manual);
+    if (!mounted || _disposing || _closingWorkbenchWindow || !_gitReady ||
+        !identical(owner, _git) || _gitSelection.active != root ||
+        revision != _gitInputRevision || _commitMessage.text != before.text ||
+        _commitMessage.value.composing.isValid || !_gitInputVisible(root) ||
+        !_currentExplorerSettings.workspaceTrusted) {
+      return;
+    }
+    if (template == null) {
+      if (manual) setState(() => _statusDetail = '未能读取提交模板，已保留原文');
+      return;
+    }
+    if (template == before.text) return;
+    if (manual) {
+      if (before.text.length > GitInputHistory.budget) {
+        setState(() => _statusDetail = '草稿过长，无法保留历史，已取消恢复');
+        return;
+      }
+      if (history.browsing && _gitSelection.drafts[root] != null) {
+        setState(() => _statusDetail = '请先返回当前草稿再恢复提交模板');
+        return;
+      }
+      history.remember(before.text, replacement: template);
+      _gitSelection.drafts.remove(root);
+    }
+    history.suggest(template);
+    _commitMessage.value = history.display(null);
+    if (_gitError == _emptyGitMessage) setState(() => _gitError = null);
+    if (manual) _scheduleStateSave();
+  }
+
+  void _moveGitInput(int step) {
+    final root = _git?.root;
+    if (!_gitReady || root == null || _gitSelection.active != root ||
+        !_commitFocus.hasFocus || _commitMessage.value.composing.isValid ||
+        !_gitInputVisible(root)) {
+      return;
+    }
+    final value = _gitSelection.history(root).move(step, _gitSelection.drafts[root]);
+    if (value == null) return;
+    _gitInputRevision++;
+    _commitMessage.value = value;
+    if (_gitError == _emptyGitMessage) setState(() => _gitError = null);
+    _scheduleStateSave();
   }
 
   bool _gitInputVisible(String root) => _currentExplorerSettings.configuration
@@ -46986,7 +47067,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final previous = _gitWorktreeRoot;
     final root = selected?.root;
     if (previous != root) {
-      _commitMessage.value = _gitSelection.drafts[root] ?? TextEditingValue.empty;
+      _commitMessage.value = root == null ? TextEditingValue.empty
+          : _gitSelection.history(root).display(_gitSelection.drafts[root]);
       _clearGitChanges();
     }
     _gitViewRevision++;
@@ -47232,9 +47314,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             setState(() => _gitError = _emptyGitMessage);
             return;
           }
+          final history = _gitSelection.history(git.root);
+          final revision = ++_gitInputRevision;
           await git.commit(message, retryStamp: retryStamp);
           if (!current()) return;
-          if (_commitMessage.text == message) {
+          if (_commitMessage.text == message && _gitInputRevision == revision) {
+            history.remember(message);
+            history.suggest(null);
             _commitMessage.clear();
             _gitSelection.drafts.remove(git.root);
             _scheduleStateSave();
@@ -52490,6 +52576,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                             _gitSelection.active != repository) {
                           return;
                         }
+                        _gitInputRevision++;
                         _gitSelection.edit(repository, _commitMessage.value);
                         if (_gitError == _emptyGitMessage && _commitMessage.text.trim().isNotEmpty) {
                           setState(() => _gitError = null);

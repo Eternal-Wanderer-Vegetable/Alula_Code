@@ -1,0 +1,755 @@
+{
+  "revision": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "codeOSS": {
+    "version": "1.145.0",
+    "initial": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "右仓\n第二行🙂",
+        "selected": true
+      }
+    ],
+    "noRefresh": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "右仓\n第二行🙂",
+        "selected": true
+      }
+    ],
+    "auto": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "新模板\n行二 # 尾注",
+        "selected": true
+      }
+    ],
+    "edited": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "当前草稿😀",
+        "selected": true
+      }
+    ],
+    "preserved": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "当前草稿😀",
+        "selected": true
+      }
+    ],
+    "restored": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "第三版\n第二行",
+        "selected": true
+      }
+    ],
+    "typed": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "浏览草稿",
+        "selected": true
+      }
+    ],
+    "previous": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "当前草稿😀",
+        "selected": true
+      }
+    ],
+    "next": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "浏览草稿",
+        "selected": true
+      }
+    ],
+    "switch": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": true
+      },
+      {
+        "root": "right",
+        "value": "浏览草稿",
+        "selected": false
+      }
+    ],
+    "back": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "浏览草稿",
+        "selected": true
+      }
+    ],
+    "missing": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "",
+        "selected": true
+      }
+    ],
+    "unreadableDraft": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "未丢失？",
+        "selected": true
+      }
+    ],
+    "directory": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "",
+        "selected": true
+      }
+    ],
+    "malformed": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "A�B\nC",
+        "selected": true
+      }
+    ],
+    "start": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "返回草稿",
+        "selected": true
+      }
+    ],
+    "older": [
+      "message-103",
+      "message-102",
+      "message-101",
+      "message-100",
+      "message-98",
+      "message-97",
+      "message-96",
+      "message-95",
+      "message-94",
+      "message-93",
+      "message-92",
+      "message-91",
+      "message-90",
+      "message-89",
+      "message-88",
+      "message-87",
+      "message-86",
+      "message-85",
+      "message-84",
+      "message-83",
+      "message-82",
+      "message-81",
+      "message-80",
+      "message-79",
+      "message-78",
+      "message-77",
+      "message-76",
+      "message-75",
+      "message-74",
+      "message-73",
+      "message-72",
+      "message-71",
+      "message-70",
+      "message-69",
+      "message-68",
+      "message-67",
+      "message-66",
+      "message-65",
+      "message-64",
+      "message-63",
+      "message-62",
+      "message-61",
+      "message-60",
+      "message-59",
+      "message-58",
+      "message-57",
+      "message-56",
+      "message-55",
+      "message-54",
+      "message-53",
+      "message-52",
+      "message-51",
+      "message-50",
+      "message-49",
+      "message-48",
+      "message-47",
+      "message-46",
+      "message-45",
+      "message-44",
+      "message-43",
+      "message-42",
+      "message-41",
+      "message-40",
+      "message-39",
+      "message-38",
+      "message-37",
+      "message-36",
+      "message-35",
+      "message-34",
+      "message-33",
+      "message-32",
+      "message-31",
+      "message-30",
+      "message-29",
+      "message-28",
+      "message-27",
+      "message-26",
+      "message-25",
+      "message-24",
+      "message-23",
+      "message-22",
+      "message-21",
+      "message-20",
+      "message-19",
+      "message-18",
+      "message-17",
+      "message-16",
+      "message-15",
+      "message-14",
+      "message-13",
+      "message-12",
+      "message-11",
+      "message-10",
+      "message-9",
+      "message-8",
+      "message-7",
+      "message-6",
+      "message-5",
+      "message-4",
+      "message-4",
+      "message-4",
+      "message-4"
+    ],
+    "oldest": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "message-4",
+        "selected": true
+      }
+    ],
+    "end": [
+      {
+        "root": "left",
+        "value": "左仓😀\r\n\r\n正文 # 保留",
+        "selected": false
+      },
+      {
+        "root": "right",
+        "value": "返回草稿",
+        "selected": true
+      }
+    ]
+  },
+  "alula": {
+    "left": {
+      "root": "left",
+      "focused": true,
+      "text": "左仓😀\r\n\r\n正文 # 保留",
+      "offset": 15
+    },
+    "initial": {
+      "root": "right",
+      "focused": true,
+      "text": "右仓\n第二行🙂",
+      "offset": 8
+    },
+    "noRefresh": {
+      "root": "right",
+      "focused": true,
+      "text": "右仓\n第二行🙂",
+      "offset": 8
+    },
+    "auto": {
+      "root": "right",
+      "focused": true,
+      "text": "新模板\n行二 # 尾注",
+      "offset": 11
+    },
+    "edited": {
+      "root": "right",
+      "focused": true,
+      "text": "当前草稿😀",
+      "offset": 6
+    },
+    "preserved": {
+      "root": "right",
+      "focused": true,
+      "text": "当前草稿😀",
+      "offset": 6
+    },
+    "restored": {
+      "root": "right",
+      "focused": true,
+      "text": "第三版\n第二行",
+      "offset": 7
+    },
+    "typed": {
+      "root": "right",
+      "focused": true,
+      "text": "浏览草稿",
+      "offset": 4
+    },
+    "previous": {
+      "root": "right",
+      "focused": true,
+      "text": "当前草稿😀",
+      "offset": 0
+    },
+    "next": {
+      "root": "right",
+      "focused": true,
+      "text": "浏览草稿",
+      "offset": 4
+    },
+    "switch": {
+      "root": "left",
+      "focused": true,
+      "text": "左仓😀\r\n\r\n正文 # 保留",
+      "offset": 15
+    },
+    "back": {
+      "root": "right",
+      "focused": true,
+      "text": "浏览草稿",
+      "offset": 4
+    },
+    "missing": {
+      "root": "right",
+      "focused": true,
+      "text": "浏览草稿",
+      "offset": 4
+    },
+    "unreadableDraft": {
+      "root": "right",
+      "focused": true,
+      "text": "未丢失？",
+      "offset": 4
+    },
+    "directory": {
+      "root": "right",
+      "focused": true,
+      "text": "未丢失？",
+      "offset": 4
+    },
+    "malformed": {
+      "root": "right",
+      "focused": true,
+      "text": "A�B\nC",
+      "offset": 5
+    },
+    "start": {
+      "root": "right",
+      "focused": true,
+      "text": "返回草稿",
+      "offset": 4
+    },
+    "older": [
+      "message-103",
+      "message-102",
+      "message-101",
+      "message-100",
+      "message-98",
+      "message-97",
+      "message-96",
+      "message-95",
+      "message-94",
+      "message-93",
+      "message-92",
+      "message-91",
+      "message-90",
+      "message-89",
+      "message-88",
+      "message-87",
+      "message-86",
+      "message-85",
+      "message-84",
+      "message-83",
+      "message-82",
+      "message-81",
+      "message-80",
+      "message-79",
+      "message-78",
+      "message-77",
+      "message-76",
+      "message-75",
+      "message-74",
+      "message-73",
+      "message-72",
+      "message-71",
+      "message-70",
+      "message-69",
+      "message-68",
+      "message-67",
+      "message-66",
+      "message-65",
+      "message-64",
+      "message-63",
+      "message-62",
+      "message-61",
+      "message-60",
+      "message-59",
+      "message-58",
+      "message-57",
+      "message-56",
+      "message-55",
+      "message-54",
+      "message-53",
+      "message-52",
+      "message-51",
+      "message-50",
+      "message-49",
+      "message-48",
+      "message-47",
+      "message-46",
+      "message-45",
+      "message-44",
+      "message-43",
+      "message-42",
+      "message-41",
+      "message-40",
+      "message-39",
+      "message-38",
+      "message-37",
+      "message-36",
+      "message-35",
+      "message-34",
+      "message-33",
+      "message-32",
+      "message-31",
+      "message-30",
+      "message-29",
+      "message-28",
+      "message-27",
+      "message-26",
+      "message-25",
+      "message-24",
+      "message-23",
+      "message-22",
+      "message-21",
+      "message-20",
+      "message-19",
+      "message-18",
+      "message-17",
+      "message-16",
+      "message-15",
+      "message-14",
+      "message-13",
+      "message-12",
+      "message-11",
+      "message-10",
+      "message-9",
+      "message-8",
+      "message-7",
+      "message-6",
+      "message-5",
+      "message-4",
+      "message-4",
+      "message-4",
+      "message-4"
+    ],
+    "oldest": {
+      "root": "right",
+      "focused": true,
+      "text": "message-4",
+      "offset": 0
+    },
+    "end": {
+      "root": "right",
+      "focused": true,
+      "text": "返回草稿",
+      "offset": 4
+    }
+  },
+  "memory": {
+    "label": "p09-git-template",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 18372,
+    "platform": "windows",
+    "captured_at": "2026-12-22 06:49:32 UTC",
+    "samples": [
+      {
+        "t": 2.9e-06,
+        "total_private": 503808,
+        "total_working_set": 3956736,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0012688,
+        "total_private": 211394560,
+        "total_working_set": 149696512,
+        "n_processes": 1
+      },
+      {
+        "t": 2.002351,
+        "total_private": 237334528,
+        "total_working_set": 161497088,
+        "n_processes": 1
+      },
+      {
+        "t": 3.003113,
+        "total_private": 240635904,
+        "total_working_set": 164864000,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0042737,
+        "total_private": 240635904,
+        "total_working_set": 164864000,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0054613,
+        "total_private": 229130240,
+        "total_working_set": 164864000,
+        "n_processes": 1
+      },
+      {
+        "t": 6.006417,
+        "total_private": 228073472,
+        "total_working_set": 164855808,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0072049,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 8.008485,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0095237,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0103635,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0116052,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0124573,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0135191,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0141697,
+        "total_private": 225955840,
+        "total_working_set": 164823040,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0155276,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0163493,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 17.017597,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0181207,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0197836,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0205255,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0213454,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0235238,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0240765,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0255366,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0264116,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0275432,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 27.028368,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0295575,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0301991,
+        "total_private": 225955840,
+        "total_working_set": 164835328,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 18372,
+        "ppid": 38100,
+        "name": "alula_app.exe",
+        "working_set": 164835328,
+        "private": 225955840,
+        "peak_private": 244621312,
+        "pss": 225955840
+      }
+    ],
+    "summary": {
+      "peak_private": 240635904,
+      "stable_private": 225955840,
+      "final_private": 225955840,
+      "final_working_set": 164835328
+    }
+  }
+}

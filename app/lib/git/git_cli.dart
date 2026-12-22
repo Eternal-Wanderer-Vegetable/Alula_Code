@@ -566,6 +566,69 @@ class GitCli {
         retryStamp: retryStamp);
   }
 
+  /// Missing or unreadable templates must not make status or editing fail.
+  /// Automatic suggestions prefer a merge or squash message. The restore
+  /// command explicitly requests only the configured file.
+  Future<String?> commitTemplate({bool automatic = false}) async {
+    Future<String?> read(String file) async {
+      const limit = 64 * 1024;
+      final source = File(file);
+      try {
+        final stat = await source.stat();
+        if (stat.type != FileSystemEntityType.file ||
+            stat.size <= 0 ||
+            stat.size > limit) {
+          return null;
+        }
+        final bytes = await source
+            .openRead(0, stat.size)
+            .fold<List<int>>(<int>[], (all, chunk) => all..addAll(chunk));
+        if (bytes.length != stat.size || bytes.contains(0)) return null;
+        final raw = utf8.decode(bytes, allowMalformed: true);
+        // The reference removes the comment before the editor normalizes
+        // standalone CR remnants into full line endings.
+        final text = raw
+            .replaceAll(RegExp(r'^\s*#.*$\n?', multiLine: true), '')
+            .trim()
+            .replaceAll(
+                RegExp(r'\r\n?|\n'), raw.contains('\r\n') ? '\r\n' : '\n');
+        return text.isEmpty ? null : text;
+      } on FileSystemException {
+        return null;
+      }
+    }
+
+    try {
+      if (automatic) {
+        final metadata = await _linkedMetadata();
+        final dir = metadata.firstOrNull ?? p.join(root, '.git');
+        for (final name in ['MERGE_MSG', 'SQUASH_MSG']) {
+          final text = await read(p.join(dir, name));
+          if (text != null) return text;
+        }
+      }
+      final result = await _git(['config', '--get', 'commit.template'],
+          allowedExitCode: 1);
+      if (result.exitCode != 0) return null;
+      var path = (result.stdout as String).trim();
+      if (path.isEmpty || path.contains('\u0000') || path.contains('\n')) {
+        return null;
+      }
+      final home =
+          Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
+      if (home != null && path.startsWith('~/')) {
+        path = p.join(home, path.substring(2));
+      }
+      return await read(p.normalize(p.join(root, path)));
+    } on GitError {
+      return null;
+    } on GitRunFailure {
+      return null;
+    } on IOException {
+      return null;
+    }
+  }
+
   /// 提交暂存内容；成功返回提交摘要首行，失败抛 GitError（如缺 user.email）。
   Future<String> commit(String message, {String? retryStamp}) async {
     if (message.trim().isEmpty) {

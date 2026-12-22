@@ -760,6 +760,10 @@ class KeybindingSet {
     'notification.acceptPrimaryAction': notificationPrimaryActionWhen,
     'mergeEditor.acceptMerge': 'mergeEditorActive',
     'scm.acceptInput': 'scmRepository',
+    'scm.viewPreviousCommit': 'scmRepository && scmInputIsInFirstPosition && !suggestWidgetVisible',
+    'scm.viewNextCommit': 'scmRepository && scmInputIsInLastPosition && !suggestWidgetVisible',
+    'scm.forceViewPreviousCommit': 'scmRepository',
+    'scm.forceViewNextCommit': 'scmRepository',
     'list.find': 'listFocus && listSupportsFind',
     'list.closeFind': 'listFocus && treeFindOpen',
     'problems.action.focusFilter': 'problemsViewFocus',
@@ -826,6 +830,10 @@ class KeybindingSet {
         'mergeEditor.acceptMerge':
             platform == TargetPlatform.macOS ? 'cmd+enter' : 'ctrl+enter',
         'openReferenceToSide': 'ctrl+enter',
+        'scm.viewPreviousCommit': 'arrowup',
+        'scm.viewNextCommit': 'arrowdown',
+        'scm.forceViewPreviousCommit': 'alt+arrowup',
+        'scm.forceViewNextCommit': 'alt+arrowdown',
         'scm.acceptInput':
             platform == TargetPlatform.macOS ? 'cmd+enter' : 'ctrl+enter',
         'list.find':
