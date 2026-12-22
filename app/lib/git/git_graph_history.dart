@@ -67,6 +67,36 @@ class GitGraphHistory {
             : null);
   }
 
+  /// Read details only when a hover is actually displayed. Never retain a
+  /// page of commit bodies, diffs or statistics in the list.
+  Future<String?> describe(String id) async {
+    final git = _git;
+    if (git == null || !_oid.hasMatch(id)) return null;
+    final result = await git._git([
+      'log',
+      '-1',
+      '--no-show-signature',
+      '--no-color',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--encoding=UTF-8',
+      '--format=%B%x00',
+      '--diff-merges=first-parent',
+      '--shortstat',
+      id,
+      '--',
+    ], current: () => git == _git);
+    if (git != _git) return null;
+    final parts = (result.stdout as String).split('\x00');
+    if (parts.length != 2) return null;
+    final message = parts.first.trimRight();
+    final summary = parts.last.trim();
+    return [
+      message.length <= 2048 ? message : '${message.substring(0, 2048)}…',
+      if (summary.isNotEmpty) summary,
+    ].join('\n\n');
+  }
+
   void close() {
     _git?._commands?.close();
     _git = null;

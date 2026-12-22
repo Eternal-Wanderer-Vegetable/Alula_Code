@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · SCM 提交图和引用标签（#650）
+
+- #649 的 [PR #749](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/749) 在 9ab0fd5b 首轮遇到 LNG-09 本地历史清理超时。单独复测 17 项通过，同一提交重跑后 19 项全部通过，合入 78901380，issue 已关闭。
+- #650 接入真实仓库历史。保留跨页分支线、当前节点、引用徽标、按需悬停详情、键盘焦点和选择，支持手动与自动翻页、错误重试、切仓及折叠清理。
+- [Windows 画面对照](docs/diagnostics/2026-12-23-p09/parity-git-07-graph.md)记录 11 组等尺寸画面、106 个可见行样本，节点中心、行高和图线区域宽度一致。整图仍有文字、工具栏和悬停差异。首轮 Git 分组用例暴露高窗口布局问题，图高限制为 400 后原用例连续通过三次。常规 Release 空窗稳态 216.3 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 308 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 565 个文件，3,487 通过、13 跳过。
+- 下一步核对 #650 合并与关闭状态，再从最新 main 处理 #651。阶段审查留给 #710。
+
 ### P09 / feat-031 · 为 SCM Graph 分页读取仓库提交历史（#649）
 
 - #648 的 [PR #748](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/748) 在 752847c8 首轮 19 项检查通过，合入 c7bd511f，issue 已关闭。
