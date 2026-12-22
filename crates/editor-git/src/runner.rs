@@ -492,7 +492,12 @@ mod tests {
             run(&["-c", policy, "commit", "--signoff", "-m", "message"]),
             Some(Failure::Cancelled)
         );
-        for flags in [vec!["-S"], vec!["-S", "--signoff"]] {
+        for flags in [
+            vec!["-S"],
+            vec!["-S", "--signoff"],
+            vec!["--no-verify"],
+            vec!["-S", "--signoff", "--no-verify"],
+        ] {
             let mut argv = vec!["-c", policy, "commit"];
             argv.extend(flags);
             argv.extend(["-m", "message"]);
@@ -500,6 +505,16 @@ mod tests {
         }
         for args in [
             &["-c", policy, "commit", "--signoff", "-S", "-m", "message"][..],
+            &[
+                "-c",
+                policy,
+                "commit",
+                "--no-verify",
+                "--no-verify",
+                "-m",
+                "message",
+            ],
+            &["-c", policy, "commit", "--no-verify", "-am", "message"],
             &["-c", policy, "commit", "-Sother", "-m", "message"],
             &["-c", policy, "commit", "-S", "-S", "-m", "message"],
             &[
