@@ -153,6 +153,20 @@ fn untracked_file<'a>(root: &Path, name: &'a str) -> Option<&'a Path> {
     None
 }
 
+fn message_commit(args: &[String]) -> bool {
+    matches!(args, [op, flag, _] if op == "commit" && flag == "-m")
+        || matches!(args, [op, sign, flag, _]
+            if op == "commit" && sign == "--signoff" && flag == "-m")
+}
+
+pub(crate) fn editor_commit(args: &[String]) -> bool {
+    let args = match args {
+        [rest @ .., sign] if sign == "--signoff" => rest,
+        _ => args,
+    };
+    args == ["commit", "--edit", "--quiet"] || args == ["commit", "--edit", "--quiet", "--verbose"]
+}
+
 /// Expose the verb for dispatch and retry matching without accepting
 /// arbitrary config overrides. The receipt still binds every original arg.
 pub(crate) fn scm_args(args: &[String]) -> &[String] {
@@ -160,18 +174,9 @@ pub(crate) fn scm_args(args: &[String]) -> &[String] {
         [flag, policy, rest @ ..]
             if flag == "-c"
                 && policy == "user.useConfigOnly=true"
-                && (rest == ["commit", "--edit", "--quiet"]
-                    || rest == ["commit", "--edit", "--quiet", "--verbose"]) =>
+                && (message_commit(rest) || editor_commit(rest)) =>
         {
             rest
-        }
-        [flag, policy, op, message, _]
-            if flag == "-c"
-                && policy == "user.useConfigOnly=true"
-                && op == "commit"
-                && message == "-m" =>
-        {
-            &args[2..]
         }
         _ => args,
     }
@@ -193,7 +198,7 @@ pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<Stri
         [op, q, head, sep, path] if op == "reset" && q == "-q" && head == "HEAD" && sep == "--" => {
             Some(relative(path)?)
         }
-        [op, flag, _] if op == "commit" && flag == "-m" => None,
+        _ if message_commit(args) => None,
         _ => return None,
     };
     if [

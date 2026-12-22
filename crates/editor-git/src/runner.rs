@@ -147,11 +147,7 @@ pub fn execute_with_editor(
 ) -> Result<Execution, Failure> {
     let args = &request.args;
     let operation = crate::write_guard::scm_args(args);
-    if editor.is_some()
-        && (expected.is_some()
-            || operation != ["commit", "--edit", "--quiet"]
-                && operation != ["commit", "--edit", "--quiet", "--verbose"])
-    {
+    if editor.is_some() && (expected.is_some() || !crate::write_guard::editor_commit(operation)) {
         return Err(Failure::Invalid);
     }
     if editor.is_none() && matches!(operation, [op, mode, ..] if op == "commit" && mode == "--edit")
@@ -492,7 +488,22 @@ mod tests {
             run(&["-c", policy, "commit", "-m", "message"]),
             Some(Failure::Cancelled)
         );
+        assert_eq!(
+            run(&["-c", policy, "commit", "--signoff", "-m", "message"]),
+            Some(Failure::Cancelled)
+        );
         for args in [
+            &["-c", policy, "commit", "--signoff", "-S", "-m", "message"][..],
+            &[
+                "-c",
+                policy,
+                "commit",
+                "--signoff",
+                "--signoff",
+                "-m",
+                "message",
+            ],
+            &["-c", policy, "commit", "--edit", "--quiet", "--signoff"],
             &["-c", "user.name=other", "commit", "-m", "message"][..],
             &["-c", policy, "commit", "-am", "message"],
             &["-c", policy, "commit", "-m", "message", "--", "file"],
