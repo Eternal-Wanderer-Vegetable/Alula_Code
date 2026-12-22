@@ -21,6 +21,7 @@ class GitQuickDiffPeek extends StatefulWidget {
       required this.index,
       required this.count,
       required this.switchable,
+      required this.canWrite,
       required this.onCommand,
       required this.onKey});
   final GitQuickDiffBlock block;
@@ -28,6 +29,7 @@ class GitQuickDiffPeek extends StatefulWidget {
   final int index;
   final int count;
   final bool switchable;
+  final bool canWrite;
   final ValueChanged<String> onCommand;
   final KeyEventResult Function(KeyEvent) onKey;
 
@@ -49,18 +51,24 @@ class GitQuickDiffPeekState extends State<GitQuickDiffPeek> {
   @override
   Widget build(BuildContext context) {
     final b = widget.block;
+    // Keep the action bound to the block displayed by this button.
+    final dispatch = widget.onCommand;
     final scheme = Theme.of(context).colorScheme;
-    Widget button(String command, IconData icon) => IconButton(
-        key: ValueKey(command),
-        tooltip: command == 'git.revertChange'
-            ? '还原此更改'
-            : gitQuickDiffCommands[command],
-        visualDensity: VisualDensity.compact,
-        iconSize: 16,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-        onPressed: () => widget.onCommand(command),
-        icon: Icon(icon));
+    Widget button(String command, IconData icon, {bool write = false}) =>
+        IconButton(
+            key: ValueKey(command),
+            tooltip: switch (command) {
+              'git.stageChange' => '暂存此更改',
+              'git.revertChange' => '还原此更改',
+              _ => gitQuickDiffCommands[command],
+            },
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+            onPressed:
+                write && !widget.canWrite ? null : () => dispatch(command),
+            icon: Icon(icon));
     final body = Column(children: [
       SizedBox(
           height: 30,
@@ -74,7 +82,10 @@ class GitQuickDiffPeekState extends State<GitQuickDiffPeek> {
               button('quickDiff.base.switch', Icons.swap_horiz),
             Text('${widget.index + 1}/${widget.count}',
                 style: const TextStyle(fontSize: 11)),
-            if (!b.secondary) button('git.revertChange', Icons.undo),
+            if (!b.secondary) ...[
+              button('git.stageChange', Icons.add, write: true),
+              button('git.revertChange', Icons.undo, write: true),
+            ],
             button('editor.action.dirtydiff.previous', Icons.arrow_upward),
             button('editor.action.dirtydiff.next', Icons.arrow_downward),
             button('closeQuickDiff', Icons.close),

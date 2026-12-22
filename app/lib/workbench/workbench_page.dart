@@ -2983,7 +2983,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final command in gitHunkCommands.entries) {
       reg(command.key, 'Git', command.value, () => _runGitHunkAction(command.key),
           runWithArguments: (argument) => _runGitHunkAction(command.key, argument),
-          when: 'gitRepositoryAvailable && gitDiffNavigationAvailable',
+          when: command.key == 'git.stageChange'
+              ? 'gitRepositoryAvailable && (gitDiffNavigationAvailable || isQuickDiffVisible)'
+              : 'gitRepositoryAvailable && gitDiffNavigationAvailable',
           showInPalette: command.key == 'git.diff.stageHunk');
     }
     for (final command in gitIndexCommands.entries) {
@@ -47313,6 +47315,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     List<TextSelection> before, List<TextSelection> after,
   })>();
 
+  bool _canWriteGitPeek(OpenDoc view, GitQuickDiffBlock block) {
+    final git = _git;
+    return git != null && _gitReady && view == _active && !view._shared.closed &&
+        !block.secondary && block.indexText != null &&
+        _gitPeek?.doc == view && identical(_gitPeek?.block, block) &&
+        _quickDiffFor(view).contains(block) && _snapshotCompareViews.isEmpty &&
+        _gitIndexKey.currentState == null && view.path != null &&
+        _gitRepositories.ownerOf(view.path!) == git.root && _gitSelection.active == git.root &&
+        view._shared.pendingSave == null && view.diskState == DiskDocumentState.current &&
+        !view.undoRedoBusy && _canStartEditorTextDragDrop(view) &&
+        _viewsOf(view).every((v) => v.inputWindow.pendingText == null);
+  }
+
+  Future<bool> _confirmGitPeekRevert(OpenDoc view, GitQuickDiffBlock block) async {
+    final lines = block.after.isEmpty ? '第 ${block.start} 行附近删除的内容' :
+        block.start == block.end ? '第 ${block.start} 行' : '第 ${block.start} 至 ${block.end} 行';
+    return await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('还原此更改？'),
+        content: Text('将“${view.name}”的$lines恢复到暂存区版本。可以撤销此操作。'),
+        actions: [
+          TextButton(key: const ValueKey('git-gutter-cancel'),
+              onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
+          FilledButton(key: const ValueKey('git-gutter-confirm'),
+              onPressed: () => Navigator.pop(context, true), child: const Text('还原')),
+        ],
+      ),
+    ) == true;
+  }
+
   Future<void> _revertGitRanges({Object? target, bool block = false}) async {
     final git = _git;
     final snapshot = _gitSnapshot;
@@ -47369,9 +47402,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         (binding == null ? _snapshotCompareViews.isEmpty :
             !binding.isDisposed && identical(presentation, binding.presentation.value) &&
             binding.originalText == expected && _gitCompareRoute?.isCurrent == true) &&
-        (peek == null || binding == null && !peek.secondary &&
-            _gitPeek?.doc == view && identical(_gitPeek?.block, peek) &&
-            _quickDiffFor(view).contains(peek)) &&
+        (peek == null || _canWriteGitPeek(view, peek)) &&
         identical(view, binding?.view ?? _active) && !view._shared.closed &&
         _ownerOfView(view) != null && view.path == path && view.doc.version == version &&
         view._shared.pendingSave == null && view.diskState == DiskDocumentState.current &&
@@ -47383,6 +47414,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     try {
+      if (peek != null && (!await _confirmGitPeekRevert(view, peek) || !current())) return;
       if (await FileSystemEntity.type(path, followLinks: false) != FileSystemEntityType.file ||
           !current()) {
         return reject('文档已变化或不是普通文件，还原已取消。');
@@ -47407,14 +47439,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (indices.isEmpty) return reject('所选范围内没有更改。');
       _applyDiffRevert(view, diff, indices, version, reject,
           gitSelections: selected, block: index);
+      if (peek != null && view.doc.version != version && identical(_gitPeek?.block, peek)) {
+        _closeQuickDiff();
+      }
     } catch (error) {
       if (mounted && identical(_git, git)) reject(_gitFailureText(error));
     } finally {
       _gitWrites.remove(git.root);
+      if (peek != null && mounted && identical(_gitPeek?.block, peek)) setState(() {});
     }
   }
 
-  Future<void> _stageGitSelectedRanges({bool compareOnly = false}) async {
+  Future<void> _stageGitSelectedRanges({
+    bool compareOnly = false,
+    GitQuickDiffBlock? peek,
+  }) async {
     final git = _git;
     final snapshot = _gitSnapshot;
     final binding = _gitCompareBinding;
@@ -47435,6 +47474,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool owner() => mounted && !_disposing && !_closingWorkbenchWindow &&
         _gitReady && identical(_git, git) && _gitSelection.active == git.root;
     bool current() => owner() && identical(snapshot, _gitSnapshot) &&
+        (peek == null || _canWriteGitPeek(view, peek)) &&
         identical(binding, _gitCompareBinding) && binding?.originalText == original &&
         identical(view, binding?.view ?? _active) && !view._shared.closed &&
         view.path == path && view.doc.version == version &&
@@ -47452,9 +47492,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ];
       final text = _readDocumentRange(view, 0, length);
       final changed = await applyGitSelection(git, relative, text, ranges,
-          current: current, expectedIndex: original);
+          current: current, expectedIndex: original, peek: peek);
       if (!owner()) return;
       if (changed) {
+        if (peek != null && current()) {
+          // The pinned command moves to the following line. At EOF the
+          // editor clips to the end, while the FFI rejects invalid lines.
+          final row = peek.after.isEmpty ? peek.start - 1 : peek.start;
+          final offset = row > view.doc.lineBoundary(length).line
+              ? length : view.doc.positionOffset(row, 0).offsetUtf16;
+          _setDocSelection(view, TextSelection.collapsed(offset: offset));
+          _closeQuickDiff();
+        }
         _closeGitDiffEditors(operation: true, staged: false, paths: {relative});
       } else {
         const message = '所选行没有可暂存的更改。';
@@ -47468,11 +47517,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (binding != null) _setSnapshotCompareActionMessage(binding, _gitFailureText(error));
     } finally {
       _gitWrites.remove(git.root);
+      if (peek != null && mounted && identical(_gitPeek?.block, peek)) setState(() {});
     }
     if (owner()) await _refreshGit();
   }
 
   Future<void> _runGitHunkAction(String command, [Object? argument]) async {
+    if (command == 'git.stageChange' &&
+        (argument is GitQuickDiffBlock || argument == null && _gitPeek != null)) {
+      final block = argument is GitQuickDiffBlock ? argument : _gitPeek!.block;
+      if (_gitPeek?.block == block) await _stageGitSelectedRanges(peek: block);
+      return;
+    }
     final git = _git;
     final snapshot = _gitSnapshot;
     final item = _gitChanges.active;
@@ -59003,7 +59059,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: _quickDiffKey, block:block,
       anchor:doc.doc.positionOffset(block.end-1,0).offsetUtf16,
       count:group.length,index:index,switchable:group.length!=all.length,
-      onCommand:(id)=>_runCommand(id, arguments: id == 'git.revertChange' ? block : null),
+      canWrite: _canWriteGitPeek(doc, block) && !_gitWrites.contains(_git?.root),
+      onCommand: (id) => _runCommand(id,
+          arguments: id == 'git.revertChange' || id == 'git.stageChange' ? block : null),
       onKey:(event)=>_handleCommandChord(event,permittedCommands:gitQuickDiffCommands.keys.toSet()),
     );
   }

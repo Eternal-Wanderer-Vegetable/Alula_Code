@@ -4,7 +4,7 @@ Last Updated: 2026-12-22
 
 ## Current Objective
 
-P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。#612 经 PR #712 合入 main 9f081c28，已关闭。#613 经 PR #713 合入 main 0e84f89a，已关闭。#614 经 PR #714 合入 main 9061d949，已关闭。#615 经 PR #715 合入 main 1dba7f88，已关闭。#616 经 PR #716 合入 main c3f792ab，已关闭。#617 经 PR #717 合入 main 945a9a77，已关闭。#618 经 PR #718 合入 main bcbb60fe，已关闭。#619 经 PR #719 合入 main 426e5276，已关闭。#620 经 PR #720 合入 main 42123426，已关闭。#621 经 PR #721 合入 main 990a4606，已关闭。#622 经 PR #722 合入 main ef14a8b5，已关闭。#623 经 PR #723 合入 main 6c1a6870，已关闭。#624 经 PR #724 合入 main 3f998df7，已关闭。#625 经 PR #725 合入 main 9287208a，已关闭。#626 经 PR #726 合入 main abc15c9a，已关闭。#627 经 PR #727 合入 main 1442f60c，已关闭。#628 经 PR #728 合入 main 792a3660，已关闭。#629 经 PR #729 合入 main 80bab79e，已关闭。#630 经 PR #730 合入 main 13131dbf，已关闭。#631 经 PR #731 合入 main 2da792ec，已关闭。#632 经 PR #732 合入 main 611f968f，已关闭。#633 经 PR #733 合入 main 2d0479c0，已关闭。#634 经 PR #734 合入 main f5d09bde，已关闭。#635 经 PR #735 合入 main 768eceb9，已关闭。本轮 #636 只还原选区或单个差异块，详见[验收记录](docs/diagnostics/2026-12-22-p09/parity-git-04-revert.md)。
+P09 / feat-031 从 #611 到 #709 按序逐项提交，每个 issue 单开关联 PR，CI 通过后合并。#710 单独审查。#611 经 PR #711 合入 main ac52c6e6，已关闭。#612 经 PR #712 合入 main 9f081c28，已关闭。#613 经 PR #713 合入 main 0e84f89a，已关闭。#614 经 PR #714 合入 main 9061d949，已关闭。#615 经 PR #715 合入 main 1dba7f88，已关闭。#616 经 PR #716 合入 main c3f792ab，已关闭。#617 经 PR #717 合入 main 945a9a77，已关闭。#618 经 PR #718 合入 main bcbb60fe，已关闭。#619 经 PR #719 合入 main 426e5276，已关闭。#620 经 PR #720 合入 main 42123426，已关闭。#621 经 PR #721 合入 main 990a4606，已关闭。#622 经 PR #722 合入 main ef14a8b5，已关闭。#623 经 PR #723 合入 main 6c1a6870，已关闭。#624 经 PR #724 合入 main 3f998df7，已关闭。#625 经 PR #725 合入 main 9287208a，已关闭。#626 经 PR #726 合入 main abc15c9a，已关闭。#627 经 PR #727 合入 main 1442f60c，已关闭。#628 经 PR #728 合入 main 792a3660，已关闭。#629 经 PR #729 合入 main 80bab79e，已关闭。#630 经 PR #730 合入 main 13131dbf，已关闭。#631 经 PR #731 合入 main 2da792ec，已关闭。#632 经 PR #732 合入 main 611f968f，已关闭。#633 经 PR #733 合入 main 2d0479c0，已关闭。#634 经 PR #734 合入 main f5d09bde，已关闭。#635 经 PR #735 合入 main 768eceb9，已关闭。#636 经 PR #736 合入 main 51f5a0cf，已关闭。本轮 #637 从 Quick Diff 预览暂存或还原当前块，详见[验收记录](docs/diagnostics/2026-12-22-p09/parity-git-06-gutter.md)。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P06 前置仍未闭合，P07、G-P08 与 #564 保留原范围。Linux/macOS 实�
 
 ## Files and Next Session
 
-- 核对 #636 关联 PR、当前 head 的 CI、合并及关闭状态，确认已合入再从最新 main 处理 #637。跟踪 #610 的直接前置和各票验收。
+- 核对 #637 关联 PR、当前 head 的 CI、合并及关闭状态，确认已合入再从最新 main 处理 #638。跟踪 #610 的直接前置和各票验收。
 - 入口为 crates/editor-git、crates/editor-core/src/ffi_git.rs、app/lib/bridge/alula_git.dart、app/lib/git、workbench_page.dart。ABI 123，先构建核心、准备固定语言服务，再使用 Flutter 3.50.3。
 - 保留原始 P07 工作区。当前 P09 验证在独立工作树进行。
 

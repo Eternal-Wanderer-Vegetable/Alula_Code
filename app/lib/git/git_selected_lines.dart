@@ -1,7 +1,11 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import '../editor/diff_revert_plan.dart';
+import '../editor/diff_view_model.dart';
 import '../editor/line_diff.dart';
+import 'git_quick_diff.dart';
+import 'git_revert.dart';
 import 'git_change_preview.dart';
 import 'git_cli.dart';
 import 'git_hunk.dart';
@@ -103,7 +107,9 @@ String _patch(String path, String old, String next) {
 
 Future<bool> applyGitSelection(
     GitCli git, String path, String document, List<GitLineRange> selections,
-    {required bool Function() current, String? expectedIndex}) async {
+    {required bool Function() current,
+    String? expectedIndex,
+    GitQuickDiffBlock? peek}) async {
   final raw = await _readGitIndex(git, path);
   final bom = raw.startsWith('\ufeff') ? '\ufeff' : '';
   final text = raw.substring(bom.length);
@@ -115,7 +121,19 @@ Future<bool> applyGitSelection(
   if (lf.contains('\r') || crlf && lf.replaceAll('\n', '\r\n') != text) {
     throw GitError('混合换行文件无法安全暂存选区。');
   }
-  final selected = gitSelectedLines(lf, document, selections);
+  final String selected;
+  if (peek == null) {
+    selected = gitSelectedLines(lf, document, selections);
+  } else {
+    // A deletion can share its anchor line with an adjacent change.
+    // Only write the exact captured hunk, never a selection at the anchor.
+    final diff = computeDiffViewModel(lf, document);
+    final index = gitRevertPeekIndex(diff, peek);
+    if (index == null || diff.isApproximate) throw GitError('差异块已变化，请刷新后重试。');
+    final h = diffRevertRanges(diff, [index]).single;
+    selected = lf.replaceRange(h.originalStartUtf16, h.originalEndUtf16,
+        document.substring(h.modifiedStartUtf16, h.modifiedEndUtf16));
+  }
   if (selected == lf) return false;
   final next = bom + (crlf ? selected.replaceAll('\n', '\r\n') : selected);
   await git.applyHunk(_patch(path, raw, next),

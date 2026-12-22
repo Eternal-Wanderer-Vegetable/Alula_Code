@@ -220,6 +220,8 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tester.tap(key('git.revertChange'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('git-gutter-confirm'));
     await until(() => ctl().text == first, 'peek');
     await commands.execute('closeQuickDiff');
     await tester.pumpAndSettle();
