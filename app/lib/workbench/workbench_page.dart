@@ -47384,7 +47384,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
-    final targets = gitIndexTargets(command, before, mode, selection);
+    var targets = gitIndexTargets(command, before, mode, selection);
     if (targets.isEmpty) return;
     if (!discard && selection != null && selection.targets.length == 1) {
       final path = targets.single.entry.path;
@@ -47412,12 +47412,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final doc = _findOpenDocumentByPath(p.join(git.root, path));
             return doc != null && (doc.isDirty || doc.doc.isDirty);
           },
-          confirm: (dialog) async => await showDialog<bool>(
+          trash: gitTrashAvailable && _currentExplorerSettings.configuration
+              .forResource(localFileUri(git.root)).getValue('git.discardUntrackedChangesToTrash') != false,
+          confirm: (dialog) => showDialog<GitDiscardChoice>(
             context: context, builder: (_) => dialog,
-          ) == true,
+          ),
         );
         if (result == null) return;
-        failures.addAll(result);
+        targets = result.attempted;
+        failures.addAll(result.failures);
       } else {
         failures.addAll(await applyGitBatch(git: git, targets: targets,
             before: before, live: live, mode: mode, current: current));

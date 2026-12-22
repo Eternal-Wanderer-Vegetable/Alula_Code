@@ -1,0 +1,981 @@
+{
+  "issue": 635,
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "cases": {
+    "trash": {
+      "codeOss": {
+        "version": "1.145.0",
+        "initial": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "cancel": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "tracked": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "single": {
+          "xy": "M  tracked.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "group": {
+          "xy": "M  tracked.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": null,
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": false,
+          "nested": true
+        }
+      },
+      "dialogs": {
+        "cancel": {
+          "dialog": {
+            "text": "Discard 1 Tracked File\nDiscard All 4 Files\nCancel\nAre you sure you want to DELETE the 3 untracked files? You can restore these files from the Recycle Bin.\n\nAre you sure you want to discard changes in 'tracked.txt'?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Discard 1 Tracked File",
+              "Discard All 4 Files",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "tracked": {
+          "dialog": {
+            "text": "Discard 1 Tracked File\nDiscard All 4 Files\nCancel\nAre you sure you want to DELETE the 3 untracked files? You can restore these files from the Recycle Bin.\n\nAre you sure you want to discard changes in 'tracked.txt'?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Discard 1 Tracked File",
+              "Discard All 4 Files",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "single": {
+          "dialog": {
+            "text": "Move to Recycle Bin\nCancel\nAre you sure you want to DELETE the following untracked file: 'a-clean-635.txt'?\nYou can restore this file from the Recycle Bin.",
+            "buttons": [
+              "Move to Recycle Bin",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "group": {
+          "dialog": {
+            "text": "Move to Recycle Bin\nCancel\nAre you sure you want to DELETE the 2 untracked files?\nYou can restore these files from the Recycle Bin.",
+            "buttons": [
+              "Move to Recycle Bin",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        }
+      },
+      "alula": {
+        "initial": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "cancel": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "tracked": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "single": {
+          "xy": "M  tracked.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "group": {
+          "xy": "M  tracked.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": null,
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": false,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt"
+          ]
+        }
+      },
+      "verifiedInEachRecycleBin": [
+        "a-clean-635.txt",
+        "folder/b-635 😀 [1].txt",
+        "link-635.txt"
+      ],
+      "afterSha256": {
+        "head": "d031c36720eb6c865455d4ee7e82db46368754cb62dffbfaeb9b3b03342cdb07",
+        "index": "9bbb91c27e93dffc633eee8ddcde887e5102dbfb9c661186f9f3ca5be054e6d0",
+        "tracked.txt": "9bbb91c27e93dffc633eee8ddcde887e5102dbfb9c661186f9f3ca5be054e6d0",
+        "folder/c.keep": "fa6d4b2b6ad5c09609d32946006e273f8d68aef7be91f613c4fa156feded8978",
+        "nested/inner.txt": "0b7b3f625f5ce9bc90f41d0d49fc1cf9eff4383fb91558dbbb3704a6614ba94c",
+        "../outside-635.txt": "31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b"
+      }
+    },
+    "permanent": {
+      "codeOss": {
+        "version": "1.145.0",
+        "initial": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "cancel": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "tracked": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "single": {
+          "xy": "M  tracked.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "group": {
+          "xy": "M  tracked.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": null,
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": false,
+          "nested": true
+        }
+      },
+      "dialogs": {
+        "cancel": {
+          "dialog": {
+            "text": "Discard 1 Tracked File\nDiscard All 4 Files\nCancel\nAre you sure you want to DELETE the 3 untracked files?\n\nThis is IRREVERSIBLE!\nThese files will be FOREVER LOST if you proceed. \n\nAre you sure you want to discard changes in 'tracked.txt'?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Discard 1 Tracked File",
+              "Discard All 4 Files",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "tracked": {
+          "dialog": {
+            "text": "Discard 1 Tracked File\nDiscard All 4 Files\nCancel\nAre you sure you want to DELETE the 3 untracked files?\n\nThis is IRREVERSIBLE!\nThese files will be FOREVER LOST if you proceed. \n\nAre you sure you want to discard changes in 'tracked.txt'?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Discard 1 Tracked File",
+              "Discard All 4 Files",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "single": {
+          "dialog": {
+            "text": "Delete File\nCancel\nAre you sure you want to DELETE the following untracked file: 'a-clean-635.txt'?\n\nThis is IRREVERSIBLE!\nThis file will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Delete File",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "group": {
+          "dialog": {
+            "text": "Delete All 2 Files\nCancel\nAre you sure you want to DELETE the 2 untracked files?\n\nThis is IRREVERSIBLE!\nThese files will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Delete All 2 Files",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        }
+      },
+      "alula": {
+        "initial": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "cancel": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "tracked": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "single": {
+          "xy": "M  tracked.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "group": {
+          "xy": "M  tracked.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": null,
+            "folder/b-635 😀 [1].txt": null,
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": false,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt"
+          ]
+        }
+      },
+      "verifiedInEachRecycleBin": [],
+      "afterSha256": {
+        "head": "d031c36720eb6c865455d4ee7e82db46368754cb62dffbfaeb9b3b03342cdb07",
+        "index": "9bbb91c27e93dffc633eee8ddcde887e5102dbfb9c661186f9f3ca5be054e6d0",
+        "tracked.txt": "9bbb91c27e93dffc633eee8ddcde887e5102dbfb9c661186f9f3ca5be054e6d0",
+        "folder/c.keep": "fa6d4b2b6ad5c09609d32946006e273f8d68aef7be91f613c4fa156feded8978",
+        "nested/inner.txt": "0b7b3f625f5ce9bc90f41d0d49fc1cf9eff4383fb91558dbbb3704a6614ba94c",
+        "../outside-635.txt": "31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b"
+      }
+    },
+    "locked": {
+      "codeOss": {
+        "version": "1.145.0",
+        "initial": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "cancel": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "tracked": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "single": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        },
+        "group": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true
+        }
+      },
+      "dialogs": {
+        "cancel": {
+          "dialog": {
+            "text": "Discard 1 Tracked File\nDiscard All 4 Files\nCancel\nAre you sure you want to DELETE the 3 untracked files? You can restore these files from the Recycle Bin.\n\nAre you sure you want to discard changes in 'tracked.txt'?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Discard 1 Tracked File",
+              "Discard All 4 Files",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "tracked": {
+          "dialog": {
+            "text": "Discard 1 Tracked File\nDiscard All 4 Files\nCancel\nAre you sure you want to DELETE the 3 untracked files? You can restore these files from the Recycle Bin.\n\nAre you sure you want to discard changes in 'tracked.txt'?\n\nThis is IRREVERSIBLE!\nYour current working set will be FOREVER LOST if you proceed.",
+            "buttons": [
+              "Discard 1 Tracked File",
+              "Discard All 4 Files",
+              "Cancel"
+            ]
+          },
+          "follow": null
+        },
+        "single": {
+          "dialog": {
+            "text": "Move to Recycle Bin\nCancel\nAre you sure you want to DELETE the following untracked file: 'a-clean-635.txt'?\nYou can restore this file from the Recycle Bin.",
+            "buttons": [
+              "Move to Recycle Bin",
+              "Cancel"
+            ]
+          },
+          "follow": {
+            "text": "Delete File\nCancel\nFailed to delete using the Recycle Bin. Do you want to permanently delete instead?",
+            "buttons": [
+              "Delete File",
+              "Cancel"
+            ]
+          }
+        },
+        "group": {
+          "dialog": {
+            "text": "Move to Recycle Bin\nCancel\nAre you sure you want to DELETE the 3 untracked files?\nYou can restore these files from the Recycle Bin.",
+            "buttons": [
+              "Move to Recycle Bin",
+              "Cancel"
+            ]
+          },
+          "follow": {
+            "text": "Delete All 3 Files\nCancel\nFailed to delete using the Recycle Bin. Do you want to permanently delete instead?",
+            "buttons": [
+              "Delete All 3 Files",
+              "Cancel"
+            ]
+          }
+        }
+      },
+      "alula": {
+        "initial": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "cancel": {
+          "xy": "MM tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "disk\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "tracked": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "singleFallback": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [
+            "无法移到回收站，改为永久删除吗？"
+          ],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "single": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [
+            "放弃更改 · 1 项需核对"
+          ],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "groupFallback": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [
+            "无法移到回收站，改为永久删除吗？"
+          ],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        },
+        "group": {
+          "xy": "M  tracked.txt\u0000?? a-clean-635.txt\u0000?? folder/b-635 😀 [1].txt\u0000?? link-635.txt\u0000?? nested/\u0000",
+          "index": "100644 fdd55637ee9cfe928b77541ac9ab9e1aa04f7573 0\t.gitignore\n100644 f6ee0928b0e400250634b44087f31cee58b77a53 0\ttracked.txt\n",
+          "files": {
+            "tracked.txt": "index\r\n",
+            "a-clean-635.txt": "a\r\n",
+            "folder/b-635 😀 [1].txt": "b\r\n",
+            "folder/c.keep": "ignored\r\n",
+            "nested/inner.txt": "other\r\n",
+            "../outside-635.txt": "outside"
+          },
+          "link": true,
+          "nested": true,
+          "dialog": [
+            "删除所有未跟踪的文件 · 3 项需核对"
+          ],
+          "paths": [
+            "tracked.txt",
+            "a-clean-635.txt",
+            "folder/b-635 😀 [1].txt",
+            "link-635.txt"
+          ]
+        }
+      },
+      "verifiedInEachRecycleBin": [],
+      "afterSha256": {
+        "head": "d031c36720eb6c865455d4ee7e82db46368754cb62dffbfaeb9b3b03342cdb07",
+        "index": "9bbb91c27e93dffc633eee8ddcde887e5102dbfb9c661186f9f3ca5be054e6d0",
+        "tracked.txt": "9bbb91c27e93dffc633eee8ddcde887e5102dbfb9c661186f9f3ca5be054e6d0",
+        "a-clean-635.txt": "8e4621379786ef42a4fec155cd525c291dd7db3c1fde3478522f4f61c03fd1bd",
+        "folder/b-635 😀 [1].txt": "679e273f78fc8f8ba114db23c2dce80cc77c91083939825ca830152f2f080d08",
+        "folder/c.keep": "fa6d4b2b6ad5c09609d32946006e273f8d68aef7be91f613c4fa156feded8978",
+        "nested/inner.txt": "0b7b3f625f5ce9bc90f41d0d49fc1cf9eff4383fb91558dbbb3704a6614ba94c",
+        "../outside-635.txt": "31207a2065f46a5b948fce6fe5c13e85abaf5631e2f894b47dcd4fce14f6c57b"
+      }
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-clean",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 34708,
+    "platform": "windows",
+    "captured_at": "2026-12-21 23:17:31 UTC",
+    "samples": [
+      {
+        "t": 2.8e-06,
+        "total_private": 471040,
+        "total_working_set": 3203072,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0014466,
+        "total_private": 244527104,
+        "total_working_set": 165015552,
+        "n_processes": 1
+      },
+      {
+        "t": 2.002392,
+        "total_private": 244527104,
+        "total_working_set": 165015552,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0034004,
+        "total_private": 244527104,
+        "total_working_set": 165015552,
+        "n_processes": 1
+      },
+      {
+        "t": 4.004361,
+        "total_private": 232923136,
+        "total_working_set": 165015552,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0054609,
+        "total_private": 232923136,
+        "total_working_set": 165015552,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0061667,
+        "total_private": 229748736,
+        "total_working_set": 164974592,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0074069,
+        "total_private": 229748736,
+        "total_working_set": 164974592,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0081461,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0093795,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0103914,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0113415,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0122817,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0134666,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0141196,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0153458,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 16.016242,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0171288,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0184331,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0191853,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 20.020057,
+        "total_private": 229748736,
+        "total_working_set": 165040128,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0213171,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0224977,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0234391,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0242259,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251918,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0261506,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0274768,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0282962,
+        "total_private": 229748736,
+        "total_working_set": 165105664,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0295252,
+        "total_private": 229748736,
+        "total_working_set": 165236736,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 34708,
+        "ppid": 11728,
+        "name": "alula_app.exe",
+        "working_set": 165306368,
+        "private": 229748736,
+        "peak_private": 247906304,
+        "pss": 229748736
+      }
+    ],
+    "summary": {
+      "peak_private": 244527104,
+      "stable_private": 229748736,
+      "final_private": 229748736,
+      "final_working_set": 165236736
+    }
+  }
+}

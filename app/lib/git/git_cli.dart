@@ -452,6 +452,11 @@ class GitCli {
       final y = f[1];
       // 未跟踪目录带尾部 '/'（git 语义），归一化去掉便于显示
       var path = f.substring(3);
+      // With -uall Git already expanded ordinary directories. An opaque
+      // directory such as a nested repository is not a disposable file.
+      if (expandUntracked && x == '?' && y == '?' && path.endsWith('/')) {
+        continue;
+      }
       while (path.endsWith('/')) {
         path = path.substring(0, path.length - 1);
       }
@@ -506,6 +511,26 @@ class GitCli {
       if (await file.exists()) await file.delete();
       await dir.delete();
     }
+  }
+
+  Future<String> inspectUntracked(String path, {String? expected}) async {
+    String? receipt;
+    await _git([
+      '--literal-pathspecs',
+      'ls-files',
+      '--others',
+      '--exclude-standard',
+      '-z',
+      '--',
+      path
+    ],
+        retryStamp: expected,
+        binaryOutput: true,
+        onReceipt: (stamp) => receipt = stamp);
+    if (receipt == null || (expected != null && receipt != expected)) {
+      throw GitError('无法确认未跟踪文件的状态，请刷新后核对。');
+    }
+    return receipt!;
   }
 
   /// The runner binds the worktree bytes, index and branch to this path.
