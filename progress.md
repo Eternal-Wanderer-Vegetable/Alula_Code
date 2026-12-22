@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 按仓库隔离 SCM 提交输入与消息验证（#638）
+
+- #637 的 [PR #737](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/737) 在 460117e2 上 19 项检查通过，合入 1fac3b0b，issue 已关闭。
+- #638 多行提交框按真实仓库路径保留草稿，支持显隐、自动行数、上下输入框焦点命令和 Ctrl/Cmd+Enter。主题和正文的 UTF-16 超长警告可点击选中原文。组词期间和输入框隐藏时不提交。
+- [Windows 双仓对照](docs/diagnostics/2026-12-22-p09/parity-git-05-input.md)记录配置热更新、中文组词模拟、Emoji、粘贴、焦点和钩子失败。固定版同时呈现两框，Alula 只显示当前框并对失败原因脱敏。空窗稳态 223.7 MiB。基线两项超时或临时文件占用，原提交复测通过。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 302 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 554 个文件，3,461 通过、13 跳过。
+- 下一步核对 #638 合并与关闭状态，再从最新 main 处理 #639。阶段审查留给 #710。
+
 ### P09 / feat-031 · 从 Quick Diff 预览暂存或还原当前块（#637）
 
 - #636 的 [PR #736](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/736) 在 4404f334 上 19 项检查通过，合入 51f5a0cf，issue 已关闭。

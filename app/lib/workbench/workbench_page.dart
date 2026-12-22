@@ -109,6 +109,7 @@ import '../git/git_installation.dart';
 import '../git/git_output.dart';
 import '../git/git_repositories.dart';
 import '../git/git_change_view.dart';
+import '../git/git_commit_input.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
@@ -1428,7 +1429,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     onDiscover: () => _refreshGit(),
   );
   String? _gitError;
+  static const _emptyGitMessage = '提交信息不能为空';
   final _commitMessage = TextEditingController();
+  final _commitFocus = FocusNode(debugLabel: 'git-commit-input');
   final _gitChanges = GitChangeDeck();
   ModalRoute<dynamic>? _gitCompareRoute;
   _SnapshotCompareBinding? _gitCompareBinding;
@@ -2878,6 +2881,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.scm.repositories.focus']) {
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
+    }
+    reg('scm.acceptInput', '源代码管理', '提交输入', () async {
+      if (_commitFocus.hasFocus && _currentGitActions()?.canAcceptInput == true) {
+        await _gitCommit();
+      }
+    }, when: 'scmRepository', showInPalette: false);
+    for (final (id, step) in const [('focusNextInput', 1), ('focusPreviousInput', -1)]) {
+      reg('workbench.scm.action.$id', '源代码管理',
+          step == 1 ? '聚焦下一个输入框' : '聚焦上一个输入框',
+          () => _focusGitInput(step), when: 'scmVisibleRepositoryCount > 0');
     }
     reg('git.openRepository', 'Git', '打开仓库…', _openGitRepository,
         runWithArguments: _openGitRepository, when: 'gitOutputEnabled');
@@ -46537,6 +46550,33 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
+  bool _gitInputVisible(String root) => _currentExplorerSettings.configuration
+      .forResource(localFileUri(root)).getValue('git.showCommitInput') != false;
+
+  Future<void> _focusGitInput(int step) async {
+    final roots = _gitSelection.open
+        .where((root) => _gitSelection.visible.contains(root) && _gitInputVisible(root))
+        .toList();
+    if (roots.isEmpty) return;
+    final index = roots.indexOf(_gitSelection.active ?? '');
+    final target = roots[index < 0 ? 0 : (index + (_commitFocus.hasFocus ? step : 0)) % roots.length];
+    final revision = _gitViewRevision;
+    await _commands.execute('workbench.view.scm');
+    if (!_gitViewCurrent(revision)) return;
+    if (_gitSelection.active != target) {
+      _gitSelection.active = target;
+      _gitSelection.pinned = null;
+      await _updateGitTarget();
+    }
+    if (!mounted || _disposing) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted && !_disposing && _gitReady && _git?.root == target &&
+        _gitSelection.active == target && _commitFocus.context?.mounted == true &&
+        _gitInputVisible(target)) {
+      _commitFocus.requestFocus();
+    }
+  }
+
   Future<void> _focusGitRepositories() async {
     await _commands.execute('workbench.view.scm');
     if (!mounted || _disposing) return;
@@ -47186,9 +47226,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         case _GitWrite.unstage:
           await git.unstage(paths, retryStamp: retryStamp);
         case _GitWrite.commit:
+          if (!_gitInputVisible(git.root) || _commitMessage.value.composing.isValid) return;
           final message = _commitMessage.text;
           if (message.trim().isEmpty) {
-            setState(() => _gitError = '提交信息不能为空');
+            setState(() => _gitError = _emptyGitMessage);
             return;
           }
           await git.commit(message, retryStamp: retryStamp);
@@ -49144,6 +49185,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _editorPinnedTabSizing.dispose();
     _pinnedEditorCloseProtection.dispose();
     _gitRepositoryFocus.dispose();
+    _commitFocus.dispose();
     _commitMessage.dispose();
     if (identical(_notifications.allowOptionalToast, _optionalToastAdmission)) {
       _notifications.allowOptionalToast = null;
@@ -49947,6 +49989,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'textInputFocus': editorTextFocus,
       'editorFocus': editorTextFocus,
       'inputFocus': inputFocus,
+      'scmRepository': _commitFocus.hasFocus,
       'filesExplorerFocus': _treeFocusNode.hasFocus && !inputFocus,
     });
     _syncNotificationFocusContext();
@@ -52346,7 +52389,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final view = _gitSelection.changes;
     final settings = _currentExplorerSettings.configuration.forResource(localFileUri(repository));
     final untracked = GitUntrackedMode.fromSetting(settings.getValue('git.untrackedChanges'));
-    return Column(
+    return LayoutBuilder(builder: (context, size) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -52434,24 +52477,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
             child: Column(
               children: [
-                TextField(
-                  key: const ValueKey('commit-input'),
-                  controller: _commitMessage,
-                  onChanged: (_) {
-                    if (!identical(owner, _git) || !_gitReady) return;
-                    _gitSelection.edit(repository, _commitMessage.value);
-                    _scheduleStateSave();
-                  },
-                  minLines: 2,
-                  maxLines: 4,
-                  style: const TextStyle(fontSize: 12),
-                  decoration: const InputDecoration(
-                    hintText: '提交信息（暂存的更改）',
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                    contentPadding: EdgeInsets.all(8),
+                if (_gitInputVisible(repository))
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: size.maxHeight * .45),
+                    child: GitCommitInput(
+                      key: ValueKey(('git-input', repository)),
+                      controller: _commitMessage,
+                      focus: _commitFocus,
+                      setting: (key) => settings.getValue(key),
+                      changed: () {
+                        if (!identical(owner, _git) || !_gitReady ||
+                            _gitSelection.active != repository) {
+                          return;
+                        }
+                        _gitSelection.edit(repository, _commitMessage.value);
+                        if (_gitError == _emptyGitMessage && _commitMessage.text.trim().isNotEmpty) {
+                          setState(() => _gitError = null);
+                        }
+                        _scheduleStateSave();
+                      },
+                    ),
                   ),
-                ),
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
@@ -52530,7 +52576,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ),
           ),
         ],
-    );
+    ));
   }
 
   // ---------- 侧栏：资源管理器 ----------

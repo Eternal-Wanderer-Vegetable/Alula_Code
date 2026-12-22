@@ -75,7 +75,10 @@ class GitActions {
         };
 
   bool get canCommit =>
-      primary == GitAction.commit &&
+      primary == GitAction.commit && canAcceptInput;
+
+  bool get canAcceptInput =>
+      setting('git.showCommitInput') != false &&
       !busy &&
       !operations.contains('add') &&
       !operations.contains('reset') &&
