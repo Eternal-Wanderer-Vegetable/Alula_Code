@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 载入和恢复提交模板并浏览输入历史（#639）
+
+- #638 的 [PR #738](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/738) 在 b083c6ae 上 19 项检查通过，合入 53127f5e，issue 已关闭。
+- #639 新增精确的模板配置读取，支持自动载入、手动恢复、分仓输入历史与首尾方向键。自动刷新保留编辑，手动读失败不清空。100 条包含当前草稿，历史另有单仓和持久化预算。
+- [Windows 双仓对照](docs/diagnostics/2026-12-22-p09/parity-git-05-template.md)覆盖 16 个同名步骤、左仓初值、102 次后退与返回原稿。缺失和目录路径时固定版清空，Alula 保留原文。空窗稳态 215.5 MiB。Git 通知测试再次在异步状态刷新期间超时，将该用例的等待上限改为 300 次，每次 40 ms，保留通知与索引断言。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 303 通过、31 忽略，Clippy 零告警。LNG-09 清理目录时遇到文件占用，已独立分组复测。Flutter 八批覆盖 555 个文件，3,464 通过、13 跳过。
+- 下一步核对 #639 合并与关闭状态，再从最新 main 处理 #640。阶段审查留给 #710。
+
 ### P09 / feat-031 · 按仓库隔离 SCM 提交输入与消息验证（#638）
 
 - #637 的 [PR #737](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/737) 在 460117e2 上 19 项检查通过，合入 1fac3b0b，issue 已关闭。

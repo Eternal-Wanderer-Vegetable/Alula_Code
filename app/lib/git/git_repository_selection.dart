@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import 'git_change_view.dart';
+import 'git_input_history.dart';
 
 /// Window state uses physical roots exclusively. Neither a label nor a row
 /// index survives repository discovery, sorting or a workspace change.
@@ -22,6 +23,16 @@ class GitRepositorySelection {
   final visible = <String>{};
   final manual = <String>{};
   final drafts = <String, TextEditingValue>{};
+  final _histories = <String, GitInputHistory>{};
+
+  GitInputHistory history(String path) {
+    if (!_histories.containsKey(path) && _histories.length >= limit) {
+      _histories.remove(_histories.keys
+          .firstWhere(closed.contains, orElse: () => _histories.keys.first));
+    }
+    return _histories.putIfAbsent(path, GitInputHistory.new);
+  }
+
   List<String> open = const [];
   List<String> _folders = const [];
   Object? pendingRestore;
@@ -36,6 +47,7 @@ class GitRepositorySelection {
         manual.removeWhere(removed);
         changes.removeWhere(removed);
         drafts.removeWhere((root, _) => removed(root));
+        _histories.removeWhere((root, _) => removed(root));
       }
       _folders = folders;
       return false;
@@ -49,6 +61,7 @@ class GitRepositorySelection {
     closed.clear();
     manual.clear();
     drafts.clear();
+    _histories.clear();
     final data = pendingRestore;
     changes.restore(
         data is Map && data['workspace'] == identity ? data['changes'] : null,
@@ -80,6 +93,27 @@ class GitRepositorySelection {
         }
       }
     }
+    if (data['inputHistory'] case final Map histories) {
+      for (final entry in histories.entries.take(limit)) {
+        final path = entry.key;
+        final values = entry.value;
+        if (path is! String || !_valid(path) || values is! List) continue;
+        final accepted = <String>[];
+        for (final text in values.take(GitInputHistory.capacity - 1)) {
+          if (text is! String ||
+              text.isEmpty ||
+              text.length > remaining ||
+              text.length > GitInputHistory.budget) {
+            continue;
+          }
+          remaining -= text.length;
+          accepted.add(text);
+        }
+        if (accepted.isNotEmpty) {
+          accepted.reversed.forEach(history(path).remember);
+        }
+      }
+    }
     return true;
   }
 
@@ -96,7 +130,16 @@ class GitRepositorySelection {
       saved[entry.key] = text;
       remaining -= text.length;
     }
+    final histories = <String, List<String>>{};
+    for (final entry in _histories.entries) {
+      for (final text in entry.value.newestFirst) {
+        if (text.length > remaining) continue;
+        remaining -= text.length;
+        (histories[entry.key] ??= []).add(text);
+      }
+    }
     return {
+      'inputHistory': histories,
       'workspace': _workspace,
       'closed': closed.toList(),
       'visible': visible.toList(),
@@ -109,6 +152,7 @@ class GitRepositorySelection {
   }
 
   void edit(String path, TextEditingValue value) {
+    history(path).edited(value.text);
     if (value.text.isEmpty) {
       drafts.remove(path);
     } else {
@@ -175,6 +219,8 @@ class GitRepositorySelection {
     _lastFile = file;
     if (single) visible.clear();
     if (active != null) visible.add(active!);
+    _histories.removeWhere(
+        (path, _) => !open.contains(path) && !closed.contains(path));
     drafts.removeWhere(
         (path, _) => !open.contains(path) && !closed.contains(path));
     while (drafts.length > limit) {

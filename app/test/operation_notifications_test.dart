@@ -482,7 +482,9 @@ Future<void> _deleteDirectory(Directory root) async {
 }
 
 Future<void> _waitUntil(WidgetTester tester, bool Function() ready) async {
-  for (var attempt = 0; attempt < 50 && !ready(); attempt++) {
+  // A failed stage reconciles the index through several real Git processes
+  // before publishing a notification. Poll the condition and exit early.
+  for (var attempt = 0; attempt < 300 && !ready(); attempt++) {
     await Future<void>.delayed(const Duration(milliseconds: 40));
     await tester.pump();
   }
