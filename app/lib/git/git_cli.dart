@@ -17,6 +17,7 @@ import '../bridge/alula_core.dart';
 import 'git_installation.dart';
 import 'git_output.dart';
 
+part 'git_graph_history.dart';
 part 'git_undo_commit.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
