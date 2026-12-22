@@ -124,6 +124,7 @@ Future<bool> stageForCommit({
   required Future<void> Function(bool) remember,
   required bool Function() current,
   required GitCommitPolicy Function() settings,
+  Future<bool> Function()? approve,
 }) async {
   final ask = !explicitAll && !policy.smart;
   if (ask && (!policy.suggest || before.staged)) return false;
@@ -132,7 +133,7 @@ Future<bool> stageForCommit({
   final paths = commitPaths(before, policy);
   if (paths.isEmpty) {
     if (!before.staged) throw GitError('当前范围内没有可提交的更改。');
-    return true;
+    return approve == null || await approve();
   }
   final index = await git.commitState();
   if (before.head != index.head || before.branch != index.branch) throw changed;
@@ -159,6 +160,12 @@ Future<bool> stageForCommit({
     }
   }
   if (!current()) return false;
+  // A cancelled verification prompt must not stage the candidate paths.
+  if (approve != null) {
+    final versions = await _versions(git.root, paths);
+    if (!current() || !await approve() || !current()) return false;
+    if (!mapEquals(versions, await _versions(git.root, paths))) throw changed;
+  }
   // Git can still report a tracked file below a newly nested repository.
   final parents = <String>{};
   for (final path in paths) {

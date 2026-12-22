@@ -46,6 +46,7 @@ String gitDiagnostic(String? code) => switch (code) {
       'refChanged' => '引用已被其他操作更新，请核对分支和提交后重新操作。',
       'diskFull' => '磁盘空间或配额不足，请释放空间后再试。',
       'writeFailed' => '写入失败，请检查存储设备和仓库状态。',
+      'commitRejected' => '提交未被接受，请检查 Git 钩子和仓库状态。原始输出已隐藏。',
       'signingFailed' => '提交签名失败或已取消，请检查签名工具和密钥后重新提交。',
       'identityMissing' => '未配置提交身份，请检查 user.name 和 user.email。',
       'notRepository' => '当前目录不是 Git 仓库。',

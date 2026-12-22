@@ -3,7 +3,15 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-22 更新）
+## Current State（当前状态，2026-12-23 更新）
+
+### P09 / feat-031 · 提交钩子、诊断提示和跳过验证（#645）
+
+- #644 的 [PR #744](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/744) 在 baf5613d 首轮 19 项检查通过，合入 bd967107，issue 已关闭。
+- #645 默认隐藏六个跳过验证入口，允许后按设置确认。诊断检查与 Git 钩子分开执行。取消或拒绝保留草稿，普通提交始终遵守 Git 钩子。
+- [Windows 双仓复测](docs/diagnostics/2026-12-23-p09/parity-git-05-hooks.md)覆盖 15 个场景和 30 对快照，两端各生成 6 个哈希一致的提交。工作台测试另用非法配置项触发诊断。Alula 隐藏钩子原始输出。普通 Release 空窗稳态 220.4 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 307 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 560 个文件，3,474 通过、13 跳过。
+- 下一步核对 #645 合并与关闭状态，再从最新 main 处理 #646。阶段审查留给 #710。
 
 ### P09 / feat-031 · 按 Git 配置对提交签名并处理取消（#644）
 

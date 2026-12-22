@@ -116,6 +116,7 @@ import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
+import '../git/git_commit_hooks.dart';
 import '../git/git_smart_commit.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
@@ -2885,6 +2886,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         'workbench.scm.repositories.focus']) {
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
+    }
+    for (final variant in GitNoVerifyCommit.values) {
+      reg(variant.id, 'Git', variant.title,
+          () => _gitCommit(stagedOnly: variant.stagedOnly, all: variant.all,
+              signOff: variant.signOff, noVerify: true),
+          when: 'gitRepositoryAvailable && gitAllowNoVerify');
     }
     reg('git.commitMessageAccept', 'Git', '接受提交消息',
         () => _finishGitEditor(_active, discard: false), when: 'gitCommitEditorActive');
@@ -6785,6 +6792,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorHasPath': active?.path != null,
       'editorDirty': active?.isDirty ?? false,
       'gitCommitEditorActive': _gitEditors.containsKey(active?.id),
+      'gitAllowNoVerify': _allowNoVerify,
       'editorTextFocus': active != null && _isEditorRegion(_focusedRegion),
       'editorHasSignatureHelpProvider': _signatureProvider(active)?.supported == true,
       'tsSupportsSourceDefinition': _typescript.supportsSourceDefinition(active),
@@ -47339,7 +47347,108 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _gitCommit({bool stagedOnly = false, bool all = false, bool signOff = false}) async {
+  bool get _allowNoVerify => _currentExplorerSettings.configuration
+      .forResource().getValue('git.allowNoVerifyCommit') == true;
+
+  Future<Set<String>> _gitCommitProblems(Set<String> paths, Object? sources,
+      bool Function() current) async {
+    final affected = <String>{};
+    void include(Iterable<Map<String, Object?>> diagnostics) {
+      for (final marker in diagnostics) {
+        final path = marker['_resourcePath'];
+        if (path is String && paths.contains(_canonicalPath(path)) &&
+            blocksGitCommit(marker, sources)) {
+          affected.add(_canonicalPath(path));
+        }
+      }
+    }
+    include(_diagnostics);
+    // Problems may be hidden or filtered. Read unopened files page by page
+    // without changing the visible Problems page or keeping a second cache.
+    final doc = _workspaceDiagnosticRequestDoc;
+    if (doc == null || paths.isEmpty) return affected;
+    final uris = _openDiagnosticUris();
+    final versions = {
+      for (final d in _allDocs)
+        if (d.path case final String path) _problemsResourceUri(path): d.doc.version,
+    };
+    final owners = _diagnosticOwnerDocumentIds();
+    Map<String, Object?>? cursor;
+    Object? snapshot;
+    do {
+      if (!current()) return affected;
+      if (!identical(doc, _workspaceDiagnosticRequestDoc)) {
+        throw GitError('诊断提供方已变化，请重新检查后提交。');
+      }
+      final page = doc.core.lsp.unopenedDiagnosticsPage(doc.id,
+          openUris: uris, openVersions: versions, ownerDocumentIds: owners,
+          limit: _problemsWorkspacePageSize, comparePaths: compareProblemPaths,
+          cursor: cursor);
+      if (page['status'] != 'page' || cursor != null && page['snapshot'] != snapshot) {
+        throw GitError('诊断列表已变化，请重新检查后提交。');
+      }
+      snapshot = page['snapshot'];
+      final projected = _projectProblemsPage(page, first: cursor == null);
+      include(projected.diagnostics);
+      cursor = projected.nextCursor;
+      if (cursor != null) await Future<void>.delayed(Duration.zero);
+    } while (cursor != null && affected.length < paths.length);
+    return affected;
+  }
+
+  Future<bool> _checkCommitHooks(GitCli git, GitCommitPolicy policy,
+      {required bool noVerify, required bool Function() current}) async {
+    if (!current()) return false;
+    final before = await git.commitState();
+    if (!current()) return false;
+    final status = await _gitStatuses.refresh(git.root);
+    if (!current() || status == null) return false;
+    if (status.conflicts || status.head != before.head || status.branch != before.branch) {
+      throw GitError('仓库状态已变化，请核对后重新提交。');
+    }
+    final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+    if (!mounted) return false;
+    if (noVerify && settings.getValue('git.confirmNoVerifyCommit') != false) {
+      final answer = await showDialog<GitHookChoice>(
+          context: context, builder: (_) => const GitHookDialog());
+      if (!current() || answer == null) return false;
+      if (answer == GitHookChoice.remember) {
+        await _updateSettingsJson(SettingsJsonWrite(SettingsJsonScope.user,
+            JsoncPropertyEdit.set(['git.confirmNoVerifyCommit'], false)));
+        if (!current()) return false;
+        _reloadExplorerSettings(paths: {_userSettingsPath});
+      } else if (answer != GitHookChoice.proceed) {
+        return false;
+      }
+    }
+    if (!current()) return false;
+    if (settings.getValue('git.diagnosticsCommitHook.enabled') == true) {
+      final selected = status.staged
+          ? status.entries.where((e) => e.hasStagedChanges).map((e) => e.path)
+          : commitPaths(status, policy);
+      final paths = {for (final name in selected) _canonicalPath(p.join(git.root, name))};
+      final problems = await _gitCommitProblems(paths,
+          settings.getValue('git.diagnosticsCommitHook.sources'), current);
+      if (!current()) return false;
+      if (!mounted) return false;
+      if (problems.isNotEmpty) {
+        final answer = await showDialog<GitHookChoice>(
+            context: context, builder: (_) => GitHookDialog(problems: problems));
+        if (!current()) return false;
+        if (answer == GitHookChoice.problems) _openProblems();
+        if (answer != GitHookChoice.proceed) return false;
+      }
+    }
+    if (!current()) return false;
+    if (await git.commitState() != before) {
+      throw GitError('提交检查期间分支或索引已变化，请核对后重新提交。');
+    }
+    return current();
+  }
+
+  Future<void> _gitCommit({bool stagedOnly = false, bool all = false,
+      bool signOff = false, bool noVerify = false}) async {
+    if (noVerify && !_allowNoVerify) return;
     final actions = _currentGitActions();
     if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
     if (stagedOnly && !actions.status.staged) {
@@ -47347,7 +47456,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     if (!all && !actions.canAcceptInput) return;
-    await _writeGit(_GitWrite.commit, commitAll: all, signOff: signOff);
+    await _writeGit(_GitWrite.commit, commitAll: all, signOff: signOff, noVerify: noVerify);
   }
 
   Future<void> _rememberSmartCommit(bool always) async {
@@ -47500,7 +47609,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _gitWrites = <String>{};
 
   Future<void> _writeGit(_GitWrite action,
-      {String? path, String? retryStamp, bool commitAll = false, bool signOff = false}) async {
+      {String? path, String? retryStamp, bool commitAll = false, bool signOff = false, bool noVerify = false}) async {
     final git = _git;
     if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
@@ -47539,19 +47648,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           // to Git. Never turn a failed signature into an unsigned retry.
           bool shouldSignCommit() => _currentExplorerSettings.configuration
               .forResource(localFileUri(git.root)).getValue('git.enableCommitSigning') == true;
+          Object? hookSetting(String name) => _currentExplorerSettings.configuration
+              .forResource(localFileUri(git.root)).getValue(name);
+          bool diagnosticsEnabled() => hookSetting('git.diagnosticsCommitHook.enabled') == true;
+          final checkDiagnostics = diagnosticsEnabled();
+          final requiredConfirmation = noVerify && hookSetting('git.confirmNoVerifyCommit') != false;
           final addTrailer = shouldSignOff();
           final signCommit = shouldSignCommit();
           bool live() => current() && _gitReady && _gitInputVisible(git.root) &&
               addTrailer == shouldSignOff() && signCommit == shouldSignCommit() &&
+              checkDiagnostics == diagnosticsEnabled() &&
+              (!noVerify || _allowNoVerify && (requiredConfirmation ||
+                  hookSetting('git.confirmNoVerifyCommit') == false)) &&
               _gitInputRevision == revision && _commitMessage.text == message &&
               !_commitMessage.value.composing.isValid;
           final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
           final prompt = settings.getValue('git.promptToSaveFilesBeforeCommit');
+          final policy = gitCommitPolicy((key) => settings.getValue(key));
+          final needsCheck = noVerify || checkDiagnostics;
+          Future<bool> approve() => _checkCommitHooks(git, policy,
+              noVerify: noVerify, current: live);
+          var checkedByStaging = false;
           // A retry is bound to the original message and index in Rust.
           // Never repeat a save or an add when replaying that receipt.
           if (retryStamp == null) {
             final initial = _gitSnapshot!;
-            final policy = gitCommitPolicy((key) => settings.getValue(key));
             final saved = <String>{};
             if (prompt != 'never' && prompt != false &&
                 !await _prepareIndexCommit(git, live, prompt: prompt,
@@ -47574,13 +47695,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               if (policy != effective()) throw GitError('智能提交设置已变化，请重新提交。');
               final ok = await stageForCommit(git: git, before: before, policy: policy,
                   explicitAll: commitAll, refresh: refresh, current: live,
+                  approve: needsCheck ? approve : null,
                   settings: effective, remember: _rememberSmartCommit,
                   confirm: (paths) => showDialog<GitSmartChoice>(
                     context: context, builder: (_) =>
                         GitSmartCommitDialog(paths: paths, tracked: policy.tracked)));
               if (!ok) return;
+              checkedByStaging = true;
             }
           }
+          if (needsCheck && !checkedByStaging && !await approve()) return;
           if (!live()) return;
           dispatched = true;
           if (_statusDetail == '更改已提交') setState(() => _statusDetail = '');
@@ -47591,6 +47715,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               requireUserConfig: requireIdentity,
               signOff: addTrailer,
               signCommit: signCommit,
+              noVerify: noVerify,
               verbose: settings.getValue('git.verboseCommit') == true,
               edit: (text) {
                 final session = GitCommitEditorSession(git.root, text);
@@ -47600,7 +47725,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
           } else {
             await git.commit(message, retryStamp: retryStamp, current: live,
-                requireUserConfig: requireIdentity, signOff: addTrailer, signCommit: signCommit);
+                requireUserConfig: requireIdentity, signOff: addTrailer, signCommit: signCommit,
+                noVerify: noVerify);
           }
           if (!current()) return;
           if (!useEditor && _commitMessage.text == message && _gitInputRevision == revision) {
@@ -47650,7 +47776,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
       _notifyGitOperationFailure(git, target, error,
-          retry: dispatched && verified && retryStamp == null ? action : null,
+          retry: !noVerify && dispatched && verified && retryStamp == null ? action : null,
           path: path, signOff: signOff);
     } finally {
       final session = editor;
@@ -52901,6 +53027,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
+                  noVerify: (variant) {
+                    if (!live() || !_allowNoVerify) return;
+                    final latest = _currentGitActions();
+                    if (latest == null || !(variant.all ? latest.canCommitAll : latest.canCommit)) return;
+                    unawaited(_gitCommit(stagedOnly: variant.stagedOnly, all: variant.all,
+                        signOff: variant.signOff, noVerify: true));
+                  },
                   commitAll: ({bool signOff = false}) {
                     if (live() && _currentGitActions()?.canCommitAll == true) {
                       unawaited(_gitCommit(all: true, signOff: signOff));

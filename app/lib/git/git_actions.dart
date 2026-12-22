@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'git_output.dart';
 import 'git_smart_commit.dart';
+import 'git_commit_hooks.dart';
 import 'git_status_store.dart';
 
 enum GitAction { commit, publish, sync }
@@ -151,12 +152,14 @@ class GitActions {
 
 class GitActionButton extends StatelessWidget {
   const GitActionButton(
-      {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll});
+      {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll,
+      required this.noVerify});
 
   final GitActions actions;
   final void Function({bool signOff}) commit;
   final void Function({bool signOff}) commitStaged;
   final void Function({bool signOff}) commitAll;
+  final ValueChanged<GitNoVerifyCommit> noVerify;
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +202,9 @@ class GitActionButton extends StatelessWidget {
             if (value == 'commitSigned') commit(signOff: true);
             if (value == 'commitStagedSigned') commitStaged(signOff: true);
             if (value == 'commitAllSigned') commitAll(signOff: true);
+            for (final variant in GitNoVerifyCommit.values) {
+              if (value == variant.id) noVerify(variant);
+            }
           },
           itemBuilder: (_) => [
             PopupMenuItem(value: 'commit', enabled: enabled, child: const Text('提交')),
@@ -217,6 +223,14 @@ class GitActionButton extends StatelessWidget {
                 child: const Text('提交暂存的更改并添加尾注')),
             PopupMenuItem(value: 'commitAllSigned', enabled: actions.canCommitAll,
                 child: const Text('提交全部更改并添加尾注')),
+            if (actions.setting('git.allowNoVerifyCommit') == true) ...[
+              const PopupMenuDivider(),
+              for (final variant in GitNoVerifyCommit.values)
+                PopupMenuItem(value: variant.id,
+                    enabled: variant.all ? actions.canCommitAll
+                        : enabled && (!variant.stagedOnly || actions.status.staged),
+                    child: Text(variant.title)),
+            ],
           ],
         ),
     ]);
