@@ -2884,6 +2884,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
     }
+    reg('git.commit', 'Git', '提交', () => _gitCommit(),
+        when: 'gitRepositoryAvailable');
+    reg('git.commitStaged', 'Git', '提交暂存的更改',
+        () => _gitCommit(stagedOnly: true), when: 'gitRepositoryAvailable');
     reg('git.restoreCommitTemplate', 'Git', '恢复提交模板',
         () => _loadGitTemplate(manual: true), when: 'gitRepositoryAvailable');
     for (final (id, step) in const [
@@ -47245,7 +47249,88 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
   Future<void> _gitUnstage(String path) =>
       _writeGit(_GitWrite.unstage, path: path);
-  Future<void> _gitCommit() => _writeGit(_GitWrite.commit);
+  Future<void> _gitCommit({bool stagedOnly = false}) async {
+    final actions = _currentGitActions();
+    if (actions == null || actions.busy || _gitWrites.contains(actions.status.root)) return;
+    if (!actions.status.staged && !actions.status.conflicts) {
+      setState(() => _gitError = stagedOnly ? '没有暂存的更改' : '请先暂存要提交的更改');
+      return;
+    }
+    if (actions.canAcceptInput) await _writeGit(_GitWrite.commit);
+  }
+
+  // When there are staged changes both save policies apply only to those
+  // paths. A split editor may have several views of the same document.
+  Future<bool> _prepareIndexCommit(GitCli git, bool Function() current) async {
+    final status = _gitSnapshot!;
+    final paths = {
+      for (final entry in status.entries)
+        if (entry.hasStagedChanges) _canonicalPath(p.join(git.root, entry.path)): entry.path,
+    };
+    final dirty = <String, OpenDoc>{};
+    for (final group in _groups.values) {
+      for (final doc in group.docs) {
+        if (!doc.isDirty || doc.isUntitled || doc.path == null) continue;
+        final relative = paths[_canonicalPath(doc.path!)];
+        if (relative != null) dirty[relative] = doc;
+      }
+    }
+    if (dirty.isEmpty) return true;
+
+    final before = await git.commitState();
+    if (!mounted || !current()) return false;
+    if (before.head != status.head || before.branch != status.branch) {
+      throw GitError('分支或 HEAD 已变化，请核对后重新提交。');
+    }
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('提交前保存更改？'),
+        content: SingleChildScrollView(child: Text(
+          '以下文件有未保存的更改。保存并提交会重新暂存这些文件的全部内容。仅提交将保留编辑，只提交当前暂存的内容。\n\n'
+          '${dirty.keys.map(gitDisplayName).join("\n")}')),
+        actions: [
+          TextButton(key: const ValueKey('git-commit-cancel'),
+              onPressed: () => Navigator.pop(context), child: const Text('取消')),
+          TextButton(key: const ValueKey('git-commit-index'),
+              onPressed: () => Navigator.pop(context, false), child: const Text('仅提交')),
+          FilledButton(key: const ValueKey('git-commit-save'),
+              onPressed: () => Navigator.pop(context, true), child: const Text('保存并提交')),
+        ],
+      ),
+    );
+    if (save == null || !current()) return false;
+    Future<void> verifyIndex() async {
+      if (await git.commitState() != before) {
+        throw GitError('分支、HEAD 或暂存内容已变化，请核对后重新提交。');
+      }
+    }
+    await verifyIndex();
+    if (save) {
+      for (final entry in dirty.entries) {
+        final doc = entry.value;
+        final path = p.join(git.root, entry.key);
+        if (!current() || doc._shared.closed || doc.path == null ||
+            !_pathsEqual(doc.path!, path)) {
+          return false;
+        }
+        if (doc.isDirty && !await _saveDocToPath(doc, doc.path!, isCurrent: current)) {
+          if (current()) setState(() => _gitError = '保存未完成，已取消提交。');
+          return false;
+        }
+      }
+      if (!current()) return false;
+      await verifyIndex();
+      bool ready() => current() && dirty.entries.every((e) {
+        final doc = e.value;
+        return !doc._shared.closed && !doc.isDirty && doc.path != null &&
+            _pathsEqual(doc.path!, p.join(git.root, e.key));
+      });
+      if (!ready()) return false;
+      await git.stage(dirty.keys.toList(), current: ready);
+    }
+    return current();
+  }
 
   // Resolve one side only. A staged deletion and an untracked replacement
   // can be two different porcelain records with exactly the same path.
@@ -47295,6 +47380,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
         identical(git, _git) && _gitSelection.active == git.root;
     if (!current() || !_gitWrites.add(git.root)) return;
+    var dispatched = action != _GitWrite.commit;
     try {
       var paths = [if (path != null) path];
       if (path != null && retryStamp == null) {
@@ -47316,7 +47402,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
           final history = _gitSelection.history(git.root);
           final revision = ++_gitInputRevision;
-          await git.commit(message, retryStamp: retryStamp);
+          bool live() => current() && _gitReady && _gitInputVisible(git.root) &&
+              _gitInputRevision == revision && _commitMessage.text == message &&
+              !_commitMessage.value.composing.isValid;
+          final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+          final prompt = settings.getValue('git.promptToSaveFilesBeforeCommit');
+          // A retry is bound to the original message and index in Rust.
+          // Never repeat a save or an add when replaying that receipt.
+          if (retryStamp == null && prompt != 'never' && prompt != false &&
+              !await _prepareIndexCommit(git, live)) {
+            return;
+          }
+          if (!live()) return;
+          dispatched = true;
+          await git.commit(message, retryStamp: retryStamp, current: live,
+              requireUserConfig: settings.getValue('git.requireGitUserConfig') != false);
           if (!current()) return;
           if (_commitMessage.text == message && _gitInputRevision == revision) {
             history.remember(message);
@@ -47354,7 +47454,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final target = path == null ? '提交更改' : '${action.label} ${gitDisplayName(path)}';
       setState(() => _gitError = _gitFailureText(error));
       _notifyGitOperationFailure(git, target, error,
-          retry: verified && retryStamp == null ? action : null, path: path);
+          retry: dispatched && verified && retryStamp == null ? action : null, path: path);
     } finally {
       _gitWrites.remove(git.root);
     }
@@ -52588,6 +52688,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
+                  commitStaged: () {
+                    if (live() && _currentGitActions()?.canCommit == true) {
+                      unawaited(_gitCommit(stagedOnly: true));
+                    }
+                  },
                   commit: () {
                     // A menu route may have outlived the repository or settings.
                     if (live() && _currentGitActions()?.canCommit == true) {

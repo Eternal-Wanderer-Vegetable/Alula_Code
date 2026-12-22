@@ -142,6 +142,7 @@ void main() {
     File(path('settings.json')).writeAsStringSync(jsonEncode({
       'git.path': exe,
       'git.autorefresh': false,
+      'git.promptToSaveFilesBeforeCommit': 'never',
       'security.workspace.trust.enabled': false,
     }));
     late CommandService commands;

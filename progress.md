@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 按索引提交并核对作者与提交结果（#640）
+
+- #639 的 [PR #739](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/739) 在 6da87fc8 同一提交重跑失败项后 19 项检查通过，合入 5e85ca87，issue 已关闭。
+- #640 新增普通提交和明确提交暂存更改两条命令，按仓库读取提交身份要求与保存提示策略。仅提交保留编辑，保存并提交重新暂存涉及的文件。提示期间检查分支、HEAD、索引和输入变化，按仓库阻止重复写入。
+- [Windows 对照](docs/diagnostics/2026-12-22-p09/parity-git-05-commit.md)覆盖 16 对快照和五个相同的提交对象。缺身份、锁冲突和取消保留草稿。固定版 Windows 多行草稿用 CRLF，Alula 用 LF，提交消息一致。空窗稳态 220.5 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 304 通过、31 忽略，Clippy 零告警。Flutter 八批覆盖 556 个文件，3,466 通过、13 跳过。
+- 下一步核对 #640 合并与关闭状态，再从最新 main 处理 #641。阶段审查留给 #710。
+
 ### P09 / feat-031 · 载入和恢复提交模板并浏览输入历史（#639）
 
 - #638 的 [PR #738](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/738) 在 b083c6ae 上 19 项检查通过，合入 53127f5e，issue 已关闭。
