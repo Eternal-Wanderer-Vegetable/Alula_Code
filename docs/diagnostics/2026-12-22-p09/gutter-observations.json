@@ -1,0 +1,955 @@
+{
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaBase": "51f5a0cf",
+  "referenceCases": {
+    "stageBefore": {
+      "name": "stage.txt",
+      "line": 13,
+      "col": 0,
+      "dirty": false,
+      "active": true,
+      "text": "line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25"
+    },
+    "stageAfter": {
+      "name": "stage.txt",
+      "line": 13,
+      "col": 0,
+      "dirty": false,
+      "active": true,
+      "text": "line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25"
+    },
+    "stageRemaining": {
+      "name": "stage.txt",
+      "line": 13,
+      "col": 0,
+      "dirty": false,
+      "active": true,
+      "text": "line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25"
+    },
+    "revertBefore": {
+      "name": "revert.txt",
+      "line": 13,
+      "col": 0,
+      "dirty": false,
+      "active": true,
+      "text": "line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25"
+    },
+    "revertAfter": {
+      "name": "revert.txt",
+      "line": 13,
+      "col": 3,
+      "dirty": true,
+      "active": true,
+      "text": "line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25"
+    },
+    "revertRemaining": {
+      "name": "revert.txt",
+      "line": 20,
+      "col": 0,
+      "dirty": true,
+      "active": true,
+      "text": "line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25"
+    },
+    "undo": {
+      "name": "revert.txt",
+      "line": 13,
+      "col": 0,
+      "dirty": false,
+      "active": true,
+      "text": "line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25"
+    }
+  },
+  "referencePeek": {
+    "stageBefore": [
+      {
+        "buttons": [
+          [
+            "action-label codicon codicon-add",
+            "",
+            "Stage Change",
+            null
+          ],
+          [
+            "action-label codicon codicon-discard",
+            "",
+            "Revert Change",
+            null
+          ],
+          [
+            "action-label codicon codicon-goto-next-location",
+            "",
+            "Show Next Change (Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-goto-previous-location",
+            "",
+            "Show Previous Change (Shift+Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-close",
+            "",
+            "Close",
+            null
+          ]
+        ],
+        "title": "stage.txt\nGit Local Changes (Working Tree) - 2 of 3 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 13",
+          "line 14",
+          "line 15",
+          "line 16",
+          "line 12",
+          "line 13",
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "second 😀é",
+          "second b",
+          "line 14",
+          "line 15",
+          "line 16"
+        ],
+        "text": "stage.txt\nGit Local Changes (Working Tree) - 2 of 3 changes\n8\n9\n10\n11\n12\n13\n14\n15\n16\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\n8\n9\n10\n11\n12\n13\n14\n15\n16\nline 12\nline 13\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16",
+        "rect": [
+          702,
+          217
+        ]
+      }
+    ],
+    "stageAfter": [],
+    "stageRemaining": [
+      {
+        "buttons": [
+          [
+            "action-label codicon codicon-goto-next-location",
+            "",
+            "Show Next Change (Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-goto-previous-location",
+            "",
+            "Show Previous Change (Shift+Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-close",
+            "",
+            "Close",
+            null
+          ]
+        ],
+        "title": "stage.txt\nGit Local Changes (Index) - 2 of 2 changes",
+        "source": "Git Local Changes (Index)",
+        "labels": [
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 13",
+          "line 14",
+          "line 15",
+          "line 16",
+          "line 12",
+          "line 13",
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "second 😀é",
+          "second b",
+          "line 14",
+          "line 15",
+          "line 16"
+        ],
+        "text": "stage.txt\nGit Local Changes (Index) - 2 of 2 changes\n8\n9\n10\n11\n12\n13\n14\n15\n16\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\n8\n9\n10\n11\n12\n13\n14\n15\n16\nline 12\nline 13\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16",
+        "rect": [
+          702,
+          217
+        ]
+      }
+    ],
+    "revertBefore": [
+      {
+        "buttons": [
+          [
+            "action-label codicon codicon-add",
+            "",
+            "Stage Change",
+            null
+          ],
+          [
+            "action-label codicon codicon-discard",
+            "",
+            "Revert Change",
+            null
+          ],
+          [
+            "action-label codicon codicon-goto-next-location",
+            "",
+            "Show Next Change (Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-goto-previous-location",
+            "",
+            "Show Previous Change (Shift+Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-close",
+            "",
+            "Close",
+            null
+          ]
+        ],
+        "title": "revert.txt\nGit Local Changes (Working Tree) - 2 of 3 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 13",
+          "line 14",
+          "line 15",
+          "line 16",
+          "line 12",
+          "line 13",
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "second 😀é",
+          "second b",
+          "line 14",
+          "line 15",
+          "line 16"
+        ],
+        "text": "revert.txt\nGit Local Changes (Working Tree) - 2 of 3 changes\n8\n9\n10\n11\n12\n13\n14\n15\n16\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\n8\n9\n10\n11\n12\n13\n14\n15\n16\nline 12\nline 13\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16",
+        "rect": [
+          702,
+          217
+        ]
+      }
+    ],
+    "revertAfter": [],
+    "revertRemaining": [
+      {
+        "buttons": [
+          [
+            "action-label codicon codicon-add",
+            "",
+            "Stage Change",
+            null
+          ],
+          [
+            "action-label codicon codicon-discard",
+            "",
+            "Revert Change",
+            null
+          ],
+          [
+            "action-label codicon codicon-goto-next-location",
+            "",
+            "Show Next Change (Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-goto-previous-location",
+            "",
+            "Show Previous Change (Shift+Alt+F3)",
+            null
+          ],
+          [
+            "action-label codicon codicon-close",
+            "",
+            "Close",
+            null
+          ]
+        ],
+        "title": "revert.txt\nGit Local Changes (Working Tree) - 2 of 2 changes",
+        "source": "Git Local Changes (Working Tree)",
+        "labels": [
+          "Stage Change",
+          "Revert Change",
+          "Show Next Change (Alt+F3)",
+          "Show Previous Change (Shift+Alt+F3)"
+        ],
+        "lines": [
+          "line 16",
+          "line 17",
+          "line 18",
+          "line 19",
+          "line 20",
+          "line 21",
+          "line 22",
+          "line 23",
+          "line 20",
+          "line 16",
+          "line 17",
+          "line 18",
+          "line 19",
+          "last",
+          "line 21",
+          "line 22",
+          "line 23"
+        ],
+        "text": "revert.txt\nGit Local Changes (Working Tree) - 2 of 2 changes\n16\n17\n18\n19\n20\n21\n22\n23\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\n16\n17\n18\n19\n20\n21\n22\n23\nline 20\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23",
+        "rect": [
+          702,
+          179
+        ]
+      }
+    ],
+    "undo": []
+  },
+  "alulaCases": {
+    "stageBefore": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "stage.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": false,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 2,
+        "total": 3,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "stageAfter": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "stage.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": false,
+      "stage": false,
+      "revert": false,
+      "peek": null,
+      "indexSha256": "cd7bb262b2e32c6f47e3fb0ca61e907c084cc42df9eed5c83316007c089fc138",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "stageRemaining": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "stage.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": false,
+      "revert": false,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": true,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 2,
+        "total": 2,
+        "switchable": true
+      },
+      "indexSha256": "cd7bb262b2e32c6f47e3fb0ca61e907c084cc42df9eed5c83316007c089fc138",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "revertBefore": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "revert.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": false,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 2,
+        "total": 3,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "revertAfter": {
+      "line": 13,
+      "col": 0,
+      "offset": 86,
+      "active": true,
+      "dirty": true,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "revert.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": false,
+      "stage": false,
+      "revert": false,
+      "peek": null,
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "revertRemaining": {
+      "line": 20,
+      "col": 0,
+      "offset": 142,
+      "active": true,
+      "dirty": true,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "revert.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 31.800000000000068,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 20,
+        "end": 20,
+        "secondary": false,
+        "before": [
+          "line 20"
+        ],
+        "after": [
+          "last"
+        ],
+        "number": 2,
+        "total": 2,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "undo": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "revert.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": false,
+      "stage": false,
+      "revert": false,
+      "peek": null,
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "cancelBefore": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "cancel.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": false,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 2,
+        "total": 3,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "cancelAfter": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "cancel.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": false,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 2,
+        "total": 3,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "staleBefore": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "stale.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": false,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 2,
+        "total": 3,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "staleAfter": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "stale.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": false,
+      "revert": false,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": true,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 3,
+        "total": 4,
+        "switchable": false
+      },
+      "indexSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "undoBefore": {
+      "line": 13,
+      "col": 0,
+      "offset": 90,
+      "active": true,
+      "dirty": true,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\ndraft\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "undo.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": false,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "draft"
+        ],
+        "number": 2,
+        "total": 3,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    },
+    "undoAfter": {
+      "line": 1,
+      "col": 0,
+      "offset": 0,
+      "active": true,
+      "dirty": false,
+      "text": "line 1\nstaged\nline 3\nline 4\nline 5\nfirst\nline 7\nline 8\nline 9\nline 10\nline 11\nsecond 😀é\nsecond b\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nlast\nline 21\nline 22\nline 23\nline 24\nline 25",
+      "name": "undo.txt",
+      "disk": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nfirst\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nsecond 😀é\r\nsecond b\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nlast\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "index": "﻿line 1\r\nstaged\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15\r\nline 16\r\nline 17\r\nline 18\r\nline 19\r\nline 20\r\nline 21\r\nline 22\r\nline 23\r\nline 24\r\nline 25",
+      "enabled": true,
+      "scroll": 0.0,
+      "inline": true,
+      "stage": true,
+      "revert": true,
+      "peek": {
+        "start": 12,
+        "end": 13,
+        "secondary": false,
+        "before": [
+          "line 12",
+          "line 13"
+        ],
+        "after": [
+          "second 😀é",
+          "second b"
+        ],
+        "number": 2,
+        "total": 3,
+        "switchable": true
+      },
+      "indexSha256": "9531db8157700f39b36fe4ad2c2a8172a34f8ef463df2ee4e819dabf0fbda89b",
+      "diskSha256": "13eedf362050b3627410de45b2f730a46521e3f8815fb6b89f83b9526ee9026f"
+    }
+  },
+  "memory": {
+    "label": "p09-git-gutter",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 35484,
+    "platform": "windows",
+    "captured_at": "2026-12-22 03:26:14 UTC",
+    "samples": [
+      {
+        "t": 2.5e-06,
+        "total_private": 520192,
+        "total_working_set": 4030464,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0013374,
+        "total_private": 247533568,
+        "total_working_set": 171073536,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0020916,
+        "total_private": 246439936,
+        "total_working_set": 170004480,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0030948,
+        "total_private": 246439936,
+        "total_working_set": 170004480,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0042136,
+        "total_private": 234930176,
+        "total_working_set": 170004480,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0052602,
+        "total_private": 234930176,
+        "total_working_set": 170004480,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0063725,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0074711,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0085259,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094943,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0104507,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0112239,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0125153,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0131161,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0143058,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0151539,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0163862,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0172241,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0185265,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 19.019183,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0203878,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0214875,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223687,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0230485,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 24.024079,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0250545,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0261281,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0270992,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0283076,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0290396,
+        "total_private": 230694912,
+        "total_working_set": 169951232,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 35484,
+        "ppid": 29016,
+        "name": "alula_app.exe",
+        "working_set": 169955328,
+        "private": 230694912,
+        "peak_private": 249643008,
+        "pss": 230694912
+      }
+    ],
+    "summary": {
+      "peak_private": 247533568,
+      "stable_private": 230694912,
+      "final_private": 230694912,
+      "final_working_set": 169951232
+    }
+  }
+}

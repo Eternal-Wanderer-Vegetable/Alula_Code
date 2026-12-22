@@ -156,18 +156,23 @@ void main() {
     await tester.pump();
     expect(dirty('tracked.txt'), findsOneWidget);
 
+    // Widget time advances independently of the real Git subprocesses and
+    // filesystem notifications. Stop as soon as the expected state arrives.
+    Future<void> waitForGit(bool Function() ready) async {
+      for (var attempt = 0; attempt < 240; attempt++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        if (ready()) return;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+      }
+    }
+
     final untracked = File(p.join(root.path, 'untracked.txt'))
       ..writeAsStringSync('new');
-    for (var attempt = 0; attempt < 30; attempt++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      if (row('untracked.txt').evaluate().isNotEmpty &&
-          scm('untracked.txt').evaluate().isNotEmpty) {
-        break;
-      }
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-    }
+    await waitForGit(() =>
+        row('untracked.txt').evaluate().isNotEmpty &&
+        scm('untracked.txt').evaluate().isNotEmpty);
     expect(row('untracked.txt'), findsOneWidget);
     expect(scm('untracked.txt'), findsOneWidget);
     expect(tester.widget<Text>(scm('untracked.txt')).data, 'U');
@@ -183,26 +188,15 @@ void main() {
 
     await tester.runAsync(() async {
       file.writeAsStringSync('external change');
-      for (var attempt = 0; attempt < 30; attempt++) {
-        final result = await Process.run(
-            'git',
-            [
-              'status',
-              '--porcelain',
-            ],
-            workingDirectory: root.path);
-        if ((result.stdout as String).contains('tracked.txt')) return;
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
-    });
-    for (var attempt = 0;
-        attempt < 30 && scm('tracked.txt').evaluate().isEmpty;
-        attempt++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      final status = await Process.run(
+        'git',
+        ['status', '--porcelain', '--', 'tracked.txt'],
+        workingDirectory: root.path,
       );
-    }
+      expect(status.exitCode, 0);
+      expect((status.stdout as String).trim(), 'M tracked.txt');
+    });
+    await waitForGit(() => scm('tracked.txt').evaluate().isNotEmpty);
     expect(scm('tracked.txt'), findsOneWidget);
     expect(tester.widget<Text>(scm('tracked.txt')).data, 'M');
     final tabMark = find.byWidgetPredicate((w) =>
@@ -220,14 +214,8 @@ void main() {
           ],
           workingDirectory: root.path),
     );
-    for (var attempt = 0;
-        attempt < 30 && scm('tracked.txt').evaluate().isNotEmpty;
-        attempt++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-    }
+    await waitForGit(() =>
+        scm('tracked.txt').evaluate().isEmpty && tabMark.evaluate().isEmpty);
     expect(scm('tracked.txt'), findsNothing);
     expect(tabMark, findsNothing);
 

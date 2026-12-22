@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 从 Quick Diff 预览暂存或还原当前块（#637）
+
+- #636 的 [PR #736](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/736) 在 4404f334 上 19 项检查通过，合入 51f5a0cf，issue 已关闭。
+- #637 预览按钮绑定工作树块和索引基准，暂存只改目标块，确认还原前后校验版本。取消保留原文和焦点，成功关闭预览并回到编辑器。基线 FS-07 两次未等到 Git 标记，已修正测试的有界等待与路径判断。Emmet 首次清理临时目录遇到文件占用，复测通过。
+- [Windows 对照](docs/diagnostics/2026-12-22-p09/parity-git-06-gutter.md)7 步文本、磁盘、索引和活动行一致。还原增加确认，列号与固定版不同。另测取消、外部改索引、撤销后旧按钮。空窗稳态 220.0 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 302 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 553 个文件，3,458 通过、13 跳过。
+- 下一步核对 #637 合并与关闭状态，再从最新 main 处理 #638。阶段审查留给 #710。
+
 ### P09 / feat-031 · 只还原选区或单个差异块（#636）
 
 - #635 的 [PR #735](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/735) 在 8cb16fad 上 19 项检查通过，合入 768eceb9，issue 已关闭。#634 和 #635 的 Linux LNG-09 本地历史清理首次超时，原提交重跑通过，后续独立排查保留运行 [50913485188](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50913485188) 和 [50927575134](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50927575134)。
