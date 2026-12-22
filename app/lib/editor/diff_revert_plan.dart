@@ -56,19 +56,31 @@ List<DiffRevertRange> diffRevertRanges(
     return const [];
   }
 
+  final original = _lineStarts(diff.originalText);
+  final modified = _lineStarts(diff.modifiedText);
   final ranges = <DiffRevertRange>[];
   var previousOriginalEnd = -1;
   var previousModifiedEnd = -1;
   for (final hunkIndex in indices) {
     final hunk = diff.lineDiff.hunks[hunkIndex];
-    final originalStart =
-        _lineOffset(diff.originalText, hunk.originalStartLine);
-    final originalEnd =
-        _lineOffset(diff.originalText, hunk.originalEndLineExclusive);
-    final modifiedStart =
-        _lineOffset(diff.modifiedText, hunk.modifiedStartLine);
-    final modifiedEnd =
-        _lineOffset(diff.modifiedText, hunk.modifiedEndLineExclusive);
+    var originalStart = original[hunk.originalStartLine - 1];
+    final originalEnd = original[hunk.originalEndLineExclusive - 1];
+    var modifiedStart = modified[hunk.modifiedStartLine - 1];
+    final modifiedEnd = modified[hunk.modifiedEndLineExclusive - 1];
+    // At EOF there is no following separator. Include the preceding LF
+    // when only one side has a final line (even a final empty line).
+    if (hunk.modifiedLineCount == 0 &&
+        modifiedStart == diff.modifiedText.length &&
+        originalStart > 0 &&
+        hunk.modifiedStartLine > diff.lineDiff.modifiedLineCount) {
+      originalStart--;
+    }
+    if (hunk.originalLineCount == 0 &&
+        originalStart == diff.originalText.length &&
+        modifiedStart > 0 &&
+        hunk.originalStartLine > diff.lineDiff.originalLineCount) {
+      modifiedStart--;
+    }
     if (originalStart > originalEnd ||
         modifiedStart > modifiedEnd ||
         originalEnd > diff.originalText.length ||
@@ -124,16 +136,15 @@ List<int> diffHunksIntersectingModifiedSelection(
   return List.unmodifiable(matches);
 }
 
-int _lineOffset(String text, int oneBasedLine) {
-  if (oneBasedLine <= 1) return 0;
-  var line = 1;
-  for (var offset = 0; offset < text.length; offset++) {
-    if (text.codeUnitAt(offset) == 0x0A) {
-      line++;
-      if (line == oneBasedLine) return offset + 1;
-    }
+// Build one offset table per side. Rescanning both documents from the start
+// for each selected hunk would make a large multi-range revert quadratic.
+List<int> _lineStarts(String text) {
+  final starts = <int>[0];
+  for (var lf = text.indexOf('\n'); lf >= 0; lf = text.indexOf('\n', lf + 1)) {
+    starts.add(lf + 1);
   }
-  return text.length;
+  starts.add(text.length);
+  return starts;
 }
 
 int _lineAtOffset(String text, int offset) {

@@ -32,7 +32,11 @@ typedef GitQuickDiffSource = ({
 /// touches a primary one. Identical changes from both providers occur once.
 class GitQuickDiffBlock {
   const GitQuickDiffBlock(
-      this.start, this.end, this.secondary, this.before, this.after);
+      this.start, this.end, this.secondary, this.before, this.after,
+      {this.indexText});
+
+  /// Shared with the mounted view's bounded base, never copied per hunk.
+  final String? indexText;
   final int start;
   final int end;
   final bool secondary;
@@ -80,7 +84,8 @@ GitQuickDiffView computeGitQuickDiffView(GitQuickDiffInput input) {
         secondary,
         before,
         newLines.sublist(
-            h.modifiedStartLine - 1, h.modifiedEndLineExclusive - 1));
+            h.modifiedStartLine - 1, h.modifiedEndLineExclusive - 1),
+        indexText: secondary ? null : input.base.index);
     blocks.add(block);
     if (!secondary) primaryBlocks[key] = block;
   }

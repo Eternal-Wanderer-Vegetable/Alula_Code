@@ -1,0 +1,2064 @@
+{
+  "platform": "Windows x64",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaBase": "768eceb9",
+  "referenceCases": {
+    "single": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          1,
+          0,
+          1,
+          2
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            4,
+            6
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            4,
+            6
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            4,
+            6
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "partial": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            9,
+            10
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "reverse": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          3,
+          1,
+          2,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            16,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            13,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            16,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "end": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          1,
+          1,
+          2,
+          0
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            5,
+            8
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            5,
+            8
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            5,
+            8
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "multi": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          5,
+          0,
+          5,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            4,
+            5
+          ],
+          [
+            23,
+            24
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            5,
+            5
+          ],
+          [
+            21,
+            21
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            4,
+            5
+          ],
+          [
+            23,
+            24
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "split": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          3,
+          0,
+          3,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            4,
+            5
+          ],
+          [
+            15,
+            16
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            4,
+            5
+          ],
+          [
+            12,
+            13
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            4,
+            5
+          ],
+          [
+            15,
+            16
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "empty": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            9,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "none": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          4,
+          1,
+          4,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            20,
+            20
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            20,
+            20
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            20,
+            20
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "insert": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          3,
+          1,
+          3,
+          2
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            13,
+            14
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            13,
+            14
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            13,
+            14
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "remove": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          2,
+          0,
+          2,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            8,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            8,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            8,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "unequal": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          2,
+          0,
+          2,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            8,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            8,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            8,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "dirty": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            9,
+            10
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "8fbfd4a53aef2ee64b6c2c3af8c14775b2bd9e13f5f09372f536cfc7c81b5d46",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "8fbfd4a53aef2ee64b6c2c3af8c14775b2bd9e13f5f09372f536cfc7c81b5d46",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "diff": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            9,
+            10
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "block": {
+      "command": "git.revertChange",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            8,
+            8
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "stale": {
+      "command": "git.revertChange",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            10
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n新甲\r\n改后\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            8,
+            8
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n改后\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "92c599b005c17ced7fdfed2894079398d48395fc6f43dc91e2a80485b19efc76",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            10
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n新甲\r\n改后\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n新甲\r\n改后\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "92c599b005c17ced7fdfed2894079398d48395fc6f43dc91e2a80485b19efc76",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "cross": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          3
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            9,
+            10
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "8fbfd4a53aef2ee64b6c2c3af8c14775b2bd9e13f5f09372f536cfc7c81b5d46",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            11
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n中😀é\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "8fbfd4a53aef2ee64b6c2c3af8c14775b2bd9e13f5f09372f536cfc7c81b5d46",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "previous": {
+      "command": "git.revertSelectedRanges",
+      "ranges": [
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            4,
+            5
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            4,
+            5
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            4,
+            5
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "delblock": {
+      "command": "git.revertChange",
+      "ranges": [
+        [
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "initial": {
+        "selection": [
+          [
+            9,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            8,
+            8
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            9,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    }
+  },
+  "alulaCases": {
+    "single": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            3,
+            5
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            3,
+            5
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            3,
+            5
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "partial": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            7,
+            8
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "reverse": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            13,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            10,
+            7
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            13,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "end": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            4,
+            6
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            4,
+            6
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            4,
+            6
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "multi": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            3,
+            4
+          ],
+          [
+            18,
+            19
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            3,
+            4
+          ],
+          [
+            15,
+            16
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n旧尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            3,
+            4
+          ],
+          [
+            18,
+            19
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "split": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            3,
+            4
+          ],
+          [
+            12,
+            13
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            3,
+            4
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            3,
+            4
+          ],
+          [
+            12,
+            13
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "empty": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            7,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            7,
+            7
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "none": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            16,
+            16
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            16,
+            16
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            16,
+            16
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "insert": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            10,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n插A\n插B\n插C\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            10,
+            11
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            10,
+            11
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n插A\n插B\n插C\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n插A\r\n插B\r\n插C\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "7024363f27f9a22b6acf79e34b48f01f2da84102c1570ccec5a432ed15ad86a6",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "remove": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            6,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            6,
+            7
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            6,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "unequal": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            6,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n短A\n短B\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            6,
+            7
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            6,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n短A\n短B\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n短A\r\n短B\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4518b193e68068693abe6497984c50b37a4500faa49f5cb4f3006eebcf613369",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "dirty": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n中😀é\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            7,
+            8
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n中😀é\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "diff": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            7,
+            8
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "block": {
+      "command": "git.revertChange",
+      "initial": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            6,
+            6
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "stale": {
+      "command": "git.revertChange",
+      "initial": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n新甲\n中😀é\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            7,
+            7
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n新甲\n改后\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            7
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n新甲\n改后\n新丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n新甲\r\n中😀é\r\n新丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "5241461b0f79f51155aafce18ddb7cd598119866e31094fcf08ee717efa061eb",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "previous": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            3,
+            4
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            3,
+            4
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            3,
+            4
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "delblock": {
+      "command": "git.revertChange",
+      "initial": {
+        "selection": [
+          [
+            7,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            6,
+            6
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            7
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "3d2664d25e70c8d72757b6bbb49039f0a6798cca673bfcc72c48a8fbcbc523e1",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    },
+    "cross": {
+      "command": "git.revertSelectedRanges",
+      "initial": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n中😀é\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "after": {
+        "selection": [
+          [
+            7,
+            8
+          ]
+        ],
+        "dirty": false,
+        "text": "索引\n旧甲\n旧乙\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      },
+      "undo": {
+        "selection": [
+          [
+            7,
+            9
+          ]
+        ],
+        "dirty": true,
+        "text": "索引\n旧甲\n中😀é\n旧丙\n间隔\n新尾\n锚点\n",
+        "disk": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n新尾\r\n锚点\r\n",
+        "index": "﻿索引\r\n旧甲\r\n旧乙\r\n旧丙\r\n间隔\r\n旧尾\r\n锚点\r\n",
+        "diskSha256": "4fbc055c16b8979087f0a8e7cc713a9edbd0885eb5b7b7cfdc42da58edb3d3cc",
+        "indexSha256": "b8d37163b5398709eb4c67675b3be4704af208ff17a967c6f6270d00ca0d8923"
+      }
+    }
+  },
+  "referenceMultiRepeats": [
+    [
+      [
+        5,
+        5
+      ],
+      [
+        21,
+        21
+      ]
+    ],
+    [
+      [
+        5,
+        5
+      ],
+      [
+        21,
+        21
+      ]
+    ]
+  ],
+  "memory": {
+    "label": "p09-git-revert",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 26520,
+    "platform": "windows",
+    "captured_at": "2026-12-22 00:37:54 UTC",
+    "samples": [
+      {
+        "t": 2.6e-06,
+        "total_private": 376832,
+        "total_working_set": 2936832,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0014061,
+        "total_private": 243232768,
+        "total_working_set": 167723008,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0020759,
+        "total_private": 245268480,
+        "total_working_set": 169881600,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0034839,
+        "total_private": 245268480,
+        "total_working_set": 169947136,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044377,
+        "total_private": 233762816,
+        "total_working_set": 169947136,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0051331,
+        "total_private": 233762816,
+        "total_working_set": 169947136,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0061002,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0074404,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0080958,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0091619,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0103547,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0113439,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 12.012137,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0131755,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0141401,
+        "total_private": 229527552,
+        "total_working_set": 169955328,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0150586,
+        "total_private": 229527552,
+        "total_working_set": 169967616,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0164366,
+        "total_private": 229527552,
+        "total_working_set": 169967616,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0170665,
+        "total_private": 229527552,
+        "total_working_set": 169967616,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0180722,
+        "total_private": 229527552,
+        "total_working_set": 169967616,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0193509,
+        "total_private": 229527552,
+        "total_working_set": 169967616,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0200893,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0213934,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0222348,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0233665,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0244112,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0256921,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0264846,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0273798,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 28.028282,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0294814,
+        "total_private": 229527552,
+        "total_working_set": 170033152,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 26520,
+        "ppid": 13368,
+        "name": "alula_app.exe",
+        "working_set": 170033152,
+        "private": 229527552,
+        "peak_private": 248061952,
+        "pss": 229527552
+      }
+    ],
+    "summary": {
+      "peak_private": 245268480,
+      "stable_private": 229527552,
+      "final_private": 229527552,
+      "final_working_set": 170033152
+    }
+  }
+}

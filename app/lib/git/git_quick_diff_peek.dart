@@ -52,7 +52,9 @@ class GitQuickDiffPeekState extends State<GitQuickDiffPeek> {
     final scheme = Theme.of(context).colorScheme;
     Widget button(String command, IconData icon) => IconButton(
         key: ValueKey(command),
-        tooltip: gitQuickDiffCommands[command],
+        tooltip: command == 'git.revertChange'
+            ? '还原此更改'
+            : gitQuickDiffCommands[command],
         visualDensity: VisualDensity.compact,
         iconSize: 16,
         padding: EdgeInsets.zero,
@@ -72,6 +74,7 @@ class GitQuickDiffPeekState extends State<GitQuickDiffPeek> {
               button('quickDiff.base.switch', Icons.swap_horiz),
             Text('${widget.index + 1}/${widget.count}',
                 style: const TextStyle(fontSize: 11)),
+            if (!b.secondary) button('git.revertChange', Icons.undo),
             button('editor.action.dirtydiff.previous', Icons.arrow_upward),
             button('editor.action.dirtydiff.next', Icons.arrow_downward),
             button('closeQuickDiff', Icons.close),
