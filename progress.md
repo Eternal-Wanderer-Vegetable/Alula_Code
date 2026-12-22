@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 区分全部提交与智能提交的文件范围（#641）
+
+- #640 的 [PR #740](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/740) 在 e0a20f35 首轮 19 项检查通过，合入 ec6d3f09，issue 已关闭。
+- #641 接入 git.commitAll 和智能提交。普通提交优先使用索引。只有 all 与 mixed 同时生效时才把未跟踪文件纳入全部提交。始终和从不写用户设置，提示过期或路径属于嵌套仓库时停止。
+- [Windows 双仓对照](docs/diagnostics/2026-12-22-p09/parity-git-05-smart.md)记录固定版 30 个和 Alula 32 个快照。固定版直接纳入弹窗期间新增的文件，Alula 要求重新确认后才生成相同提交。另一仓库与忽略文件保持原状。普通入口空窗稳态 220.3 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 304 通过、31 忽略，Clippy 零告警。Flutter 八批覆盖 557 个文件，3,468 通过、13 跳过。
+- 下一步核对 #641 合并与关闭状态，再从最新 main 处理 #642。阶段审查留给 #710。
+
 ### P09 / feat-031 · 按索引提交并核对作者与提交结果（#640）
 
 - #639 的 [PR #739](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/739) 在 6da87fc8 同一提交重跑失败项后 19 项检查通过，合入 5e85ca87，issue 已关闭。

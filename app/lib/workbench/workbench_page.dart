@@ -115,6 +115,7 @@ import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
+import '../git/git_smart_commit.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_index_batch.dart';
@@ -2886,6 +2887,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     reg('git.commit', 'Git', '提交', () => _gitCommit(),
         when: 'gitRepositoryAvailable');
+    reg('git.commitAll', 'Git', '提交全部更改',
+        () => _gitCommit(all: true), when: 'gitRepositoryAvailable');
     reg('git.commitStaged', 'Git', '提交暂存的更改',
         () => _gitCommit(stagedOnly: true), when: 'gitRepositoryAvailable');
     reg('git.restoreCommitTemplate', 'Git', '恢复提交模板',
@@ -47249,20 +47252,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
   Future<void> _gitUnstage(String path) =>
       _writeGit(_GitWrite.unstage, path: path);
-  Future<void> _gitCommit({bool stagedOnly = false}) async {
+  Future<void> _gitCommit({bool stagedOnly = false, bool all = false}) async {
     final actions = _currentGitActions();
-    if (actions == null || actions.busy || _gitWrites.contains(actions.status.root)) return;
-    if (!actions.status.staged && !actions.status.conflicts) {
-      setState(() => _gitError = stagedOnly ? '没有暂存的更改' : '请先暂存要提交的更改');
+    if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
+    if (stagedOnly && !actions.status.staged) {
+      setState(() => _gitError = '没有暂存的更改');
       return;
     }
-    if (actions.canAcceptInput) await _writeGit(_GitWrite.commit);
+    if (!all && !actions.canAcceptInput) return;
+    await _writeGit(_GitWrite.commit, commitAll: all);
+  }
+
+  Future<void> _rememberSmartCommit(bool always) async {
+    final key = always ? 'git.enableSmartCommit' : 'git.suggestSmartCommit';
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(SettingsJsonScope.user,
+          JsoncPropertyEdit.set([key], always)));
+      if (mounted && !_disposing && !_closingWorkbenchWindow) {
+        _reloadExplorerSettings(paths: {_userSettingsPath});
+      }
+    } on Exception {
+      throw GitError('未能写入智能提交的用户设置，已停止提交。');
+    }
   }
 
   // When there are staged changes both save policies apply only to those
   // paths. A split editor may have several views of the same document.
-  Future<bool> _prepareIndexCommit(GitCli git, bool Function() current) async {
+  Future<bool> _prepareIndexCommit(GitCli git, bool Function() current,
+      {required Object? prompt, required Set<String> saved, required bool all}) async {
     final status = _gitSnapshot!;
+    final includeWorking = !status.staged && prompt != 'staged';
+    if (!status.staged && !includeWorking) return true;
     final paths = {
       for (final entry in status.entries)
         if (entry.hasStagedChanges) _canonicalPath(p.join(git.root, entry.path)): entry.path,
@@ -47271,8 +47291,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final group in _groups.values) {
       for (final doc in group.docs) {
         if (!doc.isDirty || doc.isUntitled || doc.path == null) continue;
-        final relative = paths[_canonicalPath(doc.path!)];
-        if (relative != null) dirty[relative] = doc;
+        final path = doc.path!;
+        final relative = paths[_canonicalPath(path)];
+        if (relative != null) {
+          dirty[relative] = doc;
+        } else if (includeWorking && p.isWithin(git.root, path) &&
+            !_gitSelection.open.any((root) => p.isWithin(git.root, root) && p.isWithin(root, path))) {
+          dirty[p.relative(path, from: git.root)] = doc;
+        }
+      }
+    }
+    if (includeWorking) {
+      for (final path in dirty.keys.toList()) {
+        if (!await belongsToCommitRoot(git.root, path)) dirty.remove(path);
+        if (!current()) return false;
       }
     }
     if (dirty.isEmpty) return true;
@@ -47287,8 +47319,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       builder: (context) => AlertDialog(
         title: const Text('提交前保存更改？'),
         content: SingleChildScrollView(child: Text(
-          '以下文件有未保存的更改。保存并提交会重新暂存这些文件的全部内容。仅提交将保留编辑，只提交当前暂存的内容。\n\n'
-          '${dirty.keys.map(gitDisplayName).join("\n")}')),
+          [
+            if (includeWorking || all)
+              '以下文件有未保存的更改。保存后将按提交范围选择文件。仅提交将保留编辑，使用磁盘内容。'
+            else
+              '以下文件有未保存的更改。保存并提交会重新暂存这些文件的全部内容。仅提交将保留编辑，只提交当前暂存的内容。',
+            '',
+            ...dirty.keys.map(gitDisplayName),
+          ].join('\n'))),
         actions: [
           TextButton(key: const ValueKey('git-commit-cancel'),
               onPressed: () => Navigator.pop(context), child: const Text('取消')),
@@ -47327,7 +47365,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _pathsEqual(doc.path!, p.join(git.root, e.key));
       });
       if (!ready()) return false;
-      await git.stage(dirty.keys.toList(), current: ready);
+      if (status.staged) await git.stage(dirty.keys.toList(), current: ready);
+      saved.addAll(dirty.keys);
     }
     return current();
   }
@@ -47374,7 +47413,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _gitWrites = <String>{};
 
   Future<void> _writeGit(_GitWrite action,
-      {String? path, String? retryStamp}) async {
+      {String? path, String? retryStamp, bool commitAll = false}) async {
     final git = _git;
     if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
@@ -47409,9 +47448,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final prompt = settings.getValue('git.promptToSaveFilesBeforeCommit');
           // A retry is bound to the original message and index in Rust.
           // Never repeat a save or an add when replaying that receipt.
-          if (retryStamp == null && prompt != 'never' && prompt != false &&
-              !await _prepareIndexCommit(git, live)) {
-            return;
+          if (retryStamp == null) {
+            final initial = _gitSnapshot!;
+            final policy = gitCommitPolicy((key) => settings.getValue(key));
+            final saved = <String>{};
+            if (prompt != 'never' && prompt != false &&
+                !await _prepareIndexCommit(git, live, prompt: prompt,
+                    saved: saved, all: commitAll)) {
+              return;
+            }
+            if (!live()) return;
+            if (commitAll || !initial.staged) {
+              Future<GitStatusSnapshot?> refresh() => _gitStatuses.refresh(git.root);
+              final before = saved.isEmpty ? initial : await refresh();
+              if (!live() || before == null) return;
+              if (initial.head != before.head || initial.branch != before.branch ||
+                  !initial.staged && before.staged) {
+                throw GitError('分支或暂存内容已变化，请核对后重新提交。');
+              }
+              GitCommitPolicy effective() {
+                final config = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+                return gitCommitPolicy((key) => config.getValue(key));
+              }
+              if (policy != effective()) throw GitError('智能提交设置已变化，请重新提交。');
+              final ok = await stageForCommit(git: git, before: before, policy: policy,
+                  explicitAll: commitAll, refresh: refresh, current: live,
+                  settings: effective, remember: _rememberSmartCommit,
+                  confirm: (paths) => showDialog<GitSmartChoice>(
+                    context: context, builder: (_) =>
+                        GitSmartCommitDialog(paths: paths, tracked: policy.tracked)));
+              if (!ok) return;
+            }
           }
           if (!live()) return;
           dispatched = true;
@@ -52688,6 +52755,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
+                  commitAll: () {
+                    if (live() && _currentGitActions()?.canCommitAll == true) {
+                      unawaited(_gitCommit(all: true));
+                    }
+                  },
                   commitStaged: () {
                     if (live() && _currentGitActions()?.canCommit == true) {
                       unawaited(_gitCommit(stagedOnly: true));

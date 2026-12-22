@@ -51,7 +51,8 @@ void main() {
     expect(model().primary, GitAction.publish);
     expect(model().canCommit, isFalse);
     expect(model(codes: ['??']).primary, GitAction.commit);
-    expect(model(codes: ['??']).canCommit, isFalse);
+    expect(model(codes: ['??']).canCommit, isTrue);
+    expect(model(codes: ['??']).canCommitAll, isTrue);
     settings['git.untrackedChanges'] = 'separate';
     expect(model(codes: ['??']).primary, GitAction.publish);
     expect(model(codes: ['??']).branchLabel, 'main*');
@@ -59,11 +60,15 @@ void main() {
     expect(model(codes: ['??']).branchLabel, 'main');
     settings['git.suggestSmartCommit'] = false;
     expect(model(codes: [' M']).primary, GitAction.publish);
+    expect(model(codes: [' M']).canCommit, isFalse);
+    expect(model(codes: [' M']).canCommitAll, isTrue);
     settings['git.enableSmartCommit'] = true;
     settings['git.smartCommitChanges'] = 'tracked';
     settings['git.untrackedChanges'] = 'mixed';
     expect(model(codes: ['??']).primary, GitAction.publish);
     expect(model(codes: [' M']).primary, GitAction.commit);
+    expect(model(codes: ['??']).canCommitAll, isFalse);
+    expect(model(codes: [' M']).canCommit, isTrue);
     expect(model(codes: ['MM']).branchLabel, 'main*+');
     expect(model(codes: ['MM']).canCommit, isTrue);
     expect(model(codes: ['UU', 'A ']).canCommit, isFalse);
