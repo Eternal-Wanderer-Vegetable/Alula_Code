@@ -649,24 +649,24 @@ class GitCli {
   /// the contents, never a shell command or a writable repository path.
   Future<void> commitInEditor({required Future<String?> Function(String) edit,
       required bool verbose, required bool requireUserConfig, bool signOff = false,
-      bool Function()? current}) async {
+      bool signCommit = false, bool Function()? current}) async {
     await _git([
       if (requireUserConfig) ...['-c', 'user.useConfigOnly=true'],
       'commit', '--edit', '--quiet', if (verbose) '--verbose',
-      if (signOff) '--signoff',
+      if (signOff) '--signoff', if (signCommit) '-S',
     ], edit: edit, current: current);
   }
 
   /// 提交暂存内容；成功返回提交摘要首行，失败抛 GitError（如缺 user.email）。
   Future<String> commit(String message,
       {String? retryStamp, bool requireUserConfig = false, bool signOff = false,
-      bool Function()? current}) async {
+      bool signCommit = false, bool Function()? current}) async {
     if (message.trim().isEmpty) {
       throw GitError('提交信息不能为空');
     }
     final r = await _git([
       if (requireUserConfig) ...['-c', 'user.useConfigOnly=true'],
-      'commit', if (signOff) '--signoff', '-m', message.trim(),
+      'commit', if (signCommit) '-S', if (signOff) '--signoff', '-m', message.trim(),
     ], retryStamp: retryStamp, current: current);
     final out = (r.stdout as String).trim();
     return out.split('\n').first;

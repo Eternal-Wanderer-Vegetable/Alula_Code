@@ -492,8 +492,16 @@ mod tests {
             run(&["-c", policy, "commit", "--signoff", "-m", "message"]),
             Some(Failure::Cancelled)
         );
+        for flags in [vec!["-S"], vec!["-S", "--signoff"]] {
+            let mut argv = vec!["-c", policy, "commit"];
+            argv.extend(flags);
+            argv.extend(["-m", "message"]);
+            assert_eq!(run(&argv), Some(Failure::Cancelled));
+        }
         for args in [
             &["-c", policy, "commit", "--signoff", "-S", "-m", "message"][..],
+            &["-c", policy, "commit", "-Sother", "-m", "message"],
+            &["-c", policy, "commit", "-S", "-S", "-m", "message"],
             &[
                 "-c",
                 policy,

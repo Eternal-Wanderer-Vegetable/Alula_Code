@@ -11,6 +11,7 @@ pub enum Diagnostic {
     DiskFull,
     WriteFailed,
     IdentityMissing,
+    SigningFailed,
     NotRepository,
     UnsafeRepository,
     Authentication,
@@ -42,6 +43,25 @@ pub fn diagnose(stderr: &[u8], code: i32) -> Option<Diagnostic> {
     // A permission or storage failure can name the very same .lock file.
     // Never turn a failed compare-and-swap into a retryable lock conflict.
     if code != 0 {
+        // Signers may report a key path, a user identity, or an agent error.
+        // Do not replay those failures as filesystem or index failures.
+        if text.contains("failed to sign the data")
+            || text.contains("signing failed:")
+            || text.contains("user.signingkey needs to be set")
+            || (text.contains("failed to write commit object")
+                && [
+                    "cannot spawn ",
+                    "couldn't load public key",
+                    "load key ",
+                    "no private key",
+                    "agent refused operation",
+                    "ssh-keygen failed",
+                ]
+                .iter()
+                .any(|s| text.contains(s)))
+        {
+            return Some(Diagnostic::SigningFailed);
+        }
         if [
             "no space left on device",
             "disk quota exceeded",
@@ -217,6 +237,27 @@ mod tests {
             Some(Diagnostic::Other)
         );
         assert_eq!(diagnose(b"", 0), None);
+    }
+
+    #[test]
+    fn signer_errors_hide_paths_and_never_offer_lock_retry() {
+        for input in [
+            "error: gpg failed to sign the data",
+            "gpg: signing failed: Operation cancelled",
+            "error: cannot spawn /SECRET: Permission denied\nfatal: failed to write commit object",
+            "error: Couldn't load public key SECRET\nfatal: failed to write commit object",
+            "error: Load key SECRET: incorrect passphrase\nfatal: failed to write commit object",
+            "fatal: user.signingkey needs to be set for ssh signing",
+        ] {
+            assert_eq!(
+                diagnose(input.as_bytes(), 128),
+                Some(Diagnostic::SigningFailed)
+            );
+        }
+        assert_eq!(
+            diagnose(b"fatal: failed to write commit object", 128),
+            Some(Diagnostic::WriteFailed)
+        );
     }
 
     #[test]
