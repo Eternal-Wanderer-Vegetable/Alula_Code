@@ -1,0 +1,1818 @@
+{
+  "fixtureSteps": [
+    [
+      "cancel",
+      "",
+      [
+        "?new 文件.txt"
+      ]
+    ],
+    [
+      "yes",
+      "",
+      []
+    ],
+    [
+      "never",
+      "",
+      [
+        "tracked.txt"
+      ]
+    ],
+    [
+      "silent",
+      "",
+      []
+    ],
+    [
+      "always",
+      "",
+      [],
+      {
+        "suggestSmartCommit": true
+      }
+    ],
+    [
+      "auto",
+      "",
+      [
+        "tracked.txt"
+      ]
+    ],
+    [
+      "staged",
+      "",
+      [
+        "+tracked.txt",
+        "tracked.txt",
+        "?more.txt"
+      ]
+    ],
+    [
+      "tracked",
+      "all",
+      [
+        "tracked.txt"
+      ],
+      {
+        "smartCommitChanges": "tracked"
+      }
+    ],
+    [
+      "onlyNew",
+      "all",
+      []
+    ],
+    [
+      "separate",
+      "all",
+      [
+        "tracked.txt"
+      ],
+      {
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      }
+    ],
+    [
+      "hidden",
+      "",
+      [
+        "tracked.txt"
+      ],
+      {
+        "untrackedChanges": "hidden"
+      }
+    ],
+    [
+      "all",
+      "all",
+      [
+        "+tracked.txt",
+        "tracked.txt"
+      ],
+      {
+        "untrackedChanges": "mixed",
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false
+      }
+    ],
+    [
+      "changed",
+      "",
+      [
+        "tracked.txt"
+      ],
+      {
+        "suggestSmartCommit": true
+      }
+    ],
+    [
+      "stagedOnly",
+      "staged",
+      [],
+      {
+        "enableSmartCommit": true
+      }
+    ],
+    [
+      "ignored",
+      "all",
+      []
+    ]
+  ],
+  "reference": {
+    "version": "1.145.0",
+    "cancelBefore": {
+      "draft": "cancel",
+      "head": "011678b6d600945e84ca1b1376e002837147234f",
+      "tree": "288698d507db64470fed9fecf62617415d42fecc",
+      "count": "1",
+      "files": ".gitignore\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "?? new 文件.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {}
+    },
+    "cancel": {
+      "draft": "cancel",
+      "head": "011678b6d600945e84ca1b1376e002837147234f",
+      "tree": "288698d507db64470fed9fecf62617415d42fecc",
+      "count": "1",
+      "files": ".gitignore\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "?? new 文件.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {}
+    },
+    "yesBefore": {
+      "draft": "yes",
+      "head": "011678b6d600945e84ca1b1376e002837147234f",
+      "tree": "288698d507db64470fed9fecf62617415d42fecc",
+      "count": "1",
+      "files": ".gitignore\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "?? new 文件.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {}
+    },
+    "yes": {
+      "draft": "",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {}
+    },
+    "neverBefore": {
+      "draft": "never",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {}
+    },
+    "never": {
+      "draft": "never",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": false
+      },
+      "workspace": {}
+    },
+    "silentBefore": {
+      "draft": "silent",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": false
+      },
+      "workspace": {}
+    },
+    "silent": {
+      "draft": "silent",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": false
+      },
+      "workspace": {}
+    },
+    "alwaysBefore": {
+      "draft": "always",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": true
+      },
+      "workspace": {}
+    },
+    "always": {
+      "draft": "",
+      "head": "2310e6761f2b447a79a275e22aff835e23008699",
+      "tree": "91d2be6fee66bfd4e1b51fe71592d9db80a42ef2",
+      "count": "3",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {}
+    },
+    "autoBefore": {
+      "draft": "auto",
+      "head": "2310e6761f2b447a79a275e22aff835e23008699",
+      "tree": "91d2be6fee66bfd4e1b51fe71592d9db80a42ef2",
+      "count": "3",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {}
+    },
+    "auto": {
+      "draft": "",
+      "head": "c51bd3fb1d61d9cb2b189dec79ee8353538edda5",
+      "tree": "efd8343fd5cc80f81b6cf302bca579ecf4674412",
+      "count": "4",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {}
+    },
+    "stagedBefore": {
+      "draft": "staged",
+      "head": "c51bd3fb1d61d9cb2b189dec79ee8353538edda5",
+      "tree": "efd8343fd5cc80f81b6cf302bca579ecf4674412",
+      "count": "4",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto",
+      "status": "MM tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {}
+    },
+    "staged": {
+      "draft": "",
+      "head": "e262ff42997e88d52fdf3c1317b9c30e1028979a",
+      "tree": "a07897b9956ecaae393d14526e8d5bda33e33bf8",
+      "count": "5",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {}
+    },
+    "trackedBefore": {
+      "draft": "tracked",
+      "head": "e262ff42997e88d52fdf3c1317b9c30e1028979a",
+      "tree": "a07897b9956ecaae393d14526e8d5bda33e33bf8",
+      "count": "5",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {}
+    },
+    "tracked": {
+      "draft": "",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {}
+    },
+    "onlyNewBefore": {
+      "draft": "onlyNew",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {}
+    },
+    "onlyNew": {
+      "draft": "onlyNew",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {}
+    },
+    "separateBefore": {
+      "draft": "separate",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "workspace": {}
+    },
+    "separate": {
+      "draft": "",
+      "head": "d2663255b5367c9b5c163ea4fd3430a3d3cead76",
+      "tree": "31cd74d510b57ad7324d8da7180f56371a8e5358",
+      "count": "7",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "workspace": {}
+    },
+    "hiddenBefore": {
+      "draft": "hidden",
+      "head": "d2663255b5367c9b5c163ea4fd3430a3d3cead76",
+      "tree": "31cd74d510b57ad7324d8da7180f56371a8e5358",
+      "count": "7",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "workspace": {}
+    },
+    "hidden": {
+      "draft": "",
+      "head": "9bef83582b2022ccd7013d875cfcc44d10fb4c21",
+      "tree": "2faafd38a195dd4cad4e7a038c6f94ab8ebe1d78",
+      "count": "8",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "workspace": {}
+    },
+    "allBefore": {
+      "draft": "all",
+      "head": "9bef83582b2022ccd7013d875cfcc44d10fb4c21",
+      "tree": "2faafd38a195dd4cad4e7a038c6f94ab8ebe1d78",
+      "count": "8",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden",
+      "status": "MM tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    },
+    "all": {
+      "draft": "",
+      "head": "39bd5bfa0e543ded38c9a59f4b30170a47ddb80d",
+      "tree": "857ecc607d476a711ecdf3a1e02fb706a476c8d9",
+      "count": "9",
+      "files": ".gitignore\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    },
+    "changedBefore": {
+      "draft": "changed",
+      "head": "39bd5bfa0e543ded38c9a59f4b30170a47ddb80d",
+      "tree": "857ecc607d476a711ecdf3a1e02fb706a476c8d9",
+      "count": "9",
+      "files": ".gitignore\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    },
+    "changed": {
+      "draft": "",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    },
+    "stagedOnlyBefore": {
+      "draft": "stagedOnly",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    },
+    "stagedOnly": {
+      "draft": "stagedOnly",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    },
+    "ignoredBefore": {
+      "draft": "ignored",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    },
+    "ignored": {
+      "draft": "ignored",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {}
+    }
+  },
+  "dialogs": {
+    "cancel": [
+      "Yes\nAlways\nNever\nCancel\nThere are no staged changes to commit.\n\nWould you like to stage all your changes and commit them directly?"
+    ],
+    "yes": [
+      "Yes\nAlways\nNever\nCancel\nThere are no staged changes to commit.\n\nWould you like to stage all your changes and commit them directly?"
+    ],
+    "never": [
+      "Yes\nAlways\nNever\nCancel\nThere are no staged changes to commit.\n\nWould you like to stage all your changes and commit them directly?"
+    ],
+    "always": [
+      "Yes\nAlways\nNever\nCancel\nThere are no staged changes to commit.\n\nWould you like to stage all your changes and commit them directly?"
+    ],
+    "changed": [
+      "Yes\nAlways\nNever\nCancel\nThere are no staged changes to commit.\n\nWould you like to stage all your changes and commit them directly?"
+    ]
+  },
+  "notifications": [
+    "onlyNew [\"Source: Git\\nCreate Empty Commit\\nThere are no changes to commit.\"]",
+    "stagedOnly [\"Source: Git\\nCreate Empty Commit\\nThere are no changes to commit.\"]",
+    "ignored [\"Source: Git\\nCreate Empty Commit\\nThere are no changes to commit.\"]"
+  ],
+  "alula": {
+    "cancelBefore": {
+      "draft": "cancel",
+      "head": "011678b6d600945e84ca1b1376e002837147234f",
+      "tree": "288698d507db64470fed9fecf62617415d42fecc",
+      "count": "1",
+      "files": ".gitignore\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "?? new 文件.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {},
+      "errors": []
+    },
+    "cancel": {
+      "draft": "cancel",
+      "head": "011678b6d600945e84ca1b1376e002837147234f",
+      "tree": "288698d507db64470fed9fecf62617415d42fecc",
+      "count": "1",
+      "files": ".gitignore\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "?? new 文件.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {},
+      "errors": []
+    },
+    "yesBefore": {
+      "draft": "yes",
+      "head": "011678b6d600945e84ca1b1376e002837147234f",
+      "tree": "288698d507db64470fed9fecf62617415d42fecc",
+      "count": "1",
+      "files": ".gitignore\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "?? new 文件.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {},
+      "errors": []
+    },
+    "yes": {
+      "draft": "",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {},
+      "errors": []
+    },
+    "neverBefore": {
+      "draft": "never",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {},
+      "workspace": {},
+      "errors": []
+    },
+    "never": {
+      "draft": "never",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": false
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "silentBefore": {
+      "draft": "silent",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": false
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "silent": {
+      "draft": "silent",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": false
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "alwaysBefore": {
+      "draft": "always",
+      "head": "111b2371d3a9959e181600125f3ef47c242c8ffb",
+      "tree": "25f6006a2aeb0736fe6f76f1449586678e078a25",
+      "count": "2",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "suggestSmartCommit": true
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "always": {
+      "draft": "",
+      "head": "2310e6761f2b447a79a275e22aff835e23008699",
+      "tree": "91d2be6fee66bfd4e1b51fe71592d9db80a42ef2",
+      "count": "3",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "autoBefore": {
+      "draft": "auto",
+      "head": "2310e6761f2b447a79a275e22aff835e23008699",
+      "tree": "91d2be6fee66bfd4e1b51fe71592d9db80a42ef2",
+      "count": "3",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "auto": {
+      "draft": "",
+      "head": "c51bd3fb1d61d9cb2b189dec79ee8353538edda5",
+      "tree": "efd8343fd5cc80f81b6cf302bca579ecf4674412",
+      "count": "4",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "stagedBefore": {
+      "draft": "staged",
+      "head": "c51bd3fb1d61d9cb2b189dec79ee8353538edda5",
+      "tree": "efd8343fd5cc80f81b6cf302bca579ecf4674412",
+      "count": "4",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto",
+      "status": "MM tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "staged": {
+      "draft": "",
+      "head": "e262ff42997e88d52fdf3c1317b9c30e1028979a",
+      "tree": "a07897b9956ecaae393d14526e8d5bda33e33bf8",
+      "count": "5",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "trackedBefore": {
+      "draft": "tracked",
+      "head": "e262ff42997e88d52fdf3c1317b9c30e1028979a",
+      "tree": "a07897b9956ecaae393d14526e8d5bda33e33bf8",
+      "count": "5",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "tracked": {
+      "draft": "",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "onlyNewBefore": {
+      "draft": "onlyNew",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {},
+      "errors": []
+    },
+    "onlyNew": {
+      "draft": "onlyNew",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "tracked"
+      },
+      "workspace": {},
+      "errors": [
+        "当前范围内没有可提交的更改。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "separateBefore": {
+      "draft": "separate",
+      "head": "87b5b96a85f23e6770c38730eb88f0abdb1f5c08",
+      "tree": "3d50995b665148738120f61bad2bb63d2163ab3b",
+      "count": "6",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "separate": {
+      "draft": "",
+      "head": "d2663255b5367c9b5c163ea4fd3430a3d3cead76",
+      "tree": "31cd74d510b57ad7324d8da7180f56371a8e5358",
+      "count": "7",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "separate"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "hiddenBefore": {
+      "draft": "hidden",
+      "head": "d2663255b5367c9b5c163ea4fd3430a3d3cead76",
+      "tree": "31cd74d510b57ad7324d8da7180f56371a8e5358",
+      "count": "7",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate",
+      "status": " M tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "hidden": {
+      "draft": "",
+      "head": "9bef83582b2022ccd7013d875cfcc44d10fb4c21",
+      "tree": "2faafd38a195dd4cad4e7a038c6f94ab8ebe1d78",
+      "count": "8",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden",
+      "status": "?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "hidden"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "allBefore": {
+      "draft": "all",
+      "head": "9bef83582b2022ccd7013d875cfcc44d10fb4c21",
+      "tree": "2faafd38a195dd4cad4e7a038c6f94ab8ebe1d78",
+      "count": "8",
+      "files": ".gitignore\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden",
+      "status": "MM tracked.txt\u0000?? more.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "all": {
+      "draft": "",
+      "head": "39bd5bfa0e543ded38c9a59f4b30170a47ddb80d",
+      "tree": "857ecc607d476a711ecdf3a1e02fb706a476c8d9",
+      "count": "9",
+      "files": ".gitignore\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": false,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "changedBefore": {
+      "draft": "changed",
+      "head": "39bd5bfa0e543ded38c9a59f4b30170a47ddb80d",
+      "tree": "857ecc607d476a711ecdf3a1e02fb706a476c8d9",
+      "count": "9",
+      "files": ".gitignore\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall",
+      "status": " M tracked.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "changed": {
+      "draft": "changed",
+      "head": "39bd5bfa0e543ded38c9a59f4b30170a47ddb80d",
+      "tree": "857ecc607d476a711ecdf3a1e02fb706a476c8d9",
+      "count": "9",
+      "files": ".gitignore\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall",
+      "status": " M tracked.txt\u0000?? late.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "reconfirmBefore": {
+      "draft": "changed",
+      "head": "39bd5bfa0e543ded38c9a59f4b30170a47ddb80d",
+      "tree": "857ecc607d476a711ecdf3a1e02fb706a476c8d9",
+      "count": "9",
+      "files": ".gitignore\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall",
+      "status": " M tracked.txt\u0000?? late.txt\u0000!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "reconfirm": {
+      "draft": "",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": false,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "stagedOnlyBefore": {
+      "draft": "stagedOnly",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "stagedOnly": {
+      "draft": "stagedOnly",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "ignoredBefore": {
+      "draft": "ignored",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "[left · R1] 提交更改 失败 · 提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    },
+    "ignored": {
+      "draft": "ignored",
+      "head": "35b388deb5555f4017db23ec002391f181e61978",
+      "tree": "3d823d02f98f83f71481a46ca0b19e88f1288564",
+      "count": "10",
+      "files": ".gitignore\u0000late.txt\u0000more.txt\u0000new 文件.txt\u0000tracked.txt\u0000",
+      "tracked": "seed\nnever\nauto\nstaged staged\nstaged\ntracked\nseparate\nhidden\nall staged\nall\nchanged",
+      "status": "!! ignored.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": " M tracked.txt\u0000",
+      "settings": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "user": {
+        "enableSmartCommit": true,
+        "suggestSmartCommit": true,
+        "smartCommitChanges": "all",
+        "untrackedChanges": "mixed"
+      },
+      "workspace": {},
+      "errors": [
+        "当前范围内没有可提交的更改。",
+        "[left · R1] 提交更改 失败 · 提交范围或文件已变化，请核对后重新提交。",
+        "[left · R1] 提交更改 失败 · 当前范围内没有可提交的更改。"
+      ]
+    }
+  },
+  "memory": {
+    "label": "p09-git-smart",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 31468,
+    "platform": "windows",
+    "captured_at": "2026-12-22 11:17:02 UTC",
+    "samples": [
+      {
+        "t": 3.1e-06,
+        "total_private": 507904,
+        "total_working_set": 3973120,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0012674,
+        "total_private": 246996992,
+        "total_working_set": 171905024,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022142,
+        "total_private": 245706752,
+        "total_working_set": 170663936,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0033083,
+        "total_private": 245706752,
+        "total_working_set": 170663936,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044517,
+        "total_private": 234196992,
+        "total_working_set": 170631168,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0051816,
+        "total_private": 234196992,
+        "total_working_set": 170631168,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0061577,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0074187,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0084888,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0093527,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0102994,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0110814,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 12.012097,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0131198,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0140985,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0150666,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0164094,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0175414,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0180965,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0195185,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0205069,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0211825,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0224487,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 23.023297,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0243821,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251249,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0261634,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0273415,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0281853,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0293052,
+        "total_private": 231022592,
+        "total_working_set": 170590208,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 31468,
+        "ppid": 35748,
+        "name": "alula_app.exe",
+        "working_set": 170594304,
+        "private": 231022592,
+        "peak_private": 249110528,
+        "pss": 231022592
+      }
+    ],
+    "summary": {
+      "peak_private": 246996992,
+      "stable_private": 231022592,
+      "final_private": 231022592,
+      "final_working_set": 170590208
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'git_output.dart';
+import 'git_smart_commit.dart';
 import 'git_status_store.dart';
 
 enum GitAction { commit, publish, sync }
@@ -77,12 +78,16 @@ class GitActions {
   bool get canCommit =>
       primary == GitAction.commit && canAcceptInput;
 
-  bool get canAcceptInput =>
+  bool get canAcceptInput => canStartCommit && _suggestCommit;
+
+  bool get canCommitAll => canStartCommit &&
+      (status.staged || canStageForCommit(status, gitCommitPolicy(setting)));
+
+  bool get canStartCommit =>
       setting('git.showCommitInput') != false &&
       !busy &&
       !operations.contains('add') &&
       !operations.contains('reset') &&
-      status.staged &&
       !status.conflicts &&
       !status.tracking.rebasing;
 
@@ -133,7 +138,12 @@ class GitActions {
     if (postCommit != null) return '$postCommit（暂不可用）';
     if (status.conflicts) return '提交前请解决冲突';
     if (status.tracking.rebasing) return '继续变基（暂不可用）';
-    if (!status.staged) return '没有暂存的更改';
+    if (!status.staged) {
+      if (!canAcceptInput) return '没有暂存的更改';
+      final policy = gitCommitPolicy(setting);
+      if (!policy.smart) return '选择是否暂存并提交更改';
+      return policy.tracked ? '提交已跟踪的更改' : '提交全部更改';
+    }
     if (status.tracking.merging) return '继续合并';
     return detached ? '提交更改' : '在“${status.branch}”上提交更改';
   }
@@ -141,11 +151,12 @@ class GitActions {
 
 class GitActionButton extends StatelessWidget {
   const GitActionButton(
-      {super.key, required this.actions, required this.commit, required this.commitStaged});
+      {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll});
 
   final GitActions actions;
   final VoidCallback commit;
   final VoidCallback commitStaged;
+  final VoidCallback commitAll;
 
   @override
   Widget build(BuildContext context) {
@@ -178,20 +189,24 @@ class GitActionButton extends StatelessWidget {
       if (actions.menu)
         PopupMenuButton<String>(
           key: const ValueKey('git-commit-menu'),
-          enabled: enabled,
+          enabled: enabled || actions.canCommitAll,
           tooltip: '更多提交操作',
           icon: const Icon(Icons.arrow_drop_down),
           onSelected: (value) {
             if (value == 'commit') commit();
             if (value == 'commitStaged') commitStaged();
+            if (value == 'commitAll') commitAll();
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'commit', child: Text('提交')),
-            PopupMenuItem(value: 'commitStaged', child: Text('提交暂存的更改')),
-            PopupMenuItem(enabled: false, child: Text('提交（修改上次提交）')),
-            PopupMenuDivider(),
-            PopupMenuItem(enabled: false, child: Text('提交并推送')),
-            PopupMenuItem(enabled: false, child: Text('提交并同步')),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'commit', enabled: enabled, child: const Text('提交')),
+            PopupMenuItem(value: 'commitStaged', enabled: enabled && actions.status.staged,
+                child: const Text('提交暂存的更改')),
+            PopupMenuItem(value: 'commitAll', enabled: actions.canCommitAll,
+                child: const Text('提交全部更改')),
+            const PopupMenuItem(enabled: false, child: Text('提交（修改上次提交）')),
+            const PopupMenuDivider(),
+            const PopupMenuItem(enabled: false, child: Text('提交并推送')),
+            const PopupMenuItem(enabled: false, child: Text('提交并同步')),
           ],
         ),
     ]);
