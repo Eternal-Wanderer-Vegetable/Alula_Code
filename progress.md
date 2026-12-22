@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 正确添加 Signed-off-by 提交尾注（#643）
+
+- #642 的 [PR #742](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/742) 在 f3d5638d 首轮 19 项检查通过，合入 4c58fec2，issue 已关闭。
+- #643 在命令面板和菜单接入普通、仅暂存和全部更改的尾注命令。按仓库读取 git.alwaysSignOff，交给 Git 按提交者身份生成尾注。重试绑定原始参数，尾注操作不切换提交对象签名。
+- [Windows 双仓对照](docs/diagnostics/2026-12-22-p09/parity-git-05-signoff.md)记录 10 个场景、22 对同名快照，8 个提交对象相同。缺少身份和取消操作保留原草稿。固定版与 Alula 的草稿换行和身份提示形式有差异。普通入口空窗稳态 219.6 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 306 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 558 个文件，3,471 通过、13 跳过。
+- 下一步核对 #643 合并与关闭状态，再从最新 main 处理 #644。阶段审查留给 #710。
+
 ### P09 / feat-031 · 在独立编辑器接受或放弃提交消息（#642）
 
 - #641 的 [PR #741](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/741) 在 ddebe56b 首轮 19 项检查通过，合入 5a41feaa，issue 已关闭。

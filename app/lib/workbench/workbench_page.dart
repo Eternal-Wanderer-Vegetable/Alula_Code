@@ -2896,6 +2896,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () => _gitCommit(all: true), when: 'gitRepositoryAvailable');
     reg('git.commitStaged', 'Git', '提交暂存的更改',
         () => _gitCommit(stagedOnly: true), when: 'gitRepositoryAvailable');
+    reg('git.commitSigned', 'Git', '提交并添加尾注',
+        () => _gitCommit(signOff: true), when: 'gitRepositoryAvailable');
+    reg('git.commitStagedSigned', 'Git', '提交暂存的更改并添加尾注',
+        () => _gitCommit(stagedOnly: true, signOff: true), when: 'gitRepositoryAvailable');
+    reg('git.commitAllSigned', 'Git', '提交全部更改并添加尾注',
+        () => _gitCommit(all: true, signOff: true), when: 'gitRepositoryAvailable');
     reg('git.restoreCommitTemplate', 'Git', '恢复提交模板',
         () => _loadGitTemplate(manual: true), when: 'gitRepositoryAvailable');
     for (final (id, step) in const [
@@ -47217,7 +47223,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _notifyGitOperationFailure(GitCli git, String operation, Object error,
-      {_GitWrite? retry, String? path}) {
+      {_GitWrite? retry, String? path, bool signOff = false}) {
     if (error is GitRunFailure && error.status == 'cancelled') return;
     final repository = _gitOutput.label(git.root);
     final message = '[$repository] $operation 失败 · ${_gitFailureText(error)}';
@@ -47245,7 +47251,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             run: () async {
               if (consumed || !identical(git, _git)) return;
               consumed = true;
-              await _writeGit(retry, path: path, retryStamp: stamp);
+              await _writeGit(retry, path: path, retryStamp: stamp, signOff: signOff);
             },
           ),
       ],
@@ -47333,7 +47339,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _gitCommit({bool stagedOnly = false, bool all = false}) async {
+  Future<void> _gitCommit({bool stagedOnly = false, bool all = false, bool signOff = false}) async {
     final actions = _currentGitActions();
     if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
     if (stagedOnly && !actions.status.staged) {
@@ -47341,7 +47347,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     if (!all && !actions.canAcceptInput) return;
-    await _writeGit(_GitWrite.commit, commitAll: all);
+    await _writeGit(_GitWrite.commit, commitAll: all, signOff: signOff);
   }
 
   Future<void> _rememberSmartCommit(bool always) async {
@@ -47494,7 +47500,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _gitWrites = <String>{};
 
   Future<void> _writeGit(_GitWrite action,
-      {String? path, String? retryStamp, bool commitAll = false}) async {
+      {String? path, String? retryStamp, bool commitAll = false, bool signOff = false}) async {
     final git = _git;
     if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
@@ -47525,7 +47531,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
           final history = _gitSelection.history(git.root);
           final revision = ++_gitInputRevision;
+          // Let Git add a trailer using the effective committer. A change to
+          // the default during a confirmation must not grant a new sign-off.
+          bool shouldSignOff() => signOff || _currentExplorerSettings.configuration
+              .forResource(localFileUri(git.root)).getValue('git.alwaysSignOff') == true;
+          final addTrailer = shouldSignOff();
           bool live() => current() && _gitReady && _gitInputVisible(git.root) &&
+              addTrailer == shouldSignOff() &&
               _gitInputRevision == revision && _commitMessage.text == message &&
               !_commitMessage.value.composing.isValid;
           final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
@@ -47571,6 +47583,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             await git.commitInEditor(
               current: live,
               requireUserConfig: requireIdentity,
+              signOff: addTrailer,
               verbose: settings.getValue('git.verboseCommit') == true,
               edit: (text) {
                 final session = GitCommitEditorSession(git.root, text);
@@ -47580,7 +47593,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
           } else {
             await git.commit(message, retryStamp: retryStamp, current: live,
-                requireUserConfig: requireIdentity);
+                requireUserConfig: requireIdentity, signOff: addTrailer);
           }
           if (!current()) return;
           if (!useEditor && _commitMessage.text == message && _gitInputRevision == revision) {
@@ -47623,7 +47636,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final target = path == null ? '提交更改' : '${action.label} ${gitDisplayName(path)}';
       setState(() => _gitError = _gitFailureText(error));
       _notifyGitOperationFailure(git, target, error,
-          retry: dispatched && verified && retryStamp == null ? action : null, path: path);
+          retry: dispatched && verified && retryStamp == null ? action : null,
+          path: path, signOff: signOff);
     } finally {
       final session = editor;
       if (session != null) {
@@ -52873,20 +52887,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
-                  commitAll: () {
+                  commitAll: ({bool signOff = false}) {
                     if (live() && _currentGitActions()?.canCommitAll == true) {
-                      unawaited(_gitCommit(all: true));
+                      unawaited(_gitCommit(all: true, signOff: signOff));
                     }
                   },
-                  commitStaged: () {
+                  commitStaged: ({bool signOff = false}) {
                     if (live() && _currentGitActions()?.canCommit == true) {
-                      unawaited(_gitCommit(stagedOnly: true));
+                      unawaited(_gitCommit(stagedOnly: true, signOff: signOff));
                     }
                   },
-                  commit: () {
+                  commit: ({bool signOff = false}) {
                     // A menu route may have outlived the repository or settings.
                     if (live() && _currentGitActions()?.canCommit == true) {
-                      unawaited(_gitCommit());
+                      unawaited(_gitCommit(signOff: signOff));
                     }
                   },
                 )),

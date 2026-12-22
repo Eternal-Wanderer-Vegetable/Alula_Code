@@ -154,9 +154,9 @@ class GitActionButton extends StatelessWidget {
       {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll});
 
   final GitActions actions;
-  final VoidCallback commit;
-  final VoidCallback commitStaged;
-  final VoidCallback commitAll;
+  final void Function({bool signOff}) commit;
+  final void Function({bool signOff}) commitStaged;
+  final void Function({bool signOff}) commitAll;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +196,9 @@ class GitActionButton extends StatelessWidget {
             if (value == 'commit') commit();
             if (value == 'commitStaged') commitStaged();
             if (value == 'commitAll') commitAll();
+            if (value == 'commitSigned') commit(signOff: true);
+            if (value == 'commitStagedSigned') commitStaged(signOff: true);
+            if (value == 'commitAllSigned') commitAll(signOff: true);
           },
           itemBuilder: (_) => [
             PopupMenuItem(value: 'commit', enabled: enabled, child: const Text('提交')),
@@ -207,6 +210,13 @@ class GitActionButton extends StatelessWidget {
             const PopupMenuDivider(),
             const PopupMenuItem(enabled: false, child: Text('提交并推送')),
             const PopupMenuItem(enabled: false, child: Text('提交并同步')),
+            const PopupMenuDivider(),
+            PopupMenuItem(value: 'commitSigned', enabled: enabled,
+                child: const Text('提交并添加尾注')),
+            PopupMenuItem(value: 'commitStagedSigned', enabled: enabled && actions.status.staged,
+                child: const Text('提交暂存的更改并添加尾注')),
+            PopupMenuItem(value: 'commitAllSigned', enabled: actions.canCommitAll,
+                child: const Text('提交全部更改并添加尾注')),
           ],
         ),
     ]);

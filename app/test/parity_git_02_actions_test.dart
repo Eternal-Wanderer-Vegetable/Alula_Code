@@ -264,6 +264,8 @@ void main() {
     expect(hint('git-status-sync'), contains('发布到 GitHub'));
     final button = key('commit-button');
     final stale = tester.widget<FilledButton>(button).onPressed!;
+    final signed = tester
+        .widget<PopupMenuButton<String>>(key('git-commit-menu')).onSelected!;
     await tester.tap(key('git-commit-menu'));
     await tester.pumpAndSettle();
     for (final label in ['提交并推送', '提交并同步', '提交（修改上次提交）']) {
@@ -297,6 +299,9 @@ void main() {
     old.complete(0);
     await tester.enterText(key('commit-input'), 'right draft');
     stale();
+    signed('commitSigned');
+    signed('commitAllSigned');
+    signed('commitStagedSigned');
     await tester.pump();
     expect(output.running.any((op) => op.command == 'commit'), isFalse);
     await commands.execute('workbench.action.focusStatusBar');
