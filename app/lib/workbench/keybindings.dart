@@ -657,6 +657,7 @@ class KeybindingSet {
     'editor.action.quickFix': 'ctrl+.',
     'editor.action.formatDocument': 'shift+alt+f',
     'editor.action.formatSelection': 'ctrl+k ctrl+f',
+    'git.revertSelectedRanges': 'ctrl+k ctrl+r',
     'git.stageSelectedRanges': 'ctrl+k ctrl+alt+s',
     'git.unstageSelectedRanges': 'ctrl+k ctrl+n',
     'editor.action.refactor': 'ctrl+shift+r',
@@ -735,6 +736,7 @@ class KeybindingSet {
         'editorHasRenameProvider && editorTextFocus && !editorReadonly',
     'editor.action.formatDocument': 'editorTextFocus && !editorReadonly',
     'git.unstageSelectedRanges': 'gitIndexCompare',
+    'git.revertSelectedRanges': '(editorTextFocus || gitWorkingTreeCompare) && editorHasPath && !gitIndexCompare',
     'git.stageSelectedRanges': '(editorTextFocus || gitWorkingTreeCompare) && editorHasPath',
     'editor.action.formatSelection':
         'editorHasDocumentSelectionFormattingProvider && editorTextFocus && !editorReadonly',
@@ -923,6 +925,7 @@ class KeybindingSet {
         result['editor.action.pasteAs'] = 'cmd+shift+v';
         result['editor.action.quickFix'] = 'cmd+.';
         result['editor.action.formatSelection'] = 'cmd+k cmd+f';
+        result['git.revertSelectedRanges'] = 'cmd+k cmd+r';
         result['git.stageSelectedRanges'] = 'cmd+k cmd+alt+s';
         result['git.unstageSelectedRanges'] = 'cmd+k cmd+n';
         result[focusOpenEditorsViewCommandId] = 'cmd+k e';

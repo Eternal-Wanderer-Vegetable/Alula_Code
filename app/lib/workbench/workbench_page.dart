@@ -119,6 +119,7 @@ import '../git/git_index_batch.dart';
 import '../git/git_discard.dart';
 import '../git/git_hunk.dart';
 import '../git/git_selected_lines.dart';
+import '../git/git_revert.dart';
 import '../git/git_index_selection_dialog.dart';
 import '../git/git_resource.dart';
 import '../git/git_diff_commands.dart';
@@ -2965,6 +2966,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () async { await _gitIndexKey.currentState?.unstage(); },
         when: 'gitRepositoryAvailable && gitIndexCompare',
         enablement: 'gitRepositoryAvailable && gitIndexCompare');
+    reg('git.revertSelectedRanges', 'Git', '还原所选范围',
+        () => _revertGitRanges(),
+        when: 'gitRepositoryAvailable && editorHasPath && !gitIndexCompare');
+    reg('git.revertChange', 'Git', '还原此更改',
+        () => _revertGitRanges(block: true, target: _gitPeek?.block),
+        runWithArguments: (target) => _revertGitRanges(block: true, target: target),
+        when: 'gitRepositoryAvailable && editorHasPath && !gitIndexCompare',
+        showInPalette: false);
     reg('git.stageSelectedRanges', 'Git', '暂存所选范围',
         () => _stageGitSelectedRanges(),
         when: 'gitRepositoryAvailable && editorHasPath');
@@ -5869,7 +5878,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             control: !isMac,
             meta: isMac,
           )] = _redo;
-          Widget compare() => SnapshotComparePreview(
+          Widget compare() {
+            final shown = binding.presentation.value.diff;
+            return SnapshotComparePreview(
               title: title,
               originalLabel: binding.gitChange?.left?.label ?? originalLabel,
               modifiedLabel: binding.gitChange?.right.label ?? modifiedLabel,
@@ -5882,17 +5893,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 state,
                 keyPrefix,
               ),
-              onRevertBlock: (hunkIndex) =>
-                  _revertSnapshotCompareHunks(binding, [hunkIndex]),
-              onRevertSelection: () => _revertSnapshotCompareSelection(
-                binding,
-                requireNonCollapsed: true,
-              ),
+              onRevertBlock: gitChange?.gitDiff == true
+                  ? (i) => _runCommand('git.revertChange', arguments: (shown, i))
+                  : (i) => _revertSnapshotCompareHunks(binding, [i]),
+              onRevertSelection: gitChange?.gitDiff == true
+                  ? () => _runCommand('git.revertSelectedRanges')
+                  : () => _revertSnapshotCompareSelection(
+                      binding, requireNonCollapsed: true),
               onStageSelection: gitChange?.gitDiff == true
                   ? () => _runCommand('git.diff.stageSelection')
                   : null,
               onClose: binding.closeRoute!,
             );
+          }
           return CallbackShortcuts(
             bindings: dialogBindings,
             child: gitChange == null ? compare() : Focus(
@@ -5903,7 +5916,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   return KeyEventResult.ignored;
                 }
                 return _advanceCommandChord(event, _commandChordForEvent(event),
-                    permittedCommands: const {'git.stageSelectedRanges'})
+                    permittedCommands: const {'git.stageSelectedRanges', 'git.revertSelectedRanges'})
                     ? KeyEventResult.handled : KeyEventResult.ignored;
               },
               child: ValueListenableBuilder<SnapshotComparePresentation>(
@@ -5982,6 +5995,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _revertFocusedSnapshotCompare() async {
     if (_snapshotCompareViews.isEmpty) return;
+    if (_gitCompareBinding?.gitChange?.gitDiff == true) {
+      await _revertGitRanges();
+      return;
+    }
     await _revertSnapshotCompareSelection(
       _snapshotCompareViews.values.last,
       requireNonCollapsed: false,
@@ -6081,6 +6098,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
+    _applyDiffRevert(view, diff, hunkIndices, expectedVersion, reject);
+  }
+
+  void _applyDiffRevert(OpenDoc view, DiffViewModelResult diff, List<int> hunkIndices,
+      int expectedVersion, void Function(String) reject,
+      {List<TextSelection>? gitSelections, int? block}) {
+    final modifiedText = diff.modifiedText;
     final ranges = diffRevertRanges(diff, hunkIndices);
     if (ranges.isEmpty || ranges.length != hunkIndices.toSet().length) {
       reject('差异块映射无效，未应用任何回退');
@@ -6095,7 +6119,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             range.modifiedStartUtf16,
             range.modifiedEndUtf16,
           ),
-          newText: binding.originalText.substring(
+          newText: diff.originalText.substring(
             range.originalStartUtf16,
             range.originalEndUtf16,
           ),
@@ -6131,6 +6155,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
 
     final beforeSelection = view.selection;
+    List<TextSelection>? restored;
+    if (gitSelections != null) {
+      final result = StringBuffer();
+      var cursor = 0;
+      for (final edit in edits) {
+        result
+          ..write(modifiedText.substring(cursor, edit.start))
+          ..write(edit.newText);
+        cursor = edit.end;
+      }
+      result.write(modifiedText.substring(cursor));
+      restored = gitRevertSelections(diff, result.toString(), gitSelections, block: block);
+    }
     try {
       view.doc.applyWith(expectedVersion, forward);
     } on AlulaException catch (error) {
@@ -6155,7 +6192,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           affinity: selection.affinity,
           isDirectional: selection.isDirectional,
         );
-    final afterSelection = mapSelection(beforeSelection);
+    final afterSelection = restored?.first ?? mapSelection(beforeSelection);
     _recordDocumentOperations(
       view,
       forward: forward,
@@ -6164,13 +6201,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       afterCaret: afterSelection.extentOffset,
       coalesce: false,
     );
+    if (restored != null) {
+      view.additionalSelections = List.unmodifiable(restored.skip(1));
+      view.columnSelection = null;
+      final frame = view.undoStack.peekOperationUndo();
+      if (frame != null) {
+        _gitRevertCursors[frame] = (before: gitSelections!, after: restored);
+      }
+    }
     view.replaceInputWindow(
       afterSelection.extentOffset,
       selection: afterSelection,
     );
     view.crossWindowSelection = null;
     _refreshSiblingViews(view, forward);
-    _scheduleSnapshotCompareDiff(binding);
     if (_findVisible) _onFindTextChanged();
     if (mounted) {
       setState(() => _statusDetail = '已将所选差异块恢复为原始快照');
@@ -38451,8 +38495,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (_jsxTagCursors[operation] case final cursors?) {
         active.additionalSelections = cursors.before;
       }
-      active.replaceInputWindow(operation.caret);
+      final selections = _gitRevertCursors[operation]?.before;
+      if (selections != null) active.additionalSelections = List.unmodifiable(selections.skip(1));
+      active.replaceInputWindow(operation.caret, selection: selections?.first);
       if (operations.isNotEmpty) _refreshSiblingViews(active, operations);
+      if (selections != null) _restoreGitCompareSelections(active, selections);
       _finishHistoryChange(active, '已撤销');
       return;
     }
@@ -38500,8 +38547,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (_jsxTagCursors[operation] case final cursors?) {
         active.additionalSelections = cursors.after;
       }
-      active.replaceInputWindow(operation.redoCaret);
+      final selections = _gitRevertCursors[operation]?.after;
+      if (selections != null) active.additionalSelections = List.unmodifiable(selections.skip(1));
+      active.replaceInputWindow(operation.redoCaret, selection: selections?.first);
       if (operations.isNotEmpty) _refreshSiblingViews(active, operations);
+      if (selections != null) _restoreGitCompareSelections(active, selections);
       _finishHistoryChange(active, '已重做');
       return;
     }
@@ -47245,6 +47295,122 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
     } finally {
       if (mounted) _commands.context.setValue('gitIndexCompare', false);
+    }
+  }
+
+  void _restoreGitCompareSelections(OpenDoc doc, List<TextSelection> selections) {
+    final view = _gitCompareBinding?.view;
+    if (view == null || !view.sameDocumentAs(doc) || view.inputWindow.hasComposition ||
+        view.inputWindow.pendingCount != 0 || view.inputWindow.pendingText != null) {
+      return;
+    }
+    view.additionalSelections = List.unmodifiable(selections.skip(1));
+    view.replaceInputWindow(selections.first.extentOffset, selection: selections.first);
+  }
+
+  // Keep cursor metadata only as long as its bounded undo frame is alive.
+  final _gitRevertCursors = Expando<({
+    List<TextSelection> before, List<TextSelection> after,
+  })>();
+
+  Future<void> _revertGitRanges({Object? target, bool block = false}) async {
+    final git = _git;
+    final snapshot = _gitSnapshot;
+    final binding = _gitCompareBinding;
+    final view = binding?.view ?? _active;
+    final path = view?.path;
+    final preview = binding?.gitChange;
+    final presentation = binding?.presentation.value;
+    if (git == null || !_gitReady || snapshot == null || snapshot.root != git.root ||
+        view == null || path == null || _gitRepositories.ownerOf(path) != git.root ||
+        _gitIndexKey.currentState != null || view._shared.closed ||
+        binding == null && _snapshotCompareViews.isNotEmpty ||
+        binding != null && (preview == null || !preview.working ||
+            !preview.gitDiff || preview.source.compare || preview.source.staged ||
+            presentation?.diff == null || presentation!.isUpdating)) {
+      return;
+    }
+    final relative = p.relative(path, from: git.root).replaceAll(p.separator, '/');
+    final entry = snapshot.decorations.fileEntry(relative);
+    if (entry?.isUntracked == true || entry?.isIgnored == true ||
+        entry?.isConflict == true || entry?.x == 'D' ||
+        preview != null && preview.path != relative) {
+      return;
+    }
+
+    void reject(String message) {
+      if (!mounted || _disposing) return;
+      if (binding != null) _setSnapshotCompareActionMessage(binding, message);
+      setState(() => _statusDetail = message);
+    }
+
+    final peek = target is GitQuickDiffBlock ? target : null;
+    int? index;
+    if (block && peek == null) {
+      if (target is! (DiffViewModelResult, int) ||
+          !identical(target.$1, presentation?.diff)) {
+        return;
+      }
+      index = target.$2;
+    }
+    if (view.inputWindow.hasComposition) return reject('输入法组合输入中，还原已取消。');
+    _flushInput(view);
+    final version = view.doc.version;
+    final selected = [view.selection, ...view.additionalSelections];
+    if (selected.length > 256 || selected.any((s) => !s.isValid)) {
+      return reject('选区无效或超过 256 个，还原已取消。');
+    }
+    final expected = binding?.originalText ?? peek?.indexText ??
+        _quickDiffFor(view).where((b) => !b.secondary).firstOrNull?.indexText;
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        _gitReady && identical(git, _git) && _gitSelection.active == git.root &&
+        identical(_gitSnapshot, snapshot) && _gitIndexKey.currentState == null &&
+        identical(binding, _gitCompareBinding) &&
+        (binding == null ? _snapshotCompareViews.isEmpty :
+            !binding.isDisposed && identical(presentation, binding.presentation.value) &&
+            binding.originalText == expected && _gitCompareRoute?.isCurrent == true) &&
+        (peek == null || binding == null && !peek.secondary &&
+            _gitPeek?.doc == view && identical(_gitPeek?.block, peek) &&
+            _quickDiffFor(view).contains(peek)) &&
+        identical(view, binding?.view ?? _active) && !view._shared.closed &&
+        _ownerOfView(view) != null && view.path == path && view.doc.version == version &&
+        view._shared.pendingSave == null && view.diskState == DiskDocumentState.current &&
+        !view.undoRedoBusy && _canStartEditorTextDragDrop(view) &&
+        _viewsOf(view).every((v) => v.inputWindow.pendingText == null) &&
+        listEquals(selected, [view.selection, ...view.additionalSelections]);
+    if (!current() || !_gitWrites.add(git.root)) {
+      reject('视图或输入仍在变化，还原已取消。');
+      return;
+    }
+    try {
+      if (await FileSystemEntity.type(path, followLinks: false) != FileSystemEntityType.file ||
+          !current()) {
+        return reject('文档已变化或不是普通文件，还原已取消。');
+      }
+      final original = await gitRevertBase(git, relative, current: current, expected: expected);
+      if (!current()) return;
+      final length = view.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+      if (length + original.length > _maxExplorerCompareUtf16) {
+        return reject('文件超过差异比较预算。');
+      }
+      final text = _readDocumentRange(view, 0, length);
+      final diff = presentation?.diff ?? computeDiffViewModel(original, text);
+      if (diff.isApproximate || diff.originalText != original ||
+          text != diff.modifiedText || !current()) {
+        return reject('差异不是当前精确版本，还原已取消。');
+      }
+      if (peek != null) {
+        index = gitRevertPeekIndex(diff, peek);
+        if (index == null) return reject('差异块已变化，请刷新后重试。');
+      }
+      final indices = index == null ? gitRevertHunks(diff, selected) : [index];
+      if (indices.isEmpty) return reject('所选范围内没有更改。');
+      _applyDiffRevert(view, diff, indices, version, reject,
+          gitSelections: selected, block: index);
+    } catch (error) {
+      if (mounted && identical(_git, git)) reject(_gitFailureText(error));
+    } finally {
+      _gitWrites.remove(git.root);
     }
   }
 
@@ -58837,7 +59003,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: _quickDiffKey, block:block,
       anchor:doc.doc.positionOffset(block.end-1,0).offsetUtf16,
       count:group.length,index:index,switchable:group.length!=all.length,
-      onCommand:(id)=>_runCommand(id),
+      onCommand:(id)=>_runCommand(id, arguments: id == 'git.revertChange' ? block : null),
       onKey:(event)=>_handleCommandChord(event,permittedCommands:gitQuickDiffCommands.keys.toSet()),
     );
   }

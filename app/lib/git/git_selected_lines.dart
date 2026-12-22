@@ -137,6 +137,26 @@ Future<String> _readGitIndex(GitCli git, String path) async {
   return (bom ? '\ufeff' : '') + utf8.decode(bytes);
 }
 
+/// Read the index twice so a concurrent stage cannot silently replace the
+/// comparison base while the workbench is resolving the revert target.
+Future<String> gitRevertBase(GitCli git, String path,
+    {required bool Function() current, String? expected}) async {
+  final raw = await _readGitIndex(git, path);
+  final text = raw.startsWith('\ufeff') ? raw.substring(1) : raw;
+  final lf = text.replaceAll('\r\n', '\n');
+  if (lf.contains('\r') ||
+      text.contains('\r\n') && lf.replaceAll('\n', '\r\n') != text) {
+    throw GitError('混合换行文件无法安全还原。');
+  }
+  if (!current() ||
+      expected != null && expected != lf ||
+      await _readGitIndex(git, path) != raw ||
+      !current()) {
+    throw GitError('文档或索引已变化，请刷新后重新选择。');
+  }
+  return lf;
+}
+
 bool canUnstageGitLines(GitChangePreview item) =>
     item.source.staged &&
     !item.source.compare &&

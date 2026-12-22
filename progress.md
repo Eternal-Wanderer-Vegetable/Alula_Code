@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 只还原选区或单个差异块（#636）
+
+- #635 的 [PR #735](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/735) 在 8cb16fad 上 19 项检查通过，合入 768eceb9，issue 已关闭。#634 和 #635 的 Linux LNG-09 本地历史清理首次超时，原提交重跑通过，后续独立排查保留运行 [50913485188](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50913485188) 和 [50927575134](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/50927575134)。
+- #636 复用 P04 还原映射和版本检查，工作树快捷键、预览按钮、比较按钮共用单次撤销。异步等待期间文档、视图、索引或选区变化时取消。
+- [Windows 实测](docs/diagnostics/2026-12-22-p09/parity-git-04-revert.md)18 组索引不变，17 组非陈旧样本文本和撤销后全文一致。保留跨块多选，不主动写盘。固定版保存时序差异、陈旧输入和未验收项见报告。空窗稳态 218.9 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 全绿。Rust 单线程 302 通过、31 忽略，Clippy 零告警。Flutter 七批覆盖 552 个文件，3,454 通过、13 跳过。
+- 下一步核对 #636 合并与关闭状态，再从最新 main 处理 #637。阶段审查留给 #710。
+
 ### P09 / feat-031 · 安全清理未跟踪文件和目录（#635）
 
 - #634 的 [PR #734](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/734) 在 f99ec15f 上 19 项检查通过，合入 f5d09bde，issue 已关闭。首次 CI 中 Windows P08 语言服务进程状态等待、Linux LNG-09 本地历史清理超时，同一提交重跑通过。
