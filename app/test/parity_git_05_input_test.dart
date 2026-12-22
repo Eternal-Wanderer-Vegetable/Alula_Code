@@ -113,6 +113,7 @@ void main() {
         File(path('settings.json')).writeAsStringSync(jsonEncode({
           'security.workspace.trust.enabled': false,
           'git.autorefresh': false,
+          'git.useEditorAsCommitInput': false,
           'scm.repositories.selectionMode': 'multiple',
           'git.inputValidation': validate,
           'git.inputValidationLength': 6,

@@ -181,6 +181,7 @@ class GitCli {
     String? retryStamp,
     int? allowedExitCode,
     void Function(String?)? onReceipt,
+    Future<String?> Function(String)? edit,
     bool binaryOutput = false,
     bool Function()? current,
   }) async {
@@ -198,13 +199,13 @@ class GitCli {
       }
       if (current != null && !current()) throw GitError('差异已变化，请重新选择。');
       final customRunner = runner;
-      if (customRunner != null && retryStamp != null) {
+      if (customRunner != null && (retryStamp != null || edit != null)) {
         throw const GitRunFailure('writeChanged');
       }
       final (result, receipt) = customRunner != null
           ? (await customRunner(executable, args, workingDirectory: root), null)
           : await _runTracked(executable, args,
-              retryStamp: retryStamp,
+              edit: edit, retryStamp: retryStamp,
               binaryOutput: binaryOutput,
               operation: op,
               allowedExitCode: allowedExitCode);
@@ -234,6 +235,7 @@ class GitCli {
     required bool binaryOutput,
     required String? retryStamp,
     required GitOperation? operation,
+    required Future<String?> Function(String)? edit,
     required int? allowedExitCode,
   }) async {
     final commands = _commands ??= AlulaGitRunner(AlulaCore.load());
@@ -243,7 +245,7 @@ class GitCli {
       _ => args.first,
     };
     final result = await commands.execute(executable, root, args,
-        binaryOutput: binaryOutput,
+        edit: edit, binaryOutput: binaryOutput,
         retryStamp: retryStamp,
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
@@ -641,6 +643,16 @@ class GitCli {
     final index = await _git(['ls-files', '--stage', '-v', '-z']);
     return (branch: await currentBranch(), head: await _headRevision(),
         index: index.stdout as String);
+  }
+
+  /// Git generates the message and optional patch. The editor receives only
+  /// the contents, never a shell command or a writable repository path.
+  Future<void> commitInEditor({required Future<String?> Function(String) edit,
+      required bool verbose, required bool requireUserConfig, bool Function()? current}) async {
+    await _git([
+      if (requireUserConfig) ...['-c', 'user.useConfigOnly=true'],
+      'commit', '--edit', '--quiet', if (verbose) '--verbose',
+    ], edit: edit, current: current);
   }
 
   /// 提交暂存内容；成功返回提交摘要首行，失败抛 GitError（如缺 user.email）。

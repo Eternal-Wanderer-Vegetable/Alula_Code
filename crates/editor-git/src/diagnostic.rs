@@ -20,6 +20,7 @@ pub enum Diagnostic {
     Pathspec,
     Conflict,
     NothingToCommit,
+    MessageUnchanged,
     Warning,
     Other,
 }
@@ -112,6 +113,14 @@ pub fn diagnose(stderr: &[u8], code: i32) -> Option<Diagnostic> {
         ("pathspec", Diagnostic::Pathspec),
         ("conflict", Diagnostic::Conflict),
         ("nothing to commit", Diagnostic::NothingToCommit),
+        (
+            "aborting commit; you did not edit the message",
+            Diagnostic::MessageUnchanged,
+        ),
+        (
+            "aborting commit due to empty commit message",
+            Diagnostic::MessageUnchanged,
+        ),
     ] {
         if text.contains(pattern) {
             return Some(kind);

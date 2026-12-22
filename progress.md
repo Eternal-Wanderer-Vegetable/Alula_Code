@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 在独立编辑器接受或放弃提交消息（#642）
+
+- #641 的 [PR #741](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/741) 在 ddebe56b 首轮 19 项检查通过，合入 5a41feaa，issue 已关闭。
+- #642 接通 git.useEditorAsCommitInput、git.verboseCommit 和提交页的接受、放弃命令。Rust 与 Dart 的 ABI 同步升至 124。Git 等待原仓库的编辑结果，保存后仍等待，接受时复核消息文件并交回，放弃时停止等待。
+- [Windows 双仓对照](docs/diagnostics/2026-12-22-p09/parity-git-05-editor.md)记录 19 组快照。两端的模板、补丁、提交与树相同，切仓保留右仓草稿。放弃、关闭未修改模板和钩子拒绝均保留暂存内容。保存方式、回焦及诊断显示有差异。普通入口空窗稳态 220.3 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 306 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 558 个文件，3,470 通过、13 跳过。
+- 下一步核对 #642 合并与关闭状态，再从最新 main 处理 #643。阶段审查留给 #710。
+
 ### P09 / feat-031 · 区分全部提交与智能提交的文件范围（#641）
 
 - #640 的 [PR #740](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/740) 在 e0a20f35 首轮 19 项检查通过，合入 ec6d3f09，issue 已关闭。
