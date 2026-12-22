@@ -24,7 +24,7 @@ class GitActions {
   bool get syncing =>
       operations.any(const {'sync', 'push', 'pull', 'publish'}.contains);
   bool get checkingOut => operations.contains('checkout');
-  bool get busy => committing || syncing || checkingOut;
+  bool get busy => committing || syncing || checkingOut || operations.contains('update-ref');
   bool get continuing => status.tracking.merging || status.tracking.rebasing;
   bool get _newFiles =>
       status.untracked && setting('git.untrackedChanges') != 'hidden';
@@ -170,7 +170,7 @@ enum GitAmend {
 class GitActionButton extends StatelessWidget {
   const GitActionButton(
       {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll,
-      required this.noVerify, required this.amend});
+      required this.noVerify, required this.amend, required this.undoCommit});
 
   final GitActions actions;
   final void Function({bool signOff}) commit;
@@ -178,12 +178,17 @@ class GitActionButton extends StatelessWidget {
   final void Function({bool signOff}) commitAll;
   final ValueChanged<GitNoVerifyCommit> noVerify;
   final ValueChanged<GitAmend> amend;
+  final VoidCallback undoCommit;
 
   @override
   Widget build(BuildContext context) {
     final action = actions.primary;
     if (action == null) return const SizedBox.shrink();
     final enabled = actions.canCommit;
+    final showHistory = switch (actions.setting('git.showActionButton')) {
+      {'commit': false} => false,
+      _ => true,
+    };
     final canAmend = actions.canStartCommit && actions.status.head != null && !actions.continuing;
     return Row(children: [
       Expanded(
@@ -208,13 +213,15 @@ class GitActionButton extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     textStyle: const TextStyle(fontSize: 12)),
               ))),
-      if (actions.menu)
+      if (actions.menu || actions.status.head != null && !actions.continuing &&
+          showHistory)
         PopupMenuButton<String>(
           key: const ValueKey('git-commit-menu'),
           enabled: enabled || actions.canCommitAll || canAmend,
           tooltip: '更多提交操作',
           icon: const Icon(Icons.arrow_drop_down),
           onSelected: (value) {
+            if (value == 'git.undoCommit') undoCommit();
             if (value == 'commit') commit();
             if (value == 'commitStaged') commitStaged();
             if (value == 'commitAll') commitAll();
@@ -234,6 +241,7 @@ class GitActionButton extends StatelessWidget {
                 child: const Text('提交暂存的更改')),
             PopupMenuItem(value: 'commitAll', enabled: actions.canCommitAll,
                 child: const Text('提交全部更改')),
+            PopupMenuItem(value: 'git.undoCommit', enabled: canAmend, child: const Text('撤销上次提交')),
             for (final variant in GitAmend.values)
               if (!variant.noVerify || actions.setting('git.allowNoVerifyCommit') == true)
                 PopupMenuItem(value: variant.id, enabled: canAmend, child: Text(variant.title)),

@@ -17,6 +17,8 @@ import '../bridge/alula_core.dart';
 import 'git_installation.dart';
 import 'git_output.dart';
 
+part 'git_undo_commit.dart';
+
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
 typedef ProcessRunner = Future<ProcessResult> Function(
   String executable,
@@ -250,7 +252,7 @@ class GitCli {
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: const {'commit', 'reset', 'add', 'apply', 'checkout-index'}
+            seconds: const {'commit', 'reset', 'add', 'apply', 'checkout-index', 'update-ref'}
                     .contains(verb)
                 ? 120
                 : 15));

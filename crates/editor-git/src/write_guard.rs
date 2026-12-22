@@ -68,6 +68,56 @@ fn line(path: &Path) -> Option<String> {
     Some(value.trim_end_matches(['\n', '\r']).to_owned())
 }
 
+/// Permit only the active local branch (or an existing detached HEAD).
+/// A full object id pins both the old value and its first-parent expression.
+/// Git owns the ref lock and checks the old value inside the transaction.
+pub(crate) fn undo_ref(request: &Invocation) -> bool {
+    let (target, old, delete) = match request.args.as_slice() {
+        [op, flag, reason, target, new, old]
+            if op == "update-ref"
+                && flag == "-m"
+                && reason == "reset: moving to HEAD~"
+                && new.strip_suffix("^1") == Some(old.as_str()) =>
+        {
+            (target, old, false)
+        }
+        [op, flag, target, old] if op == "update-ref" && flag == "-d" => (target, old, true),
+        _ => return false,
+    };
+    if !matches!(old.len(), 40 | 64)
+        || !old.bytes().all(|b| b.is_ascii_hexdigit())
+        || old.bytes().all(|b| b == b'0')
+        || [
+            "GIT_DIR",
+            "GIT_COMMON_DIR",
+            "GIT_WORK_TREE",
+            "GIT_INDEX_FILE",
+            "GIT_NAMESPACE",
+        ]
+        .iter()
+        .any(|key| std::env::var_os(key).is_some())
+    {
+        return false;
+    }
+    let marker = request.root.join(".git");
+    let git = if marker.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+        marker
+    } else if let Some(path) =
+        line(&marker).and_then(|s| s.strip_prefix("gitdir: ").map(String::from))
+    {
+        request.root.join(path)
+    } else {
+        return false;
+    };
+    let Some(head) = line(&git.join("HEAD")) else {
+        return false;
+    };
+    if target == "HEAD" {
+        return !delete && head == *old;
+    }
+    target.starts_with("refs/heads/") && head.strip_prefix("ref: ") == Some(target.as_str())
+}
+
 fn relative(name: &str) -> Option<&Path> {
     let path = Path::new(name);
     if name.is_empty()
