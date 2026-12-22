@@ -169,6 +169,8 @@ pub fn execute_with_editor(
         }
         "rev-parse" | "status" | "log" | "cat-file" | "diff" => false,
         "remote" if args.as_slice() == ["remote"] => false,
+        "update-ref" if crate::write_guard::undo_ref(&request) => true,
+        "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
             false
         }
@@ -242,7 +244,7 @@ pub fn execute_with_editor(
         command.creation_flags(0x08000000);
     }
     let write_scm = matches!(name.as_str(), "add" | "reset" | "commit" | "apply");
-    if write_scm {
+    if write_scm || name == "update-ref" {
         command.env("LC_ALL", "C").env("LANGUAGE", "C");
         if name != "commit" && args.iter().any(|a| a == "--") {
             command.env("GIT_LITERAL_PATHSPECS", "1");
@@ -466,6 +468,47 @@ mod tests {
             execute(request(args), &stopped).err(),
             Some(Failure::Invalid)
         );
+    }
+
+    #[test]
+    fn undo_targets_only_the_selected_ref_and_one_parent() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join(".git");
+        std::fs::create_dir(&dir).unwrap();
+        let head = dir.join("HEAD");
+        let id = "5".repeat(40);
+        let parent = format!("{id}^1");
+        let branch = "refs/heads/main";
+        let valid = |args: &[&str]| {
+            crate::write_guard::undo_ref(&Invocation {
+                executable: tmp.path().join("unused.exe"),
+                root: tmp.path().into(),
+                args: args.iter().map(|s| s.to_string()).collect(),
+                timeout_ms: 1000,
+            })
+        };
+        let update = |target: &str, new: &str| {
+            valid(&[
+                "update-ref",
+                "-m",
+                "reset: moving to HEAD~",
+                target,
+                new,
+                &id,
+            ])
+        };
+        std::fs::write(&head, "ref: refs/heads/main\n").unwrap();
+        assert!(update(branch, &parent));
+        assert!(valid(&["update-ref", "-d", branch, &id]));
+        assert!(!valid(&["update-ref", "-d", "HEAD", &id]));
+        assert!(!valid(&["update-ref", "-d", branch, "HEAD"]));
+        assert!(!update("refs/heads/other", &parent));
+        assert!(!update(branch, "HEAD~2"));
+        assert!(!update(branch, &format!("{id}^2")));
+        std::fs::write(&head, &id).unwrap();
+        assert!(update("HEAD", &parent));
+        assert!(!update(branch, &parent));
+        assert!(!valid(&["update-ref", "-d", "HEAD", &id]));
     }
 
     #[test]

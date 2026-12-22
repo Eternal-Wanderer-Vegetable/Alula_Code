@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 撤销最近一次提交并恢复 SCM 输入（#648）
+
+- #647 的 [PR #747](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/747) 在 093a5095 首轮 19 项检查通过，合入 1f4be30b，issue 已关闭。
+- #648 接入 git.undoCommit，按旧提交 ID 核对引用，普通及合并撤销保留索引和编辑，首个提交另行检查并按路径取消暂存。回填说明，原草稿进入输入历史。
+- [Windows 双仓对照](docs/diagnostics/2026-12-23-p09/parity-git-04-undo.md)覆盖 9 个场景，8 个场景仓库状态及草稿一致。合并确认期间外部推进 HEAD 时，Alula 保留外部提交。普通 Release 空窗稳态 221.3 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 308 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 563 个文件，3,479 通过、13 跳过。
+- 下一步核对 #648 合并与关闭状态，再从最新 main 处理 #649。阶段审查留给 #710。
+
 ### P09 / feat-031 · 安全修订上次提交并保留未选内容（#647）
 
 - #646 的 [PR #746](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/746) 在 53c9c7c9 首轮 19 项检查通过，合入 8749316d，issue 已关闭。

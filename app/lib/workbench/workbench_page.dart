@@ -2888,6 +2888,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
     }
+    reg('git.undoCommit', 'Git', '撤销上次提交', _undoGitCommit,
+        when: 'gitRepositoryAvailable');
     for (final variant in GitAmend.values) {
       reg(variant.id, 'Git', variant.title, () => _gitCommit(amend: variant),
           when: variant.noVerify ? 'gitRepositoryAvailable && gitAllowNoVerify' : 'gitRepositoryAvailable');
@@ -47456,6 +47458,92 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return current();
   }
 
+  Future<void> _undoGitCommit() async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || actions.busy || _commitMessage.value.composing.isValid ||
+        !_currentExplorerSettings.workspaceTrusted || !_gitWrites.add(git.root)) {
+      return;
+    }
+    final status = actions.status;
+    final original = _commitMessage.text;
+    final revision = ++_gitInputRevision;
+    final history = _gitSelection.history(git.root);
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        identical(git, _git) && _gitSelection.active == git.root;
+    bool current() => selected() && _gitReady && revision == _gitInputRevision &&
+        _currentExplorerSettings.workspaceTrusted && !_commitMessage.value.composing.isValid &&
+        _commitMessage.text == original;
+
+    try {
+      final head = status.head;
+      if (head == null) throw GitError('HEAD 没有指向提交，无法撤销。');
+      if (history.browsing || original.length > GitInputHistory.budget) {
+        throw GitError('请先返回当前草稿或另存过长的说明，再撤销提交。');
+      }
+      final target = await git.undoTarget(head, status.branch);
+      if (!current()) return;
+      if (target.message.length > GitInputHistory.budget) {
+        throw GitError('提交说明过长，无法安全回填。');
+      }
+      if (target.parents.length > 1) {
+        if (!mounted) return;
+        final accepted = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('撤销合并提交？'),
+            content: const Text('上次提交是合并提交。撤销会回到第一个父提交，保留暂存内容和工作区文件。'),
+            actions: [
+              TextButton(key: const ValueKey('git-undo-cancel'),
+                  onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
+              FilledButton(key: const ValueKey('git-undo-merge'),
+                  onPressed: () => Navigator.pop(context, true), child: const Text('撤销合并提交')),
+            ],
+          ),
+        );
+        if (accepted != true || !current()) return;
+      }
+      final fresh = await _gitStatuses.refresh(git.root);
+      if (!current() || fresh == null) return;
+      if (fresh.head != head || fresh.branch != status.branch || fresh.conflicts ||
+          fresh.tracking.merging || fresh.tracking.rebasing) {
+        throw GitError('分支或提交状态已变化，请核对后重新撤销。');
+      }
+      if (target.parents.isEmpty && fresh.staged) {
+        throw GitError('首个提交后另有暂存内容，请先保留这些更改再撤销。');
+      }
+      await git.undoCommit(target, current: current);
+      if (current()) {
+        history.remember(original, replacement: target.message);
+        final value = TextEditingValue(text: target.message,
+            selection: TextSelection.collapsed(offset: target.message.length));
+        _gitInputRevision++;
+        _gitSelection.edit(git.root, value);
+        _commitMessage.value = value;
+        _scheduleStateSave();
+      } else if (mounted && !_disposing && _gitSelection.open.contains(git.root)) {
+        // A later edit or a repository switch must never receive stale text.
+        history.remember(target.message);
+      }
+      if (selected()) {
+        setState(() => _statusDetail = '已撤销上次提交');
+        await _refreshGit();
+      }
+    } catch (error) {
+      if (!selected()) return;
+      _notifyGitOperationFailure(git, '撤销上次提交', error);
+      await _refreshGit();
+      if (selected()) {
+        setState(() {
+          _gitError = _gitFailureText(error);
+          _statusDetail = '请核对撤销结果';
+        });
+      }
+    } finally {
+      _gitWrites.remove(git.root);
+    }
+  }
+
   Future<void> _gitCommit({bool stagedOnly = false, bool all = false,
       bool signOff = false, bool noVerify = false, bool empty = false, GitAmend? amend}) async {
     if ((noVerify || amend?.noVerify == true) && !_allowNoVerify) return;
@@ -53128,6 +53216,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
+                  undoCommit: () {
+                    if (live() && actions.status.head == _currentGitActions()?.status.head) {
+                      unawaited(_undoGitCommit());
+                    }
+                  },
                   amend: (variant) {
                     if (!live() || actions.status.head == null ||
                         actions.status.head != _currentGitActions()?.status.head) {

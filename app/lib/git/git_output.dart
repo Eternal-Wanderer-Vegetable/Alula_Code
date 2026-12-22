@@ -93,6 +93,7 @@ const _commands = {
   'commit',
   'add',
   'reset',
+  'update-ref',
   'apply',
   'fetch',
   'push',
