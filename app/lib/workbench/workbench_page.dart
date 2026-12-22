@@ -2888,6 +2888,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
     }
+    for (final variant in GitAmend.values) {
+      reg(variant.id, 'Git', variant.title, () => _gitCommit(amend: variant),
+          when: variant.noVerify ? 'gitRepositoryAvailable && gitAllowNoVerify' : 'gitRepositoryAvailable');
+    }
     for (final variant in GitNoVerifyCommit.values) {
       reg(variant.id, 'Git', variant.title,
           () => _gitCommit(stagedOnly: variant.stagedOnly, all: variant.all,
@@ -47453,10 +47457,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _gitCommit({bool stagedOnly = false, bool all = false,
-      bool signOff = false, bool noVerify = false, bool empty = false}) async {
-    if (noVerify && !_allowNoVerify) return;
+      bool signOff = false, bool noVerify = false, bool empty = false, GitAmend? amend}) async {
+    if ((noVerify || amend?.noVerify == true) && !_allowNoVerify) return;
     final actions = _currentGitActions();
     if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
+    if (amend != null) {
+      if (actions.status.head == null || actions.continuing) {
+        setState(() => _gitError = actions.status.head == null
+            ? '没有可修订的提交。' : '请先完成或中止当前 Git 操作。');
+        return;
+      }
+      await _writeGit(_GitWrite.commit, amend: amend, commitAll: amend.includeAll, noVerify: amend.noVerify);
+      return;
+    }
     if (stagedOnly && !actions.status.staged) {
       setState(() => _gitError = '没有暂存的更改');
       return;
@@ -47637,7 +47650,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _writeGit(_GitWrite action,
       {String? path, String? retryStamp, bool commitAll = false, bool signOff = false,
-      bool noVerify = false, GitEmptyCommit? empty}) async {
+      bool noVerify = false, GitEmptyCommit? empty, GitAmend? amend}) async {
     final git = _git;
     if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
@@ -47662,7 +47675,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           var message = _commitMessage.text;
           final useEditor = message.isEmpty && retryStamp == null &&
               _currentExplorerSettings.configuration.forResource().getValue('git.useEditorAsCommitInput') != false;
-          if (empty == null && !useEditor && message.trim().isEmpty) {
+          final reuse = amend != null && message.isEmpty && !useEditor;
+          if (empty == null && !useEditor && !reuse && message.trim().isEmpty) {
             setState(() => _gitError = _emptyGitMessage);
             return;
           }
@@ -47697,11 +47711,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           Future<bool> approve() => _checkCommitHooks(git, policy,
               noVerify: noVerify, current: live);
           var checkedByStaging = false;
+          var indexSaved = false;
           // A retry is bound to the original message and index in Rust.
           // Never repeat a save or an add when replaying that receipt.
           // --allow-empty uses the existing index. Never save or smart-stage
           // files on this path, even if the user enabled smart commit.
-          final original = empty == null ? null : await git.commitState();
+          final target = amend == null ? null : _gitSnapshot;
+          final original = empty == null && amend == null ? null : await git.commitState();
+          if (amend != null && (target?.head == null || original!.head != target!.head ||
+              original.branch != target.branch)) {
+            throw GitError('上次提交或分支已变化，请核对后重新修订。');
+          }
           if (!live()) return;
           if (empty != null) {
             final initial = _gitSnapshot!;
@@ -47716,7 +47736,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             }
             if (!await _confirmEmptyCommit(empty, status, live)) return;
           } else if (retryStamp == null) {
-            final initial = _gitSnapshot!;
+            final initial = target ?? _gitSnapshot!;
             final saved = <String>{};
             if (prompt != 'never' && prompt != false &&
                 !await _prepareIndexCommit(git, live, prompt: prompt,
@@ -47724,7 +47744,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               return;
             }
             if (!live()) return;
-            if (commitAll || !initial.staged) {
+            indexSaved = initial.staged && saved.isNotEmpty;
+            // With no staged files a normal amend can change just the
+            // message. A staged-only amend must never expand to other paths.
+            final stageAmend = amend != null &&
+                (commitAll || amend.smart && !initial.staged && policy.smart) &&
+                (canStageForCommit(initial, policy) || saved.isNotEmpty);
+            if (amend == null ? commitAll || !initial.staged : stageAmend) {
               Future<GitStatusSnapshot?> refresh() => _gitStatuses.refresh(git.root);
               final before = saved.isEmpty ? initial : await refresh();
               if (!live() || before == null) return;
@@ -47771,6 +47797,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             }
             if (!live()) return;
           }
+          if (amend != null) {
+            final now = await git.commitState();
+            if (!live()) return;
+            if (now.head != original!.head || now.branch != original.branch ||
+                !checkedByStaging && !indexSaved && now.index != original.index) {
+              throw GitError('修订期间 HEAD、分支或索引已变化，请核对后重新修订。');
+            }
+          }
           dispatched = true;
           if (_statusDetail == '更改已提交') setState(() => _statusDetail = '');
           final requireIdentity = settings.getValue('git.requireGitUserConfig') != false;
@@ -47781,6 +47815,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               signOff: addTrailer,
               signCommit: signCommit,
               allowEmpty: empty != null,
+              amend: amend != null,
               noVerify: noVerify,
               verbose: settings.getValue('git.verboseCommit') == true,
               edit: (text) {
@@ -47792,10 +47827,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           } else {
             await git.commit(message, retryStamp: retryStamp, current: live,
                 requireUserConfig: requireIdentity, signOff: addTrailer, signCommit: signCommit,
-                allowEmpty: empty != null, noVerify: noVerify);
+                allowEmpty: empty != null, noVerify: noVerify, amend: amend != null);
           }
           if (!current()) return;
-          if (!useEditor && _commitMessage.text == message && _gitInputRevision == revision) {
+          if (!useEditor && !reuse && _commitMessage.text == message && _gitInputRevision == revision) {
             history.remember(message);
             history.suggest(null);
             _commitMessage.clear();
@@ -47842,7 +47877,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
       _notifyGitOperationFailure(git, target, error,
-          retry: empty == null && !noVerify && dispatched && verified && retryStamp == null ? action : null,
+          retry: amend == null && empty == null && !noVerify && dispatched && verified && retryStamp == null ? action : null,
           path: path, signOff: signOff);
     } finally {
       final session = editor;
@@ -53093,6 +53128,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
+                  amend: (variant) {
+                    if (!live() || actions.status.head == null ||
+                        actions.status.head != _currentGitActions()?.status.head) {
+                      return;
+                    }
+                    unawaited(_gitCommit(amend: variant));
+                  },
                   noVerify: (variant) {
                     if (!live() || !_allowNoVerify) return;
                     final latest = _currentGitActions();

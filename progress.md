@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 安全修订上次提交并保留未选内容（#647）
+
+- #646 的 [PR #746](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/746) 在 53c9c7c9 首轮 19 项检查通过，合入 8749316d，issue 已关闭。
+- #647 支持普通、仅暂存、全部及对应的跳过验证修订，按设置复用原消息或打开预填的提交编辑器。确认期间修订目标变化则停止。
+- [消息与范围](docs/diagnostics/2026-12-23-p09/parity-git-05-amend.md)和[确认与失败](docs/diagnostics/2026-12-23-p09/parity-git-04-amend.md)登记 Windows 双仓 12 个场景，7 次成功修订的哈希、父链和作者一致。外部推进 HEAD 时 Alula 保留外部提交及草稿。普通 Release 空窗稳态 219.7 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 307 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 562 个文件，3,478 通过、13 跳过。
+- 下一步核对 #647 合并与关闭状态，再从最新 main 处理 #648。阶段审查留给 #710。
+
 ### P09 / feat-031 · 区分空提交、无可提交更改和空消息（#646）
 
 - #645 的 [PR #745](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/745) 在 0abb1c4e 首轮 19 项检查通过，合入 948b7d53，issue 已关闭。

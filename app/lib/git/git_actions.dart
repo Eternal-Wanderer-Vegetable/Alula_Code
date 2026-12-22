@@ -150,22 +150,41 @@ class GitActions {
   }
 }
 
+enum GitAmend {
+  normal('git.commitAmend', '提交（修改上次提交）'),
+  staged('git.commitStagedAmend', '提交暂存的更改（修改上次提交）'),
+  all('git.commitAllAmend', '提交全部更改（修改上次提交）'),
+  skip('git.commitAmendNoVerify', '修改上次提交（跳过验证）', noVerify: true),
+  stagedSkip('git.commitStagedAmendNoVerify', '用暂存的更改修改上次提交（跳过验证）', noVerify: true),
+  allSkip('git.commitAllAmendNoVerify', '用全部更改修改上次提交（跳过验证）', noVerify: true);
+
+  const GitAmend(this.id, this.title, {this.noVerify = false});
+  final String id;
+  final String title;
+  final bool noVerify;
+
+  bool get includeAll => this == all || this == allSkip;
+  bool get smart => this == normal || this == skip;
+}
+
 class GitActionButton extends StatelessWidget {
   const GitActionButton(
       {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll,
-      required this.noVerify});
+      required this.noVerify, required this.amend});
 
   final GitActions actions;
   final void Function({bool signOff}) commit;
   final void Function({bool signOff}) commitStaged;
   final void Function({bool signOff}) commitAll;
   final ValueChanged<GitNoVerifyCommit> noVerify;
+  final ValueChanged<GitAmend> amend;
 
   @override
   Widget build(BuildContext context) {
     final action = actions.primary;
     if (action == null) return const SizedBox.shrink();
     final enabled = actions.canCommit;
+    final canAmend = actions.canStartCommit && actions.status.head != null && !actions.continuing;
     return Row(children: [
       Expanded(
           child: Tooltip(
@@ -192,7 +211,7 @@ class GitActionButton extends StatelessWidget {
       if (actions.menu)
         PopupMenuButton<String>(
           key: const ValueKey('git-commit-menu'),
-          enabled: enabled || actions.canCommitAll,
+          enabled: enabled || actions.canCommitAll || canAmend,
           tooltip: '更多提交操作',
           icon: const Icon(Icons.arrow_drop_down),
           onSelected: (value) {
@@ -202,6 +221,9 @@ class GitActionButton extends StatelessWidget {
             if (value == 'commitSigned') commit(signOff: true);
             if (value == 'commitStagedSigned') commitStaged(signOff: true);
             if (value == 'commitAllSigned') commitAll(signOff: true);
+            for (final variant in GitAmend.values) {
+              if (value == variant.id) amend(variant);
+            }
             for (final variant in GitNoVerifyCommit.values) {
               if (value == variant.id) noVerify(variant);
             }
@@ -212,7 +234,9 @@ class GitActionButton extends StatelessWidget {
                 child: const Text('提交暂存的更改')),
             PopupMenuItem(value: 'commitAll', enabled: actions.canCommitAll,
                 child: const Text('提交全部更改')),
-            const PopupMenuItem(enabled: false, child: Text('提交（修改上次提交）')),
+            for (final variant in GitAmend.values)
+              if (!variant.noVerify || actions.setting('git.allowNoVerifyCommit') == true)
+                PopupMenuItem(value: variant.id, enabled: canAmend, child: Text(variant.title)),
             const PopupMenuDivider(),
             const PopupMenuItem(enabled: false, child: Text('提交并推送')),
             const PopupMenuItem(enabled: false, child: Text('提交并同步')),
