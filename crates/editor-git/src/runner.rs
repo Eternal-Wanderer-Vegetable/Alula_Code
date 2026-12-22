@@ -492,6 +492,16 @@ mod tests {
             )
         };
         assert!(editor(&["--allow-empty"]));
+        assert!(editor(&["--amend"]));
+        assert!(editor(&[
+            "--verbose",
+            "--signoff",
+            "-S",
+            "--amend",
+            "--no-verify"
+        ]));
+        assert!(!editor(&["--amend", "--no-edit"]));
+        assert!(!editor(&["--amend", "--allow-empty"]));
         assert!(editor(&[
             "--verbose",
             "--signoff",
@@ -514,6 +524,8 @@ mod tests {
             vec!["-S", "--signoff"],
             vec!["--no-verify"],
             vec!["--allow-empty"],
+            vec!["--amend"],
+            vec!["-S", "--signoff", "--amend", "--no-verify"],
             vec!["-S", "--signoff", "--allow-empty", "--no-verify"],
             vec!["-S", "--signoff", "--no-verify"],
         ] {
@@ -522,8 +534,38 @@ mod tests {
             argv.extend(["-m", "message"]);
             assert_eq!(run(&argv), Some(Failure::Cancelled));
         }
+        for flags in [
+            vec!["--amend"],
+            vec!["-S", "--signoff", "--amend", "--no-verify"],
+        ] {
+            let mut argv = vec!["-c", policy, "commit"];
+            argv.extend(flags);
+            argv.push("--no-edit");
+            assert_eq!(run(&argv), Some(Failure::Cancelled));
+        }
         for args in [
             &["-c", policy, "commit", "--signoff", "-S", "-m", "message"][..],
+            &["-c", policy, "commit", "--no-edit"],
+            &[
+                "-c",
+                policy,
+                "commit",
+                "--amend",
+                "--reset-author",
+                "--no-edit",
+            ],
+            &[
+                "-c",
+                policy,
+                "commit",
+                "--allow-empty",
+                "--amend",
+                "-m",
+                "message",
+            ],
+            &[
+                "-c", policy, "commit", "--amend", "--amend", "-m", "message",
+            ],
             &[
                 "-c",
                 policy,

@@ -656,12 +656,14 @@ class GitCli {
   Future<void> commitInEditor({required Future<String?> Function(String) edit,
       required bool verbose, required bool requireUserConfig, bool signOff = false,
       bool signCommit = false, bool allowEmpty = false, bool noVerify = false,
-      bool Function()? current}) async {
+      bool amend = false, bool Function()? current}) async {
+    if (amend && allowEmpty) throw GitError('修订不能与空提交同时执行。');
     await _git([
       if (requireUserConfig) ...['-c', 'user.useConfigOnly=true'],
       'commit', '--edit', '--quiet', if (verbose) '--verbose',
       if (signOff) '--signoff', if (signCommit) '-S',
-      if (allowEmpty) '--allow-empty', if (noVerify) '--no-verify',
+      if (allowEmpty) '--allow-empty', if (amend) '--amend',
+      if (noVerify) '--no-verify',
     ], edit: edit, current: current);
   }
 
@@ -669,14 +671,18 @@ class GitCli {
   Future<String> commit(String message,
       {String? retryStamp, bool requireUserConfig = false, bool signOff = false,
       bool signCommit = false, bool allowEmpty = false, bool noVerify = false,
-      bool Function()? current}) async {
-    if (message.trim().isEmpty) {
+      bool amend = false, bool Function()? current}) async {
+    if (amend && (allowEmpty || retryStamp != null)) throw GitError('请重新核对修订目标。');
+    final reuse = amend && message.isEmpty;
+    if (!reuse && message.trim().isEmpty) {
       throw GitError('提交信息不能为空');
     }
     final r = await _git([
       if (requireUserConfig) ...['-c', 'user.useConfigOnly=true'],
       'commit', if (signCommit) '-S', if (signOff) '--signoff',
-      if (allowEmpty) '--allow-empty', if (noVerify) '--no-verify', '-m', message.trim(),
+      if (allowEmpty) '--allow-empty', if (amend) '--amend',
+      if (noVerify) '--no-verify',
+      if (reuse) '--no-edit' else ...['-m', message.trim()],
     ], retryStamp: retryStamp, current: current);
     final out = (r.stdout as String).trim();
     return out.split('\n').first;

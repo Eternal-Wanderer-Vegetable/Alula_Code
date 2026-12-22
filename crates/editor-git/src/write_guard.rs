@@ -154,19 +154,22 @@ fn untracked_file<'a>(root: &Path, name: &'a str) -> Option<&'a Path> {
 }
 
 fn message_commit(args: &[String]) -> bool {
-    let [op, flags @ .., message, _] = args else {
-        return false;
+    let (op, flags, reuse) = match args {
+        [op, flags @ .., message, _] if message == "-m" => (op, flags, false),
+        [op, flags @ .., mode] if mode == "--no-edit" => (op, flags, true),
+        _ => return false,
     };
     let flags = match flags {
         [rest @ .., skip] if skip == "--no-verify" => rest,
         _ => flags,
     };
     let flags = match flags {
+        [rest @ .., amend] if amend == "--amend" => rest,
+        _ if reuse => return false,
         [rest @ .., empty] if empty == "--allow-empty" => rest,
         _ => flags,
     };
     op == "commit"
-        && message == "-m"
         && (flags.is_empty()
             || flags == ["--signoff"]
             || flags == ["-S"]
@@ -179,7 +182,7 @@ pub(crate) fn editor_commit(args: &[String]) -> bool {
         _ => args,
     };
     let args = match args {
-        [rest @ .., empty] if empty == "--allow-empty" => rest,
+        [rest @ .., mode] if mode == "--allow-empty" || mode == "--amend" => rest,
         _ => args,
     };
     let args = match args {
