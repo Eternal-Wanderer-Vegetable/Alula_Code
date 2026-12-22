@@ -153,10 +153,26 @@ fn untracked_file<'a>(root: &Path, name: &'a str) -> Option<&'a Path> {
     None
 }
 
+/// Expose the verb for dispatch and retry matching without accepting
+/// arbitrary config overrides. The receipt still binds every original arg.
+pub(crate) fn scm_args(args: &[String]) -> &[String] {
+    match args {
+        [flag, policy, op, message, _]
+            if flag == "-c"
+                && policy == "user.useConfigOnly=true"
+                && op == "commit"
+                && message == "-m" =>
+        {
+            &args[2..]
+        }
+        _ => args,
+    }
+}
+
 /// Only the exact single-file commands and ordinary staged commit produced
 /// by SCM can be retried. Unsupported layouts keep the read-only recovery.
 pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<String> {
-    let args = match request.args.as_slice() {
+    let args = match scm_args(&request.args) {
         [flag, rest @ ..] if flag == "--literal-pathspecs" => rest,
         args => args,
     };

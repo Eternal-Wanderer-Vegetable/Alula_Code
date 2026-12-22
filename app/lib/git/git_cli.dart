@@ -184,7 +184,9 @@ class GitCli {
     bool binaryOutput = false,
     bool Function()? current,
   }) async {
-    final op = output?.begin(root, args);
+    // Keep operation labels, redaction and timeouts scoped to the verb.
+    final operationArgs = args.first == '-c' ? args.sublist(2) : args;
+    final op = output?.begin(root, operationArgs);
     try {
       final installation = await (resolveInstallation?.call() ??
           (runner == null ? _discovery.resolve() : null));
@@ -214,7 +216,7 @@ class GitCli {
         final diagnostic =
             customRunner == null ? result.stderr as String? : null;
         throw GitError(
-            'git ${op?.command ?? args.first} (exit ${result.exitCode}) · ${gitDiagnostic(diagnostic)}',
+            'git ${op?.command ?? operationArgs.first} (exit ${result.exitCode}) · ${gitDiagnostic(diagnostic)}',
             diagnostic: diagnostic,
             retryStamp: receipt);
       }
@@ -235,7 +237,11 @@ class GitCli {
     required int? allowedExitCode,
   }) async {
     final commands = _commands ??= AlulaGitRunner(AlulaCore.load());
-    final verb = args.first == '--literal-pathspecs' ? args[1] : args.first;
+    final verb = switch (args.first) {
+      '-c' => args[2],
+      '--literal-pathspecs' => args[1],
+      _ => args.first,
+    };
     final result = await commands.execute(executable, root, args,
         binaryOutput: binaryOutput,
         retryStamp: retryStamp,
@@ -551,10 +557,11 @@ class GitCli {
   }
 
   /// 暂存文件（paths 为相对仓库根路径）。
-  Future<void> stage(List<String> paths, {String? retryStamp}) async {
+  Future<void> stage(List<String> paths,
+      {String? retryStamp, bool Function()? current}) async {
     if (paths.isEmpty) return;
     await _git(['--literal-pathspecs', 'add', '--', ...paths],
-        retryStamp: retryStamp);
+        retryStamp: retryStamp, current: current);
   }
 
   /// 取消暂存。
@@ -629,13 +636,23 @@ class GitCli {
     }
   }
 
+  /// Compare logical entries, not the stat cache rewritten by status.
+  Future<({String branch, String? head, String index})> commitState() async {
+    final index = await _git(['ls-files', '--stage', '-v', '-z']);
+    return (branch: await currentBranch(), head: await _headRevision(),
+        index: index.stdout as String);
+  }
+
   /// 提交暂存内容；成功返回提交摘要首行，失败抛 GitError（如缺 user.email）。
-  Future<String> commit(String message, {String? retryStamp}) async {
+  Future<String> commit(String message,
+      {String? retryStamp, bool requireUserConfig = false, bool Function()? current}) async {
     if (message.trim().isEmpty) {
       throw GitError('提交信息不能为空');
     }
-    final r =
-        await _git(['commit', '-m', message.trim()], retryStamp: retryStamp);
+    final r = await _git([
+      if (requireUserConfig) ...['-c', 'user.useConfigOnly=true'],
+      'commit', '-m', message.trim(),
+    ], retryStamp: retryStamp, current: current);
     final out = (r.stdout as String).trim();
     return out.split('\n').first;
   }

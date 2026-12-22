@@ -141,10 +141,11 @@ class GitActions {
 
 class GitActionButton extends StatelessWidget {
   const GitActionButton(
-      {super.key, required this.actions, required this.commit});
+      {super.key, required this.actions, required this.commit, required this.commitStaged});
 
   final GitActions actions;
   final VoidCallback commit;
+  final VoidCallback commitStaged;
 
   @override
   Widget build(BuildContext context) {
@@ -182,9 +183,11 @@ class GitActionButton extends StatelessWidget {
           icon: const Icon(Icons.arrow_drop_down),
           onSelected: (value) {
             if (value == 'commit') commit();
+            if (value == 'commitStaged') commitStaged();
           },
           itemBuilder: (_) => const [
             PopupMenuItem(value: 'commit', child: Text('提交')),
+            PopupMenuItem(value: 'commitStaged', child: Text('提交暂存的更改')),
             PopupMenuItem(enabled: false, child: Text('提交（修改上次提交）')),
             PopupMenuDivider(),
             PopupMenuItem(enabled: false, child: Text('提交并推送')),

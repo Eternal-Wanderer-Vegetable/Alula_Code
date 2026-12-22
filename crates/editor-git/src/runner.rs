@@ -137,7 +137,7 @@ pub fn execute_checked(
     cancelled: &AtomicBool,
 ) -> Result<Execution, Failure> {
     let args = &request.args;
-    let name = args
+    let name = crate::write_guard::scm_args(args)
         .iter()
         .find(|arg| !matches!(arg.as_str(), "--no-optional-locks" | "--literal-pathspecs"))
         .ok_or(Failure::Invalid)?;
@@ -437,6 +437,36 @@ mod tests {
             execute(request(args), &stopped).err(),
             Some(Failure::Invalid)
         );
+    }
+
+    #[test]
+    fn identity_policy_only_prefixes_an_index_commit() {
+        let tmp = tempfile::tempdir().unwrap();
+        let run = |args: &[&str]| {
+            execute(
+                Invocation {
+                    executable: tmp.path().join("unused.exe"),
+                    root: tmp.path().into(),
+                    args: args.iter().map(|s| s.to_string()).collect(),
+                    timeout_ms: 1000,
+                },
+                &AtomicBool::new(true),
+            )
+            .err()
+        };
+        let policy = "user.useConfigOnly=true";
+        assert_eq!(
+            run(&["-c", policy, "commit", "-m", "message"]),
+            Some(Failure::Cancelled)
+        );
+        for args in [
+            &["-c", "user.name=other", "commit", "-m", "message"][..],
+            &["-c", policy, "commit", "-am", "message"],
+            &["-c", policy, "commit", "-m", "message", "--", "file"],
+            &["-c", policy, "add", "."],
+        ] {
+            assert_eq!(run(args), Some(Failure::Invalid));
+        }
     }
 
     #[test]

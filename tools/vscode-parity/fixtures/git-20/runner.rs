@@ -17,6 +17,13 @@ fn main() {
     let mode = fs::read_to_string(".git/runner-mode").unwrap_or_default();
     let op = args
         .iter()
+        .skip(
+            if args.get(1).is_some_and(|a| a == "user.useConfigOnly=true") {
+                2
+            } else {
+                0
+            },
+        )
         .find(|a| !a.starts_with("--"))
         .map(String::as_str);
     match (op, mode.trim()) {

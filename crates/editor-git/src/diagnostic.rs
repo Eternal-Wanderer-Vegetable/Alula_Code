@@ -97,6 +97,9 @@ pub fn diagnose(stderr: &[u8], code: i32) -> Option<Diagnostic> {
     }
     for (pattern, kind) in [
         ("author identity unknown", Diagnostic::IdentityMissing),
+        ("committer identity unknown", Diagnostic::IdentityMissing),
+        ("empty ident name", Diagnostic::IdentityMissing),
+        ("auto-detection is disabled", Diagnostic::IdentityMissing),
         ("auto-detect email", Diagnostic::IdentityMissing),
         ("not a git repository", Diagnostic::NotRepository),
         ("authentication failed", Diagnostic::Authentication),
