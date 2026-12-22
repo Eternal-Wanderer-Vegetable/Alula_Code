@@ -161,6 +161,10 @@ fn message_commit(args: &[String]) -> bool {
         [rest @ .., skip] if skip == "--no-verify" => rest,
         _ => flags,
     };
+    let flags = match flags {
+        [rest @ .., empty] if empty == "--allow-empty" => rest,
+        _ => flags,
+    };
     op == "commit"
         && message == "-m"
         && (flags.is_empty()
@@ -172,6 +176,10 @@ fn message_commit(args: &[String]) -> bool {
 pub(crate) fn editor_commit(args: &[String]) -> bool {
     let args = match args {
         [rest @ .., skip] if skip == "--no-verify" => rest,
+        _ => args,
+    };
+    let args = match args {
+        [rest @ .., empty] if empty == "--allow-empty" => rest,
         _ => args,
     };
     let args = match args {

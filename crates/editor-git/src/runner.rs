@@ -484,6 +484,23 @@ mod tests {
             .err()
         };
         let policy = "user.useConfigOnly=true";
+        let editor = |flags: &[&str]| {
+            let mut args = vec!["commit", "--edit", "--quiet"];
+            args.extend_from_slice(flags);
+            crate::write_guard::editor_commit(
+                &args.into_iter().map(String::from).collect::<Vec<_>>(),
+            )
+        };
+        assert!(editor(&["--allow-empty"]));
+        assert!(editor(&[
+            "--verbose",
+            "--signoff",
+            "-S",
+            "--allow-empty",
+            "--no-verify"
+        ]));
+        assert!(!editor(&["--allow-empty-message"]));
+        assert!(!editor(&["--allow-empty", "--allow-empty"]));
         assert_eq!(
             run(&["-c", policy, "commit", "-m", "message"]),
             Some(Failure::Cancelled)
@@ -496,6 +513,8 @@ mod tests {
             vec!["-S"],
             vec!["-S", "--signoff"],
             vec!["--no-verify"],
+            vec!["--allow-empty"],
+            vec!["-S", "--signoff", "--allow-empty", "--no-verify"],
             vec!["-S", "--signoff", "--no-verify"],
         ] {
             let mut argv = vec!["-c", policy, "commit"];
@@ -515,6 +534,32 @@ mod tests {
                 "message",
             ],
             &["-c", policy, "commit", "--no-verify", "-am", "message"],
+            &[
+                "-c",
+                policy,
+                "commit",
+                "--allow-empty-message",
+                "-m",
+                "message",
+            ],
+            &[
+                "-c",
+                policy,
+                "commit",
+                "--allow-empty",
+                "--allow-empty",
+                "-m",
+                "message",
+            ],
+            &[
+                "-c",
+                policy,
+                "commit",
+                "--no-verify",
+                "--allow-empty",
+                "-m",
+                "message",
+            ],
             &["-c", policy, "commit", "-Sother", "-m", "message"],
             &["-c", policy, "commit", "-S", "-S", "-m", "message"],
             &[

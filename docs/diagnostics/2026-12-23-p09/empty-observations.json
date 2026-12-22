@@ -1,0 +1,1680 @@
+{
+  "base": "948b7d530c52f8acd2e6b02c98cedaadcf1d6926",
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "cases": [
+    [
+      "cancelRoot",
+      "commitEmpty",
+      "cancel root"
+    ],
+    [
+      "root",
+      "commitEmpty",
+      "root 😀\n\n正文"
+    ],
+    [
+      "cancelClean",
+      "commitEmpty",
+      "cancel clean"
+    ],
+    [
+      "clean",
+      "commitEmpty",
+      "clean"
+    ],
+    [
+      "noChanges",
+      "commit",
+      "ordinary empty"
+    ],
+    [
+      "fallback",
+      "commit",
+      "fallback"
+    ],
+    [
+      "dirty",
+      "commitEmpty",
+      "dirty"
+    ],
+    [
+      "failed",
+      "commitEmpty",
+      "failed"
+    ],
+    [
+      "cancelSkip",
+      "commitEmptyNoVerify",
+      "skip"
+    ],
+    [
+      "bypass",
+      "commitEmptyNoVerify",
+      "bypass"
+    ],
+    [
+      "remember",
+      "commitEmpty",
+      "remember"
+    ],
+    [
+      "silent",
+      "commitEmpty",
+      "silent"
+    ],
+    [
+      "staged",
+      "commitEmpty",
+      "index"
+    ],
+    [
+      "missing",
+      "commitEmpty",
+      ""
+    ],
+    [
+      "blank",
+      "commitEmpty",
+      "   \n "
+    ]
+  ],
+  "referenceSnapshots": {
+    "version": "1.145.0",
+    "initial": "",
+    "cancelRootBefore": {
+      "draft": "cancel root",
+      "head": null,
+      "tree": null,
+      "message": null,
+      "parents": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "cancelRoot": {
+      "draft": "cancel root",
+      "head": null,
+      "tree": null,
+      "message": null,
+      "parents": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "rootBefore": {
+      "draft": "root 😀\r\n\r\n正文",
+      "head": null,
+      "tree": null,
+      "message": null,
+      "parents": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "root": {
+      "draft": "",
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "cancelCleanBefore": {
+      "draft": "cancel clean",
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "cancelClean": {
+      "draft": "cancel clean",
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "cleanBefore": {
+      "draft": "clean",
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "clean": {
+      "draft": "",
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "noChangesBefore": {
+      "draft": "ordinary empty",
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "noChanges": {
+      "draft": "ordinary empty",
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "fallbackBefore": {
+      "draft": "fallback",
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "fallback": {
+      "draft": "",
+      "head": "323757f32efbaa2866b13b614df5e1336b3e0d77",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "fallback\n",
+      "parents": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "disk": null,
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "dirtyBefore": {
+      "draft": "dirty",
+      "head": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "seed\n",
+      "parents": "323757f32efbaa2866b13b614df5e1336b3e0d77",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "dirty": {
+      "draft": "",
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "failedBefore": {
+      "draft": "failed",
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "failed": {
+      "draft": "failed",
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [
+        "pre-commit"
+      ],
+      "lock": false
+    },
+    "cancelSkipBefore": {
+      "draft": "skip",
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "cancelSkip": {
+      "draft": "skip",
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "bypassBefore": {
+      "draft": "bypass",
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "bypass": {
+      "draft": "",
+      "head": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "bypass\n",
+      "parents": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [
+        "prepare-commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "rememberBefore": {
+      "draft": "remember",
+      "head": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "bypass\n",
+      "parents": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": true,
+      "hooks": [],
+      "lock": false
+    },
+    "remember": {
+      "draft": "",
+      "head": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "remember\n",
+      "parents": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "silentBefore": {
+      "draft": "silent",
+      "head": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "remember\n",
+      "parents": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [],
+      "lock": false
+    },
+    "silent": {
+      "draft": "",
+      "head": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "silent\n",
+      "parents": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "dirty\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "stagedBefore": {
+      "draft": "index",
+      "head": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "silent\n",
+      "parents": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "tracked": "seed",
+      "index": "dirty",
+      "status": "MM tracked.txt\u0000?? new.txt\u0000",
+      "disk": "later\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [],
+      "lock": false
+    },
+    "staged": {
+      "draft": "",
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "later\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    },
+    "missingBefore": {
+      "draft": "",
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "later\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [],
+      "lock": false
+    },
+    "missing": {
+      "draft": "",
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "later\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [],
+      "lock": false
+    },
+    "blankBefore": {
+      "draft": "   \r\n ",
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "later\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [],
+      "lock": false
+    },
+    "blank": {
+      "draft": "",
+      "head": "30aa0be238b4584a51c40f756b57f314f50f20a5",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "",
+      "parents": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "disk": "later\n",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "peerDraft": "right draft",
+      "confirm": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "lock": false
+    }
+  },
+  "referenceDialogs": {
+    "cancelRoot": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?"
+    ],
+    "root": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?"
+    ],
+    "cancelClean": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?"
+    ],
+    "clean": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?"
+    ],
+    "noChanges": [
+      "Source: Git\nCreate Empty Commit\nThere are no changes to commit."
+    ],
+    "fallback": [
+      "Source: Git\nCreate Empty Commit\nThere are no changes to commit."
+    ],
+    "dirty": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?"
+    ],
+    "failed": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?",
+      "Open Git Log\nShow Command Output\nCancel\nGit: pre-commit-fixture-canary"
+    ],
+    "cancelSkip": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?",
+      "OK\nOK, Don't Ask Again\nCancel\nYou are about to commit your changes without verification, this skips pre-commit hooks and can be undesirable.\n\nAre you sure to continue?"
+    ],
+    "bypass": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?",
+      "OK\nOK, Don't Ask Again\nCancel\nYou are about to commit your changes without verification, this skips pre-commit hooks and can be undesirable.\n\nAre you sure to continue?"
+    ],
+    "remember": [
+      "Yes\nYes, Don't Show Again\nCancel\nAre you sure you want to create an empty commit?"
+    ],
+    "missing": [
+      "Please provide a commit message (Press 'Enter' to confirm or 'Escape' to cancel)"
+    ]
+  },
+  "alula": {
+    "initial": "",
+    "cancelRootBefore": {
+      "head": null,
+      "tree": null,
+      "message": null,
+      "parents": null,
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "cancel root",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "cancelRoot": {
+      "head": null,
+      "tree": null,
+      "message": null,
+      "parents": null,
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "cancel root",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "cancelRootDialogs": [
+      "git-empty-cancel"
+    ],
+    "cancelRootReport": null,
+    "rootBefore": {
+      "head": null,
+      "tree": null,
+      "message": null,
+      "parents": null,
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "root 😀\n\n正文",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "root": {
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "rootDialogs": [
+      "git-empty-proceed"
+    ],
+    "rootReport": {
+      "sequence": 104,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 224,
+      "exitCode": 0
+    },
+    "cancelCleanBefore": {
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "cancel clean",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "cancelClean": {
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "cancel clean",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "cancelCleanDialogs": [
+      "git-empty-cancel"
+    ],
+    "cancelCleanReport": {
+      "sequence": 104,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 224,
+      "exitCode": 0
+    },
+    "cleanBefore": {
+      "head": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "root 😀\n\n正文\n",
+      "parents": "",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "clean",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "clean": {
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "cleanDialogs": [
+      "git-empty-proceed"
+    ],
+    "cleanReport": {
+      "sequence": 178,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 186,
+      "exitCode": 0
+    },
+    "noChangesBefore": {
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "ordinary empty",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "noChanges": {
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "ordinary empty",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "noChangesDialogs": [
+      "git-empty-cancel"
+    ],
+    "noChangesReport": {
+      "sequence": 178,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 186,
+      "exitCode": 0
+    },
+    "fallbackBefore": {
+      "head": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "clean\n",
+      "parents": "7203f3060035f3fe01562e098172b864e2b39f8b",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "fallback",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "fallback": {
+      "head": "323757f32efbaa2866b13b614df5e1336b3e0d77",
+      "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "message": "fallback\n",
+      "parents": "81aabf6f02e3c22e6ecd9dbd5c15d15dffba7efb",
+      "disk": null,
+      "tracked": null,
+      "index": null,
+      "status": "",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "fallbackDialogs": [
+      "git-empty-proceed"
+    ],
+    "fallbackReport": {
+      "sequence": 252,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 173,
+      "exitCode": 0
+    },
+    "dirtyBefore": {
+      "head": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "seed\n",
+      "parents": "323757f32efbaa2866b13b614df5e1336b3e0d77",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "dirty",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "dirty": {
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "dirtyDialogs": [
+      "git-empty-proceed"
+    ],
+    "dirtyReport": {
+      "sequence": 297,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 183,
+      "exitCode": 0
+    },
+    "failedBefore": {
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "failed",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "failed": {
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "failed",
+      "confirm": true,
+      "available": true,
+      "skip": false,
+      "lock": false,
+      "hooks": [
+        "pre-commit"
+      ],
+      "errors": [
+        "git commit (exit 1) · 提交未被接受，请检查 Git 钩子和仓库状态。原始输出已隐藏。"
+      ]
+    },
+    "failedDialogs": [
+      "git-empty-proceed"
+    ],
+    "failedReport": {
+      "sequence": 342,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "失败",
+      "durationMs": 134,
+      "exitCode": 1,
+      "message": "提交未被接受，请检查 Git 钩子和仓库状态。原始输出已隐藏。"
+    },
+    "cancelSkipBefore": {
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "skip",
+      "confirm": true,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "cancelSkip": {
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "skip",
+      "confirm": true,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "cancelSkipDialogs": [
+      "git-empty-proceed",
+      "git-no-verify-cancel"
+    ],
+    "cancelSkipReport": {
+      "sequence": 342,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "失败",
+      "durationMs": 134,
+      "exitCode": 1,
+      "message": "提交未被接受，请检查 Git 钩子和仓库状态。原始输出已隐藏。"
+    },
+    "bypassBefore": {
+      "head": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "dirty\n",
+      "parents": "f716aa4db87e37da2a230bf2fe5818df62e45c84",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "bypass",
+      "confirm": true,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "bypass": {
+      "head": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "bypass\n",
+      "parents": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": true,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [
+        "prepare-commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "bypassDialogs": [
+      "git-empty-proceed",
+      "git-no-verify-proceed"
+    ],
+    "bypassReport": {
+      "sequence": 437,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 118,
+      "exitCode": 0
+    },
+    "rememberBefore": {
+      "head": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "bypass\n",
+      "parents": "32d0fc0cb4b20d5b87be443e1517687aac2cef53",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "remember",
+      "confirm": true,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "remember": {
+      "head": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "remember\n",
+      "parents": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "rememberDialogs": [
+      "git-empty-remember"
+    ],
+    "rememberReport": {
+      "sequence": 482,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 185,
+      "exitCode": 0
+    },
+    "silentBefore": {
+      "head": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "remember\n",
+      "parents": "837a6a47680629bf67d1c042f6093665503a5acd",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "silent",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "silent": {
+      "head": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "silent\n",
+      "parents": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "disk": "dirty\n",
+      "tracked": "seed",
+      "index": "seed",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "silentDialogs": [],
+    "silentReport": {
+      "sequence": 527,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 185,
+      "exitCode": 0
+    },
+    "stagedBefore": {
+      "head": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "tree": "b7c043d8c02e204af44b2907917679dcb175bc88",
+      "message": "silent\n",
+      "parents": "a3dcea72cd99d3a3e45951e2445bbc1db585d6e9",
+      "disk": "later\n",
+      "tracked": "seed",
+      "index": "dirty",
+      "status": "MM tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "index",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "staged": {
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "disk": "later\n",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit"
+      ],
+      "errors": []
+    },
+    "stagedDialogs": [],
+    "stagedReport": {
+      "sequence": 572,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 194,
+      "exitCode": 0
+    },
+    "missingBefore": {
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "disk": "later\n",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "missing": {
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "disk": "later\n",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "missingDialogs": [
+      "git-empty-message-cancel"
+    ],
+    "missingReport": {
+      "sequence": 572,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 194,
+      "exitCode": 0
+    },
+    "blankBefore": {
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "disk": "later\n",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "   \n ",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "blank": {
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "disk": "later\n",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "   \n ",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    },
+    "blankDialogs": [],
+    "blankReport": {
+      "sequence": 572,
+      "repository": "left · R1",
+      "command": "commit",
+      "state": "成功",
+      "durationMs": 194,
+      "exitCode": 0
+    },
+    "peerAfter": {
+      "head": "78e3a33e245a5e6e7ff92c040f7086a01680c3d1",
+      "tree": "754c52808bb41129b79483283d64d0ccc200990d",
+      "message": "index\n",
+      "parents": "e78cc29b01216baeb699826f250aac1e1bffa372",
+      "disk": "later\n",
+      "tracked": "dirty",
+      "index": "dirty",
+      "status": " M tracked.txt\u0000?? new.txt\u0000",
+      "peerHead": "011678b6d600945e84ca1b1376e002837147234f",
+      "peerStatus": "M  tracked.txt\u0000",
+      "draft": "right draft",
+      "confirm": false,
+      "available": true,
+      "skip": true,
+      "lock": false,
+      "hooks": [],
+      "errors": []
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-empty",
+    "exe": "alula_app.exe",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 9800,
+    "platform": "windows",
+    "captured_at": "2026-12-22 17:57:04 UTC",
+    "samples": [
+      {
+        "t": 2.6e-06,
+        "total_private": 389120,
+        "total_working_set": 2002944,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0010989,
+        "total_private": 245202944,
+        "total_working_set": 164454400,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022948,
+        "total_private": 245202944,
+        "total_working_set": 164454400,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0034018,
+        "total_private": 245202944,
+        "total_working_set": 164454400,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0040593,
+        "total_private": 233549824,
+        "total_working_set": 164454400,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0054568,
+        "total_private": 233549824,
+        "total_working_set": 164454400,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0063993,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0071816,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 8.008534,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094416,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0103172,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0114938,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0122625,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0132584,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0143119,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0152875,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0161736,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0172488,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0183185,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0192215,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0203439,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0210574,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0221857,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 23.023243,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0240464,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0251628,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0264061,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0274381,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0282984,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0293364,
+        "total_private": 230379520,
+        "total_working_set": 164413440,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 9800,
+        "ppid": 9928,
+        "name": "alula_app.exe",
+        "working_set": 164413440,
+        "private": 230379520,
+        "peak_private": 247910400,
+        "pss": 230379520
+      }
+    ],
+    "summary": {
+      "peak_private": 245202944,
+      "stable_private": 230379520,
+      "final_private": 230379520,
+      "final_working_set": 164413440
+    }
+  }
+}
