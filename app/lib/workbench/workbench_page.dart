@@ -47535,9 +47535,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           // the default during a confirmation must not grant a new sign-off.
           bool shouldSignOff() => signOff || _currentExplorerSettings.configuration
               .forResource(localFileUri(git.root)).getValue('git.alwaysSignOff') == true;
+          // An unchecked setting leaves commit.gpgSign and the signer choice
+          // to Git. Never turn a failed signature into an unsigned retry.
+          bool shouldSignCommit() => _currentExplorerSettings.configuration
+              .forResource(localFileUri(git.root)).getValue('git.enableCommitSigning') == true;
           final addTrailer = shouldSignOff();
+          final signCommit = shouldSignCommit();
           bool live() => current() && _gitReady && _gitInputVisible(git.root) &&
-              addTrailer == shouldSignOff() &&
+              addTrailer == shouldSignOff() && signCommit == shouldSignCommit() &&
               _gitInputRevision == revision && _commitMessage.text == message &&
               !_commitMessage.value.composing.isValid;
           final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
@@ -47578,12 +47583,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           }
           if (!live()) return;
           dispatched = true;
+          if (_statusDetail == '更改已提交') setState(() => _statusDetail = '');
           final requireIdentity = settings.getValue('git.requireGitUserConfig') != false;
           if (useEditor) {
             await git.commitInEditor(
               current: live,
               requireUserConfig: requireIdentity,
               signOff: addTrailer,
+              signCommit: signCommit,
               verbose: settings.getValue('git.verboseCommit') == true,
               edit: (text) {
                 final session = GitCommitEditorSession(git.root, text);
@@ -47593,7 +47600,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             );
           } else {
             await git.commit(message, retryStamp: retryStamp, current: live,
-                requireUserConfig: requireIdentity, signOff: addTrailer);
+                requireUserConfig: requireIdentity, signOff: addTrailer, signCommit: signCommit);
           }
           if (!current()) return;
           if (!useEditor && _commitMessage.text == message && _gitInputRevision == revision) {
@@ -47634,7 +47641,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (snapshot != null) _acceptGitStatus(snapshot);
       final verified = snapshot != null && identical(snapshot, _gitSnapshot);
       final target = path == null ? '提交更改' : '${action.label} ${gitDisplayName(path)}';
-      setState(() => _gitError = _gitFailureText(error));
+      setState(() {
+        _gitError = _gitFailureText(error);
+        if (action == _GitWrite.commit && dispatched) {
+          _statusDetail = error is GitRunFailure && error.status == 'writeUnknown'
+              ? '请核对提交结果'
+              : '提交未完成';
+        }
+      });
       _notifyGitOperationFailure(git, target, error,
           retry: dispatched && verified && retryStamp == null ? action : null,
           path: path, signOff: signOff);

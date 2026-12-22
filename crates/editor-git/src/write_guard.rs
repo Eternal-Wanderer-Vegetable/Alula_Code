@@ -154,12 +154,22 @@ fn untracked_file<'a>(root: &Path, name: &'a str) -> Option<&'a Path> {
 }
 
 fn message_commit(args: &[String]) -> bool {
-    matches!(args, [op, flag, _] if op == "commit" && flag == "-m")
-        || matches!(args, [op, sign, flag, _]
-            if op == "commit" && sign == "--signoff" && flag == "-m")
+    let [op, flags @ .., message, _] = args else {
+        return false;
+    };
+    op == "commit"
+        && message == "-m"
+        && (flags.is_empty()
+            || flags == ["--signoff"]
+            || flags == ["-S"]
+            || flags == ["-S", "--signoff"])
 }
 
 pub(crate) fn editor_commit(args: &[String]) -> bool {
+    let args = match args {
+        [rest @ .., sign] if sign == "-S" => rest,
+        _ => args,
+    };
     let args = match args {
         [rest @ .., sign] if sign == "--signoff" => rest,
         _ => args,

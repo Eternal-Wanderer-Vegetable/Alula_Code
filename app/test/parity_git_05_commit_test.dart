@@ -33,11 +33,16 @@ void main() {
     await git.commit('another', requireUserConfig: false);
     await git.commit('尾注', signOff: true, requireUserConfig: true);
     await git.commit('尾注', signOff: true);
+    await git.commit('签名', signCommit: true);
+    await git.commit('签名和尾注',
+        requireUserConfig: true, signCommit: true, signOff: true);
     expect(calls, [
       ['-c', 'user.useConfigOnly=true', 'commit', '-m', '提交😀'],
       ['commit', '-m', 'another'],
       ['-c', 'user.useConfigOnly=true', 'commit', '--signoff', '-m', '尾注'],
       ['commit', '--signoff', '-m', '尾注'],
+      ['commit', '-S', '-m', '签名'],
+      ['-c', 'user.useConfigOnly=true', 'commit', '-S', '--signoff', '-m', '签名和尾注'],
     ]);
   });
 

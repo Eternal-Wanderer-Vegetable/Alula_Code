@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-22 更新）
 
+### P09 / feat-031 · 按 Git 配置对提交签名并处理取消（#644）
+
+- #643 的 [PR #743](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/743) 在 8e7dea19 首轮 19 项检查通过，合入 a7cfc07e，issue 已关闭。
+- #644 读取仓库作用域 git.enableCommitSigning，开启时请求 -S，关闭时保留仓库签名策略。提交页与 SCM 草稿均支持。签名失败和口令提示取消只显示脱敏诊断，失败后状态栏清除上次成功提示。
+- [Windows 双仓对照](docs/diagnostics/2026-12-22-p09/parity-git-05-signing.md)记录两端各 5 次 SSH 验签通过、2 次无签名提交。缺工具、缺密钥、模拟口令提示取消及 Alula 120 秒超时均保留 HEAD、输入和索引。超时后 5 个采样 PID 均退出。空窗稳态 221.0 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 307 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 559 个文件，3,472 通过、13 跳过。
+- 下一步核对 #644 合并与关闭状态，再从最新 main 处理 #645。阶段审查留给 #710。
+
 ### P09 / feat-031 · 正确添加 Signed-off-by 提交尾注（#643）
 
 - #642 的 [PR #742](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/742) 在 f3d5638d 首轮 19 项检查通过，合入 4c58fec2，issue 已关闭。
