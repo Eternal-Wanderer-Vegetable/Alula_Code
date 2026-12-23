@@ -1,0 +1,981 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaBase": "d4d4d7b9e344642ae2f387c41e3b3c4088e38756",
+  "reference": {
+    "version": "1.145.0",
+    "git": [
+      "main"
+    ],
+    "refs": {
+      "base": "b32cbbf67313cd83d110ba80b32dd189f9c0d7bb",
+      "head": "c99f6359102741a66145fe23973c47a2167eaad7"
+    },
+    "groups": {
+      "working": [
+        {
+          "name": "both.txt",
+          "left": {
+            "scheme": "git",
+            "path": "both.txt",
+            "ref": "~"
+          },
+          "right": {
+            "scheme": "file",
+            "path": "both.txt",
+            "ref": null
+          }
+        },
+        {
+          "name": "raw.bin",
+          "left": {
+            "scheme": "git",
+            "path": "raw.bin",
+            "ref": "~"
+          },
+          "right": {
+            "scheme": "file",
+            "path": "raw.bin",
+            "ref": null
+          }
+        },
+        {
+          "name": "zap.txt",
+          "left": {
+            "scheme": "git",
+            "path": "zap.txt",
+            "ref": "HEAD"
+          },
+          "right": null
+        }
+      ],
+      "staged": [
+        {
+          "name": "both.txt",
+          "left": {
+            "scheme": "git",
+            "path": "both.txt",
+            "ref": "HEAD"
+          },
+          "right": {
+            "scheme": "git",
+            "path": "both.txt",
+            "ref": ""
+          }
+        },
+        {
+          "name": "gone.txt",
+          "left": {
+            "scheme": "git",
+            "path": "gone.txt",
+            "ref": "HEAD"
+          },
+          "right": null
+        },
+        {
+          "name": "中文 😀.txt",
+          "left": {
+            "scheme": "git",
+            "path": "history.txt",
+            "ref": "HEAD"
+          },
+          "right": {
+            "scheme": "git",
+            "path": "中文 😀.txt",
+            "ref": ""
+          }
+        }
+      ],
+      "untracked": [
+        {
+          "name": "a.txt",
+          "left": null,
+          "right": {
+            "scheme": "file",
+            "path": "a.txt",
+            "ref": null
+          }
+        },
+        {
+          "name": "new.txt",
+          "left": null,
+          "right": {
+            "scheme": "file",
+            "path": "new.txt",
+            "ref": null
+          }
+        }
+      ]
+    },
+    "start": [
+      {
+        "title": "both.txt",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      }
+    ],
+    "commit": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "c99f635 - ordinary (3 files)",
+        "active": true,
+        "preview": true,
+        "dirty": false
+      }
+    ],
+    "staged": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Staged Changes (3 files)",
+        "active": true,
+        "preview": true,
+        "dirty": false
+      }
+    ],
+    "untracked": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Untracked Changes (2 files)",
+        "active": true,
+        "preview": true,
+        "dirty": false
+      }
+    ],
+    "working": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Changes (3 files)",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      }
+    ],
+    "collapse": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Changes (3 files)",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      }
+    ],
+    "expand": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Changes (3 files)",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      }
+    ],
+    "next": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Changes (3 files)",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      }
+    ],
+    "previous": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Changes (3 files)",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      }
+    ],
+    "changed": [
+      {
+        "title": "both.txt",
+        "active": false,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "Git: Changes (2 files)",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      }
+    ],
+    "all": [
+      {
+        "title": "both.txt",
+        "active": true,
+        "preview": false,
+        "dirty": true
+      },
+      {
+        "title": "new.txt",
+        "active": false,
+        "preview": false,
+        "dirty": false
+      },
+      {
+        "title": "a.txt",
+        "active": false,
+        "preview": false,
+        "dirty": false
+      },
+      {
+        "title": "raw.bin",
+        "active": false,
+        "preview": false,
+        "dirty": false
+      }
+    ]
+  },
+  "views": {
+    "start": {
+      "editor": "both.txt\nboth.txt\n1\n2\ndirty",
+      "notices": []
+    },
+    "commit": {
+      "editor": "both.txt\nc99f635 - ordinary (3 files)\nboth.txt\n1\n2\ninitial\n1\n2\ninitial\nhead\nhistory.txt\nR\nold.txt\n1\n2\nrename\n1\n2\nrename\nremove.txt\nD\n1\n2\nremoved\n1\nremoved",
+      "notices": []
+    },
+    "staged": {
+      "editor": "both.txt\nGit: Staged Changes (3 files)\nboth.txt\n1\n2\nhead\n1\n2\nhead\nindex\ngone.txt\nD\n1\n2\ngone\n1\ngone\n中文 😀.txt\nR\nhistory.txt\n1\n2\nrename\n1\n2\nrename",
+      "notices": []
+    },
+    "untracked": {
+      "editor": "both.txt\nGit: Untracked Changes (2 files)\na.txt\nA\n1\n1\n2\nfirst\nnew.txt\nA\n1\n1\n2\nadded",
+      "notices": []
+    },
+    "working": {
+      "editor": "both.txt\nGit: Changes (3 files)\nraw.bin\n1\n␁\n1\n␁\nzap.txt\nD\n1\n2\nzap\n1\nzap\nboth.txt\n1\n2\nindex\n1\n2\nindex\ndirty",
+      "notices": []
+    },
+    "collapse": {
+      "editor": "both.txt\nGit: Changes (3 files)\nraw.bin\nzap.txt\nD\nboth.txt",
+      "notices": []
+    },
+    "expand": {
+      "editor": "both.txt\nGit: Changes (3 files)\nraw.bin\n1\n␁\n1\n␁\nzap.txt\nD\n1\n2\nzap\n1\nzap\nboth.txt\n1\n2\nindex\n1\n2\nindex\ndirty",
+      "notices": []
+    },
+    "next": {
+      "editor": "both.txt\nGit: Changes (3 files)\nraw.bin\n1\n␁\n1\n␁\nzap.txt\nD\n1\n2\nzap\n1\nzap\nboth.txt\n1\n2\nindex\n1\n2\nindex\ndirty",
+      "notices": []
+    },
+    "previous": {
+      "editor": "both.txt\nGit: Changes (3 files)\nraw.bin\n1\n␁\n1\n␁\nzap.txt\nD\n1\n2\nzap\n1\nzap\nboth.txt\n1\n2\nindex\n1\n2\nindex\ndirty",
+      "notices": []
+    },
+    "changed": {
+      "editor": "both.txt\nGit: Changes (2 files)\nraw.bin\n1\n␁\n1\n␁\nboth.txt\n1\n2\nindex\n1\n2\nindex\ndirty",
+      "notices": []
+    },
+    "all": {
+      "editor": "both.txt\nnew.txt\na.txt\nraw.bin\nboth.txt\n1\n2\ndirty",
+      "notices": []
+    }
+  },
+  "alula": {
+    "start": {
+      "files": [],
+      "selected": null,
+      "folded": null,
+      "tabs": null,
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "commit": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "initial\n",
+          "right": "head\n",
+          "leftLabel": "b32cbbf67313cd83d110ba80b32dd189f9c0d7bb",
+          "rightLabel": "c99f6359102741a66145fe23973c47a2167eaad7",
+          "dirty": false,
+          "editable": false
+        },
+        {
+          "name": "history.txt",
+          "previous": "old.txt",
+          "kind": "R",
+          "left": "rename\n",
+          "right": "rename\n",
+          "leftLabel": "b32cbbf67313cd83d110ba80b32dd189f9c0d7bb",
+          "rightLabel": "c99f6359102741a66145fe23973c47a2167eaad7",
+          "dirty": false,
+          "editable": false
+        },
+        {
+          "name": "remove.txt",
+          "previous": null,
+          "kind": "D",
+          "left": "removed\n",
+          "right": null,
+          "leftLabel": "b32cbbf67313cd83d110ba80b32dd189f9c0d7bb",
+          "rightLabel": null,
+          "dirty": false,
+          "editable": false
+        }
+      ],
+      "selected": "both.txt",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "staged": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "head\n",
+          "right": "index\n",
+          "leftLabel": "HEAD",
+          "rightLabel": "索引",
+          "dirty": false,
+          "editable": false
+        },
+        {
+          "name": "gone.txt",
+          "previous": null,
+          "kind": "D",
+          "left": "gone\n",
+          "right": null,
+          "leftLabel": "HEAD",
+          "rightLabel": null,
+          "dirty": false,
+          "editable": false
+        },
+        {
+          "name": "中文 😀.txt",
+          "previous": "history.txt",
+          "kind": "R",
+          "left": "rename\n",
+          "right": "rename\n",
+          "leftLabel": "HEAD",
+          "rightLabel": "索引",
+          "dirty": false,
+          "editable": false
+        }
+      ],
+      "selected": "both.txt",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "untracked": {
+      "files": [
+        {
+          "name": "a.txt",
+          "previous": null,
+          "kind": "A",
+          "left": null,
+          "right": "first\n",
+          "leftLabel": null,
+          "rightLabel": "工作区",
+          "dirty": false,
+          "editable": true
+        },
+        {
+          "name": "new.txt",
+          "previous": null,
+          "kind": "A",
+          "left": null,
+          "right": "added\r\n",
+          "leftLabel": null,
+          "rightLabel": "工作区",
+          "dirty": false,
+          "editable": true
+        }
+      ],
+      "selected": "a.txt",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged",
+        "untracked"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "working": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "index\n",
+          "right": "dirty\n",
+          "leftLabel": "索引",
+          "rightLabel": "工作区（未保存）",
+          "dirty": true,
+          "editable": true
+        },
+        {
+          "name": "raw.bin",
+          "error": "二进制文件，无法显示文本差异。"
+        },
+        {
+          "name": "zap.txt",
+          "previous": null,
+          "kind": "D",
+          "left": "zap\n",
+          "right": null,
+          "leftLabel": "HEAD",
+          "rightLabel": null,
+          "dirty": false,
+          "editable": false
+        }
+      ],
+      "selected": "both.txt",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged",
+        "untracked",
+        "workingTree"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "collapse": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "index\n",
+          "right": "dirty\n",
+          "leftLabel": "索引",
+          "rightLabel": "工作区（未保存）",
+          "dirty": true,
+          "editable": true
+        },
+        {
+          "name": "raw.bin",
+          "error": "二进制文件，无法显示文本差异。"
+        },
+        {
+          "name": "zap.txt",
+          "previous": null,
+          "kind": "D",
+          "left": "zap\n",
+          "right": null,
+          "leftLabel": "HEAD",
+          "rightLabel": null,
+          "dirty": false,
+          "editable": false
+        }
+      ],
+      "selected": "both.txt",
+      "folded": [
+        "both.txt",
+        "raw.bin",
+        "zap.txt"
+      ],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged",
+        "untracked",
+        "workingTree"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "expand": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "index\n",
+          "right": "dirty\n",
+          "leftLabel": "索引",
+          "rightLabel": "工作区（未保存）",
+          "dirty": true,
+          "editable": true
+        },
+        {
+          "name": "raw.bin",
+          "error": "二进制文件，无法显示文本差异。"
+        },
+        {
+          "name": "zap.txt",
+          "previous": null,
+          "kind": "D",
+          "left": "zap\n",
+          "right": null,
+          "leftLabel": "HEAD",
+          "rightLabel": null,
+          "dirty": false,
+          "editable": false
+        }
+      ],
+      "selected": "both.txt",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged",
+        "untracked",
+        "workingTree"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "next": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "index\n",
+          "right": "dirty\n",
+          "leftLabel": "索引",
+          "rightLabel": "工作区（未保存）",
+          "dirty": true,
+          "editable": true
+        },
+        {
+          "name": "raw.bin",
+          "error": "二进制文件，无法显示文本差异。"
+        },
+        {
+          "name": "zap.txt",
+          "previous": null,
+          "kind": "D",
+          "left": "zap\n",
+          "right": null,
+          "leftLabel": "HEAD",
+          "rightLabel": null,
+          "dirty": false,
+          "editable": false
+        }
+      ],
+      "selected": "raw.bin",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged",
+        "untracked",
+        "workingTree"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "previous": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "index\n",
+          "right": "dirty\n",
+          "leftLabel": "索引",
+          "rightLabel": "工作区（未保存）",
+          "dirty": true,
+          "editable": true
+        },
+        {
+          "name": "raw.bin",
+          "error": "二进制文件，无法显示文本差异。"
+        },
+        {
+          "name": "zap.txt",
+          "previous": null,
+          "kind": "D",
+          "left": "zap\n",
+          "right": null,
+          "leftLabel": "HEAD",
+          "rightLabel": null,
+          "dirty": false,
+          "editable": false
+        }
+      ],
+      "selected": "both.txt",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged",
+        "untracked",
+        "workingTree"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "changed": {
+      "files": [
+        {
+          "name": "both.txt",
+          "previous": null,
+          "kind": "M",
+          "left": "index\n",
+          "right": "dirty\n",
+          "leftLabel": "索引",
+          "rightLabel": "工作区（未保存）",
+          "dirty": true,
+          "editable": true
+        },
+        {
+          "name": "raw.bin",
+          "error": "二进制文件，无法显示文本差异。"
+        }
+      ],
+      "selected": "both.txt",
+      "folded": [],
+      "tabs": [
+        "commit-c99f6359102741a66145fe23973c47a2167eaad7",
+        "staged",
+        "untracked",
+        "workingTree"
+      ],
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名"
+      ]
+    },
+    "all": {
+      "files": [],
+      "selected": null,
+      "folded": null,
+      "tabs": null,
+      "document": "dirty\n",
+      "dirty": true,
+      "labels": [
+        "both.txt •",
+        "未命名",
+        "a.txt",
+        "new.txt"
+      ]
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-multidiff",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 19212,
+    "platform": "windows",
+    "captured_at": "2026-12-23 06:23:46 UTC",
+    "samples": [
+      {
+        "t": 3.2e-06,
+        "total_private": 3026944,
+        "total_working_set": 10121216,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0013423,
+        "total_private": 243617792,
+        "total_working_set": 160661504,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022772,
+        "total_private": 248496128,
+        "total_working_set": 165953536,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0031162,
+        "total_private": 248496128,
+        "total_working_set": 165953536,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044597,
+        "total_private": 240308224,
+        "total_working_set": 165953536,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0051644,
+        "total_private": 238149632,
+        "total_working_set": 165953536,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0064642,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0072082,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0082736,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 9.009444,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0103627,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0112194,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0122055,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0135425,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0144681,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0151559,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0166659,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0174946,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0183699,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0193431,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0201642,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0215077,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223982,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0232338,
+        "total_private": 234975232,
+        "total_working_set": 165912576,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0243023,
+        "total_private": 234975232,
+        "total_working_set": 165924864,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0254007,
+        "total_private": 234975232,
+        "total_working_set": 165924864,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0263841,
+        "total_private": 234975232,
+        "total_working_set": 165924864,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0276871,
+        "total_private": 234975232,
+        "total_working_set": 165924864,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0283883,
+        "total_private": 234975232,
+        "total_working_set": 165924864,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0294353,
+        "total_private": 234975232,
+        "total_working_set": 165933056,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 19212,
+        "ppid": 25336,
+        "name": "alula_app.exe",
+        "working_set": 165920768,
+        "private": 234934272,
+        "peak_private": 250163200,
+        "pss": 234934272
+      }
+    ],
+    "summary": {
+      "peak_private": 248496128,
+      "stable_private": 234975232,
+      "final_private": 234975232,
+      "final_working_set": 165933056
+    }
+  },
+  "before": {
+    "head": "c99f6359102741a66145fe23973c47a2167eaad7",
+    "tree": "e90ab3f7f9818c87cd63082de8ecf011f16a0f63",
+    "status": [
+      "MM both.txt",
+      "D  gone.txt",
+      " M raw.bin",
+      " D zap.txt",
+      "R  history.txt -> \"\\344\\270\\255\\346\\226\\207 \\360\\237\\230\\200.txt\"",
+      "?? a.txt",
+      "?? new.txt"
+    ],
+    "refs": [
+      "refs/heads/main c99f6359102741a66145fe23973c47a2167eaad7"
+    ],
+    "tracked": "E4AFA146B6CAC84107134C69A12C93B983D4A09D5F628F325D11AA7347A8E895",
+    "shared": "30D89DCED19543AF26A3C246F8B9004C8248333DE6346D082F6D3E0123AF1C38"
+  },
+  "after": {
+    "head": "c99f6359102741a66145fe23973c47a2167eaad7",
+    "tree": "e90ab3f7f9818c87cd63082de8ecf011f16a0f63",
+    "status": [
+      "MM both.txt",
+      "D  gone.txt",
+      " M raw.bin",
+      " D zap.txt",
+      "R  history.txt -> \"\\344\\270\\255\\346\\226\\207 \\360\\237\\230\\200.txt\"",
+      "?? a.txt",
+      "?? new.txt"
+    ],
+    "refs": [
+      "refs/heads/main c99f6359102741a66145fe23973c47a2167eaad7"
+    ],
+    "tracked": "E4AFA146B6CAC84107134C69A12C93B983D4A09D5F628F325D11AA7347A8E895",
+    "shared": "30D89DCED19543AF26A3C246F8B9004C8248333DE6346D082F6D3E0123AF1C38"
+  }
+}
