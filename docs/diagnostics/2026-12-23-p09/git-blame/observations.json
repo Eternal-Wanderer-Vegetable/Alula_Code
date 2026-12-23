@@ -1,0 +1,980 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaBase": "2d3a9c35a0de3728eac1062aeb1541d0c8cc5e64",
+  "reference": {
+    "version": "1.145.0",
+    "git": [
+      "main"
+    ],
+    "refs": {
+      "base": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+      "head": "886bbe0ced1c4240c45330e5ffcee62af82fa709"
+    },
+    "calls": [
+      {
+        "name": "中文 😀.txt",
+        "ref": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "ignore": false,
+        "data": [
+          {
+            "hash": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+            "authorName": "Bob",
+            "authorEmail": "bob@example.invalid",
+            "authorDate": 1767323045000,
+            "subject": "renamed",
+            "ranges": [
+              {
+                "startLineNumber": 2,
+                "endLineNumber": 3
+              }
+            ]
+          },
+          {
+            "hash": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+            "authorName": "Alice",
+            "authorEmail": "alice@example.invalid",
+            "authorDate": 1767323045000,
+            "subject": "base",
+            "ranges": [
+              {
+                "startLineNumber": 1,
+                "endLineNumber": 1
+              },
+              {
+                "startLineNumber": 4,
+                "endLineNumber": 7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "中文 😀.txt",
+        "ref": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "ignore": true,
+        "data": [
+          {
+            "hash": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+            "authorName": "Bob",
+            "authorEmail": "bob@example.invalid",
+            "authorDate": 1767323045000,
+            "subject": "renamed",
+            "ranges": [
+              {
+                "startLineNumber": 3,
+                "endLineNumber": 3
+              }
+            ]
+          },
+          {
+            "hash": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+            "authorName": "Alice",
+            "authorEmail": "alice@example.invalid",
+            "authorDate": 1767323045000,
+            "subject": "base",
+            "ranges": [
+              {
+                "startLineNumber": 1,
+                "endLineNumber": 2
+              },
+              {
+                "startLineNumber": 4,
+                "endLineNumber": 7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "中文 😀.txt",
+        "ref": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "ignore": false,
+        "data": [
+          {
+            "hash": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+            "authorName": "Bob",
+            "authorEmail": "bob@example.invalid",
+            "authorDate": 1767323045000,
+            "subject": "renamed",
+            "ranges": [
+              {
+                "startLineNumber": 2,
+                "endLineNumber": 3
+              }
+            ]
+          },
+          {
+            "hash": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+            "authorName": "Alice",
+            "authorEmail": "alice@example.invalid",
+            "authorDate": 1767323045000,
+            "subject": "base",
+            "ranges": [
+              {
+                "startLineNumber": 1,
+                "endLineNumber": 1
+              },
+              {
+                "startLineNumber": 4,
+                "endLineNumber": 7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "second.txt",
+        "ref": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "ignore": false,
+        "data": [
+          {
+            "hash": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+            "authorName": "Alice",
+            "authorEmail": "alice@example.invalid",
+            "authorDate": 1767323045000,
+            "subject": "base",
+            "ranges": [
+              {
+                "startLineNumber": 1,
+                "endLineNumber": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "disabled": {
+      "reads": 0,
+      "line": 2,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": false
+    },
+    "normal": {
+      "reads": 1,
+      "line": 2,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": false
+    },
+    "ignored": {
+      "reads": 2,
+      "line": 2,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": false
+    },
+    "row1": {
+      "reads": 3,
+      "line": 1,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row2": {
+      "reads": 3,
+      "line": 2,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row3": {
+      "reads": 3,
+      "line": 3,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row4": {
+      "reads": 3,
+      "line": 4,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row5": {
+      "reads": 3,
+      "line": 5,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row6": {
+      "reads": 3,
+      "line": 6,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row7": {
+      "reads": 3,
+      "line": 7,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row8": {
+      "reads": 3,
+      "line": 8,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "row9": {
+      "reads": 3,
+      "line": 9,
+      "name": "中文 😀.txt",
+      "text": "first\r\nwhite    space\r\ninserted\r\nthird changed\r\nstaged\r\nworking\r\n👩‍💻 é\r\ntail\r\n",
+      "dirty": true
+    },
+    "switch": {
+      "reads": 3,
+      "line": 1,
+      "name": "second.txt",
+      "text": "other\r\n",
+      "dirty": false
+    },
+    "untracked": {
+      "reads": 4,
+      "line": 1,
+      "name": "new.txt",
+      "text": "untracked\r\n",
+      "dirty": false
+    },
+    "old": [
+      {
+        "hash": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+        "authorName": "Alice",
+        "authorEmail": "alice@example.invalid",
+        "authorDate": 1767323045000,
+        "subject": "base",
+        "ranges": [
+          {
+            "startLineNumber": 1,
+            "endLineNumber": 7
+          }
+        ]
+      }
+    ],
+    "raw": [
+      {
+        "hash": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+        "authorName": "Alice",
+        "authorEmail": "alice@example.invalid",
+        "authorDate": 1767323045000,
+        "subject": "base",
+        "ranges": [
+          {
+            "startLineNumber": 1,
+            "endLineNumber": 1
+          }
+        ]
+      }
+    ],
+    "missing": null
+  },
+  "statusBar": {
+    "disabled": "Ln 2, Col 2",
+    "normal": "886bbe0 Bob renamed",
+    "ignored": "9f02ead Alice base",
+    "row1": "9f02ead Alice base",
+    "row2": "886bbe0 Bob renamed",
+    "row3": "Not Committed Yet",
+    "row4": "886bbe0 Bob renamed",
+    "row5": "Not Committed Yet (Staged)",
+    "row6": "Not Committed Yet",
+    "row7": "9f02ead Alice base",
+    "row8": "9f02ead Alice base",
+    "row9": "Ln 9, Col 1",
+    "switch": "9f02ead Alice base",
+    "untracked": "Ln 1, Col 2"
+  },
+  "alula": {
+    "normal": {
+      "samples": {
+        "disabled": {
+          "cached": false,
+          "reading": false,
+          "version": null,
+          "path": null,
+          "dirty": false,
+          "text": "first\nwhite    space\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": []
+        },
+        "loaded": {
+          "cached": true,
+          "reading": false,
+          "version": 1,
+          "path": "中文 😀.txt",
+          "dirty": false,
+          "text": "first\nwhite    space\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": [
+            {
+              "line": 1,
+              "origin": "before.txt",
+              "source": 1,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 2,
+              "origin": "中文 😀.txt",
+              "source": 2,
+              "author": "Bob",
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "staged": false
+            },
+            {
+              "line": 3,
+              "origin": "中文 😀.txt",
+              "source": 3,
+              "author": "Bob",
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "staged": false
+            },
+            {
+              "line": 4,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": true
+            },
+            {
+              "line": 5,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": false
+            },
+            {
+              "line": 6,
+              "origin": "before.txt",
+              "source": 6,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 7,
+              "origin": "before.txt",
+              "source": 7,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            }
+          ]
+        },
+        "live": {
+          "cached": true,
+          "reading": false,
+          "version": 2,
+          "path": "中文 😀.txt",
+          "dirty": true,
+          "text": "first\nwhite    space\ninserted\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": [
+            {
+              "line": 1,
+              "origin": "before.txt",
+              "source": 1,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 2,
+              "origin": "中文 😀.txt",
+              "source": 2,
+              "author": "Bob",
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "staged": false
+            },
+            {
+              "line": 3,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": false
+            },
+            {
+              "line": 4,
+              "origin": "中文 😀.txt",
+              "source": 3,
+              "author": "Bob",
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "staged": false
+            },
+            {
+              "line": 5,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": true
+            },
+            {
+              "line": 6,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": false
+            },
+            {
+              "line": 7,
+              "origin": "before.txt",
+              "source": 6,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 8,
+              "origin": "before.txt",
+              "source": 7,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            }
+          ]
+        },
+        "active": {
+          "size": [
+            1266,
+            683
+          ],
+          "rows": [
+            {
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "subject": "renamed",
+              "x": 52.0,
+              "y": 370.7,
+              "width": 22.0,
+              "height": 22.0,
+              "column": 0,
+              "color": 4284065017,
+              "current": true,
+              "in": [],
+              "out": [
+                "9f02eada236825d885dfe07fce56cb2cafca6c30"
+              ]
+            },
+            {
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "refs": [],
+              "subject": "base",
+              "x": 52.0,
+              "y": 392.7,
+              "width": 22.0,
+              "height": 22.0,
+              "column": 0,
+              "color": 4284065017,
+              "current": false,
+              "in": [
+                "9f02eada236825d885dfe07fce56cb2cafca6c30"
+              ],
+              "out": []
+            }
+          ],
+          "focused": [],
+          "selected": [
+            "源代码管理, 3 项待处理的更改"
+          ],
+          "hover": []
+        },
+        "released": {
+          "cached": false,
+          "reading": false,
+          "version": null,
+          "path": null,
+          "dirty": true,
+          "text": "first\nwhite    space\ninserted\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": []
+        },
+        "new.txt": "GitError",
+        "raw.bin": "FormatException",
+        "emptyHead": null,
+        "currentHead": "886bbe0ced1c4240c45330e5ffcee62af82fa709"
+      },
+      "before": {
+        "head": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "tree": "d08259a6348a97e3439bd56c936350ef04873292",
+        "status": [
+          "MM \"\\344\\270\\255\\346\\226\\207 \\360\\237\\230\\200.txt\"",
+          "?? new.txt"
+        ],
+        "refs": [
+          "refs/heads/main 886bbe0ced1c4240c45330e5ffcee62af82fa709"
+        ],
+        "tracked": "113B4D5F07D79DFCF498DD0784AC9AA964D566E2FA9C2C01B34820DE6CB71DD7",
+        "shared": "FB4C67742B65D2302EB9C74ED49B5D09B856AA7E92150B09CBDA7D86346709BE"
+      },
+      "after": {
+        "head": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "tree": "d08259a6348a97e3439bd56c936350ef04873292",
+        "status": [
+          "MM \"\\344\\270\\255\\346\\226\\207 \\360\\237\\230\\200.txt\"",
+          "?? new.txt"
+        ],
+        "refs": [
+          "refs/heads/main 886bbe0ced1c4240c45330e5ffcee62af82fa709"
+        ],
+        "tracked": "113B4D5F07D79DFCF498DD0784AC9AA964D566E2FA9C2C01B34820DE6CB71DD7",
+        "shared": "FB4C67742B65D2302EB9C74ED49B5D09B856AA7E92150B09CBDA7D86346709BE"
+      }
+    },
+    "ignored": {
+      "samples": {
+        "disabled": {
+          "cached": false,
+          "reading": false,
+          "version": null,
+          "path": null,
+          "dirty": false,
+          "text": "first\nwhite    space\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": []
+        },
+        "loaded": {
+          "cached": true,
+          "reading": false,
+          "version": 1,
+          "path": "中文 😀.txt",
+          "dirty": false,
+          "text": "first\nwhite    space\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": [
+            {
+              "line": 1,
+              "origin": "before.txt",
+              "source": 1,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 2,
+              "origin": "before.txt",
+              "source": 2,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 3,
+              "origin": "中文 😀.txt",
+              "source": 3,
+              "author": "Bob",
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "staged": false
+            },
+            {
+              "line": 4,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": true
+            },
+            {
+              "line": 5,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": false
+            },
+            {
+              "line": 6,
+              "origin": "before.txt",
+              "source": 6,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 7,
+              "origin": "before.txt",
+              "source": 7,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            }
+          ]
+        },
+        "live": {
+          "cached": true,
+          "reading": false,
+          "version": 2,
+          "path": "中文 😀.txt",
+          "dirty": true,
+          "text": "first\nwhite    space\ninserted\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": [
+            {
+              "line": 1,
+              "origin": "before.txt",
+              "source": 1,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 2,
+              "origin": "before.txt",
+              "source": 2,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 3,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": false
+            },
+            {
+              "line": 4,
+              "origin": "中文 😀.txt",
+              "source": 3,
+              "author": "Bob",
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "staged": false
+            },
+            {
+              "line": 5,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": true
+            },
+            {
+              "line": 6,
+              "origin": null,
+              "source": null,
+              "author": null,
+              "id": null,
+              "staged": false
+            },
+            {
+              "line": 7,
+              "origin": "before.txt",
+              "source": 6,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            },
+            {
+              "line": 8,
+              "origin": "before.txt",
+              "source": 7,
+              "author": "Alice",
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "staged": false
+            }
+          ]
+        },
+        "active": {
+          "size": [
+            1266,
+            683
+          ],
+          "rows": [
+            {
+              "id": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+              "refs": [
+                "refs/heads/main"
+              ],
+              "subject": "renamed",
+              "x": 52.0,
+              "y": 370.7,
+              "width": 22.0,
+              "height": 22.0,
+              "column": 0,
+              "color": 4284065017,
+              "current": true,
+              "in": [],
+              "out": [
+                "9f02eada236825d885dfe07fce56cb2cafca6c30"
+              ]
+            },
+            {
+              "id": "9f02eada236825d885dfe07fce56cb2cafca6c30",
+              "refs": [],
+              "subject": "base",
+              "x": 52.0,
+              "y": 392.7,
+              "width": 22.0,
+              "height": 22.0,
+              "column": 0,
+              "color": 4284065017,
+              "current": false,
+              "in": [
+                "9f02eada236825d885dfe07fce56cb2cafca6c30"
+              ],
+              "out": []
+            }
+          ],
+          "focused": [],
+          "selected": [
+            "源代码管理, 3 项待处理的更改"
+          ],
+          "hover": []
+        },
+        "released": {
+          "cached": false,
+          "reading": false,
+          "version": null,
+          "path": null,
+          "dirty": true,
+          "text": "first\nwhite    space\ninserted\nthird changed\nstaged\nworking\n👩‍💻 é\ntail\n",
+          "lines": []
+        },
+        "new.txt": "GitError",
+        "raw.bin": "FormatException",
+        "emptyHead": null,
+        "currentHead": "886bbe0ced1c4240c45330e5ffcee62af82fa709"
+      },
+      "before": {
+        "head": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "tree": "d08259a6348a97e3439bd56c936350ef04873292",
+        "status": [
+          "MM \"\\344\\270\\255\\346\\226\\207 \\360\\237\\230\\200.txt\"",
+          "?? new.txt"
+        ],
+        "refs": [
+          "refs/heads/main 886bbe0ced1c4240c45330e5ffcee62af82fa709"
+        ],
+        "tracked": "113B4D5F07D79DFCF498DD0784AC9AA964D566E2FA9C2C01B34820DE6CB71DD7",
+        "shared": "FB4C67742B65D2302EB9C74ED49B5D09B856AA7E92150B09CBDA7D86346709BE"
+      },
+      "after": {
+        "head": "886bbe0ced1c4240c45330e5ffcee62af82fa709",
+        "tree": "d08259a6348a97e3439bd56c936350ef04873292",
+        "status": [
+          "MM \"\\344\\270\\255\\346\\226\\207 \\360\\237\\230\\200.txt\"",
+          "?? new.txt"
+        ],
+        "refs": [
+          "refs/heads/main 886bbe0ced1c4240c45330e5ffcee62af82fa709"
+        ],
+        "tracked": "113B4D5F07D79DFCF498DD0784AC9AA964D566E2FA9C2C01B34820DE6CB71DD7",
+        "shared": "FB4C67742B65D2302EB9C74ED49B5D09B856AA7E92150B09CBDA7D86346709BE"
+      }
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-blame",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 2432,
+    "platform": "windows",
+    "captured_at": "2026-12-23 08:57:32 UTC",
+    "samples": [
+      {
+        "t": 3.5e-06,
+        "total_private": 3067904,
+        "total_working_set": 10473472,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0019409,
+        "total_private": 235618304,
+        "total_working_set": 153169920,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0024628,
+        "total_private": 241975296,
+        "total_working_set": 161816576,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0035121,
+        "total_private": 242700288,
+        "total_working_set": 162471936,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0041293,
+        "total_private": 232226816,
+        "total_working_set": 162471936,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0057209,
+        "total_private": 231194624,
+        "total_working_set": 162471936,
+        "n_processes": 1
+      },
+      {
+        "t": 6.0064347,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0077345,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0086247,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0094744,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0110676,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0121646,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0134693,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0147936,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 14.015275,
+        "total_private": 228016128,
+        "total_working_set": 162435072,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0189208,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0193431,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0204931,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0210656,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0221465,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0232649,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0242054,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 22.025652,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0264972,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0271567,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0284384,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0294973,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0303684,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 28.031247,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0322602,
+        "total_private": 228016128,
+        "total_working_set": 162447360,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 2432,
+        "ppid": 14672,
+        "name": "alula_app.exe",
+        "working_set": 162447360,
+        "private": 228016128,
+        "peak_private": 245547008,
+        "pss": 228016128
+      }
+    ],
+    "summary": {
+      "peak_private": 242700288,
+      "stable_private": 228016128,
+      "final_private": 228016128,
+      "final_working_set": 162447360
+    }
+  }
+}

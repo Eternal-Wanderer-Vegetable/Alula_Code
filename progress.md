@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 按活动文件版本读取逐行 Blame（#655）
+
+- #654 的 [PR #754](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/754) 在 44369886 首轮 19 项通过，合入 2d3a9c35，issue 已关闭。
+- #655 新增受监督的只读 Git 查询和工作台按需订阅。按仓库、提交、路径、状态快照和空白选项保留一份基线，用当前文档区分工作区、已暂存和已提交行。换文件或撤销订阅时取消读取。
+- [Windows 对照](docs/diagnostics/2026-12-23-p09/parity-git-08-blame.md)验证两名作者、改名、忽略空白、未保存插行和末行边界。撤销订阅后模拟长查询及其子进程从 2 个降为 0。常规 Release 空窗稳态 217.5 MiB。二进制不提供文本归属，未验收跨平台原生交互和视觉等价。
+- 启动时 Emmet SVG 用例首次失败，单测和完整基线复跑通过。editor-git 24 项、Flutter 定向 4 项通过。最终 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 310 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 570 个文件，3,507 通过、13 跳过。
+- 下一步核对 #655 合并与关闭状态，再基于最新 main 处理 #656。阶段审查留给 #710。
+
 ### P09 / feat-031 · 提交与 SCM 资源组的 Multi Diff（#654）
 
 - #653 的 [PR #753](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/753) 在 91117243 首轮 19 项通过，合入 d4d4d7b9，issue 已关闭。

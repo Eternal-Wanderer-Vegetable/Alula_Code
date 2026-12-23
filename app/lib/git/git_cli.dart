@@ -18,6 +18,7 @@ import 'git_graph_filters.dart';
 import 'git_installation.dart';
 import 'git_output.dart';
 
+part 'git_blame_reader.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
 part 'git_graph_history.dart';
