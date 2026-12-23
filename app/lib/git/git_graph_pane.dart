@@ -5,9 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../workbench/product_icon_theme.dart';
+import '../workbench/quick_input.dart';
 import '../workbench/workbench_colors.dart';
 import 'git_cli.dart';
+import 'git_graph_filters.dart';
 import 'git_graph_layout.dart';
+
+String _short(String name) => name.split('/').skip(2).join('/');
 
 /// The active repository owns one graph. Changes and graph share the SCM
 /// pane, but keyboard selection and scroll position belong to each view.
@@ -19,15 +23,24 @@ class GitGraphPane extends StatefulWidget {
       required this.branch,
       required this.colors,
       required this.changes,
+      this.filters,
+      this.tracking,
+      this.onFilterChanged,
       this.pageSize = 50,
       this.pageOnScroll = true,
+      this.showIncoming = true,
+      this.showOutgoing = true,
       this.allBadges = false});
   final GitCli repository;
+  final GitGraphFilters? filters;
+  final GitBranchStatus? tracking;
+  final VoidCallback? onFilterChanged;
   final String? head;
   final String branch;
   final Map<String, int?> colors;
   final int pageSize;
   final bool pageOnScroll;
+  final bool showIncoming, showOutgoing;
   final bool allBadges;
   final Widget changes;
 
@@ -37,6 +50,11 @@ class GitGraphPane extends StatefulWidget {
 
 class GitGraphPaneState extends State<GitGraphPane> {
   final _history = GitGraphHistory();
+  final _picker = GitGraphHistory();
+  final _local = GitGraphFilters(64);
+  bool _picking = false, _locating = false;
+  String? _notice;
+  Set<String> _highlight = const {};
   final _focus = FocusNode(debugLabel: 'workbench.scm.history');
   final _scroll = ScrollController(keepScrollOffset: false);
   final _rows = <GitGraphRow>[];
@@ -63,11 +81,16 @@ class GitGraphPaneState extends State<GitGraphPane> {
     if (widget.repository != old.repository ||
         widget.head != old.head ||
         widget.branch != old.branch ||
+        widget.showIncoming != old.showIncoming ||
+        widget.showOutgoing != old.showOutgoing ||
+        widget.filters != old.filters ||
+        widget.tracking?.upstream != old.tracking?.upstream ||
+        widget.tracking?.hasRemotes != old.tracking?.hasRemotes ||
         widget.pageSize != old.pageSize) {
       _restart();
     } else if (widget.colors != old.colors && _layout != null) {
-      final next =
-          GitGraphLayout(widget.colors, _layout!.branch, _layout!.head);
+      final next = GitGraphLayout(widget.colors, _layout!.branch, _layout!.head,
+          upstream: _layout!.upstream, base: _layout!.base);
       for (var i = 0; i < _rows.length; i++) {
         _rows[i] = next.add(_rows[i].commit);
       }
@@ -79,6 +102,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
   void dispose() {
     _generation++;
     _history.close();
+    _picker.close();
     _rows.clear();
     _layout = null;
     _focus.dispose();
@@ -88,6 +112,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
 
   void _clear() {
     _cursor = _selected = null;
+    _highlight = const {};
     _layout = null;
     _laneCount = _units = 0;
     _limited = false;
@@ -98,12 +123,180 @@ class GitGraphPaneState extends State<GitGraphPane> {
   void _restart({bool force = false}) {
     _generation++;
     _history.close();
-    _busy = _failed = _more = false;
+    _picker.close();
+    _notice = null;
+    _picking = _locating = _busy = _failed = _more = false;
     _clear();
-    if (_expanded == false || (!force && widget.head == null)) return;
-    _history.open(widget.repository, pageSize: widget.pageSize);
+    if (_expanded == false ||
+        (!force && widget.head == null && _filter.isEmpty)) {
+      return;
+    }
+    final catalog = _filter.isNotEmpty ||
+        widget.tracking?.hasRemotes == true ||
+        widget.tracking?.upstream != null;
+    _history.open(widget.repository,
+        pageSize: widget.pageSize, filter: catalog ? _filter : null);
     _more = true;
     unawaited(_load());
+  }
+
+  List<String> get _filter =>
+      (widget.filters ?? _local).forRoot(widget.repository.root);
+  bool get _all => _filter.firstOrNull == GitGraphFilters.all;
+  bool get _canReveal =>
+      widget.head != null &&
+      (_filter.isEmpty ||
+          _all ||
+          _filter.contains(_layout?.branch ?? 'refs/heads/${widget.branch}'));
+
+  void _save(List<String> names) {
+    if ((widget.filters ?? _local).save(widget.repository.root, names)) {
+      widget.onFilterChanged?.call();
+    }
+  }
+
+  String get _label {
+    if (_all) return '全部';
+    if (_filter.isEmpty) return '自动';
+    return _filter.length == 1 ? _short(_filter.single) : '${_filter.length} 项';
+  }
+
+  Future<void> pickReferences() async {
+    if (_picking) return;
+    focusGraph();
+    final generation = _generation;
+    bool current() => mounted && generation == _generation;
+    setState(() {
+      _picking = true;
+      _notice = null;
+    });
+    try {
+      _picker.open(widget.repository);
+      final refs = await _picker.references();
+      if (!current()) return;
+      final selected = _filter.toSet();
+      const categories = {
+        'refs/heads/': '分支',
+        'refs/remotes/': '远程分支',
+        'refs/tags/': '标记',
+      };
+      QuickItem choice(GitGraphRef ref) {
+        final hash = ref.tip.substring(0, 7);
+        return QuickItem(
+            label: _short(ref.id),
+            arguments: ref.id,
+            picked: selected.contains(ref.id),
+            description: ref.id.startsWith('refs/heads/')
+                ? hash
+                : ref.id.startsWith('refs/tags/')
+                    ? '标记位于 $hash'
+                    : '远程分支位于 $hash');
+      }
+
+      final items = [
+        QuickItem(
+            label: '全部',
+            description: '所有历史记录引用',
+            arguments: GitGraphFilters.all,
+            picked: _all,
+            exclusive: true),
+        QuickItem(
+            label: '自动',
+            description: '当前历史记录引用',
+            arguments: 'auto',
+            picked: selected.isEmpty,
+            exclusive: true),
+        if (!_all && selected.isNotEmpty) ...[
+          const QuickItem(label: '已选择', kind: QuickItemKind.separator),
+          for (final ref in refs)
+            if (selected.contains(ref.id)) choice(ref),
+        ],
+      ];
+      for (final entry in categories.entries) {
+        final group = refs.where(
+            (r) => !selected.contains(r.id) && r.id.startsWith(entry.key));
+        if (group.isEmpty) continue;
+        items.add(QuickItem(label: entry.value, kind: QuickItemKind.separator));
+        items.addAll(group.map(choice));
+      }
+      if (!mounted) return;
+      List<String>? picked;
+      await QuickInput.show(context,
+          hint: '选择要查看的一个或多个历史记录引用，键入以筛选',
+          items: items,
+          canSelectMany: true,
+          restoreFocus: _focus, onAccept: (values) {
+        if (values.isNotEmpty) {
+          picked = values.map((v) => v.arguments! as String).toList();
+        }
+      });
+      if (!current() || picked == null) return;
+      final next = picked!;
+      if (next.length > GitGraphFilters.maxNames ||
+          next.fold<int>(0, (sum, id) => sum + id.length) > 24000) {
+        setState(() => _notice = '所选引用过多，请缩小范围或选择“全部”。');
+        return;
+      }
+      _save(next.first == 'auto' ? const [] : next);
+      refresh();
+      _focus.requestFocus();
+    } catch (error) {
+      if (current()) {
+        setState(() => _notice = error is GitError ? error.message : '无法读取引用。');
+      }
+    } finally {
+      if (current()) {
+        _picker.close();
+        setState(() => _picking = false);
+      }
+    }
+  }
+
+  void cancel() {
+    setState(() {
+      _generation++;
+      _history.close();
+      _picker.close();
+      _busy = _picking = _more = _failed = _locating = false;
+      _clear();
+      _notice = '已取消加载。';
+    });
+    _focus.requestFocus();
+  }
+
+  void revealCurrent() {
+    if (!_canReveal) return;
+    focusGraph();
+    if (_failed || (_rows.isEmpty && !_busy)) refresh();
+    _locating = true;
+    _locate();
+  }
+
+  void _locate() {
+    if (!_locating || _busy) return;
+    final head = _layout?.head ?? widget.head;
+    final index = _rows.indexWhere((r) => r.commit.id == head);
+    if (index < 0 && _more && !_failed && !_limited) {
+      setState(() {
+        unawaited(_load());
+      });
+      return;
+    }
+    _locating = false;
+    if (index < 0 || !_canReveal) return;
+    setState(() => _cursor = _selected = head);
+    final generation = _generation;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          generation != _generation ||
+          !_scroll.hasClients ||
+          _selected != head) {
+        return;
+      }
+      final pos = _scroll.position;
+      final center = (index + .5) * _extent - pos.viewportDimension / 2;
+      _scroll.jumpTo(center.clamp(0.0, pos.maxScrollExtent).toDouble());
+    });
   }
 
   void refresh() => setState(() {
@@ -122,6 +315,37 @@ class GitGraphPaneState extends State<GitGraphPane> {
     _focus.requestFocus();
   }
 
+  // Markers belong to the view. Keep provider skip and page size in real
+  // commits, even when a marker lands exactly on a page boundary.
+  Iterable<GitGraphCommit> _withMarkers(GitGraphPage page) sync* {
+    for (final commit in page.rows) {
+      if (page.fork != null) {
+        final next = commit.id;
+        final outgoing = widget.showOutgoing &&
+            next == page.head &&
+            next != page.fork &&
+            _highlight.contains(page.branch);
+        final incoming = widget.showIncoming &&
+            next == page.fork &&
+            next != page.upstreamTip &&
+            _highlight.contains(page.upstream) &&
+            _rows.isNotEmpty &&
+            _rows.last.commit.parents.length != 2;
+        if (incoming || outgoing) {
+          yield (
+            id: incoming ? GitGraphLayout.incoming : GitGraphLayout.outgoing,
+            subject: incoming ? '传入的更改' : '传出的更改',
+            author: _short(incoming ? page.upstream! : page.branch!),
+            timestamp: commit.timestamp,
+            parents: [next],
+            refs: const <String>[]
+          );
+        }
+      }
+      yield commit;
+    }
+  }
+
   Future<void> _load() async {
     if (!_more || _busy || _limited) return;
     _busy = true;
@@ -137,11 +361,16 @@ class GitGraphPaneState extends State<GitGraphPane> {
       if (page.skip == 0) {
         _clear();
         _layout = GitGraphLayout(
-            widget.colors, page.branch, page.tips.firstOrNull ?? '');
+            widget.colors, page.branch, page.head ?? widget.head ?? '',
+            upstream: page.upstream, base: page.base);
+        _highlight = page.names.toSet();
+        if (!_all && _filter.isNotEmpty) {
+          _save(page.names.where(_filter.contains).toList());
+        }
       }
       // Bound both retained metadata and the width of unresolved merges.
       // Never silently drop a row or connect an edge to a different parent.
-      for (final commit in page.rows) {
+      for (final commit in _withMarkers(page)) {
         final units = commit.subject.length +
             commit.author.length +
             commit.id.length +
@@ -163,12 +392,18 @@ class GitGraphPaneState extends State<GitGraphPane> {
         _cursor ??= commit.id;
       }
       _more = page.hasMore && !_limited;
-    } catch (_) {
-      if (mounted && generation == _generation) _failed = true;
+    } catch (error) {
+      if (mounted && generation == _generation) {
+        if (_history.page == null) _clear();
+        _failed = true;
+        if (error is GitGraphCatalogLimit) _notice = error.message;
+      }
     } finally {
       if (mounted && generation == _generation) {
         setState(() => _busy = false);
-        if (_more && !_failed) {
+        if (_locating) {
+          _locate();
+        } else if (_more && !_failed) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _checkEnd());
         }
       }
@@ -189,6 +424,12 @@ class GitGraphPaneState extends State<GitGraphPane> {
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        (_busy || _picking)) {
+      cancel();
+      return KeyEventResult.handled;
+    }
     if (event is KeyUpEvent || _rows.isEmpty) return KeyEventResult.ignored;
     final key = event.logicalKey;
     final current =
@@ -281,6 +522,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
                   allBadges: widget.allBadges,
                   palette: widget.colors,
                   branch: _layout!.branch,
+                  highlight: _highlight,
                   onTap: () {
                     _focus.requestFocus();
                     setState(() => _selected = _cursor = id);
@@ -351,6 +593,64 @@ class GitGraphPaneState extends State<GitGraphPane> {
                                                       fontWeight:
                                                           FontWeight.w600)))
                                         ]))),
+                                if (open && size.maxWidth >= 126)
+                                  Tooltip(
+                                      message: '选择历史记录引用（$_label）',
+                                      child: InkWell(
+                                          key: const ValueKey(
+                                              'git-graph-filter'),
+                                          onTap:
+                                              _picking ? null : pickReferences,
+                                          child: SizedBox(
+                                              width: math.min(
+                                                  104, size.maxWidth * .32),
+                                              height: 24,
+                                              child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.end,
+                                                  children: [
+                                                    ProductIcon('git-branch',
+                                                        size: 16,
+                                                        color:
+                                                            theme.foreground),
+                                                    Flexible(
+                                                        child: Text(_label,
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis)),
+                                                    const SizedBox(width: 4),
+                                                  ])))),
+                                if (open && size.maxWidth >= 160)
+                                  Tooltip(
+                                      message: '定位当前提交',
+                                      child: InkWell(
+                                          key: const ValueKey(
+                                              'git-graph-reveal'),
+                                          onTap:
+                                              _canReveal ? revealCurrent : null,
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: ProductIcon('target',
+                                                  size: 16,
+                                                  color: _canReveal
+                                                      ? theme.foreground
+                                                      : theme[
+                                                          'disabledForeground'])))),
+                                if (open &&
+                                    (_busy || _picking) &&
+                                    size.maxWidth >= 188)
+                                  Tooltip(
+                                      message: '取消加载',
+                                      child: InkWell(
+                                          key: const ValueKey(
+                                              'git-graph-cancel'),
+                                          onTap: cancel,
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: ProductIcon('close',
+                                                  size: 16,
+                                                  color: theme.foreground)))),
                                 if (open && size.maxWidth >= 60)
                                   Tooltip(
                                       message: '刷新提交图',
@@ -367,6 +667,11 @@ class GitGraphPaneState extends State<GitGraphPane> {
                                                   size: 16,
                                                   color: theme.foreground)))),
                               ]))),
+                      if (open && _notice != null && height >= 80)
+                        Text(_notice!,
+                            key: const ValueKey('git-graph-notice'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis),
                       if (open)
                         Expanded(
                             child: Focus(
@@ -388,6 +693,7 @@ class _GraphItem extends StatelessWidget {
       required this.row,
       required this.branch,
       required this.history,
+      required this.highlight,
       required this.active,
       required this.focused,
       required this.selected,
@@ -397,6 +703,7 @@ class _GraphItem extends StatelessWidget {
   final GitGraphRow row;
   final GitGraphHistory history;
   final String? branch;
+  final Set<String> highlight;
   final bool active, focused, selected, allBadges;
   final Map<String, int?> palette;
   final VoidCallback onTap;
@@ -405,9 +712,13 @@ class _GraphItem extends StatelessWidget {
     final refs = row.commit.refs;
     final current = row.current && refs.contains(branch);
     final groups = <String, int>{};
-    if (allBadges) {
+    final shown = refs.where(highlight.contains).toList();
+    final primary = current ? branch : shown.firstOrNull;
+    if (allBadges || shown.isNotEmpty) {
       for (final ref in refs) {
-        if (current && ref == branch) continue;
+        if (ref == primary || (!allBadges && !highlight.contains(ref))) {
+          continue;
+        }
         final icon = ref.startsWith('refs/heads/')
             ? 'git-branch'
             : ref.startsWith('refs/remotes/')
@@ -451,16 +762,25 @@ class _GraphItem extends StatelessWidget {
           ]));
     }
 
+    final accent = Color(
+        palette['scmGraph.historyItemHoverLabelForeground'] ?? 0xff181818);
     return [
-      if (current)
+      if (primary != null)
         badge(
-            'target',
-            Color(palette['scmGraph.historyItemHoverLabelForeground'] ??
-                0xff181818),
+            current
+                ? 'target'
+                : primary.startsWith('refs/heads/')
+                    ? 'git-branch'
+                    : primary.startsWith('refs/remotes/')
+                        ? 'cloud'
+                        : 'tag',
+            accent,
             row.color,
-            label: branch!.substring('refs/heads/'.length)),
+            label: _short(primary)),
       for (final group in groups.entries)
-        badge(group.key, fg, bg, count: group.value),
+        badge(group.key, shown.length > 1 ? accent : fg,
+            shown.length > 1 ? row.color : bg,
+            count: group.value),
     ];
   }
 
@@ -494,11 +814,14 @@ class _GraphItem extends StatelessWidget {
         child: Tooltip(
             waitDuration: const Duration(milliseconds: 400),
             preferBelow: false,
-            richMessage: WidgetSpan(
-                child: _GraphHover(
-                    key: ValueKey(commit.id),
-                    commit: commit,
-                    history: history)),
+            message: row.marker ? commit.subject : null,
+            richMessage: row.marker
+                ? null
+                : WidgetSpan(
+                    child: _GraphHover(
+                        key: ValueKey(commit.id),
+                        commit: commit,
+                        history: history)),
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Material(

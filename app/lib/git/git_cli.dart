@@ -14,6 +14,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../bridge/alula_core.dart';
+import 'git_graph_filters.dart';
 import 'git_installation.dart';
 import 'git_output.dart';
 

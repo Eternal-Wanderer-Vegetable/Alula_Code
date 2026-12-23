@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 提交图引用筛选和当前提交定位（#651）
+
+- #650 的 [PR #750](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/750) 在 4e24a788 首轮 19 项通过，合入 74fb982d，issue 已关闭。
+- #651 加入按仓库保存的自动、全部与自选引用，处理删除、同名重建、切仓、刷新、取消和取消后迟到的页。靶心按真实 HEAD 定位。传入和传出更改标记跟随设置，不占用提交分页名额。
+- [Windows 验收记录](docs/diagnostics/2026-12-23-p09/parity-git-07-filter.md)包含 12 组等尺寸对照、112 个可见行样本。摘要顺序和图线几何吻合，选择器、字体、焦点框及工具栏仍有差异。常规 Release 空窗稳态 221.8 MiB。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 309 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 566 个文件，3,493 通过、13 跳过。
+- 下一步核对 #651 合并与关闭状态，再从最新 main 处理 #652。阶段审查留给 #710。
+
 ### P09 / feat-031 · SCM 提交图和引用标签（#650）
 
 - #649 的 [PR #749](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/749) 在 9ab0fd5b 首轮遇到 LNG-09 本地历史清理超时。单独复测 17 项通过，同一提交重跑后 19 项全部通过，合入 78901380，issue 已关闭。

@@ -2899,6 +2899,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.scm.action.graph.refresh', '源代码管理', '刷新提交图',
         () async { _gitGraph.currentState?.refresh(); },
         when: 'gitRepositoryAvailable', showInPalette: false);
+    reg('workbench.scm.action.graph.pickHistoryItemRefs', '源代码管理', '选择提交图引用',
+        () async { await _gitGraph.currentState?.pickReferences(); },
+        when: 'gitRepositoryAvailable', showInPalette: false);
+    reg('workbench.scm.action.graph.revealCurrentHistoryItem', '源代码管理', '定位当前提交',
+        () async { _gitGraph.currentState?.revealCurrent(); },
+        when: 'gitRepositoryAvailable', showInPalette: false);
     reg('git.undoCommit', 'Git', '撤销上次提交', _undoGitCommit,
         when: 'gitRepositoryAvailable');
     for (final variant in GitAmend.values) {
@@ -52994,12 +53000,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final pageSize = settings.getValue('scm.graph.pageSize');
       content = GitGraphPane(
         key: _gitGraph,
+        filters: state.graphFilters,
+        onFilterChanged: _scheduleStateSave,
+        tracking: _gitSnapshot?.tracking,
         repository: owner,
         head: _gitSnapshot?.head,
         branch: _gitBranch,
         colors: _gitPalette,
         pageSize: pageSize is num ? pageSize.toInt().clamp(1, 1000) : 50,
         pageOnScroll: settings.getValue('scm.graph.pageOnScroll') != false,
+        showIncoming: settings.getValue('scm.graph.showIncomingChanges') != false,
+        showOutgoing: settings.getValue('scm.graph.showOutgoingChanges') != false,
         allBadges: settings.getValue('scm.graph.badges') == 'all',
         changes: content,
       );

@@ -90,6 +90,16 @@ fn exact_directory_grant(request: &Invocation) -> bool {
             .is_ok_and(|m| m.is_file() || m.is_dir())
 }
 
+// Match the history picker exactly. The extra row detects overflow.
+const GRAPH_REFS: [&str; 6] = [
+    "for-each-ref",
+    "--count=1025",
+    "--format=%(refname)%00%(objectname)%00%(objecttype)%00%(*objectname)%00%(*objecttype)%00%(upstream)%00%(symref)",
+    "refs/heads",
+    "refs/remotes",
+    "refs/tags",
+];
+
 // Decoration lookup emits repository-relative NUL-delimited paths only.
 // Compress ignored directories rather than enumerating their entire contents.
 const IGNORED_PATHS: [&str; 6] = [
@@ -168,6 +178,16 @@ pub fn execute_with_editor(
             true
         }
         "rev-parse" | "status" | "log" | "cat-file" | "diff" => false,
+        "merge-base"
+            if args.len() == 3
+                && args[0] == "merge-base"
+                && args[1..].iter().all(|oid| {
+                    matches!(oid.len(), 40 | 64) && oid.bytes().all(|b| b.is_ascii_hexdigit())
+                }) =>
+        {
+            false
+        }
+        "for-each-ref" if args.as_slice() == GRAPH_REFS => false,
         "remote" if args.as_slice() == ["remote"] => false,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -436,6 +456,33 @@ mod tests {
             .set_len(8_000_001)
             .unwrap();
         assert!(!command(&forward));
+    }
+
+    #[test]
+    fn graph_refs_requires_a_bounded_read_only_projection() {
+        let temp = tempfile::tempdir().unwrap();
+        let run = |args| {
+            let request = Invocation {
+                executable: temp.path().join("unused.exe"),
+                root: temp.path().into(),
+                args,
+                timeout_ms: 1000,
+            };
+            execute(request, &AtomicBool::new(true)).err()
+        };
+        let mut pair = vec!["merge-base".into(), "a".repeat(40), "b".repeat(40)];
+        assert_eq!(run(pair.clone()), Some(Failure::Cancelled));
+        pair[1] = "--all".into();
+        assert_eq!(run(pair), Some(Failure::Invalid));
+        let mut args = GRAPH_REFS.map(String::from).to_vec();
+        assert_eq!(run(args.clone()), Some(Failure::Cancelled));
+        for (i, value) in [(1, "--count=0"), (2, "--format=%(contents)"), (3, "refs")] {
+            let mut changed = args.clone();
+            changed[i] = value.into();
+            assert_eq!(run(changed), Some(Failure::Invalid));
+        }
+        args.push("--shell".into());
+        assert_eq!(run(args), Some(Failure::Invalid));
     }
 
     #[test]

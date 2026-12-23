@@ -54,6 +54,7 @@ class QuickItem {
     this.initiallyActive = false,
     this.enabled = true,
     this.picked = false,
+    this.exclusive = false,
   });
 
   final String label;
@@ -84,6 +85,9 @@ class QuickItem {
 
   /// 多选模式的初始勾选状态（上游 `QuickPickItem.picked`）。
   final bool picked;
+
+  /// A preset such as "All" replaces the entire manual selection.
+  final bool exclusive;
 }
 
 /// Quick Pick row action. Runs independently of the row's onRun/commandId.
@@ -1148,7 +1152,13 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
   void _togglePicked(QuickItem item) {
     if (!_isSelectable(item) || !_enabled(item)) return;
     setState(() {
-      if (!_picked.remove(item)) _picked.add(item);
+      if (_picked.remove(item)) return;
+      if (item.exclusive) {
+        _picked.clear();
+      } else {
+        _picked.removeWhere((other) => other.exclusive);
+      }
+      _picked.add(item);
     });
   }
 
@@ -1533,7 +1543,8 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                       icon: const Icon(Icons.arrow_back, size: 16),
                       color: foreground,
                     ),
-                  if (showMultiSelectControls)
+                  if (showMultiSelectControls &&
+                      !widget.items.any((item) => item.exclusive))
                     TextFieldTapRegion(
                       child: Tooltip(
                         message: '选择或清除所有匹配项',
