@@ -8,6 +8,7 @@ import '../workbench/product_icon_theme.dart';
 import '../workbench/quick_input.dart';
 import '../workbench/workbench_colors.dart';
 import 'git_cli.dart';
+import 'git_commit_dialog.dart';
 import 'git_graph_filters.dart';
 import 'git_graph_layout.dart';
 
@@ -26,6 +27,8 @@ class GitGraphPane extends StatefulWidget {
       this.filters,
       this.tracking,
       this.onFilterChanged,
+      this.shortLength = 7,
+      this.similarity = 50,
       this.pageSize = 50,
       this.pageOnScroll = true,
       this.showIncoming = true,
@@ -38,6 +41,8 @@ class GitGraphPane extends StatefulWidget {
   final String? head;
   final String branch;
   final Map<String, int?> colors;
+  final int shortLength;
+  final num similarity;
   final int pageSize;
   final bool pageOnScroll;
   final bool showIncoming, showOutgoing;
@@ -49,6 +54,8 @@ class GitGraphPane extends StatefulWidget {
 }
 
 class GitGraphPaneState extends State<GitGraphPane> {
+  GitCommitDetails? _details;
+  Completer<void>? _retired;
   final _history = GitGraphHistory();
   final _picker = GitGraphHistory();
   final _local = GitGraphFilters(64);
@@ -101,6 +108,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
   @override
   void dispose() {
     _generation++;
+    _retireDetails();
     _history.close();
     _picker.close();
     _rows.clear();
@@ -110,7 +118,15 @@ class GitGraphPaneState extends State<GitGraphPane> {
     super.dispose();
   }
 
+  void _retireDetails() {
+    _details?.close();
+    _details = null;
+    _retired?.complete();
+    _retired = null;
+  }
+
   void _clear() {
+    if (_rows.isNotEmpty) _retireDetails();
     _cursor = _selected = null;
     _highlight = const {};
     _layout = null;
@@ -122,6 +138,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
 
   void _restart({bool force = false}) {
     _generation++;
+    _retireDetails();
     _history.close();
     _picker.close();
     _notice = null;
@@ -255,6 +272,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
   void cancel() {
     setState(() {
       _generation++;
+      _retireDetails();
       _history.close();
       _picker.close();
       _busy = _picking = _more = _failed = _locating = false;
@@ -448,6 +466,12 @@ class GitGraphPaneState extends State<GitGraphPane> {
       _ => null,
     };
     if (target == null) return KeyEventResult.ignored;
+    if (key == LogicalKeyboardKey.enter &&
+        event is KeyDownEvent &&
+        !_rows[current].marker) {
+      unawaited(commitAction('git.viewCommit', _rows[current].commit.id));
+      return KeyEventResult.handled;
+    }
     if (target >= _rows.length && _more && !_failed) unawaited(_load());
     final index = target.clamp(0, _rows.length - 1);
     setState(() {
@@ -463,6 +487,77 @@ class GitGraphPaneState extends State<GitGraphPane> {
       if (offset != _scroll.offset) _scroll.jumpTo(offset.toDouble());
     }
     return KeyEventResult.handled;
+  }
+
+  Future<void> _menu(String id, Offset position) async {
+    final generation = _generation;
+    setState(() => _selected = _cursor = id);
+    _focus.requestFocus();
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final point = overlay.globalToLocal(position);
+    final choice = await showMenu<String>(
+        context: context,
+        position: RelativeRect.fromRect(
+            point & Size.zero, Offset.zero & overlay.size),
+        items: const [
+          PopupMenuItem(value: 'git.viewCommit', child: Text('查看提交')),
+          PopupMenuItem(value: 'git.copyCommitId', child: Text('复制提交 ID')),
+          PopupMenuItem(value: 'git.copyCommitMessage', child: Text('复制提交消息')),
+        ]);
+    if (!mounted || choice == null) return;
+    if (_generation != generation || _cursor != id) {
+      setState(() => _notice = '提交选择已失效，请重新选择。');
+      return;
+    }
+    await commitAction(choice, id);
+  }
+
+  Future<void> commitAction(String action, [Object? target]) async {
+    final id = target is Map ? target['id'] : target ?? _cursor;
+    final root = target is Map ? target['root'] : null;
+    if (id is! String ||
+        (root != null && root != widget.repository.root) ||
+        !_rows.any((r) => !r.marker && r.commit.id == id)) {
+      setState(() => _notice = '提交选择已失效，请重新选择。');
+      return;
+    }
+    if (_details != null) return;
+    final owner = GitCommitDetails(widget.repository);
+    final retired = Completer<void>();
+    _details = owner;
+    _retired = retired;
+    setState(() {
+      _selected = _cursor = id;
+      _notice = null;
+    });
+    try {
+      if (action == 'git.viewCommit') {
+        await showDialog<void>(
+            context: context,
+            builder: (_) => GitCommitDialog(
+                id: id,
+                details: owner,
+                retired: retired.future,
+                shortLength: widget.shortLength,
+                similarity: widget.similarity));
+      } else {
+        final info = await owner.read(id);
+        if (!mounted || _details != owner || _cursor != id) return;
+        await Clipboard.setData(ClipboardData(
+            text: action == 'git.copyCommitId' ? info.id : info.message));
+      }
+    } catch (_) {
+      if (mounted && _details == owner) {
+        setState(() => _notice = '无法读取或复制提交，请刷新后重试。');
+      }
+    } finally {
+      if (_details == owner) {
+        owner.close();
+        _details = null;
+        _retired = null;
+        if (mounted && action == 'git.viewCommit') _focus.requestFocus();
+      }
+    }
   }
 
   Widget _list() {
@@ -523,9 +618,15 @@ class GitGraphPaneState extends State<GitGraphPane> {
                   palette: widget.colors,
                   branch: _layout!.branch,
                   highlight: _highlight,
+                  onContext: row.marker
+                      ? null
+                      : (event) => _menu(id, event.globalPosition),
                   onTap: () {
                     _focus.requestFocus();
                     setState(() => _selected = _cursor = id);
+                    if (!row.marker) {
+                      unawaited(commitAction('git.viewCommit', id));
+                    }
                   });
             }));
   }
@@ -699,6 +800,7 @@ class _GraphItem extends StatelessWidget {
       required this.selected,
       required this.allBadges,
       required this.palette,
+      required this.onContext,
       required this.onTap});
   final GitGraphRow row;
   final GitGraphHistory history;
@@ -706,6 +808,7 @@ class _GraphItem extends StatelessWidget {
   final Set<String> highlight;
   final bool active, focused, selected, allBadges;
   final Map<String, int?> palette;
+  final GestureTapDownCallback? onContext;
   final VoidCallback onTap;
 
   List<Widget> _badges(WorkbenchColors theme) {
@@ -829,6 +932,7 @@ class _GraphItem extends StatelessWidget {
                     child: InkWell(
                         canRequestFocus: false,
                         hoverColor: theme['list.hoverBackground'],
+                        onSecondaryTapDown: onContext,
                         onTap: onTap,
                         child: DecoratedBox(
                             position: DecorationPosition.foreground,

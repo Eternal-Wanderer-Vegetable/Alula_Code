@@ -2905,6 +2905,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.scm.action.graph.revealCurrentHistoryItem', '源代码管理', '定位当前提交',
         () async { _gitGraph.currentState?.revealCurrent(); },
         when: 'gitRepositoryAvailable', showInPalette: false);
+    for (final action in const {
+      'git.viewCommit': '查看提交',
+      'git.copyCommitId': '复制提交 ID',
+      'git.copyCommitMessage': '复制提交消息',
+    }.entries) {
+      Future<void> execute(Object? target) async {
+        final graph = _gitGraph.currentState;
+        if (graph == null) {
+          await _commands.execute('workbench.scm.history.focus');
+          await WidgetsBinding.instance.endOfFrame;
+        }
+        if (mounted && !_disposing) {
+          await _gitGraph.currentState?.commitAction(action.key, target);
+        }
+      }
+      reg(action.key, 'Git', action.value, () => execute(null),
+          runWithArguments: execute, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
     reg('git.undoCommit', 'Git', '撤销上次提交', _undoGitCommit,
         when: 'gitRepositoryAvailable');
     for (final variant in GitAmend.values) {
@@ -52998,8 +53016,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_gitReady && owner != null && owner.root == state.active) {
       final settings = _currentExplorerSettings.configuration.forResource(localFileUri(owner.root));
       final pageSize = settings.getValue('scm.graph.pageSize');
+      final hashLength = settings.getValue('git.commitShortHashLength');
       content = GitGraphPane(
         key: _gitGraph,
+        shortLength: hashLength is num ? hashLength.toInt().clamp(1, 64) : 7,
+        similarity: _gitSimilarity(owner.root),
         filters: state.graphFilters,
         onFilterChanged: _scheduleStateSave,
         tracking: _gitSnapshot?.tracking,
