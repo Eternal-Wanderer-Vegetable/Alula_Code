@@ -285,15 +285,7 @@ class _BulkEditMultiDiffPreviewState extends State<BulkEditMultiDiffPreview> {
         _diffHeader(context),
         const Divider(height: 1),
         Expanded(
-          child: ListView.builder(
-            key: ValueKey('$keyPrefix-diff-rows'),
-            itemCount: resource.diff.rows.length,
-            itemBuilder: (context, index) => _diffRow(
-              context,
-              resource.diff.rows[index],
-              keyPrefix: keyPrefix,
-            ),
-          ),
+          child: MultiDiffRows(diff: resource.diff, keyPrefix: keyPrefix),
         ),
       ],
     );
@@ -318,6 +310,48 @@ class _BulkEditMultiDiffPreviewState extends State<BulkEditMultiDiffPreview> {
           child: Text(label,
               maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
         ),
+      );
+
+  String _resourceName(String uri) {
+    final parsed = Uri.tryParse(uri);
+    final segments = parsed?.pathSegments.where((part) => part.isNotEmpty);
+    if (segments != null && segments.isNotEmpty) return segments.last;
+    return uri;
+  }
+}
+
+/// P04 line and word rendering shared by frozen edits and lazy SCM inputs.
+class MultiDiffRows extends StatelessWidget {
+  const MultiDiffRows(
+      {super.key,
+      required this.diff,
+      required this.keyPrefix,
+      this.activeRow,
+      this.controller});
+  final DiffViewModelResult diff;
+  final String keyPrefix;
+  final ScrollController? controller;
+  final int? activeRow;
+  static const double extent = 26;
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+        controller: controller,
+        primary: false,
+        key: ValueKey('$keyPrefix-diff-rows'),
+        itemCount: diff.rows.length,
+        itemExtent: extent,
+        itemBuilder: (context, index) {
+          final row = _diffRow(context, diff.rows[index], keyPrefix: keyPrefix);
+          if (index != activeRow) return row;
+          return DecoratedBox(
+              key: ValueKey('$keyPrefix-current-$index'),
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                  border:
+                      Border.all(color: Theme.of(context).colorScheme.primary)),
+              child: row);
+        },
       );
 
   Widget _diffRow(
@@ -349,7 +383,7 @@ class _BulkEditMultiDiffPreviewState extends State<BulkEditMultiDiffPreview> {
           '${_rowKindLabel(row.kind)}，原始行 ${row.originalLineNumber ?? '无'}，预览行 ${row.modifiedLineNumber ?? '无'}',
       child: SizedBox(
         key: ValueKey('$keyPrefix-row-${row.rowIndex}'),
-        height: 26,
+        height: extent,
         child: Row(
           children: [
             _sourceCell(
@@ -489,12 +523,5 @@ class _BulkEditMultiDiffPreviewState extends State<BulkEditMultiDiffPreview> {
       spans.add(TextSpan(text: text.substring(cursor)));
     }
     return spans;
-  }
-
-  String _resourceName(String uri) {
-    final parsed = Uri.tryParse(uri);
-    final segments = parsed?.pathSegments.where((part) => part.isNotEmpty);
-    if (segments != null && segments.isNotEmpty) return segments.last;
-    return uri;
   }
 }

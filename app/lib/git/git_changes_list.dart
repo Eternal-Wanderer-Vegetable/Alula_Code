@@ -51,6 +51,7 @@ class GitChangesList extends StatefulWidget {
     this.collapsed = const {},
     this.onCollapsed,
     this.onCollapseAll,
+    this.onMultiDiff,
     this.onFileAction,
     this.onFileSelection,
     this.onIndexAction,
@@ -91,6 +92,7 @@ class GitChangesList extends StatefulWidget {
   final Set<String> collapsed;
   final ValueChanged<Set<String>>? onCollapsed;
   final ValueChanged<GitChangeGroup>? onCollapseAll;
+  final void Function(GitChangeGroup group, String? path)? onMultiDiff;
   final Future<void> Function(GitStatusEntry entry,
       {required bool preserveFocus, required bool staged}) onOpen;
   final Future<void> Function(String path) onStage;
@@ -931,6 +933,10 @@ class _GitChangesListState extends State<GitChangesList> {
     final owner = widget.repository.isEmpty ? '' : '${widget.repository} · ';
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
+      onTertiaryTapUp:
+          widget.onMultiDiff == null || row.group == GitChangeGroup.merge
+              ? null
+              : (_) => widget.onMultiDiff!(row.group, entry.path),
       onSecondaryTapUp: (details) {
         _select(row, focusList: true, updateAnchor: false);
         unawaited(_showContextMenu(row, details.globalPosition));
@@ -1040,8 +1046,8 @@ class _GitChangesListState extends State<GitChangesList> {
     );
   }
 
-  Future<void> _groupMenu(
-      Offset point, String command, String label, String? discard) async {
+  Future<void> _groupMenu(Offset point, String command, String label,
+      String? discard, GitChangeGroup group) async {
     final run = widget.onIndexAction;
     if (run == null) return;
     final overlay =
@@ -1052,6 +1058,8 @@ class _GitChangesListState extends State<GitChangesList> {
         position: RelativeRect.fromRect(
             local & Size.zero, Offset.zero & overlay.size),
         items: [
+          if (widget.onMultiDiff != null && group != GitChangeGroup.merge)
+            const PopupMenuItem(value: 'view', child: Text('查看更改')),
           if (discard != null)
             PopupMenuItem(
                 key: ValueKey('scm-group-$discard'),
@@ -1063,7 +1071,12 @@ class _GitChangesListState extends State<GitChangesList> {
               child: Text(label))
         ]);
     // The captured callback checks its original root and view revision.
-    if (mounted && chosen != null) await run(chosen, null);
+    if (!mounted || chosen == null) return;
+    if (chosen == 'view') {
+      widget.onMultiDiff?.call(group, null);
+    } else {
+      await run(chosen, null);
+    }
   }
 
   @override
@@ -1127,7 +1140,11 @@ class _GitChangesListState extends State<GitChangesList> {
                   onSecondaryTapDown: run == null
                       ? null
                       : (details) => unawaited(_groupMenu(
-                          details.globalPosition, command, label, discard)),
+                          details.globalPosition,
+                          command,
+                          label,
+                          discard,
+                          group)),
                   key: ValueKey('git-group-${group.headerKey}'),
                   onTap: () => _toggle(GitChangeView.key(group), header: group),
                   child: Padding(
@@ -1147,6 +1164,21 @@ class _GitChangesListState extends State<GitChangesList> {
                                   color: Colors.grey.shade400,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold))),
+                      if (widget.onMultiDiff != null &&
+                          group != GitChangeGroup.merge &&
+                          header.count > 0)
+                        IconButton(
+                            style: IconButton.styleFrom(
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap),
+                            key: ValueKey('git-multi-open-${group.rowKey}'),
+                            tooltip: '查看更改',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                                width: 24, height: 24),
+                            icon:
+                                const Icon(Icons.difference_outlined, size: 15),
+                            onPressed: () => widget.onMultiDiff!(group, null)),
                       if (run != null && discard != null)
                         IconButton(
                             style: IconButton.styleFrom(

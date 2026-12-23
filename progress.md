@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 提交与 SCM 资源组的 Multi Diff（#654）
+
+- #653 的 [PR #753](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/753) 在 91117243 首轮 19 项通过，合入 d4d4d7b9，issue 已关闭。
+- #654 复用 P04 差异行。提交、暂存、工作区、未跟踪分别保留清单与折叠选择，按需读取。工作区编辑沿用 Rust 共享文档，历史和索引只读。打开所有更改在后台打开未删除的工作区和未跟踪文件。
+- [Windows 对照](docs/diagnostics/2026-12-23-p09/parity-git-07-multidiff.md)记录 11 个场景。首次导航停在首项，修复后重采，往返和列表刷新保留选择。固定版开启三字节二进制文件，Alula 提示后继续打开其他文件。常规 Release 空窗稳态 224.1 MiB。尚未验收跨平台原生交互、像素和大仓库峰值。
+- 导航调整后停止旧门禁，定向 42 项通过，完整复跑 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 309 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 569 个文件，3,503 通过、13 跳过。
+- 下一步核对 #654 合并与关闭状态，再基于最新 main 处理 #655。阶段审查留给 #710。
+
 ### P09 / feat-031 · 比较引用、上游和共同祖先（#653）
 
 - #652 的 [PR #752](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/752) 在 e2108076 首轮 19 项通过，合入 939215a8，issue 已关闭。

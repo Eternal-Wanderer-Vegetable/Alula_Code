@@ -27,6 +27,7 @@ class GitGraphPane extends StatefulWidget {
       this.filters,
       this.tracking,
       this.onFilterChanged,
+      this.onViewCommit,
       this.isWriting,
       this.showReferenceDetails = true,
       this.shortLength = 7,
@@ -46,6 +47,7 @@ class GitGraphPane extends StatefulWidget {
   final int shortLength;
   final bool showReferenceDetails;
   final bool Function()? isWriting;
+  final ValueChanged<GitCommitChanges>? onViewCommit;
   final num similarity;
   final int pageSize;
   final bool pageOnScroll;
@@ -505,6 +507,8 @@ class GitGraphPaneState extends State<GitGraphPane> {
             point & Size.zero, Offset.zero & overlay.size),
         items: [
           const PopupMenuItem(value: 'git.viewCommit', child: Text('查看提交')),
+          if (widget.onViewCommit != null)
+            const PopupMenuItem(value: 'details', child: Text('提交详情')),
           for (final action in GitCompareAction.values)
             PopupMenuItem(
                 value: action.command,
@@ -583,7 +587,17 @@ class GitGraphPaneState extends State<GitGraphPane> {
     try {
       final compare =
           GitCompareAction.values.where((a) => a.command == action).firstOrNull;
-      if (action == 'git.viewCommit' || compare != null) {
+      if (action == 'git.viewCommit' && widget.onViewCommit != null) {
+        final info = await owner.read(id);
+        final diff = await owner.changes(info, similarity: widget.similarity);
+        if (mounted && owner == _details && _cursor == id) {
+          widget.onViewCommit?.call(diff);
+        }
+        return;
+      }
+      if (action == 'details' ||
+          action == 'git.viewCommit' ||
+          compare != null) {
         if (compare != null && widget.isWriting?.call() == true) {
           setState(() => _notice = 'Git 操作正在进行，请稍后再比较。');
           return;
@@ -634,7 +648,9 @@ class GitGraphPaneState extends State<GitGraphPane> {
         _details = null;
         _retired = null;
         if (mounted &&
-            (action == 'git.viewCommit' || action.startsWith('git.graph.'))) {
+            (action == 'details' ||
+                (action == 'git.viewCommit' && widget.onViewCommit == null) ||
+                action.startsWith('git.graph.'))) {
           _focus.requestFocus();
         }
       }

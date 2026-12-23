@@ -106,6 +106,9 @@ import '../editor/workspace_edit.dart';
 import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
 import '../git/git_graph_pane.dart';
+import '../git/git_commit_dialog.dart';
+import '../git/git_multi_diff.dart';
+import '../git/git_multi_diff_view.dart';
 import '../git/git_installation.dart';
 import '../git/git_output.dart';
 import '../git/git_repositories.dart';
@@ -1407,6 +1410,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _gitPendingRoot;
   final _gitSelection = GitRepositorySelection();
   final _gitGraph = GlobalKey<GitGraphPaneState>();
+  final _multiKey = GlobalKey<GitMultiDiffViewState>();
+  final _gitMultiTabs = <String, GitMultiInput>{};
+  bool _gitMultiActive = false;
+  Completer<void>? _multiRetired;
+  GitMultiInput? get _gitMulti => _gitMultiActive ? _gitMultiTabs.values.lastOrNull : null;
   final _gitRepositoryFocus = FocusNode(debugLabel: 'git-repositories');
   bool _showRepositories = false;
   int _gitViewRevision = 0;
@@ -1416,6 +1424,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitReady = value;
     if (value) unawaited(_loadGitTemplate());
     if (value && _gitChanges.active != null) unawaited(_reloadGitChanges());
+    final snapshot = _gitSnapshot;
+    _commands.context.setValue('gitSeparateUntracked', value && snapshot != null &&
+        _gitUntracked(snapshot.root) == GitUntrackedMode.separate);
+    if (value && snapshot != null && _gitMultiTabs.isNotEmpty) {
+      final mode = _gitUntracked(snapshot.root);
+      for (final input in _gitMultiTabs.values) {
+        if (input.root == snapshot.root) input.refresh(snapshot.head, snapshot.entries, mode);
+      }
+    }
     _commands.context.setValues({
       'gitRepositoryAvailable': value,
       'scmActiveRepositoryName': value ? _workspaceRoots.label(_git!.root) : '',
@@ -3049,6 +3066,37 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           runWithArguments: (argument) => _runGitFileAction(action.key, argument),
           when: 'gitRepositoryAvailable',
           showInPalette: const {'git.openFile', 'git.openChange', 'git.openHEADFile'}.contains(action.key));
+    }
+    for (final entry in gitMultiCommands.entries) {
+      reg(entry.value, 'Git', '查看${entry.key.label}', () async => _viewGitGroup(entry.key),
+          when: entry.key == GitChangeGroup.untracked
+              ? 'gitRepositoryAvailable && gitSeparateUntracked' : 'gitRepositoryAvailable');
+    }
+    reg('git.openAllChanges', 'Git', '打开所有更改', _openAllGitChanges,
+        when: 'gitRepositoryAvailable');
+    reg('_workbench.openScmMultiDiffEditor', '源代码管理', '打开资源组比较', () async {},
+        showInPalette: false, runWithArguments: (argument) async {
+          if (argument is! Map || _git == null) return;
+          final uri = argument['repositoryUri'];
+          final path = uri is Uri && uri.scheme == 'file' ? uri.toFilePath() : uri;
+          if (path is! String || !_pathsEqual(path, _git!.root)) return;
+          final group = switch (argument['resourceGroupId']) {
+            'index' => GitChangeGroup.staged,
+            'workingTree' => GitChangeGroup.workingTree,
+            'untracked' => GitChangeGroup.untracked,
+            _ => null,
+          };
+          if (group != null) _viewGitGroup(group);
+        });
+    for (final action in const {
+      'goToNextChange': '下一处更改', 'goToPreviousChange': '上一处更改',
+      'collapseAll': '全部折叠', 'expandAll': '全部展开', 'goToFile': '转到文件',
+    }.entries) {
+      reg('multiDiffEditor.${action.key}', '多文件比较', action.value, () async {
+        if (_panelTab.index == 3 && !_layout.isCollapsed('panel')) {
+          _multiKey.currentState?.command(action.key);
+        }
+      }, showInPalette: false);
     }
     reg('git.closeAllDiffEditors', 'Git', '关闭所有差异编辑器', () async => _closeGitDiffEditors(),
         when: 'gitRepositoryAvailable', enablement: 'gitRepositoryAvailable');
@@ -25077,6 +25125,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool asPreview = false,
     bool pinPreview = false,
     bool inBackground = false,
+    bool preserveActiveTab = false,
     bool? openInModal,
     bool allowExistingDocumentInModal = false,
     EditorGroup? Function(OpenDoc? existing)? targetForOpen,
@@ -25199,8 +25248,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         setState(() {
           if (!target.docs.contains(view)) target.docs.add(view);
-          target.activeDocId = view.id;
-          _noteActiveDocument(target, view.id, activateGroup: !inBackground);
+          if (!preserveActiveTab || target.active == null) {
+            target.activeDocId = view.id;
+            _noteActiveDocument(target, view.id, activateGroup: !inBackground);
+          }
           if (target.previewDocId == view.id &&
               (pinPreview || !asPreview)) {
             target.previewDocId = null;
@@ -25289,8 +25340,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() {
         if (!inBackground) _focusedRegion = target.region;
         target.docs.add(open);
-        target.activeDocId = id;
-        _noteActiveDocument(target, id, activateGroup: !inBackground);
+        if (!preserveActiveTab || target.active == null) {
+          target.activeDocId = id;
+          _noteActiveDocument(target, id, activateGroup: !inBackground);
+        }
         if (!inBackground) {
           target.previewDocId = asPreview && !open.isDirty ? id : null;
         }
@@ -48643,7 +48696,184 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _showGitMulti(GitMultiInput input, {String? reveal}) {
+    if (!_gitReady || input.root != _git?.root || _disposing) return;
+    final previous = _gitMultiTabs.remove(input.id);
+    if (previous != null && previous != input) {
+      final live = input.files.map((e) => e.path).toSet();
+      input.folded.addAll(previous.folded.where(live.contains));
+      if (live.contains(previous.selected)) input.selected = previous.selected;
+    }
+    _gitMultiTabs[input.id] = input;
+    if (_gitMultiTabs.length > 8) _gitMultiTabs.remove(_gitMultiTabs.keys.first);
+    _gitDiffGeneration++;
+    setState(() => _gitMultiActive = true);
+    _layout.showRegion('panel');
+    _panelTab.index = 3;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _gitMulti != input) return;
+      if (reveal != null) {
+        _multiKey.currentState?.select(reveal, focus: false);
+      } else {
+        _multiKey.currentState?.focus();
+      }
+    });
+  }
+
+  void _viewGitGroup(GitChangeGroup group, {String? reveal}) {
+    final snapshot = _gitSnapshot;
+    if (!_gitReady ||
+        snapshot == null ||
+        snapshot.root != _git?.root ||
+        !gitMultiCommands.containsKey(group)) {
+      return;
+    }
+    final input = GitMultiInput.scm(
+        snapshot.root, group, snapshot.head, snapshot.entries, _gitUntracked(snapshot.root));
+    if (input.files.isEmpty) {
+      _gitViewFailure('当前仓库没有${group.label}。');
+      return;
+    }
+    _showGitMulti(input, reveal: reveal);
+  }
+
+  Future<void> _openAllGitChanges() async {
+    final git = _git;
+    final snapshot = _gitSnapshot;
+    if (!_gitReady || git == null || snapshot == null || git.root != snapshot.root) return;
+    final group = _focused;
+    final mode = _gitUntracked(git.root);
+    bool live() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        identical(git, _git) &&
+        _gitReady &&
+        _gitSelection.active == git.root &&
+        _groups.containsValue(group);
+    final opened = <String>{};
+    for (final source in [GitChangeGroup.workingTree, GitChangeGroup.untracked]) {
+      for (final entry in snapshot.entries) {
+        if (!live()) return;
+        if (entry.y == 'D' || !entry.groups(mode).contains(source)) continue;
+        final path = p.normalize(p.join(git.root, entry.path));
+        if (!p.isWithin(git.root, path) || !opened.add(localFilePathKey(path))) continue;
+        await _openFileByPath(path,
+            inBackground: true,
+            preserveActiveTab: true,
+            pinPreview: true,
+            openInModal: false,
+            targetForOpen: (_) => live() ? group : null);
+      }
+    }
+  }
+
+  GitMultiBuffer? _multiBuffer(String path) {
+    final doc = _findOpenDocumentByPath(path);
+    if (doc == null || doc._shared.closed) return null;
+    final length = doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+    if (length > _maxExplorerCompareUtf16) throw GitError('工作区正文超过预览上限。');
+    final text = _readDocumentRange(doc, 0, length);
+    return (
+      text:
+          doc.fileOptions.lineEnding == TextLineEnding.crlf ? text.replaceAll('\n', '\r\n') : text,
+      dirty: doc.dirtyDisk
+    );
+  }
+
+  Future<void> _openMultiSide(
+      GitMultiInput input, GitMultiResource item, GitMultiSnapshot value, bool edit) async {
+    final version = input.revision;
+    bool live() =>
+        mounted &&
+        !_disposing &&
+        _gitReady &&
+        _gitMulti == input &&
+        version == input.revision &&
+        input.root == _git?.root &&
+        input.files.contains(item);
+    if (!live()) return;
+    if (!value.editable) {
+      await showDialog<void>(
+          context: context,
+          builder: (context) => SnapshotComparePreview(
+              title: '${item.label} · 只读',
+              originalLabel: value.leftLabel ?? '∅',
+              modifiedLabel: value.rightLabel ?? '∅',
+              diff: value.diff,
+              keyPrefix: 'git-multi-read',
+              onClose: () => Navigator.of(context).pop()));
+      return;
+    }
+    final path = p.normalize(p.join(input.root, item.path));
+    if (!p.isWithin(input.root, path)) return;
+    await _openFileByPath(path,
+        pinPreview: true, openInModal: false, targetForOpen: (_) => live() ? _focused : null);
+    final doc = _active;
+    if (!edit || !live() || doc == null || doc.path == null || !_pathsEqual(doc.path!, path)) {
+      return;
+    }
+    _flushHistoryViews(doc);
+    final length = doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+    final original = (value.left ?? '').replaceAll('\r\n', '\n');
+    if (length + original.length > _maxExplorerCompareUtf16) {
+      _gitViewFailure('文件超过逐行预览上限。');
+      return;
+    }
+    final diff = computeDiffViewModel(original, _readDocumentRange(doc, 0, length));
+    if (diff.isApproximate) {
+      _gitViewFailure('差异超过当前预览上限。');
+      return;
+    }
+    await _showEditableSnapshotCompare(
+        source: doc,
+        title: item.label,
+        originalLabel: value.leftLabel ?? '∅',
+        modifiedLabel: value.rightLabel!,
+        originalText: original,
+        initialDiff: diff,
+        keyPrefix: 'git-multi-edit');
+    if (live()) _multiKey.currentState?.refreshBuffers(path);
+  }
+
+  Future<void> _multiCommitDetails(GitMultiInput input) async {
+    final git = _git;
+    if (git == null ||
+        input.root != git.root ||
+        _gitMulti != input ||
+        input.group != null ||
+        _multiRetired != null) {
+      return;
+    }
+    final retired = _multiRetired = Completer<void>();
+    final owner = GitCommitDetails(git);
+    try {
+      await showDialog<void>(
+          context: context,
+          builder: (_) => GitCommitDialog(
+              id: input.head!,
+              details: owner,
+              retired: retired.future,
+              shortLength: _multiShort(git.root),
+              similarity: _gitSimilarity(git.root)));
+    } finally {
+      owner.close();
+      if (_multiRetired == retired) _multiRetired = null;
+    }
+  }
+
+  int _multiShort(String root) {
+    final setting = _currentExplorerSettings.configuration
+        .forResource(localFileUri(root))
+        .getValue('git.commitShortHashLength');
+    return setting is num ? setting.toInt().clamp(1, 64) : 7;
+  }
+
   void _clearGitChanges() {
+    _gitMultiTabs.clear();
+    _gitMultiActive = false;
+    _multiRetired?.complete();
+    _multiRetired = null;
     _gitDiffGeneration++;
     _gitDocumentTimer?.cancel();
     _gitPreviewReader?.close();
@@ -48656,6 +48886,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _pathsEqual(item.right.uri.toFilePath(), doc.path!));
 
   void _scheduleGitBufferPreview(OpenDoc doc) {
+    if (!_disposing && doc.path != null && _gitMulti != null) {
+      _multiKey.currentState?.refreshBuffers(doc.path!);
+    }
     if (_disposing || _gitChanges.active == null || !_hasGitBufferPreview(doc)) return;
     _gitDocumentTimer?.cancel();
     _gitDocumentTimer = Timer(const Duration(milliseconds: 90), () {
@@ -48803,6 +49036,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (!live()) return;
           continue;
         }
+        _gitMultiActive = false;
         _gitChanges.show(_gitBufferPreview(preview));
         setState(() {});
         _layout.showRegion('panel');
@@ -48886,7 +49120,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitDiffGeneration++;
     final route = _gitCompareRoute;
     final binding = _gitCompareBinding;
-    setState(() => _gitChanges.closeDiffs(staged: staged, paths: paths));
+    setState(() {
+      if (!operation && staged == null && paths == null) {
+        _gitMultiTabs.clear();
+        _gitMultiActive = false;
+      }
+      _gitChanges.closeDiffs(staged: staged, paths: paths);
+    });
     if (binding != null && route != null && route.isActive &&
         _gitChanges.find(binding.gitChange!.source) == null) {
       _flushInput(binding.view, commitComposition: true);
@@ -53022,6 +53262,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final hashLength = settings.getValue('git.commitShortHashLength');
       content = GitGraphPane(
         key: _gitGraph,
+        onViewCommit: (changes) {
+          if (_git == owner && changes.info.root == owner.root) {
+            _showGitMulti(GitMultiInput.history(changes, _multiShort(owner.root)));
+          }
+        },
         isWriting: () => _gitWrites.contains(owner.root),
         showReferenceDetails: settings.getValue('git.showReferenceDetails') != false,
         shortLength: hashLength is num ? hashLength.toInt().clamp(1, 64) : 7,
@@ -53343,6 +53588,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     collapsed: view.collapsed(repository),
                     onCollapsed: (paths) {
                       if (live()) _saveGitFolders(repository, paths);
+                    },
+                    onMultiDiff: (group, path) {
+                      if (live()) _viewGitGroup(group, reveal: path);
                     },
                     onCollapseAll: (group) {
                       if (live()) {
@@ -61687,6 +61935,31 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Widget _buildGitDiffPanel() {
+    final input = _gitMulti;
+    final owner = _git;
+    if (input != null && owner != null && owner.root == input.root) {
+      return GitMultiDiffView(
+        key: _multiKey, input: input, git: owner, buffer: _multiBuffer,
+        tabs: _gitMultiTabs.values.toList(), onSelect: _showGitMulti,
+        details: () => unawaited(_multiCommitDetails(input)),
+        open: (file, value, edit) => unawaited(_openMultiSide(input, file, value, edit)),
+        stage: (file) {
+          final group = input.group;
+          final entry = file.entry;
+          if (entry == null || group == null || _gitMulti != input || !input.files.contains(file)) return;
+          final GitFileSelection selection = (root: input.root, targets: [(entry: entry, group: group)],
+              preserveFocus: true, selected: false);
+          unawaited(_runGitIndexAction(group == GitChangeGroup.staged ? 'git.unstage' : 'git.stage', selection));
+        },
+        onClose: () {
+          if (_gitMulti != input) return;
+          setState(() {
+            _gitMultiTabs.remove(input.id);
+            _gitMultiActive = _gitMultiTabs.isNotEmpty;
+          });
+        },
+      );
+    }
     final item = _gitChanges.active;
     if (item == null) {
       return Center(
@@ -61716,7 +61989,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
         onClose: () {
           _gitDiffGeneration++;
-          setState(() => _gitChanges.close(item));
+          setState(() {
+            _gitChanges.close(item);
+            if (_gitChanges.active == null && _gitMultiTabs.isNotEmpty) _gitMultiActive = true;
+          });
         },
       ),
     );

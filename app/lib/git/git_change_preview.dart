@@ -81,6 +81,7 @@ class GitChangePreview {
     String? workspace,
     GitPreviewSource? owner,
     bool? preferIndex,
+    bool includePatch = true,
   }) async {
     final source = owner ?? GitPreviewSource(entry, staged, openHead, compare);
     final path = entry.path;
@@ -169,7 +170,10 @@ class GitChangePreview {
             ? await blob(path, '')
             : await disk(git.root, '工作区');
     String? patch;
-    if (left != null && left.text != null && right.text != null) {
+    if (includePatch &&
+        left != null &&
+        left.text != null &&
+        right.text != null) {
       patch = linked
           ? _workspacePatch(left.text!, right.text!)
           : await git.diff(
