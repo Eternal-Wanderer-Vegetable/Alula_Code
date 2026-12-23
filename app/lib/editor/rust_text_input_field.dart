@@ -25,6 +25,7 @@ import 'editor_native_text_drag_drop.dart';
 import 'editor_code_lens.dart';
 import 'editor_document_colors.dart';
 import 'editor_inlay_hints.dart';
+import 'editor_line_ends.dart';
 import 'editor_folding.dart';
 import 'editor_rendering.dart';
 import 'editor_quick_diff.dart';
@@ -3900,6 +3901,22 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           ),
                         ];
                   final replacement = _replacementPreview;
+                  final lineEnds = currentPreview || gap != null || replacement != null
+                      ? null
+                      : EditorLineEndScope.of(context, window)?.layout(
+                          value: editingValue,
+                          additional: widget.additionalSelections,
+                          firstLine: _firstLineNumber,
+                          hidden: foldLayout.hiddenLineIndices,
+                          span: editorTextSpan,
+                          width: contentWidth,
+                          padding: padding,
+                          style: textStyle,
+                          direction: textDirection,
+                          scaler: textScaler,
+                          strut: inlineStrut,
+                          scroll: widget.scrollController,
+                        );
                   final editorContent = Stack(
                     fit: StackFit.expand,
                     children: [
@@ -3982,6 +3999,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             ),
                           ),
                         ),
+                      if (lineEnds != null) Positioned.fill(child: lineEnds),
                       if (widget.additionalSelections.isNotEmpty)
                         Positioned.fill(
                           child: IgnorePointer(
@@ -4067,7 +4085,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           primary: false,
                           scrollDirection: Axis.horizontal,
                           child: SizedBox(
-                            width: contentWidth,
+                            width: math.max(contentWidth, lineEnds?.requiredWidth ?? 0.0),
                             child: editorContent,
                           ),
                         );
