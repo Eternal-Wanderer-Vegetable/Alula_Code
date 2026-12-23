@@ -1,0 +1,1977 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaBase": "dde930bf5fb1fc2ce7fc3d11b3b5b9056dde608a",
+  "reference": {
+    "version": "1.145.0",
+    "git": [
+      "main"
+    ],
+    "items": [
+      {
+        "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+        "subject": "later changes",
+        "message": "later changes",
+        "parentIds": [
+          "bc0c65cc233fcafdf93f98105140455635a5af4b"
+        ],
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "timestamp": 1767323045000,
+        "statistics": {
+          "files": 2,
+          "insertions": 0,
+          "deletions": 2
+        },
+        "comparisons": [
+          {
+            "parent": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+            "files": [
+              {
+                "path": "now.txt",
+                "left": {
+                  "name": "added.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "created\n",
+                  "eol": 1
+                },
+                "right": {
+                  "name": "now.txt",
+                  "ref": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+                  "text": "created\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "中文 😀.txt",
+                "left": {
+                  "name": "中文 😀.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                },
+                "right": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+        "subject": "merge side",
+        "message": "merge side\n\nmerge body",
+        "parentIds": [
+          "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "090ae8495679cd26487608c5a27ff69a1452edd2"
+        ],
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "timestamp": 1767323045000,
+        "statistics": {
+          "files": 1,
+          "insertions": 1,
+          "deletions": 0
+        },
+        "comparisons": [
+          {
+            "parent": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "files": [
+              {
+                "path": "side.txt",
+                "left": null,
+                "right": {
+                  "name": "side.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "side\n",
+                  "eol": 1
+                }
+              }
+            ]
+          },
+          {
+            "parent": "090ae8495679cd26487608c5a27ff69a1452edd2",
+            "files": [
+              {
+                "path": "main.txt",
+                "left": null,
+                "right": {
+                  "name": "main.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "main\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+        "subject": "side",
+        "message": "side",
+        "parentIds": [
+          "10b40e2f166cf60db0d913d3cbe3264beef94494"
+        ],
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "timestamp": 1767323045000,
+        "statistics": {
+          "files": 1,
+          "insertions": 1,
+          "deletions": 0
+        },
+        "comparisons": [
+          {
+            "parent": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "files": [
+              {
+                "path": "side.txt",
+                "left": null,
+                "right": {
+                  "name": "side.txt",
+                  "ref": "090ae8495679cd26487608c5a27ff69a1452edd2",
+                  "text": "side\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+        "subject": "main",
+        "message": "main",
+        "parentIds": [
+          "10b40e2f166cf60db0d913d3cbe3264beef94494"
+        ],
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "timestamp": 1767323045000,
+        "statistics": {
+          "files": 1,
+          "insertions": 1,
+          "deletions": 0
+        },
+        "comparisons": [
+          {
+            "parent": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "files": [
+              {
+                "path": "main.txt",
+                "left": null,
+                "right": {
+                  "name": "main.txt",
+                  "ref": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+                  "text": "main\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+        "subject": "rename 😀",
+        "message": "rename 😀\n\nfull message\n\nbody line 2",
+        "parentIds": [
+          "f4903f11454d67950caead84138e72e3e4a563ae"
+        ],
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "timestamp": 1767323045000,
+        "statistics": {
+          "files": 4,
+          "insertions": 2,
+          "deletions": 1
+        },
+        "comparisons": [
+          {
+            "parent": "f4903f11454d67950caead84138e72e3e4a563ae",
+            "files": [
+              {
+                "path": "added.txt",
+                "left": null,
+                "right": {
+                  "name": "added.txt",
+                  "ref": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+                  "text": "created\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "keep.txt",
+                "left": {
+                  "name": "keep.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "stable\n",
+                  "eol": 1
+                },
+                "right": {
+                  "name": "keep.txt",
+                  "ref": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+                  "text": "stable\nlater\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "remove.txt",
+                "left": {
+                  "name": "remove.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "removed\n",
+                  "eol": 1
+                },
+                "right": null
+              },
+              {
+                "path": "中文 😀.txt",
+                "left": {
+                  "name": "old name.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                },
+                "right": {
+                  "name": "中文 😀.txt",
+                  "ref": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+        "subject": "root",
+        "message": "root\n\ninitial body",
+        "parentIds": [],
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "timestamp": 1767323045000,
+        "statistics": {
+          "files": 3,
+          "insertions": 4,
+          "deletions": 0
+        },
+        "comparisons": [
+          {
+            "parent": null,
+            "files": [
+              {
+                "path": "keep.txt",
+                "left": null,
+                "right": {
+                  "name": "keep.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "stable\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "old name.txt",
+                "left": null,
+                "right": {
+                  "name": "old name.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                }
+              },
+              {
+                "path": "remove.txt",
+                "left": null,
+                "right": {
+                  "name": "remove.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "removed\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "alula": {
+    "workbench": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [
+        "later changes, SCM Fixture, refs/heads/main, 9df4f58a04713d7af365f526bbea8a33bc8bffbc"
+      ],
+      "selected": [
+        "源代码管理, 1 项待处理的更改"
+      ],
+      "hover": []
+    },
+    "first": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "root, SCM Fixture, f4903f11454d67950caead84138e72e3e4a563ae"
+      ],
+      "hover": []
+    },
+    "ordinary": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "rename 😀, SCM Fixture, 10b40e2f166cf60db0d913d3cbe3264beef94494"
+      ],
+      "hover": []
+    },
+    "added": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "rename 😀, SCM Fixture, 10b40e2f166cf60db0d913d3cbe3264beef94494"
+      ],
+      "hover": []
+    },
+    "modified": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "rename 😀, SCM Fixture, 10b40e2f166cf60db0d913d3cbe3264beef94494"
+      ],
+      "hover": []
+    },
+    "deleted": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "rename 😀, SCM Fixture, 10b40e2f166cf60db0d913d3cbe3264beef94494"
+      ],
+      "hover": []
+    },
+    "renamed": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "rename 😀, SCM Fixture, 10b40e2f166cf60db0d913d3cbe3264beef94494"
+      ],
+      "hover": []
+    },
+    "merge": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "merge side, SCM Fixture, bc0c65cc233fcafdf93f98105140455635a5af4b"
+      ],
+      "hover": []
+    },
+    "second": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+          "refs": [
+            "refs/heads/main"
+          ],
+          "subject": "later changes",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [],
+          "out": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ]
+        },
+        {
+          "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+          "refs": [],
+          "subject": "merge side",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "bc0c65cc233fcafdf93f98105140455635a5af4b"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ]
+        },
+        {
+          "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+          "refs": [
+            "refs/heads/side"
+          ],
+          "subject": "side",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4294946816,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "090ae8495679cd26487608c5a27ff69a1452edd2"
+          ],
+          "out": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "refs": [],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ]
+        },
+        {
+          "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+          "refs": [],
+          "subject": "rename 😀",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "10b40e2f166cf60db0d913d3cbe3264beef94494"
+          ],
+          "out": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ]
+        },
+        {
+          "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+          "refs": [],
+          "subject": "root",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "f4903f11454d67950caead84138e72e3e4a563ae"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "merge side, SCM Fixture, bc0c65cc233fcafdf93f98105140455635a5af4b"
+      ],
+      "hover": []
+    },
+    "items": [
+      {
+        "id": "f4903f11454d67950caead84138e72e3e4a563ae",
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "subject": "root",
+        "message": "root\n\ninitial body",
+        "timestamp": 1767323045000,
+        "parentIds": [],
+        "comparisons": [
+          {
+            "parent": null,
+            "files": [
+              {
+                "path": "keep.txt",
+                "left": null,
+                "right": {
+                  "name": "keep.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "stable\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "old name.txt",
+                "left": null,
+                "right": {
+                  "name": "old name.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                }
+              },
+              {
+                "path": "remove.txt",
+                "left": null,
+                "right": {
+                  "name": "remove.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "removed\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ],
+        "statistics": {
+          "files": 3,
+          "insertions": 4,
+          "deletions": 0
+        }
+      },
+      {
+        "id": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "subject": "rename 😀",
+        "message": "rename 😀\n\nfull message\n\nbody line 2",
+        "timestamp": 1767323045000,
+        "parentIds": [
+          "f4903f11454d67950caead84138e72e3e4a563ae"
+        ],
+        "comparisons": [
+          {
+            "parent": "f4903f11454d67950caead84138e72e3e4a563ae",
+            "files": [
+              {
+                "path": "added.txt",
+                "left": null,
+                "right": {
+                  "name": "added.txt",
+                  "ref": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+                  "text": "created\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "keep.txt",
+                "left": {
+                  "name": "keep.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "stable\n",
+                  "eol": 1
+                },
+                "right": {
+                  "name": "keep.txt",
+                  "ref": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+                  "text": "stable\nlater\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "remove.txt",
+                "left": {
+                  "name": "remove.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "removed\n",
+                  "eol": 1
+                },
+                "right": null
+              },
+              {
+                "path": "中文 😀.txt",
+                "left": {
+                  "name": "old name.txt",
+                  "ref": "f4903f11454d67950caead84138e72e3e4a563ae",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                },
+                "right": {
+                  "name": "中文 😀.txt",
+                  "ref": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                }
+              }
+            ]
+          }
+        ],
+        "statistics": {
+          "files": 4,
+          "insertions": 2,
+          "deletions": 1
+        }
+      },
+      {
+        "id": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "subject": "main",
+        "message": "main",
+        "timestamp": 1767323045000,
+        "parentIds": [
+          "10b40e2f166cf60db0d913d3cbe3264beef94494"
+        ],
+        "comparisons": [
+          {
+            "parent": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "files": [
+              {
+                "path": "main.txt",
+                "left": null,
+                "right": {
+                  "name": "main.txt",
+                  "ref": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+                  "text": "main\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ],
+        "statistics": {
+          "files": 1,
+          "insertions": 1,
+          "deletions": 0
+        }
+      },
+      {
+        "id": "090ae8495679cd26487608c5a27ff69a1452edd2",
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "subject": "side",
+        "message": "side",
+        "timestamp": 1767323045000,
+        "parentIds": [
+          "10b40e2f166cf60db0d913d3cbe3264beef94494"
+        ],
+        "comparisons": [
+          {
+            "parent": "10b40e2f166cf60db0d913d3cbe3264beef94494",
+            "files": [
+              {
+                "path": "side.txt",
+                "left": null,
+                "right": {
+                  "name": "side.txt",
+                  "ref": "090ae8495679cd26487608c5a27ff69a1452edd2",
+                  "text": "side\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ],
+        "statistics": {
+          "files": 1,
+          "insertions": 1,
+          "deletions": 0
+        }
+      },
+      {
+        "id": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "subject": "merge side",
+        "message": "merge side\n\nmerge body",
+        "timestamp": 1767323045000,
+        "parentIds": [
+          "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+          "090ae8495679cd26487608c5a27ff69a1452edd2"
+        ],
+        "comparisons": [
+          {
+            "parent": "3cf146d25b12514a0ea225089b3fa3f9399c3dd2",
+            "files": [
+              {
+                "path": "side.txt",
+                "left": null,
+                "right": {
+                  "name": "side.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "side\n",
+                  "eol": 1
+                }
+              }
+            ]
+          },
+          {
+            "parent": "090ae8495679cd26487608c5a27ff69a1452edd2",
+            "files": [
+              {
+                "path": "main.txt",
+                "left": null,
+                "right": {
+                  "name": "main.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "main\n",
+                  "eol": 1
+                }
+              }
+            ]
+          }
+        ],
+        "statistics": {
+          "files": 1,
+          "insertions": 1,
+          "deletions": 0
+        }
+      },
+      {
+        "id": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+        "author": "SCM Fixture",
+        "authorEmail": "fixture@example.invalid",
+        "subject": "later changes",
+        "message": "later changes",
+        "timestamp": 1767323045000,
+        "parentIds": [
+          "bc0c65cc233fcafdf93f98105140455635a5af4b"
+        ],
+        "comparisons": [
+          {
+            "parent": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+            "files": [
+              {
+                "path": "now.txt",
+                "left": {
+                  "name": "added.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "created\n",
+                  "eol": 1
+                },
+                "right": {
+                  "name": "now.txt",
+                  "ref": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+                  "text": "created\n",
+                  "eol": 1
+                }
+              },
+              {
+                "path": "中文 😀.txt",
+                "left": {
+                  "name": "中文 😀.txt",
+                  "ref": "bc0c65cc233fcafdf93f98105140455635a5af4b",
+                  "text": "中文 👩‍💻 é\r\nsecond\r\n",
+                  "eol": 2
+                },
+                "right": null
+              }
+            ]
+          }
+        ],
+        "statistics": {
+          "files": 2,
+          "insertions": 0,
+          "deletions": 2
+        }
+      }
+    ]
+  },
+  "emptyWindow": {
+    "label": "p09-git-details-b",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 20112,
+    "platform": "windows",
+    "captured_at": "2026-12-23 02:10:35 UTC",
+    "samples": [
+      {
+        "t": 2.7e-06,
+        "total_private": 389120,
+        "total_working_set": 2076672,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0015482,
+        "total_private": 249622528,
+        "total_working_set": 177737728,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0023254,
+        "total_private": 248512512,
+        "total_working_set": 175296512,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0031234,
+        "total_private": 245465088,
+        "total_working_set": 172154880,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0044392,
+        "total_private": 244678656,
+        "total_working_set": 172126208,
+        "n_processes": 1
+      },
+      {
+        "t": 5.005251,
+        "total_private": 243646464,
+        "total_working_set": 171094016,
+        "n_processes": 1
+      },
+      {
+        "t": 6.006051,
+        "total_private": 235560960,
+        "total_working_set": 171069440,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0073787,
+        "total_private": 235560960,
+        "total_working_set": 171069440,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0080954,
+        "total_private": 233447424,
+        "total_working_set": 171036672,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0090305,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0101958,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0112812,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0123201,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0130461,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0144002,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0154021,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0164748,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0170451,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0181187,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0194601,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0200584,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0211663,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0222044,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0232469,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 24.024285,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0252112,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0260443,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0274,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0284364,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0295012,
+        "total_private": 229904384,
+        "total_working_set": 167690240,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 20112,
+        "ppid": 16992,
+        "name": "alula_app.exe",
+        "working_set": 167690240,
+        "private": 229904384,
+        "peak_private": 252592128,
+        "pss": 229904384
+      }
+    ],
+    "summary": {
+      "peak_private": 249622528,
+      "stable_private": 229904384,
+      "final_private": 229904384,
+      "final_working_set": 167690240
+    }
+  },
+  "before": {
+    "head": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+    "tree": "05a0a6ddb2f26106ff6a1638ca930d8dd58673ee",
+    "status": [
+      " M keep.txt"
+    ],
+    "refs": [
+      "refs/heads/main 9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+      "refs/heads/side 090ae8495679cd26487608c5a27ff69a1452edd2"
+    ],
+    "tracked": "A35EAC3FB527A4A08AAAA33ED3AA6B9B58F46B079D54C432B87645D86C28CFC9",
+    "side": "10A098C572C8E4B36A98684953CE62246C7DEEF754485E50F315A810611BC62C"
+  },
+  "after": {
+    "head": "9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+    "tree": "05a0a6ddb2f26106ff6a1638ca930d8dd58673ee",
+    "status": [
+      " M keep.txt"
+    ],
+    "refs": [
+      "refs/heads/main 9df4f58a04713d7af365f526bbea8a33bc8bffbc",
+      "refs/heads/side 090ae8495679cd26487608c5a27ff69a1452edd2"
+    ],
+    "tracked": "A35EAC3FB527A4A08AAAA33ED3AA6B9B58F46B079D54C432B87645D86C28CFC9",
+    "side": "10A098C572C8E4B36A98684953CE62246C7DEEF754485E50F315A810611BC62C"
+  }
+}

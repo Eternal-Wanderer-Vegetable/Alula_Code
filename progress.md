@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 提交详情与逐文件差异（#652）
+
+- #651 的 [PR #751](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/751) 在 723fd0c2 首轮 19 项通过，合入 dde930bf，issue 已关闭。
+- #652 接入查看提交、复制完整 ID 和消息、按父版本查看变更与按需只读快照。初始提交使用空树语义，浅克隆边界单独核对原始父 ID。缺失对象和失效选择给出提示。
+- [Windows 对照](docs/diagnostics/2026-12-23-p09/parity-git-07-details.md)覆盖 6 个提交、7 组比较、13 条变更、16 份文件快照。消息、作者时间、路径、文本与 EOL 一致。HEAD、索引树、文件哈希和未提交改动保留。常规 Release 空窗稳态 219.3 MiB。首轮门禁发现快照字体硬编码，改用工作台编辑器字体后 19 项复测通过。多文件布局由 #654 跟进。
+- `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 309 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 567 个文件，3,497 通过、13 跳过。
+- 下一步核对 #652 合并与关闭状态，再基于最新 main 处理 #653。阶段审查留给 #710。
+
 ### P09 / feat-031 · 提交图引用筛选和当前提交定位（#651）
 
 - #650 的 [PR #750](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/750) 在 4e24a788 首轮 19 项通过，合入 74fb982d，issue 已关闭。
