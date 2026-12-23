@@ -17,18 +17,27 @@ class GitGraphRow {
   final int column;
   final Color color;
   final bool current;
+  bool get marker =>
+      commit.id == GitGraphLayout.incoming ||
+      commit.id == GitGraphLayout.outgoing;
   double get width =>
       11.0 * (1 + math.max(column + 1, math.max(input.length, output.length)));
 }
 
 class GitGraphLayout {
-  GitGraphLayout(this.colors, this.branch, this.head);
+  GitGraphLayout(this.colors, this.branch, this.head,
+      {this.upstream, this.base});
+  final String? upstream, base;
   final Map<String, int?> colors;
   final String? branch;
   final String head;
   List<GitLane> _lanes = const [];
   int _next = 0;
 
+  static const incoming = 'incoming-changes';
+  static const outgoing = 'outgoing-changes';
+  Color get remote =>
+      Color(colors['scmGraph.historyItemRemoteRefColor'] ?? 0xffb180d7);
   Color get active =>
       Color(colors['scmGraph.historyItemRefColor'] ?? 0xff54a3ff);
 
@@ -46,16 +55,34 @@ class GitGraphLayout {
 
   GitGraphRow add(GitGraphCommit commit) {
     final input = _lanes;
+    if (commit.id == incoming || commit.id == outgoing) {
+      final isIncoming = commit.id == incoming;
+      final ink = isIncoming ? remote : active;
+      final target = commit.parents.single;
+      var slot =
+          input.indexWhere((lane) => lane.id == target && lane.color == ink);
+      if (slot < 0) slot = input.indexWhere((lane) => lane.id == target);
+      if (slot < 0) {
+        slot = input.length;
+        _lanes = List.unmodifiable([...input, (id: target, color: ink)]);
+      }
+      return GitGraphRow(commit, input, _lanes, slot, ink, false);
+    }
     final index = input.indexWhere((lane) => lane.id == commit.id);
     final column = index < 0 ? input.length : index;
     final current = head == commit.id;
     final color = current && branch != null && commit.refs.contains(branch)
         ? active
-        : index >= 0
-            ? input[index].color
-            : commit.parents.isEmpty
-                ? active
-                : _newColor();
+        : upstream != null && commit.refs.contains(upstream)
+            ? remote
+            : base != null && commit.refs.contains(base)
+                ? Color(
+                    colors['scmGraph.historyItemBaseRefColor'] ?? 0xffea5c00)
+                : index >= 0
+                    ? input[index].color
+                    : commit.parents.isEmpty
+                        ? active
+                        : _newColor();
     final output = <GitLane>[];
     for (final (i, lane) in input.indexed) {
       if (lane.id != commit.id) {
@@ -142,6 +169,18 @@ class GitGraphPainter extends CustomPainter {
     final dot = Paint();
     void circle(double radius, Color color) =>
         canvas.drawCircle(center, radius, dot..color = color);
+    if (row.marker) {
+      circle(7, background);
+      final sign = id == GitGraphLayout.incoming ? 1.0 : -1.0;
+      final end = center.translate(0, 4 * sign);
+      stroke
+        ..strokeWidth = 1.5
+        ..color = row.color;
+      canvas.drawLine(center.translate(0, -4 * sign), end, stroke);
+      canvas.drawLine(end.translate(-4, -4 * sign), end, stroke);
+      canvas.drawLine(end.translate(4, -4 * sign), end, stroke);
+      return;
+    }
     final radius = row.current
         ? 6.0
         : parents > 1

@@ -15,12 +15,34 @@ typedef GitGraphPage = ({
   String root,
   String? branch,
   List<String> tips,
+  List<String> names,
+  String? head,
+  String? upstream,
+  String? base,
+  String? fork,
+  String? upstreamTip,
   int skip,
   List<GitGraphCommit> rows,
   bool hasMore,
 });
 
-typedef _GraphPosition = ({String? branch, String revisions});
+class GitGraphCatalogLimit extends GitError {
+  GitGraphCatalogLimit() : super('提交图最多支持 1024 个引用。');
+}
+
+typedef GitGraphRef = ({String id, String tip, String upstream, String target});
+
+// The ordered names matter even when all tips refer to one commit. Use
+// scalar fields so record equality also guards against a rename mid-page.
+typedef _GraphPosition = ({
+  String? branch,
+  String? head,
+  String? upstream,
+  String? base,
+  String? upstreamTip,
+  String names,
+  String revisions,
+});
 
 /// One per graph view. Only the latest page is retained. A new selection
 /// retires even a pending read of the same physical root (A -> B -> A).
@@ -31,13 +53,17 @@ class GitGraphHistory {
 
   GitCli? _git;
   List<String> _refs = const [];
+  List<String>? _filter;
+  _GraphPosition? _lastPosition;
   int _limit = 50;
   GitGraphPage? _page;
   GitGraphPage? get page => _page;
   Future<GitGraphPage?>? _pending;
 
   void open(GitCli repository,
-      {int pageSize = 50, List<String> refs = const ['HEAD']}) {
+      {int pageSize = 50,
+      List<String> refs = const ['HEAD'],
+      List<String>? filter}) {
     close();
     // Keep command lines bounded on Windows. Only names and complete
     // object IDs are accepted, never user-supplied revision expressions.
@@ -54,7 +80,13 @@ class GitGraphHistory {
         throw GitError('无效的提交历史引用。');
       }
     }
+    if (filter != null &&
+        (filter.length > GitGraphFilters.maxNames ||
+            (filter.contains(GitGraphFilters.all) && filter.length != 1))) {
+      throw GitError('无效的引用筛选。');
+    }
     _refs = refs.toSet().toList();
+    _filter = filter == null ? null : List.unmodifiable(filter);
     _limit = pageSize.clamp(1, 1000);
     // A private command owner lets close cancel reads without interrupting
     // unrelated status, timeline or write operations in the same root.
@@ -103,6 +135,8 @@ class GitGraphHistory {
     _page = null;
     _refs = const [];
     _pending = null;
+    _filter = null;
+    _lastPosition = null;
   }
 
   /// Concurrent scroll requests share one page. A zero skip replaces the
@@ -115,10 +149,74 @@ class GitGraphHistory {
     });
   }
 
+  /// Catalog reads use this graph's private command owner. Filter names
+  /// are matched locally, never interpolated into a user-controlled command.
+  Future<List<GitGraphRef>> references() async {
+    final git = _git;
+    if (git == null) return const [];
+    final result = await git._git([
+      'for-each-ref',
+      '--count=1025',
+      '--format=%(refname)%00%(objectname)%00%(objecttype)%00%(*objectname)%00%(*objecttype)%00%(upstream)%00%(symref)',
+      'refs/heads',
+      'refs/remotes',
+      'refs/tags'
+    ], current: () => git == _git);
+    if (_git != git) return const [];
+    final refs = <GitGraphRef>[];
+    final lines = const LineSplitter().convert(result.stdout as String);
+    if (lines.length > 1024) throw GitGraphCatalogLimit();
+    for (final line in lines) {
+      final fields = line.split('\x00');
+      if (fields.length != 7 || !_ref.hasMatch(fields.first)) {
+        throw GitError('无法解析提交图引用。');
+      }
+      // Peel annotated tags, excluding tags pointing at blobs and trees.
+      if (fields[2] != 'commit' && fields[4] != 'commit') continue;
+      final tip = fields[2] == 'commit' ? fields[1] : fields[3];
+      if (!_oid.hasMatch(tip)) throw GitError('无效的引用版本。');
+      refs.add(
+          (id: fields.first, tip: tip, upstream: fields[5], target: fields[6]));
+    }
+    return refs;
+  }
+
   Future<_GraphPosition> _position(GitCli git) async {
     bool current() => _git == git;
     final branch = await git._git(['symbolic-ref', '--quiet', 'HEAD'],
         allowedExitCode: 1, current: current);
+    if (!current()) throw GitError('已取消加载。');
+    final name = branch.exitCode == 0 ? (branch.stdout as String).trim() : null;
+    final filter = _filter;
+    if (filter != null) {
+      final catalog = await references();
+      final byId = {for (final ref in catalog) ref.id: ref};
+      final head = byId[name];
+      final upstream = byId[head?.upstream];
+      final origin = byId['refs/remotes/origin/HEAD'];
+      final base = head == null ? null : byId[origin?.target];
+      final all = filter.firstOrNull == GitGraphFilters.all;
+      final chosen = filter.toSet();
+      var names = byId.keys.where((id) => all || chosen.contains(id)).toList();
+      if (!all && names.isEmpty && head != null) {
+        names = {
+          head.id,
+          if (upstream != null) upstream.id,
+          if (base != null) base.id
+        }.toList();
+      }
+      if (names.isNotEmpty || all) {
+        return (
+          branch: name,
+          head: head?.tip,
+          upstream: upstream?.id,
+          upstreamTip: upstream?.tip,
+          base: base?.id,
+          names: names.join('\n'),
+          revisions: names.map((id) => byId[id]!.tip).toSet().join('\n'),
+        );
+      }
+    }
     final result = await git._git([
       'rev-parse',
       '--revs-only',
@@ -134,7 +232,12 @@ class GitGraphHistory {
       throw GitError('引用已变化，请重新选择提交历史。');
     }
     return (
-      branch: branch.exitCode == 0 ? (branch.stdout as String).trim() : null,
+      branch: name,
+      head: _refs.first == 'HEAD' && !unborn ? ids.split('\n').first : null,
+      upstream: null,
+      upstreamTip: null,
+      base: null,
+      names: '',
       revisions: ids
     );
   }
@@ -146,9 +249,7 @@ class GitGraphHistory {
         if (git != _git) return null;
         final last = _page;
         var skip = 0;
-        if (last != null &&
-            last.branch == position.branch &&
-            last.tips.join('\n') == position.revisions) {
+        if (last != null && _lastPosition == position) {
           if (!last.hasMore) return null;
           skip = last.skip + last.rows.length;
         } else {
@@ -158,6 +259,18 @@ class GitGraphHistory {
             ? <String>[]
             : position.revisions.split('\n');
         final rows = <GitGraphCommit>[];
+        String? fork = skip == 0 ? null : last?.fork;
+        final head = position.head;
+        final remote = position.upstreamTip;
+        if (skip == 0 && head != null && remote != null && head != remote) {
+          final ancestor = await git._git(['merge-base', head, remote],
+              allowedExitCode: 1, current: () => git == _git);
+          if (git != _git) return null;
+          if (ancestor.exitCode == 0) {
+            fork = (ancestor.stdout as String).trim();
+            if (!_oid.hasMatch(fork)) throw GitError('无法解析共同祖先。');
+          }
+        }
         if (tips.isNotEmpty) {
           final result = await git._git([
             'log',
@@ -170,7 +283,11 @@ class GitGraphHistory {
             '--format=%H%x00%P%x00%aN%x00%at%x00%D%x00%B',
             '--skip=$skip',
             '--max-count=${_limit + 1}',
-            ...tips,
+            if (tips.length > 300) ...[
+              // Only "All" can exceed the Windows argument budget.
+              '--branches', '--remotes', '--tags'
+            ] else
+              ...tips,
             '--',
           ], current: () => git == _git);
           if (git != _git) return null;
@@ -183,7 +300,25 @@ class GitGraphHistory {
           }
           _parse(result.stdout as String, rows);
         }
+        _lastPosition = position;
+        final names = position.names.isEmpty
+            ? const <String>[]
+            : List<String>.unmodifiable(position.names.split('\n'));
+        final filter = _filter;
+        if (filter != null &&
+            filter.isNotEmpty &&
+            filter.first != GitGraphFilters.all) {
+          // Once removed from a selection, a branch recreated under the
+          // same name must not silently rejoin it on a later page.
+          _filter = names.where(filter.contains).toList();
+        }
         return _page = (
+          names: names,
+          fork: fork,
+          upstreamTip: position.upstreamTip,
+          head: position.head,
+          upstream: position.upstream,
+          base: position.base,
           root: git.root,
           branch: position.branch,
           tips: List<String>.unmodifiable(tips),
