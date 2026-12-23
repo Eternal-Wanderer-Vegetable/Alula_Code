@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 在活动行显示 Blame 标注（#656）
+
+- #655 的 [PR #755](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/755) 在 d42d1a8e 首轮 19 项通过，合入 44a1705a，issue 已关闭。
+- #656 接入编辑器标注开关、七种模板变量、主题颜色和多选行尾布局。只显示活动文档当前版本的归属，分屏切换和关闭时清理旧标注，标注不参与点击命中。
+- [Windows 对照](docs/diagnostics/2026-12-23-p09/parity-git-08-inline.md)记录 13 个场景，含四光标、长行横滚、纵滚、已暂存和工作区行、撤销与外部切分支后刷新。常规 Release 空窗稳态 220.4 MiB。两端日期格式、文案和部分显示时机有差异，未验收跨平台原生交互与像素一致性。
+- 新增 Flutter 定向 2 项通过。`cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 310 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 571 个文件，3,509 通过、13 跳过。
+- 下一步核对 #656 的关联 PR、CI、合并与关闭状态。合入关闭后按用户要求暂停，等用户明确恢复再开始 #657。阶段审查留给 #710。
+
 ### P09 / feat-031 · 按活动文件版本读取逐行 Blame（#655）
 
 - #654 的 [PR #754](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/754) 在 44369886 首轮 19 项通过，合入 2d3a9c35，issue 已关闭。

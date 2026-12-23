@@ -106,6 +106,7 @@ import '../editor/workspace_edit.dart';
 import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
 import '../git/git_blame_host.dart';
+import '../git/git_blame_inline.dart';
 import '../git/git_graph_pane.dart';
 import '../git/git_commit_dialog.dart';
 import '../git/git_multi_diff.dart';
@@ -2908,6 +2909,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
     }
+    reg('git.blame.toggleEditorDecoration', 'Git', '切换编辑器行归属标注',
+        _toggleBlameDecoration);
     reg('workbench.scm.history.focus', '源代码管理', '聚焦提交图', () async {
       await _commands.execute('workbench.view.scm');
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -60170,6 +60173,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  Future<void> _toggleBlameDecoration() async {
+    const setting = 'git.blame.editorDecoration.enabled';
+    final path = _userSettingsPath;
+    final enabled = _currentExplorerSettings.configuration.forResource().getValue(setting) == true;
+    try {
+      await _updateSettingsJson(SettingsJsonWrite(SettingsJsonScope.user,
+          JsoncPropertyEdit.set([setting], !enabled)));
+      if (mounted && !_disposing && path == _userSettingsPath) {
+        _reloadExplorerSettings(paths: {path});
+      }
+    } on FormatException {
+      // The settings writer reports malformed JSON.
+    }
+  }
+
   GitBlameSource? _activeGitBlame() {
     final doc = _active;
     final path = doc?.path;
@@ -60240,6 +60258,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final trim = source == null ? null : setting('scm.diffDecorationsIgnoreTrimWhitespace');
     final pattern = source == null ? null : setting('scm.diffDecorationsGutterPattern');
     final width = source == null ? null : setting('scm.diffDecorationsGutterWidth');
+    final blame = doc == _active && setting('git.blame.editorDecoration.enabled') == true;
+    final template = blame ? setting('git.blame.editorDecoration.template') : null;
+    final foreground = blame ? _gitPalette['git.blame.editorDecorationForeground'] : null;
     return GitQuickDiffHost(
       source: source, version: version,
       owner: doc,
@@ -60274,7 +60295,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           return value == null ? colors.foreground : Color(value);
         },
       ),
-      child: child,
+      child: GitInlineBlame(
+        enabled: blame,
+        document: doc,
+        window: doc.inputWindow,
+        color: foreground == null ? colors.foreground : Color(foreground),
+        shortLength: blame && root != null ? _multiShort(root) : 7,
+        template: template is String ? template : defaultBlameTemplate,
+        child: child,
+      ),
     );
   }
 
