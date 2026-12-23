@@ -105,6 +105,7 @@ import '../editor/undo_stack.dart';
 import '../editor/workspace_edit.dart';
 import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
+import '../git/git_blame_host.dart';
 import '../git/git_graph_pane.dart';
 import '../git/git_commit_dialog.dart';
 import '../git/git_multi_diff.dart';
@@ -50913,7 +50914,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _syncConfiguredProductIcons(_currentExplorerSettings.productIconTheme);
     return ProductIconThemeScope(
       theme: _previewProductIcons ?? _configuredProductIcons,
-      child: FileIconThemeScope(themeId: fileIconThemeId, child: workbench),
+      child: FileIconThemeScope(themeId: fileIconThemeId,
+          child: GitBlameHost(active: _activeGitBlame, child: workbench)),
     );
   }
 
@@ -60165,6 +60167,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       onCommand: (id) => _runCommand(id,
           arguments: id == 'git.revertChange' || id == 'git.stageChange' ? block : null),
       onKey:(event)=>_handleCommandChord(event,permittedCommands:gitQuickDiffCommands.keys.toSet()),
+    );
+  }
+
+  GitBlameSource? _activeGitBlame() {
+    final doc = _active;
+    final path = doc?.path;
+    final tool = _gitInstallation;
+    if (!_gitReady || _disposing || doc == null || path == null ||
+        doc._shared.closed || tool == null || tool.path == null) {
+      return null;
+    }
+    final root = _gitRepositories.ownerOf(path);
+    if (root == null || !_gitSelection.open.contains(root)) return null;
+    final snapshot = _gitStatuses[root];
+    final head = snapshot?.head;
+    if (snapshot == null || head == null) return null;
+    final relative = p.relative(path, from: root).replaceAll(p.separator, '/');
+    final entry = snapshot.decorations.fileEntry(relative);
+    if (entry != null && (entry.isIgnored || entry.isUntracked || entry.isConflict ||
+        const {'A', 'D', 'T'}.contains(entry.x) || entry.y == 'T')) {
+      return null;
+    }
+    final version = doc.doc.version;
+    bool current() => mounted && !_disposing && _gitReady && _active == doc &&
+        !doc._shared.closed && doc.path == path && doc.doc.version == version &&
+        identical(_gitStatuses[root], snapshot) && _gitSelection.open.contains(root);
+    return GitBlameSource(
+      git: GitCli(root: root, resolveInstallation: () async => tool),
+      document: doc,
+      version: version,
+      snapshot: snapshot,
+      commit: head,
+      path: entry?.path ?? relative,
+      previous: entry?.x == 'R' ? entry?.origPath : null,
+      ignoreWhitespace: _currentExplorerSettings.configuration
+          .forResource(localFileUri(path)).getValue('git.blame.ignoreWhitespace') == true,
+      isCurrent: current,
+      readText: () {
+        if (!current()) return null;
+        final length = doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length;
+        return length > GitBlameReader.maxSize ? null : _readDocumentRange(doc, 0, length);
+      },
     );
   }
 

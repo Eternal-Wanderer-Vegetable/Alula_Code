@@ -111,6 +111,34 @@ const IGNORED_PATHS: [&str; 6] = [
     "-z",
 ];
 
+fn checked_blame(args: &[String]) -> bool {
+    let [verb, root, mode, encoding, rest @ ..] = args else {
+        return false;
+    };
+    if verb != "blame"
+        || root != "--root"
+        || mode != "--incremental"
+        || encoding != "--encoding=UTF-8"
+    {
+        return false;
+    }
+    let rest = match rest {
+        [flag, tail @ ..] if flag == "-w" => tail,
+        _ => rest,
+    };
+    let [oid, separator, name] = rest else {
+        return false;
+    };
+    matches!(oid.len(), 40 | 64)
+        && oid.bytes().all(|b| b.is_ascii_hexdigit())
+        && separator == "--"
+        && !name.is_empty()
+        && !name.contains('\0')
+        && std::path::Path::new(name).components().all(|part| {
+            matches!(part, std::path::Component::Normal(s) if !s.eq_ignore_ascii_case(".git"))
+        })
+}
+
 // Only the bounded, index-only form produced by the hunk editor is a
 // supported write. In particular never accept apply's worktree defaults.
 fn checked_patch(args: &[String]) -> bool {
@@ -178,6 +206,7 @@ pub fn execute_with_editor(
             true
         }
         "rev-parse" | "status" | "log" | "cat-file" | "diff" => false,
+        "blame" if checked_blame(args) => false,
         "merge-base"
             if args.len() == 3
                 && args[0] == "merge-base"
@@ -465,6 +494,55 @@ mod tests {
             .set_len(8_000_001)
             .unwrap();
         assert!(!command(&forward));
+    }
+
+    #[test]
+    fn blame_only_reads_one_literal_path_at_a_fixed_commit() {
+        let temp = tempfile::tempdir().unwrap();
+        let run = |args| {
+            let request = Invocation {
+                executable: temp.path().join("unused.exe"),
+                root: temp.path().into(),
+                args,
+                timeout_ms: 1000,
+            };
+            execute(request, &AtomicBool::new(true)).err()
+        };
+        let mut args = [
+            "blame",
+            "--root",
+            "--incremental",
+            "--encoding=UTF-8",
+            "-w",
+            &"a".repeat(40),
+            "--",
+            "dir/中文 😀.txt",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        assert_eq!(run(args.clone()), Some(Failure::Cancelled));
+        for (index, value) in [
+            (1, "--reverse"),
+            (2, "--porcelain"),
+            (3, "--contents"),
+            (4, "-M"),
+            (5, "HEAD"),
+            (6, "--other"),
+            (7, ""),
+            (7, "../x"),
+            (7, "/x"),
+            (7, ".git/config"),
+        ] {
+            let mut invalid = args.clone();
+            invalid[index] = value.into();
+            assert_eq!(run(invalid), Some(Failure::Invalid));
+        }
+        args.remove(4);
+        args[4] = "b".repeat(64);
+        args[6] = "-file".into();
+        assert_eq!(run(args.clone()), Some(Failure::Cancelled));
+        args.push("other".into());
+        assert_eq!(run(args), Some(Failure::Invalid));
     }
 
     #[test]
