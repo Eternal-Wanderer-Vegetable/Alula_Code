@@ -1,0 +1,3122 @@
+{
+  "referenceCommit": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "alulaBase": "939215a88876d92865fb45da430ae5aa7ac3a237",
+  "reference": {
+    "version": "1.145.0",
+    "git": [
+      "feature"
+    ],
+    "refs": {
+      "base": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+      "feature": "12741d28be3e8faff84e64f6b922f21f6725174c",
+      "main": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+      "tracking": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+      "orphan": "c1bc22d6671f136150c333bed16165c4caeb65e7"
+    },
+    "provider": [
+      {
+        "name": "feature",
+        "id": "refs/heads/feature",
+        "revision": "12741d28be3e8faff84e64f6b922f21f6725174c"
+      },
+      {
+        "name": "origin/feature",
+        "id": "refs/remotes/origin/feature",
+        "revision": "241f0e9515e6b23b457cde72dcb2edf962e07146"
+      },
+      {
+        "name": "origin/main",
+        "id": "refs/remotes/origin/main",
+        "revision": "fede0e81a6a9f4181bed6115065fa26905dc45e0"
+      }
+    ],
+    "calls": [
+      {
+        "phase": "remote",
+        "a": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "files": [
+          {
+            "path": "shared.txt",
+            "status": 5,
+            "add": 1,
+            "remove": 1
+          },
+          {
+            "path": "中文 😀.txt",
+            "status": 1,
+            "add": 1,
+            "remove": 0
+          }
+        ]
+      },
+      {
+        "phase": "merge",
+        "a": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "files": [
+          {
+            "path": "shared.txt",
+            "status": 5,
+            "add": 1,
+            "remove": 1
+          },
+          {
+            "path": "中文 😀.txt",
+            "status": 1,
+            "add": 1,
+            "remove": 0
+          }
+        ]
+      },
+      {
+        "phase": "direct",
+        "a": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "files": [
+          {
+            "path": "shared.txt",
+            "status": 5,
+            "add": 1,
+            "remove": 1
+          },
+          {
+            "path": "中文 😀.txt",
+            "status": 1,
+            "add": 1,
+            "remove": 0
+          }
+        ]
+      },
+      {
+        "phase": "fork",
+        "a": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "files": [
+          {
+            "path": "shared.txt",
+            "status": 5,
+            "add": 1,
+            "remove": 1
+          },
+          {
+            "path": "中文 😀.txt",
+            "status": 1,
+            "add": 1,
+            "remove": 0
+          }
+        ]
+      },
+      {
+        "phase": "same",
+        "a": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "files": []
+      },
+      {
+        "phase": "orphan",
+        "a": "c1bc22d6671f136150c333bed16165c4caeb65e7",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "error": "Failed to execute git"
+      }
+    ],
+    "removed": null,
+    "untracked": null
+  },
+  "views": {
+    "graph": {},
+    "remote": {
+      "editor": "origin/feature ↔ feature (2 files)\nshared.txt\n1\n2\nbase\n1\n2\nbase\nfeature\n中文 😀.txt\nA\n1\n1\n2\nfeature",
+      "notices": []
+    },
+    "merge": {
+      "editor": "origin/main ↔ feature (2 files)\nshared.txt\n1\n2\nmain\n1\n2\nmain\nfeature\n中文 😀.txt\nA\n1\n1\n2\nfeature",
+      "notices": []
+    },
+    "pick-direct": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": []
+    },
+    "direct": {
+      "editor": "main ↔ feature (2 files)\nshared.txt\n1\n2\nmain\n1\n2\nmain\nfeature\n中文 😀.txt\nA\n1\n1\n2\nfeature",
+      "notices": []
+    },
+    "pick-fork": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": []
+    },
+    "fork": {
+      "editor": "v1 ↔ feature (2 files)\nshared.txt\n1\n2\nbase\n1\n2\nbase\nfeature\n中文 😀.txt\nA\n1\n1\n2\nfeature",
+      "notices": []
+    },
+    "pick-cancel": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": []
+    },
+    "cancel": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": []
+    },
+    "pick-same": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": []
+    },
+    "same": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": [
+        "There are no changes between \"feature\" and \"feature\"."
+      ]
+    },
+    "pick-orphan": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": [
+        "There are no changes between \"feature\" and \"feature\"."
+      ]
+    },
+    "orphan": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": [
+        "Failed to open changes between \"unrelated\" and \"feature\": Failed to execute git",
+        "There are no changes between \"feature\" and \"feature\"."
+      ]
+    },
+    "removed": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": [
+        "Failed to open changes between \"unrelated\" and \"feature\": Failed to execute git",
+        "There are no changes between \"feature\" and \"feature\"."
+      ]
+    },
+    "untracked": {
+      "editor": "Show All Commands\nCtrl\n+\nShift\n+\nP\nGo to File\nCtrl\n+\nP\nOpen Settings\nCtrl\n+\n,",
+      "notices": [
+        "Failed to open changes between \"unrelated\" and \"feature\": Failed to execute git"
+      ]
+    }
+  },
+  "alula": {
+    "workbench": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [
+        "传出的更改, feature, outgoing-changes"
+      ],
+      "selected": [
+        "源代码管理, 1 项待处理的更改"
+      ],
+      "hover": []
+    },
+    "remote": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "remote-diff": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "remote-endpoints": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "remote-ancestor": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "merge": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "direct": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "direct-diff": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "direct-endpoints": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "direct-endpoints-diff": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "direct-ancestor": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "direct-ancestor-diff": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "fork": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "same": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "orphan": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "removed": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "untracked": {
+      "size": [
+        1266,
+        683
+      ],
+      "rows": [
+        {
+          "id": "outgoing-changes",
+          "refs": [],
+          "subject": "传出的更改",
+          "x": 52.0,
+          "y": 370.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [],
+          "out": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ]
+        },
+        {
+          "id": "12741d28be3e8faff84e64f6b922f21f6725174c",
+          "refs": [
+            "refs/heads/feature"
+          ],
+          "subject": "feature",
+          "x": 52.0,
+          "y": 392.7,
+          "width": 22.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": true,
+          "in": [
+            "12741d28be3e8faff84e64f6b922f21f6725174c"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+          "refs": [
+            "refs/heads/tracking",
+            "refs/remotes/origin/feature"
+          ],
+          "subject": "upstream",
+          "x": 52.0,
+          "y": 414.7,
+          "width": 33.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+          "refs": [
+            "refs/heads/main",
+            "refs/remotes/origin/main"
+          ],
+          "subject": "main",
+          "x": 52.0,
+          "y": 436.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 2,
+          "color": 4293549056,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "incoming-changes",
+          "refs": [],
+          "subject": "传入的更改",
+          "x": 52.0,
+          "y": 458.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 1,
+          "color": 4289822935,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ]
+        },
+        {
+          "id": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+          "refs": [
+            "refs/tags/v1"
+          ],
+          "subject": "base",
+          "x": 52.0,
+          "y": 480.7,
+          "width": 44.0,
+          "height": 22.0,
+          "column": 0,
+          "color": 4284065017,
+          "current": false,
+          "in": [
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+            "a848d44d96e92bc5d1f2325b8559d27ca7983923"
+          ],
+          "out": []
+        }
+      ],
+      "focused": [],
+      "selected": [
+        "源代码管理, 1 项待处理的更改",
+        "feature, SCM Fixture, refs/heads/feature, 12741d28be3e8faff84e64f6b922f21f6725174c"
+      ],
+      "hover": []
+    },
+    "items": {
+      "remote": {
+        "source": "refs/remotes/origin/feature",
+        "a": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "files": [
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+              "text": "base\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "remote-endpoints": {
+        "source": "refs/remotes/origin/feature",
+        "a": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": null,
+        "files": [
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+              "text": "base\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "side.txt",
+            "kind": "D",
+            "add": 0,
+            "remove": 1,
+            "left": {
+              "name": "side.txt",
+              "ref": "241f0e9515e6b23b457cde72dcb2edf962e07146",
+              "text": "upstream\n"
+            },
+            "right": null
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "remote-ancestor": {
+        "source": "refs/remotes/origin/feature",
+        "a": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "files": [
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+              "text": "base\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "merge": {
+        "source": "refs/remotes/origin/main",
+        "a": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "files": [
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+              "text": "main\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "direct": {
+        "source": "refs/heads/main",
+        "a": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "files": [
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+              "text": "main\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "direct-endpoints": {
+        "source": "refs/heads/main",
+        "a": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": null,
+        "files": [
+          {
+            "path": "main.txt",
+            "kind": "D",
+            "add": 0,
+            "remove": 1,
+            "left": {
+              "name": "main.txt",
+              "ref": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+              "text": "main\n"
+            },
+            "right": null
+          },
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "fede0e81a6a9f4181bed6115065fa26905dc45e0",
+              "text": "main\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "direct-ancestor": {
+        "source": "refs/heads/main",
+        "a": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "files": [
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+              "text": "base\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "fork": {
+        "source": "refs/tags/v1",
+        "a": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+        "files": [
+          {
+            "path": "shared.txt",
+            "kind": "M",
+            "add": 1,
+            "remove": 1,
+            "left": {
+              "name": "shared.txt",
+              "ref": "a848d44d96e92bc5d1f2325b8559d27ca7983923",
+              "text": "base\n"
+            },
+            "right": {
+              "name": "shared.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\n"
+            }
+          },
+          {
+            "path": "中文 😀.txt",
+            "kind": "A",
+            "add": 1,
+            "remove": 0,
+            "left": null,
+            "right": {
+              "name": "中文 😀.txt",
+              "ref": "12741d28be3e8faff84e64f6b922f21f6725174c",
+              "text": "feature\r\n"
+            }
+          }
+        ]
+      },
+      "same": {
+        "source": "refs/heads/feature",
+        "a": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "b": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "ancestor": "12741d28be3e8faff84e64f6b922f21f6725174c",
+        "files": []
+      },
+      "orphan": {
+        "error": "两个版本没有可用的共同祖先。"
+      },
+      "removed": {
+        "error": "比较引用不存在或已删除，请刷新后重试。"
+      },
+      "untracked": {
+        "error": "当前分支没有跟踪分支。"
+      }
+    }
+  },
+  "emptyWindow": {
+    "label": "p09-git-compare",
+    "args": [],
+    "duration_s": 30.0,
+    "interval_s": 1.0,
+    "root_pid": 2140,
+    "platform": "windows",
+    "captured_at": "2026-12-23 03:52:00 UTC",
+    "samples": [
+      {
+        "t": 2.8e-06,
+        "total_private": 393216,
+        "total_working_set": 2621440,
+        "n_processes": 1
+      },
+      {
+        "t": 1.0012949,
+        "total_private": 244105216,
+        "total_working_set": 169492480,
+        "n_processes": 1
+      },
+      {
+        "t": 2.0022257,
+        "total_private": 246575104,
+        "total_working_set": 173551616,
+        "n_processes": 1
+      },
+      {
+        "t": 3.0035172,
+        "total_private": 246575104,
+        "total_working_set": 173551616,
+        "n_processes": 1
+      },
+      {
+        "t": 4.0041716,
+        "total_private": 238387200,
+        "total_working_set": 173551616,
+        "n_processes": 1
+      },
+      {
+        "t": 5.0053274,
+        "total_private": 236097536,
+        "total_working_set": 172507136,
+        "n_processes": 1
+      },
+      {
+        "t": 6.006514,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 7.0073153,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 8.0080467,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 9.0091546,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 10.0100837,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 11.0115234,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 12.0124374,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 13.0133952,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 14.0143331,
+        "total_private": 232927232,
+        "total_working_set": 172466176,
+        "n_processes": 1
+      },
+      {
+        "t": 15.0154433,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 16.0163479,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 17.0172691,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 18.0182905,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 19.0193821,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 20.0203209,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 21.0210827,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 22.0223236,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 23.0235517,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 24.0243144,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 25.0250641,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 26.0261686,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 27.0271289,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 28.0283609,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      },
+      {
+        "t": 29.0292111,
+        "total_private": 232927232,
+        "total_working_set": 172478464,
+        "n_processes": 1
+      }
+    ],
+    "final_processes": [
+      {
+        "pid": 2140,
+        "ppid": 31424,
+        "name": "alula_app.exe",
+        "working_set": 172478464,
+        "private": 232927232,
+        "peak_private": 248459264,
+        "pss": 232927232
+      }
+    ],
+    "summary": {
+      "peak_private": 246575104,
+      "stable_private": 232927232,
+      "final_private": 232927232,
+      "final_working_set": 172478464
+    }
+  },
+  "before": {
+    "head": "12741d28be3e8faff84e64f6b922f21f6725174c",
+    "tree": "4e60d81deeea40c58f37ce6ea226a7e7881cc48f",
+    "status": [
+      " M keep.txt"
+    ],
+    "refs": [
+      "refs/heads/feature 12741d28be3e8faff84e64f6b922f21f6725174c",
+      "refs/heads/main fede0e81a6a9f4181bed6115065fa26905dc45e0",
+      "refs/heads/tracking 241f0e9515e6b23b457cde72dcb2edf962e07146",
+      "refs/heads/unrelated c1bc22d6671f136150c333bed16165c4caeb65e7",
+      "refs/remotes/origin/HEAD fede0e81a6a9f4181bed6115065fa26905dc45e0",
+      "refs/remotes/origin/feature 241f0e9515e6b23b457cde72dcb2edf962e07146",
+      "refs/remotes/origin/main fede0e81a6a9f4181bed6115065fa26905dc45e0",
+      "refs/tags/v1 a848d44d96e92bc5d1f2325b8559d27ca7983923"
+    ],
+    "tracked": "A35EAC3FB527A4A08AAAA33ED3AA6B9B58F46B079D54C432B87645D86C28CFC9",
+    "shared": "53F85FA2B099699E005C8265B0C10A7EF3ECD52CB20A57F69B7E726226DFB5BD"
+  },
+  "after": {
+    "head": "12741d28be3e8faff84e64f6b922f21f6725174c",
+    "tree": "4e60d81deeea40c58f37ce6ea226a7e7881cc48f",
+    "status": [
+      " M keep.txt"
+    ],
+    "refs": [
+      "refs/heads/feature 12741d28be3e8faff84e64f6b922f21f6725174c",
+      "refs/heads/main fede0e81a6a9f4181bed6115065fa26905dc45e0",
+      "refs/heads/tracking 241f0e9515e6b23b457cde72dcb2edf962e07146",
+      "refs/heads/unrelated c1bc22d6671f136150c333bed16165c4caeb65e7",
+      "refs/remotes/origin/HEAD fede0e81a6a9f4181bed6115065fa26905dc45e0",
+      "refs/remotes/origin/feature 241f0e9515e6b23b457cde72dcb2edf962e07146",
+      "refs/remotes/origin/main fede0e81a6a9f4181bed6115065fa26905dc45e0",
+      "refs/tags/v1 a848d44d96e92bc5d1f2325b8559d27ca7983923"
+    ],
+    "tracked": "A35EAC3FB527A4A08AAAA33ED3AA6B9B58F46B079D54C432B87645D86C28CFC9",
+    "shared": "53F85FA2B099699E005C8265B0C10A7EF3ECD52CB20A57F69B7E726226DFB5BD"
+  }
+}

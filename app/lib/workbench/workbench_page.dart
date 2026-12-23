@@ -2906,6 +2906,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () async { _gitGraph.currentState?.revealCurrent(); },
         when: 'gitRepositoryAvailable', showInPalette: false);
     for (final action in const {
+      'git.graph.compareRef': '与引用比较…',
+      'git.graph.compareWithRemote': '与上游比较',
+      'git.graph.compareWithMergeBase': '与合并基准分支比较',
       'git.viewCommit': '查看提交',
       'git.copyCommitId': '复制提交 ID',
       'git.copyCommitMessage': '复制提交消息',
@@ -53019,6 +53022,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final hashLength = settings.getValue('git.commitShortHashLength');
       content = GitGraphPane(
         key: _gitGraph,
+        isWriting: () => _gitWrites.contains(owner.root),
+        showReferenceDetails: settings.getValue('git.showReferenceDetails') != false,
         shortLength: hashLength is num ? hashLength.toInt().clamp(1, 64) : 7,
         similarity: _gitSimilarity(owner.root),
         filters: state.graphFilters,

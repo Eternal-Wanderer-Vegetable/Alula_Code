@@ -124,6 +124,16 @@ class GitCommitDetails {
     }
     final generation = ++_generation;
     _changes = null;
+    final files =
+        await _diffFiles(info, parent, parent, similarity, generation);
+    _check(generation);
+    return _changes =
+        GitCommitChanges._(info, parent, List.unmodifiable(files));
+  }
+
+  Future<List<GitCommitFile>> _diffFiles(GitCommitInfo info, String? parent,
+      String? snapshotLeft, num similarity, int generation,
+      {bool graph = false}) async {
     final threshold = similarity > 0 && similarity <= 100 ? similarity : 50;
     final result = await _git._git([
       if (parent == null) ...[
@@ -134,6 +144,7 @@ class GitCommitDetails {
         '--no-show-signature'
       ] else
         'diff',
+      if (graph) '--diff-filter=ADMR',
       '--no-ext-diff',
       '--no-textconv',
       '--no-color',
@@ -147,9 +158,7 @@ class GitCommitDetails {
       '--',
     ], current: () => generation == _generation);
     _check(generation);
-    final files = _parseFiles(result.stdout as String, info.id, parent);
-    return _changes =
-        GitCommitChanges._(info, parent, List.unmodifiable(files));
+    return _parseFiles(result.stdout as String, info.id, snapshotLeft);
   }
 
   // --raw and --numstat are two consecutive blocks in the same order.

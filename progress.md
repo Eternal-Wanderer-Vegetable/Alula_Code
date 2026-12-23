@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-23 更新）
 
+### P09 / feat-031 · 比较引用、上游和共同祖先（#653）
+
+- #652 的 [PR #752](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/752) 在 e2108076 首轮 19 项通过，合入 939215a8，issue 已关闭。
+- #653 通过提交图和工作台命令比较本地分支、远程分支、标签、当前上游及合并基准分支。默认按共同祖先列文件，预览两端快照。也可明确切换为两端比较或共同祖先比较。取消回到提交图。引用失效、无跟踪、无共同祖先均有提示。
+- [Windows 对照](docs/diagnostics/2026-12-23-p09/parity-git-07-compare.md)记录 12 组结果，核对完整 ID、文件集合和左右快照。分叉夹具中两端 3 项、共同祖先 2 项。常规 Release 空窗稳态 222.1 MiB。Multi Diff 和仓库视图菜单由后续票接入，未完成跨平台实机与像素验收。
+- 首次完整验证随系统重启中断，重启后从头复跑。`cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`、`bash init.sh` 通过。Rust 单线程 309 通过、31 忽略，Clippy 通过。Flutter 八批覆盖 568 个文件，3,500 通过、13 跳过。
+- 下一步核对 #653 合并与关闭状态，再基于最新 main 处理 #654。阶段审查留给 #710。
+
 ### P09 / feat-031 · 提交详情与逐文件差异（#652）
 
 - #651 的 [PR #751](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/751) 在 723fd0c2 首轮 19 项通过，合入 dde930bf，issue 已关闭。
