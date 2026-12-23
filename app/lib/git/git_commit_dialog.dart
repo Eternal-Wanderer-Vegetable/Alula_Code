@@ -20,11 +20,16 @@ class GitCommitDialog extends StatefulWidget {
       required this.id,
       required this.details,
       required this.retired,
+      this.action,
+      this.ref,
+      this.expected,
       required this.shortLength,
       required this.similarity});
   final String id;
   final GitCommitDetails details;
   final Future<void> retired;
+  final GitCompareAction? action;
+  final String? ref, expected;
   final int shortLength;
   final num similarity;
 
@@ -35,6 +40,8 @@ class GitCommitDialog extends StatefulWidget {
 class _GitCommitDialogState extends State<GitCommitDialog> {
   GitCommitInfo? _info;
   GitCommitChanges? _changes;
+  GitComparison? _comparison;
+  GitCompareMode _mode = GitCompareMode.graph;
   GitCommitFile? _file;
   DiffViewModelResult? _diff;
   String? _text, _error, _parent;
@@ -54,6 +61,7 @@ class _GitCommitDialogState extends State<GitCommitDialog> {
         _serial++;
         _busy = false;
         _changes = null;
+        _comparison = null;
         _info = null;
         _file = null;
         _diff = null;
@@ -76,13 +84,46 @@ class _GitCommitDialogState extends State<GitCommitDialog> {
       final info = await widget.details.read(widget.id);
       if (!_valid(serial)) return;
       _info = info;
-      await _select(info.parents.firstOrNull);
+      if (widget.action != null) {
+        await _compareMode(GitCompareMode.graph);
+      } else {
+        await _select(info.parents.firstOrNull);
+      }
     } catch (_) {
       if (!_valid(serial)) return;
       setState(() {
         _busy = false;
         _error = '无法读取提交对象，提交可能已不存在。';
       });
+    }
+  }
+
+  Future<void> _compareMode(GitCompareMode mode) async {
+    final serial = ++_serial;
+    setState(() {
+      _mode = mode;
+      _busy = true;
+      _error = null;
+      _changes = null;
+    });
+    try {
+      final result = await widget.details.compare(_info!, widget.action!,
+          ref: widget.ref,
+          expected: _comparison?.source.tip ?? widget.expected,
+          mode: mode,
+          similarity: widget.similarity);
+      if (!_valid(serial)) return;
+      setState(() {
+        _comparison = result;
+        _changes = result.changes;
+      });
+    } catch (error) {
+      if (_valid(serial)) {
+        setState(
+            () => _error = error is GitError ? error.message : '无法比较所选版本。');
+      }
+    } finally {
+      if (_valid(serial)) setState(() => _busy = false);
     }
   }
 
@@ -157,7 +198,11 @@ class _GitCommitDialogState extends State<GitCommitDialog> {
         const SizedBox(width: 16),
         Expanded(
             child: Text(
-                info == null ? '提交详情' : '${_short(info.id)} - ${info.subject}',
+                widget.action != null
+                    ? (_comparison?.title ?? widget.action!.title)
+                    : info == null
+                        ? '提交详情'
+                        : '${_short(info.id)} - ${info.subject}',
                 key: const ValueKey('git-details-title'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -182,6 +227,38 @@ class _GitCommitDialogState extends State<GitCommitDialog> {
       ]);
 
   Widget _summary(GitCommitInfo info, GitCommitChanges? changes) {
+    if (widget.action != null) {
+      final comparison = _comparison;
+      return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Wrap(spacing: 8, children: [
+              for (final mode in GitCompareMode.values)
+                ChoiceChip(
+                    key: ValueKey('git-compare-${mode.name}'),
+                    label: Text(mode.label),
+                    selected: _mode == mode,
+                    onSelected: _busy ? null : (_) => _compareMode(mode)),
+            ]),
+            const SizedBox(height: 8),
+            if (comparison != null && changes != null) ...[
+              SelectableText('左侧  ${comparison.left}',
+                  key: const ValueKey('git-compare-left')),
+              SelectableText('右侧  ${comparison.right}',
+                  key: const ValueKey('git-compare-right')),
+              if (comparison.ancestor != null)
+                SelectableText('共同祖先  ${comparison.ancestor}',
+                    key: const ValueKey('git-compare-ancestor-id')),
+              const SizedBox(height: 6),
+              if (_mode == GitCompareMode.graph)
+                const Text('按共同祖先列出更改，文件预览使用左右两端。'),
+              Text(
+                  '${changes.files.length} 个文件  +${changes.added}  −${changes.removed}',
+                  key: const ValueKey('git-details-count')),
+            ],
+          ]));
+    }
     final date = info.timestamp.toLocal().toString().split('.').first;
     return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -255,7 +332,10 @@ class _GitCommitDialogState extends State<GitCommitDialog> {
                 Expanded(
                     flex: 3,
                     child: changes.files.isEmpty
-                        ? const Center(child: Text('此提交没有文件更改。'))
+                        ? Center(
+                            child: Text(widget.action == null
+                                ? '此提交没有文件更改。'
+                                : '所选版本之间没有更改。'))
                         : ListView.builder(
                             key: ValueKey('git-details-files-$_parent'),
                             itemExtent: 32,

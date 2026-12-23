@@ -27,6 +27,8 @@ class GitGraphPane extends StatefulWidget {
       this.filters,
       this.tracking,
       this.onFilterChanged,
+      this.isWriting,
+      this.showReferenceDetails = true,
       this.shortLength = 7,
       this.similarity = 50,
       this.pageSize = 50,
@@ -42,6 +44,8 @@ class GitGraphPane extends StatefulWidget {
   final String branch;
   final Map<String, int?> colors;
   final int shortLength;
+  final bool showReferenceDetails;
+  final bool Function()? isWriting;
   final num similarity;
   final int pageSize;
   final bool pageOnScroll;
@@ -499,10 +503,17 @@ class GitGraphPaneState extends State<GitGraphPane> {
         context: context,
         position: RelativeRect.fromRect(
             point & Size.zero, Offset.zero & overlay.size),
-        items: const [
-          PopupMenuItem(value: 'git.viewCommit', child: Text('查看提交')),
-          PopupMenuItem(value: 'git.copyCommitId', child: Text('复制提交 ID')),
-          PopupMenuItem(value: 'git.copyCommitMessage', child: Text('复制提交消息')),
+        items: [
+          const PopupMenuItem(value: 'git.viewCommit', child: Text('查看提交')),
+          for (final action in GitCompareAction.values)
+            PopupMenuItem(
+                value: action.command,
+                enabled: widget.isWriting?.call() != true,
+                child: Text(action.title)),
+          const PopupMenuItem(
+              value: 'git.copyCommitId', child: Text('复制提交 ID')),
+          const PopupMenuItem(
+              value: 'git.copyCommitMessage', child: Text('复制提交消息')),
         ]);
     if (!mounted || choice == null) return;
     if (_generation != generation || _cursor != id) {
@@ -510,6 +521,45 @@ class GitGraphPaneState extends State<GitGraphPane> {
       return;
     }
     await commitAction(choice, id);
+  }
+
+  Future<GitGraphRef?> _pickComparison(GitCommitDetails owner) async {
+    final refs = await owner.comparisonRefs();
+    if (!mounted || owner != _details) return null;
+    Map<String, String> descriptions = const {};
+    if (widget.showReferenceDetails) {
+      try {
+        descriptions = await owner.referenceDescriptions(refs);
+      } on GitError {
+        // Descriptions are optional, but an expired owner must not show UI.
+      }
+    }
+    if (!mounted || owner != _details) return null;
+    GitGraphRef? choice;
+    const groups = {
+      'refs/heads/': '分支',
+      'refs/remotes/': '远程分支',
+      'refs/tags/': '标记'
+    };
+    final items = <QuickItem>[];
+    for (final group in groups.entries) {
+      final matches = refs.where((r) => r.id.startsWith(group.key));
+      if (matches.isEmpty) continue;
+      items.add(QuickItem(label: group.value, kind: QuickItemKind.separator));
+      for (final item in matches) {
+        items.add(QuickItem(
+            label: _short(item.id),
+            description: item.tip
+                .substring(0, widget.shortLength.clamp(1, item.tip.length)),
+            detail: descriptions[item.tip],
+            onRun: () async {
+              choice = item;
+            }));
+      }
+    }
+    await QuickInput.show(context,
+        hint: '选择要比较的引用', items: items, restoreFocus: _focus);
+    return choice;
   }
 
   Future<void> commitAction(String action, [Object? target]) async {
@@ -531,13 +581,39 @@ class GitGraphPaneState extends State<GitGraphPane> {
       _notice = null;
     });
     try {
-      if (action == 'git.viewCommit') {
+      final compare =
+          GitCompareAction.values.where((a) => a.command == action).firstOrNull;
+      if (action == 'git.viewCommit' || compare != null) {
+        if (compare != null && widget.isWriting?.call() == true) {
+          setState(() => _notice = 'Git 操作正在进行，请稍后再比较。');
+          return;
+        }
+        String? ref, expected;
+        if (compare == GitCompareAction.ref) {
+          if (target is Map && target['ref'] is String) {
+            ref = target['ref'] as String;
+          } else {
+            final selected = await _pickComparison(owner);
+            if (selected == null) return;
+            ref = selected.id;
+            expected = selected.tip;
+          }
+        }
+        if (!mounted || _details != owner || _cursor != id) return;
+        if (compare == GitCompareAction.ref &&
+            widget.isWriting?.call() == true) {
+          setState(() => _notice = 'Git 操作正在进行，请稍后再比较。');
+          return;
+        }
         await showDialog<void>(
             context: context,
             builder: (_) => GitCommitDialog(
                 id: id,
                 details: owner,
                 retired: retired.future,
+                action: compare,
+                ref: ref,
+                expected: expected,
                 shortLength: widget.shortLength,
                 similarity: widget.similarity));
       } else {
@@ -548,14 +624,19 @@ class GitGraphPaneState extends State<GitGraphPane> {
       }
     } catch (_) {
       if (mounted && _details == owner) {
-        setState(() => _notice = '无法读取或复制提交，请刷新后重试。');
+        setState(() => _notice = action.startsWith('git.graph.')
+            ? '无法读取比较引用，请刷新后重试。'
+            : '无法读取或复制提交，请刷新后重试。');
       }
     } finally {
       if (_details == owner) {
         owner.close();
         _details = null;
         _retired = null;
-        if (mounted && action == 'git.viewCommit') _focus.requestFocus();
+        if (mounted &&
+            (action == 'git.viewCommit' || action.startsWith('git.graph.'))) {
+          _focus.requestFocus();
+        }
       }
     }
   }

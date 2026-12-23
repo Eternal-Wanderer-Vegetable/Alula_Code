@@ -201,6 +201,15 @@ pub fn execute_with_editor(
             false
         }
         "config" if args.as_slice() == ["config", "--get", "commit.template"] => false,
+        "config"
+            if matches!(args.as_slice(), [cmd, get, key]
+            if cmd == "config" && get == "--get" &&
+                key.strip_prefix("branch.").and_then(|name| name.strip_suffix(".vscode-merge-base"))
+                    .is_some_and(|name| !name.is_empty() && name.len() <= 4096 &&
+                        !name.chars().any(char::is_control))) =>
+        {
+            false
+        }
         "config" if exact_directory_grant(&request) => true,
         "apply" if checked_patch(args) => true,
         "add" | "reset" | "commit" => true,
@@ -470,6 +479,18 @@ mod tests {
             };
             execute(request, &AtomicBool::new(true)).err()
         };
+        let config = |mode: &str, key: &str| run(vec!["config".into(), mode.into(), key.into()]);
+        let key = "branch.feature/topic.vscode-merge-base";
+        assert_eq!(config("--get", key), Some(Failure::Cancelled));
+        assert_eq!(config("--unset", key), Some(Failure::Invalid));
+        assert_eq!(
+            config("--get", "branch.feature.remote"),
+            Some(Failure::Invalid)
+        );
+        assert_eq!(
+            config("--get", "branch..vscode-merge-base"),
+            Some(Failure::Invalid)
+        );
         let mut pair = vec!["merge-base".into(), "a".repeat(40), "b".repeat(40)];
         assert_eq!(run(pair.clone()), Some(Failure::Cancelled));
         pair[1] = "--all".into();
