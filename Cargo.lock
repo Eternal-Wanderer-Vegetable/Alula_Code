@@ -470,6 +470,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
+name = "rexty"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a5db39a14a725404401c377f9af1f55f7651b266036b110328d89305d3c347c"
+dependencies = [
+ "memchr",
+ "regex-automata",
+ "regex-syntax",
+ "thiserror",
+]
+
+[[package]]
 name = "ropey"
 version = "1.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -620,19 +632,19 @@ dependencies = [
 
 [[package]]
 name = "syntactic"
-version = "0.2.1"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b6b18c09207657bfb86092934a2f714ff12c72db3b60e11b120d7afc96cbf32"
+checksum = "64a7e20fe52bd1ec95351278a0d6b153e859188a4f4d2559122235a19eaf32ad"
 dependencies = [
  "boxcar",
  "memchr",
  "regex-automata",
  "regex-syntax",
+ "rexty",
  "rustc-hash",
  "serde",
  "serde_json",
  "thiserror",
- "unire",
 ]
 
 [[package]]
@@ -736,18 +748,6 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
-
-[[package]]
-name = "unire"
-version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e7584b98a5bb5dd2f82a7da06e05c328d61c87d7ce24abecbd7975a7ad78de5"
-dependencies = [
- "memchr",
- "regex-automata",
- "regex-syntax",
- "thiserror",
-]
 
 [[package]]
 name = "urlencoding"
