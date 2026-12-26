@@ -7,6 +7,7 @@ import '../workbench/quick_input.dart';
 import 'git_branch_actions.dart';
 import 'git_cli.dart';
 import 'git_commit_dialog.dart';
+import 'git_status_store.dart';
 
 const gitReferenceCommands = {
   'git.repositories.compareRef': '与引用比较…',
@@ -23,19 +24,30 @@ typedef GitRefSettings = ({
   num similarity
 });
 
+final class GitMergeTarget {
+  const GitMergeTarget(this.catalog, this.item);
+
+  final GitReferenceCatalog catalog;
+  final GitRefChoice item;
+}
+
 Future<GitRefChoice?> pickGitReference(
     BuildContext context, GitReferenceCatalog catalog, GitRefSettings settings,
     {bool compare = false,
+    bool merge = false,
     bool detached = false,
     VoidCallback? onHead,
     bool worktree = false,
     GitBranchProtection? protection}) async {
-  final kinds = compare || onHead != null
+  final kinds = merge || compare || onHead != null
       ? GitRefKind.values
       : GitRefKind.checkout(settings.checkoutType, detached: detached);
+  final upstream = merge
+      ? catalog.rows.where(catalog.isCurrent).firstOrNull?.ref.upstream
+      : null;
   final items = <QuickItem>[];
   GitRefChoice? choice;
-  if (onHead != null && catalog.head != null) {
+  if (!merge && onHead != null && catalog.head != null) {
     items.add(QuickItem(
         label: worktree ? '创建新分支…' : 'HEAD',
         description: catalog.branch ?? catalog.head,
@@ -43,6 +55,13 @@ Future<GitRefChoice?> pickGitReference(
   }
   for (final kind in kinds) {
     final rows = catalog.group(kind, alphabetical: settings.alphabetical);
+    if (merge) {
+      // RefItemsProcessor filters short names across all three groups.
+      rows.removeWhere((item) =>
+          item.name == 'origin/HEAD' ||
+          item.name == catalog.branch ||
+          upstream == 'refs/remotes/${item.name}');
+    }
     if (rows.isEmpty) continue;
     items.add(QuickItem(label: kind.label, kind: QuickItemKind.separator));
     for (final item in rows) {
@@ -64,13 +83,17 @@ Future<GitRefChoice?> pickGitReference(
   await QuickInput.show(context,
       items: items,
       emptyMessage: '没有可选的引用',
-      hint: worktree ? '选择用于创建工作树的分支或标签' : onHead != null
-          ? '选择创建分支的起点'
-          : compare
-              ? '选择要比较的引用'
-              : detached
-                  ? '选择游离检出的引用'
-                  : '选择要检出的分支或标签');
+      hint: merge
+          ? '选择要合并的分支或标签'
+          : worktree
+              ? '选择用于创建工作树的分支或标签'
+              : onHead != null
+                  ? '选择创建分支的起点'
+                  : compare
+                      ? '选择要比较的引用'
+                      : detached
+                          ? '选择游离检出的引用'
+                          : '选择要检出的分支或标签');
   return choice;
 }
 
@@ -125,6 +148,13 @@ class GitReferenceHostState extends State<GitReferenceHost> {
     final repository = widget.repository;
     final settings = widget.settings;
     final dispatch = widget.dispatch;
+    final canMerge = switch (widget.snapshot) {
+      (GitStatusSnapshot status, _, false) =>
+        status.root == root &&
+            status.tracking.operation == null &&
+            !status.conflicts,
+      _ => false,
+    };
     try {
       final start = await showDialog<Object>(
           context: context,
@@ -133,10 +163,13 @@ class GitReferenceHostState extends State<GitReferenceHost> {
               repository: repository,
               settings: settings,
               dispatch: dispatch,
+              canMerge: canMerge,
               protection: widget.protection,
               retired: token));
       if (!mounted || token.isCompleted) return;
-      if (start is GitCheckout) {
+      if (start is GitMergeTarget && canMerge) {
+        dispatch('git.repositories.merge', start);
+      } else if (start is GitCheckout) {
         dispatch(
             start.branch == null
                 ? 'git.repositories.checkoutDetached'
@@ -183,11 +216,13 @@ class _GitReferenceBrowser extends StatefulWidget {
       required this.repository,
       required this.settings,
       required this.dispatch,
+      required this.canMerge,
       required this.protection,
       required this.retired});
   final GitCli repository;
   final GitRefSettings settings;
   final void Function(String, GitRefChoice) dispatch;
+  final bool canMerge;
   final GitBranchProtection? protection;
   final Completer<void> retired;
   @override
@@ -379,6 +414,10 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
             if (!_live || !mounted) return;
             if (id == 'checkout' || id == 'detach') {
               _checkout(catalog, item, id == 'detach');
+            } else if (id == 'git.repositories.merge') {
+              if (widget.canMerge && item.kind == GitRefKind.local) {
+                Navigator.pop(context, GitMergeTarget(catalog, item));
+              }
             } else if (id == 'deleteTag') {
               Navigator.pop(context, GitTagSelection(catalog, item));
             } else if (id == 'manage') {
@@ -395,6 +434,11 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
                 if (item.kind != GitRefKind.tags)
                   const PopupMenuItem(value: 'checkout', child: Text('检出分支')),
                 const PopupMenuItem(value: 'detach', child: Text('游离检出')),
+                if (item.kind == GitRefKind.local)
+                  PopupMenuItem(
+                      value: 'git.repositories.merge',
+                      enabled: widget.canMerge,
+                      child: const Text('合并分支')),
                 const PopupMenuItem(
                     value: 'git.repositories.createFrom',
                     child: Text('从此引用创建分支…')),

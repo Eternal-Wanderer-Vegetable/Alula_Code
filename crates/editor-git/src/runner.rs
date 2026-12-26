@@ -516,6 +516,65 @@ fn operation_write(args: &[String], expected: Option<&str>) -> bool {
                 if mode == "--abort" && matches!(op.as_str(), "merge" | "rebase" | "cherry-pick")))
 }
 
+fn merge_source<'a>(args: &'a [String], expected: Option<&str>) -> Option<&'a str> {
+    let [op, edit, ignore, end, source] = args else {
+        return None;
+    };
+    if expected.is_none()
+        || op != "merge"
+        || edit != "--no-edit"
+        || ignore != "--no-overwrite-ignore"
+        || end != "--"
+    {
+        return None;
+    }
+    ["refs/heads/", "refs/remotes/", "refs/tags/"]
+        .iter()
+        .any(|prefix| source.strip_prefix(prefix).is_some_and(branch))
+        .then_some(source.as_str())
+}
+
+// A branch can change without moving HEAD, and a tag object can change
+// without moving its peeled commit. Re-read all three identities at dispatch.
+fn merge_stamp(
+    request: &Invocation,
+    source: &str,
+    cancelled: &AtomicBool,
+) -> Result<String, Failure> {
+    let read = |args: &[&str]| {
+        execute(
+            Invocation {
+                executable: request.executable.clone(),
+                root: request.root.clone(),
+                args: args.iter().copied().map(String::from).collect(),
+                timeout_ms: request.timeout_ms.min(5000),
+            },
+            cancelled,
+        )
+    };
+    let resolve = |name| {
+        let result = read(&["rev-parse", "--verify", "--quiet", name])?;
+        if result.exit_code != 0 {
+            return Err(Failure::WriteChanged);
+        }
+        Ok(String::from_utf8_lossy(&result.stdout).trim().to_owned())
+    };
+    let target = resolve(source)?;
+    let head = resolve("HEAD")?;
+    let symbolic = read(&["symbolic-ref", "--quiet", "HEAD"])?;
+    let name = match symbolic.exit_code {
+        0 => std::str::from_utf8(&symbolic.stdout)
+            .map_err(|_| Failure::WriteChanged)?
+            .trim_end(),
+        1 => "HEAD",
+        _ => return Err(Failure::WriteChanged),
+    };
+    if !crate::write_guard::can_start_merge(&request.root) {
+        return Err(Failure::WriteChanged);
+    }
+    Ok(format!("{head}\n{name}\n{target}"))
+}
+
 pub fn execute_with_editor(
     request: Invocation,
     expected: Option<&str>,
@@ -540,6 +599,7 @@ pub fn execute_with_editor(
     let untracked = crate::write_guard::untracked_path(args);
     let merge_add = crate::write_guard::merge_add_request(&request);
     let operation_write = operation_write(args, expected);
+    let merging = merge_source(args, expected);
     let discard = Discard::parse(args);
     let tag_write = local_tag_write(args);
     let restore = restore_stash(args, expected);
@@ -584,6 +644,7 @@ pub fn execute_with_editor(
         "branch" if manage_branch(args) => true,
         "stash" if create_stash(args) || restore.is_some() || deletion.is_some() => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
+        "merge" if merging.is_some() => true,
         "merge" | "rebase" | "cherry-pick" if operation_write => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -636,6 +697,7 @@ pub fn execute_with_editor(
     if tag_write
         || merge_add.is_some()
         || operation_write
+        || merging.is_some()
         || worktree.is_some()
         || remove.is_some()
         || inspect
@@ -726,13 +788,19 @@ pub fn execute_with_editor(
         // Continue the recorded commit. Do not launch an interactive editor.
         command.env("GIT_EDITOR", "true");
     }
-    if write_scm || operation_write || matches!(name.as_str(), "update-ref" | "branch") {
+    if write_scm
+        || operation_write
+        || merging.is_some()
+        || matches!(name.as_str(), "update-ref" | "branch")
+    {
         command.env("LC_ALL", "C").env("LANGUAGE", "C");
         if name != "commit" && args.iter().any(|a| a == "--") {
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if operation_write {
+    let stamp = if let Some(source) = merging {
+        Some(merge_stamp(&request, source, cancelled)?)
+    } else if operation_write {
         crate::write_guard::operation_head(&request.root, name)
     } else if let Some(target) = remove {
         Some(worktree_remove::recheck(&request, target, cancelled)?)
@@ -1084,6 +1152,36 @@ mod tests {
             assert!(!check(&["stash", verb, "--quiet", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn merge_only_accepts_a_single_catalog_reference() {
+        let mut args = ["merge", "--no-edit", "--no-overwrite-ignore", "--", ""].map(String::from);
+        for valid in ["refs/heads/a/中", "refs/remotes/origin/a", "refs/tags/v1"] {
+            args[4] = valid.into();
+            assert_eq!(merge_source(&args, Some("stamp")), Some(valid));
+            assert!(merge_source(&args, None).is_none());
+        }
+        for invalid in [
+            "HEAD",
+            "main",
+            "refs/stash",
+            "refs/heads/../b",
+            "refs/tags/a^",
+            "--abort",
+        ] {
+            args[4] = invalid.into();
+            assert!(merge_source(&args, Some("stamp")).is_none());
+        }
+        args[4] = "refs/heads/topic".into();
+        for (index, option) in [(1, "--squash"), (2, "--overwrite-ignore"), (3, "--no-ff")] {
+            let mut bad = args.clone();
+            bad[index] = option.into();
+            assert!(merge_source(&bad, Some("stamp")).is_none());
+        }
+        let mut extra = args.to_vec();
+        extra.push("refs/heads/other".into());
+        assert!(merge_source(&extra, Some("stamp")).is_none());
     }
 
     #[test]

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 合并指定分支并在冲突后继续或中止（#679）
+
+- #678 的 [PR #785](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/785) 在 67260bb6 的 19 项检查通过，已合入 1a755052 并关闭对应 issue。
+- 命令面板、SCM 与仓库分支菜单现可合并指定引用。写前核对目标及当前分支，冲突后可打开三方编辑器、暂存后继续，或中止。工作台实仓测试核对了取消、快进、双亲顺序、索引锁失败重试与无关本地修改。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-10-merge.md)。
+
 ### P09 / feat-031 · 识别进行中的 Git 操作并路由继续动作（#678）
 
 - #677 的 [PR #784](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/784) 在 33a7e030 的 19 项检查通过，已合入 846456a2 并关闭对应 issue。

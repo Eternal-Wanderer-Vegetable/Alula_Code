@@ -34,6 +34,7 @@ part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
+part 'git_merge_branch.dart';
 part 'git_merge_editor.dart';
 part 'git_operation.dart';
 part 'git_undo_commit.dart';
