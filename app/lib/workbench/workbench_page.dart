@@ -74,6 +74,8 @@ import '../editor/language_document_rules.dart';
 import '../editor/editor_code_lens.dart';
 import '../editor/merge_markers.dart';
 import '../editor/merge_marker_accept.dart';
+import '../editor/merge_marker_diff.dart';
+import '../editor/merge_conflict_diff_view.dart';
 import '../editor/editor_document_colors.dart';
 import '../editor/editor_inlay_hints.dart';
 import '../editor/language_formatting.dart';
@@ -1419,6 +1421,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _profileUiStateWrites = Future<void>.value();
   bool _keepLegacyProfileLayout = false;
   late final _gitOutput = GitOutput(onWrite: _gitTimelineClock.wrote);
+  _MarkerDiffSession? _markerDiff;
+  late final _markerDiffFocus = FocusNode(debugLabel: 'merge conflict diff')
+    ..addListener(_markerDiffFocusChanged);
   final _gitOutputFocus = FocusNode(debugLabel: 'git output');
   GitDiscovery? _gitDiscovery;
   AlulaGitRunner? _gitCommands;
@@ -2504,6 +2509,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       enablement: 'workspaceOpen',
       runWithArguments: _openMergeEditorFromArguments,
     );
+    reg(
+      'merge-conflict.compare',
+      'Merge Conflict',
+      'Compare Current Conflict',
+      _openMarkerDiff,
+      runWithArguments: _openMarkerDiff,
+      enablement: 'editorActive && !mergeEditorActive',
+    );
     const acceptEnabled = 'editorActive && !editorReadonly && !mergeEditorActive';
     for (final (choice, name) in const [
       (MergeMarkerChoice.current, 'Current'),
@@ -2874,7 +2887,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'Revert',
       _revertFocusedSnapshotCompare,
       when: 'diffEditorActive',
-      enablement: 'diffEditorActive',
+      enablement: 'diffEditorActive && !mergeConflictDiffActive',
     );
     reg('file.revert', '文件', '从磁盘还原', _revertActive,
         when: 'editorHasPath', enablement: 'editorActive');
@@ -6962,6 +6975,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncCommandContext() {
+    if (_markerDiff case final session?) {
+      if (!identical(_groups[session.host.region], session.host) ||
+          _diffForGroup(session.host) == null) {
+        _markerDiff = null;
+      }
+    }
+    final comparingMarkers = _markerDiff?.host.region == _focusedRegion;
     _syncGitActiveFile();
     if (_npmTree.visible && !_disposing) _checkNpmBuffers();
     if (_smartSelection?.current() == false) _smartSelection = null;
@@ -7052,7 +7072,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'isQuickDiffVisible': _gitPeek != null,
       'editorActive': active != null,
       ..._inlineContext(),
-      'editorReadonly': active?.doc.readOnly ?? false,
+      'editorReadonly': comparingMarkers || active?.doc.readOnly == true,
+      'mergeConflictDiffActive': comparingMarkers,
+      'diffEditorActive': comparingMarkers || _snapshotCompareViews.isNotEmpty,
       'markdownFileReferences': active?._shared.lspRoot?.markdown == true,
       'editorHasDocumentFormattingProvider':
           _availableFormatters(active, selection: false).isNotEmpty,
@@ -7071,7 +7093,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               active.doc.core.lsp.hasRenameProvider(active.id),
       'settingsJsonEditor': active != null && !active.doc.readOnly &&
           _settingsDocumentScope(active) != null,
-      'editorInputActive': _focused._activeInputId != null,
+      'editorInputActive': comparingMarkers || _focused._activeInputId != null,
       'referenceSearchVisible': peekVisible,
       'markersNavigationVisible':
           _diagnosticNavigation != null || _pendingDiagnosticNavigation != null,
@@ -30082,6 +30104,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _closeActiveEditorFromKeyboard() {
     final group = _focused;
+    if (_diffForGroup(group) case final session?) {
+      _closeMarkerDiff(session);
+      return;
+    }
     if (group._activeWelcomeInput != null) {
       _closeWelcomeTab(group);
       return;
@@ -50395,6 +50421,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void dispose() {
     _disposing = true;
     _gitOutput.dispose();
+    _markerDiffFocus.dispose();
+    _markerDiff = null;
     _gitOutputFocus.dispose();
     _retireGitCommands();
     _gitDiscovery?.invalidate();
@@ -57961,7 +57989,45 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // ---------- 编辑器区：标签条 + 编辑器 ----------
 
+  void _setMarkerDiff(_MarkerDiffSession? session, EditorGroup focused) {
+    setState(() {
+      _markerDiff = session;
+      _focusedRegion = focused.region;
+      focused.lastActivationOrder = ++_editorActivationClock;
+    });
+    _syncCommandContext();
+    _scheduleStateSave();
+  }
+
+  void _markerDiffFocusChanged() {
+    final session = _markerDiff;
+    if (_disposing || session == null) return;
+    if (_markerDiffFocus.hasFocus) {
+      if (session.host.region != _focusedRegion) {
+        _setMarkerDiff(session, session.host);
+      }
+    } else if (session.host != session.owner &&
+        session.host.region == _focusedRegion &&
+        session.owner.active == session.source &&
+        _editorFocusNodes[_focusKeyFor(session.owner, session.source)]?.hasFocus == true) {
+      // Keyboard focus can return to the source without an editor tap.
+      _setMarkerDiff(session, session.owner);
+    }
+  }
+
   Widget _buildEditorArea(EditorGroup g) {
+    if (_diffForGroup(g) case final session?) {
+      return MergeConflictDiffView(
+        key: ObjectKey(session),
+        title: session.title,
+        diff: session.diff,
+        selectedLine: session.selectedLine,
+        region: g.region,
+        isStale: session.stale,
+        focusNode: _markerDiffFocus,
+        onClose: () => _closeMarkerDiff(session),
+      );
+    }
     final colors = WorkbenchColors.of(context);
     final empty = g._activeInput == null;
     final groupBorder = colors.borderSide('editorGroup.border');

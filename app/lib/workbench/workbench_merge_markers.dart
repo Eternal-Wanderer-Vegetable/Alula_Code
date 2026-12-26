@@ -9,7 +9,217 @@ final class _TextConflictAction {
   final MergeMarker block;
 }
 
+/// One immutable read-only comparison per window. The source view is retained
+/// in its group, so closing does not reopen the file or read it from disk.
+final class _MarkerDiffSession {
+  _MarkerDiffSession({
+    required this.host,
+    required this.owner,
+    required this.source,
+    required this.diff,
+    required this.selectedLine,
+    required this.workspaceGeneration,
+    required this.createdGroup,
+  })  : version = source.doc.version,
+        uri = source.uri,
+        title = '${source.name}: Current Changes ↔ Incoming Changes',
+        selection = source.selection,
+        scroll =
+            editorPrimaryScrollPosition(source.editorScrollController)?.pixels;
+
+  final EditorGroup host, owner;
+  final OpenDoc source;
+  final DiffViewModelResult diff;
+  final int selectedLine, version, workspaceGeneration;
+  final String title;
+  final String? uri;
+  final bool createdGroup;
+  final TextSelection selection;
+  final double? scroll;
+
+  bool get stale =>
+      source._shared.closed ||
+      !owner.docs.contains(source) ||
+      source.doc.version != version ||
+      source.uri != uri ||
+      source.inputWindow.pendingText != null ||
+      source.inputWindow.hasComposition ||
+      (host != owner && owner.active != source);
+}
+
 extension _TextConflicts on _WorkbenchPageState {
+  _MarkerDiffSession? _diffForGroup(EditorGroup group) {
+    final session = _markerDiff;
+    if (session == null ||
+        !identical(group, session.host) ||
+        session.workspaceGeneration != _quickOpenWorkspaceGeneration ||
+        group._activeInput != null) {
+      return null;
+    }
+    return session;
+  }
+
+  Future<void> _openMarkerDiff([Object? argument]) async {
+    final owner = _focused;
+    final source = _active;
+    if (source == null ||
+        _disposing ||
+        source._shared.closed ||
+        source.mergeResultSession != null ||
+        source.inputWindow.hasComposition) {
+      return;
+    }
+    if (argument == null) _flushInput(source);
+    if (!identical(source, _active) ||
+        source.inputWindow.pendingText != null ||
+        source.inputWindow.version != source.doc.version) {
+      return;
+    }
+    void warn(String message) => _notifications.notify(
+        severity: WorkbenchNotificationSeverity.warning,
+        source: 'Merge Conflict',
+        message: message);
+    final markers = _markersFor(source);
+    MergeMarker? block;
+    if (argument != null) {
+      if (argument is! _TextConflictAction ||
+          !identical(argument.document, source) ||
+          argument.version != source.doc.version ||
+          !_hasMarkerLenses(source) ||
+          !markers.blocks.contains(argument.block)) {
+        return;
+      }
+      block = argument.block;
+    } else {
+      block = markers.at(source.selection.extentOffset);
+    }
+    if (block == null) {
+      warn('Editor cursor is not within a merge conflict');
+      return;
+    }
+
+    final text =
+        _readDocumentRange(source, 0, source.inputWindow.totalUtf16Length);
+    final sides = MergeMarkerDiff.project(text, markers, block);
+    if (sides.current.length + sides.incoming.length >
+        _WorkbenchPageState._maxExplorerCompareUtf16) {
+      warn('两侧文本超过比较预算，未打开部分内容。');
+      return;
+    }
+    final diff = computeDiffViewModel(sides.current, sides.incoming);
+    if (diff.fallbackReason != null || diff.lineDiff.isApproximate) {
+      warn('冲突差异超出预览预算，未打开部分内容。');
+      return;
+    }
+    if (_markerDiff case final previous?) {
+      _closeMarkerDiff(previous, restore: false);
+    }
+    final position =
+        _languageEditingSetting(source, 'merge-conflict.diffViewPosition');
+    EditorGroup host = owner;
+    var created = false;
+    if (position == 'Beside' || position == 'Below') {
+      final below = position == 'Below' ||
+          _languageEditingSetting(
+                  source, 'workbench.editor.openSideBySideDirection') ==
+              'down';
+      final direction = below
+          ? _EditorGroupMoveDirection.down
+          : _EditorGroupMoveDirection.right;
+      final adjacent = position == 'Beside'
+          ? _groups[_adjacentEditorRegion(owner.region, direction)]
+          : null;
+      if (adjacent != null && adjacent._tabInputs.isEmpty && !adjacent.locked) {
+        host = adjacent;
+      } else {
+        final fresh = _splitEmptyEditorGroup(owner, direction);
+        if (fresh == null) return;
+        host = fresh;
+        created = true;
+      }
+      if (_layout.maximizedEditorRegion case final region?) {
+        _layout.toggleEditorGroupMaximization(region);
+      }
+    }
+    final session = _MarkerDiffSession(
+      host: host,
+      owner: owner,
+      source: source,
+      diff: diff,
+      selectedLine: sides.incomingLine,
+      workspaceGeneration: _quickOpenWorkspaceGeneration,
+      createdGroup: created,
+    );
+    // A comparison is not a document. Do not leave a writable input active
+    // underneath it when it occupies the current group.
+    if (host == owner) host.activeDocId = null;
+    _setMarkerDiff(session, host);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_disposing &&
+          identical(_markerDiff, session) &&
+          identical(_focused, host)) {
+        _markerDiffFocus.requestFocus();
+      }
+    });
+  }
+
+  void _closeMarkerDiff(_MarkerDiffSession session, {bool restore = true}) {
+    if (_disposing || !identical(_markerDiff, session)) return;
+    final host = session.host;
+    final source = session.source;
+    final owner = session.owner;
+    final validOwner = identical(_groups[owner.region], owner) &&
+        owner.docs.contains(source) &&
+        !source._shared.closed;
+    if (host == owner && validOwner && host._activeInput == null) {
+      host.activeDocId = source.id;
+      if (!session.stale) {
+        source.replaceInputWindow(session.selection.extentOffset,
+            selection: session.selection);
+      }
+    }
+    if (session.createdGroup &&
+        identical(_groups[host.region], host) &&
+        host._tabInputs.isEmpty &&
+        _groups.length > 1 &&
+        _currentExplorerSettings.configuration
+                .forResource()
+                .getValue('workbench.editor.closeEmptyGroups') !=
+            false &&
+        _layout.removeRegion(host.region)) {
+      _groups.remove(host.region);
+    }
+    final destination = restore && validOwner ? owner : _focused;
+    _setMarkerDiff(null, destination);
+    if (!restore) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _disposing ||
+          _markerDiff != null ||
+          !identical(destination, _focused)) {
+        return;
+      }
+      final doc = destination.active;
+      if (doc == null) {
+        _focusEmptyEditorGroup(destination);
+        return;
+      }
+      _focusNodeFor(destination, doc).requestFocus();
+      if (host == owner && doc == source && !session.stale) {
+        final scroll = session.scroll;
+        final position =
+            editorPrimaryScrollPosition(doc.editorScrollController);
+        if (scroll != null &&
+            position != null &&
+            position.hasContentDimensions) {
+          position.jumpTo(
+              scroll.clamp(position.minScrollExtent, position.maxScrollExtent));
+        }
+      }
+    });
+  }
+
   // This is a text contribution, independent of Git and the three-way editor.
   // Split views share just one set of offsets, never another copy of the file.
   MergeMarkers _markersFor(OpenDoc? doc) {
@@ -351,14 +561,6 @@ extension _TextConflicts on _WorkbenchPageState {
           return;
         }
         final id = item.command!['command'] as String;
-        if (_commands.byId(id) == null) {
-          _notifications.notify(
-            severity: WorkbenchNotificationSeverity.info,
-            source: 'Merge Conflict',
-            message: '${item.title} 暂不可用',
-          );
-          return;
-        }
         await _commands.execute(id, arguments: action);
       },
     );
