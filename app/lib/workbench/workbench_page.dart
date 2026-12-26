@@ -124,6 +124,7 @@ import '../git/git_reference_browser.dart';
 import '../git/git_branch_name.dart';
 import '../git/git_branch_actions.dart';
 import '../git/git_tag_dialog.dart';
+import '../git/git_stash_dialog.dart';
 import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
@@ -1449,6 +1450,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _commands.context.setValues({
       'gitRepositoryAvailable': value,
+      'gitVersion2.35': value && gitSupportsStagedStash(_gitInstallation?.version),
+      'gitStashInProgress': value && _stashingRoot == _git?.root,
       'scmActiveRepositoryName': value ? _workspaceRoots.label(_git!.root) : '',
       'scmActiveRepositoryBranchName': value ? _gitBranch : '',
       'git.head': value ? _gitSnapshot?.head ?? '' : '',
@@ -2945,6 +2948,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               await _createGitBranch(start: arg);
             }
           }, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
+    for (final mode in GitStashMode.values) {
+      reg(mode.command, 'Git', '${mode.label}…', () => _stashGit(mode),
+          when: mode == GitStashMode.staged
+              ? 'gitRepositoryAvailable && gitVersion2.35' : 'gitRepositoryAvailable',
+          enablement: '!gitStashInProgress');
     }
     for (final id in const ['git.createTag', 'git.deleteTag', 'git.graph.deleteTag',
         'git.repositories.createTag', 'git.repositories.deleteTag']) {
@@ -21103,6 +21112,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pollTimer?.cancel();
     _pollTimer = null;
     _quickOpenWorkspaceGeneration++;
+    _gitStashDraft = null;
     _references.reset();
     _discardCallHierarchy();
     _retireGitCommands();
@@ -47876,13 +47886,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // When there are staged changes both save policies apply only to those
   // paths. A split editor may have several views of the same document.
-  Future<bool> _prepareIndexCommit(GitCli git, bool Function() current,
-      {required Object? prompt, required Set<String> saved, required bool all}) async {
-    final status = _gitSnapshot!;
-    final includeWorking = !status.staged && prompt != 'staged';
-    if (!status.staged && !includeWorking) return true;
+  Future<Map<String, OpenDoc>> _dirtyGitDocuments(GitCli git,
+      List<GitStatusEntry> entries, bool Function() current, {required bool includeWorking}) async {
     final paths = {
-      for (final entry in status.entries)
+      for (final entry in entries)
         if (entry.hasStagedChanges) _canonicalPath(p.join(git.root, entry.path)): entry.path,
     };
     final dirty = <String, OpenDoc>{};
@@ -47902,9 +47909,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (includeWorking) {
       for (final path in dirty.keys.toList()) {
         if (!await belongsToCommitRoot(git.root, path)) dirty.remove(path);
-        if (!current()) return false;
+        if (!current()) return {};
       }
     }
+    return dirty;
+  }
+
+  Future<bool> _prepareIndexCommit(GitCli git, bool Function() current,
+      {required Object? prompt, required Set<String> saved, required bool all}) async {
+    final status = _gitSnapshot!;
+    final includeWorking = !status.staged && prompt != 'staged';
+    if (!status.staged && !includeWorking) return true;
+    final dirty = await _dirtyGitDocuments(git, status.entries, current, includeWorking: includeWorking);
+    if (!current()) return false;
     if (dirty.isEmpty) return true;
 
     final before = await git.commitState();
@@ -53526,6 +53543,114 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  // Keep only the latest failed message, scoped to its repository and mode.
+  ({String root, GitStashMode mode, String text})? _gitStashDraft;
+  String? _stashingRoot;
+
+  Future<void> _stashGit(GitStashMode mode, {String? repository}) async {
+    if (repository != null && repository != _git?.root) {
+      await _selectGitRepository(repository);
+      if (!mounted || _disposing || repository != _git?.root) return;
+    }
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null) return;
+    if (mode == GitStashMode.staged && !gitSupportsStagedStash(_gitInstallation?.version)) {
+      _gitViewFailure('仅储藏暂存的更改需要 Git 2.35 或更高版本。');
+      return;
+    }
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
+        actions.continuing || actions.status.conflicts || !_gitWrites.add(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作并解决冲突，再储藏。');
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    final runner = _gitCommands;
+    _stashingRoot = git.root;
+    _commands.context.setValue('gitStashInProgress', true);
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && _gitSelection.active == git.root &&
+        _currentExplorerSettings.workspaceTrusted && identical(runner, _gitCommands);
+    bool current() => selected() && _gitReady && _git?.root == git.root;
+    var dispatched = false;
+    try {
+      final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+      final before = await git.commitState();
+      final head = before.head;
+      if (head == null) throw GitError('请先创建初始提交，再储藏更改。');
+      final entries = await git.status(expandUntracked: true);
+      if (!current()) return;
+      mode.validate(entries);
+      final prompt = settings.getValue('git.promptToSaveFilesBeforeStash');
+      if (prompt != 'never') {
+        final dirty = await _dirtyGitDocuments(git, entries, current,
+            includeWorking: prompt != 'staged' && !entries.any((e) => e.hasStagedChanges));
+        if (!current() || !mounted) return;
+        if (dirty.isNotEmpty) {
+          final save = await confirmStashSave(context, mode, dirty.keys);
+          if (save == null || !current()) return;
+          if (save) {
+            if (before != await git.commitState()) throw GitError('暂存内容已变化，请重新检查。');
+            for (final entry in dirty.entries) {
+              final doc = entry.value;
+              if (!current() || doc._shared.closed || doc.path == null ||
+                  !_pathsEqual(doc.path!, p.join(git.root, entry.key))) {
+                return;
+              }
+              if (doc.isDirty && !await _saveDocToPath(doc, doc.path!, isCurrent: current)) {
+                throw GitError('保存未完成，已取消储藏。');
+              }
+            }
+            if (dirty.values.any((doc) => doc._shared.closed || doc.isDirty)) {
+              throw GitError('文档已变化，已取消储藏。');
+            }
+          }
+        }
+      }
+      if (!current()) return;
+      final draft = _gitStashDraft;
+      final useInput = settings.getValue('git.useCommitInputAsStashMessage') == true;
+      final initial = draft != null && draft.root == git.root && draft.mode == mode
+          ? draft.text : gitStashPrefill(useCommitInput: useInput, input: _commitMessage.text,
+              template: useInput ? await git.commitTemplate(automatic: true) : null);
+      if (!current() || !mounted) return;
+      final message = await showDialog<String>(context: context,
+          builder: (_) => GitStashDialog(mode: mode, initial: initial));
+      if (message == null || !current()) return;
+      _gitStashDraft = (root: git.root, mode: mode, text: message);
+      dispatched = true;
+      await git.createStash(mode, head: head, current: current,
+          expected: before, message: message);
+      if (!current()) return;
+      _gitStashDraft = null;
+      _closeGitDiffEditors(operation: true, staged: true,
+          paths: {for (final e in entries) if (e.hasStagedChanges) e.path});
+      if (mode != GitStashMode.staged) {
+        _closeGitDiffEditors(operation: true, staged: false, paths: {
+          for (final e in entries)
+            if (e.hasUnstagedChanges ||
+                mode == GitStashMode.includeUntracked && e.isUntracked) e.path,
+        });
+      }
+      setState(() => _statusDetail = '已储藏更改');
+    } catch (error) {
+      if (selected()) _gitViewFailure(error is GitError ? error.message : '储藏未完成，请检查储藏记录与仓库状态。');
+    } finally {
+      _gitWrites.remove(git.root);
+      if (_stashingRoot == git.root) {
+        _stashingRoot = null;
+        if (mounted && !_disposing) {
+          _commands.context.setValue('gitStashInProgress', false);
+          setState(() {});
+        }
+      }
+      if (dispatched && selected()) {
+        await _checkExternalChanges(affects: (path) => p.isWithin(git.root, path));
+        if (selected()) await _refreshGit();
+      }
+    }
+  }
+
   Future<void> _checkoutGit(Object? target, {bool detached = false}) async {
     final git = _git;
     final actions = _currentGitActions();
@@ -53982,6 +54107,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           constraints: BoxConstraints(maxHeight: (size.maxHeight * .32).clamp(30.0, 330.0)),
           child: GitRepositoriesView(
             key: const ValueKey('git-repositories-view'),
+            stagedStash: gitSupportsStagedStash(_gitInstallation?.version),
             focus: _gitRepositoryFocus,
             roots: state.open,
             visible: state.visible.toSet(),
@@ -54010,6 +54136,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               switch (action) {
                 case GitRepositoryAction.references:
                   unawaited(_browseGitReferences(path));
+                case GitRepositoryAction.stash:
+                  unawaited(_stashGit(GitStashMode.tracked, repository: path));
+                case GitRepositoryAction.stashUntracked:
+                  unawaited(_stashGit(GitStashMode.includeUntracked, repository: path));
+                case GitRepositoryAction.stashStaged:
+                  unawaited(_stashGit(GitStashMode.staged, repository: path));
                 case GitRepositoryAction.close:
                   unawaited(_closeGitRepository(path));
                 case GitRepositoryAction.closeOthers:
@@ -54103,6 +54235,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final view = _gitSelection.changes;
     final settings = _currentExplorerSettings.configuration.forResource(localFileUri(repository));
     final untracked = GitUntrackedMode.fromSetting(settings.getValue('git.untrackedChanges'));
+    final canStash = !_gitWrites.contains(repository) && _currentGitActions()?.busy == false;
+    List<PopupMenuEntry<String>> stashItems() => [
+      for (final mode in GitStashMode.values)
+        if (mode != GitStashMode.staged || gitSupportsStagedStash(_gitInstallation?.version))
+          PopupMenuItem(value: mode.command, enabled: canStash, child: Text('${mode.label}…')),
+    ];
     return LayoutBuilder(builder: (context, size) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -54134,18 +54272,34 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       onTap: () {
                         if (live()) unawaited(_browseGitReferences(repository));
                       },
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.call_split, size: 13, color: Colors.grey.shade500),
-                        const SizedBox(width: 4),
-                        Flexible(child: Text(_gitBranch, overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Colors.grey.shade400, fontSize: 11))),
-                      ]),
+                      child: LayoutBuilder(builder: (_, space) {
+                        final icon = Icon(Icons.call_split, size: 13, color: Colors.grey.shade500);
+                        if (space.maxWidth < 24) return FittedBox(fit: BoxFit.scaleDown, child: icon);
+                        return Row(mainAxisSize: MainAxisSize.min, children: [
+                          icon,
+                          const SizedBox(width: 4),
+                          Flexible(child: Text(_gitBranch, overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.grey.shade400, fontSize: 11))),
+                        ]);
+                      }),
                     ),
                   ),
                 ),
+                if (size.maxWidth >= 240)
+                  PopupMenuButton<String>(
+                    key: const ValueKey('git-stash-menu'),
+                    tooltip: '储藏',
+                    enabled: canStash,
+                    icon: const Icon(Icons.archive_outlined, size: 15),
+                    style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
+                    itemBuilder: (_) => stashItems(),
+                    onSelected: (command) {
+                      if (live()) unawaited(_commands.execute(command));
+                    },
+                  ),
                 PopupMenuButton<String>(
                   key: const ValueKey('git-change-view'),
-                  tooltip: '视图和排序',
+                  tooltip: size.maxWidth < 240 ? '视图、排序和储藏' : '视图和排序',
                   icon: Icon(view.tree ? Icons.account_tree_outlined : Icons.sort, size: 15),
                   style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
                   itemBuilder: (_) => [
@@ -54161,9 +54315,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         key: ValueKey('git-sort-${sort.name}'),
                         value: 'setSortKey.${sort.name}', enabled: !view.tree,
                         checked: view.sort == sort, child: Text(sort.label)),
+                    if (size.maxWidth < 240) ...[const PopupMenuDivider(), ...stashItems()],
                   ],
                   onSelected: (action) {
-                    if (live()) unawaited(_commands.execute('workbench.scm.action.$action'));
+                    if (!live()) return;
+                    unawaited(_commands.execute(action.startsWith('git.') ? action : 'workbench.scm.action.$action'));
                   },
                 ),
                 IconButton(

@@ -25,7 +25,8 @@ class GitActions {
   bool get syncing =>
       operations.any(const {'sync', 'push', 'pull', 'publish'}.contains);
   bool get checkingOut => operations.contains('checkout');
-  bool get busy => committing || syncing || checkingOut || operations.contains('update-ref');
+  bool get busy => committing || syncing || checkingOut ||
+      operations.contains('update-ref') || operations.contains('stash');
   bool get continuing => status.tracking.merging || status.tracking.rebasing;
   bool get _newFiles =>
       status.untracked && setting('git.untrackedChanges') != 'hidden';
@@ -121,6 +122,7 @@ class GitActions {
   }
 
   String get progress {
+    if (operations.contains('stash')) return '正在储藏更改…';
     if (checkingOut) return '正在签出更改…';
     if (committing) return continuing ? '正在继续…' : '正在提交更改…';
     return status.tracking.upstream == null ? '正在发布分支…' : '正在同步更改…';

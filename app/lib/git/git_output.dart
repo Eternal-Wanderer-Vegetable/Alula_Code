@@ -103,6 +103,7 @@ const _commands = {
   'pull',
   'branch',
   'tag',
+  'stash',
   'checkout',
   'checkout-index',
   'sync',
@@ -160,7 +161,7 @@ class GitOutput extends ChangeNotifier {
         .firstOrNull;
     final command = _commands.contains(verb) ? verb! : '[已隐藏]';
     final op = GitOperation._(this, label(root), command,
-        command != 'ls-files' && _include.contains(command));
+        command != 'ls-files' && command != 'stash' && _include.contains(command));
     _active.add(op);
     notifyListeners();
     return op;
@@ -184,6 +185,7 @@ class GitOutput extends ChangeNotifier {
           'pull',
           'branch',
           'tag',
+          'stash',
           'checkout',
           'checkout-index',
           'sync',

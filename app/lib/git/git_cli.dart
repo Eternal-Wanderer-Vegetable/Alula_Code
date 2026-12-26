@@ -22,6 +22,7 @@ part 'git_blame_reader.dart';
 part 'git_branch_create.dart';
 part 'git_branch_manage.dart';
 part 'git_tags.dart';
+part 'git_stash.dart';
 part 'git_checkout.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
@@ -205,6 +206,10 @@ class GitCli {
     try {
       final installation = await (resolveInstallation?.call() ??
           (runner == null ? _discovery.resolve() : null));
+      if (args.first == 'stash' && args.length > 2 && args[2] == '-S' &&
+          !gitSupportsStagedStash(installation?.version)) {
+        throw GitError('仅储藏暂存的更改需要 Git 2.35 或更高版本。');
+      }
       final executable = installation?.executable ?? 'git';
       if (installation != null &&
           args.first == '--no-optional-locks' &&
@@ -264,7 +269,7 @@ class GitCli {
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: const {'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'checkout', 'checkout-index', 'update-ref'}
+            seconds: const {'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash', 'checkout', 'checkout-index', 'update-ref'}
                     .contains(verb)
                 ? 120
                 : 15));

@@ -246,6 +246,23 @@ fn local_tag_write(args: &[String]) -> bool {
     }
 }
 
+// Only creation. A message is one literal argument, never a pathspec.
+fn create_stash(args: &[String]) -> bool {
+    let [verb, action, options @ ..] = args else {
+        return false;
+    };
+    if verb != "stash" || action != "push" {
+        return false;
+    }
+    let message = match options {
+        [flag, rest @ ..] if matches!(flag.as_str(), "-u" | "-S") => rest,
+        rest => rest,
+    };
+    message.is_empty()
+        || matches!(message, [flag, text] if flag == "-m"
+        && !text.is_empty() && text.len() <= 8192 && !text.contains('\0'))
+}
+
 // A checkout must be a branch switch, a new tracking branch or an
 // immutable detached commit. Never accept file restoration or force.
 fn switch_revision(args: &[String]) -> bool {
@@ -340,6 +357,7 @@ pub fn execute_with_editor(
         }
         "tag" | "update-ref" if tag_write => true,
         "branch" if manage_branch(args) => true,
+        "stash" if create_stash(args) => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -387,7 +405,7 @@ pub fn execute_with_editor(
     );
     let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
-    if tag_write || matches!(name.as_str(), "checkout" | "branch") {
+    if tag_write || matches!(name.as_str(), "checkout" | "branch" | "stash") {
         // If the selected repository disappears, discovery must not walk
         // up to a parent repository and switch its HEAD instead. A linked
         // worktree has a regular gitfile at the same location.
@@ -681,6 +699,43 @@ mod tests {
             &id
         ]));
         assert!(!check(&["update-ref", "-d", "refs/tags/v2", &id]));
+    }
+
+    #[test]
+    fn stash_creation_only_accepts_one_mode_and_an_optional_literal_message() {
+        let tmp = tempfile::tempdir().unwrap();
+        let check = |args: &[&str]| {
+            execute(
+                Invocation {
+                    executable: tmp.path().join("unused.exe"),
+                    root: tmp.path().into(),
+                    args: args.iter().copied().map(String::from).collect(),
+                    timeout_ms: 1000,
+                },
+                &AtomicBool::new(false),
+            )
+            .err()
+        };
+        for args in [
+            &["stash", "push"][..],
+            &["stash", "push", "-S", "-m", "中文 😀"],
+            &["stash", "push", "-u"],
+            &["stash", "push", "-m", "--all"],
+        ] {
+            assert_eq!(check(args), Some(Failure::WriteChanged));
+        }
+        for args in [
+            &["stash", "clear"][..],
+            &["stash", "pop"],
+            &["stash", "push", "-a"],
+            &["stash", "push", "-u", "-S"],
+            &["stash", "push", "-m", ""],
+            &["stash", "push", "-m", "a\0b"],
+            &["stash", "push", "-m", &"x".repeat(8193)],
+            &["stash", "push", "-m", "a", "--", "file"],
+        ] {
+            assert_eq!(check(args), Some(Failure::Invalid));
+        }
     }
 
     #[test]
