@@ -67,10 +67,146 @@ extension _TextConflicts on _WorkbenchPageState {
       }
       return;
     }
-    final version = doc.doc.version;
     _setDocSelections(doc, [TextSelection.collapsed(offset: target.start)],
         recordHistory: false);
     _focusNodeFor(_focused, doc).requestFocus();
+    _revealTextConflict(doc, target);
+  }
+
+  void _acceptTextConflict(MergeMarkerChoice? choice,
+      {bool all = false, Object? arguments}) {
+    final doc = _active;
+    if (doc == null ||
+        _disposing ||
+        doc._shared.closed ||
+        doc.mergeResultSession != null ||
+        doc.doc.readOnly ||
+        doc.undoRedoBusy) {
+      return;
+    }
+    // The palette acts on the current buffer. A lens may only edit the
+    // version it was rendered for, even if undo restored identical text.
+    if (arguments == null) {
+      for (final view in _viewsOf(doc).toList(growable: false)) {
+        if (view.inputWindow.hasComposition) return;
+        _flushInput(view);
+      }
+    }
+    if (!identical(doc, _active) || !_canStartEditorTextDragDrop(doc)) return;
+    final version = doc.doc.version;
+    final markers = _markersFor(doc);
+    final caret = doc.selection.extentOffset;
+    final bySelection = choice == null;
+    void warn(String message) => _notifications.notify(
+        severity: WorkbenchNotificationSeverity.warning,
+        source: 'Merge Conflict',
+        message: message);
+
+    List<MergeMarker> targets;
+    if (all) {
+      if (arguments != null) return;
+      targets = markers.blocks;
+      if (targets.isEmpty) {
+        warn('No merge conflicts found in this file');
+        return;
+      }
+    } else {
+      MergeMarker? block;
+      if (arguments != null) {
+        if (arguments is! _TextConflictAction ||
+            !identical(arguments.document, doc) ||
+            arguments.version != version ||
+            !_hasMarkerLenses(doc) ||
+            !markers.blocks.contains(arguments.block)) {
+          return;
+        }
+        block = arguments.block;
+      } else {
+        block = markers.at(caret);
+      }
+      if (block == null) {
+        warn('Editor cursor is not within a merge conflict');
+        return;
+      }
+      if (bySelection) {
+        switch (block.locationAt(caret)) {
+          case MergeMarkerLocation.current:
+            choice = MergeMarkerChoice.current;
+          case MergeMarkerLocation.incoming:
+            choice = MergeMarkerChoice.incoming;
+          case MergeMarkerLocation.ancestor:
+            warn('光标位于共同祖先区域，请将光标移到当前或传入内容中。');
+            return;
+          case MergeMarkerLocation.splitter:
+            warn('光标位于冲突分隔线上，请将光标移到当前或传入内容中。');
+            return;
+          case MergeMarkerLocation.outside:
+            return;
+        }
+      }
+      targets = [block];
+    }
+
+    final source = _readDocumentRange(doc, 0, doc.inputWindow.totalUtf16Length);
+    // Apply from the end. Undo from the beginning so each subsequent
+    // inverse uses the original UTF-16 offset again, including adjacent blocks.
+    final edits = [
+      for (final block in targets)
+        (block: block, text: block.acceptedText(source, choice!)),
+    ];
+    final forward = <TextOp>[
+      for (final (:block, :text) in edits.reversed) ...[
+        TextOp.delete(block.start, block.end - block.start),
+        if (text.isNotEmpty) TextOp.insert(block.start, text),
+      ],
+    ];
+    final inverse = <TextOp>[
+      for (final (:block, :text) in edits) ...[
+        if (text.isNotEmpty) TextOp.delete(block.start, text.length),
+        TextOp.insert(block.start, source.substring(block.start, block.end)),
+      ],
+    ];
+    if (_operationPayloadChars([forward, inverse]) >
+        _undoHistoryBudget.maxTotalChars) {
+      warn('采纳内容超过撤销历史预算，未修改文档。');
+      return;
+    }
+    try {
+      doc.doc.applyWith(version, forward);
+    } on SyncMismatchException {
+      warn('文档版本已变化，未应用过期的冲突修改。');
+      return;
+    } on AlulaException catch (error) {
+      warn('未能应用冲突修改（${error.code}）。');
+      return;
+    }
+
+    final mapped = mapWorkspaceEditOffset(caret, forward);
+    final navigate = !all &&
+        !bySelection &&
+        _languageEditingSetting(
+                doc, 'merge-conflict.autoNavigateNextConflict.enabled') ==
+            true;
+    final next =
+        navigate ? _markersFor(doc).navigate(mapped, forward: true) : null;
+    final after = next?.start ?? mapped;
+    _recordDocumentOperations(doc,
+        forward: forward,
+        inverse: inverse,
+        beforeCaret: caret,
+        afterCaret: after,
+        coalesce: false);
+    doc.additionalSelections = const [];
+    doc.columnSelection = null;
+    doc.replaceInputWindow(after);
+    _refreshSiblingViews(doc, forward);
+    _finishHistoryChange(doc, '已采纳 ${targets.length} 处冲突');
+    _focusNodeFor(_focused, doc).requestFocus();
+    if (next != null) _revealTextConflict(doc, next);
+  }
+
+  void _revealTextConflict(OpenDoc doc, MergeMarker target) {
+    final version = doc.doc.version;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           _disposing ||

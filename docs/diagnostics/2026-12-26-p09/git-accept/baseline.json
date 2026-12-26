@@ -1,0 +1,36 @@
+{
+  "mode": "Initial",
+  "verified": true,
+  "state": {
+    "branch": "main",
+    "head": "f3884556b4aeb2c371f80dbc2a21b49ec2ab441f",
+    "mergeHead": "e29ef2985f9f7bb8d67b5ef91e1ca74af24fd586",
+    "mergeBase": "5bad3623c847b461903095e50d49e1c7cddbe5ed",
+    "status": [
+      "UU 真实冲突.txt"
+    ],
+    "index": [
+      "100644 d3abab6bc1a1c6f1cde87505ac5823ab57844fac 0\t导航 😀.txt",
+      "100644 d7ac75fca0ecac07da50575fe1c75b8b084b98af 1\t真实冲突.txt",
+      "100644 a3a4a13d858cc6a8d4087fa188aff0ad3b7b8659 2\t真实冲突.txt",
+      "100644 6dcb1c158567cdc6736f6561afc842dd05094b37 3\t真实冲突.txt"
+    ],
+    "unmerged": [
+      "100644 d7ac75fca0ecac07da50575fe1c75b8b084b98af 1\t真实冲突.txt",
+      "100644 a3a4a13d858cc6a8d4087fa188aff0ad3b7b8659 2\t真实冲突.txt",
+      "100644 6dcb1c158567cdc6736f6561afc842dd05094b37 3\t真实冲突.txt"
+    ],
+    "sha256": {
+      "导航 😀.txt": "E77F27C6BB020FD909526FE0C227B5D8F35DCCE9580BEEAB4547CC71F7D58674",
+      "真实冲突.txt": "B24C93840905840B20AB2ADA847558719A3A64808FBCE16407AFA7D7598DEED7"
+    },
+    "sampleMarkers": [
+      2,
+      8,
+      15
+    ],
+    "mergeMarkers": [
+      2
+    ]
+  }
+}

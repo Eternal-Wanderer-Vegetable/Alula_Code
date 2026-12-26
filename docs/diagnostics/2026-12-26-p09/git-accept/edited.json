@@ -1,0 +1,28 @@
+[
+  {
+    "id": 10,
+    "text": "从这里开始 😀\n本地版本 🍀\n第二段包含共同祖先\n传入版本 🚲\n<<<<<<< empty\n=======\n只有传入内容 🟦\n>>>>>>> topic",
+    "selection": [
+      35,
+      35
+    ],
+    "fileOptions": {
+      "encoding": "utf-8",
+      "bom": true,
+      "lineEnding": "crlf"
+    }
+  },
+  {
+    "id": 11,
+    "text": "实际合并冲突 🧩\n当前分支 🍊\n传入分支 🍋\n结束\n",
+    "selection": [
+      0,
+      0
+    ],
+    "fileOptions": {
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEnding": "crlf"
+    }
+  }
+]
