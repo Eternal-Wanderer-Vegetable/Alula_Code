@@ -182,6 +182,40 @@ fn create_branch(args: &[String]) -> bool {
             && matches!(tip.len(), 40 | 64) && tip.bytes().all(|c| c.is_ascii_hexdigit()))
 }
 
+// A checkout must be a branch switch, a new tracking branch or an
+// immutable detached commit. Never accept file restoration or force.
+fn switch_revision(args: &[String]) -> bool {
+    fn branch(value: &str) -> bool {
+        new_branch_name(value)
+            && !matches!(value, "HEAD" | "@")
+            && !value.contains("..")
+            && !value.contains([' ', '~', '^', ':', '?', '*', '[', '\\'])
+            && value
+                .split('/')
+                .all(|part| !part.is_empty() && !part.starts_with('.') && !part.ends_with(".lock"))
+    }
+    let [op, quiet, ignore, tail @ .., end] = args else {
+        return false;
+    };
+    if op != "checkout" || quiet != "-q" || ignore != "--no-overwrite-ignore" || end != "--" {
+        return false;
+    }
+    match tail {
+        [mode, name] if mode == "--no-guess" => branch(name),
+        [mode, oid] if mode == "--detach" => {
+            matches!(oid.len(), 40 | 64) && oid.bytes().all(|c| c.is_ascii_hexdigit())
+        }
+        [track, create, name, target] if track == "--track" && create == "-b" => {
+            branch(name)
+                && target
+                    .strip_prefix("refs/remotes/")
+                    .and_then(|s| s.split_once('/'))
+                    .is_some_and(|(remote, suffix)| branch(remote) && name == suffix)
+        }
+        _ => false,
+    }
+}
+
 pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution, Failure> {
     execute_checked(request, None, cancelled)
 }
@@ -241,7 +275,8 @@ pub fn execute_with_editor(
         {
             false
         }
-        "checkout" if create_branch(args) => true,
+        "worktree" if args.as_slice() == ["worktree", "list", "--porcelain", "-z"] => false,
+        "checkout" if create_branch(args) || switch_revision(args) => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
@@ -288,6 +323,28 @@ pub fn execute_with_editor(
     );
     let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
+    if name == "checkout" {
+        // If the selected repository disappears, discovery must not walk
+        // up to a parent repository and switch its HEAD instead. A linked
+        // worktree has a regular gitfile at the same location.
+        let marker = request.root.join(".git");
+        if !marker
+            .symlink_metadata()
+            .is_ok_and(|m| m.is_dir() || m.is_file())
+            || [
+                "GIT_DIR",
+                "GIT_COMMON_DIR",
+                "GIT_WORK_TREE",
+                "GIT_INDEX_FILE",
+                "GIT_NAMESPACE",
+            ]
+            .iter()
+            .any(|key| std::env::var_os(key).is_some())
+        {
+            return Err(Failure::WriteChanged);
+        }
+        command.args(["--git-dir=.git", "--work-tree=."]);
+    }
     let staging = if let Some(Discard::Restore(path)) = &discard {
         let temp = tempfile::tempdir_in(&request.root).map_err(|_| Failure::Unavailable)?;
         let prefix = temp
@@ -489,6 +546,64 @@ pub fn execute_with_editor(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn checkout_requires_a_marker_at_the_selected_root() {
+        let parent = tempfile::tempdir().unwrap();
+        std::fs::create_dir(parent.path().join(".git")).unwrap();
+        let root = parent.path().join("nested");
+        std::fs::create_dir(&root).unwrap();
+        let request = Invocation {
+            executable: parent.path().join("unused.exe"),
+            root,
+            args: [
+                "checkout",
+                "-q",
+                "--no-overwrite-ignore",
+                "--no-guess",
+                "main",
+                "--",
+            ]
+            .map(String::from)
+            .to_vec(),
+            timeout_ms: 1000,
+        };
+        assert_eq!(
+            execute(request, &AtomicBool::new(false)).err(),
+            Some(Failure::WriteChanged)
+        );
+    }
+
+    #[test]
+    fn switch_never_forces_a_worktree_or_restores_a_path() {
+        let check = |tail: &[&str]| {
+            let mut args = vec!["checkout", "-q", "--no-overwrite-ignore"];
+            args.extend_from_slice(tail);
+            args.push("--");
+            switch_revision(&args.into_iter().map(String::from).collect::<Vec<_>>())
+        };
+        assert!(check(&["--no-guess", "dev/one"]));
+        assert!(check(&["--detach", &"f".repeat(40)]));
+        assert!(check(&[
+            "--track",
+            "-b",
+            "dev/one",
+            "refs/remotes/origin/dev/one"
+        ]));
+        for bad in ["--force", "@{-1}", "HEAD^", "", "a..b", "a/.b", "name:path"] {
+            assert!(!check(&["--no-guess", bad]));
+        }
+        assert!(!check(&["--detach", "HEAD"]));
+        assert!(!check(&["--ignore-other-worktrees", "dev/one"]));
+        assert!(!check(&["--no-guess", "dev", "--", "path"]));
+        assert!(!check(&["--track", "-B", "one", "refs/remotes/origin/one"]));
+        assert!(!check(&[
+            "--track",
+            "-b",
+            "other",
+            "refs/remotes/origin/one"
+        ]));
+    }
 
     #[test]
     fn branch_creation_only_accepts_a_new_name_at_a_pinned_commit() {

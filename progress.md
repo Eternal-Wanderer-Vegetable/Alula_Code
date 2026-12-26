@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 检出分支、远端引用与游离提交（#662）
+
+- #661 的 [PR #768](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/768) 在 7608ba59 的 19 项检查通过，已合入 36c00fcb 并关闭对应 issue。
+- 状态栏、命令、引用和提交图接入受保护的检出。远端优先复用跟踪分支。工作树占用时拒绝，脏缓冲区可取消或保留，开启分支工作集后保存和恢复文件标签。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-09-checkout.md)。
+
 ### P09 / feat-031 · 从当前提交或指定引用创建分支（#661）
 
 - #660 的 [PR #767](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/767) 在 d236782f 的 19 项检查通过，已合入 0a62c258 并关闭对应 issue。

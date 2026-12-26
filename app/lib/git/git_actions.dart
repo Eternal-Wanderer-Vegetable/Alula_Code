@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'git_output.dart';
@@ -273,9 +274,11 @@ class GitStatusItems extends StatelessWidget {
   const GitStatusItems(
       {super.key,
       required this.actions,
+      this.checkout,
       required this.branchFocus,
       required this.syncFocus});
   final GitActions actions;
+  final VoidCallback? checkout;
   final FocusNode branchFocus;
   final FocusNode syncFocus;
 
@@ -310,10 +313,11 @@ class GitStatusItems extends StatelessWidget {
           child: _GitItem(
               node: branchFocus,
               id: 'git-status-branch',
+              action: a.busy ? null : checkout,
               icon: a.branchIcon,
               text: branch,
               hint:
-                  '${a.status.root} · $branch · ${a.busy ? a.progress : "签出分支或标记（暂不可用）"}')),
+                  '${a.status.root} · $branch · ${a.busy ? a.progress : checkout == null ? "签出分支或标记（暂不可用）" : "检出分支或标签…"}')),
       if (showSync)
         Flexible(
             flex: 2,
@@ -332,15 +336,15 @@ class GitStatusItems extends StatelessWidget {
   }
 }
 
-/// Disabled commands are readable via the status bar's arrow navigation,
-/// but never become tab stops or dispatch a write on Enter.
+/// Branch opens a chooser. Unavailable commands remain readable.
 class _GitItem extends StatelessWidget {
   const _GitItem(
-      {required this.node,
+      {this.action, required this.node,
       required this.id,
       required this.icon,
       required this.text,
       required this.hint});
+  final VoidCallback? action;
   final FocusNode node;
   final String id;
   final IconData icon;
@@ -351,14 +355,25 @@ class _GitItem extends StatelessWidget {
   Widget build(BuildContext context) => Focus(
       focusNode: node,
       skipTraversal: true,
+      onKeyEvent: (_,event) {
+        if (action != null && event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey==LogicalKeyboardKey.space)) {
+          action!();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
       child: Semantics(
-          enabled: false,
+          onTap: action,
+          enabled: action != null,
           label: hint,
           excludeSemantics: true,
           child: Tooltip(
               key: ValueKey(id),
               message: hint,
-              child: ListenableBuilder(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque, onTap: action,
+                child: ListenableBuilder(
                   listenable: node,
                   builder: (context, _) => DecoratedBox(
                       decoration: BoxDecoration(
@@ -379,5 +394,5 @@ class _GitItem extends StatelessWidget {
                                           overflow: TextOverflow.ellipsis,
                                           style:
                                               const TextStyle(fontSize: 12))),
-                              ])))))));
+                              ]))))))));
 }

@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'git_change_view.dart';
 import 'git_graph_filters.dart';
 import 'git_input_history.dart';
+import 'git_working_sets.dart';
 
 /// Window state uses physical roots exclusively. Neither a label nor a row
 /// index survives repository discovery, sorting or a workspace change.
@@ -39,6 +40,7 @@ class GitRepositorySelection {
   Object? pendingRestore;
   final changes = GitChangeView();
   final graphFilters = GitGraphFilters(limit);
+  final workingSets = GitWorkingSets();
 
   bool bind(String identity, List<String> folders) {
     if (identity == _workspace) {
@@ -49,6 +51,7 @@ class GitRepositorySelection {
         manual.removeWhere(removed);
         changes.removeWhere(removed);
         graphFilters.removeWhere(removed);
+        workingSets.removeWhere(removed);
         drafts.removeWhere((root, _) => removed(root));
         _histories.removeWhere((root, _) => removed(root));
       }
@@ -66,6 +69,7 @@ class GitRepositorySelection {
     drafts.clear();
     _histories.clear();
     final data = pendingRestore;
+    workingSets.restore(data is Map && data['workspace'] == identity ? data['workingSets'] : null);
     graphFilters.restore(
         data is Map && data['workspace'] == identity ? data['graphRefs'] : null,
         _valid);
@@ -155,6 +159,7 @@ class GitRepositorySelection {
       'drafts': saved,
       'changes': changes.encode(),
       'graphRefs': graphFilters.encode(),
+      'workingSets': workingSets.encode(),
     };
   }
 

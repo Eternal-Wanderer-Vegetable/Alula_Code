@@ -29,6 +29,7 @@ class GitGraphPane extends StatefulWidget {
       this.onFilterChanged,
       this.onViewCommit,
       this.onCreateBranch,
+      this.onCheckout,
       this.isWriting,
       this.showReferenceDetails = true,
       this.shortLength = 7,
@@ -50,6 +51,7 @@ class GitGraphPane extends StatefulWidget {
   final bool Function()? isWriting;
   final ValueChanged<GitCommitChanges>? onViewCommit;
   final ValueChanged<String>? onCreateBranch;
+  final ValueChanged<GitGraphCheckout>? onCheckout;
   final num similarity;
   final int pageSize;
   final bool pageOnScroll;
@@ -516,6 +518,19 @@ class GitGraphPaneState extends State<GitGraphPane> {
                 value: action.command,
                 enabled: widget.isWriting?.call() != true,
                 child: Text(action.title)),
+          if (widget.onCheckout != null) ...[
+            for (final ref
+                in _rows.firstWhere((r) => r.commit.id == id).commit.refs)
+              PopupMenuItem(
+                  value: 'checkout:$ref',
+                  enabled: widget.isWriting?.call() != true,
+                  child: Text('检出 $ref',
+                      maxLines: 1, overflow: TextOverflow.ellipsis)),
+            PopupMenuItem(
+                value: 'git.graph.checkoutDetached',
+                enabled: widget.isWriting?.call() != true,
+                child: const Text('游离检出此提交')),
+          ],
           if (widget.onCreateBranch != null)
             PopupMenuItem(
                 value: 'git.branch',
@@ -529,6 +544,15 @@ class GitGraphPaneState extends State<GitGraphPane> {
     if (!mounted || choice == null) return;
     if (_generation != generation || _cursor != id) {
       setState(() => _notice = '提交选择已失效，请重新选择。');
+      return;
+    }
+    if (choice == 'git.graph.checkoutDetached' ||
+        choice.startsWith('checkout:')) {
+      widget.onCheckout?.call((
+        root: widget.repository.root,
+        id: id,
+        ref: choice.startsWith('checkout:') ? choice.substring(9) : null
+      ));
       return;
     }
     if (choice == 'git.branch') {

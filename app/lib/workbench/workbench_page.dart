@@ -122,6 +122,7 @@ import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
 import '../git/git_branch_name.dart';
+import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
@@ -2943,12 +2944,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             }
           }, when: 'gitRepositoryAvailable', showInPalette: false);
     }
-    reg('git.checkout', 'Git', '选择检出引用…',
-        () => _browseGitReferences(_git?.root, checkoutDetached: false),
-        when: 'gitRepositoryAvailable');
-    reg('git.checkoutDetached', 'Git', '选择游离检出引用…',
-        () => _browseGitReferences(_git?.root, checkoutDetached: true),
-        when: 'gitRepositoryAvailable');
+    for (final id in const ['git.checkout', 'git.checkoutDetached',
+        'git.repositories.checkout', 'git.repositories.checkoutDetached',
+        'git.graph.checkout', 'git.graph.checkoutDetached']) {
+      final detached = id.endsWith('Detached');
+      final palette = id == 'git.checkout' || id == 'git.checkoutDetached';
+      reg(id, 'Git', detached ? '游离检出…' : '检出分支或标签…', () async {
+        if (palette) await _checkoutGit(null, detached: detached);
+      }, runWithArguments: (target) => _checkoutGit(target, detached: detached),
+          showInPalette: palette, when: 'gitRepositoryAvailable');
+    }
     reg('git.blame.toggleEditorDecoration', 'Git', '切换编辑器行归属标注',
         _toggleBlameDecoration);
     reg('git.blame.toggleStatusBarItem', 'Git', '切换状态栏行归属信息',
@@ -46703,6 +46708,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final workspaceChanged = _gitSelection.bind(
         jsonEncode([_userSettingsPath, _untrustedFileWorkspaceIdentity]),
         _workspaceRoots.paths);
+    if (window.getValue('scm.workingSets.enabled') != true) _gitSelection.workingSets.clear();
     if (workspaceChanged && _gitWorktreeRoot != null) _clearGitTarget();
     final changes = _gitSelection.changes
       ..defaultTree = window.getValue('scm.defaultViewMode') == 'tree'
@@ -50947,6 +50953,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     gitBlame: _blameStatus(),
                     gitStatus: _gitReady ? _gitActionView((actions) => GitStatusItems(
                       actions: actions,
+                      checkout: () {
+                        if (identical(actions.status, _gitSnapshot)) _runCommand('git.checkout');
+                      },
                       branchFocus: _statusBarFocus.entry(StatusBarEntry.gitBranch),
                       syncFocus: _statusBarFocus.entry(StatusBarEntry.gitSync),
                     )) : null,
@@ -53427,12 +53436,157 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _checkingOutGit = false;
+
+  Future<bool> _confirmGitSwitch(String root) async {
+    final dirty = <String>{};
+    for (final doc in _allDocs) {
+      final path = doc.path;
+      if (path == null || !p.isWithin(root, path)) continue;
+      _flushInput(doc, commitComposition: true);
+      _updateDirty(doc);
+      if (doc.isDirty || doc.diskState == DiskDocumentState.conflict) dirty.add(path);
+    }
+    if (dirty.isEmpty) return true;
+    return await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('保留未保存的编辑？'),
+        content: Text('仓库中有 ${dirty.length} 个文件包含未保存的编辑或冲突。检出后保留缓冲区，磁盘内容有变化时会提示冲突。'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
+          TextButton(key: const ValueKey('git-checkout-keep'),
+              onPressed: () => Navigator.pop(context, true), child: const Text('保留编辑并检出')),
+        ],
+      ),
+    ) == true;
+  }
+
+  List<GitEditorTab> _gitEditorTabs(String root) => [
+    for (final group in _groups.values)
+      for (final doc in group.docs)
+        if (doc.path case final String path when p.isWithin(root, path))
+          (path: path, group: group.region, active: group.activeDocId == doc.id),
+  ];
+
+  Future<void> _applyGitSwitch(String root, String before, String after,
+      List<GitEditorTab> previous, bool Function() current) async {
+    await _checkExternalChanges(affects: (path) => p.isWithin(root, path));
+    if (!current() || before == after) return;
+    final settings = _currentExplorerSettings.configuration.forResource(localFileUri(root));
+    if (settings.getValue('scm.workingSets.enabled') != true) return;
+    final sets = _gitSelection.workingSets;
+    final target = sets.read(root, after);
+    sets.save(root, before, previous);
+    final saved = sets.read(root, before) ?? const <GitEditorTab>[];
+    _scheduleStateSave();
+    if (target == null && settings.getValue('scm.workingSets.default') != 'empty') return;
+    final tabs = target ?? const <GitEditorTab>[];
+    for (final group in _groups.values.toList()) {
+      for (final doc in group.docs.toList()) {
+        final path = doc.path;
+        if (path == null || !p.isWithin(root, path) || doc._tabViewCount > 1 ||
+            !saved.any((t) => t.group == group.region && t.path == path) ||
+            tabs.any((t) => t.group == group.region && t.path == path)) {
+          continue;
+        }
+        _flushInput(doc, commitComposition: true);
+        _updateDirty(doc);
+        if (!doc.isDirty && doc.diskState == DiskDocumentState.current &&
+            !_gitEditors.containsKey(doc.id)) {
+          _closeDocNow(group, doc, keepEmptyGroup: true);
+        }
+      }
+    }
+    for (final tab in tabs) {
+      if (!current()) return;
+      final group = _groups[tab.group] ?? _mainCurrentGroup;
+      if (group == null || !await File(tab.path).exists()) continue;
+      if (!current()) return;
+      await _openFileByPath(tab.path, openInModal: false, inBackground: true,
+          preserveActiveTab: !tab.active, targetForOpen: (_) => current() ? group : null);
+    }
+  }
+
+  Future<void> _checkoutGit(Object? target, {bool detached = false}) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || _checkingOutGit || _creatingGitBranch) return;
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy || actions.continuing ||
+        actions.status.conflicts || _gitWrites.contains(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作并解决冲突，再检出。');
+      return;
+    }
+    final snapshot = actions.status;
+    final workspace = _quickOpenWorkspaceGeneration;
+    final revision = _gitViewRevision;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && _gitSelection.active == git.root &&
+        _currentExplorerSettings.workspaceTrusted;
+    bool current() => selected() && _gitViewCurrent(revision) && _gitReady &&
+        identical(git, _git) && identical(snapshot, _gitSnapshot);
+    final reader = GitCommitDetails(git);
+    _checkingOutGit = true;
+    var writing = false;
+    try {
+      final GitCheckout plan;
+      if (target is GitCheckout) {
+        plan = target;
+      } else {
+        final catalog = await reader.referenceCatalog();
+        if (!current()) return;
+        if (target == null) {
+          final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+          if (!mounted) return;
+          final choice = await pickGitReference(context, catalog, (
+            shortLength: _multiShort(git.root),
+            details: settings.getValue('git.showReferenceDetails') != false,
+            alphabetical: settings.getValue('git.branchSortOrder') == 'alphabetically',
+            checkoutType: settings.getValue('git.checkoutType'),
+            similarity: _gitSimilarity(git.root),
+          ), detached: detached);
+          if (choice == null) return;
+          plan = GitCheckout.reference(catalog, choice, detached: detached);
+        } else if (target is GitGraphCheckout && target.root == git.root) {
+          plan = target.ref == null
+              ? GitCheckout.commit(catalog, target.id)
+              : GitCheckout.resolve(catalog, target.ref!, expected: target.id);
+        } else if (target is String) {
+          plan = GitCheckout.resolve(catalog, target, detached: detached);
+        } else {
+          throw GitError('检出目标无效，请重新选择。');
+        }
+      }
+      if (plan.catalog.root != git.root || plan.catalog.head != snapshot.head || !current()) {
+        throw GitError('仓库已变化，请重新选择检出目标。');
+      }
+      if (!await _confirmGitSwitch(git.root)) return;
+      if (!current() || !_gitWrites.add(git.root)) throw GitError('仓库已变化，请重新选择。');
+      writing = true;
+      final previous = _gitEditorTabs(git.root);
+      await git.checkout(plan, current: current);
+      if (!selected()) return;
+      await _applyGitSwitch(git.root, plan.catalog.branch ?? '@${plan.catalog.head}',
+          plan.branch ?? '@${plan.tip}', previous, selected);
+      if (selected()) setState(() => _statusDetail = '已检出 ${plan.branch ?? plan.tip}');
+    } catch (error) {
+      if (selected()) _gitViewFailure(error is GitError ? error.message : '检出未完成，请检查仓库状态。');
+    } finally {
+      reader.close();
+      _checkingOutGit = false;
+      if (writing) {
+        _gitWrites.remove(git.root);
+        if (selected()) await _refreshGit();
+      }
+    }
+  }
+
   bool _creatingGitBranch = false;
 
   Future<void> _createGitBranch({bool from = false, String? history, GitBranchStart? start}) async {
     final git = _git;
     final actions = _currentGitActions();
-    if (git == null || actions == null || _creatingGitBranch) return;
+    if (git == null || actions == null || _creatingGitBranch || _checkingOutGit) return;
     if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
         _gitWrites.contains(git.root) || actions.status.conflicts || actions.continuing) {
       _gitViewFailure('请在可信工作区中完成当前 Git 操作，再创建分支。');
@@ -53479,13 +53633,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           start: history ?? source?.ref.id ?? catalog.branch ?? catalog.head!,
         ),
       );
-      if (name == null) return;
+      if (name == null || !current() || !await _confirmGitSwitch(git.root)) return;
       if (!current() || !_gitWrites.add(git.root)) {
         throw GitError('仓库已变化或正在写入，请重新选择起点。');
       }
       writing = true;
+      final previous = _gitEditorTabs(git.root);
       await git.createBranch(name, (catalog: catalog, source: source),
           history: history, current: current);
+      if (selected()) {
+        await _applyGitSwitch(git.root, catalog.branch ?? '@${catalog.head}', name, previous, selected);
+      }
       if (selected()) setState(() => _statusDetail = '已创建并切换到分支 $name');
     } catch (error) {
       if (selected()) _gitViewFailure(error is GitError ? error.message : '分支创建失败，请检查 Git 状态。');
@@ -53499,7 +53657,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _browseGitReferences(String? root, {bool? checkoutDetached}) async {
+  Future<void> _browseGitReferences(String? root) async {
     if (root == null || !_gitSelection.open.contains(root)) return;
     if (_gitRefs.currentState == null) {
       await _commands.execute('workbench.view.scm');
@@ -53512,7 +53670,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitSelection.active != root || _gitWrites.contains(root)) {
       return;
     }
-    await _gitRefs.currentState?.browse(root, checkoutDetached: checkoutDetached);
+    await _gitRefs.currentState?.browse(root);
   }
 
   Widget _buildGitPanel() {
@@ -53529,6 +53687,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final hashLength = settings.getValue('git.commitShortHashLength');
       content = GitGraphPane(
         key: _gitGraph,
+        onCheckout: (target) {
+          if (current() && _git == owner) {
+            _runCommand(target.ref == null ? 'git.graph.checkoutDetached' : 'git.graph.checkout',
+                arguments: target);
+          }
+        },
         onCreateBranch: (id) {
           if (current() && _git == owner) _runCommand('git.branch', arguments: (owner.root, id));
         },
