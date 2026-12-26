@@ -531,6 +531,7 @@ pub fn execute_with_editor(
     // Only known reads may be interrupted on refresh. New commands must
     // explicitly declare their policy here before they can be dispatched.
     let untracked = crate::write_guard::untracked_path(args);
+    let merge_add = crate::write_guard::merge_add_request(&request);
     let discard = Discard::parse(args);
     let tag_write = local_tag_write(args);
     let restore = restore_stash(args, expected);
@@ -544,6 +545,7 @@ pub fn execute_with_editor(
             true
         }
         "rev-parse" | "status" | "log" | "cat-file" | "diff" => false,
+        "hash-object" if merge_add.is_some() && expected.is_none() => false,
         "blame" if checked_blame(args) => false,
         "merge-base"
             if args.len() == 3
@@ -623,6 +625,7 @@ pub fn execute_with_editor(
     let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
     if tag_write
+        || merge_add.is_some()
         || worktree.is_some()
         || remove.is_some()
         || inspect
@@ -746,6 +749,8 @@ pub fn execute_with_editor(
                 .receipt(&request, cancelled)
                 .ok_or(Failure::WriteChanged)?,
         )
+    } else if let Some(add) = &merge_add {
+        Some(crate::write_guard::stamp(add, cancelled).ok_or(Failure::WriteChanged)?)
     } else if untracked.is_some() {
         Some(crate::write_guard::stamp(&request, cancelled).ok_or(Failure::WriteChanged)?)
     } else if write_scm {
@@ -847,6 +852,15 @@ pub fn execute_with_editor(
                 if inspect && result.exit_code == 0 && result.stderr.is_empty() {
                     result.retry_stamp =
                         worktree_remove::receipt(&request, &result.stdout, cancelled);
+                }
+                if let Some(add) = &merge_add {
+                    if result.exit_code == 0 {
+                        if stamp != crate::write_guard::stamp(add, cancelled) {
+                            return Err(Failure::WriteChanged);
+                        }
+                        result.retry_stamp = stamp;
+                    }
+                    return Ok(result);
                 }
                 if let Some(path) = untracked {
                     if result.exit_code != 0
@@ -1054,6 +1068,44 @@ mod tests {
             assert!(!check(&["stash", verb, "--quiet", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn merge_hash_binds_the_next_literal_add_to_the_index_and_file() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let git = root.join(".git");
+        std::fs::create_dir(&git).unwrap();
+        std::fs::write(git.join("HEAD"), "ref: refs/heads/main\n").unwrap();
+        std::fs::write(git.join("index"), "before").unwrap();
+        let path = "a [x] 😀";
+        std::fs::write(root.join(path), "saved\r\n").unwrap();
+        let request = |args: &[&str]| Invocation {
+            root: root.to_owned(),
+            executable: root.join("git"),
+            args: args.iter().copied().map(String::from).collect(),
+            timeout_ms: 5000,
+        };
+        let add =
+            crate::write_guard::merge_add_request(&request(&["hash-object", "--", path])).unwrap();
+        assert_eq!(add.args, ["--literal-pathspecs", "add", "--", path]);
+        let receipt = || crate::write_guard::stamp(&add, &AtomicBool::new(false)).unwrap();
+        let original = receipt();
+        std::fs::write(root.join(path), "edited\r\n").unwrap();
+        assert_ne!(original, receipt());
+        std::fs::write(root.join(path), "saved\r\n").unwrap();
+        assert_eq!(original, receipt());
+        std::fs::write(git.join("index"), "external").unwrap();
+        assert_ne!(original, receipt());
+        for args in [
+            vec!["hash-object", "-w", path],
+            vec!["hash-object", "--", ".git/HEAD"],
+            vec!["hash-object", "--", "../outside"],
+            vec!["hash-object", "--", "missing"],
+            vec!["hash-object", "--", path, path],
+        ] {
+            assert!(crate::write_guard::merge_add_request(&request(&args)).is_none());
+        }
     }
 
     #[test]

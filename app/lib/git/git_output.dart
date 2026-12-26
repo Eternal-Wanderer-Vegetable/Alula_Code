@@ -82,6 +82,7 @@ const _reads = {
   'worktree',
   'remote',
   'ls-files',
+  'hash-object',
   'status',
   'symbolic-ref',
   'rev-parse',

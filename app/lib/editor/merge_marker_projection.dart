@@ -9,6 +9,46 @@ final class MergeMarkerProjection {
 
   final Map<int, String> _raw;
 
+  static final _markerLine = RegExp(
+    r'^[ \t]*(?:<{7}|\|{7}|={7}|>{7})',
+    multiLine: true,
+  );
+
+  /// Count a manual resolution only when the frozen text outside one
+  /// unresolved block still matches. This never supplies editable ranges.
+  int manualUnresolvedCount(AlulaMergeProjection projection, String current) {
+    final remaining = projection.unresolvedConflictCount;
+    if (remaining == 0) return _markerLine.hasMatch(current) ? 1 : 0;
+
+    final before = projection.result;
+    var firstChange = 0;
+    while (firstChange < before.length &&
+        firstChange < current.length &&
+        before.codeUnitAt(firstChange) == current.codeUnitAt(firstChange)) {
+      firstChange++;
+    }
+    for (final conflict in projection.conflicts) {
+      if (conflict.resolution != null || conflict.isCombination) continue;
+      final start = conflict.resultStartUtf16;
+      final end = conflict.resultEndUtf16;
+      if (firstChange < start || firstChange >= end) continue;
+
+      final newEnd = end + current.length - before.length;
+      if (newEnd < start) return remaining;
+      for (var i = end; i < before.length; i++) {
+        if (before.codeUnitAt(i) != current.codeUnitAt(newEnd + i - end)) {
+          return remaining;
+        }
+      }
+      // Reject orphan headers, diff3 ancestors, separators and footers too.
+      if (_markerLine.hasMatch(current.substring(start, newEnd))) {
+        return remaining;
+      }
+      return remaining - 1;
+    }
+    return remaining;
+  }
+
   static MergeMarkerProjection? bind(
     AlulaMergeProjection initial,
     String result,
