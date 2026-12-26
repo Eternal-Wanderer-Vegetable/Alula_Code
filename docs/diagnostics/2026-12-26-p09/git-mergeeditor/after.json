@@ -1,0 +1,64 @@
+{
+  "issue": 676,
+  "unchanged": true,
+  "state": {
+    "mode": "MERGE_HEAD",
+    "head": "f9aac4cf336ad80fdad71a34c538eeec0dba6a75",
+    "other": "87011b28534606efaa367f26fe2d974c5c9e94b2",
+    "base": "b7c4fbebbba0a8c4e4912af5065c0cba01858fad",
+    "input1Stage": 3,
+    "input2Stage": 2,
+    "stages": {
+      "01-双方修改 😀.txt": {
+        "1": "cf7ecc78cfb8ec885ffabae32c5eb322a559ea0b",
+        "2": "bf20162e6b821ccc857574f83040d1a3370cf10a",
+        "3": "e27e08ffee9cb0e370b08672a13910440661551a"
+      },
+      "02-双方新增.txt": {
+        "2": "bf63f2dff2cf1f272dd1320b814caaf0c304ecc3",
+        "3": "7a74b7a8d004c8d2613c4df7041a28b58984a3a5"
+      },
+      "03-当前删除.txt": {
+        "1": "8126e217c38e891f7a41f5a777667a6282bd7aa7",
+        "3": "931f889e9312529db75667a0cfaf93404467afa0"
+      },
+      "04-传入删除.txt": {
+        "1": "1900cb1b910ae89ec1797aa053ead15a1072df38",
+        "2": "9744060a0652f32ec1b6f84c00549a3a0d4059e8"
+      },
+      "05-binary.bin": {
+        "1": "a4b3fb6daf8f42af0d1d2421832a9bf969b3b042",
+        "2": "429ab567d3c0d6b0c67be9e10006c4c06d6fe688",
+        "3": "91cd875c2b4bfdfe902c7d5be859fcde84097cc1"
+      },
+      "06-current.txt": {
+        "2": "eeb9731e2a13b68bc2fd027b891132794e000902"
+      },
+      "06-incoming.txt": {
+        "3": "eeb9731e2a13b68bc2fd027b891132794e000902"
+      },
+      "06-old.txt": {
+        "1": "eeb9731e2a13b68bc2fd027b891132794e000902"
+      }
+    },
+    "status": [
+      "UU \"01-双方修改 😀.txt\"",
+      "AA 02-双方新增.txt",
+      "DU 03-当前删除.txt",
+      "UD 04-传入删除.txt",
+      "UU 05-binary.bin",
+      "AU 06-current.txt",
+      "UA 06-incoming.txt",
+      "DD 06-old.txt"
+    ],
+    "sha256": {
+      "01-双方修改 😀.txt": "805FD7B6304D96693C98FAA2DE167A0C9841DD4FC83A2A8D257836AFDB5F73A9",
+      "02-双方新增.txt": "7B6C16B20ED23EADA2B316AF395298702E38D5248EA90CDC665EA3262A9AA3D6",
+      "03-当前删除.txt": "CDB5E664B3C2F2550708ADFEEF05BA896AB733FE2777CBE90CCBFCF12BDDAA7A",
+      "04-传入删除.txt": "92795333656CBB30DE03E2099D6D0CA6E58F0B835081770655381841613F9980",
+      "05-binary.bin": "24258E4323514E51151BF3C2D8F761E953BF5895AEEABBBA627D38ECE6E35980",
+      "06-current.txt": "AEC51091F00497BD6824987AC736987008D41697385337BD20A5CED40E060DF6",
+      "06-incoming.txt": "AEC51091F00497BD6824987AC736987008D41697385337BD20A5CED40E060DF6"
+    }
+  }
+}

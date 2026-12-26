@@ -34,6 +34,7 @@ part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
+part 'git_merge_editor.dart';
 part 'git_undo_commit.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。

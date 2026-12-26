@@ -139,6 +139,24 @@ fn worktree_paths(args: &[String]) -> bool {
             }))
 }
 
+// Merge Editor reads just the selected file's unmerged index stages.
+fn merge_stages(args: &[String]) -> bool {
+    let [literal, op, mode, zero, separator, path] = args else {
+        return false;
+    };
+    literal == "--literal-pathspecs"
+        && op == "ls-files"
+        && mode == "-u"
+        && zero == "-z"
+        && separator == "--"
+        && !path.is_empty()
+        && !path.contains('\0')
+        && !path.ends_with('/')
+        && std::path::Path::new(path).components().all(|part| {
+            matches!(part, std::path::Component::Normal(s) if !s.eq_ignore_ascii_case(".git"))
+        })
+}
+
 fn checked_blame(args: &[String]) -> bool {
     let [verb, root, mode, encoding, rest @ ..] = args else {
         return false;
@@ -564,6 +582,7 @@ pub fn execute_with_editor(
         "ls-files"
             if args.as_slice() == crate::write_guard::STAGED
                 || args.as_slice() == IGNORED_PATHS
+                || merge_stages(args)
                 || worktree_paths(args) =>
         {
             false
@@ -1035,6 +1054,24 @@ mod tests {
             assert!(!check(&["stash", verb, "--quiet", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn merge_stages_requires_one_literal_unmerged_path() {
+        let query = |name: &str| {
+            ["--literal-pathspecs", "ls-files", "-u", "-z", "--", name].map(String::from)
+        };
+        assert!(merge_stages(&query("dir/名 😀 [a].txt")));
+        for name in ["", ".", "/", "a/", "a/../b", ".git/config", "a\0b"] {
+            assert!(!merge_stages(&query(name)));
+        }
+        let mut args = query("file").to_vec();
+        assert!(!merge_stages(&args[1..]));
+        args[2] = "--others".into();
+        assert!(!merge_stages(&args));
+        args[2] = "-u".into();
+        args.push("second".into());
+        assert!(!merge_stages(&args));
     }
 
     #[test]

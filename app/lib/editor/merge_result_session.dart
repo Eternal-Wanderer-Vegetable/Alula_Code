@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import '../bridge/alula_core.dart';
+import 'merge_marker_projection.dart';
 
 const int maxMergeSessionInputUtf8Bytes = 8 * 1024 * 1024;
 const int _maxMergeResolutionSnapshots = 32;
@@ -158,6 +159,7 @@ class MergeResultSession {
     required String base,
     required String input1,
     required String input2,
+    AlulaMergeSide? currentMarkerSide,
   }) {
     final byteLength =
         _utf8Length(base) + _utf8Length(input1) + _utf8Length(input2);
@@ -168,12 +170,18 @@ class MergeResultSession {
       );
     }
 
-    final projection = mergeApi.project(
+    var projection = mergeApi.project(
       base: base,
       input1: input1,
       input2: input2,
     );
     final current = resultDocument.resync();
+    MergeMarkerProjection? markers;
+    if (currentMarkerSide != null && current.content != projection.result) {
+      markers = MergeMarkerProjection.bind(
+          projection, current.content, currentMarkerSide);
+      if (markers != null) projection = markers.apply(projection);
+    }
     if (current.content != projection.result) {
       throw const MergeResultSessionException(
         MergeResultSessionErrorCode.initialResultMismatch,
@@ -188,9 +196,10 @@ class MergeResultSession {
       input2: input2,
       projection: projection,
       projectedVersion: current.version,
-    );
+    ).._markers = markers;
   }
 
+  MergeMarkerProjection? _markers;
   final Object _sessionToken = Object();
   final AlulaMergeApi _mergeApi;
   AlulaDoc? _resultDocument;
@@ -546,6 +555,7 @@ class MergeResultSession {
     if (_disposed) return;
     _disposed = true;
     _resultDocument = null;
+    _markers = null;
     _base = null;
     _input1 = null;
     _input2 = null;
@@ -656,12 +666,13 @@ class MergeResultSession {
     Map<int, AlulaMergeSide> resolutions, {
     Map<int, String> combinationCandidates = const {},
   }) {
-    final projection = _mergeApi.project(
+    final raw = _mergeApi.project(
       base: _base!,
       input1: _input1!,
       input2: _input2!,
       resolutions: resolutions,
     );
+    final projection = _markers?.apply(raw) ?? raw;
     if (combinationCandidates.isEmpty) return projection;
     if (combinationCandidates.length > projection.unresolvedConflictCount) {
       throw const MergeResultSessionException(

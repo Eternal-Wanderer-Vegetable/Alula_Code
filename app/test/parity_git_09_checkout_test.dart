@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -283,12 +282,31 @@ void main() {
         of: key('git-browse-references'), matching: find.text(name));
     await until(active('older'));
     expect(head(), first);
-    unawaited(commands.execute('git.checkout', arguments: 'main'));
+    await until(key('git-graph-$first'));
+
+    // The reference title can change before checkout finishes restoring
+    // editors and refreshing the repository. Pump both real Git and frames.
+    CommandExecutionStatus? checkout;
+    final pending = commands
+        .execute('git.checkout', arguments: 'main')
+        .then((value) => checkout = value);
+    for (var i = 0; i < 300 && checkout == null; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+      await tester.pump(const Duration(milliseconds: 90));
+    }
+    expect(checkout, CommandExecutionStatus.executed);
+    await pending;
     await until(editor);
     await until(active('main'));
     expect(content(), contains('last'));
-    await tester.pump(const Duration(milliseconds: 400));
     expect(head(), last);
+    // Request history for the restored root before editing. The parent
+    // alone could still be a row from the single-commit older branch.
+    expect(await commands.execute('workbench.scm.action.graph.refresh'),
+        CommandExecutionStatus.executed);
+    await until(key('git-graph-$last'));
+    await until(key('git-graph-$first'));
     await tester.enterText(editor, 'dirty 👩‍💻');
     await tester.pump(const Duration(milliseconds: 500));
     final doc = tester
