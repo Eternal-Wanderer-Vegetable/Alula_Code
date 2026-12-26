@@ -3228,6 +3228,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         runWithArguments: (target) async {
           if (target is GitRebaseTarget) await _rebaseGit(target);
         }, showInPalette: false, when: canMerge);
+    reg('git.cherryPick', 'Git', '拣选提交…', () => _cherryPickGit(), when: canMerge);
+    reg('git.graph.cherryPick', 'Git', '拣选提交', () async {},
+        runWithArguments: (target) async {
+          if (target is GitGraphPick) await _cherryPickGit(target);
+        }, showInPalette: false, when: canMerge);
     reg('git.mergeAbort', 'Git', '中止合并',
         () => _abortGitOperation(GitInProgress.merge), when: 'gitMergeInProgress');
     reg('git.rebaseAbort', 'Git', '中止变基',
@@ -48138,6 +48143,70 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _selectingCherryPick = false;
+
+  Future<void> _cherryPickGit([GitGraphPick? target]) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || _selectingCherryPick) return;
+    final snapshot = actions.status;
+    final head = snapshot.head;
+    if (target != null && target.root != git.root) {
+      _gitViewFailure('仓库已变化，请重新选择提交。');
+      return;
+    }
+    if (head == null) {
+      _gitViewFailure('请先在当前分支创建初始提交。');
+      return;
+    }
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
+        snapshot.tracking.operation != null || snapshot.tracking.rebasePending || snapshot.conflicts ||
+        _gitWrites.contains(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作并解决冲突，再拣选提交。');
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    final revision = _gitViewRevision;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && _gitSelection.active == git.root &&
+        _currentExplorerSettings.workspaceTrusted;
+    bool current() => selected() && _gitReady && identical(git, _git);
+    _selectingCherryPick = true;
+    var writing = false;
+    try {
+      final hash = target?.id ?? await QuickInput.input(context,
+          prompt: '请输入提交哈希', ignoreFocusOut: true,
+          validateInput: (value) => value.isEmpty ? null : GitCherryPick.validateHash(value));
+      if (hash == null || hash.isEmpty || !current()) return;
+      if (!_gitViewCurrent(revision) || !identical(snapshot, _gitSnapshot) ||
+          !_gitWrites.add(git.root)) {
+        throw GitError('仓库已变化，请重新选择提交。');
+      }
+      writing = true;
+      final outcome = await git.cherryPick(hash,
+          expectedHead: head, expectedBranch: snapshot.branch, current: current);
+      if (!selected()) return;
+      if (outcome == GitCherryPickOutcome.conflicts) {
+        _notifyGitConflict(git, rebase: false, pick: true);
+      } else if (outcome == GitCherryPickOutcome.empty) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.info,
+          source: '源代码管理',
+          sourceId: 'alula.git',
+          message: gitDiagnostic('cherryPickEmpty'),
+        );
+      }
+    } on Object catch (error) {
+      if (selected()) _notifyGitOperationFailure(git, '拣选提交', error);
+    } finally {
+      _selectingCherryPick = false;
+      if (writing) {
+        _gitWrites.remove(git.root);
+        await _refreshGitAfterOperation(git, workspace, reload: true);
+      }
+    }
+  }
+
   bool _selectingMerge = false;
 
   Future<void> _mergeGit([GitMergeTarget? target]) =>
@@ -48209,9 +48278,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  void _notifyGitConflict(GitCli git, {required bool rebase}) {
+  void _notifyGitConflict(GitCli git, {required bool rebase, bool pick = false}) {
     final workspace = _quickOpenWorkspaceGeneration;
-    final detail = rebase
+    final detail = pick
+        ? '存在拣选冲突，请解决冲突并暂存后再提交。'
+        : rebase
         ? '存在变基冲突，请解决冲突并暂存后继续变基。'
         : '存在合并冲突，请解决冲突后再提交。';
     _notifications.notify(
@@ -48275,7 +48346,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     } finally {
       _gitWrites.remove(git.root);
-      await _refreshGitAfterOperation(git, workspace, reload: operation != GitInProgress.cherryPick);
+      await _refreshGitAfterOperation(git, workspace, reload: true);
     }
   }
 
@@ -55133,6 +55204,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
         onDeleteBranch: (target) {
           if (current() && _git == owner) _runCommand('git.graph.deleteBranch', arguments: target);
+        },
+        onCherryPick: (target) {
+          if (current() && _git == owner) _runCommand('git.graph.cherryPick', arguments: target);
         },
         onCheckout: (target) {
           if (current() && _git == owner) {

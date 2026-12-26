@@ -38,6 +38,7 @@ part 'git_merge_branch.dart';
 part 'git_merge_editor.dart';
 part 'git_operation.dart';
 part 'git_rebase.dart';
+part 'git_cherry_pick.dart';
 part 'git_undo_commit.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。

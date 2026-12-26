@@ -221,7 +221,11 @@ extension GitMergeEditor on GitCli {
     final rebasing = await Directory(p.join(dir, 'rebase-merge')).exists() ||
         await Directory(p.join(dir, 'rebase-apply')).exists();
     final head = await _headRevision();
-    final ref = rebasing ? 'REBASE_HEAD' : 'MERGE_HEAD';
+    final ref = rebasing
+        ? 'REBASE_HEAD'
+        : await File(p.join(dir, 'MERGE_HEAD')).exists()
+            ? 'MERGE_HEAD'
+            : 'CHERRY_PICK_HEAD';
     final incoming =
         await File(p.join(dir, ref)).exists() ? await _mergeCommit(ref) : null;
     final result = await _git(

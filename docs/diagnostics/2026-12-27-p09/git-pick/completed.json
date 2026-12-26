@@ -1,0 +1,109 @@
+{
+  "issue": 681,
+  "plan": {
+    "mode": "Conflict",
+    "base": "7f32a8a2a3bff9fe30e61f426b1440ff7c91ac1b",
+    "main": "7928aa5d645da6da76465aa56bb3bac407decc35",
+    "topic": "b2fb22766b342e09f0d14e24c9aea6d0df0a1f8a",
+    "baseBlob": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698",
+    "mainBlob": "a85987e5a5710917465c803a1c90f2cc20462578",
+    "topicBlob": "3daa724c6cd4ce0e842e4addaee54595508df905"
+  },
+  "changed": [
+    "operation",
+    "phase",
+    "head",
+    "commit",
+    "refs",
+    "history",
+    "metadata",
+    "status",
+    "files"
+  ],
+  "state": {
+    "operation": "none",
+    "phase": "idle",
+    "head": "6e4ec2bc392f244f95f8e4bf5b81aeff0d5bb667",
+    "branch": "main",
+    "upstream": "topic",
+    "topic": "b2fb22766b342e09f0d14e24c9aea6d0df0a1f8a",
+    "commit": {
+      "hash": "6e4ec2bc392f244f95f8e4bf5b81aeff0d5bb667",
+      "parents": [
+        "7928aa5d645da6da76465aa56bb3bac407decc35"
+      ],
+      "author": "源作者 🍋",
+      "authorEmail": "source@example.invalid",
+      "authorDate": "2024-08-09T10:11:12+08:00",
+      "committer": "Alice",
+      "committerEmail": "alice@example.invalid",
+      "committerDate": "2026-12-27T04:52:29+08:00",
+      "message": "681 源提交 Conflict 🍋\n\n保留这段中文正文和标点。\n"
+    },
+    "source": {
+      "hash": "b2fb22766b342e09f0d14e24c9aea6d0df0a1f8a",
+      "parents": [
+        "7f32a8a2a3bff9fe30e61f426b1440ff7c91ac1b"
+      ],
+      "author": "源作者 🍋",
+      "authorEmail": "source@example.invalid",
+      "authorDate": "2024-08-09T10:11:12+08:00",
+      "committer": "Alice",
+      "committerEmail": "alice@example.invalid",
+      "committerDate": "2026-01-02T03:04:05Z",
+      "message": "681 源提交 Conflict 🍋\n\n保留这段中文正文和标点。\n"
+    },
+    "sequencer": false,
+    "refs": [
+      "main 6e4ec2bc392f244f95f8e4bf5b81aeff0d5bb667",
+      "topic b2fb22766b342e09f0d14e24c9aea6d0df0a1f8a"
+    ],
+    "history": [
+      "6e4ec2bc392f244f95f8e4bf5b81aeff0d5bb667 7928aa5d645da6da76465aa56bb3bac407decc35 681 源提交 Conflict 🍋",
+      "7928aa5d645da6da76465aa56bb3bac407decc35 7f32a8a2a3bff9fe30e61f426b1440ff7c91ac1b 681 main change",
+      "7f32a8a2a3bff9fe30e61f426b1440ff7c91ac1b  681 base"
+    ],
+    "metadata": {
+      "COMMIT_EDITMSG": "681 源提交 Conflict 🍋\n\n保留这段中文正文和标点。\n"
+    },
+    "status": [
+      " M 本地保留.txt"
+    ],
+    "index": [
+      "100644 ce6c8df04c6f7387dd3172349bf61834bf3fa1d3 0\tmain.txt",
+      "100644 3daa724c6cd4ce0e842e4addaee54595508df905 0\t拣选 😀.txt",
+      "100644 7e07366a3237359be60ad06861176b6a2d56d895 0\t本地保留.txt"
+    ],
+    "unmerged": [],
+    "lock": false,
+    "files": {
+      "拣选 😀.txt": {
+        "head": "3daa724c6cd4ce0e842e4addaee54595508df905",
+        "sha256": "C0BAFBC7458A405C39D4FC12F993F524378D94AF0C0BDFBCC86712593C3D6DB1",
+        "oid": "3daa724c6cd4ce0e842e4addaee54595508df905",
+        "stages": {
+          "0": "3daa724c6cd4ce0e842e4addaee54595508df905"
+        },
+        "text": "文件开头 👩‍💻\r\nTOPIC 源改动 🍋\r\n文件末尾\r\n"
+      },
+      "本地保留.txt": {
+        "head": "7e07366a3237359be60ad06861176b6a2d56d895",
+        "sha256": "2ED8C3944B7A938AEE9CCE2973E9C3FC79B7610E3692D9FFB53B3E7BADC27B81",
+        "oid": "69b3baf7c2433c42bfd0538972b83737e90a3b8a",
+        "stages": {
+          "0": "7e07366a3237359be60ad06861176b6a2d56d895"
+        },
+        "text": "未暂存，切勿覆盖 🥝\r\n第二行\r\n"
+      },
+      "main.txt": {
+        "head": "ce6c8df04c6f7387dd3172349bf61834bf3fa1d3",
+        "sha256": "2105023FF0310E66F87D7D8561890EE4C8DE626AAD6059FEB146BBFA9333946F",
+        "oid": "ce6c8df04c6f7387dd3172349bf61834bf3fa1d3",
+        "stages": {
+          "0": "ce6c8df04c6f7387dd3172349bf61834bf3fa1d3"
+        },
+        "text": "MAIN 独有内容\r\n"
+      }
+    }
+  }
+}

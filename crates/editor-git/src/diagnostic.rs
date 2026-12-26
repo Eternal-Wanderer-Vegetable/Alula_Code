@@ -21,6 +21,7 @@ pub enum Diagnostic {
     UnknownRevision,
     Pathspec,
     Conflict,
+    CherryPickEmpty,
     NothingToCommit,
     MessageUnchanged,
     Warning,
@@ -116,6 +117,14 @@ pub fn diagnose(stderr: &[u8], code: i32) -> Option<Diagnostic> {
         {
             return Some(Diagnostic::WriteFailed);
         }
+    }
+    // This diagnostic can authorize cleaning up an otherwise unchanged
+    // cherry-pick. Do not infer it from a generic empty commit or conflict.
+    if code == 1
+        && text.lines().next()
+            == Some("the previous cherry-pick is now empty, possibly due to conflict resolution.")
+    {
+        return Some(Diagnostic::CherryPickEmpty);
     }
     // Only a normal branch deletion refused by Git can offer a force
     // confirmation. A nonzero exit or a worktree conflict is insufficient.
@@ -298,6 +307,31 @@ mod tests {
         assert_eq!(
             diagnose(b"fatal: failed to write commit object", 128),
             Some(Diagnostic::WriteFailed)
+        );
+    }
+
+    #[test]
+    fn cherry_pick_empty_is_an_exact_failure() {
+        let line = "The previous cherry-pick is now empty, possibly due to conflict resolution.";
+        assert_eq!(
+            diagnose(format!("{line}\r\nOther advice").as_bytes(), 1),
+            Some(Diagnostic::CherryPickEmpty)
+        );
+        for (msg, code) in [
+            (line.to_string(), 128),
+            (line.to_string(), 0),
+            (format!("hook: {line}"), 1),
+            (format!("rejected\n{line}"), 1),
+            ("nothing to commit".into(), 1),
+        ] {
+            assert_ne!(
+                diagnose(msg.as_bytes(), code),
+                Some(Diagnostic::CherryPickEmpty)
+            );
+        }
+        assert_eq!(
+            diagnose(format!("{line}\nerror: permission denied").as_bytes(), 1),
+            Some(Diagnostic::Permission)
         );
     }
 

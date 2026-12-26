@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 从提交图拣选提交并处理冲突或中止（#681）
+
+- #680 的 [PR #787](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/787) 在 814bedcd 的 19 项检查通过，已合入 7d82e619 并关闭对应 issue。
+- 命令面板和提交图支持拣选。Windows 实测冲突暂存后重开再提交，确认作者、正文、父链、来源分支和无关修改。另验证短哈希、取消、中止、空变更、双亲拒绝及标准 Release 的无冲突路径。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-10-pick.md)。
+
 ### P09 / feat-031 · 执行变基并恢复多步冲突现场（#680）
 
 - #679 的 [PR #786](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/786) 在 d2ffe6ee 的 19 项检查通过，已合入 5bbfec47 并关闭对应 issue。

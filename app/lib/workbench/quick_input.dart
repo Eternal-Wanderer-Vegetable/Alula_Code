@@ -179,6 +179,7 @@ class QuickInput {
   static Future<String?> input(
     BuildContext context, {
     required String prompt,
+    bool ignoreFocusOut = false,
     String value = '',
     bool selectInitialValue = false,
     double? topInset,
@@ -200,6 +201,7 @@ class QuickInput {
     await show(
       context,
       hint: prompt,
+      ignoreFocusOut: ignoreFocusOut,
       items: const [],
       topInset: topInset,
       position: position,
@@ -227,6 +229,7 @@ class QuickInput {
     BuildContext context, {
     required String hint,
     required List<QuickItem> items,
+    bool ignoreFocusOut = false,
     bool filePicker = false,
     ValueListenable<String?>? fileIconTheme,
     double? topInset,
@@ -333,10 +336,15 @@ class QuickInput {
             ),
           ),
         );
-        if (fileIconTheme == null) return panel;
+        // Intercept outside clicks without disabling the route's Escape action.
+        final content = ignoreFocusOut
+            ? TextFieldTapRegion(
+                child: Listener(behavior: HitTestBehavior.opaque, child: panel))
+            : panel;
+        if (fileIconTheme == null) return content;
         return ValueListenableBuilder<String?>(
           valueListenable: fileIconTheme,
-          child: panel,
+          child: content,
           builder: (context, id, child) =>
               FileIconThemeScope(themeId: id, child: child!),
         );
