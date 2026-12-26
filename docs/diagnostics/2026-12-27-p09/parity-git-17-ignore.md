@@ -31,6 +31,8 @@ flutter test --no-pub test/parity_git_17_ignore_test.dart test/parity_git_17_ign
 
 [首次 Linux 分片 9](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52015894892/job/160829216910)在点击菜单后等待 SCM 更新超时，[同一提交重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52015894892/job/160834567457)再次超时。日志未区分派发、保存和刷新，无法仅凭日志确定触发原因。另一个失败分片的本地历史清理等待在原提交重跑通过。独立组件测试复现了等值刷新造成的静默取消，原实现对文件和折叠目录均未调用回调。修正后逐项核对仓库、批次、选中状态、路径、原路径、分组和状态码。等值刷新后可正常调用，选中项状态变化或目录增加文件均会取消。工作台用例先等搜索完成和 SCM 就绪，再分别等待命令派发、落盘和列表刷新，保留原有内容、Git、资源树和搜索断言。
 
+[第二个提交的 Linux 结果](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52020117403/job/160842779104)确认命令派发和文件写入均通过，仍在等待列表刷新时超时。Windows 单跑此场景，Git 输出依次有三次 status，最后状态版本 3，列表为修改的 .gitignore 和未跟踪的对照文件。现于菜单打开前等待已有 Git 读取结束，保存后同时核对状态版本递增、列表条目和三个行键。保留每次 450 轮的等待上限，关闭 Git 自动刷新，不手动调用刷新。超时输出状态版本、列表、临时仓库的 git status、错误文字及有界的 Git 操作记录。
+
 ## Windows 桌面复测
 
 每组新建独立的 main 仓库，关闭 autocrlf、签名和自动保存，启用 git.autorefresh、explorer.excludeGitIgnore 和 search.useIgnoreFiles。跟踪「工作台.txt」和带 UTF-8 BOM 的 .gitignore，后者三行依次为「# 已有规则 🌱」「cache/」「*.log」，用 CRLF 分隔，末行无换行。创建 existing.log，以及「子 目录/中文[1] 😀.txt」和对照「子 目录/中文1 😀.txt」，两个文本文件均含 IGNORE682。每步核对 HEAD、索引、git status、git check-ignore、文件哈希及换行。下列操作均未改变 HEAD、索引或所选文件的字节。

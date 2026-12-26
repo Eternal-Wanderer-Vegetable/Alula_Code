@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/git/git_changes_list.dart';
+import 'package:alula_app/git/git_output_panel.dart';
 import 'package:alula_app/git/git_resource.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
@@ -57,14 +58,16 @@ void main() {
   }
 
   String index() => git(['ls-files', '--stage', '-z']);
-  Future<void> wait(bool Function() ready, String reason) async {
+  Future<void> wait(bool Function() ready, String reason,
+      {String Function()? diagnostics}) async {
     for (var i = 0; i < 450; i++) {
       if (ready()) return;
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 35)));
       await tester.pump(const Duration(milliseconds: 80));
     }
-    fail('$reason ${notices.items.map((n) => n.message)}');
+    fail(
+        '$reason ${notices.items.map((n) => n.message)} ${diagnostics?.call() ?? ''}');
   }
 
   Future<void> finish(Future<CommandExecutionStatus> action, String id) async {
@@ -244,6 +247,36 @@ void main() {
             visible('git-w-$_target') &&
             visible('git-w-$_control'),
         'SCM ready after returning from search');
+    final output =
+        tester.widget<GitProgress>(find.byType(GitProgress).first).output;
+    int version() => commands.context['git.statusVersion'] as int? ?? 0;
+    String ignoreStatus() {
+      final entries = tester
+          .widgetList<GitChangesList>(
+              find.byType(GitChangesList, skipOffstage: false))
+          .map((list) => list.entries.map((e) => '${e.x}${e.y} ${e.path}'));
+      final status = git([
+        '--no-optional-locks',
+        'status',
+        '--porcelain',
+        '--untracked-files=all'
+      ]);
+      final context = commands.context;
+      return 'pending=${context['git.statusPending']} ready=${context['gitRepositoryAvailable']} '
+          'version=${context['git.statusVersion']} '
+          'scm=${visible('git-changes-list')} target=${visible('git-w-$_target')} '
+          'control=${visible('git-w-$_control')} ignore=${visible('git-w-$_ignore')} '
+          'entries=$entries\nstatus=$status\n'
+          'errors=${tester.widgetList<Text>(find.byType(Text)).where((t) => t.style?.color == Colors.redAccent && t.style?.fontSize == 11).map((t) => t.data)}\n'
+          'active=${output.running.map((op) => op.command)}\n'
+          '${output.rows.reversed.take(28).map((row) => row.text).join('\n')}';
+    }
+
+    // Wait for initial reads to settle before recording the SCM version.
+    await wait(() => output.running.isEmpty && version() > 0,
+        'SCM reads before opening the menu',
+        diagnostics: ignoreStatus);
+    final before = version();
     var dispatched = false;
     final previous = commands.onWillExecute;
     commands.onWillExecute = (id) {
@@ -261,8 +294,24 @@ void main() {
             file(_ignore).readAsStringSync().replaceAll('\r\n', '\n') ==
             expected,
         'save the ignore rule');
-    await wait(() => !visible('git-w-$_target') && visible('git-w-$_ignore'),
-        'refresh after ignoring the target');
+    // Keep automatic refresh disabled. Neither the status check nor the
+    // row assertions should depend on a watcher or a manual refresh.
+    await wait(() {
+      if (version() <= before ||
+          commands.context['git.statusPending'] == true) {
+        return false;
+      }
+      final lists =
+          tester.widgetList<GitChangesList>(find.byType(GitChangesList));
+      if (lists.length != 1) return false;
+      final paths = lists.single.entries.map((e) => e.path).toSet();
+      return !paths.contains(_target) &&
+          paths.containsAll([_control, _ignore]) &&
+          !visible('git-w-$_target') &&
+          visible('git-w-$_ignore') &&
+          visible('git-w-$_control');
+    }, 'refresh after ignoring the target (previous version $before)',
+        diagnostics: ignoreStatus);
     checkIgnored();
     expect(file(_ignore).readAsBytesSync(), _bytes(expected));
     expect(buffer(), expected);
