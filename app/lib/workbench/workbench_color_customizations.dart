@@ -42,6 +42,10 @@ Map<String,int?> resolveGitDecorationColors(String theme,Map<String,Object?> rul
     for(final id in themeColorRecipes.keys)
       if (id == 'git.blame.editorDecorationForeground' ||
           id.startsWith('gitDecoration.') ||
+          id.startsWith('merge.') ||
+          id == 'editorOverviewRuler.currentContentForeground' ||
+          id == 'editorOverviewRuler.commonContentForeground' ||
+          id == 'editorOverviewRuler.incomingContentForeground' ||
           id.startsWith('scmGraph.') ||
           id.startsWith('editorGutter.added') ||
           id.startsWith('editorGutter.modified') ||

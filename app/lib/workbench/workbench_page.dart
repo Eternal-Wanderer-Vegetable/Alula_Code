@@ -72,6 +72,7 @@ import '../editor/indentation.dart';
 import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
 import '../editor/editor_code_lens.dart';
+import '../editor/merge_markers.dart';
 import '../editor/editor_document_colors.dart';
 import '../editor/editor_inlay_hints.dart';
 import '../editor/language_formatting.dart';
@@ -326,6 +327,7 @@ part 'workbench_search_result.dart';
 part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
+part 'workbench_merge_markers.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -945,7 +947,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _hasActiveHierarchyProvider(HierarchyKind.type),
       'hasCodeLensProvider': () {
         final doc = _active;
-        return doc != null && _codeLensStatusFor(doc) != null;
+        return doc != null &&
+            (_codeLensStatusFor(doc) != null || _hasMarkerLenses(doc));
       },
       'workspaceSearchHasResults': () => _searchMatchCount > 0 &&
           (_searchResultViewKey.currentState?.hasMatches ?? true),
@@ -2500,6 +2503,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       enablement: 'workspaceOpen',
       runWithArguments: _openMergeEditorFromArguments,
     );
+    for (final (id, title, forward) in const [
+      ('merge-conflict.previous', 'Previous Conflict', false),
+      ('merge-conflict.next', 'Next Conflict', true),
+    ]) {
+      reg(
+        id,
+        'Merge Conflict',
+        title,
+        () async => _navigateTextConflict(forward: forward),
+        enablement: 'editorActive && !mergeEditorActive',
+      );
+    }
     reg(
       'merge.goToNextUnhandledConflict',
       'Merge Editor',
@@ -7098,6 +7113,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'panelMaximizationSupported': _layout.canMaximizePanel,
       'lspStarting': _lspStarting,
       'lspReady': _lspReady,
+      'mergeConflictsCount': _markersFor(active).blocks.length,
       'mergeEditorActive': mergeSession != null && !mergeSession.isDisposed,
       'mergeUnhandledConflictAvailable': mergeSession != null &&
           !mergeSession.hasStaleConflictRanges &&
@@ -41236,7 +41252,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final group = _focused;
     final doc = group.active;
     final input = doc?.inputFieldKey.currentState;
-    if (doc == null || input == null || _codeLensStatusFor(doc) == null) return;
+    if (doc == null || input == null ||
+        (_codeLensStatusFor(doc) == null && !_hasMarkerLenses(doc))) {
+      return;
+    }
     final line = doc.doc.lineBoundary(doc.selection.extentOffset).line;
     final items = await input.codeLensCommands(line);
     if (!mounted || _disposing || !identical(_active, doc) || items.isEmpty) {
@@ -59542,6 +59561,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(_groups[g.region], g);
     final actions = <Widget>[
       // 编辑器动作区（原工具栏按钮迁入，对标 VS Code 编辑器右上角动作）
+      if (g.region == _focusedRegion && _markersFor(g.active).blocks.isNotEmpty)
+        for (final (id, tooltip, icon) in const [
+          ('merge-conflict.previous', 'Previous Conflict', 'arrow-up'),
+          ('merge-conflict.next', 'Next Conflict', 'arrow-down'),
+        ])
+          IconButton(
+            key: ValueKey(id),
+            tooltip: tooltip,
+            icon: ProductIcon(icon, size: 16),
+            onPressed: () {
+              if (isCurrentGroup() && g.region == _focusedRegion) _runCommand(id);
+            },
+            visualDensity: VisualDensity.compact,
+          ),
       if (g.locked)
         IconButton(
           key: ValueKey('unlock-editor-group-${g.region}'),
@@ -62055,6 +62088,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       colors['editor.linkedEditingBackground'],
     );
     final rangeDecorations = [
+      ..._textConflictDecorations(active, colors),
       // Linked editing owns the background while the pair is editable.
       for (final item in _wordHighlights.decorations(active, colors))
         if (!linkedDecorations.any((linked) =>
@@ -62208,7 +62242,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 child: _gitQuickDiff(active, colors, child: RustTextInputField(
                                 key: active.inputFieldKey,
                                 inputWindow: active.inputWindow,
-                                codeLensProvider: _codeLensProviderFor(active),
+                                codeLensProvider: _editorLensProvider(active),
                                 inlayHintProvider: _inlayHintProviderFor(active),
                                 documentColorProvider: _documentColorProviderFor(active),
                                 codeLensFontSize: switch (_languageEditingSetting(active, 'editor.codeLensFontSize')) {
@@ -67444,6 +67478,7 @@ class _SharedOpenDocState {
   String? languageOverride;
   String? detectedLanguage;
   MergeResultSession? mergeResultSession;
+  ({int version, MergeMarkers markers})? markerSnapshot;
   TextFileOptions fileOptions;
   TextFileOptions savedFileOptions;
   _LanguageServiceKey? lspRoot;

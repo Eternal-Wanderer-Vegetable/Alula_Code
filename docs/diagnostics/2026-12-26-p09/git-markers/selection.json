@@ -1,0 +1,30 @@
+[
+  {
+    "file": "导航 😀.txt",
+    "selectionUtf16": [
+      146,
+      146
+    ],
+    "line": 15,
+    "column": 1,
+    "fileOptions": {
+      "encoding": "utf-8",
+      "bom": true,
+      "lineEnding": "crlf"
+    }
+  },
+  {
+    "file": "真实冲突.txt",
+    "selectionUtf16": [
+      10,
+      10
+    ],
+    "line": 2,
+    "column": 1,
+    "fileOptions": {
+      "encoding": "utf-8",
+      "bom": false,
+      "lineEnding": "crlf"
+    }
+  }
+]
