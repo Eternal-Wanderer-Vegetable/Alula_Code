@@ -1,0 +1,49 @@
+{
+  "issue": 677,
+  "mode": "Staged",
+  "state": {
+    "head": "03c84723a35431137a484f1c919aae681cf2023a",
+    "other": "b900e9f606e8561b875fde91da3e323869a07963",
+    "base": "63e0acebd775ae289ed9222e2db339b6bdde78d4",
+    "status": [
+      "M  \"01-双方修改 😀.txt\"",
+      "UU 02-保留冲突.txt"
+    ],
+    "index": [
+      "100644 f6006707cffac5c7bca9a556217a4b761a403532 0\t01-双方修改 😀.txt",
+      "100644 ca8ce8b6331fe95f531412da11d94fc5429e175c 1\t02-保留冲突.txt",
+      "100644 602bfad1deaa732de809f8bc3785cad7d2ac2926 2\t02-保留冲突.txt",
+      "100644 9d33eea3e328061fc04e1d04b7f4a3749d80ae7c 3\t02-保留冲突.txt"
+    ],
+    "unmerged": [
+      "100644 ca8ce8b6331fe95f531412da11d94fc5429e175c 1\t02-保留冲突.txt",
+      "100644 602bfad1deaa732de809f8bc3785cad7d2ac2926 2\t02-保留冲突.txt",
+      "100644 9d33eea3e328061fc04e1d04b7f4a3749d80ae7c 3\t02-保留冲突.txt"
+    ],
+    "files": {
+      "01-双方修改 😀.txt": {
+        "sha256": "B75E9AF58F71C9B72FA52BBFA85BCBAA207E3F1776B123CE515627D193C78243",
+        "oid": "f6006707cffac5c7bca9a556217a4b761a403532",
+        "stages": {
+          "0": "f6006707cffac5c7bca9a556217a4b761a403532"
+        },
+        "markers": 1,
+        "crlf": true,
+        "text": "文档开头 👩‍💻\r\nTHEIRS-1 第一处\r\n分隔行 A\r\n分隔行 B\r\n分隔行 C\r\n分隔行 D\r\n分隔行 E\r\n分隔行 F\r\n分隔行 G\r\n<<<<<<< HEAD\r\nOURS-2 第二处\r\n=======\r\nTHEIRS-2 第二处\r\n>>>>>>> topic\r\n文档末尾\r\n"
+      },
+      "02-保留冲突.txt": {
+        "sha256": "E0CA7F854B2F492CF2880783CB2A16646A1286C2AB877B163E2222B30ECA112F",
+        "oid": "3a7aa2deaa31ebece77f9c907c25fb5b7f996cef",
+        "stages": {
+          "1": "ca8ce8b6331fe95f531412da11d94fc5429e175c",
+          "2": "602bfad1deaa732de809f8bc3785cad7d2ac2926",
+          "3": "9d33eea3e328061fc04e1d04b7f4a3749d80ae7c"
+        },
+        "markers": 1,
+        "crlf": true,
+        "text": "<<<<<<< HEAD\r\nOURS 保留此文件不动\r\n=======\r\nTHEIRS 保留此文件不动\r\n>>>>>>> topic\r\n"
+      }
+    },
+    "indexLocked": false
+  }
+}

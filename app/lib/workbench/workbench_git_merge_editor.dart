@@ -27,6 +27,99 @@ String _mergeDocumentText(String text) =>
     text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 
 extension _GitMergeEditors on _WorkbenchPageState {
+  bool _gitMergeInChanges(OpenDoc? doc) {
+    final snapshot = _gitMergeBinding(doc?.mergeResultSession)?.snapshot;
+    if (snapshot == null ||
+        doc?.path == null ||
+        !_pathsEqual(doc!.path!, snapshot.resultPath) ||
+        !_gitSelection.open.contains(snapshot.root)) {
+      return false;
+    }
+    final status = _gitStatuses[snapshot.root] ??
+        (_gitSnapshot?.root == snapshot.root ? _gitSnapshot : null);
+    return status?.entries
+            .any((e) => e.isConflict && e.path == snapshot.path) ==
+        true;
+  }
+
+  List<int> _savedMergeBytes(OpenDoc doc) {
+    final options = doc.savedFileOptions;
+    if (options.encoding != TextEncoding.utf8) {
+      throw GitError('合并结果需要使用 UTF-8 保存才能暂存。');
+    }
+    final text = _mergeDocumentText(doc.doc.resync().content);
+    final content = options.lineEnding == TextLineEnding.crlf
+        ? text.replaceAll('\n', '\r\n')
+        : text;
+    return utf8.encode(options.bom ? '\ufeff$content' : content);
+  }
+
+  bool _gitMergeRootCurrent(String root, int workspace) =>
+      mounted &&
+      !_disposing &&
+      !_closingWorkbenchWindow &&
+      workspace == _quickOpenWorkspaceGeneration &&
+      _gitSelection.open.contains(root) &&
+      _currentExplorerSettings.workspaceTrusted &&
+      _gitEnabled(root);
+
+  Future<GitStatusSnapshot?> _refreshGitMerge(
+      String root, int workspace) async {
+    if (!_gitMergeRootCurrent(root, workspace)) return null;
+    try {
+      final fresh = await _gitStatuses.refresh(root);
+      if (fresh == null || !_gitMergeRootCurrent(root, workspace)) return null;
+      _acceptGitStatus(fresh);
+      return fresh;
+    } on Object catch (error) {
+      if (_gitMergeRootCurrent(root, workspace)) _gitStatusError(root, error);
+      return null;
+    }
+  }
+
+  Future<void> _stageGitMerge(GitMergeSnapshot snapshot, List<int> bytes,
+      int workspace, int unresolved) async {
+    final root = snapshot.root;
+    bool current() => _gitMergeRootCurrent(root, workspace);
+    if (!current()) return;
+    final git = _timelineGitForDirectory(root);
+    final name = gitDisplayName(snapshot.path);
+    try {
+      final acquired = _gitWrites.add(root);
+      GitStatusSnapshot? fresh;
+      try {
+        if (!acquired) throw GitError('仓库正在写入，请稍后重试。');
+        await git.completeMerge(snapshot, savedBytes: bytes, current: current);
+      } finally {
+        if (acquired) _gitWrites.remove(root);
+        fresh = await _refreshGitMerge(root, workspace);
+      }
+      if (!current()) return;
+      if (fresh == null ||
+          fresh.entries.any((entry) =>
+              entry.path == snapshot.path &&
+              (entry.isConflict || entry.hasUnstagedChanges))) {
+        throw GitError('无法确认合并结果的最新状态，请刷新仓库。');
+      }
+      final remaining = fresh.entries.where((e) => e.isConflict).length;
+      if (_gitSelection.active != root) await _selectGitRepository(root);
+      if (!current()) return;
+      await _commands.execute('workbench.view.scm');
+      if (!current()) return;
+      final warning = unresolved == 0 ? '' : '，保留 $unresolved 个未决块';
+      _notifications.notify(
+        severity: WorkbenchNotificationSeverity.info,
+        message: '已暂存 $name$warning，仓库剩余 $remaining 个冲突文件。',
+        source: '源代码管理',
+        sourceId: 'alula.git',
+      );
+    } on Object catch (error) {
+      if (current()) {
+        _notifyGitOperationFailure(git, '结果已保存，未能确认暂存 $name', error);
+      }
+    }
+  }
+
   bool _showGitMergeAction(OpenDoc doc) {
     if (doc.mergeResultSession != null ||
         doc.path == null ||

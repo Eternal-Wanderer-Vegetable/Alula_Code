@@ -200,6 +200,7 @@ class MergeResultSession {
   }
 
   MergeMarkerProjection? _markers;
+  int? _manualUnresolvedCount;
   final Object _sessionToken = Object();
   final AlulaMergeApi _mergeApi;
   AlulaDoc? _resultDocument;
@@ -241,7 +242,7 @@ class MergeResultSession {
   }
 
   int get unresolvedConflictCount => _externallyChanged
-      ? conflictCount
+      ? _manualUnresolvedCount ?? conflictCount
       : _currentProjection.unresolvedConflictCount;
   int get conflictCount => _currentProjection.conflictCount;
   List<AlulaMergeConflict> get conflicts => _currentProjection.conflicts;
@@ -421,6 +422,10 @@ class MergeResultSession {
       }
     }
 
+    // Git marker sessions can identify a manual resolution without restoring
+    // the stale projection's authority to replace text.
+    _manualUnresolvedCount =
+        _markers?.manualUnresolvedCount(_currentProjection, current.content);
     _resolutions = const {};
     _combinationCandidates = const {};
     _projectedVersion = current.version;
@@ -450,12 +455,13 @@ class MergeResultSession {
     final matchesProjection = current.version == _projectedVersion &&
         current.content == _currentProjection.result;
     final dirty = document.isDirty;
-    // External/manual edits invalidate side-choice certainty. Keep every
-    // conflict unresolved until a later session-aware edit path can reconcile
-    // its ranges; never let stale state advertise a clean merge.
+    // If the host observed another change after reconciliation, require
+    // confirmation for every conflict instead of using the prior count.
     final unresolved = matchesProjection
         ? unresolvedConflictCount
-        : _currentProjection.conflictCount;
+        : current.version == _projectedVersion && _externallyChanged
+            ? unresolvedConflictCount
+            : conflictCount;
     final actions = dirty
         ? const {
             MergeResultCloseAction.save,
@@ -883,7 +889,8 @@ class MergeResultSession {
 
   void _assertCurrentResult() {
     final current = _requireResultDocument().resync();
-    if (current.version != _projectedVersion ||
+    if ((_markers != null && _externallyChanged) ||
+        current.version != _projectedVersion ||
         current.content != _currentProjection.result) {
       throw const MergeResultSessionException(
         MergeResultSessionErrorCode.staleResult,

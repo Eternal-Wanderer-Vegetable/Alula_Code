@@ -204,6 +204,29 @@ fn untracked_file<'a>(root: &Path, name: &'a str) -> Option<&'a Path> {
     None
 }
 
+/// Authorize only the literal add of the regular file that Git will hash.
+/// This also excludes nested repositories and linked ancestors.
+pub(crate) fn merge_add_request(request: &Invocation) -> Option<Invocation> {
+    let [op, sep, path] = request.args.as_slice() else {
+        return None;
+    };
+    if op != "hash-object" || sep != "--" || path.contains('\0') {
+        return None;
+    }
+    let file = untracked_file(&request.root, path)?;
+    if !request.root.join(file).symlink_metadata().ok()?.is_file() {
+        return None;
+    }
+    Some(Invocation {
+        root: request.root.clone(),
+        executable: request.executable.clone(),
+        args: ["--literal-pathspecs", "add", "--", path]
+            .map(String::from)
+            .into(),
+        timeout_ms: request.timeout_ms,
+    })
+}
+
 fn message_commit(args: &[String]) -> bool {
     let (op, flags, reuse) = match args {
         [op, flags @ .., message, _] if message == "-m" => (op, flags, false),

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 完成合并并核实保存、暂存与未解决状态（#677）
+
+- #676 的 [PR #783](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/783) 在 7e653237 的 19 项检查通过，已合入 38855c78 并关闭对应 issue。
+- 编辑器完成命令保存并关闭结果。Git 完成按钮额外核对落盘字节、原始冲突对象及暂存后的第 0 阶段，再刷新 SCM 并报告剩余冲突。取消、写失败、锁定和外部改写均保留实际状态。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-15-complete.md)。
+
 ### P09 / feat-031 · 从真实 Git 索引打开三方合并编辑器（#676）
 
 - #675 的 [PR #782](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/782) 在 73d2b4af 的 19 项检查通过，已合入 3417f1a3 并关闭对应 issue。

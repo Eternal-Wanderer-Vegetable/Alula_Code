@@ -1469,6 +1469,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _commands.context.setValues({
       'gitRepositoryAvailable': value,
+      'gitMergeResultInChanges': _gitMergeInChanges(_active),
       'gitVersion2.35': value && gitSupportsStagedStash(_gitInstallation?.version),
       'gitStashInProgress': value && _stashingRoot == _git?.root,
       'scmActiveRepositoryName': value ? _workspaceRoots.label(_git!.root) : '',
@@ -2619,6 +2620,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       () async => _acceptAllActiveMergeCombinations(),
       when: 'mergeEditorActive',
       enablement: 'mergeAllConflictsAvailable',
+    );
+    reg(
+      'git.acceptMerge',
+      'Git',
+      'Complete Merge',
+      () => _acceptActiveMergeResult(stage: true),
+      runWithArguments: (_) => _acceptActiveMergeResult(stage: true),
+      when: 'mergeEditorActive',
+      enablement: 'gitMergeResultInChanges',
     );
     reg(
       'mergeEditor.acceptMerge',
@@ -7180,6 +7190,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'lspReady': _lspReady,
       'mergeConflictsCount': _markersFor(active).blocks.length,
       'mergeEditorActive': mergeSession != null && !mergeSession.isDisposed,
+      'gitMergeResultInChanges': _gitMergeInChanges(active),
       'mergeUnhandledConflictAvailable': mergeSession != null &&
           !mergeSession.hasStaleConflictRanges &&
           mergeSession.unresolvedConflictCount > 0,
@@ -19030,12 +19041,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _acceptActiveMergeResult() async {
+  Future<void> _acceptActiveMergeResult({bool stage = false}) async {
     final doc = _active;
-    if (doc != null) await _acceptMergeResult(doc);
+    if (doc != null) await _acceptMergeResult(doc, stage: stage);
   }
 
-  Future<void> _acceptMergeResult(OpenDoc doc) async {
+  Future<void> _acceptMergeResult(OpenDoc doc, {bool stage = false}) async {
     final session = doc.mergeResultSession;
     final owner = _ownerOfView(doc);
     if (_disposing ||
@@ -19047,7 +19058,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
+    final binding = _gitMergeBinding(session);
+    final workspace = _quickOpenWorkspaceGeneration;
+    bool canFinish() =>
+        mounted && !_disposing && !_closingWorkbenchWindow &&
+        !session.isDisposed && identical(doc.mergeResultSession, session) &&
+        owner.docs.contains(doc) &&
+        (!stage || binding != null && identical(doc, _active) &&
+            _gitMergeRootCurrent(binding.snapshot.root, workspace) &&
+            _gitMergeInChanges(doc));
+    var staging = false;
+    List<int>? bytes;
     try {
+      if (!canFinish()) return;
       var confirmedWithConflicts = false;
       var prompt = session.closePrompt;
       if (prompt.unresolvedConflictCount > 0) {
@@ -19071,7 +19094,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (!await _confirmMergeAcceptWithConflicts(doc)) return;
         confirmedWithConflicts = true;
       }
-      if (!mounted || session.isDisposed) return;
+      if (!canFinish()) return;
 
       final outcome = await session.finishAccept(
         confirmedWithConflicts: confirmedWithConflicts,
@@ -19081,18 +19104,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           } else if (!await _saveDocToPath(doc, doc.path!)) {
             return false;
           }
-          return mounted &&
+          return canFinish() &&
               !doc.doc.isDirty &&
               doc.diskState == DiskDocumentState.current;
         },
         closeResultDocument: () async {
-          if (mounted) _closeDocNow(owner, doc);
+          if (!canFinish()) throw StateError('合并会话已变化');
+          if (stage) bytes = _savedMergeBytes(doc);
+          _closeDocNow(owner, doc);
+          if (owner.docs.contains(doc)) throw StateError('无法关闭合并结果');
+          if (!doc._shared.closed) doc.mergeResultSession = null;
         },
       );
       if (outcome == MergeResultCloseOutcome.closed) {
         // The accepted session is disposed after the close callback. Refresh
         // contexts once more so a surviving split view becomes a plain editor.
         _syncCommandContext();
+        if (stage && binding != null && bytes != null) {
+          staging = true;
+          await _stageGitMerge(binding.snapshot, bytes!, workspace,
+              prompt.unresolvedConflictCount);
+        }
         return;
       }
       if (outcome == MergeResultCloseOutcome.cancelled || !mounted) return;
@@ -19110,6 +19142,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     } finally {
       _mergeAcceptInProgress.remove(doc.id);
+      if (!staging && binding != null) {
+        await _refreshGitMerge(binding.snapshot.root, workspace);
+      }
     }
   }
 
@@ -19767,7 +19802,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final mergeSession = doc.mergeResultSession;
     if (ops.isNotEmpty &&
         mergeSession != null &&
-        !mergeSession.hasStaleConflictRanges) {
+        (!mergeSession.hasStaleConflictRanges || _gitMergeBinding(mergeSession) != null)) {
       mergeSession.reconcileCurrentResult(allowKnownProjectionRestore: false);
     }
     final refreshedSiblingViews =
@@ -47600,6 +47635,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       });
     } else if (_gitSelection.open.contains(snapshot.root)) {
       // Inactive roots can update Explorer badges without taking SCM focus.
+      _commands.context.setValues({
+        'gitMergeResultInChanges': _gitMergeInChanges(_active),
+      });
       setState(() {});
     }
     _invalidateSearchChanges();
@@ -58271,6 +58309,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 activeDoc,
                                 AlulaMergeSide.input2,
                               ),
+                    ),
+                  if (activeDoc != null && identical(activeDoc, _active) &&
+                      _gitMergeInChanges(activeDoc))
+                    Positioned(
+                      right: 28,
+                      bottom: 28,
+                      child: FilledButton(
+                        key: const ValueKey('git-accept-merge'),
+                        onPressed: () => unawaited(_commands.execute('git.acceptMerge')),
+                        child: const Text('完成合并'),
+                      ),
                     ),
                   if (activeDoc != null && _showGitMergeAction(activeDoc))
                     Positioned(

@@ -112,6 +112,87 @@ extension GitMergeEditor on GitCli {
     }
   }
 
+  /// Called only after the editor has confirmed and saved the result.
+  /// The raw saved bytes include the BOM and the actual line endings.
+  Future<({String stagedId, int remainingConflicts})> completeMerge(
+    GitMergeSnapshot snapshot, {
+    required List<int> savedBytes,
+    required bool Function() current,
+  }) async {
+    if (snapshot.root != root || !current()) {
+      throw GitError('合并结果所属的仓库已变化，请重新打开。');
+    }
+    if (savedBytes.length > _mergeLimit) throw GitError('合并结果超过大小限制。');
+    final saved = List<int>.of(savedBytes, growable: false);
+    final path = snapshot.path;
+    try {
+      _mergeText(saved);
+      final plan = await _readMergeInputs(path, (index, file) async {
+        if (index != snapshot._index) {
+          throw GitError('冲突已解决或输入版本已变化，请刷新仓库状态。');
+        }
+        await _checkMergeBytes(file, saved);
+        // Let Git apply the same attributes and clean filters as add.
+        // The native receipt pins the disk and index to this one add.
+        String? receipt;
+        final result = await _git(['hash-object', '--', path],
+            current: current, onReceipt: (value) => receipt = value);
+        final id = (result.stdout as String).trim();
+        if (!GitGraphHistory._oid.hasMatch(id) ||
+            receipt == null ||
+            receipt!.isEmpty) {
+          throw GitError('无法确认合并结果的暂存版本，已停止操作。');
+        }
+        return (id: id, receipt: receipt!);
+      });
+      await _checkMergeBytes(await _mergeResult(path), saved);
+      await stage([path], retryStamp: plan.receipt, current: current);
+
+      // Accepting ours may leave no status row at all. Require the exact
+      // stage-zero blob even when Git reports a clean working tree.
+      final rows = await status(hideUntracked: true);
+      final after = await _mergeIndex(path);
+      final staged = await _git(
+          ['rev-parse', '--verify', '--quiet', ':0:$path'],
+          allowedExitCode: 1);
+      await _checkMergeBytes(await _mergeResult(path), saved);
+      if (!current() ||
+          staged.exitCode != 0 ||
+          (staged.stdout as String).trim() != plan.id ||
+          after.base != null ||
+          after.ours != null ||
+          after.theirs != null ||
+          after.head != snapshot._index.head ||
+          after.incoming != snapshot._index.incoming ||
+          after.rebasing != snapshot.rebasing ||
+          rows.any((row) =>
+              row.path == path && (row.isConflict || row.hasUnstagedChanges))) {
+        throw GitError('无法确认合并结果已正确暂存，请刷新并检查索引。');
+      }
+      return (
+        stagedId: plan.id,
+        remainingConflicts: rows.where((row) => row.isConflict).length
+      );
+    } on GitRunFailure catch (error) {
+      throw GitError(error.status == 'writeChanged'
+          ? '合并结果或索引已变化，请刷新仓库状态。'
+          : error.toString());
+    } on FileSystemException {
+      throw GitError('无法核实已保存的合并结果，请刷新仓库状态。');
+    } on FormatException {
+      throw GitError('无法核实合并结果的编码或仓库状态。');
+    }
+  }
+
+  Future<void> _checkMergeBytes(File file, List<int> expected) async {
+    final actual = await _mergeResultBytes(file);
+    Never changed() => throw GitError('磁盘上的合并结果已变化，请检查文件和索引。');
+    if (actual.length != expected.length) changed();
+    for (var i = 0; i < expected.length; i++) {
+      if (actual[i] != expected[i]) changed();
+    }
+  }
+
   Future<File> _mergeResult(String path) async {
     final absolute = p.normalize(p.join(root, path));
     if (!p.isWithin(root, absolute) ||
@@ -199,13 +280,16 @@ extension GitMergeEditor on GitCli {
     return utf8.decode(bytes);
   }
 
-  Future<String> _mergeResultText(File file) async {
+  Future<String> _mergeResultText(File file) async =>
+      _mergeText(await _mergeResultBytes(file));
+
+  Future<List<int>> _mergeResultBytes(File file) async {
     final handle = await file.open();
     try {
       final bytes = await handle.read(_mergeLimit + 1);
       if (bytes.length > _mergeLimit) throw GitError('合并结果超过预览大小限制。');
       if (bytes.length != await handle.length()) throw GitError('读取期间合并结果已变化。');
-      return _mergeText(bytes);
+      return bytes;
     } finally {
       await handle.close();
     }
