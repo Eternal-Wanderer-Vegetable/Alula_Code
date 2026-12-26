@@ -109,6 +109,9 @@ const _commands = {
 /// A per-window journal. Repository labels live only for this workspace.
 /// On switch the old labels can be displayed but can no longer route a retry.
 class GitOutput extends ChangeNotifier {
+  GitOutput({this.onWrite});
+
+  final void Function(String root)? onWrite;
   static const capacity = 256;
   static const maxActive = 16;
   final _rows = Queue<GitReport>();
@@ -163,6 +166,26 @@ class GitOutput extends ChangeNotifier {
   void _finish(GitOperation op, String state, int? code, String? message,
       String? preview) {
     if (!_active.remove(op)) return;
+    if (code == 0 &&
+        onWrite != null &&
+        const {
+          'commit',
+          'add',
+          'reset',
+          'update-ref',
+          'apply',
+          'fetch',
+          'push',
+          'pull',
+          'checkout',
+          'checkout-index',
+          'sync',
+          'publish',
+          'clone',
+        }.contains(op.command)) {
+      final root = rootFor(op.repository);
+      if (root != null) onWrite!(root);
+    }
     if (_rows.length == capacity) _rows.removeFirst();
     _rows.add(GitReport._(++_sequence, op.repository, op.command, state,
         op._clock.elapsedMilliseconds, code, message, preview));

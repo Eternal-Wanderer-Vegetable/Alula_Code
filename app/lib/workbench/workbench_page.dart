@@ -1055,7 +1055,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'local-history',
     ),
   );
-  late final _gitTimelineProvider = GitTimelineProvider(_timelineGitForDirectory);
+  final _gitTimelineClock = GitTimelineClock();
+  late final _gitTimelineProvider = GitTimelineProvider(
+    _timelineGitForDirectory, optionsFor: _gitTimelineOptions, clock: _gitTimelineClock,
+  );
   late final List<TimelineProvider> _gitTimelineProviders = [
     _gitTimelineProvider,
   ];
@@ -1398,7 +1401,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Map<String, Object?> _profileUiStateSnapshot = const {};
   Future<void> _profileUiStateWrites = Future<void>.value();
   bool _keepLegacyProfileLayout = false;
-  final _gitOutput = GitOutput();
+  late final _gitOutput = GitOutput(onWrite: _gitTimelineClock.wrote);
   final _gitOutputFocus = FocusNode(debugLabel: 'git output');
   GitDiscovery? _gitDiscovery;
   AlulaGitRunner? _gitCommands;
@@ -36653,6 +36656,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  GitTimelineOptions _gitTimelineOptions(String resource) {
+    final root = _gitRepositories.ownerOf(resource);
+    final settings = _currentExplorerSettings.configuration
+        .forResource(localFileUri(root ?? resource));
+    return (
+      enabled: _gitEnabled(resource) &&
+          (root == null || _gitSelection.open.contains(root)) &&
+          (!_workspaceRoots.isUntitled || _closestExplorerRoot(resource) != null),
+      showUncommitted: settings.getValue('git.timeline.showUncommitted') == true,
+      showAuthor: settings.getValue('git.timeline.showAuthor') != false,
+      authored: settings.getValue('git.timeline.date') == 'authored',
+      revision: _quickOpenWorkspaceGeneration,
+    );
+  }
+
   Future<void> _openGitTimeline(
     String? resource,
     GitTimelineItem item, {
@@ -36660,7 +36678,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) async {
     final doc = _active;
     if (resource == null || doc == null || doc.path != resource) return;
-    final git = _timelineGitForDirectory(p.dirname(resource));
+    if (!item.matches(resource, _gitTimelineOptions(resource))) return;
+    final git = _timelineGitForDirectory(item.source.root);
+    final documentVersion = doc.doc.version;
     final generation = ++_gitTimelineOpenGeneration;
     final workspaceGeneration = _quickOpenWorkspaceGeneration;
     bool isCurrent() =>
@@ -36669,9 +36689,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !_closingWorkbenchWindow &&
         generation == _gitTimelineOpenGeneration &&
         workspaceGeneration == _quickOpenWorkspaceGeneration &&
+        item.matches(resource, _gitTimelineOptions(resource)) &&
         identical(_active, doc) &&
         doc.path == resource &&
-        !doc._shared.closed;
+        !doc._shared.closed &&
+        (!item.working || doc.doc.version == documentVersion);
+
+    Future<void> checkIndex() async {
+      if (!await item.isCurrent(git)) {
+        throw StateError('索引或 HEAD 已变化，请刷新时间线');
+      }
+    }
 
     Future<String?> read(GitFileVersion? version) async {
       if (version == null || !version.exists) return '';
@@ -36693,9 +36721,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final title = 'Git 历史 · ${doc.name}';
     try {
-      final after = await read(item.version);
+      await checkIndex();
+      if (!isCurrent()) return;
+      if (item.working && doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length >
+          _maxExplorerCompareUtf16) {
+        throw StateError('工作区文本超过 2,000,000 UTF-16 单元');
+      }
+      final after = item.working && item.version.exists
+          ? doc.text : await read(item.version);
       if (after == null || !isCurrent()) return;
       if (showContents) {
+        await checkIndex();
+        if (!isCurrent()) return;
         if (after.length > _maxExplorerCompareUtf16) {
           throw StateError('历史文本超过 2,000,000 UTF-16 单元');
         }
@@ -36704,7 +36741,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           context: context,
           builder: (context) => AlertDialog(
             key: const ValueKey('git-timeline-contents'),
-            title: Text('$title · ${item.description}'),
+            title: Text('$title · ${item.versionLabel}'),
             content: SizedBox(
               width: 720,
               child: SingleChildScrollView(child: SelectableText(after)),
@@ -36721,7 +36758,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       final previous = item.previous;
       final before = await read(previous);
-      if (before == null || !mounted || !isCurrent()) return;
+      if (before == null || !isCurrent()) return;
+      await checkIndex();
+      if (!mounted || !isCurrent()) return;
       if (before.length + after.length > _maxExplorerCompareUtf16) {
         throw StateError('两侧文本合计超过 2,000,000 UTF-16 单元');
       }
@@ -36733,10 +36772,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           title: title,
           originalLabel: previous == null || !previous.exists
               ? '此前没有文件'
-              : '${previous.commit.substring(0, 8)} · ${previous.path}',
+              : previous.commit.isEmpty
+                  ? '暂存的更改 · ${previous.path}'
+                  : '${previous.commit.substring(0, 8)} · ${previous.path}',
           modifiedLabel: item.version.exists
-              ? '${item.description} · ${item.version.path}'
-              : '${item.description} · 文件已删除',
+              ? '${item.versionLabel} · ${item.version.path}'
+              : '${item.versionLabel} · 文件已删除',
           diff: diff,
           keyPrefix: 'git-timeline-compare',
           onClose: () => Navigator.pop(context),
@@ -54412,7 +54453,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               final GitTimelineItem item => [
                   if (item.version.exists)
                     (
-                      label: '查看提交版本',
+                      label: item.pending == null ? '查看提交版本' : '查看${item.label}',
                       run: () => unawaited(_openGitTimeline(
                             timelineResource,
                             item,
@@ -54444,6 +54485,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     false
                 ? _gitTimelineProviders
                 : _timelineProviders,
+            secondaryChange: timelineResource == null ? null : (
+              id: GitTimelineProvider.sourceId,
+              revision: (
+                _gitTimelineOptions(timelineResource),
+                switch (_gitRepositories.ownerOf(timelineResource)) {
+                  final root? => _gitStatuses[root],
+                  null => null,
+                },
+              ),
+            ),
             changedProvider: (
               id: LocalHistoryTimelineProvider.sourceId,
               revision: _localHistoryRevision,
