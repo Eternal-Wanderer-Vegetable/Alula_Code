@@ -1,0 +1,95 @@
+{
+  "issue": 679,
+  "plan": {
+    "mode": "Conflict",
+    "base": "21cb174e12d6a8cd950275d5c0525d83b5cc2e93",
+    "main": "7902e922ba40f15dd7f6c5ca0f6e88fc24bd361f",
+    "topic": "65e913312c84678049c6473deddc6e61817d2302",
+    "baseBlob": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698",
+    "mainBlob": "a85987e5a5710917465c803a1c90f2cc20462578",
+    "topicBlob": "9ca4123aba8cafa7c13701370f156b482ea6db1b"
+  },
+  "changed": [
+    "operation",
+    "phase",
+    "metadata",
+    "status",
+    "index",
+    "unmerged",
+    "files"
+  ],
+  "state": {
+    "operation": "merge",
+    "phase": "conflict",
+    "head": "7902e922ba40f15dd7f6c5ca0f6e88fc24bd361f",
+    "branch": "main",
+    "topic": "65e913312c84678049c6473deddc6e61817d2302",
+    "parents": [
+      "21cb174e12d6a8cd950275d5c0525d83b5cc2e93"
+    ],
+    "refs": [
+      "main 7902e922ba40f15dd7f6c5ca0f6e88fc24bd361f",
+      "topic 65e913312c84678049c6473deddc6e61817d2302"
+    ],
+    "history": [
+      "7902e922ba40f15dd7f6c5ca0f6e88fc24bd361f 21cb174e12d6a8cd950275d5c0525d83b5cc2e93 679 main change",
+      "21cb174e12d6a8cd950275d5c0525d83b5cc2e93  679 base"
+    ],
+    "metadata": {
+      "MERGE_HEAD": "65e913312c84678049c6473deddc6e61817d2302\n",
+      "MERGE_MSG": "Merge branch 'refs/heads/topic'\n\n# Conflicts:\n#\t合并 😀.txt\n",
+      "MERGE_MODE": "",
+      "ORIG_HEAD": "7902e922ba40f15dd7f6c5ca0f6e88fc24bd361f\n",
+      "AUTO_MERGE": "4868f87c003fb59f5c608c6039f452099a9d4018\n",
+      "COMMIT_EDITMSG": "679 main change\n"
+    },
+    "status": [
+      "UU \"合并 😀.txt\"",
+      " M 本地保留.txt"
+    ],
+    "index": [
+      "100644 7492280046e0cc5046135f4185758b729ae41fba 0\tmain.txt",
+      "100644 49815de7c2cb38f73fb6d8a2d7c8fd027f441698 1\t合并 😀.txt",
+      "100644 a85987e5a5710917465c803a1c90f2cc20462578 2\t合并 😀.txt",
+      "100644 9ca4123aba8cafa7c13701370f156b482ea6db1b 3\t合并 😀.txt",
+      "100644 7e07366a3237359be60ad06861176b6a2d56d895 0\t本地保留.txt"
+    ],
+    "unmerged": [
+      "100644 49815de7c2cb38f73fb6d8a2d7c8fd027f441698 1\t合并 😀.txt",
+      "100644 a85987e5a5710917465c803a1c90f2cc20462578 2\t合并 😀.txt",
+      "100644 9ca4123aba8cafa7c13701370f156b482ea6db1b 3\t合并 😀.txt"
+    ],
+    "lock": false,
+    "files": {
+      "合并 😀.txt": {
+        "head": "a85987e5a5710917465c803a1c90f2cc20462578",
+        "sha256": "272BD70650A8374A140D4C95D480FCBC8C84396DFD3800609436C9FC03588A26",
+        "oid": "a3aecfe69d3148aaaac9123a784c742b402c1c36",
+        "stages": {
+          "1": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698",
+          "2": "a85987e5a5710917465c803a1c90f2cc20462578",
+          "3": "9ca4123aba8cafa7c13701370f156b482ea6db1b"
+        },
+        "text": "文件开头 👩‍💻\r\n<<<<<<< HEAD\r\nMAIN 当前 🍊\r\n=======\r\nTOPIC 传入 🍋\r\n>>>>>>> refs/heads/topic\r\n文件末尾\r\n"
+      },
+      "本地保留.txt": {
+        "head": "7e07366a3237359be60ad06861176b6a2d56d895",
+        "sha256": "2ED8C3944B7A938AEE9CCE2973E9C3FC79B7610E3692D9FFB53B3E7BADC27B81",
+        "oid": "69b3baf7c2433c42bfd0538972b83737e90a3b8a",
+        "stages": {
+          "0": "7e07366a3237359be60ad06861176b6a2d56d895"
+        },
+        "text": "未暂存，切勿覆盖 🥝\r\n第二行\r\n"
+      },
+      "main.txt": {
+        "head": "7492280046e0cc5046135f4185758b729ae41fba",
+        "sha256": "79474735C2D10791C5A3B9E8762E024579F1D72F53606516D5107C0C8FE7DBE2",
+        "oid": "7492280046e0cc5046135f4185758b729ae41fba",
+        "stages": {
+          "0": "7492280046e0cc5046135f4185758b729ae41fba"
+        },
+        "text": "MAIN only\r\n"
+      }
+    }
+  }
+}

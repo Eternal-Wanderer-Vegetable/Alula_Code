@@ -69,10 +69,7 @@ fn line(path: &Path) -> Option<String> {
     Some(value.trim_end_matches(['\n', '\r']).to_owned())
 }
 
-/// Read the current worktree's operation head immediately before dispatch.
-/// Reject multi-head and incomplete operations instead of running against
-/// whatever state Git discovers in an enclosing repository.
-pub(crate) fn operation_head(root: &Path, name: &str) -> Option<String> {
+fn operation_git_dir(root: &Path) -> Option<std::path::PathBuf> {
     let marker = root.join(".git");
     let git = if marker.symlink_metadata().ok()?.is_dir() {
         marker
@@ -82,6 +79,24 @@ pub(crate) fn operation_head(root: &Path, name: &str) -> Option<String> {
     if !git.symlink_metadata().ok()?.is_dir() {
         return None;
     }
+    Some(git)
+}
+
+pub(crate) fn can_start_merge(root: &Path) -> bool {
+    // A malformed marker is still an active operation. REBASE_HEAD alone
+    // can outlive a completed rebase, so check its worktree directories.
+    operation_git_dir(root).is_some_and(|git| {
+        ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-apply", "rebase-merge", "sequencer"]
+            .iter()
+            .all(|name| matches!(git.join(name).symlink_metadata(), Err(e) if e.kind() == ErrorKind::NotFound))
+    })
+}
+
+/// Read the current worktree's operation head immediately before dispatch.
+/// Reject multi-head and incomplete operations instead of running against
+/// whatever state Git discovers in an enclosing repository.
+pub(crate) fn operation_head(root: &Path, name: &str) -> Option<String> {
+    let git = operation_git_dir(root)?;
     let rebase = ["rebase-apply", "rebase-merge"]
         .iter()
         .any(|dir| git.join(dir).symlink_metadata().is_ok_and(|m| m.is_dir()));

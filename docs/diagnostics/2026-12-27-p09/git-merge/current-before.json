@@ -1,0 +1,72 @@
+{
+  "issue": 679,
+  "plan": {
+    "mode": "Current",
+    "base": "21cb174e12d6a8cd950275d5c0525d83b5cc2e93",
+    "main": "32111cf4b8eefc2e057788cc047e598a7cbd8bc2",
+    "topic": "21cb174e12d6a8cd950275d5c0525d83b5cc2e93",
+    "baseBlob": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698",
+    "mainBlob": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698",
+    "topicBlob": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698"
+  },
+  "state": {
+    "operation": "none",
+    "phase": "idle",
+    "head": "32111cf4b8eefc2e057788cc047e598a7cbd8bc2",
+    "branch": "main",
+    "topic": "21cb174e12d6a8cd950275d5c0525d83b5cc2e93",
+    "parents": [
+      "21cb174e12d6a8cd950275d5c0525d83b5cc2e93"
+    ],
+    "refs": [
+      "main 32111cf4b8eefc2e057788cc047e598a7cbd8bc2",
+      "topic 21cb174e12d6a8cd950275d5c0525d83b5cc2e93"
+    ],
+    "history": [
+      "32111cf4b8eefc2e057788cc047e598a7cbd8bc2 21cb174e12d6a8cd950275d5c0525d83b5cc2e93 679 main change",
+      "21cb174e12d6a8cd950275d5c0525d83b5cc2e93  679 base"
+    ],
+    "metadata": {
+      "COMMIT_EDITMSG": "679 main change\n"
+    },
+    "status": [
+      " M 本地保留.txt"
+    ],
+    "index": [
+      "100644 7492280046e0cc5046135f4185758b729ae41fba 0\tmain.txt",
+      "100644 49815de7c2cb38f73fb6d8a2d7c8fd027f441698 0\t合并 😀.txt",
+      "100644 7e07366a3237359be60ad06861176b6a2d56d895 0\t本地保留.txt"
+    ],
+    "unmerged": [],
+    "lock": false,
+    "files": {
+      "合并 😀.txt": {
+        "head": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698",
+        "sha256": "BCC41084F242C38BDA0EAB146C9997B058B61E4AC281D3157F76D5D771DE62C7",
+        "oid": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698",
+        "stages": {
+          "0": "49815de7c2cb38f73fb6d8a2d7c8fd027f441698"
+        },
+        "text": "文件开头 👩‍💻\r\nBASE\r\n文件末尾\r\n"
+      },
+      "本地保留.txt": {
+        "head": "7e07366a3237359be60ad06861176b6a2d56d895",
+        "sha256": "2ED8C3944B7A938AEE9CCE2973E9C3FC79B7610E3692D9FFB53B3E7BADC27B81",
+        "oid": "69b3baf7c2433c42bfd0538972b83737e90a3b8a",
+        "stages": {
+          "0": "7e07366a3237359be60ad06861176b6a2d56d895"
+        },
+        "text": "未暂存，切勿覆盖 🥝\r\n第二行\r\n"
+      },
+      "main.txt": {
+        "head": "7492280046e0cc5046135f4185758b729ae41fba",
+        "sha256": "79474735C2D10791C5A3B9E8762E024579F1D72F53606516D5107C0C8FE7DBE2",
+        "oid": "7492280046e0cc5046135f4185758b729ae41fba",
+        "stages": {
+          "0": "7492280046e0cc5046135f4185758b729ae41fba"
+        },
+        "text": "MAIN only\r\n"
+      }
+    }
+  }
+}
