@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 文件 Timeline 的版本选择和比较（#659）
+
+- #658 的 [PR #765](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/765) 在 e69bc387 的 19 项检查通过，已合入 fb0c58b6 并关闭对应 issue。
+- 六个 Timeline 命令已接入。选中版本置左，可与改名后版本、索引或未保存缓冲区比较。提交行支持复制完整 ID、消息及查看提交。Windows 专项 21 项和固定版命令夹具通过。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-08-timecompare.md)。
+
 ### P09 / feat-031 · 文件 Timeline 的暂存和未提交条目（#658）
 
 - #657 的 [PR #764](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/764) 在 dac6df7b 的 19 项检查通过，已合入 22ef72ae 并关闭对应 issue。

@@ -247,6 +247,7 @@ import 'layout_model.dart';
 import 'layout_store.dart';
 import 'local_history_store.dart';
 import 'git_timeline.dart';
+import 'git_timeline_actions.dart';
 import 'local_history_timeline.dart';
 import 'workspace_file.dart';
 import 'workspace_configuration.dart';
@@ -924,6 +925,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final CommandService _commands = CommandService(
     registry: CommandRegistry(aliases: _workbenchCommandAliases),
     context: ContextKeyService(booleanReaders: {
+      'git.timeline.selectedForCompare': () => _gitTimelineActions.selected != null,
       'editorCanInsertMarkdownResource': () => _canInsertMarkdownResource(_active),
       'editorTabsMultiple': () => _editorTabMode.value == EditorTabMode.multiple,
       'editorHasCallHierarchyProvider': () =>
@@ -1071,7 +1073,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ),
   ];
   int _localHistoryRevision = 0;
-  int _gitTimelineOpenGeneration = 0;
+  final _gitTimelineActions = GitTimelineActions();
   _LocalHistoryTarget? _historyCompareSource;
   _LocalHistoryTarget? _historyRenameTarget;
   bool _recentHistoryFailureNotified = false;
@@ -2932,6 +2934,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.scm.action.graph.revealCurrentHistoryItem', '源代码管理', '定位当前提交',
         () async { _gitGraph.currentState?.revealCurrent(); },
         when: 'gitRepositoryAvailable', showInPalette: false);
+    for (final action in gitTimelineCommands.entries) {
+      reg(action.key, 'Git', action.value, () async {},
+          runWithArguments: (target) => _runGitTimelineAction(action.key, target),
+          when: action.key == 'git.timeline.compareWithSelected'
+              ? 'git.timeline.selectedForCompare' : null,
+          showInPalette: false);
+    }
     for (final action in const {
       'git.graph.compareRef': '与引用比较…',
       'git.graph.compareWithRemote': '与上游比较',
@@ -36671,32 +36680,115 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  List<TimelineItemAction> _gitTimelineMenu(GitTimelineItem item) {
+    final commit = item.pending == null;
+    TimelineItemAction action(String id) => (
+      label: gitTimelineCommands[id]!,
+      run: () => _runCommand(id, arguments: item),
+    );
+    return [
+      action('git.timeline.openDiff'),
+      if (commit) action('git.timeline.viewCommit'),
+      if (item.version.exists)
+        (
+          label: commit ? '查看提交版本' : '查看${item.label}',
+          run: () => unawaited(_openGitTimeline(
+              item.source.resource, item, showContents: true)),
+        ),
+      if (_gitTimelineActions.canCompare(item))
+        action('git.timeline.compareWithSelected'),
+      action('git.timeline.selectForCompare'),
+      if (commit) ...[
+        action('git.timeline.copyCommitId'),
+        action('git.timeline.copyCommitMessage'),
+      ],
+    ];
+  }
+
+  Future<void> _runGitTimelineAction(String id, Object? argument) async {
+    if (argument is! GitTimelineItem || !_gitTimelineActions.accepts(argument)) return;
+    final item = argument;
+    final resource = item.source.resource;
+    final root = item.source.root;
+    final doc = _active;
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        identical(doc, _active) && doc?.path == resource &&
+        item.matches(resource, _gitTimelineOptions(resource));
+    if (!current()) return;
+    switch (id) {
+      case 'git.timeline.selectForCompare':
+        setState(() => _gitTimelineActions.select(item));
+        return;
+      case 'git.timeline.compareWithSelected':
+        if (!_gitTimelineActions.canCompare(item)) return;
+        return _openGitTimeline(resource, item, selected: _gitTimelineActions.selected);
+      case 'git.timeline.openDiff':
+        return _openGitTimeline(resource, item);
+    }
+
+    final git = _timelineGitForDirectory(root);
+    try {
+      await _gitTimelineActions.withCommit(git, item, (reader, info) async {
+        if (!current()) return;
+        if (id == 'git.timeline.viewCommit') {
+          final changes = await reader.changes(info, similarity: _gitSimilarity(root));
+          if (reader.closed || !current()) return;
+          if (_git?.root != root) await _selectGitRepository(root);
+          if (reader.closed || !current()) return;
+          if (!_gitReady || _git?.root != root) throw GitError('仓库未打开。');
+          _showGitMulti(GitMultiInput.history(changes, _multiShort(root)),
+              reveal: item.version.path);
+        } else if (id == 'git.timeline.copyCommitId' ||
+            id == 'git.timeline.copyCommitMessage') {
+          await Clipboard.setData(ClipboardData(
+              text: id == 'git.timeline.copyCommitId' ? info.id : info.message));
+        }
+      });
+    } catch (error) {
+      if (current()) {
+        _notifyOperationFailure(message: '读取时间线提交失败：$error',
+            source: 'Git 历史', sourceId: 'alula.gitTimeline');
+      }
+    }
+  }
+
   Future<void> _openGitTimeline(
     String? resource,
     GitTimelineItem item, {
+    GitTimelineItem? selected,
     bool showContents = false,
   }) async {
     final doc = _active;
     if (resource == null || doc == null || doc.path != resource) return;
-    if (!item.matches(resource, _gitTimelineOptions(resource))) return;
+    if (!_gitTimelineActions.accepts(item) ||
+        !item.matches(resource, _gitTimelineOptions(resource))) {
+      return;
+    }
+    if (selected != null && (!_gitTimelineActions.canCompare(item) ||
+        selected != _gitTimelineActions.selected)) {
+      return;
+    }
     final git = _timelineGitForDirectory(item.source.root);
     final documentVersion = doc.doc.version;
-    final generation = ++_gitTimelineOpenGeneration;
+    final usesBuffer = item.working || selected?.working == true;
+    _gitTimelineActions.cancel();
+    final generation = _gitTimelineActions.generation;
     final workspaceGeneration = _quickOpenWorkspaceGeneration;
     bool isCurrent() =>
         mounted &&
         !_disposing &&
         !_closingWorkbenchWindow &&
-        generation == _gitTimelineOpenGeneration &&
+        generation == _gitTimelineActions.generation &&
         workspaceGeneration == _quickOpenWorkspaceGeneration &&
         item.matches(resource, _gitTimelineOptions(resource)) &&
         identical(_active, doc) &&
         doc.path == resource &&
         !doc._shared.closed &&
-        (!item.working || doc.doc.version == documentVersion);
+        (!usesBuffer || doc.doc.version == documentVersion);
 
     Future<void> checkIndex() async {
-      if (!await item.isCurrent(git)) {
+      if (!await item.isCurrent(git) ||
+          (selected != null && !await selected.isCurrent(git))) {
         throw StateError('索引或 HEAD 已变化，请刷新时间线');
       }
     }
@@ -36723,7 +36815,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       await checkIndex();
       if (!isCurrent()) return;
-      if (item.working && doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length >
+      if (usesBuffer && doc.doc.readRange(0, maxLenUtf16: 1).totalUtf16Length >
           _maxExplorerCompareUtf16) {
         throw StateError('工作区文本超过 2,000,000 UTF-16 单元');
       }
@@ -36756,8 +36848,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
         return;
       }
-      final previous = item.previous;
-      final before = await read(previous);
+      final previous = selected?.version ?? item.previous;
+      final before = selected?.working == true && previous?.exists == true
+          ? doc.text : await read(previous);
       if (before == null || !isCurrent()) return;
       await checkIndex();
       if (!mounted || !isCurrent()) return;
@@ -36770,11 +36863,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         context: context,
         builder: (context) => SnapshotComparePreview(
           title: title,
-          originalLabel: previous == null || !previous.exists
-              ? '此前没有文件'
-              : previous.commit.isEmpty
-                  ? '暂存的更改 · ${previous.path}'
-                  : '${previous.commit.substring(0, 8)} · ${previous.path}',
+          originalLabel: selected != null
+              ? '${selected.versionLabel} · ${selected.version.exists ? selected.version.path : '文件已删除'}'
+              : previous == null || !previous.exists
+                  ? '此前没有文件'
+                  : previous.commit.isEmpty
+                      ? '暂存的更改 · ${previous.path}'
+                      : '${previous.commit.substring(0, 8)} · ${previous.path}',
           modifiedLabel: item.version.exists
               ? '${item.versionLabel} · ${item.version.path}'
               : '${item.versionLabel} · 文件已删除',
@@ -54449,23 +54544,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onFindHistory: _localHistorySettings(_workspaceRoot).enabled
                 ? () => unawaited(_findLocalHistoryEntry())
                 : null,
+            onSourcesChanged: _gitTimelineActions.update,
+            inlineActionFor: (entry) => switch (entry.item) {
+              final GitTimelineItem item when item.pending == null => IconButton(
+                key: ValueKey('git-timeline-view-${item.id}'),
+                tooltip: '查看提交',
+                icon: const Icon(Icons.commit, size: 16),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                onPressed: () => _runCommand('git.timeline.viewCommit', arguments: item),
+              ),
+              _ => null,
+            },
             actionsFor: (entry) => switch (entry.item) {
-              final GitTimelineItem item => [
-                  if (item.version.exists)
-                    (
-                      label: item.pending == null ? '查看提交版本' : '查看${item.label}',
-                      run: () => unawaited(_openGitTimeline(
-                            timelineResource,
-                            item,
-                            showContents: true,
-                          )),
-                    ),
-                ],
+              final GitTimelineItem item => _gitTimelineMenu(item),
               _ => _historyActions(timelineResource, entry),
             },
             onOpen: (entry) {
               if (entry.item case final GitTimelineItem item) {
-                unawaited(_openGitTimeline(timelineResource, item));
+                _runCommand('git.timeline.openDiff', arguments: item);
                 return;
               }
               final target = _historyTarget(timelineResource, entry);

@@ -310,6 +310,8 @@ class TimelineView extends StatefulWidget {
     this.changedProvider,
     this.secondaryChange,
     this.actionsFor,
+    this.inlineActionFor,
+    this.onSourcesChanged,
     this.onOpen,
     this.inlineEdit,
     this.onFindHistory,
@@ -320,6 +322,8 @@ class TimelineView extends StatefulWidget {
   final ({String id, int revision})? changedProvider;
   final ({String id, Object revision})? secondaryChange;
   final List<TimelineItemAction> Function(TimelineEntry)? actionsFor;
+  final Widget? Function(TimelineEntry)? inlineActionFor;
+  final ValueChanged<TimelineController?>? onSourcesChanged;
   final ValueChanged<TimelineEntry>? onOpen;
   final TimelineInlineEdit? inlineEdit;
   final VoidCallback? onFindHistory;
@@ -351,6 +355,7 @@ class _TimelineViewState extends State<TimelineView> {
           load: _expanded && !providersChanged));
     }
     if (providersChanged) {
+      oldWidget.onSourcesChanged?.call(null);
       unawaited(
         _controller.replaceProviders(widget.providers, load: _expanded),
       );
@@ -371,11 +376,13 @@ class _TimelineViewState extends State<TimelineView> {
   }
 
   void _onChanged() {
+    widget.onSourcesChanged?.call(_controller);
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    widget.onSourcesChanged?.call(null);
     _controller
       ..removeListener(_onChanged)
       ..dispose();
@@ -498,6 +505,7 @@ class _TimelineViewState extends State<TimelineView> {
                             widget.onOpen?.call(entry);
                           },
                           actions: widget.actionsFor?.call(entry) ?? const [],
+                          inlineAction: widget.inlineActionFor?.call(entry),
                           finishEdit:
                               widget.inlineEdit?.identity == entry.identity
                                   ? widget.inlineEdit?.finish
@@ -591,6 +599,7 @@ class _TimelineItemTile extends StatefulWidget {
     required this.onTap,
     required this.providerLabel,
     required this.actions,
+    this.inlineAction,
     this.finishEdit,
   });
 
@@ -599,6 +608,7 @@ class _TimelineItemTile extends StatefulWidget {
   final VoidCallback onTap;
   final String providerLabel;
   final List<TimelineItemAction> actions;
+  final Widget? inlineAction;
   final ValueChanged<String?>? finishEdit;
 
   @override
@@ -615,6 +625,17 @@ class _TimelineItemTileState extends State<_TimelineItemTile> {
     final timestamp = item.timestamp.toLocal().toIso8601String();
     final finish = widget.finishEdit;
     final actions = widget.actions;
+    final menu = PopupMenuButton<VoidCallback>(
+      key: _menuKey,
+      tooltip: '时间线条目操作',
+      iconSize: 16,
+      padding: EdgeInsets.zero,
+      onSelected: (action) => action(),
+      itemBuilder: (context) => [
+        for (final action in actions)
+          PopupMenuItem(value: action.run, child: Text(action.label)),
+      ],
+    );
     final tile = ListTile(
       key: ValueKey('timeline-item-${entry.providerId}-${item.id}'),
       dense: true,
@@ -650,17 +671,12 @@ class _TimelineItemTileState extends State<_TimelineItemTile> {
       onTap: finish == null ? widget.onTap : null,
       trailing: actions.isEmpty || finish != null
           ? null
-          : PopupMenuButton<VoidCallback>(
-              key: _menuKey,
-              tooltip: '时间线条目操作',
-              iconSize: 16,
-              padding: EdgeInsets.zero,
-              onSelected: (action) => action(),
-              itemBuilder: (context) => [
-                for (final action in actions)
-                  PopupMenuItem(value: action.run, child: Text(action.label)),
-              ],
-            ),
+          : widget.inlineAction == null
+              ? menu
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [widget.inlineAction!, menu],
+                ),
     );
     if (actions.isEmpty || finish != null) return tile;
     return GestureDetector(
