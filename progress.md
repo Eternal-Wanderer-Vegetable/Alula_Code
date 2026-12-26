@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 储藏本地修改并区分未跟踪和仅暂存模式（#665）
+
+- #664 的 [PR #771](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/771) 在 67bf4a3a 的 19 项检查通过，已合入 ab9eca09 并关闭对应 issue。
+- 普通、包含未跟踪与仅暂存储藏共用保存询问和消息输入。真实 Git 验证三类存储内容、部分暂存恢复、锁冲突后重试和已写入储藏但清理失败的提示。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-11-stash.md)。
+
 ### P09 / feat-031 · 在指定提交创建和删除本地标签（#664）
 
 - #663 的 [PR #770](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/770) 在 4d6a84bd 的 19 项检查通过，已合入 f4af656e 并关闭对应 issue。

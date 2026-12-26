@@ -72,7 +72,7 @@ class GitVisibleRepositories extends StatelessWidget {
   }
 }
 
-enum GitRepositoryAction { references, close, closeOthers, pin, unpin }
+enum GitRepositoryAction { references, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged }
 
 /// The keyboard cursor is independent of the active repository. Resolve
 /// every command against the path captured when its row was rendered.
@@ -95,6 +95,7 @@ class GitRepositoriesView extends StatefulWidget {
     required this.label,
     required this.single,
     required this.onMode,
+    this.stagedStash = false,
   });
 
   final FocusNode focus;
@@ -105,6 +106,7 @@ class GitRepositoriesView extends StatefulWidget {
   final String? pinned;
   final bool expanded;
   final bool single;
+  final bool stagedStash;
   final int limit;
   final String Function(String) label;
   final VoidCallback onExpand;
@@ -209,6 +211,13 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
       items: [
         const PopupMenuItem(
             value: GitRepositoryAction.references, child: Text('分支和标签…')),
+        const PopupMenuItem(
+            value: GitRepositoryAction.stash, child: Text('储藏更改…')),
+        const PopupMenuItem(
+            value: GitRepositoryAction.stashUntracked, child: Text('储藏更改（包括未跟踪的文件）…')),
+        if (widget.stagedStash)
+          const PopupMenuItem(
+              value: GitRepositoryAction.stashStaged, child: Text('仅储藏暂存的更改…')),
         const PopupMenuItem(
             value: GitRepositoryAction.close, child: Text('关闭仓库')),
         if (widget.roots.length > 1)
