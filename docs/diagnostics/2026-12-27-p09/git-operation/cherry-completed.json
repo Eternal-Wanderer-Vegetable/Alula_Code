@@ -1,0 +1,64 @@
+{
+  "issue": 678,
+  "plan": {
+    "operation": "cherry-pick",
+    "stage": "ready",
+    "start": "62bf71693024fc69eca83c5be98313a3639dbd4d",
+    "branch": "main",
+    "main": "62bf71693024fc69eca83c5be98313a3639dbd4d",
+    "topic": "784e84244159e2513ca9f7e1b6003f269ed40719",
+    "baseBlob": "93a565acad209ac99cdd9177e67ca5c4d80725ba",
+    "mainBlob": "8747cd41b31c08252f0620cff7d036853dac90de",
+    "topicBlob": "bf0b2bd221961bfd2b677528521a1150f99ac744"
+  },
+  "changed": [
+    "operation",
+    "phase",
+    "head",
+    "parents",
+    "messages",
+    "metadata",
+    "status",
+    "refs",
+    "history"
+  ],
+  "state": {
+    "operation": "none",
+    "phase": "ended",
+    "head": "2f219aa2faa848e296d6e42c79b7bca1cbd0562a",
+    "branch": "main",
+    "parents": [
+      "62bf71693024fc69eca83c5be98313a3639dbd4d"
+    ],
+    "messages": {
+      "HEAD": {
+        "hash": "2f219aa2faa848e296d6e42c79b7bca1cbd0562a",
+        "message": "678 cherry-pick TOPIC 🍋\n\n原始正文 TOPIC\n"
+      }
+    },
+    "metadata": {
+      "COMMIT_EDITMSG": "678 cherry-pick TOPIC 🍋\n\n原始正文 TOPIC\n"
+    },
+    "status": [],
+    "index": [
+      "100644 5c219ebefa722049dbeec633b716f6e123d07120 0\t操作 😀.txt"
+    ],
+    "unmerged": [],
+    "lock": false,
+    "refs": [
+      "main 2f219aa2faa848e296d6e42c79b7bca1cbd0562a",
+      "topic 784e84244159e2513ca9f7e1b6003f269ed40719"
+    ],
+    "history": [
+      "2f219aa2faa848e296d6e42c79b7bca1cbd0562a 62bf71693024fc69eca83c5be98313a3639dbd4d 678 cherry-pick TOPIC 🍋",
+      "62bf71693024fc69eca83c5be98313a3639dbd4d a520058a40ce85f562a1ccdf9d62725b252b1dbe 678 cherry-pick MAIN 🍊",
+      "a520058a40ce85f562a1ccdf9d62725b252b1dbe  678 cherry-pick BASE 🌿"
+    ],
+    "file": {
+      "name": "操作 😀.txt",
+      "sha256": "F67BED68EC633761E52BC0CD4DBB6912F34CF89A7D1887317DB6FE44C79E2944",
+      "oid": "5c219ebefa722049dbeec633b716f6e123d07120",
+      "text": "操作 cherry-pick\r\n已解决 🍊 🍋\r\n文件末尾\r\n"
+    }
+  }
+}

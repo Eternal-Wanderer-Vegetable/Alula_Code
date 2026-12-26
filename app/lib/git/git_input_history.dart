@@ -11,6 +11,29 @@ class GitInputHistory {
   String? _suggestion;
   bool _cleared = false;
 
+  String? _operation;
+  TextEditingValue? _rebaseInput;
+
+  // A replay message belongs to one stopped commit. It must not overwrite
+  // a draft from before the rebase or become the next ordinary message.
+  TextEditingValue? bindOperation(String? operation, String? rebaseMessage,
+      TextEditingValue? draft) {
+    if (_operation == operation) return null;
+    _operation = operation;
+    suggest(null);
+    _rebaseInput = rebaseMessage == null
+        ? null
+        : _value(rebaseMessage, rebaseMessage.length);
+    return display(draft);
+  }
+
+  void editRebaseInput(TextEditingValue value) {
+    if (_rebaseInput == null) return;
+    if (value.text.length <= budget) {
+      _rebaseInput = value.copyWith(composing: TextRange.empty);
+    }
+  }
+
   bool get browsing => _cursor != null;
   bool get acceptsTemplate => !browsing && !_cleared;
   Iterable<String> get newestFirst => _older.reversed;
@@ -43,6 +66,7 @@ class GitInputHistory {
   }
 
   TextEditingValue display(TextEditingValue? draft) {
+    if (_rebaseInput case final value?) return value;
     if (_cursor case final int i) return _value(_older[i], 0);
     final text = _suggestion ?? '';
     return draft ?? _value(text, text.length);

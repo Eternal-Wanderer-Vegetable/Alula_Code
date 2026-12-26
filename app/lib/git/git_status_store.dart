@@ -175,6 +175,8 @@ class GitStatusStore {
           'packed-refs',
           'config',
           'merge_head',
+          'merge_msg',
+          'squash_msg',
           'cherry_pick_head',
           'rebase_head',
           'rebase-merge',

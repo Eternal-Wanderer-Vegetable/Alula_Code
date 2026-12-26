@@ -43,12 +43,14 @@ class GitCommitInput extends StatelessWidget {
       required this.controller,
       required this.focus,
       required this.setting,
+      this.rebaseMessage,
       required this.changed});
 
   final TextEditingController controller;
   final FocusNode focus;
   final Object? Function(String) setting;
   final VoidCallback changed;
+  final String? rebaseMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +81,19 @@ class GitCommitInput extends StatelessWidget {
               contentPadding: EdgeInsets.all(8),
             ),
           )),
+          if (rebaseMessage != null)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, _) => value.text == rebaseMessage
+                  ? const SizedBox.shrink()
+                  : const Tooltip(
+                      message: '变基期间不能更改提交消息。请先完成变基，再使用交互式变基修改消息。',
+                      child: Text('变基期间将沿用原提交消息',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.orange, fontSize: 11)),
+                    ),
+            ),
           if (setting('git.inputValidation') == true)
             ValueListenableBuilder<TextEditingValue>(
               valueListenable: controller,

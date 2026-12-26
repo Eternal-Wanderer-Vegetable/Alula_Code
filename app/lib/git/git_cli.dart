@@ -35,6 +35,7 @@ part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
 part 'git_merge_editor.dart';
+part 'git_operation.dart';
 part 'git_undo_commit.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
@@ -138,7 +139,10 @@ class GitBranchStatus {
       this.behind = 0,
       this.hasRemotes = false,
       this.merging = false,
-      this.rebasing = false});
+      this.rebasing = false,
+      this.cherryPicking = false,
+      this.operationHead,
+      this.rebaseMessage});
 
   final String? upstream;
   final int ahead;
@@ -146,11 +150,23 @@ class GitBranchStatus {
   final bool hasRemotes;
   final bool merging;
   final bool rebasing;
+  final bool cherryPicking;
+  final String? operationHead, rebaseMessage;
+
+  GitInProgress? get operation {
+    if (rebasing) return GitInProgress.rebase;
+    if (merging) return GitInProgress.merge;
+    if (cherryPicking) return GitInProgress.cherryPick;
+    return null;
+  }
 
   factory GitBranchStatus.parse(String field, String branch,
       {required bool hasRemotes,
       required bool merging,
-      required bool rebasing}) {
+      required bool rebasing,
+      bool cherryPicking = false,
+      String? operationHead,
+      String? rebaseMessage}) {
     final prefix = '## $branch...';
     final tracking = branch != 'HEAD' && field.startsWith(prefix)
         ? field.substring(prefix.length)
@@ -166,7 +182,10 @@ class GitBranchStatus {
         behind: count('behind'),
         hasRemotes: hasRemotes,
         merging: merging,
-        rebasing: rebasing);
+        rebasing: rebasing,
+        cherryPicking: cherryPicking,
+        operationHead: operationHead,
+        rebaseMessage: rebaseMessage);
   }
 }
 
@@ -270,16 +289,19 @@ class GitCli {
       '--literal-pathspecs' => args[1],
       _ => args.first,
     };
+    final longRunning =
+        (verb == 'worktree' && const {'add', 'remove'}.contains(args[1])) ||
+        const {
+          'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash',
+          'checkout', 'checkout-index', 'update-ref', 'merge', 'rebase',
+          'cherry-pick',
+        }.contains(verb);
     final result = await commands.execute(executable, root, args,
         edit: edit, binaryOutput: binaryOutput,
         retryStamp: retryStamp,
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
-        timeout: Duration(
-            seconds: (verb == 'worktree' && const {'add', 'remove'}.contains(args[1])) || const {'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash', 'checkout', 'checkout-index', 'update-ref'}
-                    .contains(verb)
-                ? 120
-                : 15));
+        timeout: Duration(seconds: longRunning ? 120 : 15));
     // A nonzero hook can be silent. Exit 1 alone does not prove which
     // program rejected the commit. Never copy arbitrary hook output.
     final diagnostic = verb == 'commit' && result.exitCode == 1 &&
@@ -413,13 +435,15 @@ class GitCli {
           hideUntracked: hideUntracked,
           similarityThreshold: similarityThreshold,
           onBranch: (field) => header = field);
-      final gitDir = metadata.firstOrNull ?? p.join(root, '.git');
+      final active = await _operationState(metadata);
       final remotes = await _git(['remote']);
       final tracking = GitBranchStatus.parse(header, branch,
           hasRemotes: (remotes.stdout as String).trim().isNotEmpty,
-          merging: await File(p.join(gitDir, 'MERGE_HEAD')).exists(),
-          rebasing: await Directory(p.join(gitDir, 'rebase-merge')).exists() ||
-              await Directory(p.join(gitDir, 'rebase-apply')).exists());
+          merging: active.operation == GitInProgress.merge,
+          rebasing: active.operation == GitInProgress.rebase,
+          cherryPicking: active.operation == GitInProgress.cherryPick,
+          operationHead: active.head,
+          rebaseMessage: active.rebaseMessage);
       if (includeIgnored) {
         // An optional decoration lookup must never make a valid status
         // unusable on a repository with excessive ignored output.
@@ -647,11 +671,14 @@ class GitCli {
 
     try {
       if (automatic) {
-        final metadata = await _linkedMetadata();
-        final dir = metadata.firstOrNull ?? p.join(root, '.git');
-        for (final name in ['MERGE_MSG', 'SQUASH_MSG']) {
-          final text = await read(p.join(dir, name));
-          if (text != null) return text;
+        final dir = await _operationGitDir(await _linkedMetadata());
+        if (dir != null) {
+          for (final name in ['MERGE_MSG', 'SQUASH_MSG']) {
+            final source = await _operationMarker(dir, name);
+            if (source == null) continue;
+            final text = await read(source.path);
+            if (text != null) return text;
+          }
         }
       }
       final result = await _git(['config', '--get', 'commit.template'],

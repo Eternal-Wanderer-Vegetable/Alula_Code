@@ -509,6 +509,13 @@ pub fn execute_checked(
     execute_with_editor(request, expected, cancelled, None)
 }
 
+fn operation_write(args: &[String], expected: Option<&str>) -> bool {
+    expected.is_some()
+        && (args == ["rebase", "--continue"]
+            || matches!(args, [op, mode]
+                if mode == "--abort" && matches!(op.as_str(), "merge" | "rebase" | "cherry-pick")))
+}
+
 pub fn execute_with_editor(
     request: Invocation,
     expected: Option<&str>,
@@ -532,6 +539,7 @@ pub fn execute_with_editor(
     // explicitly declare their policy here before they can be dispatched.
     let untracked = crate::write_guard::untracked_path(args);
     let merge_add = crate::write_guard::merge_add_request(&request);
+    let operation_write = operation_write(args, expected);
     let discard = Discard::parse(args);
     let tag_write = local_tag_write(args);
     let restore = restore_stash(args, expected);
@@ -576,6 +584,7 @@ pub fn execute_with_editor(
         "branch" if manage_branch(args) => true,
         "stash" if create_stash(args) || restore.is_some() || deletion.is_some() => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
+        "merge" | "rebase" | "cherry-pick" if operation_write => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
@@ -626,6 +635,7 @@ pub fn execute_with_editor(
     let mut command = Command::new(&request.executable);
     if tag_write
         || merge_add.is_some()
+        || operation_write
         || worktree.is_some()
         || remove.is_some()
         || inspect
@@ -712,13 +722,19 @@ pub fn execute_with_editor(
         command.creation_flags(0x08000000);
     }
     let write_scm = matches!(name.as_str(), "add" | "reset" | "commit" | "apply");
-    if write_scm || matches!(name.as_str(), "update-ref" | "branch") {
+    if args.as_slice() == ["rebase", "--continue"] {
+        // Continue the recorded commit. Do not launch an interactive editor.
+        command.env("GIT_EDITOR", "true");
+    }
+    if write_scm || operation_write || matches!(name.as_str(), "update-ref" | "branch") {
         command.env("LC_ALL", "C").env("LANGUAGE", "C");
         if name != "commit" && args.iter().any(|a| a == "--") {
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some(target) = remove {
+    let stamp = if operation_write {
+        crate::write_guard::operation_head(&request.root, name)
+    } else if let Some(target) = remove {
         Some(worktree_remove::recheck(&request, target, cancelled)?)
     } else if let Some(action) = deletion {
         Some(stash_drop_stamp(&request, action, cancelled)?)
@@ -1068,6 +1084,43 @@ mod tests {
             assert!(!check(&["stash", verb, "--quiet", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn operation_write_requires_exact_command_and_live_per_worktree_head() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let oid = "a".repeat(40);
+        let permitted = |args: &[&str], head| {
+            operation_write(
+                &args.iter().copied().map(String::from).collect::<Vec<_>>(),
+                head,
+            )
+        };
+        for op in ["merge", "rebase", "cherry-pick"] {
+            assert!(permitted(&[op, "--abort"], Some(&oid)));
+            assert!(!permitted(&[op, "--abort"], None));
+            assert!(!permitted(&[op, "--abort", "extra"], Some(&oid)));
+            assert!(!permitted(&[op, "--skip"], Some(&oid)));
+            assert_eq!(permitted(&[op, "--continue"], Some(&oid)), op == "rebase");
+        }
+        let state = |name| crate::write_guard::operation_head(root, name);
+        assert_eq!(state("merge"), None);
+        std::fs::write(root.join(".git"), "gitdir: private\n").unwrap();
+        let git = root.join("private");
+        std::fs::create_dir(&git).unwrap();
+        for (op, file) in [("merge", "MERGE_HEAD"), ("cherry-pick", "CHERRY_PICK_HEAD")] {
+            std::fs::write(git.join(file), format!("{oid}\n")).unwrap();
+            assert_eq!(state(op).as_ref(), Some(&oid));
+            std::fs::write(git.join(file), format!("{oid}\n{oid}\n")).unwrap();
+            assert_eq!(state(op), None);
+        }
+        std::fs::write(git.join("REBASE_HEAD"), &oid).unwrap();
+        assert_eq!(state("rebase"), None);
+        std::fs::create_dir(git.join("rebase-merge")).unwrap();
+        assert_eq!(state("rebase").as_ref(), Some(&oid));
+        std::fs::remove_file(git.join("REBASE_HEAD")).unwrap();
+        assert_eq!(state("rebase"), None);
     }
 
     #[test]
