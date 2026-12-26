@@ -28,7 +28,8 @@ class GitActions {
   bool get checkingOut => operations.contains('checkout');
   bool get busy => committing || syncing || checkingOut ||
       operations.contains('update-ref') || operations.contains('stash') ||
-      operations.contains('worktree');
+      operations.contains('worktree') ||
+      operations.any(const {'merge', 'rebase', 'cherry-pick'}.contains);
   bool get continuing => status.tracking.merging || status.tracking.rebasing;
   bool get _newFiles =>
       status.untracked && setting('git.untrackedChanges') != 'hidden';
@@ -71,7 +72,8 @@ class GitActions {
     return commit;
   }
 
-  bool get menu => primary == GitAction.commit && !continuing && !detached;
+  bool get menu => primary == GitAction.commit &&
+      status.tracking.operation == null && !detached;
   String? get postCommit => !menu
       ? null
       : switch (setting('git.postCommitCommand')) {
@@ -83,7 +85,10 @@ class GitActions {
   bool get canCommit =>
       primary == GitAction.commit && canAcceptInput;
 
-  bool get canAcceptInput => canStartCommit && _suggestCommit;
+  bool get canAcceptInput => canStartCommit && (continuing || _suggestCommit);
+
+  bool get canAmend => canStartCommit && status.head != null &&
+      status.tracking.operation == null;
 
   bool get canCommitAll => canStartCommit &&
       (status.staged || canStageForCommit(status, gitCommitPolicy(setting)));
@@ -94,7 +99,8 @@ class GitActions {
       !operations.contains('add') &&
       !operations.contains('reset') &&
       !status.conflicts &&
-      !status.tracking.rebasing;
+      (status.tracking.operation == null ||
+          status.tracking.operationHead?.isNotEmpty == true);
 
   String get syncCounts {
     final t = status.tracking;
@@ -125,6 +131,9 @@ class GitActions {
 
   String get progress {
     if (operations.contains('stash')) return '正在储藏更改…';
+    if (operations.contains('merge')) return '正在执行合并操作…';
+    if (operations.contains('rebase')) return '正在执行变基操作…';
+    if (operations.contains('cherry-pick')) return '正在执行拣选操作…';
     if (checkingOut) return '正在签出更改…';
     if (committing) return continuing ? '正在继续…' : '正在提交更改…';
     return status.tracking.upstream == null ? '正在发布分支…' : '正在同步更改…';
@@ -142,15 +151,21 @@ class GitActions {
     if (primary == GitAction.publish) return '发布分支“${status.branch}”（暂不可用）';
     if (primary == GitAction.sync) return '$syncHint（暂不可用）';
     if (postCommit != null) return '$postCommit（暂不可用）';
+    if (continuing) {
+      final label = status.tracking.rebasing ? '继续变基' : '继续合并';
+      if (status.conflicts) return '$label前请解决冲突';
+      return canStartCommit ? label : '$label（暂不可用）';
+    }
     if (status.conflicts) return '提交前请解决冲突';
-    if (status.tracking.rebasing) return '继续变基（暂不可用）';
+    if (status.tracking.cherryPicking && !canStartCommit) {
+      return '提交拣选结果（暂不可用）';
+    }
     if (!status.staged) {
       if (!canAcceptInput) return '没有暂存的更改';
       final policy = gitCommitPolicy(setting);
       if (!policy.smart) return '选择是否暂存并提交更改';
       return policy.tracked ? '提交已跟踪的更改' : '提交全部更改';
     }
-    if (status.tracking.merging) return '继续合并';
     return detached ? '提交更改' : '在“${status.branch}”上提交更改';
   }
 }
@@ -194,7 +209,7 @@ class GitActionButton extends StatelessWidget {
       {'commit': false} => false,
       _ => true,
     };
-    final canAmend = actions.canStartCommit && actions.status.head != null && !actions.continuing;
+    final canAmend = actions.canAmend;
     return Row(children: [
       Expanded(
           child: Tooltip(
@@ -218,8 +233,8 @@ class GitActionButton extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     textStyle: const TextStyle(fontSize: 12)),
               ))),
-      if (actions.menu || actions.status.head != null && !actions.continuing &&
-          showHistory)
+      if (actions.menu || actions.status.head != null &&
+          actions.status.tracking.operation == null && showHistory)
         PopupMenuButton<String>(
           key: const ValueKey('git-commit-menu'),
           enabled: enabled || actions.canCommitAll || canAmend,

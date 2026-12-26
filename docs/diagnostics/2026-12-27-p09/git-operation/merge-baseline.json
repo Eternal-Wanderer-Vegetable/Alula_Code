@@ -1,0 +1,68 @@
+{
+  "issue": 678,
+  "plan": {
+    "operation": "merge",
+    "stage": "conflict",
+    "start": "8e19a61613641093f03d5baf872c86ede476755f",
+    "branch": "main",
+    "main": "8e19a61613641093f03d5baf872c86ede476755f",
+    "topic": "acd7c520e184a50469f3175c22ef53888c4591cb",
+    "baseBlob": "6074acf1da14384e35378cc8c952e220cc83fae8",
+    "mainBlob": "05abf63463c1c0a97f477b87205ec629c2f09b08",
+    "topicBlob": "60867f8fef66d12931da752ce4204db52516563e"
+  },
+  "state": {
+    "operation": "merge",
+    "phase": "conflict",
+    "head": "8e19a61613641093f03d5baf872c86ede476755f",
+    "branch": "main",
+    "parents": [
+      "80536833da2fa69487be2093928becb70c9ad58b"
+    ],
+    "messages": {
+      "HEAD": {
+        "hash": "8e19a61613641093f03d5baf872c86ede476755f",
+        "message": "678 merge MAIN 🍊\n\n原始正文 MAIN\n"
+      },
+      "MERGE_HEAD": {
+        "hash": "acd7c520e184a50469f3175c22ef53888c4591cb",
+        "message": "678 merge TOPIC 🍋\n\n原始正文 TOPIC\n"
+      }
+    },
+    "metadata": {
+      "MERGE_HEAD": "acd7c520e184a50469f3175c22ef53888c4591cb\n",
+      "MERGE_MODE": "",
+      "MERGE_MSG": "Merge branch 'topic'\n\n# Conflicts:\n#\t操作 😀.txt\n",
+      "ORIG_HEAD": "8e19a61613641093f03d5baf872c86ede476755f\n",
+      "COMMIT_EDITMSG": "678 merge MAIN 🍊\n\n原始正文 MAIN\n"
+    },
+    "status": [
+      "UU \"操作 😀.txt\""
+    ],
+    "index": [
+      "100644 6074acf1da14384e35378cc8c952e220cc83fae8 1\t操作 😀.txt",
+      "100644 05abf63463c1c0a97f477b87205ec629c2f09b08 2\t操作 😀.txt",
+      "100644 60867f8fef66d12931da752ce4204db52516563e 3\t操作 😀.txt"
+    ],
+    "unmerged": [
+      "100644 6074acf1da14384e35378cc8c952e220cc83fae8 1\t操作 😀.txt",
+      "100644 05abf63463c1c0a97f477b87205ec629c2f09b08 2\t操作 😀.txt",
+      "100644 60867f8fef66d12931da752ce4204db52516563e 3\t操作 😀.txt"
+    ],
+    "lock": false,
+    "refs": [
+      "main 8e19a61613641093f03d5baf872c86ede476755f",
+      "topic acd7c520e184a50469f3175c22ef53888c4591cb"
+    ],
+    "history": [
+      "8e19a61613641093f03d5baf872c86ede476755f 80536833da2fa69487be2093928becb70c9ad58b 678 merge MAIN 🍊",
+      "80536833da2fa69487be2093928becb70c9ad58b  678 merge BASE 🌿"
+    ],
+    "file": {
+      "name": "操作 😀.txt",
+      "sha256": "26238CFE2A8667D79D0E9B7C68C29F8970D9BCE808D19B385AAF03B984FE8920",
+      "oid": "eba74476d60d820bfd2e0c3153cef814052ada2f",
+      "text": "操作 merge\r\n<<<<<<< HEAD\r\nMAIN 🍊\r\n=======\r\nTOPIC 🍋\r\n>>>>>>> topic\r\n文件末尾\r\n"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "issue": 678,
+  "plan": {
+    "operation": "merge",
+    "stage": "ready",
+    "start": "8e19a61613641093f03d5baf872c86ede476755f",
+    "branch": "main",
+    "main": "8e19a61613641093f03d5baf872c86ede476755f",
+    "topic": "acd7c520e184a50469f3175c22ef53888c4591cb",
+    "baseBlob": "6074acf1da14384e35378cc8c952e220cc83fae8",
+    "mainBlob": "05abf63463c1c0a97f477b87205ec629c2f09b08",
+    "topicBlob": "60867f8fef66d12931da752ce4204db52516563e"
+  },
+  "changed": [
+    "operation",
+    "phase",
+    "head",
+    "parents",
+    "messages",
+    "metadata",
+    "status",
+    "refs",
+    "history"
+  ],
+  "state": {
+    "operation": "none",
+    "phase": "ended",
+    "head": "f74abe1c46cc791a7310fd4f27a39d48ac8022d0",
+    "branch": "main",
+    "parents": [
+      "8e19a61613641093f03d5baf872c86ede476755f",
+      "acd7c520e184a50469f3175c22ef53888c4591cb"
+    ],
+    "messages": {
+      "HEAD": {
+        "hash": "f74abe1c46cc791a7310fd4f27a39d48ac8022d0",
+        "message": "Merge branch 'topic'\n"
+      }
+    },
+    "metadata": {
+      "ORIG_HEAD": "8e19a61613641093f03d5baf872c86ede476755f\n",
+      "COMMIT_EDITMSG": "Merge branch 'topic'\n"
+    },
+    "status": [],
+    "index": [
+      "100644 b75ef845651b321a39195923a7c693ed94a3de4a 0\t操作 😀.txt"
+    ],
+    "unmerged": [],
+    "lock": false,
+    "refs": [
+      "main f74abe1c46cc791a7310fd4f27a39d48ac8022d0",
+      "topic acd7c520e184a50469f3175c22ef53888c4591cb"
+    ],
+    "history": [
+      "f74abe1c46cc791a7310fd4f27a39d48ac8022d0 8e19a61613641093f03d5baf872c86ede476755f acd7c520e184a50469f3175c22ef53888c4591cb Merge branch 'topic'",
+      "8e19a61613641093f03d5baf872c86ede476755f 80536833da2fa69487be2093928becb70c9ad58b 678 merge MAIN 🍊",
+      "acd7c520e184a50469f3175c22ef53888c4591cb 80536833da2fa69487be2093928becb70c9ad58b 678 merge TOPIC 🍋",
+      "80536833da2fa69487be2093928becb70c9ad58b  678 merge BASE 🌿"
+    ],
+    "file": {
+      "name": "操作 😀.txt",
+      "sha256": "FE3C8F1B46E32079A72C562E9EFBC1BC469D3EC47096FDCD0C57D08A1C0B35CD",
+      "oid": "b75ef845651b321a39195923a7c693ed94a3de4a",
+      "text": "操作 merge\r\n已解决 🍊 🍋\r\n文件末尾\r\n"
+    }
+  }
+}

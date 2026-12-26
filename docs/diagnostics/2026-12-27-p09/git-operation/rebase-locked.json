@@ -1,0 +1,72 @@
+{
+  "issue": 678,
+  "plan": {
+    "operation": "rebase",
+    "stage": "ready",
+    "start": "cb302d8ee11693b44ec80a96bdc609afa6cd8269",
+    "branch": "topic",
+    "main": "dbbc32b13b13c726f490aa243e663844a26d6ec2",
+    "topic": "cb302d8ee11693b44ec80a96bdc609afa6cd8269",
+    "baseBlob": "63189bcf1837d76702d0a7c8049869dc549657a9",
+    "mainBlob": "786f397cd4e139f0428bf2ea3574cd0fbedeabf5",
+    "topicBlob": "787a6e7eb46ceeb72ec3f4261568387bd4d34c59"
+  },
+  "changed": [
+    "lock"
+  ],
+  "state": {
+    "operation": "rebase",
+    "phase": "ready",
+    "head": "dbbc32b13b13c726f490aa243e663844a26d6ec2",
+    "branch": "HEAD",
+    "parents": [
+      "a91f13c6ea7dd867932a4ae836916c4ec61728c2"
+    ],
+    "messages": {
+      "HEAD": {
+        "hash": "dbbc32b13b13c726f490aa243e663844a26d6ec2",
+        "message": "678 rebase MAIN 🍊\n\n原始正文 MAIN\n"
+      },
+      "REBASE_HEAD": {
+        "hash": "cb302d8ee11693b44ec80a96bdc609afa6cd8269",
+        "message": "678 rebase TOPIC 🍋\n\n原始正文 TOPIC\n"
+      }
+    },
+    "metadata": {
+      "MERGE_MSG": "678 rebase TOPIC 🍋\n\n原始正文 TOPIC\n\n# Conflicts:\n#\t操作 😀.txt\n",
+      "ORIG_HEAD": "cb302d8ee11693b44ec80a96bdc609afa6cd8269\n",
+      "COMMIT_EDITMSG": "678 rebase MAIN 🍊\n\n原始正文 MAIN\n",
+      "REBASE_HEAD": "cb302d8ee11693b44ec80a96bdc609afa6cd8269\n",
+      "rebase-merge/head-name": "refs/heads/topic\n",
+      "rebase-merge/onto": "dbbc32b13b13c726f490aa243e663844a26d6ec2\n",
+      "rebase-merge/orig-head": "cb302d8ee11693b44ec80a96bdc609afa6cd8269\n",
+      "rebase-merge/stopped-sha": "cb302d8ee11693b44ec80a96bdc609afa6cd8269\n",
+      "rebase-merge/message": "678 rebase TOPIC 🍋\n\n原始正文 TOPIC\n\n# Conflicts:\n#\t操作 😀.txt\n",
+      "rebase-merge/msgnum": "1\n",
+      "rebase-merge/end": "1\n",
+      "rebase-merge/git-rebase-todo": ""
+    },
+    "status": [
+      "M  \"操作 😀.txt\""
+    ],
+    "index": [
+      "100644 4f29ef850bc37f59c9a69dc944c8545e0b00afc4 0\t操作 😀.txt"
+    ],
+    "unmerged": [],
+    "lock": true,
+    "refs": [
+      "main dbbc32b13b13c726f490aa243e663844a26d6ec2",
+      "topic cb302d8ee11693b44ec80a96bdc609afa6cd8269"
+    ],
+    "history": [
+      "dbbc32b13b13c726f490aa243e663844a26d6ec2 a91f13c6ea7dd867932a4ae836916c4ec61728c2 678 rebase MAIN 🍊",
+      "a91f13c6ea7dd867932a4ae836916c4ec61728c2  678 rebase BASE 🌿"
+    ],
+    "file": {
+      "name": "操作 😀.txt",
+      "sha256": "7E4604050F594F182F5A656205157EE25AEB6EF9D1F8F216AFCA34E0382EEC43",
+      "oid": "4f29ef850bc37f59c9a69dc944c8545e0b00afc4",
+      "text": "操作 rebase\r\n已解决 🍊 🍋\r\n文件末尾\r\n"
+    }
+  }
+}

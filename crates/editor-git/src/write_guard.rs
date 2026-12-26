@@ -69,6 +69,35 @@ fn line(path: &Path) -> Option<String> {
     Some(value.trim_end_matches(['\n', '\r']).to_owned())
 }
 
+/// Read the current worktree's operation head immediately before dispatch.
+/// Reject multi-head and incomplete operations instead of running against
+/// whatever state Git discovers in an enclosing repository.
+pub(crate) fn operation_head(root: &Path, name: &str) -> Option<String> {
+    let marker = root.join(".git");
+    let git = if marker.symlink_metadata().ok()?.is_dir() {
+        marker
+    } else {
+        root.join(line(&marker)?.strip_prefix("gitdir: ")?)
+    };
+    if !git.symlink_metadata().ok()?.is_dir() {
+        return None;
+    }
+    let rebase = ["rebase-apply", "rebase-merge"]
+        .iter()
+        .any(|dir| git.join(dir).symlink_metadata().is_ok_and(|m| m.is_dir()));
+    let file = match name {
+        "rebase" if rebase => "REBASE_HEAD",
+        "merge" if !rebase => "MERGE_HEAD",
+        "cherry-pick" if !rebase => "CHERRY_PICK_HEAD",
+        _ => return None,
+    };
+    let oid = line(&git.join(file))?;
+    (matches!(oid.len(), 40 | 64)
+        && oid.bytes().all(|b| b.is_ascii_hexdigit())
+        && oid.bytes().any(|b| b != b'0'))
+    .then_some(oid)
+}
+
 /// Permit only the active local branch (or an existing detached HEAD).
 /// A full object id pins both the old value and its first-parent expression.
 /// Git owns the ref lock and checks the old value inside the transaction.

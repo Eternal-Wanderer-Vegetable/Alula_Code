@@ -95,6 +95,9 @@ const _commands = {
   ..._reads,
   'config',
   'commit',
+  'merge',
+  'rebase',
+  'cherry-pick',
   'add',
   'reset',
   'update-ref',
@@ -179,6 +182,9 @@ class GitOutput extends ChangeNotifier {
         onWrite != null &&
         (op.writesWorktree || const {
           'commit',
+          'merge',
+          'rebase',
+          'cherry-pick',
           'add',
           'reset',
           'update-ref',

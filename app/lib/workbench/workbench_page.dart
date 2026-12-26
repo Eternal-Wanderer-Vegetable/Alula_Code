@@ -1452,6 +1452,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _setGitReady(bool value) {
     _gitReady = value;
+    if (value && _gitSnapshot != null) {
+      final active = _gitSnapshot!;
+      final tracking = active.tracking;
+      final history = _gitSelection.history(active.root);
+      final input = history.bindOperation(
+          tracking.operation == null ? null : '${tracking.operation}:${tracking.operationHead}',
+          tracking.rebaseMessage, _gitSelection.drafts[active.root]);
+      if (input != null && input.text != _commitMessage.text &&
+          !_commitMessage.value.composing.isValid) {
+        _gitInputRevision++;
+        _commitMessage.value = input;
+      }
+    }
     if (value) unawaited(_loadGitTemplate());
     if (value && _gitChanges.active != null) unawaited(_reloadGitChanges());
     final snapshot = _gitSnapshot;
@@ -1469,6 +1482,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _commands.context.setValues({
       'gitRepositoryAvailable': value,
+      'gitMergeInProgress': value && snapshot?.tracking.merging == true,
+      'gitRebaseInProgress': value && snapshot?.tracking.rebasing == true,
+      'gitCherryPickInProgress': value && snapshot?.tracking.cherryPicking == true,
       'gitMergeResultInChanges': _gitMergeInChanges(_active),
       'gitVersion2.35': value && gitSupportsStagedStash(_gitInstallation?.version),
       'gitStashInProgress': value && _stashingRoot == _git?.root,
@@ -3201,6 +3217,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('git.commitEmptyNoVerify', 'Git', '创建空提交（跳过验证）',
         () => _gitCommit(empty: true, noVerify: true),
         when: 'gitRepositoryAvailable && gitAllowNoVerify');
+    reg('git.mergeAbort', 'Git', '中止合并',
+        () => _abortGitOperation(GitInProgress.merge), when: 'gitMergeInProgress');
+    reg('git.rebaseAbort', 'Git', '中止变基',
+        () => _abortGitOperation(GitInProgress.rebase), when: 'gitRebaseInProgress');
+    reg('git.cherryPickAbort', 'Git', '中止拣选',
+        () => _abortGitOperation(GitInProgress.cherryPick), when: 'gitCherryPickInProgress');
     reg('git.commit', 'Git', '提交', () => _gitCommit(),
         when: 'gitRepositoryAvailable');
     reg('git.commitAll', 'Git', '提交全部更改',
@@ -47155,7 +47177,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final owner = _git;
     if (!_gitReady || owner == null || _disposing || _closingWorkbenchWindow ||
         !_gitInputVisible(owner.root) || !_currentExplorerSettings.workspaceTrusted ||
-        _gitWrites.contains(owner.root) && manual) {
+        _gitSnapshot?.tracking.rebasing == true ||
+        _gitWrites.contains(owner.root) && (manual || _gitSnapshot?.tracking.operation != null)) {
       return;
     }
     final root = owner.root;
@@ -47199,7 +47222,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final root = _git?.root;
     if (!_gitReady || root == null || _gitSelection.active != root ||
         !_commitFocus.hasFocus || _commitMessage.value.composing.isValid ||
-        !_gitInputVisible(root)) {
+        _gitSnapshot?.tracking.rebasing == true || !_gitInputVisible(root)) {
       return;
     }
     final value = _gitSelection.history(root).move(step, _gitSelection.drafts[root]);
@@ -48001,7 +48024,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _undoGitCommit() async {
     final git = _git;
     final actions = _currentGitActions();
-    if (git == null || actions == null || actions.busy || _commitMessage.value.composing.isValid ||
+    if (git == null || actions == null || actions.busy ||
+        actions.status.tracking.operation != null || _commitMessage.value.composing.isValid ||
         !_currentExplorerSettings.workspaceTrusted || !_gitWrites.add(git.root)) {
       return;
     }
@@ -48084,13 +48108,72 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _checkGitOperation(GitCli git, GitStatusSnapshot expected,
+      {bool abort = false}) async {
+    final tracking = expected.tracking;
+    final state = await git.operationState();
+    if (state.operation != tracking.operation || state.head != tracking.operationHead ||
+        state.operation != null && state.head == null) {
+      throw GitError('Git 操作已结束或目标发生变化，请核对仓库状态。');
+    }
+    if (state.operation == null) return;
+    final now = await git.commitState();
+    if (now.head != expected.head || now.branch != expected.branch) {
+      throw GitError('Git 操作期间分支或 HEAD 已变化，请重新选择。');
+    }
+    if (!abort && (await git.status(hideUntracked: true)).any((e) => e.isConflict)) {
+      throw GitError('请先解决并暂存所有冲突。');
+    }
+  }
+
+  Future<void> _abortGitOperation(GitInProgress operation) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    final target = actions?.status;
+    final head = target?.tracking.operationHead;
+    if (git == null || actions == null || target == null || head == null ||
+        actions.busy || operation != target.tracking.operation ||
+        !_currentExplorerSettings.workspaceTrusted || !_gitWrites.add(git.root)) {
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        identical(git, _git) && workspace == _quickOpenWorkspaceGeneration &&
+        _gitSelection.active == git.root && _gitReady &&
+        _currentExplorerSettings.workspaceTrusted &&
+        _gitSnapshot?.tracking.operation == operation &&
+        _gitSnapshot?.tracking.operationHead == head;
+    try {
+      await _checkGitOperation(git, target, abort: true);
+      if (!current()) return;
+      await git.abortOperation(operation, expectedHead: head, current: current);
+    } on Object catch (error) {
+      if (mounted && !_disposing && workspace == _quickOpenWorkspaceGeneration &&
+          _gitSelection.open.contains(git.root)) {
+        _notifyGitOperationFailure(git, '中止 Git 操作', error);
+      }
+    } finally {
+      _gitWrites.remove(git.root);
+      if (mounted && !_disposing && !_closingWorkbenchWindow &&
+          workspace == _quickOpenWorkspaceGeneration && _gitSelection.open.contains(git.root)) {
+        try {
+          final fresh = await _gitStatuses.refresh(git.root);
+          if (fresh != null) _acceptGitStatus(fresh);
+        } on Object catch (error) {
+          _gitStatusError(git.root, error);
+        }
+      }
+    }
+  }
+
   Future<void> _gitCommit({bool stagedOnly = false, bool all = false,
       bool signOff = false, bool noVerify = false, bool empty = false, GitAmend? amend}) async {
     if ((noVerify || amend?.noVerify == true) && !_allowNoVerify) return;
     final actions = _currentGitActions();
     if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
+    if (empty && actions.status.tracking.operation != null) return;
     if (amend != null) {
-      if (actions.status.head == null || actions.continuing) {
+      if (actions.status.head == null || actions.status.tracking.operation != null) {
         setState(() => _gitError = actions.status.head == null
             ? '没有可修订的提交。' : '请先完成或中止当前 Git 操作。');
         return;
@@ -48292,6 +48375,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(git, _git) && _gitSelection.active == git.root;
     if (!current() || !_gitWrites.add(git.root)) return;
     var dispatched = action != _GitWrite.commit;
+    final selected = _gitSnapshot;
+    final operation = selected?.tracking.operation;
     GitCommitEditorSession? editor;
     try {
       var paths = [if (path != null) path];
@@ -48306,12 +48391,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         case _GitWrite.unstage:
           await git.unstage(paths, retryStamp: retryStamp);
         case _GitWrite.commit:
-          if (!_gitInputVisible(git.root) || _commitMessage.value.composing.isValid) return;
+          if (!_gitInputVisible(git.root) || _commitMessage.value.composing.isValid ||
+              selected == null || operation != null && !_currentExplorerSettings.workspaceTrusted) {
+            return;
+          }
+          final rebase = operation == GitInProgress.rebase;
+          if (operation != null && (retryStamp != null || amend != null ||
+              empty != null || selected.conflicts || selected.tracking.operationHead == null)) {
+            return;
+          }
           var message = _commitMessage.text;
-          final useEditor = message.isEmpty && retryStamp == null &&
+          final useEditor = !rebase && message.isEmpty && retryStamp == null &&
               _currentExplorerSettings.configuration.forResource().getValue('git.useEditorAsCommitInput') != false;
           final reuse = amend != null && message.isEmpty && !useEditor;
-          if (empty == null && !useEditor && !reuse && message.trim().isEmpty) {
+          if (!rebase && empty == null && !useEditor && !reuse && message.trim().isEmpty) {
             setState(() => _gitError = _emptyGitMessage);
             return;
           }
@@ -48333,6 +48426,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final addTrailer = shouldSignOff();
           final signCommit = shouldSignCommit();
           bool live() => current() && _gitReady && _gitInputVisible(git.root) &&
+              (operation == null || _currentExplorerSettings.workspaceTrusted) &&
+              _gitSnapshot?.tracking.operation == operation &&
+              _gitSnapshot?.tracking.operationHead == selected.tracking.operationHead &&
               addTrailer == shouldSignOff() && signCommit == shouldSignCommit() &&
               checkDiagnostics == diagnosticsEnabled() &&
               (!noVerify || _allowNoVerify && (requiredConfirmation ||
@@ -48351,6 +48447,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           // Never repeat a save or an add when replaying that receipt.
           // --allow-empty uses the existing index. Never save or smart-stage
           // files on this path, even if the user enabled smart commit.
+          await _checkGitOperation(git, selected);
+          if (!live()) return;
           final target = amend == null ? null : _gitSnapshot;
           final original = empty == null && amend == null ? null : await git.commitState();
           if (amend != null && (target?.head == null || original!.head != target!.head ||
@@ -48385,7 +48483,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final stageAmend = amend != null &&
                 (commitAll || amend.smart && !initial.staged && policy.smart) &&
                 (canStageForCommit(initial, policy) || saved.isNotEmpty);
-            if (amend == null ? commitAll || !initial.staged : stageAmend) {
+            // A merge or rebase can proceed even when the selected result
+            // matches HEAD. Never expand it to unrelated worktree edits.
+            final stageNormal = commitAll || !initial.staged &&
+                !initial.tracking.merging && !initial.tracking.rebasing;
+            if (amend == null ? stageNormal : stageAmend) {
               Future<GitStatusSnapshot?> refresh() => _gitStatuses.refresh(git.root);
               final before = saved.isEmpty ? initial : await refresh();
               if (!live() || before == null) return;
@@ -48440,10 +48542,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               throw GitError('修订期间 HEAD、分支或索引已变化，请核对后重新修订。');
             }
           }
+          if (operation != null) {
+            await _checkGitOperation(git, selected);
+            if (!live()) return;
+          }
           dispatched = true;
           if (_statusDetail == '更改已提交') setState(() => _statusDetail = '');
           final requireIdentity = settings.getValue('git.requireGitUserConfig') != false;
-          if (useEditor) {
+          if (rebase) {
+            await git.rebaseContinue(expectedHead: selected.tracking.operationHead!, current: live);
+          } else if (useEditor) {
             await git.commitInEditor(
               current: live,
               requireUserConfig: requireIdentity,
@@ -48453,10 +48561,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               amend: amend != null,
               noVerify: noVerify,
               verbose: settings.getValue('git.verboseCommit') == true,
-              edit: (text) {
+              edit: (text) async {
                 final session = GitCommitEditorSession(git.root, text);
                 editor = session;
-                return _openGitEditor(session);
+                final answer = await _openGitEditor(session);
+                if (answer == null || operation == null) return answer;
+                if (!live()) return null;
+                await _checkGitOperation(git, selected);
+                return live() ? answer : null;
               },
             );
           } else {
@@ -48465,7 +48577,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 allowEmpty: empty != null, noVerify: noVerify, amend: amend != null);
           }
           if (!current()) return;
-          if (!useEditor && !reuse && _commitMessage.text == message && _gitInputRevision == revision) {
+          if (!rebase && !useEditor && !reuse && _commitMessage.text == message && _gitInputRevision == revision) {
             history.remember(message);
             history.suggest(null);
             _commitMessage.clear();
@@ -48480,7 +48592,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         await _refreshGit();
       }
       if (current() && action == _GitWrite.commit) {
-        setState(() => _statusDetail = '更改已提交');
+        setState(() => _statusDetail = operation == GitInProgress.rebase ? '已继续变基' : '更改已提交');
       }
     } catch (error) {
       if (!current() && editor != null && mounted && !_disposing &&
@@ -48502,7 +48614,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current()) return;
       if (snapshot != null) _acceptGitStatus(snapshot);
       final verified = snapshot != null && identical(snapshot, _gitSnapshot);
-      final target = path == null ? '提交更改' : '${action.label} ${gitDisplayName(path)}';
+      final target = path == null
+          ? operation == GitInProgress.rebase ? '继续变基' : '提交更改'
+          : '${action.label} ${gitDisplayName(path)}';
       setState(() {
         _gitError = _gitFailureText(error);
         if (action == _GitWrite.commit && dispatched) {
@@ -48512,7 +48626,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       });
       _notifyGitOperationFailure(git, target, error,
-          retry: amend == null && empty == null && !noVerify && dispatched && verified && retryStamp == null ? action : null,
+          retry: (action != _GitWrite.commit || operation == null) && amend == null &&
+              empty == null && !noVerify && dispatched && verified && retryStamp == null ? action : null,
           path: path, signOff: signOff);
     } finally {
       final session = editor;
@@ -55182,6 +55297,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         value: 'setSortKey.${sort.name}', enabled: !view.tree,
                         checked: view.sort == sort, child: Text(sort.label)),
                     const PopupMenuDivider(),
+                    if (_gitSnapshot?.tracking.rebasing == true)
+                      PopupMenuItem(value: 'git.rebaseAbort', enabled: canStash,
+                          child: const Text('中止变基')),
                     PopupMenuItem(value: 'git.createWorktree', enabled: canStash, child: const Text('创建工作树…')),
                     PopupMenuItem(value: 'git.repositories.worktrees', enabled: canStash, child: const Text('浏览工作树…')),
                     if (_gitSnapshot?.workspace == null)
@@ -55241,6 +55359,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       key: ValueKey(('git-input', repository)),
                       controller: _commitMessage,
                       focus: _commitFocus,
+                      rebaseMessage: _gitSnapshot?.tracking.rebaseMessage,
                       setting: (key) => settings.getValue(key),
                       changed: () {
                         if (!identical(owner, _git) || !_gitReady ||
@@ -55248,6 +55367,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           return;
                         }
                         _gitInputRevision++;
+                        if (_gitSnapshot?.tracking.rebasing == true) {
+                          _gitSelection.history(repository).editRebaseInput(_commitMessage.value);
+                          return;
+                        }
                         _gitSelection.edit(repository, _commitMessage.value);
                         if (_gitError == _emptyGitMessage && _commitMessage.text.trim().isNotEmpty) {
                           setState(() => _gitError = null);
