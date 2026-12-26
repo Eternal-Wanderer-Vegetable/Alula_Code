@@ -151,7 +151,8 @@ class GitGraphHistory {
 
   /// Catalog reads use this graph's private command owner. Filter names
   /// are matched locally, never interpolated into a user-controlled command.
-  Future<List<GitGraphRef>> references() async {
+  Future<List<GitGraphRef>> references(
+      {Map<String, String>? tagObjects}) async {
     final git = _git;
     if (git == null) return const [];
     final result = await git._git([
@@ -175,6 +176,11 @@ class GitGraphHistory {
       if (fields[2] != 'commit' && fields[4] != 'commit') continue;
       final tip = fields[2] == 'commit' ? fields[1] : fields[3];
       if (!_oid.hasMatch(tip)) throw GitError('无效的引用版本。');
+      if (tagObjects != null &&
+          fields.first.startsWith(GitRefKind.tags.prefix)) {
+        if (!_oid.hasMatch(fields[1])) throw GitError('标签对象 ID 无效。');
+        tagObjects[fields.first] = fields[1];
+      }
       refs.add(
           (id: fields.first, tip: tip, upstream: fields[5], target: fields[6]));
     }

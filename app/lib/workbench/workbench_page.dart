@@ -123,6 +123,7 @@ import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
 import '../git/git_branch_name.dart';
 import '../git/git_branch_actions.dart';
+import '../git/git_tag_dialog.dart';
 import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
@@ -2944,6 +2945,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               await _createGitBranch(start: arg);
             }
           }, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
+    for (final id in const ['git.createTag', 'git.deleteTag', 'git.graph.deleteTag',
+        'git.repositories.createTag', 'git.repositories.deleteTag']) {
+      final palette = id == 'git.createTag' || id == 'git.deleteTag';
+      reg(id, 'Git', id.endsWith('createTag') ? '创建标签…' : '删除标签…', () async {
+        if (palette) await _manageGitTag(id, null);
+      }, runWithArguments: (target) => _manageGitTag(id, target),
+          showInPalette: palette, when: 'gitRepositoryAvailable');
     }
     for (final id in const ['git.renameBranch', 'git.deleteBranch',
         'git.repositories.deleteBranch', 'git.graph.deleteBranch']) {
@@ -53590,6 +53599,104 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _managingGitTag = false;
+
+  Future<void> _manageGitTag(String command, Object? target) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || _managingGitTag ||
+        _managingGitBranch || _creatingGitBranch || _checkingOutGit) {
+      return;
+    }
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy || _gitWrites.contains(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作，再管理本地标签。');
+      return;
+    }
+    final revision = _gitViewRevision;
+    final snapshot = actions.status;
+    final workspace = _quickOpenWorkspaceGeneration;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && _gitSelection.active == git.root &&
+        _currentExplorerSettings.workspaceTrusted;
+    bool current() => selected() && _gitViewCurrent(revision) && _gitReady &&
+        identical(git, _git) && identical(snapshot, _gitSnapshot);
+    final reader = GitCommitDetails(git);
+    _managingGitTag = true;
+    var writing = false;
+    try {
+      final catalog = target is GitTagSelection ? target.catalog : await reader.referenceCatalog();
+      if (!current() || catalog.root != git.root || catalog.head != snapshot.head) {
+        throw GitError('仓库已变化，请重新选择标签或提交。');
+      }
+      if (!mounted) return;
+      final String result;
+      if (command == 'git.createTag' || command == 'git.repositories.createTag') {
+        String? history;
+        if (command == 'git.repositories.createTag') {
+          if (target is! GitTagSelection || target.item != null) return;
+        } else if (target != null) {
+          if (target case (String root, String id) when root == git.root) {
+            history = id;
+          } else {
+            throw GitError('创建标签的历史提交已变化。');
+          }
+        }
+        final tip = history ?? catalog.head;
+        if (tip == null) throw GitError('请先创建初始提交，再创建标签。');
+        final draft = await showDialog<GitTagDraft>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => GitTagDialog(catalog: catalog, tip: tip),
+        );
+        if (draft == null) return;
+        if (!current() || !_gitWrites.add(git.root)) throw GitError('仓库已变化，请重新创建标签。');
+        writing = true;
+        await git.createTag(catalog, draft.name,
+            history: history, message: draft.message, current: current);
+        result = '已创建本地标签 ${draft.name}';
+      } else {
+        final GitRefChoice? item;
+        if (command == 'git.repositories.deleteTag' && target is GitTagSelection) {
+          item = target.item;
+          if (item == null || item.kind != GitRefKind.tags || !catalog.rows.contains(item)) {
+            throw GitError('标签选择已失效。');
+          }
+          if (!await confirmGitTagDeletion(context, item)) return;
+        } else if (command == 'git.graph.deleteTag' && target is GitGraphTag &&
+            target.root == git.root) {
+          item = catalog.group(GitRefKind.tags).where((r) => r.ref.id == target.ref &&
+              r.ref.tip == target.id && r.objectId == target.objectId).firstOrNull;
+          if (item == null) throw GitError('标签已变化，请刷新提交图后重试。');
+        } else if (command == 'git.deleteTag' && target == null) {
+          final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+          item = await pickGitTagToDelete(context, catalog,
+              shortLength: _multiShort(git.root),
+              details: settings.getValue('git.showReferenceDetails') == true);
+          if (item == null) return;
+        } else {
+          throw GitError('请选择当前仓库中的标签。');
+        }
+        if (!current() || !_gitWrites.add(git.root)) throw GitError('仓库已变化，请重新选择标签。');
+        writing = true;
+        await git.deleteTag(catalog, item, current: current);
+        result = '已删除本地标签 ${item.name}';
+      }
+      if (selected()) {
+        _gitGraph.currentState?.refresh();
+        setState(() => _statusDetail = result);
+      }
+    } catch (error) {
+      if (selected()) _gitViewFailure(error is GitError ? error.message : '标签操作未完成，请检查仓库状态。');
+    } finally {
+      reader.close();
+      _managingGitTag = false;
+      if (writing) {
+        _gitWrites.remove(git.root);
+        if (selected()) await _refreshGit();
+      }
+    }
+  }
+
   bool _managingGitBranch = false;
 
   Future<void> _manageGitBranch(String command, Object? target) async {
@@ -53811,6 +53918,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       content = GitGraphPane(
         key: _gitGraph,
         isProtected: protection.matches,
+        onCreateTag: (id) {
+          if (current() && _git == owner) _runCommand('git.createTag', arguments: (owner.root, id));
+        },
+        onDeleteTag: (target) {
+          if (current() && _git == owner) _runCommand('git.graph.deleteTag', arguments: target);
+        },
         onDeleteBranch: (target) {
           if (current() && _git == owner) _runCommand('git.graph.deleteBranch', arguments: target);
         },

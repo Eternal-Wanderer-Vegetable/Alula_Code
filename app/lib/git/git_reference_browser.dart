@@ -141,6 +141,12 @@ class GitReferenceHostState extends State<GitReferenceHost> {
                 ? 'git.repositories.checkoutDetached'
                 : 'git.repositories.checkout',
             start);
+      } else if (start is GitTagSelection) {
+        dispatch(
+            start.item == null
+                ? 'git.repositories.createTag'
+                : 'git.repositories.deleteTag',
+            start);
       } else if (start is GitBranchTarget) {
         dispatch(
             start.catalog.isCurrent(start.item)
@@ -372,6 +378,8 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
             if (!_live || !mounted) return;
             if (id == 'checkout' || id == 'detach') {
               _checkout(catalog, item, id == 'detach');
+            } else if (id == 'deleteTag') {
+              Navigator.pop(context, GitTagSelection(catalog, item));
             } else if (id == 'manage') {
               Navigator.pop<GitBranchTarget>(
                   context, (catalog: catalog, item: item));
@@ -389,6 +397,8 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
                 const PopupMenuItem(
                     value: 'git.repositories.createFrom',
                     child: Text('从此引用创建分支…')),
+                if (item.kind == GitRefKind.tags)
+                  const PopupMenuItem(value: 'deleteTag', child: Text('删除标签…')),
                 if (item.kind == GitRefKind.local)
                   PopupMenuItem(
                       value: 'manage',
@@ -467,6 +477,14 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
               onPressed:
                   _busy ? null : () => _checkout(catalog, selected, false),
               child: const Text('检出所选引用')),
+        TextButton(
+            key: const ValueKey('git-ref-create-tag'),
+            onPressed: _busy || catalog == null
+                ? null
+                : () {
+                    if (_live) Navigator.pop(context, GitTagSelection(catalog));
+                  },
+            child: const Text('创建标签…')),
         TextButton(
             key: const ValueKey('git-ref-create-branch'),
             onPressed: _busy || catalog == null

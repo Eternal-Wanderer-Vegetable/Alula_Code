@@ -26,10 +26,12 @@ typedef GitRefSummary = ({int seconds, String author, String subject});
 
 /// A visible label or a commit hash alone cannot identify a branch or tag.
 class GitRefChoice {
-  GitRefChoice._(this.root, this.ref, this.summary)
+  GitRefChoice._(this.root, this.ref, this.summary, this.objectId)
       : kind = GitRefKind.values.firstWhere((k) => ref.id.startsWith(k.prefix));
   final String root;
   final GitGraphRef ref;
+  // An annotated tag has its own identity even if the commit stays put.
+  final String objectId;
   final GitRefKind kind;
   final GitRefSummary? summary;
   String get name => ref.id.substring(kind.prefix.length);
@@ -91,7 +93,8 @@ extension GitRepositoryReferences on GitCommitDetails {
   Future<GitReferenceCatalog> referenceCatalog() async {
     final generation = ++_generation;
     final head = await _readRefHead(generation);
-    final refs = await comparisonRefs();
+    final objects = <String, String>{};
+    final refs = await _owner.references(tagObjects: objects);
     _check(generation);
     final ids = refs.map((r) => r.tip).toSet().toList();
     final details = <String, GitRefSummary>{};
@@ -127,7 +130,8 @@ extension GitRepositoryReferences on GitCommitDetails {
         List.unmodifiable([
           for (final ref in refs)
             if (ref.target.isEmpty)
-              GitRefChoice._(_git.root, ref, details[ref.tip]),
+              GitRefChoice._(
+                  _git.root, ref, details[ref.tip], objects[ref.id] ?? ref.tip),
         ]));
     await validateReferences(catalog, catalog.rows);
     return catalog;
@@ -142,10 +146,17 @@ extension GitRepositoryReferences on GitCommitDetails {
         selected.any((item) => !snapshots.contains(item))) {
       throw GitError('引用不属于当前仓库列表。');
     }
-    final refs = {for (final entry in await comparisonRefs()) entry.id: entry};
+    final objects = <String, String>{};
+    final refs = {
+      for (final entry in await _owner.references(tagObjects: objects))
+        entry.id: entry
+    };
     _check(generation);
     if (await _readRefHead(generation) != catalog._head ||
-        selected.any((item) => refs[item.ref.id] != item.ref)) {
+        selected.any((item) =>
+            refs[item.ref.id] != item.ref ||
+            (item.kind == GitRefKind.tags &&
+                objects[item.ref.id] != item.objectId))) {
       throw GitError('引用或当前分支已变化，请重新打开列表。');
     }
   }

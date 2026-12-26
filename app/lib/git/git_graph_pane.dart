@@ -31,6 +31,8 @@ class GitGraphPane extends StatefulWidget {
       this.onCreateBranch,
       this.onCheckout,
       this.onDeleteBranch,
+      this.onCreateTag,
+      this.onDeleteTag,
       this.isProtected,
       this.isWriting,
       this.showReferenceDetails = true,
@@ -55,6 +57,8 @@ class GitGraphPane extends StatefulWidget {
   final ValueChanged<String>? onCreateBranch;
   final ValueChanged<GitGraphCheckout>? onCheckout;
   final ValueChanged<GitGraphBranch>? onDeleteBranch;
+  final ValueChanged<String>? onCreateTag;
+  final ValueChanged<GitGraphTag>? onDeleteTag;
   final bool Function(String)? isProtected;
   final num similarity;
   final int pageSize;
@@ -507,6 +511,31 @@ class GitGraphPaneState extends State<GitGraphPane> {
     final generation = _generation;
     setState(() => _selected = _cursor = id);
     _focus.requestFocus();
+    final row = _rows.firstWhere((r) => r.commit.id == id).commit;
+    final tags = widget.onDeleteTag == null
+        ? const <String>[]
+        : row.refs
+            .where((ref) => ref.startsWith(GitRefKind.tags.prefix))
+            .toList();
+    // Snapshot tag objects while the menu opens. Other actions do not
+    // depend on the read and must remain available even if it fails.
+    Future<Map<String, String>> snapshot() async {
+      final objects = <String, String>{};
+      try {
+        final refs = await _history.references(tagObjects: objects);
+        return {
+          for (final ref in refs)
+            if (ref.tip == id &&
+                ref.target.isEmpty &&
+                objects.containsKey(ref.id))
+              ref.id: objects[ref.id]!,
+        };
+      } catch (_) {
+        return const {};
+      }
+    }
+
+    final pending = tags.isEmpty ? null : snapshot();
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     final point = overlay.globalToLocal(position);
     final choice = await showMenu<String>(
@@ -546,6 +575,17 @@ class GitGraphPaneState extends State<GitGraphPane> {
                         '删除分支 ${_short(ref)}${widget.isProtected?.call(_short(ref)) == true ? ' · 受保护' : ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis)),
+          if (widget.onCreateTag != null)
+            PopupMenuItem(
+                value: 'git.createTag',
+                enabled: widget.isWriting?.call() != true,
+                child: const Text('在此提交创建标签…')),
+          for (final ref in tags)
+            PopupMenuItem(
+                value: 'deleteTag:$ref',
+                enabled: widget.isWriting?.call() != true,
+                child: Text('删除标签 ${_short(ref)}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis)),
           if (widget.onCreateBranch != null)
             PopupMenuItem(
                 value: 'git.branch',
@@ -568,6 +608,22 @@ class GitGraphPaneState extends State<GitGraphPane> {
         id: id,
         ref: choice.startsWith('checkout:') ? choice.substring(9) : null
       ));
+      return;
+    }
+    if (choice == 'git.createTag') {
+      widget.onCreateTag?.call(id);
+      return;
+    }
+    if (choice.startsWith('deleteTag:')) {
+      final ref = choice.substring('deleteTag:'.length);
+      final object = (await pending)?[ref];
+      if (!mounted || _generation != generation || _cursor != id) return;
+      if (object == null) {
+        setState(() => _notice = '无法确认标签对象，请刷新提交图后重试。');
+        return;
+      }
+      widget.onDeleteTag?.call(
+          (root: widget.repository.root, id: id, ref: ref, objectId: object));
       return;
     }
     if (choice.startsWith('delete:')) {
