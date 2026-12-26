@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../workbench/quick_input.dart';
+import 'git_branch_actions.dart';
 import 'git_cli.dart';
 import 'git_commit_dialog.dart';
 
@@ -24,7 +25,10 @@ typedef GitRefSettings = ({
 
 Future<GitRefChoice?> pickGitReference(
     BuildContext context, GitReferenceCatalog catalog, GitRefSettings settings,
-    {bool compare = false, bool detached = false, VoidCallback? onHead}) async {
+    {bool compare = false,
+    bool detached = false,
+    VoidCallback? onHead,
+    GitBranchProtection? protection}) async {
   final kinds = compare || onHead != null
       ? GitRefKind.values
       : GitRefKind.checkout(settings.checkoutType, detached: detached);
@@ -46,7 +50,8 @@ Future<GitRefChoice?> pickGitReference(
           label: item.name,
           arguments: item.ref.id,
           description:
-              '${catalog.isCurrent(item) ? '✓ ' : ''}${kind.label} · ${item.short(settings.shortLength)}',
+              '${catalog.isCurrent(item) ? '✓ ' : ''}${kind.label} · ${item.short(settings.shortLength)}'
+              '${kind == GitRefKind.local && protection?.matches(item.name) == true ? ' · 受保护' : ''}',
           detail: !settings.details || summary == null
               ? null
               : '${summary.author} · ${summary.subject}',
@@ -77,11 +82,13 @@ class GitReferenceHost extends StatefulWidget {
       required this.snapshot,
       required this.settings,
       required this.dispatch,
+      this.protection,
       required this.child});
   final GitCli repository;
   final Object? snapshot;
   final GitRefSettings settings;
   final void Function(String, Object) dispatch;
+  final GitBranchProtection? protection;
   final Widget child;
   @override
   State<GitReferenceHost> createState() => GitReferenceHostState();
@@ -125,6 +132,7 @@ class GitReferenceHostState extends State<GitReferenceHost> {
               repository: repository,
               settings: settings,
               dispatch: dispatch,
+              protection: widget.protection,
               retired: token));
       if (!mounted || token.isCompleted) return;
       if (start is GitCheckout) {
@@ -132,6 +140,12 @@ class GitReferenceHostState extends State<GitReferenceHost> {
             start.branch == null
                 ? 'git.repositories.checkoutDetached'
                 : 'git.repositories.checkout',
+            start);
+      } else if (start is GitBranchTarget) {
+        dispatch(
+            start.catalog.isCurrent(start.item)
+                ? 'git.renameBranch'
+                : 'git.repositories.deleteBranch',
             start);
       } else if (start is GitBranchStart) {
         dispatch(
@@ -162,10 +176,12 @@ class _GitReferenceBrowser extends StatefulWidget {
       required this.repository,
       required this.settings,
       required this.dispatch,
+      required this.protection,
       required this.retired});
   final GitCli repository;
   final GitRefSettings settings;
   final void Function(String, GitRefChoice) dispatch;
+  final GitBranchProtection? protection;
   final Completer<void> retired;
   @override
   State<_GitReferenceBrowser> createState() => _GitReferenceBrowserState();
@@ -224,7 +240,8 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
       _error = null;
     });
     try {
-      final choice = await pickGitReference(context, catalog, widget.settings);
+      final choice = await pickGitReference(context, catalog, widget.settings,
+          protection: widget.protection);
       if (!_live || choice == null) return;
       await _owner.validateReferences(catalog, [choice]);
       if (_live) setState(() => _selected = choice);
@@ -323,6 +340,9 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
       subtitle: Text(
           [
             if (current) '当前分支',
+            if (item.kind == GitRefKind.local &&
+                widget.protection?.matches(item.name) == true)
+              '受保护',
             item.short(widget.settings.shortLength),
             if (detail != null) detail.subject
           ].join(' · '),
@@ -352,6 +372,9 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
             if (!_live || !mounted) return;
             if (id == 'checkout' || id == 'detach') {
               _checkout(catalog, item, id == 'detach');
+            } else if (id == 'manage') {
+              Navigator.pop<GitBranchTarget>(
+                  context, (catalog: catalog, item: item));
             } else if (id == 'git.repositories.createFrom') {
               Navigator.pop<GitBranchStart>(
                   context, (catalog: catalog, source: item));
@@ -366,6 +389,10 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
                 const PopupMenuItem(
                     value: 'git.repositories.createFrom',
                     child: Text('从此引用创建分支…')),
+                if (item.kind == GitRefKind.local)
+                  PopupMenuItem(
+                      value: 'manage',
+                      child: Text(current ? '重命名分支…' : '删除分支…')),
                 for (final id in [
                   'git.repositories.compareRef',
                   nameAction,

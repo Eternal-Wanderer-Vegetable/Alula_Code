@@ -20,6 +20,7 @@ import 'git_output.dart';
 
 part 'git_blame_reader.dart';
 part 'git_branch_create.dart';
+part 'git_branch_manage.dart';
 part 'git_checkout.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
@@ -262,7 +263,7 @@ class GitCli {
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: const {'commit', 'reset', 'add', 'apply', 'checkout', 'checkout-index', 'update-ref'}
+            seconds: const {'commit', 'reset', 'add', 'apply', 'branch', 'checkout', 'checkout-index', 'update-ref'}
                     .contains(verb)
                 ? 120
                 : 15));

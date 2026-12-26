@@ -133,9 +133,13 @@ class GitBranchNameDialog extends StatefulWidget {
       {super.key,
       required this.names,
       required this.start,
+      this.currentName,
+      this.protected = false,
       required this.repository});
   final GitBranchNames names;
   final String start;
+  final String? currentName;
+  final bool protected;
   final GitCli repository;
   @override
   State<GitBranchNameDialog> createState() => _GitBranchNameDialogState();
@@ -150,7 +154,7 @@ class _GitBranchNameDialogState extends State<GitBranchNameDialog> {
   @override
   void initState() {
     super.initState();
-    _suggest();
+    _suggest(initial: true);
   }
 
   @override
@@ -160,13 +164,16 @@ class _GitBranchNameDialogState extends State<GitBranchNameDialog> {
     super.dispose();
   }
 
-  void _suggest() {
+  void _suggest({bool initial = false}) {
     final names = widget.names;
-    final text = names.suggest();
+    final text = initial && widget.currentName != null
+        ? widget.currentName!
+        : names.suggest();
     _input.value = TextEditingValue(
         text: text,
         selection: TextSelection(
-            baseOffset: names.prefix.length, extentOffset: text.length));
+            baseOffset: text.startsWith(names.prefix) ? names.prefix.length : 0,
+            extentOffset: text.length));
     _error = null;
   }
 
@@ -203,19 +210,26 @@ class _GitBranchNameDialogState extends State<GitBranchNameDialog> {
   Widget build(BuildContext context) {
     final names = widget.names;
     final name = names.normalize(_input.text);
-    final message =
-        _error ?? (_input.text.isEmpty ? null : names.conflict(name));
+    final rename = widget.currentName != null;
+    final message = _error ??
+        (_input.text.isEmpty || _input.text == widget.currentName
+            ? null
+            : names.conflict(name));
     return AlertDialog(
         scrollable: true,
-        title: const Text('创建并切换分支'),
+        title: Text(rename ? '重命名当前分支' : '创建并切换分支'),
         content: SizedBox(
             width: 490,
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('起点 · ${widget.start}',
-                      maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(
+                      rename
+                          ? '当前分支 · ${widget.start}${widget.protected ? ' · 受保护' : ''}'
+                          : '起点 · ${widget.start}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 16),
                   TextField(
                       key: const ValueKey('git-branch-name'),
@@ -251,7 +265,7 @@ class _GitBranchNameDialogState extends State<GitBranchNameDialog> {
           FilledButton(
               key: const ValueKey('git-branch-create'),
               onPressed: _busy ? null : _accept,
-              child: const Text('创建分支')),
+              child: Text(rename ? '重命名分支' : '创建分支')),
         ]);
   }
 }

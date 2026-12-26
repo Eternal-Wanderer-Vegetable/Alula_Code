@@ -122,6 +122,7 @@ import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
 import '../git/git_branch_name.dart';
+import '../git/git_branch_actions.dart';
 import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
@@ -2943,6 +2944,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               await _createGitBranch(start: arg);
             }
           }, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
+    for (final id in const ['git.renameBranch', 'git.deleteBranch',
+        'git.repositories.deleteBranch', 'git.graph.deleteBranch']) {
+      final palette = id == 'git.renameBranch' || id == 'git.deleteBranch';
+      reg(id, 'Git', id == 'git.renameBranch' ? '重命名分支…' : '删除分支…', () async {
+        if (palette) await _manageGitBranch(id, null);
+      }, runWithArguments: (target) => _manageGitBranch(id, target),
+          showInPalette: palette, when: 'gitRepositoryAvailable');
     }
     for (final id in const ['git.checkout', 'git.checkoutDetached',
         'git.repositories.checkout', 'git.repositories.checkoutDetached',
@@ -53544,7 +53553,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             alphabetical: settings.getValue('git.branchSortOrder') == 'alphabetically',
             checkoutType: settings.getValue('git.checkoutType'),
             similarity: _gitSimilarity(git.root),
-          ), detached: detached);
+          ), detached: detached, protection: GitBranchProtection(settings.getValue('git.branchProtection')));
           if (choice == null) return;
           plan = GitCheckout.reference(catalog, choice, detached: detached);
         } else if (target is GitGraphCheckout && target.root == git.root) {
@@ -53574,6 +53583,119 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } finally {
       reader.close();
       _checkingOutGit = false;
+      if (writing) {
+        _gitWrites.remove(git.root);
+        if (selected()) await _refreshGit();
+      }
+    }
+  }
+
+  bool _managingGitBranch = false;
+
+  Future<void> _manageGitBranch(String command, Object? target) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || _managingGitBranch ||
+        _creatingGitBranch || _checkingOutGit) {
+      return;
+    }
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
+        actions.continuing || actions.status.conflicts || _gitWrites.contains(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作并解决冲突，再管理本地分支。');
+      return;
+    }
+    final revision = _gitViewRevision;
+    final snapshot = actions.status;
+    final workspace = _quickOpenWorkspaceGeneration;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && _gitSelection.active == git.root &&
+        _currentExplorerSettings.workspaceTrusted;
+    bool current() => selected() && _gitViewCurrent(revision) && _gitReady &&
+        identical(git, _git) && identical(snapshot, _gitSnapshot);
+    final reader = GitCommitDetails(git);
+    _managingGitBranch = true;
+    var writing = false;
+    try {
+      final rename = command == 'git.renameBranch';
+      final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+      final protection = GitBranchProtection(settings.getValue('git.branchProtection'));
+      final catalog = target is GitBranchTarget ? target.catalog : await reader.referenceCatalog();
+      if (!current() || catalog.root != git.root || catalog.head != snapshot.head) {
+        throw GitError('仓库已变化，请重新选择分支。');
+      }
+      final locals = catalog.group(GitRefKind.local);
+      final GitRefChoice? item;
+      if (target is GitBranchTarget) {
+        item = target.item;
+      } else if (command == 'git.graph.deleteBranch' && target is GitGraphBranch &&
+          target.root == git.root) {
+        item = locals.where((r) => r.ref.id == target.ref && r.ref.tip == target.id).firstOrNull;
+      } else if (rename && target == null) {
+        item = locals.where(catalog.isCurrent).firstOrNull;
+      } else if (command == 'git.deleteBranch' && target is String) {
+        item = locals.where((r) => r.name == target).firstOrNull;
+      } else if (command == 'git.deleteBranch' && target == null) {
+        if (!mounted) return;
+        item = await pickGitBranchToDelete(context, catalog, protection,
+            details: settings.getValue('git.showReferenceDetails') == true,
+            alphabetical: settings.getValue('git.branchSortOrder') == 'alphabetically',
+            shortLength: _multiShort(git.root));
+        if (item == null) return;
+      } else {
+        throw GitError('请选择本地分支。');
+      }
+      if (item == null || !locals.contains(item) || catalog.isCurrent(item) != rename) {
+        throw GitError(rename ? '请先检出要重命名的本地分支。' :
+            '无法删除当前分支或已变化的引用，请切换分支或刷新后重试。');
+      }
+      await reader.validateReferences(catalog, [item]);
+      if (!current() || !mounted) return;
+      final branch = item;
+      final protected = protection.matches(branch.name);
+      String? name;
+      if (rename) {
+        name = await showDialog<String>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => GitBranchNameDialog(
+            repository: git,
+            names: GitBranchNames((key) => settings.getValue(key), catalog),
+            start: branch.name,
+            currentName: branch.name,
+            protected: protected,
+          ),
+        );
+        if (name == null) return;
+      } else if (command == 'git.repositories.deleteBranch' &&
+          !await confirmGitBranchDeletion(context, item, protected: protected, unmerged: false)) {
+        return;
+      }
+      if (!current() || !_gitWrites.add(git.root)) throw GitError('仓库已变化，请重新选择分支。');
+      writing = true;
+      if (name != null) {
+        await git.renameBranch(catalog, item, name, current: current);
+      } else {
+        final deleted = await git.deleteBranch(catalog, item, current: current,
+            confirmUnmerged: () async {
+              if (!current() || !mounted) return false;
+              return confirmGitBranchDeletion(context, branch, protected: protected, unmerged: true);
+            });
+        if (!deleted) return;
+      }
+      if (workspace == _quickOpenWorkspaceGeneration && mounted && !_disposing) {
+        _gitSelection.workingSets.moveBranch(git.root, item.name, name);
+        _scheduleStateSave();
+      }
+      if (selected()) {
+        if (name == null) _gitGraph.currentState?.refresh();
+        setState(() => _statusDetail = name == null
+            ? '已删除本地分支 ${branch.name}' : '已将分支 ${branch.name} 重命名为 $name');
+      }
+    } catch (error) {
+      if (selected()) _gitViewFailure(error is GitError ? error.message : '操作未完成，请检查分支和仓库状态。');
+    } finally {
+      reader.close();
+      _managingGitBranch = false;
       if (writing) {
         _gitWrites.remove(git.root);
         if (selected()) await _refreshGit();
@@ -53685,8 +53807,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final settings = _currentExplorerSettings.configuration.forResource(localFileUri(owner.root));
       final pageSize = settings.getValue('scm.graph.pageSize');
       final hashLength = settings.getValue('git.commitShortHashLength');
+      final protection = GitBranchProtection(settings.getValue('git.branchProtection'));
       content = GitGraphPane(
         key: _gitGraph,
+        isProtected: protection.matches,
+        onDeleteBranch: (target) {
+          if (current() && _git == owner) _runCommand('git.graph.deleteBranch', arguments: target);
+        },
         onCheckout: (target) {
           if (current() && _git == owner) {
             _runCommand(target.ref == null ? 'git.graph.checkoutDetached' : 'git.graph.checkout',
@@ -53721,6 +53848,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       );
       content = GitReferenceHost(
         key: _gitRefs,
+        protection: protection,
         repository: owner,
         snapshot: (_gitSnapshot, _gitViewRevision, _gitWrites.contains(owner.root)),
         settings: (

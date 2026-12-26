@@ -182,18 +182,38 @@ fn create_branch(args: &[String]) -> bool {
             && matches!(tip.len(), 40 | 64) && tip.bytes().all(|c| c.is_ascii_hexdigit()))
 }
 
+fn branch(value: &str) -> bool {
+    new_branch_name(value)
+        && !matches!(value, "HEAD" | "@")
+        && !value.contains("..")
+        && !value.contains([' ', '~', '^', ':', '?', '*', '[', '\\'])
+        && value
+            .split('/')
+            .all(|part| !part.is_empty() && !part.starts_with('.') && !part.ends_with(".lock"))
+}
+
+// Exactly one local ref at a time. Never accept -M, -r, a refspec, or an
+// argument that Git might interpret as a revision or another option.
+fn manage_branch(args: &[String]) -> bool {
+    match args {
+        [op, mode, end, old, new] => {
+            op == "branch"
+                && mode == "-m"
+                && end == "--"
+                && branch(old)
+                && branch(new)
+                && new != old
+        }
+        [op, mode, end, name] => {
+            op == "branch" && matches!(mode.as_str(), "-d" | "-D") && end == "--" && branch(name)
+        }
+        _ => false,
+    }
+}
+
 // A checkout must be a branch switch, a new tracking branch or an
 // immutable detached commit. Never accept file restoration or force.
 fn switch_revision(args: &[String]) -> bool {
-    fn branch(value: &str) -> bool {
-        new_branch_name(value)
-            && !matches!(value, "HEAD" | "@")
-            && !value.contains("..")
-            && !value.contains([' ', '~', '^', ':', '?', '*', '[', '\\'])
-            && value
-                .split('/')
-                .all(|part| !part.is_empty() && !part.starts_with('.') && !part.ends_with(".lock"))
-    }
     let [op, quiet, ignore, tail @ .., end] = args else {
         return false;
     };
@@ -276,6 +296,7 @@ pub fn execute_with_editor(
             false
         }
         "worktree" if args.as_slice() == ["worktree", "list", "--porcelain", "-z"] => false,
+        "branch" if manage_branch(args) => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -323,7 +344,7 @@ pub fn execute_with_editor(
     );
     let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
-    if name == "checkout" {
+    if matches!(name.as_str(), "checkout" | "branch") {
         // If the selected repository disappears, discovery must not walk
         // up to a parent repository and switch its HEAD instead. A linked
         // worktree has a regular gitfile at the same location.
@@ -383,7 +404,7 @@ pub fn execute_with_editor(
         command.creation_flags(0x08000000);
     }
     let write_scm = matches!(name.as_str(), "add" | "reset" | "commit" | "apply");
-    if write_scm || name == "update-ref" {
+    if write_scm || matches!(name.as_str(), "update-ref" | "branch") {
         command.env("LC_ALL", "C").env("LANGUAGE", "C");
         if name != "commit" && args.iter().any(|a| a == "--") {
             command.env("GIT_LITERAL_PATHSPECS", "1");
@@ -546,6 +567,40 @@ pub fn execute_with_editor(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_branch_writes_are_single_and_bound_to_the_worktree() {
+        let tmp = tempfile::tempdir().unwrap();
+        let check = |args: &[&str]| {
+            let request = Invocation {
+                executable: tmp.path().join("unused.exe"),
+                root: tmp.path().into(),
+                args: args.iter().copied().map(String::from).collect(),
+                timeout_ms: 1000,
+            };
+            execute(request, &AtomicBool::new(false)).err()
+        };
+        for args in [
+            &["branch", "-m", "--", "old", "新/😀"][..],
+            &["branch", "-d", "--", "feature"],
+            &["branch", "-D", "--", "topic/x"],
+        ] {
+            assert_eq!(check(args), Some(Failure::WriteChanged));
+        }
+        for args in [
+            &["branch", "-M", "--", "old", "main"][..],
+            &["branch", "-m", "--", "new"],
+            &["branch", "-m", "--", "main", "main"],
+            &["branch", "-d", "-r", "origin/feature"],
+            &["branch", "-D", "--", "a", "b"],
+            &["branch", "-d", "--", "HEAD"],
+            &["branch", "-d", "--", "@{-1}"],
+            &["branch", "-D", "--", "-r"],
+            &["branch", "-D", "--", "main:feature"],
+        ] {
+            assert_eq!(check(args), Some(Failure::Invalid));
+        }
+    }
 
     #[test]
     fn checkout_requires_a_marker_at_the_selected_root() {
