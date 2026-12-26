@@ -135,11 +135,13 @@ class GitBranchNameDialog extends StatefulWidget {
       required this.start,
       this.currentName,
       this.protected = false,
+      this.worktree = false,
       required this.repository});
   final GitBranchNames names;
   final String start;
   final String? currentName;
   final bool protected;
+  final bool worktree;
   final GitCli repository;
   @override
   State<GitBranchNameDialog> createState() => _GitBranchNameDialogState();
@@ -217,7 +219,11 @@ class _GitBranchNameDialogState extends State<GitBranchNameDialog> {
             : names.conflict(name));
     return AlertDialog(
         scrollable: true,
-        title: Text(rename ? '重命名当前分支' : '创建并切换分支'),
+        title: Text(rename
+            ? '重命名当前分支'
+            : widget.worktree
+                ? '为工作树创建新分支'
+                : '创建并切换分支'),
         content: SizedBox(
             width: 490,
             child: Column(
@@ -265,7 +271,11 @@ class _GitBranchNameDialogState extends State<GitBranchNameDialog> {
           FilledButton(
               key: const ValueKey('git-branch-create'),
               onPressed: _busy ? null : _accept,
-              child: Text(rename ? '重命名分支' : '创建分支')),
+              child: Text(rename
+                  ? '重命名分支'
+                  : widget.worktree
+                      ? '下一步'
+                      : '创建分支')),
         ]);
   }
 }

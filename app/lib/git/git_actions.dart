@@ -14,7 +14,8 @@ class GitActions {
   GitActions(this.status, this.setting, GitOutput output)
       : operations = {
           for (final op in output.running)
-            if (output.rootFor(op.repository) == status.root) op.command
+            if (output.rootFor(op.repository) == status.root &&
+                (op.command != 'worktree' || op.createsWorktree)) op.command
         };
 
   final GitStatusSnapshot status;
@@ -26,7 +27,8 @@ class GitActions {
       operations.any(const {'sync', 'push', 'pull', 'publish'}.contains);
   bool get checkingOut => operations.contains('checkout');
   bool get busy => committing || syncing || checkingOut ||
-      operations.contains('update-ref') || operations.contains('stash');
+      operations.contains('update-ref') || operations.contains('stash') ||
+      operations.contains('worktree');
   bool get continuing => status.tracking.merging || status.tracking.rebasing;
   bool get _newFiles =>
       status.untracked && setting('git.untrackedChanges') != 'hidden';

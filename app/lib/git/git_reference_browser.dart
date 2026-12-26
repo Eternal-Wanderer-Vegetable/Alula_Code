@@ -28,6 +28,7 @@ Future<GitRefChoice?> pickGitReference(
     {bool compare = false,
     bool detached = false,
     VoidCallback? onHead,
+    bool worktree = false,
     GitBranchProtection? protection}) async {
   final kinds = compare || onHead != null
       ? GitRefKind.values
@@ -36,7 +37,7 @@ Future<GitRefChoice?> pickGitReference(
   GitRefChoice? choice;
   if (onHead != null && catalog.head != null) {
     items.add(QuickItem(
-        label: 'HEAD',
+        label: worktree ? '创建新分支…' : 'HEAD',
         description: catalog.branch ?? catalog.head,
         onRun: () async => onHead()));
   }
@@ -63,7 +64,7 @@ Future<GitRefChoice?> pickGitReference(
   await QuickInput.show(context,
       items: items,
       emptyMessage: '没有可选的引用',
-      hint: onHead != null
+      hint: worktree ? '选择用于创建工作树的分支或标签' : onHead != null
           ? '选择创建分支的起点'
           : compare
               ? '选择要比较的引用'

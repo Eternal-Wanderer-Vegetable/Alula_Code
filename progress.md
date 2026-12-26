@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 从新分支或已有引用创建 Git 工作树（#669）
+
+- #668 的 [PR #775](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/775) 在 af61ffd3 的 19 项检查通过，已合入 e8712f90 并关闭对应 issue。
+- 命令和仓库入口可从已有本地分支、远端引用、标签或从当前 HEAD 创建新分支。写入前验证目录、占用和起点，写后核对登记路径、分支及提交。真实仓库检查源工作树的编辑内容与索引保持独立。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-12-worktree.md)。
+
 ### P09 / feat-031 · 确认删除指定储藏或清空储藏列表（#668）
 
 - #667 的 [PR #774](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/774) 在 61faeb44 的 19 项检查通过，已合入 1dac6074 并关闭对应 issue。

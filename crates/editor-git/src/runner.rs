@@ -363,6 +363,65 @@ fn stash_drop_stamp(
     ))
 }
 
+// Worktree creation never infers a branch from a user-controlled directory
+// name. Only an existing local branch, a pinned detached commit, or a new
+// branch from the verified HEAD is accepted. No force or reset options.
+fn worktree_source(args: &[String], expected: Option<&str>) -> Option<String> {
+    let [verb, action, rest @ ..] = args else {
+        return None;
+    };
+    if verb != "worktree" || action != "add" {
+        return None;
+    }
+    let tip = expected?;
+    if !matches!(tip.len(), 40 | 64) || !tip.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let (path, source) = match rest {
+        [end, path, name] if end == "--" && branch(name) => (path, format!("refs/heads/{name}")),
+        [flag, end, path, oid] if flag == "--detach" && end == "--" && oid == tip => {
+            (path, oid.clone())
+        }
+        [flag, name, end, path, oid]
+            if flag == "-b" && branch(name) && end == "--" && oid == tip =>
+        {
+            (path, "HEAD".to_owned())
+        }
+        _ => return None,
+    };
+    if path.len() > 32768 || path.chars().any(char::is_control) {
+        return None;
+    }
+    let path = std::path::Path::new(path);
+    if !path.is_absolute()
+        || path.file_name().is_none()
+        || path.components().any(|part| {
+            part == std::path::Component::ParentDir || part.as_os_str().eq_ignore_ascii_case(".git")
+        })
+    {
+        return None;
+    }
+    Some(source)
+}
+
+// Git may create a branch before it discovers that checkout cannot proceed.
+// Check the destination again on the worker thread, without deleting anything.
+fn check_worktree_destination(args: &[String]) -> Result<(), Failure> {
+    let path = std::path::Path::new(&args[args.len() - 2]);
+    match path.symlink_metadata() {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Ok(m)
+            if m.is_dir()
+                && path
+                    .read_dir()
+                    .is_ok_and(|mut entries| entries.next().is_none()) =>
+        {
+            Ok(())
+        }
+        _ => Err(Failure::WriteChanged),
+    }
+}
+
 // A checkout must be a branch switch, a new tracking branch or an
 // immutable detached commit. Never accept file restoration or force.
 fn switch_revision(args: &[String]) -> bool {
@@ -426,6 +485,7 @@ pub fn execute_with_editor(
     let tag_write = local_tag_write(args);
     let restore = restore_stash(args, expected);
     let deletion = stash_deletion(args, expected);
+    let worktree = worktree_source(args, expected);
     let write = match name.as_str() {
         "ls-files" if untracked.is_some() || matches!(discard, Some(Discard::Inspect(_))) => false,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
@@ -451,6 +511,7 @@ pub fn execute_with_editor(
             false
         }
         "worktree" if args.as_slice() == ["worktree", "list", "--porcelain", "-z"] => false,
+        "worktree" if worktree.is_some() => true,
         "check-ref-format"
             if matches!(args.as_slice(), [op, tag] if op == "check-ref-format" &&
                 tag.strip_prefix("refs/tags/").is_some_and(branch)) =>
@@ -507,7 +568,7 @@ pub fn execute_with_editor(
     );
     let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
-    if tag_write || matches!(name.as_str(), "checkout" | "branch" | "stash") {
+    if tag_write || worktree.is_some() || matches!(name.as_str(), "checkout" | "branch" | "stash") {
         // If the selected repository disappears, discovery must not walk
         // up to a parent repository and switch its HEAD instead. A linked
         // worktree has a regular gitfile at the same location.
@@ -587,7 +648,9 @@ pub fn execute_with_editor(
     }
     let stamp = if let Some(action) = deletion {
         Some(stash_drop_stamp(&request, action, cancelled)?)
-    } else if let Some((_, selector)) = restore {
+    } else if let Some(reference) =
+        worktree.or_else(|| restore.map(|(_, selector)| format!("refs/{selector}")))
+    {
         let check = execute(
             Invocation {
                 executable: request.executable.clone(),
@@ -596,7 +659,7 @@ pub fn execute_with_editor(
                     "rev-parse".into(),
                     "--verify".into(),
                     "--quiet".into(),
-                    format!("refs/{selector}"),
+                    reference,
                 ],
                 timeout_ms: request.timeout_ms.min(5000),
             },
@@ -624,6 +687,9 @@ pub fn execute_with_editor(
     }
     if expected.is_some() && expected != stamp.as_deref() {
         return Err(Failure::WriteChanged);
+    }
+    if name == "worktree" && write {
+        check_worktree_destination(args)?;
     }
     if matches!(name.as_str(), "add" | "reset") {
         // Both halves of a rename must still denote individual files.
@@ -943,6 +1009,55 @@ mod tests {
                 format!("\n{id}").repeat(STASH_DROP_LIMIT + 1)
             ))
         ));
+    }
+
+    #[test]
+    fn worktree_creation_needs_an_absolute_destination_and_explicit_guarded_start() {
+        let tmp = tempfile::tempdir().unwrap();
+        let folder = tmp.path().join("树 1");
+        let path = folder.to_str().unwrap();
+        let id = "a".repeat(40);
+        let args = |v: &[&str]| v.iter().copied().map(String::from).collect::<Vec<_>>();
+        let source = |v: &[&str]| worktree_source(&args(v), Some(&id));
+        let local = ["worktree", "add", "--", path, "topic"];
+        assert_eq!(source(&local).as_deref(), Some("refs/heads/topic"));
+        assert!(worktree_source(&args(&local), None).is_none());
+        assert_eq!(
+            source(&["worktree", "add", "-b", "feature/x", "--", path, &id]).as_deref(),
+            Some("HEAD")
+        );
+        assert_eq!(
+            source(&["worktree", "add", "--detach", "--", path, &id]).as_ref(),
+            Some(&id)
+        );
+        for invalid in [
+            &["worktree", "add", "--", "relative", "topic"][..],
+            &["worktree", "add", "--", path, "-x"],
+            &["worktree", "add", "--", path, "HEAD"],
+            &["worktree", "add", "--force", "--", path, "topic"],
+            &["worktree", "add", "-B", "topic", "--", path, &id],
+            &["worktree", "add", "--detach", "--", path, "HEAD"],
+            &[
+                "worktree",
+                "add",
+                "-b",
+                "topic",
+                "--",
+                path,
+                &"b".repeat(40),
+            ],
+            &["worktree", "remove", "--", path],
+        ] {
+            assert!(source(invalid).is_none());
+        }
+        check_worktree_destination(&args(&local)).unwrap();
+        std::fs::create_dir(&folder).unwrap();
+        check_worktree_destination(&args(&local)).unwrap();
+        std::fs::write(folder.join(".keep"), "keep").unwrap();
+        assert_eq!(
+            check_worktree_destination(&args(&local)),
+            Err(Failure::WriteChanged)
+        );
     }
 
     #[test]
