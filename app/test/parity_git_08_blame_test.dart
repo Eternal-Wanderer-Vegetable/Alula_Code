@@ -323,6 +323,8 @@ void main() {
       'security.workspace.trust.enabled': false,
       'git.untrackedChanges': 'separate',
       'git.autorefresh': false,
+      // Exercise first/last subscription with no automatic consumers.
+      'git.blame.statusBarItem.enabled': false,
       'git.closeDiffOnOperation': true,
     }));
     late CommandService commands;

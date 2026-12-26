@@ -1,0 +1,35 @@
+{
+  "defaults": [
+    true,
+    false,
+    false
+  ],
+  "text": "$(git-commit) Alice (<relative>)",
+  "open": {
+    "title": "Open Commit",
+    "command": "git.viewCommit",
+    "arguments": [
+      {
+        "scheme": "file",
+        "fsPath": "/repo/中文 😀.txt"
+      },
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      {
+        "scheme": "file",
+        "fsPath": "/repo/中文 😀.txt"
+      }
+    ]
+  },
+  "hover": "$(account) [**Alice**](mailto:alice@example.invalid), $(history) <relative> (2026年1月2日 11:04)\n\nbase\n\n\n\nbody\n\n---\n\n<span>1 file changed</span>,&nbsp;<span style=\"color:var(--vscode-scmGraph-historyItemHoverAdditionsForeground);\">2 insertions(+)</span>\n\n---\n\n[$(git-commit) aaaaaaa](command:git.viewCommit?%5B%7B%22scheme%22%3A%22file%22%2C%22fsPath%22%3A%22%2Frepo%2F%E4%B8%AD%E6%96%87%20%F0%9F%98%80.txt%22%7D%2C%22aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%22%2C%7B%22scheme%22%3A%22file%22%2C%22fsPath%22%3A%22%2Frepo%2F%E4%B8%AD%E6%96%87%20%F0%9F%98%80.txt%22%7D%5D \"Open Commit\")&nbsp;[$(copy)](command:git.copyContentToClipboard?%5B%22aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%22%5D \"Copy Commit Hash\")&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;[$(gear)](command:workbench.action.openSettings?%5B%22git.blame%22%5D \"Open Settings\")",
+  "lineHover": [
+    "end only",
+    "no uncommitted",
+    "cancelled read ignored"
+  ],
+  "custom": "$(git-commit) aaaaaaa base",
+  "working": [
+    "$(git-commit) Not Committed Yet",
+    null
+  ],
+  "emptyVisible": false
+}

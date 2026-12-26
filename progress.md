@@ -3,7 +3,12 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-23 更新）
+## Current State（当前状态，2026-12-26 更新）
+
+### P09 / feat-031 · 状态栏与行尾的 Blame 提交详情（#657）
+
+- #656 的 [PR #756](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/756) 在 98e1b664 的 19 项检查通过，已合入 fb5bac18 并关闭对应 issue。
+- 状态栏跟随主选区。状态栏和行尾共用提交详情，支持复制完整哈希、定位提交文件和取消过期请求。8 项 Blame 测试通过，Windows Release 核对暂存、未提交、空行及早于 HEAD 的提交，关闭后索引和磁盘哈希不变。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-08-hover.md)。
 
 ### P09 / feat-031 · 在活动行显示 Blame 标注（#656）
 

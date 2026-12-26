@@ -58,6 +58,7 @@ enum StatusBarEntry {
   notification,
   gitBranch,
   gitSync,
+  gitBlame,
   problems,
   lockedScrolling,
   indentation,
@@ -140,6 +141,7 @@ class StatusBarKeyboardFocus {
       if (notificationAtStart) StatusBarEntry.notification,
       StatusBarEntry.gitBranch,
       StatusBarEntry.gitSync,
+      StatusBarEntry.gitBlame,
       StatusBarEntry.problems,
       StatusBarEntry.lockedScrolling,
       StatusBarEntry.indentation,
@@ -182,6 +184,7 @@ class AlulaStatusBar extends StatelessWidget {
     required this.problems,
     this.onToggleProblems,
     this.gitStatus,
+    this.gitBlame,
     required this.tabCount,
     required this.abiVersion,
     this.resourcePressure,
@@ -251,6 +254,7 @@ class AlulaStatusBar extends StatelessWidget {
   final VoidCallback? onToggleOvertype;
 
   final Widget? gitStatus;
+  final Widget? gitBlame;
   final Widget? notificationButton;
   final bool notificationAtStart;
   final StatusBarKeyboardFocus? keyboardFocus;
@@ -322,6 +326,7 @@ class AlulaStatusBar extends StatelessWidget {
                     style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
                   ),
                 ),
+                if (gitBlame != null) Flexible(flex: 6, child: gitBlame!),
                 if (onToggleProblems case final toggleProblems?) ...[
                   const SizedBox(width: 8),
                   Semantics(
