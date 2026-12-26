@@ -58,7 +58,7 @@ class _SyntaxTextEditingController extends TextEditingController {
     InlineSpan span,
     double? tabLetterSpacing,
   })? inlineGap;
-  Map<int, ({int end, TextStyle style})> codeLensBreaks = const {};
+  Map<int, ({int end, InlineSpan span})> codeLensBreaks = const {};
   Map<int, EditorInlayGlyph> inlayGlyphs = const {};
   InlineSpan Function(EditorInlayGlyph, String, TextStyle, BuildContext)? buildInlayGlyph;
 
@@ -158,9 +158,10 @@ class _SyntaxTextEditingController extends TextEditingController {
     final foldedRanges = _visibleFoldedRanges();
     final configuredGap = includeInlineGap ? inlineGap : null;
     final gap = configuredGap?.layout.text == text ? configuredGap : null;
-    final lensBreaks = text == _windowText && (!value.composing.isValid || value.composing.isCollapsed)
+    final lensBreaks = includeInlineGap && text == _windowText &&
+            (!value.composing.isValid || value.composing.isCollapsed)
         ? codeLensBreaks
-        : const <int, ({int end, TextStyle style})>{};
+        : const <int, ({int end, InlineSpan span})>{};
     final inlays = text == _windowText && (!value.composing.isValid || value.composing.isCollapsed)
         ? inlayGlyphs
         : const <int, EditorInlayGlyph>{};
@@ -258,7 +259,7 @@ class _SyntaxTextEditingController extends TextEditingController {
         continue;
       }
       if (lensBreaks[start] case final lensBreak?) {
-        spans.add(TextSpan(text: text.substring(start, end), style: lensBreak.style));
+        spans.add(lensBreak.span);
         continue;
       }
       final tokenStyle = token?.style;
@@ -783,6 +784,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => scroll.dispose());
   }
+
+  /// Reveal a document range after layout without modifying the selection.
+  void revealRange(EditorRangeDecoration range) => _revealSymbolPreview(range);
 
   void _revealSymbolPreview(EditorRangeDecoration range) {
     final position = editorPrimaryScrollPosition(widget.scrollController);
@@ -3841,7 +3845,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                     _scheduleCaretOverlayAnchorReveal();
                     _scheduleCaretOverlayUpdate();
                   }
-                  final lensBreaks = <int, ({int end, TextStyle style})>{};
+                  final lensBreaks = <int, ({int end, InlineSpan span})>{};
                   if (lensRows.isNotEmpty) {
                     final style = _measureInlineSeparatorStyle(
                         textStyle, textScaler, textDirection, lensHeight);
@@ -3851,11 +3855,33 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                       final start = end >= 2 && editingValue.text.codeUnitAt(end - 2) == 13
                           ? end - 2
                           : end - 1;
-                      if (style == null ||
-                          gap != null && gap.spanOffset < end && gap.lineBreak + 1 >= start) {
+                      if (gap != null && gap.spanOffset < end && gap.lineBreak + 1 >= start) {
                         return true;
                       }
-                      lensBreaks[start] = (end: end, style: style);
+                      final text = editingValue.text;
+                      // A styled newline only contributes descent on an empty
+                      // row. After text the engine ignores its height. Reuse
+                      // the inline overlay's full-width LF placeholder there.
+                      // Leave the CR intact so every UTF-16 position survives.
+                      if (start > 0 && text.codeUnitAt(start - 1) != 10 &&
+                          text.codeUnitAt(end - 1) == 10) {
+                        lensBreaks[end - 1] = (
+                          end: end,
+                          span: _EditorInlineGapSpan(
+                            size: Size(
+                              math.max(1, contentWidth - padding.horizontal),
+                              lensHeight,
+                            ),
+                            scale: textScaler.scale(fontSize) / fontSize,
+                          ),
+                        );
+                      } else {
+                        if (style == null) return true;
+                        lensBreaks[start] = (
+                          end: end,
+                          span: TextSpan(text: text.substring(start, end), style: style),
+                        );
+                      }
                       return false;
                     });
                   }
@@ -4025,7 +4051,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                       if (rangeDecorations.any(
                         (decoration) =>
                             decoration.borderColor != null ||
-                            decoration.underlineColor != null,
+                            decoration.underlineColor != null ||
+                            decoration.afterText != null,
                       ))
                         Positioned.fill(
                           child: IgnorePointer(
@@ -4237,6 +4264,23 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           ],
                         ),
                       ),
+                      if (rangeDecorations.any(
+                          (decoration) => decoration.overviewRulerColor != null))
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: 6,
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              painter: EditorOverviewRulerPainter(
+                                decorations: rangeDecorations,
+                                documentVersion: window.version,
+                                totalUtf16Length: window.totalUtf16Length,
+                              ),
+                            ),
+                          ),
+                        ),
                       if (lensRows.isNotEmpty)
                         Positioned.fill(
                           child: AnimatedBuilder(

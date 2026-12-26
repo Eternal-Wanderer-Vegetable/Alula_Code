@@ -160,6 +160,10 @@ class EditorRangeDecoration {
     this.backgroundColor,
     this.borderColor,
     this.underlineColor,
+    this.wholeLine = false,
+    this.afterText,
+    this.afterTextColor,
+    this.overviewRulerColor,
     this.borderWidth = 1,
     this.borderRadius = 0,
     this.underlineWidth = 1,
@@ -178,6 +182,14 @@ class EditorRangeDecoration {
   final Color? backgroundColor;
   final Color? borderColor;
   final Color? underlineColor;
+
+  /// Extend the background and border across the editor, including soft wraps.
+  final bool wholeLine;
+
+  /// Paint-only suffix at the range end. It never enters the editable span.
+  final String? afterText;
+  final Color? afterTextColor;
+  final Color? overviewRulerColor;
   final double borderWidth;
   final double borderRadius;
   final double underlineWidth;
@@ -290,8 +302,79 @@ class EditorRangeDecorationPainter extends CustomPainter {
       if (paintBackgrounds && decoration.backgroundColor == null) continue;
       if (!paintBackgrounds &&
           decoration.borderColor == null &&
-          decoration.underlineColor == null) {
+          decoration.underlineColor == null &&
+          decoration.afterText == null) {
         continue;
+      }
+      final suffix = decoration.afterText;
+      final showSuffix = !paintBackgrounds &&
+          suffix != null &&
+          suffix.isNotEmpty &&
+          decoration.endUtf16 <= windowStartUtf16 + text.length;
+      if (decoration.wholeLine || showSuffix) {
+        // A half-open range may include the final CRLF. Neither the border
+        // nor the suffix belongs on the following line in that case.
+        final start = resolved.range.start;
+        var end = resolved.range.end;
+        if (end > start && text.codeUnitAt(end - 1) == 10) end--;
+        if (end > start && text.codeUnitAt(end - 1) == 13) end--;
+        final height = painter.preferredLineHeight;
+        final prototype = Rect.fromLTWH(0, 0, 1, height);
+        final last = painter.getOffsetForCaret(
+              TextPosition(offset: end, affinity: TextAffinity.upstream),
+              prototype,
+            ) +
+            origin;
+        if (decoration.wholeLine) {
+          final first = painter.getOffsetForCaret(
+            TextPosition(offset: start),
+            prototype,
+          );
+          final rect = Rect.fromLTRB(
+            0, origin.dy + first.dy, size.width, last.dy + height,
+          );
+          // Draw once per range, even if the glyph boxes split into bidi runs.
+          if (paintBackgrounds) {
+            canvas.drawRect(rect, Paint()..color = decoration.backgroundColor!);
+            continue;
+          }
+          if (decoration.borderColor case final color?) {
+            final border = rect.deflate(decoration.borderWidth / 2);
+            if (!border.isEmpty) {
+              canvas.drawRRect(
+                RRect.fromRectAndRadius(
+                  border,
+                  Radius.circular(decoration.borderRadius),
+                ),
+                Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = decoration.borderWidth
+                  ..color = color,
+              );
+            }
+          }
+        }
+        if (showSuffix &&
+            last.dy + height > 0 &&
+            last.dy < size.height &&
+            last.dx < size.width) {
+          final label = TextPainter(
+            text: TextSpan(
+              text: suffix,
+              style: style.copyWith(color: decoration.afterTextColor),
+            ),
+            textDirection: textDirection,
+            textScaler: textScaler,
+            maxLines: 1,
+            ellipsis: '…',
+          )..layout(maxWidth: size.width - last.dx);
+          label.paint(canvas, last);
+          label.dispose();
+        }
+        if (decoration.underlineColor == null &&
+            (decoration.wholeLine || decoration.borderColor == null)) {
+          continue;
+        }
       }
       final boxes = painter.getBoxesForSelection(resolved.range);
       final backgroundColor = decoration.backgroundColor;
@@ -325,7 +408,7 @@ class EditorRangeDecorationPainter extends CustomPainter {
           continue;
         }
         final borderColor = decoration.borderColor;
-        if (borderColor != null) {
+        if (borderColor != null && !decoration.wholeLine) {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               rect,
@@ -369,6 +452,53 @@ class EditorRangeDecorationPainter extends CustomPainter {
       oldDelegate.scrollController != scrollController ||
       oldDelegate.paintBackgrounds != paintBackgrounds ||
       oldDelegate.fillBackgroundLines != fillBackgroundLines;
+}
+
+/// A fixed viewport lane for document-wide markers. Use absolute offsets so
+/// the marks remain visible even outside the bounded text input window.
+class EditorOverviewRulerPainter extends CustomPainter {
+  EditorOverviewRulerPainter({
+    required this.decorations,
+    required this.documentVersion,
+    required this.totalUtf16Length,
+  });
+
+  final List<EditorRangeDecoration> decorations;
+  final int documentVersion;
+  final int totalUtf16Length;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || totalUtf16Length <= 0) return;
+    final scale = size.height / totalUtf16Length;
+    final minHeight = size.height.clamp(0.0, 3.0).toDouble();
+    final paint = Paint();
+    for (final decoration in decorations) {
+      final color = decoration.overviewRulerColor;
+      if (color == null ||
+          decoration.documentVersion != documentVersion ||
+          decoration.endUtf16 > totalUtf16Length ||
+          decoration.startUtf16 == decoration.endUtf16) {
+        continue;
+      }
+      final top = (decoration.startUtf16 * scale)
+          .clamp(0.0, size.height - minHeight)
+          .toDouble();
+      final bottom = (decoration.endUtf16 * scale)
+          .clamp(top + minHeight, size.height)
+          .toDouble();
+      canvas.drawRect(
+        Rect.fromLTRB(0, top, size.width, bottom),
+        paint..color = color,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant EditorOverviewRulerPainter oldDelegate) =>
+      oldDelegate.decorations != decorations ||
+      oldDelegate.documentVersion != documentVersion ||
+      oldDelegate.totalUtf16Length != totalUtf16Length;
 }
 
 double editorGutterWidth({

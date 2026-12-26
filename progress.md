@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 识别文本冲突标记并在冲突之间导航（#673）
+
+- #672 的 [PR #779](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/779) 在 8a110404 的 19 项检查通过，已合入 da2835b0 并关闭对应 issue。
+- 普通文本与 Git 未合并文件按正文解析标准和 diff3 冲突，接入上下导航、CodeLens、整行装饰与概览。自定义 F9、显示开关、切换和编辑后重算已测，导航保留 dirty、文件字节与索引。采纳、比较分属 #674 和 #675。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-15-markers.md)。
+
 ### P09 / feat-031 · 移除指定工作树并保护未提交修改（#672）
 
 - #671 的 [PR #778](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/778) 在 a23ff7e7 的 19 项检查通过，已合入 46eb58a8 并关闭对应 issue。
