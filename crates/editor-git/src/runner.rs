@@ -211,6 +211,41 @@ fn manage_branch(args: &[String]) -> bool {
     }
 }
 
+// Bind creation to an immutable target. The only allowed removal is a
+// compare-and-delete of one tag object (not its peeled commit).
+fn local_tag_write(args: &[String]) -> bool {
+    let oid = |value: &str| {
+        matches!(value.len(), 40 | 64)
+            && value.bytes().all(|b| b.is_ascii_hexdigit())
+            && value.bytes().any(|b| b != b'0')
+    };
+    match args {
+        [op, mode, end, name, target] if op == "tag" => {
+            mode == "--no-sign" && end == "--" && branch(name) && oid(target)
+        }
+        [op, mode, annotate, flag, message, end, name, target] => {
+            op == "tag"
+                && mode == "--no-sign"
+                && annotate == "-a"
+                && flag == "-m"
+                && !message.is_empty()
+                && message.len() <= 8192
+                && !message.contains('\0')
+                && end == "--"
+                && branch(name)
+                && oid(target)
+        }
+        [op, mode, delete, tag, old] => {
+            op == "update-ref"
+                && mode == "--no-deref"
+                && delete == "-d"
+                && tag.strip_prefix("refs/tags/").is_some_and(branch)
+                && oid(old)
+        }
+        _ => false,
+    }
+}
+
 // A checkout must be a branch switch, a new tracking branch or an
 // immutable detached commit. Never accept file restoration or force.
 fn switch_revision(args: &[String]) -> bool {
@@ -271,6 +306,7 @@ pub fn execute_with_editor(
     // explicitly declare their policy here before they can be dispatched.
     let untracked = crate::write_guard::untracked_path(args);
     let discard = Discard::parse(args);
+    let tag_write = local_tag_write(args);
     let write = match name.as_str() {
         "ls-files" if untracked.is_some() || matches!(discard, Some(Discard::Inspect(_))) => false,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
@@ -296,6 +332,13 @@ pub fn execute_with_editor(
             false
         }
         "worktree" if args.as_slice() == ["worktree", "list", "--porcelain", "-z"] => false,
+        "check-ref-format"
+            if matches!(args.as_slice(), [op, tag] if op == "check-ref-format" &&
+                tag.strip_prefix("refs/tags/").is_some_and(branch)) =>
+        {
+            false
+        }
+        "tag" | "update-ref" if tag_write => true,
         "branch" if manage_branch(args) => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
@@ -344,7 +387,7 @@ pub fn execute_with_editor(
     );
     let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
-    if matches!(name.as_str(), "checkout" | "branch") {
+    if tag_write || matches!(name.as_str(), "checkout" | "branch") {
         // If the selected repository disappears, discovery must not walk
         // up to a parent repository and switch its HEAD instead. A linked
         // worktree has a regular gitfile at the same location.
@@ -567,6 +610,78 @@ pub fn execute_with_editor(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tags_require_one_literal_name_and_an_immutable_object() {
+        let id = "a".repeat(40);
+        let check = |args: &[&str]| {
+            local_tag_write(&args.iter().copied().map(String::from).collect::<Vec<_>>())
+        };
+        assert!(check(&["tag", "--no-sign", "--", "release/中文", &id]));
+        assert!(check(&[
+            "tag",
+            "--no-sign",
+            "-a",
+            "-m",
+            "发布 👩‍💻\r\n",
+            "--",
+            "release/v2",
+            &"a".repeat(64)
+        ]));
+        assert!(check(&[
+            "update-ref",
+            "--no-deref",
+            "-d",
+            "refs/tags/v2",
+            &id
+        ]));
+        for name in ["", "-f", "@{-1}", "x/../y", "x/.lock", "a:b", "bad\nname"] {
+            assert!(!check(&["tag", "--no-sign", "--", name, &id]));
+            assert!(!check(&[
+                "update-ref",
+                "--no-deref",
+                "-d",
+                &format!("refs/tags/{name}"),
+                &id
+            ]));
+        }
+        for bad in ["HEAD", "abcdef", &"0".repeat(40), &"g".repeat(40)] {
+            assert!(!check(&["tag", "--no-sign", "--", "v1", bad]));
+            assert!(!check(&[
+                "update-ref",
+                "--no-deref",
+                "-d",
+                "refs/tags/v2",
+                bad
+            ]));
+        }
+        for target in ["refs/heads/main", "refs/remotes/origin/v2", "HEAD"] {
+            assert!(!check(&["update-ref", "--no-deref", "-d", target, &id]));
+        }
+        assert!(!check(&["tag", "-f", "--", "existing", &id]));
+        assert!(!check(&["tag", "-d", "v2"]));
+        assert!(!check(&[
+            "tag",
+            "--no-sign",
+            "-a",
+            "-F",
+            "file",
+            "--",
+            "v1",
+            &id
+        ]));
+        assert!(!check(&[
+            "tag",
+            "--no-sign",
+            "-a",
+            "-m",
+            &"x".repeat(8193),
+            "--",
+            "v1",
+            &id
+        ]));
+        assert!(!check(&["update-ref", "-d", "refs/tags/v2", &id]));
+    }
 
     #[test]
     fn local_branch_writes_are_single_and_bound_to_the_worktree() {

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 在指定提交创建和删除本地标签（#664）
+
+- #663 的 [PR #770](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/770) 在 4d6a84bd 的 19 项检查通过，已合入 f4af656e 并关闭对应 issue。
+- 接通当前与历史提交的轻量和附注标签，复制与图标指向提交，删除时按原标签对象校验并限制本地引用。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-09-tags.md)。
+
 ### P09 / feat-031 · 重命名和删除本地分支（#663）
 
 - #662 的 [PR #769](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/769) 在 3c4e13b6 的 19 项检查通过，已合入 6294814c 并关闭对应 issue。
