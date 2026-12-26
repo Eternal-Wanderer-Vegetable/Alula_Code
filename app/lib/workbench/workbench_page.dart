@@ -122,6 +122,7 @@ import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
 import '../git/git_branch_name.dart';
+import '../git/git_worktree_dialog.dart';
 import '../git/git_branch_actions.dart';
 import '../git/git_tag_dialog.dart';
 import '../git/git_stash_dialog.dart';
@@ -2931,6 +2932,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             await _gitRefs.currentState?.execute(action.key, arg);
           }, when: 'gitRepositoryAvailable', showInPalette: false);
     }
+    reg('git.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
+        when: 'gitRepositoryAvailable');
+    reg('git.repositories.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
+        runWithArguments: (root) async {
+          if (root is String) await _createGitWorktree(repository: root);
+        }, showInPalette: false, when: 'gitRepositoryAvailable');
     reg('git.branch', 'Git', '创建分支…', () => _createGitBranch(),
         runWithArguments: (arg) async {
           if (arg case (String root, String id) when root == _git?.root) {
@@ -54196,6 +54203,91 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _createGitWorktree({String? repository}) async {
+    if (repository != null && repository != _git?.root) {
+      if (!_gitSelection.open.contains(repository)) return;
+      await _selectGitRepository(repository);
+      if (!mounted || _disposing || _git?.root != repository) return;
+    }
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || !_gitReady || actions == null) return;
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
+        _checkingOutGit || _creatingGitBranch || !_gitWrites.add(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作，再创建工作树。');
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && identical(_git, git) &&
+        _gitSelection.active == git.root && _currentExplorerSettings.workspaceTrusted;
+    bool current() => selected() && _gitReady;
+    final reader = GitCommitDetails(git);
+    var dispatched = false;
+    try {
+      final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+      final catalog = await reader.referenceCatalog();
+      if (catalog.head == null) throw GitError('请先创建初始提交，再添加工作树。');
+      if (!current() || !mounted) return;
+      var create = false;
+      final source = await pickGitReference(context, catalog, (
+        shortLength: _multiShort(git.root),
+        details: settings.getValue('git.showReferenceDetails') != false,
+        alphabetical: settings.getValue('git.branchSortOrder') == 'alphabetically',
+        checkoutType: null,
+        similarity: _gitSimilarity(git.root),
+      ), worktree: true, onHead: () => create = true);
+      if (!current() || !mounted || source == null && !create) return;
+      if (source != null && catalog.isCurrent(source)) {
+        create = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+          title: const Text('当前分支已检出'),
+          content: Text('分支“${source.name}”正在此仓库中使用。要从 HEAD 创建新分支吗？'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('创建新分支')),
+          ],
+        )) == true;
+        if (!create || !current()) return;
+      }
+      final existing = await git.listWorktrees();
+      if (!current() || !mounted) return;
+      if (!create && source?.kind == GitRefKind.local) {
+        final owner = existing.where((row) => row.branch == source!.name).firstOrNull;
+        if (owner != null) throw GitError('分支“${source!.name}”已在工作树“${owner.path}”中检出。');
+      }
+      final names = GitBranchNames((key) => settings.getValue(key), catalog);
+      String? branch;
+      if (create) {
+        branch = await showDialog<String>(context: context, barrierDismissible: false,
+            builder: (_) => GitBranchNameDialog(repository: git, names: names, worktree: true,
+                start: catalog.branch ?? catalog.head!));
+        if (branch == null || !current()) return;
+      }
+      final linked = await File(p.join(git.root, '.git')).exists();
+      if (!current() || !mounted) return;
+      final parent = p.dirname(git.root);
+      final destination = await showDialog<String>(context: context, builder: (_) => GitWorktreeDialog(
+        initialParent: linked ? parent : p.join(parent, '${p.basename(git.root)}.worktrees'),
+        name: gitWorktreeName(branch ?? source!.name, names.prefix),
+        existing: existing,
+        source: branch == null ? source!.ref.id : '从 HEAD 创建新分支 $branch',
+        pickParent: (initial) => _pickWorkspaceFolderPath(
+            title: '选择工作树父目录', confirm: '选择', initialPath: initial),
+      ));
+      if (destination == null || !current()) return;
+      dispatched = true;
+      final row = await git.createWorktree(destination,
+          (catalog: catalog, source: create ? null : source), branch: branch, current: current);
+      if (selected()) setState(() => _statusDetail = '已创建工作树 ${row.path}');
+    } catch (error) {
+      if (selected()) _gitViewFailure(error is GitError ? error.message : '创建工作树失败，请核对目录和工作树列表。');
+    } finally {
+      reader.close();
+      _gitWrites.remove(git.root);
+      if (dispatched && selected()) await _refreshGit();
+    }
+  }
+
   bool _creatingGitBranch = false;
 
   Future<void> _createGitBranch({bool from = false, String? history, GitBranchStart? start}) async {
@@ -54397,6 +54489,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               switch (action) {
                 case GitRepositoryAction.references:
                   unawaited(_browseGitReferences(path));
+                case GitRepositoryAction.createWorktree:
+                  unawaited(_commands.execute('git.repositories.createWorktree', arguments: path));
                 case GitRepositoryAction.stashView:
                   unawaited(_commands.execute('git.repositories.stashView', arguments: path));
                 case GitRepositoryAction.stash:
@@ -54589,6 +54683,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         key: ValueKey('git-sort-${sort.name}'),
                         value: 'setSortKey.${sort.name}', enabled: !view.tree,
                         checked: view.sort == sort, child: Text(sort.label)),
+                    const PopupMenuDivider(),
+                    PopupMenuItem(value: 'git.createWorktree', enabled: canStash, child: const Text('创建工作树…')),
                     if (size.maxWidth < 240) ...[const PopupMenuDivider(), ...stashItems()],
                   ],
                   onSelected: (action) {

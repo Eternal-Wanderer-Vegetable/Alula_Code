@@ -25,6 +25,7 @@ part 'git_tags.dart';
 part 'git_stash.dart';
 part 'git_stash_read.dart';
 part 'git_checkout.dart';
+part 'git_worktree.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
@@ -270,7 +271,7 @@ class GitCli {
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: const {'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash', 'checkout', 'checkout-index', 'update-ref'}
+            seconds: (verb == 'worktree' && args[1] == 'add') || const {'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash', 'checkout', 'checkout-index', 'update-ref'}
                     .contains(verb)
                 ? 120
                 : 15));

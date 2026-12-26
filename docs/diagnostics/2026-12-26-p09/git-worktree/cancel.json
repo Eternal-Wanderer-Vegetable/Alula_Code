@@ -1,0 +1,48 @@
+{
+  "head": "e769d08e718bff8427280bd4bc1a426e77d61947",
+  "status": [
+    "M  staged.txt",
+    " M working.txt",
+    "?? untracked.txt"
+  ],
+  "index": [
+    "100644 5e4bbfbdbc446a112b29b8c6fdbad6f57d891a6a 0\tstaged.txt",
+    "100644 9a0892b0b707e7778ac91ce3c224ddc34a35c317 0\tworking.txt",
+    "100644 5e215fb72fedb517cd7901f6893e8e876cd0ff7a 0\t中文 😀.txt"
+  ],
+  "sha256": {
+    "中文 😀.txt": "1B04BD658DB4A2FC10C5C385B4235F029D6111D188FD542D285F2CD472BD7D1D",
+    "staged.txt": "9A9F48B62654DD31D6148B308B8CD05B6983084CC8BD639227C16E084767960B",
+    "working.txt": "F08E66803D194B124EFEF40E395610208468A25526B488C069462193BEE75CDB",
+    "untracked.txt": "0903C4C6F98B32AD5D9857B12331C806620F96AB1353F2CBD6739BADC08CE256"
+  },
+  "sentinel": "FBA34D89732F644B8D632360F16C8576F47BC087D8EF9FA9D015137A628B58AD",
+  "worktrees": [
+    "worktree E:/alula-p09-tmp/native669/repo",
+    "HEAD e769d08e718bff8427280bd4bc1a426e77d61947",
+    "branch refs/heads/main",
+    "",
+    "worktree E:/alula-p09-tmp/native669/occupied",
+    "HEAD e769d08e718bff8427280bd4bc1a426e77d61947",
+    "branch refs/heads/occupied",
+    "",
+    "worktree E:/alula-p09-tmp/native669/repo.worktrees/中文 工作树",
+    "HEAD 8302a603f35b41cb88a4c720dc7ba57a8b4ea7c6",
+    "branch refs/heads/feature/desktop",
+    ""
+  ],
+  "targets": [
+    {
+      "index": [
+        "100644 0df92576027efaf96dfe62db0dcecc90979b125e 0\tdesktop-only.txt",
+        "100644 d6b6aa54eb46c8de4136f141e3031fd57db4ec7d 0\tstaged.txt",
+        "100644 9a0892b0b707e7778ac91ce3c224ddc34a35c317 0\tworking.txt",
+        "100644 754ddecde5bd0e177ef1e7e76d7f98771c7ccbbf 0\t中文 😀.txt"
+      ],
+      "target": "E:\\alula-p09-tmp\\native669\\repo.worktrees\\中文 工作树",
+      "indexPath": "E:/alula-p09-tmp/native669/repo/.git/worktrees/中文-工作树/index",
+      "head": "8302a603f35b41cb88a4c720dc7ba57a8b4ea7c6",
+      "branch": "feature/desktop"
+    }
+  ]
+}
