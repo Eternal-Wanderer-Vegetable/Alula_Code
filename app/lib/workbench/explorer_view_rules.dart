@@ -131,6 +131,29 @@ class ExplorerIgnoreFile {
 
   final List<({Glob glob, bool negated, bool directoryOnly})> _rules;
 
+  // Git treats ']' outside a character class literally. package:glob rejects
+  // it, including in a filename such as \[1] produced by git.ignore.
+  static String _escapeIgnoreClosingBrackets(String pattern) {
+    if (!pattern.contains(']')) return pattern;
+    final result = StringBuffer();
+    var inClass = false;
+    var escaped = false;
+    for (final unit in pattern.codeUnits) {
+      if (escaped) {
+        escaped = false;
+      } else if (unit == 0x5c) {
+        escaped = true;
+      } else if (unit == 0x5b) {
+        inClass = true;
+      } else if (unit == 0x5d) {
+        if (!inClass) result.write(r'\');
+        inClass = false;
+      }
+      result.writeCharCode(unit);
+    }
+    return result.toString();
+  }
+
   static ExplorerIgnoreFile? read(String path, {required bool caseSensitive}) {
     final String? source;
     try {
@@ -155,6 +178,7 @@ class ExplorerIgnoreFile {
       } else if (!pattern.contains('/')) {
         pattern = '**/$pattern';
       }
+      pattern = _escapeIgnoreClosingBrackets(pattern);
       // Braces in .gitignore are literals; files.exclude supports alternation.
       pattern = pattern.replaceAllMapped(
         RegExp(r'(?<!\\)[{}]'),

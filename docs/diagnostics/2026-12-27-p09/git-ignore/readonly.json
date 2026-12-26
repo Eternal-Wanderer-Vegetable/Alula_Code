@@ -1,0 +1,74 @@
+{
+  "issue": 682,
+  "plan": {
+    "mode": "ReadOnly",
+    "target": "子 目录/中文[1] 😀.txt",
+    "control": "子 目录/中文1 😀.txt",
+    "pattern": "子 目录/中文\\[1] 😀.txt",
+    "special": null
+  },
+  "changed": [],
+  "state": {
+    "branch": "main",
+    "head": "d617299384c336e9e385c53a804653ee89e5ef84",
+    "index": [
+      "100644 e440d9d3571a465218674aaaeb2dfc5ae663d595 0\t.gitignore",
+      "100644 bac47291c433dacdebd8ffaf74b698995d266291 0\t工作台.txt"
+    ],
+    "status": [
+      "?? \"子 目录/中文1 😀.txt\"",
+      "?? \"子 目录/中文[1] 😀.txt\""
+    ],
+    "ruleFile": {
+      "exists": true,
+      "readOnly": true,
+      "sha256": "2EBB4EDA20B08B584BC82A0AD0191A90A08AECE925DC2EFCBB7BB1DF3136B5BE",
+      "oid": "e440d9d3571a465218674aaaeb2dfc5ae663d595",
+      "size": 37,
+      "bom": true,
+      "crlf": 2,
+      "bareLf": 0,
+      "bareCr": 0,
+      "finalNewline": false,
+      "targetCount": 0,
+      "text": "# 已有规则 🌱\r\ncache/\r\n*.log"
+    },
+    "files": {
+      "子 目录/中文[1] 😀.txt": {
+        "sha256": "E1204BD5CC7615BC30079B6D90AB0ED13C6D880CC7791CF60A80C50E94B8FDE4",
+        "oid": "53f7936789e005083aaa2f3c26d35a8600229e45"
+      },
+      "子 目录/中文1 😀.txt": {
+        "sha256": "4557B83BF6CDB827D428CBA2C905741DA47176047F1F1AFB31A206DE788D3664",
+        "oid": "e5ab3d7e78684325e369dea18bc5ce6c10edf4a2"
+      },
+      "工作台.txt": {
+        "sha256": "AFD81CD0D31B7BB14549A39656B9C17195BE612BCD5D039C1E6ED443D8B81684",
+        "oid": "bac47291c433dacdebd8ffaf74b698995d266291"
+      },
+      "existing.log": {
+        "sha256": "CF55F9BAF9662C18D192C6D2205F636F03CDB3790DD2E51AB49E288F2DB73CF0",
+        "oid": "5f676b9166d989662b42a433f47b93cc2b4828d0"
+      }
+    },
+    "checkIgnore": {
+      "子 目录/中文[1] 😀.txt": {
+        "ignored": false,
+        "exitCode": 1,
+        "verbose": []
+      },
+      "子 目录/中文1 😀.txt": {
+        "ignored": false,
+        "exitCode": 1,
+        "verbose": []
+      },
+      "existing.log": {
+        "ignored": true,
+        "exitCode": 0,
+        "verbose": [
+          ".gitignore:3:*.log\texisting.log"
+        ]
+      }
+    }
+  }
+}

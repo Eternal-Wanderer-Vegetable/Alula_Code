@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 从资源操作追加并刷新忽略规则（#682）
+
+- #681 的 [PR #788](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/788) 在 35d579c2 的 19 项检查通过，已合入 44ab065b 并关闭对应 issue。
+- git.ignore 从 SCM 文件、目录、多选或命令面板追加仓库根规则，保留未保存文本和重复项。验证 Windows 新建、只读、撤销、特殊名称与自动刷新。修复资源树丢弃字面方括号规则的问题，复测结果与搜索及 git check-ignore 一致。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-17-ignore.md)。
+
 ### P09 / feat-031 · 从提交图拣选提交并处理冲突或中止（#681）
 
 - #680 的 [PR #787](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/787) 在 814bedcd 的 19 项检查通过，已合入 7d82e619 并关闭对应 issue。
