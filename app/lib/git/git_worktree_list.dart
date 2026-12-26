@@ -6,6 +6,7 @@ import 'git_cli.dart';
 enum GitWorktreeAction {
   open('openWorktree', '在当前窗口打开工作树'),
   newWindow('openWorktreeInNewWindow', '在新窗口打开工作树'),
+  remove('deleteWorktree', '移除此工作树…'),
   path('worktreeCopyPath', '复制路径'),
   branch('worktreeCopyBranchName', '复制分支名称'),
   hash('worktreeCopyCommitHash', '复制提交哈希');
@@ -69,6 +70,17 @@ class GitWorktreeList extends StatelessWidget {
                       ? () => choose(GitWorktreeAction.newWindow)
                       : null,
                 ),
+                if (i != 0)
+                  IconButton(
+                    key: Key('git-worktree-remove-$path'),
+                    tooltip: row.locked
+                        ? '已锁定的工作树无法移除'
+                        : GitWorktreeAction.remove.title,
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    onPressed: available && !row.locked
+                        ? () => choose(GitWorktreeAction.remove)
+                        : null,
+                  ),
                 PopupMenuButton<GitWorktreeAction>(
                   key: Key('git-worktree-copy-$path'),
                   tooltip: '复制工作树信息',

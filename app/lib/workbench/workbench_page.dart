@@ -125,6 +125,7 @@ import '../git/git_branch_name.dart';
 import '../git/git_worktree_dialog.dart';
 import '../git/git_worktree_list.dart';
 import '../git/git_worktree_migration_dialog.dart';
+import '../git/git_worktree_removal_dialog.dart';
 import '../git/git_branch_actions.dart';
 import '../git/git_tag_dialog.dart';
 import '../git/git_stash_dialog.dart';
@@ -2934,6 +2935,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             await _gitRefs.currentState?.execute(action.key, arg);
           }, when: 'gitRepositoryAvailable', showInPalette: false);
     }
+    reg('git.deleteWorktree', 'Git', '移除工作树…', () => _deleteGitWorktree(),
+        when: 'gitRepositoryAvailable');
+    reg('git.deleteWorktree2', 'Git', '移除此工作树…', () => _deleteGitWorktree(provider: true),
+        runWithArguments: (root) async {
+          if (root == null || root is String) {
+            await _deleteGitWorktree(repository: root as String?, provider: true);
+          }
+        }, showInPalette: false, when: 'gitRepositoryAvailable');
     reg('git.migrateWorktreeChanges', 'Git', '从工作树迁移本地修改…',
         _migrateGitWorktreeChanges, when: 'gitRepositoryAvailable');
     reg('git.repositories.worktrees', 'Git', '浏览工作树…', () => _actOnGitWorktree(),
@@ -54290,6 +54299,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final row = await git.resolveWorktree(target);
       if (!live()) return;
       switch (action) {
+        case GitWorktreeAction.remove:
+          await _deleteGitWorktree(repository: root, path: path);
         case GitWorktreeAction.path:
           return;
         case GitWorktreeAction.hash:
@@ -54315,6 +54326,102 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } finally {
       if (live() && focus != null && focus.context?.mounted == true && focus.canRequestFocus) {
         focus.requestFocus();
+      }
+    }
+  }
+
+  Future<void> _deleteGitWorktree({String? repository, String? path, bool provider = false}) async {
+    final selected = _git;
+    final actions = _currentGitActions();
+    if (selected == null || actions == null || !_gitReady) return;
+    final owner = repository ?? selected.root;
+    if (!_gitSelection.open.contains(owner) || actions.busy ||
+        !_currentExplorerSettings.workspaceTrusted || _gitWrites.contains(owner)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作，再移除工作树。');
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    final runner = _gitCommands;
+    final focus = FocusManager.instance.primaryFocus;
+    bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && identical(runner, _gitCommands) &&
+        identical(selected, _git) && _gitReady && _gitSelection.open.contains(owner) &&
+        _currentExplorerSettings.workspaceTrusted;
+    bool inUse(String folder) {
+      bool inside(String item) => p.equals(folder, item) || p.isWithin(folder, item);
+      return _workspaceRoots.paths.any(inside) ||
+          _groups.values.any((group) => group.docs.any((doc) => doc.path != null && inside(doc.path!))) ||
+          _gitEditors.values.any((editor) => inside(editor.root));
+    }
+    String? mainLock, treeLock;
+    var dispatched = false;
+    try {
+      final origin = owner == selected.root ? selected : _timelineGitForDirectory(owner);
+      final rows = await origin.listWorktrees();
+      if (!live()) return;
+      final main = rows.first.path;
+      if (!_gitSelection.open.contains(main)) {
+        throw GitError('无法移除当前工作树，请先切换到主仓库。');
+      }
+      final git = p.equals(main, owner) ? origin : _timelineGitForDirectory(main);
+      GitWorktree? choice;
+      final target = provider ? owner : path;
+      if (target != null) {
+        choice = rows.where((row) => p.equals(row.path, target)).singleOrNull;
+        if (choice == null || p.equals(main, choice.path)) {
+          throw GitError('请选择此仓库的附加工作树，不能移除主工作树。');
+        }
+      } else {
+        if (rows.length == 1) throw GitError('当前仓库没有附加工作树。');
+        final subjects = <String, String>{};
+        final details = GitCommitDetails(git);
+        try {
+          // Limit optional preview reads. A missing subject does not prevent
+          // identifying a registered worktree by branch, commit and path.
+          for (final id in rows.map((row) => row.head).whereType<String>().toSet().take(12)) {
+            if (!live()) return;
+            try {
+              subjects[id] = (await details.read(id)).subject;
+            } on GitError {
+              continue;
+            }
+          }
+        } finally {
+          details.close();
+        }
+        if (!live() || !mounted) return;
+        choice = await pickGitWorktreeRemoval(context, rows: rows,
+            shortLength: _multiShort(main), subjects: subjects, inUse: inUse);
+      }
+      if (choice == null || !live()) return;
+      final folder = choice.path;
+      if (inUse(folder)) throw GitError('当前窗口正在使用此工作树，请关闭相关文件或切换工作区后再移除。');
+      if (!_gitWrites.add(main)) throw GitError('主仓库正在执行其他操作。');
+      mainLock = main;
+      if (!_gitWrites.add(folder)) throw GitError('工作树正在执行其他操作。');
+      treeLock = folder;
+      bool current() => live() && _gitSelection.open.contains(main) && !inUse(folder);
+      final plan = await git.planWorktreeRemoval(_timelineGitForDirectory(folder));
+      if (!current() || !mounted) return;
+      if (plan.row.head != choice.head || plan.row.branch != choice.branch) {
+        throw GitError('工作树已变化，请重新选择。');
+      }
+      if (await confirmGitWorktreeRemoval(context, plan) != true || !current()) return;
+      dispatched = true;
+      await git.removeWorktree(plan, force: plan.dirty, current: current);
+      if (live()) setState(() => _statusDetail = '已移除工作树 $folder');
+    } catch (error) {
+      if (live()) {
+        _gitViewFailure(error is GitError ? error.message :
+            '无法确认移除结果，请检查工作树列表和目录。');
+      }
+    } finally {
+      if (mainLock != null) _gitWrites.remove(mainLock);
+      if (treeLock != null) _gitWrites.remove(treeLock);
+      if (live() && focus?.context?.mounted == true && focus!.canRequestFocus) focus.requestFocus();
+      if (dispatched && mounted && !_disposing && !_closingWorkbenchWindow &&
+          workspace == _quickOpenWorkspaceGeneration && identical(runner, _gitCommands)) {
+        await _refreshGit(reportFailure: true);
       }
     }
   }
@@ -54689,6 +54796,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: GitRepositoriesView(
             key: const ValueKey('git-repositories-view'),
             stagedStash: gitSupportsStagedStash(_gitInstallation?.version),
+            linked: {for (final root in state.open) if (_gitStatuses[root]?.workspace != null) root},
             focus: _gitRepositoryFocus,
             roots: state.open,
             visible: state.visible.toSet(),
@@ -54719,6 +54827,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   unawaited(_browseGitReferences(path));
                 case GitRepositoryAction.createWorktree:
                   unawaited(_commands.execute('git.repositories.createWorktree', arguments: path));
+                case GitRepositoryAction.removeWorktree:
+                  unawaited(_commands.execute('git.deleteWorktree2', arguments: path));
                 case GitRepositoryAction.worktrees:
                   unawaited(_commands.execute('git.repositories.worktrees', arguments: path));
                 case GitRepositoryAction.stashView:
@@ -54918,6 +55028,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     const PopupMenuDivider(),
                     PopupMenuItem(value: 'git.createWorktree', enabled: canStash, child: const Text('创建工作树…')),
                     PopupMenuItem(value: 'git.repositories.worktrees', enabled: canStash, child: const Text('浏览工作树…')),
+                    if (_gitSnapshot?.workspace == null)
+                      PopupMenuItem(value: 'git.deleteWorktree', enabled: canStash, child: const Text('移除工作树…'))
+                    else
+                      PopupMenuItem(value: 'git.deleteWorktree2', enabled: canStash, child: const Text('移除此工作树…')),
                     if (_gitSnapshot?.workspace == null)
                       PopupMenuItem(value: 'git.migrateWorktreeChanges', enabled: canStash,
                           child: const Text('从工作树迁移本地修改…')),

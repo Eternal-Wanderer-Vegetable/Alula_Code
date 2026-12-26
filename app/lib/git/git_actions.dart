@@ -15,7 +15,7 @@ class GitActions {
       : operations = {
           for (final op in output.running)
             if (output.rootFor(op.repository) == status.root &&
-                (op.command != 'worktree' || op.createsWorktree)) op.command
+                (op.command != 'worktree' || op.writesWorktree)) op.command
         };
 
   final GitStatusSnapshot status;

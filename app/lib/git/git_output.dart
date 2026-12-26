@@ -162,7 +162,8 @@ class GitOutput extends ChangeNotifier {
     final command = _commands.contains(verb) ? verb! : '[已隐藏]';
     final op = GitOperation._(this, label(root), command,
         command != 'ls-files' && command != 'stash' && command != 'worktree' && _include.contains(command),
-        command == 'worktree' && args.length > 1 && args[1] == 'add');
+        command == 'worktree' && args.length > 1 && args[1] == 'add',
+        command == 'worktree' && args.length > 1 && args[1] == 'remove');
     _active.add(op);
     notifyListeners();
     return op;
@@ -175,7 +176,7 @@ class GitOutput extends ChangeNotifier {
     if (!_active.remove(op)) return;
     if (code == 0 &&
         onWrite != null &&
-        (op.createsWorktree || const {
+        (op.writesWorktree || const {
           'commit',
           'add',
           'reset',
@@ -228,8 +229,9 @@ class GitOutput extends ChangeNotifier {
 }
 
 class GitOperation {
-  GitOperation._(this._owner, this.repository, this.command, this.logStdout, this.createsWorktree);
-  final bool createsWorktree;
+  GitOperation._(this._owner, this.repository, this.command, this.logStdout, this.createsWorktree, this.removesWorktree);
+  final bool createsWorktree, removesWorktree;
+  bool get writesWorktree => createsWorktree || removesWorktree;
   final GitOutput _owner;
   final String repository;
   final String command;

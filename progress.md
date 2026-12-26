@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 移除指定工作树并保护未提交修改（#672）
+
+- #671 的 [PR #778](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/778) 在 a23ff7e7 的 19 项检查通过，已合入 46eb58a8 并关闭对应 issue。
+- 接通主仓库选择器、附加工作树菜单和仓库工作树条目。保护主树、锁定、当前窗口使用中的路径和忽略文件。核对所选树的登记、索引和本地字节，只有明确确认丢弃更改时才允许单次强制移除。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-12-removework.md)。
+
 ### P09 / feat-031 · 向指定工作树迁移本地修改（#671）
 
 - #670 的 [PR #777](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/777) 在 7c833fbd 的 19 项检查通过，已合入 45f108bf 并关闭对应 issue。
