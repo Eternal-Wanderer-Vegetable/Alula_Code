@@ -534,6 +534,20 @@ fn merge_source<'a>(args: &'a [String], expected: Option<&str>) -> Option<&'a st
         .then_some(source.as_str())
 }
 
+fn rebase_source<'a>(args: &'a [String], expected: Option<&str>) -> Option<&'a str> {
+    let [op, stash, end, source] = args else {
+        return None;
+    };
+    if expected.is_none() || op != "rebase" || stash != "--no-autostash" || end != "--" {
+        return None;
+    }
+    ["refs/heads/", "refs/remotes/"]
+        .iter()
+        .any(|prefix| source.strip_prefix(prefix).is_some_and(branch))
+        .then_some(source.as_str())
+}
+
+// Merge and rebase share the same precondition on both sides of the operation.
 // A branch can change without moving HEAD, and a tag object can change
 // without moving its peeled commit. Re-read all three identities at dispatch.
 fn merge_stamp(
@@ -599,7 +613,7 @@ pub fn execute_with_editor(
     let untracked = crate::write_guard::untracked_path(args);
     let merge_add = crate::write_guard::merge_add_request(&request);
     let operation_write = operation_write(args, expected);
-    let merging = merge_source(args, expected);
+    let merging = merge_source(args, expected).or_else(|| rebase_source(args, expected));
     let discard = Discard::parse(args);
     let tag_write = local_tag_write(args);
     let restore = restore_stash(args, expected);
@@ -644,7 +658,7 @@ pub fn execute_with_editor(
         "branch" if manage_branch(args) => true,
         "stash" if create_stash(args) || restore.is_some() || deletion.is_some() => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
-        "merge" if merging.is_some() => true,
+        "merge" | "rebase" if merging.is_some() => true,
         "merge" | "rebase" | "cherry-pick" if operation_write => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -846,6 +860,9 @@ pub fn execute_with_editor(
         return Err(Failure::Cancelled);
     }
     if expected.is_some() && expected != stamp.as_deref() {
+        return Err(Failure::WriteChanged);
+    }
+    if name == "commit" && crate::write_guard::rebase_in_progress(&request.root) {
         return Err(Failure::WriteChanged);
     }
     if name == "worktree" && write && remove.is_none() {
@@ -1152,6 +1169,42 @@ mod tests {
             assert!(!check(&["stash", verb, "--quiet", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn rebase_only_accepts_one_local_or_remote_branch() {
+        let mut args = ["rebase", "--no-autostash", "--", ""].map(String::from);
+        for valid in ["refs/heads/变基", "refs/remotes/team/stable"] {
+            args[3] = valid.into();
+            assert_eq!(rebase_source(&args, Some("stamp")), Some(valid));
+            assert!(rebase_source(&args, None).is_none());
+        }
+        for invalid in [
+            "refs/tags/v1",
+            "refs/heads/..",
+            "refs/heads/x~",
+            "refs/stash",
+            "topic",
+            "--continue",
+        ] {
+            args[3] = invalid.into();
+            assert!(rebase_source(&args, Some("stamp")).is_none());
+        }
+        args[3] = "refs/heads/main".into();
+        for flag in [
+            "--autostash",
+            "--onto",
+            "--interactive",
+            "--rebase-merges",
+            "--exec",
+        ] {
+            let mut bad = args.clone();
+            bad[1] = flag.into();
+            assert!(rebase_source(&bad, Some("stamp")).is_none());
+        }
+        let mut extra = args.to_vec();
+        extra.push("other".into());
+        assert!(rebase_source(&extra, Some("stamp")).is_none());
     }
 
     #[test]

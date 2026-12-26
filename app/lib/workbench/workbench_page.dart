@@ -3223,6 +3223,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         runWithArguments: (target) async {
           if (target is GitMergeTarget) await _mergeGit(target);
         }, showInPalette: false, when: canMerge);
+    reg('git.rebase', 'Git', '变基…', () => _rebaseGit(), when: canMerge);
+    reg('git.repositories.rebase', 'Git', '变基到此分支', () async {},
+        runWithArguments: (target) async {
+          if (target is GitRebaseTarget) await _rebaseGit(target);
+        }, showInPalette: false, when: canMerge);
     reg('git.mergeAbort', 'Git', '中止合并',
         () => _abortGitOperation(GitInProgress.merge), when: 'gitMergeInProgress');
     reg('git.rebaseAbort', 'Git', '中止变基',
@@ -48118,7 +48123,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       {bool abort = false}) async {
     final tracking = expected.tracking;
     final state = await git.operationState();
-    if (state.operation != tracking.operation || state.head != tracking.operationHead ||
+    if (state.rebasePending || tracking.rebasePending ||
+        state.operation != tracking.operation || state.head != tracking.operationHead ||
         state.operation != null && state.head == null) {
       throw GitError('Git 操作已结束或目标发生变化，请核对仓库状态。');
     }
@@ -48134,15 +48140,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   bool _selectingMerge = false;
 
-  Future<void> _mergeGit([GitMergeTarget? target]) async {
+  Future<void> _mergeGit([GitMergeTarget? target]) =>
+      _startGitHistoryOperation(rebase: false, source: target?.catalog, choice: target?.item);
+
+  Future<void> _rebaseGit([GitRebaseTarget? target]) =>
+      _startGitHistoryOperation(rebase: true, source: target?.catalog, choice: target?.item);
+
+  Future<void> _startGitHistoryOperation({required bool rebase,
+      GitReferenceCatalog? source, GitRefChoice? choice}) async {
+    final action = rebase ? '变基' : '合并';
     final git = _git;
     final actions = _currentGitActions();
     if (git == null || actions == null || _selectingMerge) return;
     final snapshot = actions.status;
     if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
-        snapshot.tracking.operation != null || snapshot.conflicts ||
+        snapshot.tracking.operation != null || snapshot.tracking.rebasePending || snapshot.conflicts ||
         _gitWrites.contains(git.root)) {
-      _gitViewFailure('请在可信工作区中完成当前 Git 操作并解决冲突，再合并。');
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作并解决冲突，再执行$action。');
       return;
     }
     final workspace = _quickOpenWorkspaceGeneration;
@@ -48155,10 +48169,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _selectingMerge = true;
     var writing = false;
     try {
-      final catalog = target?.catalog ?? await reader.referenceCatalog();
+      final catalog = source ?? await reader.referenceCatalog();
       if (!current()) return;
       GitRefChoice? item;
-      if (target == null) {
+      if (choice == null) {
         final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
         if (!mounted) return;
         item = await pickGitReference(context, catalog, (
@@ -48167,34 +48181,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           alphabetical: settings.getValue('git.branchSortOrder') == 'alphabetically',
           checkoutType: null,
           similarity: _gitSimilarity(git.root),
-        ), merge: true);
+        ), merge: !rebase, rebase: rebase);
         if (item == null) return;
       } else {
-        item = target.item;
+        item = choice;
         if (item.kind != GitRefKind.local) throw GitError('请从仓库中选择本地分支。');
       }
       if (!current() || !_gitViewCurrent(revision) || !identical(snapshot, _gitSnapshot) ||
           catalog.root != git.root || catalog.head != snapshot.head ||
           (catalog.branch ?? 'HEAD') != snapshot.branch || !_gitWrites.add(git.root)) {
-        throw GitError('仓库已变化，请重新选择合并目标。');
+        throw GitError('仓库已变化，请重新选择$action目标。');
       }
       writing = true;
-      final outcome = await git.mergeReference(catalog, item, current: current);
-      if (selected() && outcome == GitMergeOutcome.conflicts) {
-        _notifications.notify(
-          severity: WorkbenchNotificationSeverity.warning,
-          source: '源代码管理',
-          sourceId: 'alula.git',
-          message: '[${_gitOutput.label(git.root)}] 存在合并冲突，请解决冲突后再提交。',
-          actions: [
-            WorkbenchNotificationAction(label: '显示更改', run: () async {
-              if (selected()) await _commands.execute('workbench.view.scm');
-            }),
-          ],
-        );
-      }
+      final conflicts = rebase
+          ? await git.rebaseReference(catalog, item, current: current) == GitRebaseOutcome.conflicts
+          : await git.mergeReference(catalog, item, current: current) == GitMergeOutcome.conflicts;
+      if (selected() && conflicts) _notifyGitConflict(git, rebase: rebase);
     } on Object catch (error) {
-      if (selected()) _notifyGitOperationFailure(git, '合并', error);
+      if (selected()) _notifyGitOperationFailure(git, action, error);
     } finally {
       reader.close();
       _selectingMerge = false;
@@ -48205,13 +48209,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  void _notifyGitConflict(GitCli git, {required bool rebase}) {
+    final workspace = _quickOpenWorkspaceGeneration;
+    final detail = rebase
+        ? '存在变基冲突，请解决冲突并暂存后继续变基。'
+        : '存在合并冲突，请解决冲突后再提交。';
+    _notifications.notify(
+      severity: WorkbenchNotificationSeverity.warning,
+      source: '源代码管理',
+      sourceId: 'alula.git',
+      message: '[${_gitOutput.label(git.root)}] $detail',
+      actions: [
+        WorkbenchNotificationAction(label: '显示更改', run: () async {
+          if (mounted && !_disposing && !_closingWorkbenchWindow &&
+              workspace == _quickOpenWorkspaceGeneration &&
+              _gitSelection.active == git.root && _currentExplorerSettings.workspaceTrusted) {
+            await _commands.execute('workbench.view.scm');
+          }
+        }),
+      ],
+    );
+  }
+
   Future<void> _refreshGitAfterOperation(GitCli git, int workspace, {required bool reload}) async {
     bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
         workspace == _quickOpenWorkspaceGeneration && _gitSelection.open.contains(git.root);
     if (!live()) return;
     try {
       // Reconcile clean editors and flag disk conflicts without saving over a
-      // dirty buffer. A failed merge can also have changed files and the index.
+      // dirty buffer. A failed Git command can also have changed files and the index.
       if (reload) await _checkExternalChanges(affects: (path) => p.isWithin(git.root, path));
       if (!live()) return;
       final fresh = await _gitStatuses.refresh(git.root);
@@ -48249,7 +48275,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     } finally {
       _gitWrites.remove(git.root);
-      await _refreshGitAfterOperation(git, workspace, reload: operation == GitInProgress.merge);
+      await _refreshGitAfterOperation(git, workspace, reload: operation != GitInProgress.cherryPick);
     }
   }
 
@@ -48515,6 +48541,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           bool live() => current() && _gitReady && _gitInputVisible(git.root) &&
               (operation == null || _currentExplorerSettings.workspaceTrusted) &&
               _gitSnapshot?.tracking.operation == operation &&
+              _gitSnapshot?.tracking.rebasePending == false &&
               _gitSnapshot?.tracking.operationHead == selected.tracking.operationHead &&
               addTrailer == shouldSignOff() && signCommit == shouldSignCommit() &&
               checkDiagnostics == diagnosticsEnabled() &&
@@ -48637,7 +48664,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (_statusDetail == '更改已提交') setState(() => _statusDetail = '');
           final requireIdentity = settings.getValue('git.requireGitUserConfig') != false;
           if (rebase) {
-            await git.rebaseContinue(expectedHead: selected.tracking.operationHead!, current: live);
+            final result = await git.rebaseContinueChecked(
+                expectedHead: selected.tracking.operationHead!, current: live);
+            if (current()) {
+              await _checkExternalChanges(affects: (path) => p.isWithin(git.root, path));
+              if (current() && result == GitRebaseOutcome.conflicts) {
+                _notifyGitConflict(git, rebase: true);
+              }
+            }
           } else if (useEditor) {
             await git.commitInEditor(
               current: live,
@@ -48679,7 +48713,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         await _refreshGit();
       }
       if (current() && action == _GitWrite.commit) {
-        setState(() => _statusDetail = operation == GitInProgress.rebase ? '已继续变基' : '更改已提交');
+        setState(() => _statusDetail = operation != GitInProgress.rebase
+            ? '更改已提交'
+            : _gitSnapshot?.tracking.rebasing == true ? '请解决下一步变基冲突' : '已继续变基');
       }
     } catch (error) {
       if (!current() && editor != null && mounted && !_disposing &&
@@ -55384,9 +55420,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         value: 'setSortKey.${sort.name}', enabled: !view.tree,
                         checked: view.sort == sort, child: Text(sort.label)),
                     const PopupMenuDivider(),
-                    if (_gitSnapshot?.tracking.operation == null)
+                    if (_gitSnapshot?.tracking.operation == null &&
+                        _gitSnapshot?.tracking.rebasePending == false) ...[
                       PopupMenuItem(value: 'git.merge', enabled: canStash && _gitSnapshot?.conflicts == false,
                           child: const Text('合并…')),
+                      PopupMenuItem(value: 'git.rebase', enabled: canStash && _gitSnapshot?.conflicts == false,
+                          child: const Text('变基…')),
+                    ],
                     if (_gitSnapshot?.tracking.rebasing == true)
                       PopupMenuItem(value: 'git.rebaseAbort', enabled: canStash,
                           child: const Text('中止变基')),
@@ -55438,6 +55478,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
           ..._gitCandidateActions(),
           GitProgress(output: _gitOutput, compact: true, root: repository),
+          if (_gitSnapshot?.tracking.rebaseProgress case final String step)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+              child: Text('正在变基 $step', key: const ValueKey('git-rebase-step'),
+                  style: const TextStyle(fontSize: 12)),
+            )
+          else if (_gitSnapshot?.tracking.rebasePending == true)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 6),
+              child: Text('变基状态不完整，请核对仓库后刷新。', style: TextStyle(fontSize: 12)),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
             child: Column(

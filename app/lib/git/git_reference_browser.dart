@@ -31,23 +31,58 @@ final class GitMergeTarget {
   final GitRefChoice item;
 }
 
+final class GitRebaseTarget {
+  const GitRebaseTarget(this.catalog, this.item);
+
+  final GitReferenceCatalog catalog;
+  final GitRefChoice item;
+}
+
 Future<GitRefChoice?> pickGitReference(
     BuildContext context, GitReferenceCatalog catalog, GitRefSettings settings,
     {bool compare = false,
     bool merge = false,
+    bool rebase = false,
     bool detached = false,
     VoidCallback? onHead,
     bool worktree = false,
     GitBranchProtection? protection}) async {
-  final kinds = merge || compare || onHead != null
-      ? GitRefKind.values
-      : GitRefKind.checkout(settings.checkoutType, detached: detached);
-  final upstream = merge
+  final kinds = rebase
+      ? const [GitRefKind.local, GitRefKind.remote]
+      : merge || compare || onHead != null
+          ? GitRefKind.values
+          : GitRefKind.checkout(settings.checkoutType, detached: detached);
+  final upstream = merge || rebase
       ? catalog.rows.where(catalog.isCurrent).firstOrNull?.ref.upstream
       : null;
   final items = <QuickItem>[];
   GitRefChoice? choice;
-  if (!merge && onHead != null && catalog.head != null) {
+  QuickItem reference(GitRefChoice item, {bool pinned = false}) {
+    final kind = item.kind;
+    final summary = item.summary;
+    return QuickItem(
+        label: item.name,
+        arguments: item.ref.id,
+        description: pinned
+            ? '(上游)'
+            : '${catalog.isCurrent(item) ? '✓ ' : ''}${kind.label} · ${item.short(settings.shortLength)}'
+                '${kind == GitRefKind.local && protection?.matches(item.name) == true ? ' · 受保护' : ''}',
+        detail: !settings.details || summary == null
+            ? null
+            : '${summary.author} · ${summary.subject}',
+        onRun: () async {
+          choice = item;
+        });
+  }
+
+  if (rebase && upstream != null) {
+    final tracked = catalog.rows
+        .where((item) =>
+            item.kind == GitRefKind.remote && item.ref.id == upstream)
+        .firstOrNull;
+    if (tracked != null) items.add(reference(tracked, pinned: true));
+  }
+  if (!merge && !rebase && onHead != null && catalog.head != null) {
     items.add(QuickItem(
         label: worktree ? '创建新分支…' : 'HEAD',
         description: catalog.branch ?? catalog.head,
@@ -55,8 +90,8 @@ Future<GitRefChoice?> pickGitReference(
   }
   for (final kind in kinds) {
     final rows = catalog.group(kind, alphabetical: settings.alphabetical);
-    if (merge) {
-      // RefItemsProcessor filters short names across all three groups.
+    if (merge || rebase) {
+      // RefItemsProcessor filters short names across all displayed groups.
       rows.removeWhere((item) =>
           item.name == 'origin/HEAD' ||
           item.name == catalog.branch ||
@@ -64,36 +99,19 @@ Future<GitRefChoice?> pickGitReference(
     }
     if (rows.isEmpty) continue;
     items.add(QuickItem(label: kind.label, kind: QuickItemKind.separator));
-    for (final item in rows) {
-      final summary = item.summary;
-      items.add(QuickItem(
-          label: item.name,
-          arguments: item.ref.id,
-          description:
-              '${catalog.isCurrent(item) ? '✓ ' : ''}${kind.label} · ${item.short(settings.shortLength)}'
-              '${kind == GitRefKind.local && protection?.matches(item.name) == true ? ' · 受保护' : ''}',
-          detail: !settings.details || summary == null
-              ? null
-              : '${summary.author} · ${summary.subject}',
-          onRun: () async {
-            choice = item;
-          }));
-    }
+    items.addAll(rows.map(reference));
   }
+  String hint() {
+    if (rebase) return '选择变基目标分支';
+    if (merge) return '选择要合并的分支或标签';
+    if (worktree) return '选择用于创建工作树的分支或标签';
+    if (onHead != null) return '选择创建分支的起点';
+    if (compare) return '选择要比较的引用';
+    return detached ? '选择游离检出的引用' : '选择要检出的分支或标签';
+  }
+
   await QuickInput.show(context,
-      items: items,
-      emptyMessage: '没有可选的引用',
-      hint: merge
-          ? '选择要合并的分支或标签'
-          : worktree
-              ? '选择用于创建工作树的分支或标签'
-              : onHead != null
-                  ? '选择创建分支的起点'
-                  : compare
-                      ? '选择要比较的引用'
-                      : detached
-                          ? '选择游离检出的引用'
-                          : '选择要检出的分支或标签');
+      items: items, emptyMessage: '没有可选的引用', hint: hint());
   return choice;
 }
 
@@ -148,10 +166,12 @@ class GitReferenceHostState extends State<GitReferenceHost> {
     final repository = widget.repository;
     final settings = widget.settings;
     final dispatch = widget.dispatch;
+    // Both merge and rebase require the same idle, conflict-free snapshot.
     final canMerge = switch (widget.snapshot) {
       (GitStatusSnapshot status, _, false) =>
         status.root == root &&
             status.tracking.operation == null &&
+            !status.tracking.rebasePending &&
             !status.conflicts,
       _ => false,
     };
@@ -169,6 +189,8 @@ class GitReferenceHostState extends State<GitReferenceHost> {
       if (!mounted || token.isCompleted) return;
       if (start is GitMergeTarget && canMerge) {
         dispatch('git.repositories.merge', start);
+      } else if (start is GitRebaseTarget && canMerge) {
+        dispatch('git.repositories.rebase', start);
       } else if (start is GitCheckout) {
         dispatch(
             start.branch == null
@@ -414,9 +436,14 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
             if (!_live || !mounted) return;
             if (id == 'checkout' || id == 'detach') {
               _checkout(catalog, item, id == 'detach');
-            } else if (id == 'git.repositories.merge') {
+            } else if (id == 'git.repositories.merge' ||
+                id == 'git.repositories.rebase') {
               if (widget.canMerge && item.kind == GitRefKind.local) {
-                Navigator.pop(context, GitMergeTarget(catalog, item));
+                Navigator.pop(
+                    context,
+                    id == 'git.repositories.merge'
+                        ? GitMergeTarget(catalog, item)
+                        : GitRebaseTarget(catalog, item));
               }
             } else if (id == 'deleteTag') {
               Navigator.pop(context, GitTagSelection(catalog, item));
@@ -434,11 +461,16 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
                 if (item.kind != GitRefKind.tags)
                   const PopupMenuItem(value: 'checkout', child: Text('检出分支')),
                 const PopupMenuItem(value: 'detach', child: Text('游离检出')),
-                if (item.kind == GitRefKind.local)
+                if (item.kind == GitRefKind.local) ...[
                   PopupMenuItem(
                       value: 'git.repositories.merge',
                       enabled: widget.canMerge,
                       child: const Text('合并分支')),
+                  PopupMenuItem(
+                      value: 'git.repositories.rebase',
+                      enabled: widget.canMerge,
+                      child: const Text('变基到此分支')),
+                ],
                 const PopupMenuItem(
                     value: 'git.repositories.createFrom',
                     child: Text('从此引用创建分支…')),

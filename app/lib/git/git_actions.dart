@@ -37,11 +37,13 @@ class GitActions {
   String get branchLabel {
     final name =
         detached ? status.head?.substring(0, 8) ?? 'HEAD' : status.branch;
+    final step = status.tracking.rebaseProgress;
+    final suffix = step == null ? '' : ' $step';
     return name +
         (status.unstaged || _newFiles ? '*' : '') +
         (status.staged ? '+' : '') +
         (continuing ? '!' : '') +
-        (status.tracking.rebasing ? '（正在变基）' : '');
+        (status.tracking.rebasing ? '（正在变基$suffix）' : '');
   }
 
   bool get _suggestCommit {
@@ -99,6 +101,7 @@ class GitActions {
       !operations.contains('add') &&
       !operations.contains('reset') &&
       !status.conflicts &&
+      !status.tracking.rebasePending &&
       (status.tracking.operation == null ||
           status.tracking.operationHead?.isNotEmpty == true);
 
@@ -148,6 +151,7 @@ class GitActions {
 
   String get hint {
     if (busy) return progress;
+    if (status.tracking.rebasePending) return '变基状态不完整，请核对仓库后刷新';
     if (primary == GitAction.publish) return '发布分支“${status.branch}”（暂不可用）';
     if (primary == GitAction.sync) return '$syncHint（暂不可用）';
     if (postCommit != null) return '$postCommit（暂不可用）';

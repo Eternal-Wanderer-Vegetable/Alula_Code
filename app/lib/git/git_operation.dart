@@ -6,6 +6,8 @@ typedef GitOperationState = ({
   GitInProgress? operation,
   String? head,
   String? rebaseMessage,
+  String? rebaseProgress,
+  bool rebasePending,
 });
 
 extension GitOperationCommands on GitCli {
@@ -57,43 +59,103 @@ extension GitOperationCommands on GitCli {
     }
   }
 
+  /// Git's two rebase backends keep progress in different files. Treat
+  /// malformed or missing progress as unavailable, never as a completed step.
+  Future<String?> _readRebaseField(String dir, String name,
+      {int limit = 128}) async {
+    try {
+      final file = await _operationMarker(dir, name);
+      if (file == null) return null;
+      final handle = await file.open();
+      try {
+        final bytes = await handle.read(limit + 1);
+        if (bytes.length > limit || bytes.length != await handle.length()) {
+          return null;
+        }
+        return utf8.decode(bytes).replaceFirst(RegExp(r'\r?\n$'), '');
+      } finally {
+        await handle.close();
+      }
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<String?> _rebaseProgress(String dir) async {
+    final apply = p.basename(dir) == 'rebase-apply';
+    final step = await _readRebaseField(dir, apply ? 'next' : 'msgnum');
+    final end = await _readRebaseField(dir, apply ? 'last' : 'end');
+    final valid = RegExp(r'^[1-9][0-9]{0,8}$');
+    if (step == null ||
+        end == null ||
+        !valid.hasMatch(step) ||
+        !valid.hasMatch(end) ||
+        int.parse(step) > int.parse(end)) {
+      return null;
+    }
+    return '$step/$end';
+  }
+
+  Future<({String? path, bool present})> _rebaseDirectory(String dir) async {
+    String? state;
+    for (final name in ['rebase-merge', 'rebase-apply']) {
+      final path = p.join(dir, name);
+      final type = await FileSystemEntity.type(path, followLinks: false);
+      if (type == FileSystemEntityType.notFound) continue;
+      if (state != null || type != FileSystemEntityType.directory) {
+        return (path: null, present: true);
+      }
+      state = path;
+    }
+    return (path: state, present: state != null);
+  }
+
   Future<GitOperationState> _operationState(List<String> metadata) async {
-    const none = (operation: null, head: null, rebaseMessage: null);
+    var pending = false;
+    GitOperationState idle() => (
+          operation: null,
+          head: null,
+          rebaseMessage: null,
+          rebaseProgress: null,
+          rebasePending: pending
+        );
     try {
       final dir = await _operationGitDir(metadata);
-      if (dir == null) return none;
-      final rebase = await _operationMarker(dir, 'REBASE_HEAD');
-      if (rebase != null) {
-        for (final name in ['rebase-merge', 'rebase-apply']) {
-          final state = p.join(dir, name);
-          if (await FileSystemEntity.type(state, followLinks: false) !=
-              FileSystemEntityType.directory) {
-            continue;
-          }
-          final head = await _readOperationHead(rebase);
-          if (head == null) break;
-          final message = await _rebaseMessage(head);
-          if (message == null) break;
+      if (dir == null) return idle();
+      final state = await _rebaseDirectory(dir);
+      pending = state.present;
+      final path = state.path;
+      if (path != null) {
+        final rebase = await _operationMarker(dir, 'REBASE_HEAD');
+        final head = rebase == null ? null : await _readOperationHead(rebase);
+        final message = head == null ? null : await _rebaseMessage(head);
+        if (message != null) {
           return (
             operation: GitInProgress.rebase,
             head: head,
-            rebaseMessage: message
+            rebaseMessage: message,
+            rebaseProgress: await _rebaseProgress(path),
+            rebasePending: false,
           );
         }
       }
       final merge = await _operationMarker(dir, 'MERGE_HEAD');
       final cherry = await _operationMarker(dir, 'CHERRY_PICK_HEAD');
-      if (merge == null && cherry == null) return none;
+      if (merge == null && cherry == null) return idle();
       return (
         operation:
             merge != null ? GitInProgress.merge : GitInProgress.cherryPick,
-        head: merge != null && cherry != null
+        head: pending || merge != null && cherry != null
             ? null
             : await _readOperationHead(merge ?? cherry!),
         rebaseMessage: null,
+        rebaseProgress: null,
+        rebasePending: pending,
       );
     } on FileSystemException {
-      return none;
+      return idle();
     }
   }
 

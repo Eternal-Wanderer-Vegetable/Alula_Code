@@ -47,8 +47,16 @@ void main() {
     expect(tracking.rebasing, expected == GitInProgress.rebase);
     expect(tracking.operationHead, head);
     expect(tracking.rebaseMessage, message);
-    expect(await git.operationState(),
-        (operation: expected, head: head, rebaseMessage: message));
+    final progress = expected == GitInProgress.rebase ? '1/1' : null;
+    expect(tracking.rebaseProgress, progress);
+    expect(tracking.rebasePending, isFalse);
+    expect(await git.operationState(), (
+      operation: expected,
+      head: head,
+      rebaseMessage: message,
+      rebaseProgress: progress,
+      rebasePending: false,
+    ));
   }
 
   final refused = throwsA(isA<GitError>()
