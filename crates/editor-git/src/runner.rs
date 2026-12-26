@@ -111,6 +111,33 @@ const IGNORED_PATHS: [&str; 6] = [
     "-z",
 ];
 
+// Worktree setup intersects two separate queries. Accept only NUL-delimited
+// path lists, never arbitrary files as pattern sources or user-supplied flags.
+fn worktree_paths(args: &[String]) -> bool {
+    if args == ["ls-files", "-z"] {
+        return true;
+    }
+    let Some(options) = args
+        .get(4..)
+        .filter(|_| args[..4] == ["ls-files", "--others", "--ignored", "-z"])
+    else {
+        return false;
+    };
+    let options = match options {
+        [dir, rest @ ..] if dir == "--directory" => rest,
+        _ => options,
+    };
+    options == ["--exclude-standard"]
+        || ((1..=128).contains(&options.len())
+            && options.iter().all(|option| {
+                option.strip_prefix("--exclude=").is_some_and(|pattern| {
+                    !pattern.is_empty()
+                        && pattern.len() <= 4096
+                        && !pattern.contains(['\0', '\n', '\r'])
+                })
+            }))
+}
+
 fn checked_blame(args: &[String]) -> bool {
     let [verb, root, mode, encoding, rest @ ..] = args else {
         return false;
@@ -266,8 +293,12 @@ fn create_stash(args: &[String]) -> bool {
 // Restore one of the bounded reflog entries, never an arbitrary revision.
 // The caller must supply the full object ID it saw when choosing the entry.
 fn restore_stash<'a>(args: &'a [String], expected: Option<&str>) -> Option<(&'a str, &'a str)> {
-    let [verb, action, selector] = args else {
-        return None;
+    let (verb, action, selector) = match args {
+        [verb, action, selector] => (verb, action, selector),
+        [verb, action, flag, selector] if action == "apply" && flag == "--index" => {
+            (verb, action, selector)
+        }
+        _ => return None,
     };
     if verb != "stash" || !matches!(action.as_str(), "apply" | "pop") {
         return None;
@@ -529,7 +560,8 @@ pub fn execute_with_editor(
         }
         "ls-files"
             if args.as_slice() == crate::write_guard::STAGED
-                || args.as_slice() == IGNORED_PATHS =>
+                || args.as_slice() == IGNORED_PATHS
+                || worktree_paths(args) =>
         {
             false
         }
@@ -608,7 +640,12 @@ pub fn execute_with_editor(
     } else if let (Some(("apply", _)), Some(oid)) = (restore, expected) {
         // Apply can pin the object. Pop must use Git's own conditional
         // removal semantics and therefore needs a reflog selector.
-        command.args(["stash", "apply", oid]);
+        command.args(["stash", "apply"]);
+        if args[2] == "--index" {
+            // Restore the source index after a failed worktree migration.
+            command.arg("--index");
+        }
+        command.arg(oid);
         None
     } else if deletion == Some("clear") {
         // Compare-and-delete also protects a new tip arriving after preflight.
@@ -972,9 +1009,32 @@ mod tests {
             ] {
                 assert!(!check(&["stash", verb, selector], Some(&id)));
             }
-            assert!(!check(&["stash", verb, "--index", "stash@{0}"], Some(&id)));
+            let recovery = ["stash", verb, "--index", "stash@{0}"];
+            assert_eq!(check(&recovery, Some(&id)), verb == "apply");
+            assert!(!check(&recovery, None));
+            assert!(!check(&["stash", verb, "--index", "HEAD"], Some(&id)));
+            assert!(!check(&["stash", verb, "--quiet", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn worktree_file_matching_only_accepts_bounded_inline_excludes() {
+        let check = |options: &[&str]| {
+            let mut args = vec!["ls-files", "--others", "--ignored", "-z"];
+            args.extend_from_slice(options);
+            worktree_paths(&args.into_iter().map(String::from).collect::<Vec<_>>())
+        };
+        assert!(worktree_paths(&["ls-files".into(), "-z".into()]));
+        assert!(!worktree_paths(&[]));
+        assert!(check(&["--directory", "--exclude-standard"]));
+        assert!(check(&["--exclude=*.txt", "--exclude=!私有 😀.txt"]));
+        assert!(!check(&[]));
+        assert!(!check(&["--exclude-standard", "--exclude=*"]));
+        assert!(!check(&["--exclude-from=/tmp/other"]));
+        assert!(!check(&["--exclude=x\ny"]));
+        assert!(!check(&["--exclude=foo", "--", "path"]));
+        assert!(!check(&["--exclude=dir/"; 129]));
     }
 
     #[test]

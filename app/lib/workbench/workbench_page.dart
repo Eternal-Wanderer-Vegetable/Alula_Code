@@ -124,6 +124,7 @@ import '../git/git_reference_browser.dart';
 import '../git/git_branch_name.dart';
 import '../git/git_worktree_dialog.dart';
 import '../git/git_worktree_list.dart';
+import '../git/git_worktree_migration_dialog.dart';
 import '../git/git_branch_actions.dart';
 import '../git/git_tag_dialog.dart';
 import '../git/git_stash_dialog.dart';
@@ -2933,6 +2934,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             await _gitRefs.currentState?.execute(action.key, arg);
           }, when: 'gitRepositoryAvailable', showInPalette: false);
     }
+    reg('git.migrateWorktreeChanges', 'Git', '从工作树迁移本地修改…',
+        _migrateGitWorktreeChanges, when: 'gitRepositoryAvailable');
     reg('git.repositories.worktrees', 'Git', '浏览工作树…', () => _actOnGitWorktree(),
         runWithArguments: (root) async {
           if (root == null || root is String) await _actOnGitWorktree(repository: root as String?);
@@ -54316,6 +54319,99 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _migrateGitWorktreeChanges() async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || !_gitReady) return;
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
+        actions.continuing || actions.status.conflicts || _stashingRoot != null ||
+        !_gitWrites.add(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前操作并解决冲突，再迁移修改。');
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    final runner = _gitCommands;
+    final focus = FocusManager.instance.primaryFocus;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && identical(git, _git) &&
+        _gitSelection.active == git.root && identical(runner, _gitCommands) &&
+        _currentExplorerSettings.workspaceTrusted;
+    _stashingRoot = git.root;
+    _commands.context.setValue('gitStashInProgress', true);
+    String? locked;
+    var dispatched = false;
+    try {
+      final trees = await git.listWorktrees();
+      if (!selected() || !mounted) return;
+      if (!p.equals(trees.first.path, git.root)) {
+        throw GitError('请先选择接收修改的主仓库。');
+      }
+      if (trees.length < 2) throw GitError('当前仓库没有关联工作树。');
+      final path = await pickGitMigrationSource(context, target: git.root,
+          rows: trees.skip(1).toList(), open: _gitSelection.open);
+      if (path == null || !selected()) return;
+      if (!_gitSelection.open.contains(path) || !_gitWrites.add(path)) {
+        throw GitError('来源工作树已关闭或正在执行 Git 操作。');
+      }
+      locked = path;
+      final source = _timelineGitForDirectory(path);
+      bool involved(String file) => p.isWithin(path, file) || p.isWithin(git.root, file);
+      bool dirty() => _groups.values.any((group) => group.docs.any((doc) =>
+          doc.path != null && involved(doc.path!) &&
+          (doc.isDirty || doc.inputWindow.hasComposition)));
+      bool current() => selected() && _gitReady && _gitSelection.open.contains(path) && !dirty();
+      void checkEditors() {
+        if (dirty()) throw GitError('来源或目标中有未保存的编辑，请保存或关闭后再迁移。');
+      }
+      checkEditors();
+      final plan = await git.planWorktreeMigration(source);
+      if (!selected() || !mounted) return;
+      checkEditors();
+      if (!current() || await confirmGitWorktreeMigration(context, plan) != true ||
+          !selected()) {
+        return;
+      }
+      checkEditors();
+      if (!current()) return;
+      dispatched = true;
+      await git.migrateWorktreeChanges(plan, current: current);
+      if (selected()) {
+        setState(() => _statusDetail =
+            '已从 ${plan.sourceName} 迁入 ${plan.entries.length} 项本地修改');
+      }
+    } catch (error) {
+      if (!selected()) return;
+      if (error is GitError && error.diagnostic == 'stashConflict') {
+        _notifications.notify(severity: WorkbenchNotificationSeverity.warning,
+            message: error.message, source: 'Git', sourceId: 'alula.git', actions: [
+          WorkbenchNotificationAction(label: '显示更改', key: 'git-migrate-show',
+              run: () async {
+                if (selected()) await _commands.execute('workbench.view.scm');
+              }),
+        ]);
+      } else {
+        _gitViewFailure(error is GitError ? error.message :
+            '迁移未完成，请检查来源、目标和储藏列表后再操作。');
+      }
+    } finally {
+      _gitWrites.remove(git.root);
+      if (locked != null) _gitWrites.remove(locked);
+      if (_stashingRoot == git.root) {
+        _stashingRoot = null;
+        if (mounted && !_disposing) _commands.context.setValue('gitStashInProgress', false);
+      }
+      if (selected()) {
+        if (focus?.context?.mounted == true && focus!.canRequestFocus) focus.requestFocus();
+        final source = locked;
+        if (dispatched && source != null) {
+          await _checkExternalChanges(affects: (file) =>
+              p.isWithin(git.root, file) || p.isWithin(source, file));
+          if (selected()) await _refreshGit(reportFailure: true);
+        }
+      }
+    }
+  }
+
   Future<void> _createGitWorktree({String? repository}) async {
     if (repository != null && repository != _git?.root) {
       if (!_gitSelection.open.contains(repository)) return;
@@ -54392,6 +54488,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final row = await git.createWorktree(destination,
           (catalog: catalog, source: create ? null : source), branch: branch, current: current);
       if (selected()) setState(() => _statusDetail = '已创建工作树 ${row.path}');
+      List<String> patterns(String key) {
+        final value = settings.getValue(key);
+        return value is List ? value.whereType<String>().toList() : const [];
+      }
+      final include = patterns('git.worktreeIncludeFiles');
+      final symlinks = patterns('git.worktreeSymlinkFolders');
+      if (current() && (include.isNotEmpty || symlinks.isNotEmpty)) {
+        try {
+          final warnings = await git.setupWorktree(_timelineGitForDirectory(row.path),
+              include: include, symlinks: symlinks, current: current);
+          if (selected() && warnings.isNotEmpty) {
+            _notifications.notify(severity: WorkbenchNotificationSeverity.warning,
+                source: 'Git', sourceId: 'alula.git',
+                message: '工作树已创建，部分目录链接或文件复制未完成。\n${warnings.join("\n")}');
+          }
+        } on Exception {
+          if (selected()) _gitViewFailure('工作树已创建，请检查配置的目录链接和忽略文件。');
+        }
+      }
     } catch (error) {
       if (selected()) _gitViewFailure(error is GitError ? error.message : '创建工作树失败，请核对目录和工作树列表。');
     } finally {
@@ -54803,6 +54918,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     const PopupMenuDivider(),
                     PopupMenuItem(value: 'git.createWorktree', enabled: canStash, child: const Text('创建工作树…')),
                     PopupMenuItem(value: 'git.repositories.worktrees', enabled: canStash, child: const Text('浏览工作树…')),
+                    if (_gitSnapshot?.workspace == null)
+                      PopupMenuItem(value: 'git.migrateWorktreeChanges', enabled: canStash,
+                          child: const Text('从工作树迁移本地修改…')),
                     if (_gitSnapshot?.workspace != null)
                       for (final action in const [GitWorktreeAction.open, GitWorktreeAction.newWindow])
                         PopupMenuItem(value: 'git.${action.id}', enabled: canStash, child: Text(action.title)),

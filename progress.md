@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 向指定工作树迁移本地修改（#671）
+
+- #670 的 [PR #777](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/777) 在 7c833fbd 的 19 项检查通过，已合入 45f108bf 并关闭对应 issue。
+- 按固定版从已打开的关联工作树迁回当前主仓库。确认前后核对目标冲突、未保存编辑、两端状态和索引，失败保留可恢复的储藏。创建时按匹配忽略项先链接目录再复制文件。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-12-migrate.md)。
+
 ### P09 / feat-031 · 发现工作树并在当前窗口或新窗口打开（#670）
 
 - #669 的 [PR #776](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/776) 在 405a4801 的 19 项检查通过，已合入 d7e1f77a 并关闭对应 issue。
