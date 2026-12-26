@@ -77,6 +77,7 @@ String gitDisplayName(String path) {
 }
 
 const _reads = {
+  'check-ref-format',
   'remote',
   'ls-files',
   'status',

@@ -28,6 +28,7 @@ class GitGraphPane extends StatefulWidget {
       this.tracking,
       this.onFilterChanged,
       this.onViewCommit,
+      this.onCreateBranch,
       this.isWriting,
       this.showReferenceDetails = true,
       this.shortLength = 7,
@@ -48,6 +49,7 @@ class GitGraphPane extends StatefulWidget {
   final bool showReferenceDetails;
   final bool Function()? isWriting;
   final ValueChanged<GitCommitChanges>? onViewCommit;
+  final ValueChanged<String>? onCreateBranch;
   final num similarity;
   final int pageSize;
   final bool pageOnScroll;
@@ -514,6 +516,11 @@ class GitGraphPaneState extends State<GitGraphPane> {
                 value: action.command,
                 enabled: widget.isWriting?.call() != true,
                 child: Text(action.title)),
+          if (widget.onCreateBranch != null)
+            PopupMenuItem(
+                value: 'git.branch',
+                enabled: widget.isWriting?.call() != true,
+                child: const Text('从此提交创建分支…')),
           const PopupMenuItem(
               value: 'git.copyCommitId', child: Text('复制提交 ID')),
           const PopupMenuItem(
@@ -522,6 +529,10 @@ class GitGraphPaneState extends State<GitGraphPane> {
     if (!mounted || choice == null) return;
     if (_generation != generation || _cursor != id) {
       setState(() => _notice = '提交选择已失效，请重新选择。');
+      return;
+    }
+    if (choice == 'git.branch') {
+      widget.onCreateBranch?.call(id);
       return;
     }
     await commitAction(choice, id);

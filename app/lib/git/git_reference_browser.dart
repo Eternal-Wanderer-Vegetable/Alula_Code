@@ -24,12 +24,18 @@ typedef GitRefSettings = ({
 
 Future<GitRefChoice?> pickGitReference(
     BuildContext context, GitReferenceCatalog catalog, GitRefSettings settings,
-    {bool compare = false, bool detached = false}) async {
-  final kinds = compare
+    {bool compare = false, bool detached = false, VoidCallback? onHead}) async {
+  final kinds = compare || onHead != null
       ? GitRefKind.values
       : GitRefKind.checkout(settings.checkoutType, detached: detached);
   final items = <QuickItem>[];
   GitRefChoice? choice;
+  if (onHead != null && catalog.head != null) {
+    items.add(QuickItem(
+        label: 'HEAD',
+        description: catalog.branch ?? catalog.head,
+        onRun: () async => onHead()));
+  }
   for (final kind in kinds) {
     final rows = catalog.group(kind, alphabetical: settings.alphabetical);
     if (rows.isEmpty) continue;
@@ -52,11 +58,13 @@ Future<GitRefChoice?> pickGitReference(
   await QuickInput.show(context,
       items: items,
       emptyMessage: '没有可选的引用',
-      hint: compare
-          ? '选择要比较的引用'
-          : detached
-              ? '选择游离检出的引用'
-              : '选择要检出的分支或标签');
+      hint: onHead != null
+          ? '选择创建分支的起点'
+          : compare
+              ? '选择要比较的引用'
+              : detached
+                  ? '选择游离检出的引用'
+                  : '选择要检出的分支或标签');
   return choice;
 }
 
@@ -73,7 +81,7 @@ class GitReferenceHost extends StatefulWidget {
   final GitCli repository;
   final Object? snapshot;
   final GitRefSettings settings;
-  final void Function(String, GitRefChoice) dispatch;
+  final void Function(String, Object) dispatch;
   final Widget child;
   @override
   State<GitReferenceHost> createState() => GitReferenceHostState();
@@ -110,7 +118,7 @@ class GitReferenceHostState extends State<GitReferenceHost> {
     final settings = widget.settings;
     final dispatch = widget.dispatch;
     try {
-      await showDialog<void>(
+      final start = await showDialog<GitBranchStart>(
           context: context,
           builder: (_) => _GitReferenceBrowser(
               key: _browser,
@@ -119,6 +127,13 @@ class GitReferenceHostState extends State<GitReferenceHost> {
               dispatch: dispatch,
               retired: token,
               checkoutDetached: checkoutDetached));
+      if (mounted && !token.isCompleted && start != null) {
+        dispatch(
+            start.source == null
+                ? 'git.repositories.createBranch'
+                : 'git.repositories.createFrom',
+            start);
+      }
     } finally {
       _retire();
       _retired = null;
@@ -326,8 +341,19 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
           enabled: !_busy,
           key: ValueKey(('git-ref-menu', item.ref.id)),
           tooltip: '引用操作',
-          onSelected: (id) => widget.dispatch(id, item),
+          onSelected: (id) {
+            if (!_live || !mounted) return;
+            if (id == 'git.repositories.createFrom') {
+              Navigator.pop<GitBranchStart>(
+                  context, (catalog: catalog, source: item));
+            } else {
+              widget.dispatch(id, item);
+            }
+          },
           itemBuilder: (_) => [
+                const PopupMenuItem(
+                    value: 'git.repositories.createFrom',
+                    child: Text('从此引用创建分支…')),
                 for (final id in [
                   'git.repositories.compareRef',
                   nameAction,
@@ -396,6 +422,17 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
                   maxLines: 4),
           ])),
       actions: [
+        TextButton(
+            key: const ValueKey('git-ref-create-branch'),
+            onPressed: _busy || catalog == null
+                ? null
+                : () {
+                    if (_live) {
+                      Navigator.pop<GitBranchStart>(
+                          context, (catalog: catalog, source: null));
+                    }
+                  },
+            child: const Text('创建分支…')),
         TextButton(
             key: const ValueKey('git-ref-picker'),
             onPressed: _busy || catalog == null ? null : () => _pick(false),
