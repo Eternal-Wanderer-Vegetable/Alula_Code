@@ -31,11 +31,21 @@ class GitMultiResource {
 /// belonging to both the index and working tree has two different inputs.
 class GitMultiInput {
   GitMultiInput.history(GitCommitChanges changes, int shortLength)
+      : this._snapshot(changes,
+          '${changes.info.id.substring(0, shortLength.clamp(1, changes.info.id.length))} - ${changes.info.subject}', null);
+
+  factory GitMultiInput.stash(GitStashEntry entry, GitCommitChanges changes) {
+    if (entry.id != changes.info.id || entry.root != changes.info.root ||
+        entry.parents.first != changes.parent) {
+      throw GitError('储藏与差异快照不匹配。');
+    }
+    return GitMultiInput._snapshot(changes, 'Git Stash ${entry.label}', entry);
+  }
+
+  GitMultiInput._snapshot(GitCommitChanges changes, this.title, this.stash)
       : root = changes.info.root,
         group = null,
         head = changes.info.id,
-        title =
-            '${changes.info.id.substring(0, shortLength.clamp(1, changes.info.id.length))} - ${changes.info.subject}',
         files = [
           for (final f in changes.files)
             GitMultiResource._(
@@ -45,6 +55,7 @@ class GitMultiInput {
   GitMultiInput.scm(this.root, GitChangeGroup source, String? revision,
       List<GitStatusEntry> entries, GitUntrackedMode mode)
       : group = source,
+        stash = null,
         title = 'Git · ${source.label}',
         head = revision,
         files = [] {
@@ -54,7 +65,8 @@ class GitMultiInput {
   final String root, title;
   final GitChangeGroup? group;
   String? head;
-  String get id => group?.name ?? 'commit-$head';
+  final GitStashEntry? stash;
+  String get id => group?.name ?? (stash == null ? 'commit-$head' : 'stash-$head');
   List<GitMultiResource> files;
   final folded = <String>{};
   String? selected;

@@ -229,7 +229,14 @@ class GitMultiDiffViewState extends State<GitMultiDiffView> {
                     child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(children: [
-                          if (input.group == null)
+                          if (input.stash case final entry?)
+                            Tooltip(
+                              message: '${entry.branch} · ${entry.id}',
+                              child: const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8),
+                                  child: Icon(Icons.lock_outline, size: 16)),
+                            )
+                          else if (input.group == null)
                             action('details', '提交详情', Icons.info_outline,
                                 widget.details),
                           action(
