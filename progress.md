@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 发现工作树并在当前窗口或新窗口打开（#670）
+
+- #669 的 [PR #776](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/776) 在 405a4801 的 19 项检查通过，已合入 d7e1f77a 并关闭对应 issue。
+- 按资源设置发现主仓库的关联工作树，计入主根并限制数量。浏览全部工作树，复制路径、分支和完整提交哈希，复用工作区打开与独立窗口启动流程。打开前及脏文件确认后校验目标归属。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-12-openwork.md)。
+
 ### P09 / feat-031 · 从新分支或已有引用创建 Git 工作树（#669）
 
 - #668 的 [PR #775](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/775) 在 af61ffd3 的 19 项检查通过，已合入 e8712f90 并关闭对应 issue。

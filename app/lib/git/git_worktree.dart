@@ -79,6 +79,36 @@ extension GitWorktreeCreation on GitCli {
     return GitWorktree._parse(result.stdout as String);
   }
 
+  Future<String> _commonDirectory() async {
+    final result = await _git(['rev-parse', '--git-common-dir']);
+    final dir = (result.stdout as String).replaceFirst(RegExp(r'\r?\n$'), '');
+    if (dir.isEmpty) throw GitError('无法读取 Git 公共目录。');
+    return p.normalize(p.join(root, dir));
+  }
+
+  // Registration can outlive the directory, even after the same path
+  // has been reused by a different repository.
+  Future<bool> ownsWorktree(GitCli target) async {
+    if (!await Directory(target.root).exists()) return false;
+    final top = await target.worktreeRoot();
+    if (top == null || !p.equals(top, target.root)) return false;
+    if (p.equals(root, target.root)) return true;
+    return FileSystemEntity.identical(
+        await _commonDirectory(), await target._commonDirectory());
+  }
+
+  Future<GitWorktree> resolveWorktree(GitCli target) async {
+    final rows = await listWorktrees();
+    final row = rows.where((r) => p.equals(r.path, target.root)).firstOrNull;
+    if (row == null ||
+        row.prunable ||
+        row.head == null ||
+        !await ownsWorktree(target)) {
+      throw GitError('此工作树已移除或不再属于当前仓库，请刷新工作树列表。');
+    }
+    return row;
+  }
+
   Future<GitWorktree> createWorktree(String path, GitBranchStart start,
       {String? branch, required bool Function() current}) async {
     final catalog = start.catalog, source = start.source;

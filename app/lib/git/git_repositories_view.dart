@@ -72,7 +72,7 @@ class GitVisibleRepositories extends StatelessWidget {
   }
 }
 
-enum GitRepositoryAction { references, createWorktree, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
+enum GitRepositoryAction { references, createWorktree, worktrees, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
 
 /// The keyboard cursor is independent of the active repository. Resolve
 /// every command against the path captured when its row was rendered.
@@ -213,6 +213,8 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
             value: GitRepositoryAction.references, child: Text('分支和标签…')),
         const PopupMenuItem(
             value: GitRepositoryAction.createWorktree, child: Text('创建工作树…')),
+        const PopupMenuItem(
+            value: GitRepositoryAction.worktrees, child: Text('浏览工作树…')),
         const PopupMenuItem(
             value: GitRepositoryAction.stash, child: Text('储藏更改…')),
         const PopupMenuItem(
