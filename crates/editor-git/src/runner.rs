@@ -263,6 +263,31 @@ fn create_stash(args: &[String]) -> bool {
         && !text.is_empty() && text.len() <= 8192 && !text.contains('\0'))
 }
 
+// Restore one of the bounded reflog entries, never an arbitrary revision.
+// The caller must supply the full object ID it saw when choosing the entry.
+fn restore_stash<'a>(args: &'a [String], expected: Option<&str>) -> Option<(&'a str, &'a str)> {
+    let [verb, action, selector] = args else {
+        return None;
+    };
+    if verb != "stash" || !matches!(action.as_str(), "apply" | "pop") {
+        return None;
+    }
+    let id = expected?;
+    let index = selector
+        .strip_prefix("stash@{")?
+        .strip_suffix('}')?
+        .parse::<u16>()
+        .ok()?;
+    (index < 512
+        && *selector == format!("stash@{{{index}}}")
+        && matches!(id.len(), 40 | 64)
+        && id
+            .bytes()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+        && id.bytes().any(|c| c != b'0'))
+    .then_some((action, selector))
+}
+
 // A checkout must be a branch switch, a new tracking branch or an
 // immutable detached commit. Never accept file restoration or force.
 fn switch_revision(args: &[String]) -> bool {
@@ -324,6 +349,7 @@ pub fn execute_with_editor(
     let untracked = crate::write_guard::untracked_path(args);
     let discard = Discard::parse(args);
     let tag_write = local_tag_write(args);
+    let restore = restore_stash(args, expected);
     let write = match name.as_str() {
         "ls-files" if untracked.is_some() || matches!(discard, Some(Discard::Inspect(_))) => false,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
@@ -357,7 +383,7 @@ pub fn execute_with_editor(
         }
         "tag" | "update-ref" if tag_write => true,
         "branch" if manage_branch(args) => true,
-        "stash" if create_stash(args) => true,
+        "stash" if create_stash(args) || restore.is_some() => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -442,6 +468,11 @@ pub fn execute_with_editor(
             path,
         ]);
         Some(temp)
+    } else if let (Some(("apply", _)), Some(oid)) = (restore, expected) {
+        // Apply can pin the object. Pop must use Git's own conditional
+        // removal semantics and therefore needs a reflog selector.
+        command.args(["stash", "apply", oid]);
+        None
     } else {
         command.args(args);
         None
@@ -471,7 +502,26 @@ pub fn execute_with_editor(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some(action) = &discard {
+    let stamp = if let Some((_, selector)) = restore {
+        let check = execute(
+            Invocation {
+                executable: request.executable.clone(),
+                root: request.root.clone(),
+                args: vec![
+                    "rev-parse".into(),
+                    "--verify".into(),
+                    "--quiet".into(),
+                    format!("refs/{selector}"),
+                ],
+                timeout_ms: request.timeout_ms.min(5000),
+            },
+            cancelled,
+        )?;
+        if check.exit_code != 0 {
+            return Err(Failure::WriteChanged);
+        }
+        Some(String::from_utf8_lossy(&check.stdout).trim().to_owned())
+    } else if let Some(action) = &discard {
         Some(
             action
                 .receipt(&request, cancelled)
@@ -736,6 +786,44 @@ mod tests {
         ] {
             assert_eq!(check(args), Some(Failure::Invalid));
         }
+    }
+
+    #[test]
+    fn stash_restore_requires_bounded_canonical_selector_and_complete_identity() {
+        let id = "a".repeat(40);
+        let check = |args: &[&str], stamp: Option<&str>| {
+            let args = args.iter().copied().map(String::from).collect::<Vec<_>>();
+            restore_stash(&args, stamp).is_some()
+        };
+        for verb in ["apply", "pop"] {
+            let args = ["stash", verb, "stash@{0}"];
+            assert!(check(&args, Some(&id)));
+            assert!(check(
+                &["stash", verb, "stash@{511}"],
+                Some(&"1".repeat(64))
+            ));
+            for invalid in [
+                None,
+                Some("HEAD"),
+                Some(&"0".repeat(40)),
+                Some(&"z".repeat(64)),
+            ] {
+                assert!(!check(&args, invalid));
+            }
+            for selector in [
+                "HEAD",
+                &id,
+                "--index",
+                "stash@{+0}",
+                "stash@{01}",
+                "stash@{512}",
+                "stash@{1}^",
+            ] {
+                assert!(!check(&["stash", verb, selector], Some(&id)));
+            }
+            assert!(!check(&["stash", verb, "--index", "stash@{0}"], Some(&id)));
+        }
+        assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
     }
 
     #[test]

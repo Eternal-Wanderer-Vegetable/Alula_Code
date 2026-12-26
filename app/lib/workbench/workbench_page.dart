@@ -2950,6 +2950,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             }
           }, when: 'gitRepositoryAvailable', showInPalette: false);
     }
+    for (final pop in [false, true]) {
+      final verb = pop ? 'stashPop' : 'stashApply';
+      final label = pop ? '弹出' : '应用';
+      reg('git.$verb', 'Git', '$label储藏…', () => _restoreGitStash(pop: pop),
+          when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+      reg('git.${verb}Latest', 'Git', '$label最近的储藏',
+          () => _restoreGitStash(pop: pop, latest: true),
+          when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+      reg('git.${verb}Editor', 'Git', '$label当前储藏',
+          () => _restoreGitStash(pop: pop, editor: true), showInPalette: false,
+          when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+      reg('git.repositories.$verb', 'Git', '$label仓库储藏', () async {},
+          runWithArguments: (item) async {
+            if (item is GitStashEntry) await _restoreGitStash(pop: pop, target: item);
+          }, showInPalette: false, when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+    }
     reg('git.stashView', 'Git', '查看储藏…', () => _viewGitStash(),
         when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
     reg('git.repositories.stashView', 'Git', '浏览仓库储藏…', () => _viewGitStash(browser: true),
@@ -53587,9 +53603,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final workspace = _quickOpenWorkspaceGeneration;
-    final revision = _gitViewRevision;
-    bool live() => _gitViewCurrent(revision) && _gitReady &&
-        workspace == _quickOpenWorkspaceGeneration && _git?.root == git.root &&
+    // Publishing fresh status increments the view revision even when the
+    // repository is unchanged. A row action must be able to reload this list.
+    bool live() => mounted && !_disposing && !_closingWorkbenchWindow && _gitReady &&
+        workspace == _quickOpenWorkspaceGeneration && identical(git, _git) &&
         _gitSelection.active == git.root && !_gitWrites.contains(git.root);
     Future<List<GitStashEntry>> refresh() async {
       if (!live()) throw GitError('已切换仓库，请重新选择。');
@@ -53607,7 +53624,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         item = browser ? await showDialog<GitStashEntry>(
             context: context,
             builder: (_) => GitStashBrowser(
-                entries: entries, refresh: refresh, copy: (item, branch) async {
+                entries: entries, refresh: refresh, restore: (item, pop) async {
+                  if (live()) {
+                    await _commands.execute(pop ? 'git.repositories.stashPop'
+                        : 'git.repositories.stashApply', arguments: item);
+                  }
+                }, copy: (item, branch) async {
                   if (live()) {
                     await _commands.execute(branch ? 'git.repositories.stashCopyBranchName'
                         : 'git.repositories.copyStashName', arguments: item);
@@ -53624,6 +53646,85 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _showGitMulti(GitMultiInput.stash(entry, changes));
     } catch (error) {
       if (live()) _gitViewFailure(error is GitError ? error.message : '无法读取储藏，请刷新仓库。');
+    }
+  }
+
+  Future<void> _restoreGitStash({required bool pop, bool latest = false,
+      bool editor = false, GitStashEntry? target}) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || !_gitReady) return;
+    final input = editor ? _gitMulti : null;
+    if (editor && (input?.stash == null || _panelTab.index != 3 || _layout.isCollapsed('panel'))) return;
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy || actions.continuing ||
+        actions.status.conflicts || _stashingRoot != null || !_gitWrites.add(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作并解决冲突，再恢复储藏。');
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    final runner = _gitCommands;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && identical(git, _git) &&
+        _gitSelection.active == git.root && _currentExplorerSettings.workspaceTrusted &&
+        identical(runner, _gitCommands);
+    bool current() => selected() && _gitReady &&
+        (!editor || _gitMulti == input && _panelTab.index == 3 && !_layout.isCollapsed('panel'));
+    _stashingRoot = git.root;
+    _commands.context.setValue('gitStashInProgress', true);
+    var dispatched = false;
+    try {
+      var item = input?.stash ?? target;
+      if (item == null) {
+        final rows = await git.listStashes();
+        if (!current() || !mounted) return;
+        if (rows.isEmpty) {
+          _notifications.notify(severity: WorkbenchNotificationSeverity.info,
+              source: 'Git', sourceId: 'alula.git', message: '此仓库没有储藏。');
+          return;
+        }
+        item = latest ? rows.first : await pickGitStash(context, rows,
+            hint: pop ? '选择要弹出的储藏' : '选择要应用的储藏');
+      }
+      if (item == null || !current() || item.root != git.root) return;
+      final entry = item;
+      dispatched = true;
+      await git.applyStash(entry, pop: pop, current: current);
+      if (!selected()) return;
+      setState(() {
+        if (pop || editor) {
+          _gitMultiTabs.removeWhere((_, tab) =>
+              tab.root == git.root && tab.stash?.id == entry.id && (pop || tab == input));
+          if (_gitMultiTabs.isEmpty) _gitMultiActive = false;
+        }
+        _statusDetail = pop ? '已弹出储藏' : '已应用储藏';
+      });
+    } catch (error) {
+      if (!selected()) return;
+      if (error is GitError && error.diagnostic == 'stashConflict') {
+        _notifications.notify(severity: WorkbenchNotificationSeverity.warning,
+            message: error.message, source: 'Git', sourceId: 'alula.git', actions: [
+          WorkbenchNotificationAction(label: '显示更改', key: 'git-stash-conflict-show',
+              run: () async {
+                if (selected()) await _commands.execute('workbench.view.scm');
+              }),
+        ]);
+      } else {
+        _gitViewFailure(error is GitError ? error.message : '无法恢复储藏，请核对工作树、索引与储藏列表。');
+      }
+    } finally {
+      _gitWrites.remove(git.root);
+      if (_stashingRoot == git.root) {
+        _stashingRoot = null;
+        if (mounted && !_disposing) {
+          _commands.context.setValue('gitStashInProgress', false);
+          setState(() {});
+        }
+      }
+      // Git may have restored a subset of paths even when it returns failure.
+      if (dispatched && selected()) {
+        await _checkExternalChanges(affects: (path) => p.isWithin(git.root, path));
+        if (selected()) await _refreshGit();
+      }
     }
   }
 
@@ -54329,6 +54430,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       const PopupMenuDivider(),
       PopupMenuItem(value: 'git.stashView', enabled: canStash, child: const Text('查看储藏…')),
       PopupMenuItem(value: 'git.repositories.stashView', enabled: canStash, child: const Text('浏览仓库储藏…')),
+      const PopupMenuDivider(),
+      PopupMenuItem(value: 'git.stashApply', enabled: canStash, child: const Text('应用储藏…')),
+      PopupMenuItem(value: 'git.stashApplyLatest', enabled: canStash, child: const Text('应用最近的储藏')),
+      PopupMenuItem(value: 'git.stashPop', enabled: canStash, child: const Text('弹出储藏…')),
+      PopupMenuItem(value: 'git.stashPopLatest', enabled: canStash, child: const Text('弹出最近的储藏')),
     ];
     return LayoutBuilder(builder: (context, size) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63007,6 +63113,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return GitMultiDiffView(
         key: _multiKey, input: input, git: owner, buffer: _multiBuffer,
         tabs: _gitMultiTabs.values.toList(), onSelect: _showGitMulti,
+        restoreStash: _gitWrites.contains(input.root) ? null : (pop) {
+          if (_gitMulti == input && input.stash != null) {
+            unawaited(_commands.execute(pop ? 'git.stashPopEditor' : 'git.stashApplyEditor'));
+          }
+        },
         details: () => unawaited(_multiCommitDetails(input)),
         open: (file, value, edit) => unawaited(_openMultiSide(input, file, value, edit)),
         stage: (file) {

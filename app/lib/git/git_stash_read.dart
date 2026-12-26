@@ -141,3 +141,37 @@ extension GitStashInspection on GitCli {
     }
   }
 }
+
+extension GitStashRestore on GitCli {
+  Future<void> applyStash(GitStashEntry selected,
+      {required bool pop, required bool Function() current}) async {
+    if (!current()) throw GitError('已切换仓库，请重新选择。');
+    final entry = await resolveStash(selected);
+    if (!current()) throw GitError('已切换仓库，请重新选择。');
+    try {
+      // A native pop owns removal. Never follow a failed apply with drop.
+      await _git(['stash', pop ? 'pop' : 'apply', 'stash@{${entry.index}}'],
+          retryStamp: entry.id, current: current);
+    } on GitRunFailure catch (error) {
+      throw GitError(error.status == 'writeChanged'
+          ? '储藏或仓库已变化，请刷新后重新选择。'
+          : '无法确认恢复结果，请检查工作树、索引和储藏列表。');
+    } on GitError {
+      if (!current()) rethrow;
+      bool conflicted, retained;
+      try {
+        conflicted =
+            (await status(expandUntracked: true)).any((e) => e.isConflict);
+        retained = (await listStashes()).any((e) => e.id == entry.id);
+      } on Exception {
+        throw GitError('恢复未完成，请检查工作树、索引和储藏列表。');
+      }
+      final state = retained ? '储藏仍保留。' : '请核对储藏列表。';
+      if (conflicted) {
+        throw GitError('恢复储藏时发生冲突。$state请在源代码管理中解决冲突。',
+            diagnostic: 'stashConflict');
+      }
+      throw GitError('恢复未完成。$state请检查本地修改和同名未跟踪文件。');
+    }
+  }
+}
