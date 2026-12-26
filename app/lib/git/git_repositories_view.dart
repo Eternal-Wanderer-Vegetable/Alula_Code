@@ -72,7 +72,7 @@ class GitVisibleRepositories extends StatelessWidget {
   }
 }
 
-enum GitRepositoryAction { close, closeOthers, pin, unpin }
+enum GitRepositoryAction { references, close, closeOthers, pin, unpin }
 
 /// The keyboard cursor is independent of the active repository. Resolve
 /// every command against the path captured when its row was rendered.
@@ -208,6 +208,8 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
           RelativeRect.fromRect(point & Size.zero, Offset.zero & overlay.size),
       items: [
         const PopupMenuItem(
+            value: GitRepositoryAction.references, child: Text('分支和标签…')),
+        const PopupMenuItem(
             value: GitRepositoryAction.close, child: Text('关闭仓库')),
         if (widget.roots.length > 1)
           const PopupMenuItem(
@@ -278,6 +280,8 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
                                       fontSize: 11,
                                       color: colors.onSurfaceVariant))),
                       ]))),
+              _button('分支和标签', Icons.call_split,
+                  () => widget.onAction(path, GitRepositoryAction.references)),
               _button('仓库操作', Icons.more_horiz, () => _menu(path, null)),
               _button('关闭仓库', Icons.close,
                   () => widget.onAction(path, GitRepositoryAction.close)),

@@ -21,6 +21,7 @@ import 'git_output.dart';
 part 'git_blame_reader.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
+part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
 part 'git_undo_commit.dart';
 

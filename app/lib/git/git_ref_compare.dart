@@ -77,7 +77,7 @@ extension GitReferenceComparison on GitCommitDetails {
 
   Future<({GitGraphRef source, String targetName, String? branch})>
       _resolveComparison(GitCommitInfo info, GitCompareAction action,
-          String? ref, int generation) async {
+          String? ref, int generation, GitGraphRef? expectedTarget) async {
     final head = await _git._git(['symbolic-ref', '--quiet', 'HEAD'],
         allowedExitCode: 1, current: () => generation == _generation);
     _check(generation);
@@ -112,9 +112,15 @@ extension GitReferenceComparison on GitCommitDetails {
     }
     final source = names[name];
     if (source == null) throw GitError('比较引用不存在或已删除，请刷新后重试。');
-    final target = current?.tip == info.id
-        ? current
-        : catalog.where((r) => r.tip == info.id).firstOrNull;
+    if (expectedTarget != null &&
+        (names[expectedTarget.id] != expectedTarget ||
+            expectedTarget.tip != info.id)) {
+      throw GitError('目标引用已变化，请重新选择。');
+    }
+    final target = expectedTarget ??
+        (current?.tip == info.id
+            ? current
+            : catalog.where((r) => r.tip == info.id).firstOrNull);
     return (
       source: source,
       branch: branch,
@@ -129,12 +135,14 @@ extension GitReferenceComparison on GitCommitDetails {
   Future<GitComparison> compare(GitCommitInfo info, GitCompareAction action,
       {String? ref,
       String? expected,
+      GitGraphRef? expectedTarget,
       GitCompareMode mode = GitCompareMode.graph,
       num similarity = 50}) async {
     if (info != _info || info.root != _git.root) throw GitError('提交选择已失效。');
     final generation = ++_generation;
     _changes = null;
-    final pair = await _resolveComparison(info, action, ref, generation);
+    final pair =
+        await _resolveComparison(info, action, ref, generation, expectedTarget);
     _check(generation);
     final source = pair.source;
     if (expected != null && source.tip != expected) {
@@ -154,7 +162,8 @@ extension GitReferenceComparison on GitCommitDetails {
     final files = await _diffFiles(
         info, ancestor ?? source.tip, left, similarity, generation,
         graph: true);
-    final latest = await _resolveComparison(info, action, ref, generation);
+    final latest =
+        await _resolveComparison(info, action, ref, generation, expectedTarget);
     _check(generation);
     if (latest.source != source || latest.branch != pair.branch) {
       throw GitError('比较引用已变化，请重新选择。');

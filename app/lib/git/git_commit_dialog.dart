@@ -23,6 +23,7 @@ class GitCommitDialog extends StatefulWidget {
       this.action,
       this.ref,
       this.expected,
+      this.expectedTarget,
       required this.shortLength,
       required this.similarity});
   final String id;
@@ -30,6 +31,7 @@ class GitCommitDialog extends StatefulWidget {
   final Future<void> retired;
   final GitCompareAction? action;
   final String? ref, expected;
+  final GitGraphRef? expectedTarget;
   final int shortLength;
   final num similarity;
 
@@ -110,6 +112,7 @@ class _GitCommitDialogState extends State<GitCommitDialog> {
       final result = await widget.details.compare(_info!, widget.action!,
           ref: widget.ref,
           expected: _comparison?.source.tip ?? widget.expected,
+          expectedTarget: widget.expectedTarget,
           mode: mode,
           similarity: widget.similarity);
       if (!_valid(serial)) return;

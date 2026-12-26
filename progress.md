@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 仓库分支与标签选择（#660）
+
+- #659 的 [PR #766](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/766) 在 c99aaf23 的 19 项检查通过，已合入 9968a240 并关闭对应 issue。
+- 仓库行与当前分支打开分组列表，检出选择保留仓库、限定名与对象 ID。复制和比较前重新校验引用，Graph 保留右侧所选标签，刷新后旧选择失效。实际检出写操作留给 #662。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-09-refs.md)。
+
 ### P09 / feat-031 · 文件 Timeline 的版本选择和比较（#659）
 
 - #658 的 [PR #765](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/765) 在 e69bc387 的 19 项检查通过，已合入 fb0c58b6 并关闭对应 issue。

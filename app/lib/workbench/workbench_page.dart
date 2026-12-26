@@ -120,6 +120,7 @@ import '../git/git_commit_input.dart';
 import '../git/git_input_history.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
+import '../git/git_reference_browser.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
@@ -1418,6 +1419,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _gitPendingRoot;
   final _gitSelection = GitRepositorySelection();
   final _gitGraph = GlobalKey<GitGraphPaneState>();
+  final _gitRefs = GlobalKey<GitReferenceHostState>();
   final _multiKey = GlobalKey<GitMultiDiffViewState>();
   final _gitMultiTabs = <String, GitMultiInput>{};
   bool _gitMultiActive = false;
@@ -2915,6 +2917,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(id, '源代码管理', '聚焦仓库视图', _focusGitRepositories,
           showInPalette: id.endsWith('.focus'));
     }
+    for (final action in gitReferenceCommands.entries) {
+      reg(action.key, 'Git', action.value, () async {},
+          runWithArguments: (arg) async {
+            await _gitRefs.currentState?.execute(action.key, arg);
+          }, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
+    reg('git.checkout', 'Git', '选择检出引用…',
+        () => _browseGitReferences(_git?.root, checkoutDetached: false),
+        when: 'gitRepositoryAvailable');
+    reg('git.checkoutDetached', 'Git', '选择游离检出引用…',
+        () => _browseGitReferences(_git?.root, checkoutDetached: true),
+        when: 'gitRepositoryAvailable');
     reg('git.blame.toggleEditorDecoration', 'Git', '切换编辑器行归属标注',
         _toggleBlameDecoration);
     reg('git.blame.toggleStatusBarItem', 'Git', '切换状态栏行归属信息',
@@ -53393,6 +53407,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _browseGitReferences(String? root, {bool? checkoutDetached}) async {
+    if (root == null || !_gitSelection.open.contains(root)) return;
+    if (_gitRefs.currentState == null) {
+      await _commands.execute('workbench.view.scm');
+    }
+    if (!mounted || _disposing || !_gitSelection.open.contains(root)) return;
+    if (_git?.root != root) await _selectGitRepository(root);
+    if (!mounted || _disposing) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || _disposing || !_gitReady || _git?.root != root ||
+        _gitSelection.active != root || _gitWrites.contains(root)) {
+      return;
+    }
+    await _gitRefs.currentState?.browse(root, checkoutDetached: checkoutDetached);
+  }
+
   Widget _buildGitPanel() {
     final state = _gitSelection;
     final revision = _gitViewRevision;
@@ -53430,6 +53460,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         allBadges: settings.getValue('scm.graph.badges') == 'all',
         changes: content,
       );
+      content = GitReferenceHost(
+        key: _gitRefs,
+        repository: owner,
+        snapshot: (_gitSnapshot, _gitViewRevision, _gitWrites.contains(owner.root)),
+        settings: (
+          shortLength: _multiShort(owner.root),
+          details: settings.getValue('git.showReferenceDetails') != false,
+          alphabetical: settings.getValue('git.branchSortOrder') == 'alphabetically',
+          checkoutType: settings.getValue('git.checkoutType'),
+          similarity: _gitSimilarity(owner.root),
+        ),
+        dispatch: (id, choice) => _runCommand(id, arguments: choice),
+        child: content,
+      );
     }
     if (!show || _gitInstallation?.path == null) return content;
     return LayoutBuilder(builder: (context, size) {
@@ -53464,6 +53508,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onAction: (path, action) {
               if (!current()) return;
               switch (action) {
+                case GitRepositoryAction.references:
+                  unawaited(_browseGitReferences(path));
                 case GitRepositoryAction.close:
                   unawaited(_closeGitRepository(path));
                 case GitRepositoryAction.closeOthers:
@@ -53580,13 +53626,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ),
                 ),
                 const SizedBox(width: 4),
-                Icon(Icons.call_split, size: 13, color: Colors.grey.shade500),
-                const SizedBox(width: 4),
                 Flexible(
                   child: Tooltip(
-                    message: _gitInstallation?.details ?? '',
-                    child: Text(_gitBranch, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.grey.shade400, fontSize: 11)),
+                    message: '分支和标签 · ${_gitInstallation?.details ?? ''}',
+                    child: InkWell(
+                      key: const ValueKey('git-browse-references'),
+                      onTap: () {
+                        if (live()) unawaited(_browseGitReferences(repository));
+                      },
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.call_split, size: 13, color: Colors.grey.shade500),
+                        const SizedBox(width: 4),
+                        Flexible(child: Text(_gitBranch, overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Colors.grey.shade400, fontSize: 11))),
+                      ]),
+                    ),
                   ),
                 ),
                 PopupMenuButton<String>(
