@@ -121,6 +121,7 @@ import '../git/git_input_history.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
+import '../git/git_branch_name.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
@@ -2921,6 +2922,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(action.key, 'Git', action.value, () async {},
           runWithArguments: (arg) async {
             await _gitRefs.currentState?.execute(action.key, arg);
+          }, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
+    reg('git.branch', 'Git', '创建分支…', () => _createGitBranch(),
+        runWithArguments: (arg) async {
+          if (arg case (String root, String id) when root == _git?.root) {
+            await _createGitBranch(history: id);
+          }
+        }, when: 'gitRepositoryAvailable');
+    reg('git.branchFrom', 'Git', '从指定引用创建分支…',
+        () => _createGitBranch(from: true), when: 'gitRepositoryAvailable');
+    for (final action in const {
+      'git.repositories.createBranch': '创建分支…',
+      'git.repositories.createFrom': '从此引用创建分支…',
+    }.entries) {
+      reg(action.key, 'Git', action.value, () async {},
+          runWithArguments: (arg) async {
+            if (arg is GitBranchStart && (arg.source == null) == action.key.endsWith('createBranch')) {
+              await _createGitBranch(start: arg);
+            }
           }, when: 'gitRepositoryAvailable', showInPalette: false);
     }
     reg('git.checkout', 'Git', '选择检出引用…',
@@ -53407,6 +53427,78 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _creatingGitBranch = false;
+
+  Future<void> _createGitBranch({bool from = false, String? history, GitBranchStart? start}) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || _creatingGitBranch) return;
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy ||
+        _gitWrites.contains(git.root) || actions.status.conflicts || actions.continuing) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作，再创建分支。');
+      return;
+    }
+    final revision = _gitViewRevision;
+    final snapshot = actions.status;
+    bool selected() => _gitViewCurrent(revision) && identical(_git, git) &&
+        _gitReady && _gitSelection.active == git.root;
+    bool current() => selected() && identical(snapshot, _gitSnapshot) &&
+        _currentExplorerSettings.workspaceTrusted;
+    final reader = GitCommitDetails(git);
+    _creatingGitBranch = true;
+    var writing = false;
+    try {
+      final settings = _currentExplorerSettings.configuration.forResource(localFileUri(git.root));
+      final catalog = start?.catalog ?? await reader.referenceCatalog();
+      if (catalog.head == null) throw GitError('请先创建初始提交，再创建分支。');
+      if (!current() || catalog.root != git.root || catalog.head != snapshot.head) {
+        throw GitError('起点已变化，请刷新后重新选择。');
+      }
+      var source = start?.source;
+      if (from) {
+        var head = false;
+        if (!mounted) return;
+        source = await pickGitReference(context, catalog, (
+          shortLength: _multiShort(git.root),
+          details: settings.getValue('git.showReferenceDetails') != false,
+          alphabetical: settings.getValue('git.branchSortOrder') == 'alphabetically',
+          checkoutType: null,
+          similarity: _gitSimilarity(git.root),
+        ), onHead: () => head = true);
+        if (source == null && !head) return;
+      }
+      if (history != null) await reader.read(history);
+      await reader.validateReferences(catalog, [if (source != null) source]);
+      if (!current() || !mounted) return;
+      final name = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => GitBranchNameDialog(
+          repository: git,
+          names: GitBranchNames((key) => settings.getValue(key), catalog),
+          start: history ?? source?.ref.id ?? catalog.branch ?? catalog.head!,
+        ),
+      );
+      if (name == null) return;
+      if (!current() || !_gitWrites.add(git.root)) {
+        throw GitError('仓库已变化或正在写入，请重新选择起点。');
+      }
+      writing = true;
+      await git.createBranch(name, (catalog: catalog, source: source),
+          history: history, current: current);
+      if (selected()) setState(() => _statusDetail = '已创建并切换到分支 $name');
+    } catch (error) {
+      if (selected()) _gitViewFailure(error is GitError ? error.message : '分支创建失败，请检查 Git 状态。');
+    } finally {
+      reader.close();
+      _creatingGitBranch = false;
+      if (writing) {
+        _gitWrites.remove(git.root);
+        if (selected()) await _refreshGit();
+      }
+    }
+  }
+
   Future<void> _browseGitReferences(String? root, {bool? checkoutDetached}) async {
     if (root == null || !_gitSelection.open.contains(root)) return;
     if (_gitRefs.currentState == null) {
@@ -53437,6 +53529,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final hashLength = settings.getValue('git.commitShortHashLength');
       content = GitGraphPane(
         key: _gitGraph,
+        onCreateBranch: (id) {
+          if (current() && _git == owner) _runCommand('git.branch', arguments: (owner.root, id));
+        },
         onViewCommit: (changes) {
           if (_git == owner && changes.info.root == owner.root) {
             _showGitMulti(GitMultiInput.history(changes, _multiShort(owner.root)));

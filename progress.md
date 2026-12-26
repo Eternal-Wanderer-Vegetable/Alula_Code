@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 从当前提交或指定引用创建分支（#661）
+
+- #660 的 [PR #767](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/767) 在 d236782f 的 19 项检查通过，已合入 0a62c258 并关闭对应 issue。
+- 命令、提交图和引用列表按选定起点创建并切换分支，使用 --no-track。输入框支持前缀、随机建议、替换和校验。写前核对仓库与引用、拒绝同名和父子路径冲突，避免 Git 在分支加锁失败前先更新索引。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-09-branch.md)。
+
 ### P09 / feat-031 · 仓库分支与标签选择（#660）
 
 - #659 的 [PR #766](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/766) 在 c99aaf23 的 19 项检查通过，已合入 9968a240 并关闭对应 issue。

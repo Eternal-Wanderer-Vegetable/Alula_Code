@@ -165,6 +165,23 @@ fn checked_patch(args: &[String]) -> bool {
             .is_ok_and(|m| m.is_file() && (1..=8_000_000).contains(&m.len()))
 }
 
+// Creation only. Never allow a reset (-B), forced checkout, arbitrary
+// revision expression, path checkout or automatic upstream configuration.
+fn new_branch_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 4096
+        && !name.starts_with('-')
+        && !name.contains("@{")
+        && !name.chars().any(char::is_control)
+}
+
+fn create_branch(args: &[String]) -> bool {
+    matches!(args, [op, quiet, create, name, track, ignore, tip, end]
+        if op == "checkout" && quiet == "-q" && create == "-b" && new_branch_name(name)
+            && track == "--no-track" && ignore == "--no-overwrite-ignore" && end == "--"
+            && matches!(tip.len(), 40 | 64) && tip.bytes().all(|c| c.is_ascii_hexdigit()))
+}
+
 pub fn execute(request: Invocation, cancelled: &AtomicBool) -> Result<Execution, Failure> {
     execute_checked(request, None, cancelled)
 }
@@ -218,6 +235,13 @@ pub fn execute_with_editor(
         }
         "for-each-ref" if args.as_slice() == GRAPH_REFS => false,
         "remote" if args.as_slice() == ["remote"] => false,
+        "check-ref-format"
+            if matches!(args.as_slice(), [op, mode, branch]
+            if op == "check-ref-format" && mode == "--branch" && new_branch_name(branch)) =>
+        {
+            false
+        }
+        "checkout" if create_branch(args) => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "--short", "HEAD"] => {
@@ -465,6 +489,62 @@ pub fn execute_with_editor(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn branch_creation_only_accepts_a_new_name_at_a_pinned_commit() {
+        let tmp = tempfile::tempdir().unwrap();
+        let check = |args| {
+            let request = Invocation {
+                executable: tmp.path().join("unused.exe"),
+                root: tmp.path().into(),
+                args,
+                timeout_ms: 1000,
+            };
+            execute(request, &AtomicBool::new(true)).err()
+        };
+        let mut args = [
+            "checkout",
+            "-q",
+            "-b",
+            "dev/分支",
+            "--no-track",
+            "--no-overwrite-ignore",
+            "",
+            "--",
+        ]
+        .map(String::from)
+        .to_vec();
+        for length in [40, 64] {
+            args[6] = "1".repeat(length);
+            assert_eq!(check(args.clone()), Some(Failure::Cancelled));
+        }
+        for (i, value) in [
+            (1, "-f"),
+            (2, "-B"),
+            (3, "--force"),
+            (3, "@{-1}"),
+            (3, ""),
+            (4, "--track"),
+            (5, "--overwrite-ignore"),
+            (6, "HEAD"),
+            (7, "file"),
+        ] {
+            let mut invalid = args.clone();
+            invalid[i] = value.into();
+            assert_eq!(check(invalid), Some(Failure::Invalid));
+        }
+        args.push("path".into());
+        assert_eq!(check(args), Some(Failure::Invalid));
+        let validate = |name| {
+            check(
+                ["check-ref-format", "--branch", name]
+                    .map(String::from)
+                    .to_vec(),
+            )
+        };
+        assert_eq!(validate("feature/one"), Some(Failure::Cancelled));
+        assert_eq!(validate("--help"), Some(Failure::Invalid));
+    }
 
     #[test]
     fn apply_is_index_only_and_requires_one_bounded_patch() {
