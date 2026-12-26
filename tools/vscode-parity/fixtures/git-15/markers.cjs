@@ -114,7 +114,10 @@ const doc = document('untitled:中文 😀', ['引言', ...simple, '间隔', ...
 const active = editor(doc);
 const run = id => registered.get(id)();
 
-(async () => {
+// A separate acceptance fixture uses this same pinned extension and host.
+module.exports = { api, ts, load, host, service, settings, commands, menus, registered, warnings, document, editor };
+
+if (require.main === module) (async () => {
   assert.equal(manifest.version, '10.0.0');
   assert.equal(settings['merge-conflict.codeLens.enabled'], true);
   assert.equal(settings['merge-conflict.decorators.enabled'], true);

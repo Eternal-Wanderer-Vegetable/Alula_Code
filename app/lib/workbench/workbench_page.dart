@@ -73,6 +73,7 @@ import '../editor/find_replace.dart';
 import '../editor/language_document_rules.dart';
 import '../editor/editor_code_lens.dart';
 import '../editor/merge_markers.dart';
+import '../editor/merge_marker_accept.dart';
 import '../editor/editor_document_colors.dart';
 import '../editor/editor_inlay_hints.dart';
 import '../editor/language_formatting.dart';
@@ -2502,6 +2503,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       when: 'workspaceOpen',
       enablement: 'workspaceOpen',
       runWithArguments: _openMergeEditorFromArguments,
+    );
+    const acceptEnabled = 'editorActive && !editorReadonly && !mergeEditorActive';
+    for (final (choice, name) in const [
+      (MergeMarkerChoice.current, 'Current'),
+      (MergeMarkerChoice.incoming, 'Incoming'),
+      (MergeMarkerChoice.both, 'Both'),
+    ]) {
+      reg(
+        'merge-conflict.accept.${choice.name}',
+        'Merge Conflict',
+        'Accept $name',
+        () async => _acceptTextConflict(choice),
+        runWithArguments: (args) async => _acceptTextConflict(choice, arguments: args),
+        enablement: acceptEnabled,
+      );
+      reg(
+        'merge-conflict.accept.all-${choice.name}',
+        'Merge Conflict',
+        'Accept All $name',
+        () async => _acceptTextConflict(choice, all: true),
+        enablement: acceptEnabled,
+      );
+    }
+    reg(
+      'merge-conflict.accept.selection',
+      'Merge Conflict',
+      'Accept Selection',
+      () async => _acceptTextConflict(null),
+      enablement: acceptEnabled,
     );
     for (final (id, title, forward) in const [
       ('merge-conflict.previous', 'Previous Conflict', false),

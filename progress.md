@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 采纳当前、传入、双方或选中侧的冲突内容（#674）
+
+- #673 的 [PR #780](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/780) 在 6b18e135 的 19 项检查通过，已合入 b7830519 并关闭对应 issue。
+- 按活动端、CodeLens 或整份文档采纳冲突内容，Rust 一次性校验版本并应用，整份文档只占一次撤销。分屏连续撤销重做、旧操作失效、自动跳转、冲突索引与磁盘保全已测。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-15-accept.md)。
+
 ### P09 / feat-031 · 识别文本冲突标记并在冲突之间导航（#673）
 
 - #672 的 [PR #779](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/779) 在 8a110404 的 19 项检查通过，已合入 da2835b0 并关闭对应 issue。
