@@ -13,6 +13,13 @@ class GitWorkingSets {
   void removeWhere(bool Function(String) removed) =>
       _entries.removeWhere((key, _) => removed(key.$1));
 
+  void moveBranch(String root, String branch, String? next) {
+    final tabs = _entries.remove((root, branch));
+    if (next == null) return;
+    _entries.remove((root, next));
+    if (tabs != null) _entries[(root, next)] = tabs;
+  }
+
   List<GitEditorTab>? read(String root, String branch) =>
       _entries[(root, branch)];
 

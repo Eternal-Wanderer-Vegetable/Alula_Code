@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 重命名和删除本地分支（#663）
+
+- #662 的 [PR #769](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/769) 在 3c4e13b6 的 19 项检查通过，已合入 6294814c 并关闭对应 issue。
+- 重命名只针对当前本地分支，保留跟踪配置。仓库菜单先确认删除，Git 确认尚未合并时追加确认并重查选中引用、HEAD 和工作树，保护设置在菜单和对话框中标记。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-09-manage.md)。
+
 ### P09 / feat-031 · 检出分支、远端引用与游离提交（#662）
 
 - #661 的 [PR #768](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/768) 在 7608ba59 的 19 项检查通过，已合入 36c00fcb 并关闭对应 issue。

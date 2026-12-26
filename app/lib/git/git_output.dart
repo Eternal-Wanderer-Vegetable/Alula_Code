@@ -43,6 +43,7 @@ class GitReport {
 String gitDiagnostic(String? code) => switch (code) {
       'indexLocked' => '索引被锁定 (index.lock)，请检查其他 Git 操作。',
       'refLocked' => '引用被锁定，请等待其他 Git 操作结束后重试。',
+      'branchNotFullyMerged' => '分支尚未完全合并，Git 已保留该分支。',
       'refChanged' => '引用已被其他操作更新，请核对分支和提交后重新操作。',
       'diskFull' => '磁盘空间或配额不足，请释放空间后再试。',
       'writeFailed' => '写入失败，请检查存储设备和仓库状态。',
@@ -100,6 +101,7 @@ const _commands = {
   'fetch',
   'push',
   'pull',
+  'branch',
   'checkout',
   'checkout-index',
   'sync',
@@ -179,6 +181,7 @@ class GitOutput extends ChangeNotifier {
           'fetch',
           'push',
           'pull',
+          'branch',
           'checkout',
           'checkout-index',
           'sync',

@@ -30,6 +30,8 @@ class GitGraphPane extends StatefulWidget {
       this.onViewCommit,
       this.onCreateBranch,
       this.onCheckout,
+      this.onDeleteBranch,
+      this.isProtected,
       this.isWriting,
       this.showReferenceDetails = true,
       this.shortLength = 7,
@@ -52,6 +54,8 @@ class GitGraphPane extends StatefulWidget {
   final ValueChanged<GitCommitChanges>? onViewCommit;
   final ValueChanged<String>? onCreateBranch;
   final ValueChanged<GitGraphCheckout>? onCheckout;
+  final ValueChanged<GitGraphBranch>? onDeleteBranch;
+  final bool Function(String)? isProtected;
   final num similarity;
   final int pageSize;
   final bool pageOnScroll;
@@ -531,6 +535,17 @@ class GitGraphPaneState extends State<GitGraphPane> {
                 enabled: widget.isWriting?.call() != true,
                 child: const Text('游离检出此提交')),
           ],
+          if (widget.onDeleteBranch != null)
+            for (final ref
+                in _rows.firstWhere((r) => r.commit.id == id).commit.refs)
+              if (ref.startsWith(GitRefKind.local.prefix))
+                PopupMenuItem(
+                    value: 'delete:$ref',
+                    enabled: widget.isWriting?.call() != true,
+                    child: Text(
+                        '删除分支 ${_short(ref)}${widget.isProtected?.call(_short(ref)) == true ? ' · 受保护' : ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis)),
           if (widget.onCreateBranch != null)
             PopupMenuItem(
                 value: 'git.branch',
@@ -553,6 +568,16 @@ class GitGraphPaneState extends State<GitGraphPane> {
         id: id,
         ref: choice.startsWith('checkout:') ? choice.substring(9) : null
       ));
+      return;
+    }
+    if (choice.startsWith('delete:')) {
+      final ref = choice.substring('delete:'.length);
+      if (ref == 'refs/heads/${widget.branch}') {
+        setState(() => _notice = '不能删除当前分支，请先切换到其他分支。');
+      } else {
+        widget.onDeleteBranch
+            ?.call((root: widget.repository.root, id: id, ref: ref));
+      }
       return;
     }
     if (choice == 'git.branch') {

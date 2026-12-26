@@ -8,6 +8,7 @@ pub enum Diagnostic {
     IndexLocked,
     RefLocked,
     RefChanged,
+    BranchNotFullyMerged,
     DiskFull,
     WriteFailed,
     IdentityMissing,
@@ -115,6 +116,19 @@ pub fn diagnose(stderr: &[u8], code: i32) -> Option<Diagnostic> {
         {
             return Some(Diagnostic::WriteFailed);
         }
+    }
+    // Only a normal branch deletion refused by Git can offer a force
+    // confirmation. A nonzero exit or a worktree conflict is insufficient.
+    if code == 1
+        && text.lines().any(|line| {
+            line.strip_prefix("error: the branch '")
+                .is_some_and(|tail| {
+                    tail.trim_end_matches('.')
+                        .ends_with("' is not fully merged")
+                })
+        })
+    {
+        return Some(Diagnostic::BranchNotFullyMerged);
     }
     for (pattern, kind) in [
         ("author identity unknown", Diagnostic::IdentityMissing),
@@ -237,6 +251,33 @@ mod tests {
             Some(Diagnostic::Other)
         );
         assert_eq!(diagnose(b"", 0), None);
+    }
+
+    #[test]
+    fn branch_refusal_is_distinct_from_worktree_and_generic_errors() {
+        for message in [
+            "error: the branch 'topic' is not fully merged\nhint: other text",
+            "error: The branch 'fix/😀' is not fully merged.\r\n",
+        ] {
+            assert_eq!(
+                diagnose(message.as_bytes(), 1),
+                Some(Diagnostic::BranchNotFullyMerged)
+            );
+            assert_ne!(
+                diagnose(message.as_bytes(), 128),
+                Some(Diagnostic::BranchNotFullyMerged)
+            );
+        }
+        for message in [
+            "error: cannot delete branch 'topic' used by worktree at 'CANARY'",
+            "hint: the branch 'topic' is not fully merged",
+            "fatal: not fully merged",
+        ] {
+            assert_ne!(
+                diagnose(message.as_bytes(), 1),
+                Some(Diagnostic::BranchNotFullyMerged)
+            );
+        }
     }
 
     #[test]
