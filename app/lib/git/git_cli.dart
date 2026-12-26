@@ -17,6 +17,7 @@ import '../bridge/alula_core.dart';
 import 'git_graph_filters.dart';
 import 'git_installation.dart';
 import 'git_output.dart';
+import 'git_worktree_link.dart';
 
 part 'git_blame_reader.dart';
 part 'git_branch_create.dart';
@@ -26,6 +27,8 @@ part 'git_stash.dart';
 part 'git_stash_read.dart';
 part 'git_checkout.dart';
 part 'git_worktree.dart';
+part 'git_worktree_migration.dart';
+part 'git_worktree_setup.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';

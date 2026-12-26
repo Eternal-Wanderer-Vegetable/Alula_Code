@@ -1,0 +1,138 @@
+{
+  "mode": "Migrated",
+  "recordedUtc": "2026-12-26T12:18:31.4100139Z",
+  "direction": "source 中文 -> repo",
+  "target": {
+    "path": "repo",
+    "branch": "main",
+    "head": "92541abbbb6374c8630a34a21289d98f6ec5ad0d",
+    "index": [
+      "100644 b05acf7ce1c80f8a3dd920ed499c7f13a0b5e0c6 0\t.gitignore",
+      "100644 d78a749280d42f84a04f38f94a6fdec702b9951a 0\t中文 😀.txt"
+    ],
+    "status": [
+      " M \"中文 😀.txt\"",
+      "?? loose.txt"
+    ],
+    "staged": [],
+    "working": [
+      "中文 😀.txt"
+    ],
+    "untracked": [
+      "loose.txt"
+    ],
+    "ignored": [
+      "local/match.copy",
+      "local/skip.bin",
+      "shared/cache.txt"
+    ],
+    "document": {
+      "head": "d78a749280d42f84a04f38f94a6fdec702b9951a",
+      "index": "d78a749280d42f84a04f38f94a6fdec702b9951a",
+      "working": "e9ea9c268b4cafdd6fd5450e2f6cf86aa96b95aa"
+    },
+    "sha256": {
+      ".gitignore": "519DB59667D521E62D66FDF35ECCF2F33AB0031941820A2E963BFC8F4BF32376",
+      "中文 😀.txt": "1E49AADF87D15F21B6181A33E8AA331CF46485F418B0F3C29DAAFE3ED6389487",
+      "loose.txt": "8EA76274CD7CBD611796BC66B299D45D13BEAF00C8B818E3C3DB77C4ED24A807",
+      "local/match.copy": "029E4B26EA81DBC37A1AB24EE1D371A273F109553AADD50AA6C170EDA244C619",
+      "local/skip.bin": "0D0ADBCFE24638F32B404D7D10426BAE55EA7461D98F3A04AECB7BB46E79C97D",
+      "shared/cache.txt": "32609B197B6D68E68F19E5C1495CBB691FAD5E060CF9F0B184F43527EC8A114B"
+    },
+    "sharedLink": null
+  },
+  "source": {
+    "path": "source 中文",
+    "branch": "feature/source",
+    "head": "2cf72c13225ce0c70664e3724a2a7533f24b0731",
+    "index": [
+      "100644 b05acf7ce1c80f8a3dd920ed499c7f13a0b5e0c6 0\t.gitignore",
+      "100644 3df0d870e6429dcccdf44ee077449fd36c2ccbfb 0\tcommitted-only.txt",
+      "100644 d78a749280d42f84a04f38f94a6fdec702b9951a 0\t中文 😀.txt"
+    ],
+    "status": [],
+    "staged": [],
+    "working": [],
+    "untracked": [],
+    "ignored": [
+      "local/match.copy",
+      "local/skip.bin",
+      "local/source.copy",
+      "shared/cache.txt"
+    ],
+    "document": {
+      "head": "d78a749280d42f84a04f38f94a6fdec702b9951a",
+      "index": "d78a749280d42f84a04f38f94a6fdec702b9951a",
+      "working": "d78a749280d42f84a04f38f94a6fdec702b9951a"
+    },
+    "sha256": {
+      ".gitignore": "519DB59667D521E62D66FDF35ECCF2F33AB0031941820A2E963BFC8F4BF32376",
+      "中文 😀.txt": "938DF12393B01AC0881BA73232405AE058AA4E129DC07B8D0161B7928E230D8F",
+      "committed-only.txt": "9C15BFF5A16B01CA823413F63CE26C1FE1DF377CF0C85B413710BDDD1FE59A99",
+      "local/match.copy": "102471618D2ACF5EF742617BA7B56DEC0A92D37661FB89287AD6B8A5EF659536",
+      "local/source.copy": "4C20255999342CEEC884995E3F3AE0A8DED94E321C2E6A5040EA00954D4E60EE",
+      "local/skip.bin": "C24D872393B02A36ACBA06EA1EB5818B643E2FA419BA32DD401D073032C98159",
+      "shared/cache.txt": "B942DCCCEB26C5D91F768577225953E6852E9C49E70E456AE8824AC58DD56362"
+    },
+    "sharedLink": null
+  },
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "files.autoSave": "off",
+    "git.autorefresh": false,
+    "git.detectWorktrees": true,
+    "git.detectWorktreesLimit": 3,
+    "git.commitShortHashLength": 10,
+    "git.worktreeIncludeFiles": [
+      "local/*.copy",
+      "shared/"
+    ],
+    "git.worktreeSymlinkFolders": [
+      "shared/"
+    ]
+  },
+  "refs": [
+    "refs/heads/feature/setup 92541abbbb6374c8630a34a21289d98f6ec5ad0d",
+    "refs/heads/feature/source 2cf72c13225ce0c70664e3724a2a7533f24b0731",
+    "refs/heads/main 92541abbbb6374c8630a34a21289d98f6ec5ad0d"
+  ],
+  "branches": [
+    "branch refs/heads/main",
+    "branch refs/heads/feature/setup",
+    "branch refs/heads/feature/source"
+  ],
+  "stashes": [],
+  "setup": {
+    "path": "repo.worktrees\\feature-setup",
+    "branch": "feature/setup",
+    "head": "92541abbbb6374c8630a34a21289d98f6ec5ad0d",
+    "index": [
+      "100644 b05acf7ce1c80f8a3dd920ed499c7f13a0b5e0c6 0\t.gitignore",
+      "100644 d78a749280d42f84a04f38f94a6fdec702b9951a 0\t中文 😀.txt"
+    ],
+    "status": [],
+    "staged": [],
+    "working": [],
+    "untracked": [],
+    "ignored": [
+      "local/match.copy",
+      "shared/cache.txt"
+    ],
+    "document": {
+      "head": "d78a749280d42f84a04f38f94a6fdec702b9951a",
+      "index": "d78a749280d42f84a04f38f94a6fdec702b9951a",
+      "working": "d78a749280d42f84a04f38f94a6fdec702b9951a"
+    },
+    "sha256": {
+      ".gitignore": "519DB59667D521E62D66FDF35ECCF2F33AB0031941820A2E963BFC8F4BF32376",
+      "中文 😀.txt": "938DF12393B01AC0881BA73232405AE058AA4E129DC07B8D0161B7928E230D8F",
+      "local/match.copy": "029E4B26EA81DBC37A1AB24EE1D371A273F109553AADD50AA6C170EDA244C619",
+      "shared/cache.txt": "32609B197B6D68E68F19E5C1495CBB691FAD5E060CF9F0B184F43527EC8A114B"
+    },
+    "sharedLink": {
+      "type": "Junction",
+      "target": "repo/shared"
+    }
+  },
+  "verified": true
+}
