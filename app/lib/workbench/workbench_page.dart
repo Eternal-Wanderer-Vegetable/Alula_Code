@@ -123,6 +123,7 @@ import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
 import '../git/git_branch_name.dart';
 import '../git/git_worktree_dialog.dart';
+import '../git/git_worktree_list.dart';
 import '../git/git_branch_actions.dart';
 import '../git/git_tag_dialog.dart';
 import '../git/git_stash_dialog.dart';
@@ -2931,6 +2932,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           runWithArguments: (arg) async {
             await _gitRefs.currentState?.execute(action.key, arg);
           }, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
+    reg('git.repositories.worktrees', 'Git', '浏览工作树…', () => _actOnGitWorktree(),
+        runWithArguments: (root) async {
+          if (root == null || root is String) await _actOnGitWorktree(repository: root as String?);
+        }, when: 'gitRepositoryAvailable');
+    for (final action in GitWorktreeAction.values) {
+      reg('git.repositories.${action.id}', 'Git', action.title, () async {},
+          runWithArguments: (path) async {
+            if (path is String) await _actOnGitWorktree(choice: (path: path, action: action));
+          }, showInPalette: false, when: 'gitRepositoryAvailable');
+      if (action == GitWorktreeAction.open || action == GitWorktreeAction.newWindow) {
+        reg('git.${action.id}', 'Git', action.title,
+            () => _actOnGitWorktree(provider: action),
+            runWithArguments: (root) async {
+              if (root == null || root is String) {
+                await _actOnGitWorktree(repository: root as String?, provider: action);
+              }
+            }, when: 'gitRepositoryAvailable');
+      }
     }
     reg('git.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
         when: 'gitRepositoryAvailable');
@@ -23373,6 +23393,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _replaceFolderInWorkbench(
     String path, {
     WorkspaceFile? workspaceFile,
+    Future<bool> Function()? verifyTarget,
   }) async {
     if (_replacingWorkbenchFolder) return;
     _replacingWorkbenchFolder = true;
@@ -23403,6 +23424,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         keepEmptyGroups: true,
         isCurrent: isCurrent,
         prepareClose: prepareTarget,
+        verifyTarget: verifyTarget,
       );
       if (!isCurrent() ||
           (entries == null && targetWorkspace == null) ||
@@ -30152,6 +30174,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool keepEmptyGroups = false,
     bool Function()? isCurrent,
     bool Function()? prepareClose,
+    Future<bool> Function()? verifyTarget,
   }) async {
     final targets = <_EditorCloseTarget>[];
     final seenViews = <OpenDoc>{};
@@ -30267,6 +30290,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       }
 
+      if (verifyTarget != null) {
+        // A worktree can disappear while a dirty-close prompt is open.
+        // Edits made during the final lookup need a new confirmation.
+        final versions = {for (final doc in finalDocuments) doc: doc.doc.version};
+        if (isCurrent?.call() == false || !await verifyTarget() ||
+            !mounted || isCurrent?.call() == false) {
+          return;
+        }
+        for (final entry in versions.entries) {
+          if (entry.key._shared.closed) return;
+          _flushInput(entry.key, commitComposition: true);
+          if (entry.key.doc.version != entry.value) return;
+        }
+      }
       if (isCurrent?.call() == false || prepareClose?.call() == false) return;
       for (final doc in finalDocuments) {
         final mergeSession = doc.mergeResultSession;
@@ -46777,7 +46814,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         unavailable: _unavailableWorkspaceRoots);
     final window = settings.configuration.forResource();
     _gitStatuses.configure(window.getValue('git.autorefresh') != false,
-        _workspaceRoots.paths);
+        _workspaceRoots.paths, detectWorktrees: nextPlan.detectWorktrees);
     _commands.context.setValues({'git.autorefresh': _gitStatuses.automatic});
     final workspaceChanged = _gitSelection.bind(
         jsonEncode([_userSettingsPath, _untrustedFileWorkspaceIdentity]),
@@ -47526,6 +47563,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               rememberedParents: () async => (await _gitParentStore.load())
                   .trustedUris.map(localPathFromFileUri).toList());
       if (!current()) return;
+      if (repositories.worktreeLimitReached && !_gitRepositories.worktreeLimitReached) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.warning,
+          source: 'Git',
+          sourceId: 'alula.git',
+          message: '工作树数量超过自动发现上限。可通过“浏览工作树”查看全部，或调整 git.detectWorktreesLimit。',
+        );
+      }
       if (tool.path != null) {
         _gitSelection.reconcile(repositories.roots, repositories.activeFile,
             repositories.activeRoot, requested: requested);
@@ -54203,6 +54248,74 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _actOnGitWorktree({String? repository, GitWorktreeChoice? choice,
+      GitWorktreeAction? provider}) async {
+    final selected = _git;
+    if (selected == null || !_gitReady || _currentGitActions()?.busy != false) return;
+    final root = repository ?? selected.root;
+    if (!_gitSelection.open.contains(root) || _gitWrites.contains(root)) return;
+    if (!_currentExplorerSettings.workspaceTrusted) {
+      _gitViewFailure('请在可信工作区中打开工作树。');
+      return;
+    }
+    final git = root == selected.root ? selected : _timelineGitForDirectory(root);
+    final workspace = _quickOpenWorkspaceGeneration;
+    final focus = FocusManager.instance.primaryFocus;
+    bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && _gitReady && identical(selected, _git) &&
+        _gitSelection.open.contains(root) && !_gitWrites.contains(root) &&
+        _currentExplorerSettings.workspaceTrusted;
+    try {
+      if (provider != null) choice = (path: root, action: provider);
+      if (choice == null) {
+        final rows = await git.listWorktrees();
+        if (!live() || !mounted) return;
+        choice = await showDialog<GitWorktreeChoice>(
+            context: context, builder: (_) => GitWorktreeList(rows: rows, root: root));
+      }
+      if (choice == null || !live()) return;
+      final (:action, :path) = choice;
+      if (!p.isAbsolute(path)) return;
+      if (action == GitWorktreeAction.path) {
+        // Copying a registered path is also useful for a missing worktree.
+        final rows = await git.listWorktrees();
+        if (!live() || !rows.any((row) => row.path == path)) return;
+        await Clipboard.setData(ClipboardData(text: path));
+        return;
+      }
+      final target = _timelineGitForDirectory(path);
+      final row = await git.resolveWorktree(target);
+      if (!live()) return;
+      switch (action) {
+        case GitWorktreeAction.path:
+          return;
+        case GitWorktreeAction.hash:
+        case GitWorktreeAction.branch:
+          final value = action == GitWorktreeAction.hash ? row.head : row.branch;
+          if (value != null && !(action == GitWorktreeAction.hash && RegExp(r'^0+$').hasMatch(value))) {
+            await Clipboard.setData(ClipboardData(text: value));
+          }
+        case GitWorktreeAction.newWindow:
+          await _launchWorkbenchWindow(
+              RecentHistoryEntry(path: path, kind: RecentHistoryKind.workspace),
+              expected: FileSystemEntityType.directory);
+        case GitWorktreeAction.open:
+          if (_workspaceRoots.paths.length == 1 && p.equals(_workspaceRoots.paths.first, path)) return;
+          await _replaceFolderInWorkbench(path, verifyTarget: () async {
+            if (!live()) return false;
+            await git.resolveWorktree(target);
+            return live();
+          });
+      }
+    } catch (error) {
+      if (live()) _gitViewFailure(error is GitError ? error.message : '无法访问工作树，请刷新列表后重试。');
+    } finally {
+      if (live() && focus != null && focus.context?.mounted == true && focus.canRequestFocus) {
+        focus.requestFocus();
+      }
+    }
+  }
+
   Future<void> _createGitWorktree({String? repository}) async {
     if (repository != null && repository != _git?.root) {
       if (!_gitSelection.open.contains(repository)) return;
@@ -54491,6 +54604,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   unawaited(_browseGitReferences(path));
                 case GitRepositoryAction.createWorktree:
                   unawaited(_commands.execute('git.repositories.createWorktree', arguments: path));
+                case GitRepositoryAction.worktrees:
+                  unawaited(_commands.execute('git.repositories.worktrees', arguments: path));
                 case GitRepositoryAction.stashView:
                   unawaited(_commands.execute('git.repositories.stashView', arguments: path));
                 case GitRepositoryAction.stash:
@@ -54665,7 +54780,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       if (live()) unawaited(_commands.execute(command));
                     },
                   ),
-                PopupMenuButton<String>(
+                // Keep desktop mouse-down on the launcher from clearing the
+                // editor focus before the worktree dialog can restore it.
+                TextFieldTapRegion(child: PopupMenuButton<String>(
                   key: const ValueKey('git-change-view'),
                   tooltip: size.maxWidth < 240 ? '视图、排序和储藏' : '视图和排序',
                   icon: Icon(view.tree ? Icons.account_tree_outlined : Icons.sort, size: 15),
@@ -54685,13 +54802,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         checked: view.sort == sort, child: Text(sort.label)),
                     const PopupMenuDivider(),
                     PopupMenuItem(value: 'git.createWorktree', enabled: canStash, child: const Text('创建工作树…')),
+                    PopupMenuItem(value: 'git.repositories.worktrees', enabled: canStash, child: const Text('浏览工作树…')),
+                    if (_gitSnapshot?.workspace != null)
+                      for (final action in const [GitWorktreeAction.open, GitWorktreeAction.newWindow])
+                        PopupMenuItem(value: 'git.${action.id}', enabled: canStash, child: Text(action.title)),
                     if (size.maxWidth < 240) ...[const PopupMenuDivider(), ...stashItems()],
                   ],
                   onSelected: (action) {
                     if (!live()) return;
                     unawaited(_commands.execute(action.startsWith('git.') ? action : 'workbench.scm.action.$action'));
                   },
-                ),
+                )),
                 IconButton(
                   key: const ValueKey('git-show-output'),
                   tooltip: '显示 Git 输出',

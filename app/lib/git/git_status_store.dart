@@ -82,6 +82,7 @@ class GitStatusStore {
   Timer? _timer;
   bool _discover = false;
   bool _automatic = true;
+  bool _detectWorktrees = false;
   bool _draining = false;
   bool _paused = false;
   void Function()? _cancelBackground;
@@ -93,7 +94,9 @@ class GitStatusStore {
       _roots.values.fold(0, (count, slot) => count + slot.watches.length);
   int get pendingCount => _pending.length;
 
-  void configure(bool enabled, List<String> workspace) {
+  void configure(bool enabled, List<String> workspace,
+      {bool detectWorktrees = false}) {
+    _detectWorktrees = detectWorktrees;
     final resume = enabled && !_automatic;
     _workspace = workspace;
     _automatic = enabled;
@@ -201,6 +204,16 @@ class GitStatusStore {
         if (!key.startsWith('$base/')) continue;
         final git = '$base/.git';
         if (key == git || key.contains('/.watchman-cookie-')) continue;
+        if (_detectWorktrees && key.startsWith('$git/worktrees/')) {
+          // A registered tree is added, moved or removed. Ignore unrelated
+          // per-worktree index locks, logs and HEAD writes.
+          final relative = key.substring('$git/worktrees/'.length);
+          if (relative.endsWith('/gitdir') ||
+              (!relative.contains('/') && changes.structural(key))) {
+            _discover = true;
+            _arm();
+          }
+        }
         if (!key.startsWith('$git/') || _metadataChange(key, git)) {
           invalidate(root);
         }

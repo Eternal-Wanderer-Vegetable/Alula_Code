@@ -1,0 +1,100 @@
+{
+  "name": "restored",
+  "recordedUtc": "2026-12-26T11:15:33.9208452Z",
+  "checks": {
+    "unchanged": true,
+    "worktrees": 3,
+    "fileHashes": 8
+  },
+  "refs": [
+    "refs/heads/feature/desktop f3b15896adffd44b5f6fe7f38101ae27c0bdbbe8",
+    "refs/heads/feature/other a146b91861bcbec77386767dec0030acbb6dd572",
+    "refs/heads/main a146b91861bcbec77386767dec0030acbb6dd572"
+  ],
+  "trees": {
+    "main": {
+      "path": "repo",
+      "branch": "main",
+      "head": "a146b91861bcbec77386767dec0030acbb6dd572",
+      "index": [
+        "100644 593788c8252e132268dcbf6beb1deeb7ec596904 0\tmain-working.txt",
+        "100644 0708ef2eddad1d7a57e55559634bd8dcac47bca0 0\t中文 😀.txt"
+      ],
+      "status": [
+        " M main-working.txt"
+      ],
+      "sha256": {
+        "中文 😀.txt": "4795ADDC77D1AEDDDF4B8C73ACFAE544A6460BED66C18B7FCAB9E0FAA78BB4F8",
+        "main-working.txt": "A5995C01B1399DB138B75B931F8FFDE424DC6474F1F41EEEF871C5DFF5594449"
+      }
+    },
+    "desktop": {
+      "path": "desktop 中文",
+      "branch": "feature/desktop",
+      "head": "f3b15896adffd44b5f6fe7f38101ae27c0bdbbe8",
+      "index": [
+        "100644 347d3f5479db078cf0965c5249a98bc9c68d8966 0\tdesktop-only.txt",
+        "100644 593788c8252e132268dcbf6beb1deeb7ec596904 0\tmain-working.txt",
+        "100644 16d5e4748c11438045f066e46e562bc08df285df 0\t中文 😀.txt"
+      ],
+      "status": [
+        "M  desktop-only.txt"
+      ],
+      "sha256": {
+        "中文 😀.txt": "BA300CE778A58634DC43FD3488B4B5124DDD3BCC1002CFD3972DC9F80AEDE9AA",
+        "desktop-only.txt": "E6D3181D686CCC5D6EC32B33F1FF0AC2167D8E7A23D6690A327935B268DCF33A",
+        "main-working.txt": "D23C04016D97E99B19D4B8FA30C399836DAB4307E005BE8F919E283419B5AB79"
+      }
+    },
+    "other": {
+      "path": "other",
+      "branch": "feature/other",
+      "head": "a146b91861bcbec77386767dec0030acbb6dd572",
+      "index": [
+        "100644 593788c8252e132268dcbf6beb1deeb7ec596904 0\tmain-working.txt",
+        "100644 0708ef2eddad1d7a57e55559634bd8dcac47bca0 0\t中文 😀.txt"
+      ],
+      "status": [
+        "?? other-untracked.txt"
+      ],
+      "sha256": {
+        "中文 😀.txt": "4795ADDC77D1AEDDDF4B8C73ACFAE544A6460BED66C18B7FCAB9E0FAA78BB4F8",
+        "main-working.txt": "D23C04016D97E99B19D4B8FA30C399836DAB4307E005BE8F919E283419B5AB79",
+        "other-untracked.txt": "8C3733DD13AB1D852BA085F1432631B28553B88AC2EA25A20E75A854DBAA7536"
+      }
+    }
+  },
+  "windows": {
+    "main": {
+      "pid": 40796,
+      "running": true,
+      "title": "other - Alula Code"
+    },
+    "child": {
+      "pid": 38372,
+      "running": true,
+      "title": "desktop 中文 - Alula Code"
+    }
+  },
+  "sessions": {
+    "main": {
+      "journal": "profile/.alula/session.json",
+      "workspace": "other",
+      "documents": []
+    },
+    "children": [
+      {
+        "journal": "profile/.alula/windows/workbench-5eeb7bb0/session.json",
+        "workspace": "desktop 中文",
+        "documents": []
+      }
+    ]
+  },
+  "recent": {
+    "workspaces": [
+      "other",
+      "desktop 中文"
+    ],
+    "files": []
+  }
+}

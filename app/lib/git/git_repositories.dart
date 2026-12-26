@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
@@ -10,13 +11,18 @@ import 'git_cli.dart';
 /// Capture the effective settings once per workspace/settings change. Ordinary
 /// editor events never read a directory or walk configuration synchronously.
 class GitScanPlan {
-  GitScanPlan._(
-      this._options, this.firstFolder, this.looseFiles, this._parentModes);
+  GitScanPlan._(this._options, this.firstFolder, this.looseFiles,
+      this._parentModes, this._limits, this._windowLimit);
+  final List<int?> _limits;
+  final int? _windowLimit;
+  bool get detectWorktrees =>
+      _windowLimit != null || _limits.any((n) => n != null);
   final List<String> _parentModes;
   final Map<String, Object?> _options;
   final String? firstFolder;
   final bool looseFiles;
-  late final String identity = jsonEncode([looseFiles, _options, _parentModes]);
+  late final String identity =
+      jsonEncode([looseFiles, _options, _parentModes, _limits, _windowLimit]);
 
   factory GitScanPlan.from(WorkspaceConfiguration configuration,
       {Set<String> unavailable = const {}}) {
@@ -32,6 +38,12 @@ class GitScanPlan {
             .take(129)
             .toList()
         : const [];
+    int? limit(Object? enabled, Object? bound) {
+      if (!trusted || enabled != true) return null;
+      return bound is num && bound.isFinite ? bound.toInt().clamp(0, 4096) : 50;
+    }
+
+    final limits = <int?>[];
     final modes = <String>[];
     final folders = <Map<String, Object?>>[];
     for (final root in configuration.roots.paths) {
@@ -42,6 +54,8 @@ class GitScanPlan {
       final depth = settings.getValue('git.repositoryScanMaxDepth');
       final parent = settings.getValue('git.openRepositoryInParentFolders');
       modes.add(parent is String ? parent : 'prompt');
+      limits.add(limit(settings.getValue('git.detectWorktrees'),
+          settings.getValue('git.detectWorktreesLimit')));
       folders.add({
         'path': root,
         'depth':
@@ -53,14 +67,18 @@ class GitScanPlan {
       });
       if (folders.length == 65) break; // one extra to signal truncation
     }
-    return GitScanPlan._({
-      'folders': folders,
-      'ignored': paths(window.getValue('git.ignoredRepositories')),
-      'detectEditor': trusted && (mode == true || mode == 'openEditors'),
-    },
+    return GitScanPlan._(
+        {
+          'folders': folders,
+          'ignored': paths(window.getValue('git.ignoredRepositories')),
+          'detectEditor': trusted && (mode == true || mode == 'openEditors'),
+        },
         folders.firstOrNull?['path'] as String?,
         configuration.roots.paths.isEmpty && !configuration.roots.isUntitled,
-        modes);
+        modes,
+        limits,
+        limit(window.getValue('git.detectWorktrees'),
+            window.getValue('git.detectWorktreesLimit')));
   }
 
   Future<GitRepositories> discover(
@@ -143,29 +161,107 @@ class GitScanPlan {
       }
       (rejected ? unsafe : roots).add(candidate);
     }
+    var overLimit = false;
+    var truncated = result['truncated'] == true;
+    if (detectWorktrees) {
+      final pending = <String, GitCli>{};
+      final ignored = (_options['ignored'] as List).cast<String>();
+      // Only expand the initial scan. A linked tree cannot discover its
+      // siblings, and explicit roots always take priority over auto-detection.
+      for (final source in roots) {
+        var limit = _windowLimit;
+        var longest = -1;
+        for (final (i, folder) in folders.take(_limits.length).indexed) {
+          if (folder != null &&
+              folder.length > longest &&
+              (p.equals(folder, source) || p.isWithin(folder, source))) {
+            limit = _limits[i];
+            longest = folder.length;
+          }
+        }
+        if (limit == null) continue;
+        final git = query(source);
+        final List<GitWorktree> rows;
+        try {
+          rows = await git.listWorktrees();
+        } on GitError {
+          // Older Git versions can still provide the regular SCM provider.
+          continue;
+        }
+        if (!p.equals(rows.first.path, source)) continue;
+        overLimit |= rows.length > limit;
+        for (final row in rows.take(limit).skip(1)) {
+          if (row.prunable || roots.any((r) => p.equals(row.path, r))) continue;
+          if (pending.length + roots.length >= 64) {
+            truncated = true;
+            break;
+          }
+          if (ignored.any((item) =>
+              !p.isAbsolute(item) &&
+              folders.whereType<String>().any(
+                  (f) => p.equals(p.normalize(p.join(f, item)), row.path)))) {
+            continue;
+          }
+          pending[row.path] = git;
+        }
+      }
+      if (pending.isNotEmpty) {
+        final linked = await commands.scan({
+          'folders': [
+            for (final path in pending.keys)
+              {'path': path, 'depth': 0, 'include': const [], 'skip': const []},
+          ],
+          'ignored': ignored.where(p.isAbsolute).toList(),
+          'detectEditor': false,
+        });
+        for (final path in (linked['candidates'] as List).cast<String>()) {
+          final owner = pending[path];
+          if (owner == null || !await File(p.join(path, '.git')).exists()) {
+            continue;
+          }
+          try {
+            if (await owner.ownsWorktree(query(path))) roots.add(path);
+          } on GitError {
+            continue;
+          } on FileSystemException {
+            continue;
+          }
+        }
+      }
+    }
     return GitRepositories._(
         List.unmodifiable(roots),
         List.unmodifiable(parents),
         List.unmodifiable(unsafe),
         prompt,
         result['activeFile'] as String?,
-        result['truncated'] == true,
+        truncated,
+        overLimit,
         result['directories'] as int,
         result['entries'] as int);
   }
 }
 
 class GitRepositories {
-  const GitRepositories._(this.roots, this.parents, this.unsafe, this.prompt,
-      this.activeFile, this.truncated, this.directories, this.entries);
+  const GitRepositories._(
+      this.roots,
+      this.parents,
+      this.unsafe,
+      this.prompt,
+      this.activeFile,
+      this.truncated,
+      this.worktreeLimitReached,
+      this.directories,
+      this.entries);
   const GitRepositories.empty()
-      : this._(const [], const [], const [], false, null, false, 0, 0);
+      : this._(const [], const [], const [], false, null, false, false, 0, 0);
   final List<String> parents;
   final List<String> unsafe;
   final bool prompt;
   final List<String> roots;
   final String? activeFile;
   final bool truncated;
+  final bool worktreeLimitReached;
   final int directories;
   final int entries;
 
