@@ -41,11 +41,15 @@ class GitBlameSource {
 
 class GitBlameFile {
   GitBlameFile._(GitBlameSource source, this._lines)
-      : root = source.git.root,
+      : git = source.git,
+        isCurrent = source.isCurrent,
+        root = source.git.root,
         path = source.path,
         commit = source.commit,
         document = source.document,
         version = source.version;
+  final GitCli git;
+  final bool Function() isCurrent;
   final Object document;
   final String root, path, commit;
   final int version;

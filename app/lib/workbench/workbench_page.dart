@@ -106,6 +106,7 @@ import '../editor/workspace_edit.dart';
 import '../editor/workspace_search_decorations.dart';
 import '../git/git_cli.dart';
 import '../git/git_blame_host.dart';
+import '../git/git_blame_hover.dart';
 import '../git/git_blame_inline.dart';
 import '../git/git_graph_pane.dart';
 import '../git/git_commit_dialog.dart';
@@ -2911,6 +2912,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     reg('git.blame.toggleEditorDecoration', 'Git', '切换编辑器行归属标注',
         _toggleBlameDecoration);
+    reg('git.blame.toggleStatusBarItem', 'Git', '切换状态栏行归属信息',
+        () => _toggleBlameDecoration('git.blame.statusBarItem.enabled'));
     reg('workbench.scm.history.focus', '源代码管理', '聚焦提交图', () async {
       await _commands.execute('workbench.view.scm');
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -50771,6 +50774,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   listenable: Listenable.merge([_layout, _commandChord]),
                   builder: (context, _) => AlulaStatusBar(
                     keyboardFocus: _statusBarFocus,
+                    gitBlame: _blameStatus(),
                     gitStatus: _gitReady ? _gitActionView((actions) => GitStatusItems(
                       actions: actions,
                       branchFocus: _statusBarFocus.entry(StatusBarEntry.gitBranch),
@@ -60173,8 +60177,48 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Future<void> _toggleBlameDecoration() async {
-    const setting = 'git.blame.editorDecoration.enabled';
+  GitBlameActions _blameActions(String root) => GitBlameActions(
+      revision: _gitViewRevision,
+      shortLength: _multiShort(root),
+      similarity: _gitSimilarity(root),
+      settings: () => unawaited(_openSettingsGui('git.blame')),
+      error: _gitViewFailure,
+      open: (changes, path) async {
+        final doc = _active;
+        if (changes.info.root != root || !_gitSelection.open.contains(root)) return;
+        if (_git?.root != root) await _selectGitRepository(root);
+        if (!mounted || _disposing || _active != doc || _git?.root != root) return;
+        _showGitMulti(GitMultiInput.history(changes, _multiShort(root)), reveal: path);
+      });
+
+  Widget? _blameStatus() {
+    final doc = _active;
+    final path = doc?.path;
+    if (!_gitReady || doc == null || path == null || doc._shared.closed) return null;
+    final root = _gitRepositories.ownerOf(path);
+    if (root == null || !_gitSelection.open.contains(root)) return null;
+    final settings = _currentExplorerSettings.configuration.forResource(localFileUri(path));
+    if (settings.getValue('git.blame.statusBarItem.enabled') != true) return null;
+    final template = settings.getValue('git.blame.statusBarItem.template');
+    return GitBlameStatus(
+        document: doc,
+        edits: () => doc.inputFieldKey.currentState?.editingValues,
+        line: () {
+          final window = doc.inputWindow;
+          if (window.hasComposition || window.version != doc.doc.version) return 0;
+          var offset = doc.selection.extentOffset;
+          // A transient Flutter caret may bisect an astral character. Read
+          // the line at its start without altering the actual selection.
+          if (splitsUtf16SurrogatePair(window.text, offset - window.startUtf16)) offset--;
+          return doc.doc.positionAt(offset).line + 1;
+        },
+        focus: _statusBarFocus.entry(StatusBarEntry.gitBlame),
+        actions: _blameActions(root),
+        template: template is String ? template : r'${authorName} (${authorDateAgo})');
+  }
+
+  Future<void> _toggleBlameDecoration(
+      [String setting = 'git.blame.editorDecoration.enabled']) async {
     final path = _userSettingsPath;
     final enabled = _currentExplorerSettings.configuration.forResource().getValue(setting) == true;
     try {
@@ -60297,6 +60341,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ),
       child: GitInlineBlame(
         enabled: blame,
+        wrapLabel: blame && root != null && setting('git.blame.editorDecoration.disableHover') != true
+            ? _blameActions(root).wrap : null,
         document: doc,
         window: doc.inputWindow,
         color: foreground == null ? colors.foreground : Color(foreground),

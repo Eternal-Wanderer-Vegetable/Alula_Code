@@ -6,7 +6,10 @@ import 'editor_rendering.dart';
 import 'rust_text_input_window.dart';
 
 /// Read-only labels outside the editable span. They have no UTF-16 range
-/// and never participate in selection, hit testing or clipboard operations.
+/// and never participate in selection or clipboard operations. A hover
+/// wrapper can listen to mouse movement without intercepting editor taps.
+typedef LineEndWrapper = Widget Function(int line, Widget label);
+
 class EditorLineEndScope extends InheritedWidget {
   const EditorLineEndScope(
       {super.key,
@@ -14,12 +17,14 @@ class EditorLineEndScope extends InheritedWidget {
       required this.version,
       required this.color,
       required this.label,
+      this.wrap,
       required super.child});
 
   final RustTextInputWindow window;
   final int? version;
   final Color color;
   final String? Function(int line) label;
+  final LineEndWrapper? wrap;
 
   static EditorLineEndScope? of(
       BuildContext context, RustTextInputWindow window) {
@@ -35,7 +40,8 @@ class EditorLineEndScope extends InheritedWidget {
       version != oldWidget.version ||
       color != oldWidget.color ||
       window != oldWidget.window ||
-      label != oldWidget.label;
+      label != oldWidget.label ||
+      wrap != oldWidget.wrap;
 
   EditorLineEnds? layout({
     required TextEditingValue value,
@@ -120,6 +126,7 @@ class EditorLineEndScope extends InheritedWidget {
     metrics.dispose();
     return EditorLineEnds(
         marks: marks,
+        wrap: wrap,
         style: labelStyle,
         scroll: scroll,
         requiredWidth: requiredWidth);
@@ -138,34 +145,41 @@ class EditorLineEnds extends StatelessWidget {
   const EditorLineEnds(
       {super.key,
       required this.marks,
+      this.wrap,
       required this.style,
       required this.scroll,
       required this.requiredWidth});
   final List<EditorLineEnd> marks;
+  final LineEndWrapper? wrap;
   final TextStyle style;
   final ScrollController? scroll;
   final double requiredWidth;
 
+  Widget _label(EditorLineEnd mark) {
+    final text = IgnorePointer(
+        child: Text(mark.text,
+            key: ValueKey('editor-line-end-${mark.line}'),
+            style: style,
+            maxLines: 1,
+            softWrap: false));
+    return wrap?.call(mark.line, text) ?? text;
+  }
+
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-      child: ExcludeSemantics(
-          child: LayoutBuilder(
-              builder: (context, size) => AnimatedBuilder(
-                  animation: scroll ?? kAlwaysDismissedAnimation,
-                  builder: (context, _) {
-                    final y = editorScrollOffset(scroll);
-                    return Stack(clipBehavior: Clip.hardEdge, children: [
-                      for (final mark in marks)
-                        if (mark.top + mark.height > y &&
-                            mark.top < y + size.maxHeight)
-                          Positioned(
-                              left: mark.left,
-                              top: mark.top - y,
-                              child: Text(mark.text,
-                                  key: ValueKey('editor-line-end-${mark.line}'),
-                                  style: style,
-                                  maxLines: 1,
-                                  softWrap: false)),
-                    ]);
-                  }))));
+  Widget build(BuildContext context) => ExcludeSemantics(
+      child: LayoutBuilder(
+          builder: (context, size) => AnimatedBuilder(
+              animation: scroll ?? kAlwaysDismissedAnimation,
+              builder: (context, _) {
+                final y = editorScrollOffset(scroll);
+                return Stack(clipBehavior: Clip.hardEdge, children: [
+                  for (final mark in marks)
+                    if (mark.top + mark.height > y &&
+                        mark.top < y + size.maxHeight)
+                      Positioned(
+                          left: mark.left,
+                          top: mark.top - y,
+                          child: _label(mark)),
+                ]);
+              })));
 }

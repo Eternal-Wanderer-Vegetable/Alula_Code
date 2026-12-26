@@ -75,6 +75,7 @@ class GitInlineBlame extends StatelessWidget {
   const GitInlineBlame(
       {super.key,
       required this.enabled,
+      this.wrapLabel,
       required this.document,
       required this.window,
       required this.color,
@@ -82,6 +83,7 @@ class GitInlineBlame extends StatelessWidget {
       required this.template,
       required this.child});
   final bool enabled;
+  final Widget Function(GitBlameFile file, int line, Widget label)? wrapLabel;
   final Object document;
   final RustTextInputWindow window;
   final Color color;
@@ -102,6 +104,9 @@ class GitInlineBlame extends StatelessWidget {
               window: window,
               version: active ? file.version : null,
               color: color,
+              wrap: active && wrapLabel != null
+                  ? (line, label) => wrapLabel!(file, line, label)
+                  : null,
               label: (line) {
                 final item = file?.at(line);
                 return item == null
