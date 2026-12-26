@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 只读比较冲突的当前侧与传入侧（#675）
+
+- #674 的 [PR #781](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/781) 在 66c5533f 的 19 项检查通过，已合入 cc1eefd1 并关闭对应 issue。
+- 接通冲突命令和 CodeLens，按配置在当前、旁侧或下方组显示整份只读比较。传入侧定位后保留返回位置，原文有变时标出快照过期。真实冲突、关闭焦点和索引保全已测。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-15-conflictdiff.md)。
+
 ### P09 / feat-031 · 采纳当前、传入、双方或选中侧的冲突内容（#674）
 
 - #673 的 [PR #780](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/780) 在 6b18e135 的 19 项检查通过，已合入 b7830519 并关闭对应 issue。
