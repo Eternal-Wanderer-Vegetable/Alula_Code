@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:path/path.dart' as p;
 
+import '../bridge/alula_core.dart' show GitRunFailure;
 import '../workspace/local_file_uri.dart';
 import '../workspace/workspace_watcher.dart';
 import 'git_cli.dart';
@@ -288,8 +289,11 @@ class GitStatusStore {
     }
   }
 
+  // A caller reconciling a completed write may opt into one more read if
+  // the process was unavailable. Keep the same ticket so a newer refresh,
+  // cancellation or repository removal can still retire both attempts.
   Future<GitStatusSnapshot?> refresh(String root,
-      {bool background = false}) async {
+      {bool background = false, bool Function()? retryUnavailable}) async {
     final slot = _roots[root];
     if (slot == null) return null;
     _pending.remove(root);
@@ -314,7 +318,19 @@ class GitStatusStore {
       };
     }
     try {
-      final data = await read(root, (stop) => cancel = stop);
+      GitStatusData data;
+      try {
+        data = await read(root, (stop) => cancel = stop);
+      } on GitRunFailure catch (error) {
+        if (error.status != 'unavailable' || retryUnavailable == null) {
+          rethrow;
+        }
+        if (!current()) return null;
+        cancel = null;
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+        if (!current() || !retryUnavailable()) return null;
+        data = await read(root, (stop) => cancel = stop);
+      }
       if (!current()) return null;
       slot.metadata = data.metadata;
       _syncWatches(root, slot);

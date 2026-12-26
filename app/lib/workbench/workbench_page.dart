@@ -49384,6 +49384,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitViewFailure('仓库正在写入，请稍后再添加忽略规则。');
         continue;
       }
+      var saved = false;
       try {
         final snapshot = await _gitStatuses.refresh(root);
         if (!live()) return;
@@ -49403,6 +49404,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           paths.add(entry.path);
         }
         await _appendGitIgnore(root, paths, live);
+        saved = true;
         changed = true;
       } on Object catch (error) {
         if (live()) {
@@ -49413,7 +49415,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitWrites.remove(root);
         if (live()) {
           try {
-            final latest = await _gitStatuses.refresh(root);
+            final latest = await _gitStatuses.refresh(root,
+                retryUnavailable: saved ? live : null);
             if (latest != null && live()) _acceptGitStatus(latest);
           } on Object catch (error) {
             if (live()) _gitStatusError(root, error);

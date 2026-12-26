@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:alula_app/bridge/alula_core.dart' show GitRunFailure;
 import 'package:alula_app/git/git_cli.dart';
 import 'package:alula_app/git/git_ignore.dart';
+import 'package:alula_app/git/git_status_store.dart';
 import 'package:alula_app/git/git_worktree_link.dart';
 import 'package:alula_app/workbench/explorer_view_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +22,87 @@ void main() {
     addTearDown(() => deleteWatchedFixture(temp));
     root = temp.resolveSymbolicLinksSync();
     target = File(p.join(root, '.gitignore'));
+  });
+
+  GitStatusStore store(GitStatusRead read) {
+    final result = GitStatusStore(
+      read: read,
+      onChanged: (_) => fail('automatic refresh'),
+      onError: (_, error) => fail(error.toString()),
+      onDiscover: () async => fail('discovery'),
+    )
+      ..configure(false, [root])
+      ..reconcile([root]);
+    addTearDown(result.clear);
+    return result;
+  }
+
+  const after = (
+    branch: 'main',
+    head: null,
+    entries: [GitStatusEntry(x: ' ', y: 'M', path: '.gitignore')],
+    tracking: GitBranchStatus(),
+    metadata: <String>[],
+  );
+
+  test(
+      'one unavailable status read after saving can recover on the same version',
+      () async {
+    var reads = 0;
+    final status = store((path, _) async {
+      expect(path, root);
+      if (++reads == 1) throw const GitRunFailure('unavailable');
+      return after;
+    });
+    final result = await status.refresh(root, retryUnavailable: () => true);
+    expect(result!.version, 1);
+    expect(result.entries.single.path, '.gitignore');
+    expect(status[root], same(result));
+    expect(reads, 2);
+  });
+
+  test('read recovery is opt-in, bounded and never replays cancellation',
+      () async {
+    var reads = 0;
+    var reason = 'unavailable';
+    final status = store((_, __) async {
+      reads++;
+      throw GitRunFailure(reason);
+    });
+    final failed =
+        throwsA(isA<GitRunFailure>().having((e) => e.status, 'status', reason));
+    await expectLater(status.refresh(root), failed);
+    expect(reads, 1);
+    await expectLater(
+        status.refresh(root, retryUnavailable: () => true), failed);
+    expect(reads, 3);
+    for (reason in ['cancelled', 'invalid', 'outputLimit', 'timeout', 'busy']) {
+      final before = reads;
+      await expectLater(
+          status.refresh(root, retryUnavailable: () => true),
+          throwsA(
+              isA<GitRunFailure>().having((e) => e.status, 'status', reason)));
+      expect(reads, before + 1);
+    }
+    expect(status[root], isNull);
+  });
+
+  test('closing the workspace or superseding the read retires recovery',
+      () async {
+    var reads = 0;
+    final status = store((_, __) async {
+      if (++reads <= 2) throw const GitRunFailure('unavailable');
+      return after;
+    });
+    expect(await status.refresh(root, retryUnavailable: () => false), isNull);
+    expect(reads, 1);
+    final older = status.refresh(root, retryUnavailable: () => true);
+    await Future<void>.delayed(Duration.zero);
+    final newer = await status.refresh(root);
+    expect(await older, isNull);
+    expect(status[root], same(newer));
+    expect(newer!.version, 3);
+    expect(reads, 3);
   });
 
   void init() {
