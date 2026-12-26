@@ -111,23 +111,29 @@ class GitReferenceHostState extends State<GitReferenceHost> {
     super.dispose();
   }
 
-  Future<void> browse(String root, {bool? checkoutDetached}) async {
+  Future<void> browse(String root) async {
     if (widget.repository.root != root || _retired != null) return;
     final token = _retired = Completer<void>();
     final repository = widget.repository;
     final settings = widget.settings;
     final dispatch = widget.dispatch;
     try {
-      final start = await showDialog<GitBranchStart>(
+      final start = await showDialog<Object>(
           context: context,
           builder: (_) => _GitReferenceBrowser(
               key: _browser,
               repository: repository,
               settings: settings,
               dispatch: dispatch,
-              retired: token,
-              checkoutDetached: checkoutDetached));
-      if (mounted && !token.isCompleted && start != null) {
+              retired: token));
+      if (!mounted || token.isCompleted) return;
+      if (start is GitCheckout) {
+        dispatch(
+            start.branch == null
+                ? 'git.repositories.checkoutDetached'
+                : 'git.repositories.checkout',
+            start);
+      } else if (start is GitBranchStart) {
         dispatch(
             start.source == null
                 ? 'git.repositories.createBranch'
@@ -156,13 +162,11 @@ class _GitReferenceBrowser extends StatefulWidget {
       required this.repository,
       required this.settings,
       required this.dispatch,
-      required this.retired,
-      this.checkoutDetached});
+      required this.retired});
   final GitCli repository;
   final GitRefSettings settings;
   final void Function(String, GitRefChoice) dispatch;
   final Completer<void> retired;
-  final bool? checkoutDetached;
   @override
   State<_GitReferenceBrowser> createState() => _GitReferenceBrowserState();
 }
@@ -206,15 +210,12 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
       final catalog = await _owner.referenceCatalog();
       if (!_live) return;
       setState(() => _catalog = catalog);
-      if (widget.checkoutDetached case final detached?) {
-        await _pick(detached, closeOnCancel: true);
-      }
     } catch (error) {
       if (_live) setState(() => _error = error.toString());
     }
   }
 
-  Future<void> _pick(bool detached, {bool closeOnCancel = false}) async {
+  Future<void> _pick() async {
     final catalog = _catalog;
     if (!_live || _busy || catalog == null) return;
     setState(() {
@@ -223,19 +224,25 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
       _error = null;
     });
     try {
-      final choice = await pickGitReference(context, catalog, widget.settings,
-          detached: detached);
-      if (!_live || !mounted) return;
-      if (choice == null) {
-        if (closeOnCancel) Navigator.pop(context);
-        return;
-      }
+      final choice = await pickGitReference(context, catalog, widget.settings);
+      if (!_live || choice == null) return;
       await _owner.validateReferences(catalog, [choice]);
       if (_live) setState(() => _selected = choice);
     } catch (error) {
       if (_live) setState(() => _error = error.toString());
     } finally {
       if (_live) setState(() => _busy = false);
+    }
+  }
+
+  void _checkout(
+      GitReferenceCatalog catalog, GitRefChoice item, bool detached) {
+    if (!_live) return;
+    try {
+      Navigator.pop(
+          context, GitCheckout.reference(catalog, item, detached: detached));
+    } on GitError catch (error) {
+      setState(() => _error = error.message);
     }
   }
 
@@ -343,7 +350,9 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
           tooltip: '引用操作',
           onSelected: (id) {
             if (!_live || !mounted) return;
-            if (id == 'git.repositories.createFrom') {
+            if (id == 'checkout' || id == 'detach') {
+              _checkout(catalog, item, id == 'detach');
+            } else if (id == 'git.repositories.createFrom') {
               Navigator.pop<GitBranchStart>(
                   context, (catalog: catalog, source: item));
             } else {
@@ -351,6 +360,9 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
             }
           },
           itemBuilder: (_) => [
+                if (item.kind != GitRefKind.tags)
+                  const PopupMenuItem(value: 'checkout', child: Text('检出分支')),
+                const PopupMenuItem(value: 'detach', child: Text('游离检出')),
                 const PopupMenuItem(
                     value: 'git.repositories.createFrom',
                     child: Text('从此引用创建分支…')),
@@ -422,6 +434,12 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
                   maxLines: 4),
           ])),
       actions: [
+        if (catalog != null && selected != null)
+          TextButton(
+              key: const ValueKey('git-ref-checkout'),
+              onPressed:
+                  _busy ? null : () => _checkout(catalog, selected, false),
+              child: const Text('检出所选引用')),
         TextButton(
             key: const ValueKey('git-ref-create-branch'),
             onPressed: _busy || catalog == null
@@ -435,7 +453,7 @@ class _GitReferenceBrowserState extends State<_GitReferenceBrowser> {
             child: const Text('创建分支…')),
         TextButton(
             key: const ValueKey('git-ref-picker'),
-            onPressed: _busy || catalog == null ? null : () => _pick(false),
+            onPressed: _busy || catalog == null ? null : _pick,
             child: const Text('选择检出引用…')),
         TextButton(
             key: const ValueKey('git-ref-close'),

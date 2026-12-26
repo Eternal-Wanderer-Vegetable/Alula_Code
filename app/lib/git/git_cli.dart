@@ -20,6 +20,7 @@ import 'git_output.dart';
 
 part 'git_blame_reader.dart';
 part 'git_branch_create.dart';
+part 'git_checkout.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
@@ -344,7 +345,13 @@ class GitCli {
     // An unborn branch has a symbolic HEAD but no revision yet.
     final r = await _git(['symbolic-ref', '--quiet', '--short', 'HEAD'],
         allowedExitCode: 1);
-    return r.exitCode == 1 ? 'HEAD' : (r.stdout as String).trim();
+    if (r.exitCode == 1) return 'HEAD';
+    final short = (r.stdout as String).trim();
+    // --short may emit heads/name when a tag shares the branch name.
+    if (!short.startsWith('heads/')) return short;
+    final full = await _git(['symbolic-ref', '--quiet', 'HEAD'], allowedExitCode: 1);
+    if (full.exitCode == 1) return 'HEAD';
+    return (full.stdout as String).trim().replaceFirst(RegExp(r'^refs/heads/'), '');
   }
 
   Future<String?> _headRevision() async {
