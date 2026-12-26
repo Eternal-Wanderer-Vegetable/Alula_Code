@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:alula_app/editor/snapshot_compare_preview.dart';
 import 'package:alula_app/git/git_cli.dart';
 import 'package:alula_app/git/git_output.dart';
+import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/git_timeline.dart';
+import 'package:alula_app/workbench/git_timeline_actions.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/local_history_store.dart';
@@ -12,6 +15,7 @@ import 'package:alula_app/workbench/local_history_timeline.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/timeline_view.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -68,7 +72,7 @@ void main() {
     file = File(p.join(root.path, 'old.txt'));
     write(base);
     git(['add', '.']);
-    git(['commit', '-qm', 'first']);
+    git(['commit', '-qm', 'first', '-m', '正文 😀']);
     git(['mv', 'old.txt', name]);
     file = File(p.join(root.path, name));
     git(['commit', '-qm', 'rename']);
@@ -194,11 +198,18 @@ void main() {
         isFalse);
   });
 
-  testWidgets(
-      'workbench compares HEAD to index and index to unsaved buffer without writing',
-      (tester) async {
-    final disk = file.readAsBytesSync();
-    final index = git(['ls-files', '--stage', '-z']);
+  Future<void> until(WidgetTester tester, Finder f) async {
+    for (int n = 0; n < 250 && f.evaluate().isEmpty; n++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 70));
+    }
+    expect(f, findsWidgets);
+    await tester.pumpAndSettle();
+  }
+
+  Future<CommandService> openWorkbench(WidgetTester tester) async {
+    late CommandService commands;
     final session = SessionStore(path: path('session.json'))
       ..save({
         'v': 1,
@@ -229,19 +240,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await flushLocalHistory(tester, profile);
     });
-    Finder key(String k) => find.byKey(ValueKey(k));
-    Future<void> until(Finder f) async {
-      for (int n = 0; n < 250 && f.evaluate().isEmpty; n++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
-        await tester.pump(const Duration(milliseconds: 70));
-      }
-      expect(f, findsWidgets);
-      await tester.pumpAndSettle();
-    }
-
     await tester.pumpWidget(MaterialApp(
         home: WorkbenchPage(
+      onCommandServiceReady: (value) => commands = value,
       autoFolder: root.path,
       autoLsp: false,
       layoutStore: LayoutStore(path: path('layout.json')),
@@ -250,21 +251,197 @@ void main() {
       recentHistoryPath: path('recent.json'),
     )));
     await tester.pumpAndSettle();
-    final editor = key('rust-bounded-text-input');
-    await until(editor);
+    final editor = find.byKey(const ValueKey('rust-bounded-text-input'));
+    await until(tester, editor);
     await tester.enterText(editor, 'dirty 😀');
-    await tester.tap(key('timeline-section'));
-    await until(find.text('saved'));
+    await tester.tap(find.byKey(const ValueKey('timeline-section')));
+    await until(tester, find.text('saved'));
+    return commands;
+  }
+
+  test('selection and pending commit reads expire with the source', () async {
+    final controller = TimelineController(
+        providers: [GitTimelineProvider(cli)], resource: file.path);
+    final actions = GitTimelineActions();
+    controller.addListener(() => actions.update(controller));
+    addTearDown(controller.dispose);
+    await controller.ensureLoaded();
+    GitTimelineItem row(String id) =>
+        controller.sources.single.items.firstWhere((e) => e.id == id)
+            as GitTimelineItem;
+    actions.select(row('index'));
+    await controller.refresh();
+    expect(actions.selected, isNull);
+    final old = controller.visibleItems.last.item as GitTimelineItem;
+    actions.select(old);
+    expect(actions.canCompare(row('index')), isTrue);
+    final response = Completer<ProcessResult>();
+    final started = Completer<void>();
+    final fake = GitCli(
+        root: root.path,
+        runner: (exe, args, {workingDirectory}) {
+          started.complete();
+          return response.future;
+        });
+    final task =
+        actions.withCommit(fake, old, (_, __) async => fail('stale callback'));
+    await started.future;
+    await controller.setSourceEnabled(source, false);
+    response.complete(ProcessResult(1, 1, '', 'missing'));
+    await task;
+    expect(actions.selected, isNull);
+    await controller.setSourceEnabled(source, true);
+    actions.select(old);
+    await controller.setResource(path(name));
+    expect(actions.selected, isNull);
+    expect(actions.accepts(old), isFalse);
+    await controller.setResource(file.path, load: true);
+    actions.select(row('index'));
+    await controller.replaceProviders([]);
+    expect(actions.selected, isNull);
+  });
+
+  testWidgets(
+      'compare across rename, copy full commit and reveal original file',
+      (tester) async {
+    git(['commit', '-qm', 'latest']);
+    final first = git(['rev-list', '--max-parents=0', 'HEAD']).trim();
+    final last = git(['rev-parse', 'HEAD']).trim();
+    final bytes = file.readAsBytesSync();
+    final index = git(['ls-files', '--stage', '-z']);
+    final copied = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied.add(call.arguments['text'] as String);
+      }
+      return null;
+    });
+    addTearDown(() =>
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final commands = await openWorkbench(tester);
+    for (final id in gitTimelineCommands.keys) {
+      expect(commands.registry.byId(id)?.showInPalette, isFalse);
+    }
+    Finder key(String k) => find.byKey(ValueKey(k));
+    Finder row(String id) => key('timeline-item-$source-$id');
+    Future<void> wait(bool Function() done, String reason) async {
+      for (int n = 0; n < 250 && !done(); n++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      expect(done(), isTrue, reason: reason);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> until(Finder f) =>
+        wait(() => f.evaluate().isNotEmpty, f.toString());
+    await until(row(last));
+    Future<void> menu(String id, String? action) async {
+      // SCM discovery may invalidate the Git source while the popup closes.
+      // Wait for real Git IO as well as the lazy list's next layout.
+      await wait(() {
+        final list = find.descendant(
+            of: key('timeline-items'), matching: find.byType(Scrollable));
+        if (list.evaluate().isEmpty) return false;
+        final pos = tester.state<ScrollableState>(list).position;
+        final target = id == 'working' ? 0.0 : pos.maxScrollExtent;
+        if (target != pos.pixels) pos.jumpTo(target);
+        return row(id).evaluate().isNotEmpty;
+      }, id);
+      await tester.ensureVisible(row(id));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(
+          of: row(id), matching: find.byType(PopupMenuButton<VoidCallback>)));
+      await tester.pumpAndSettle();
+      if (action == null) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      } else {
+        await tester.tap(find.text(action).last);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    final preview = find.byType(SnapshotComparePreview);
+    Future<void> check(String left, String right, {String? leftPath}) async {
+      await until(preview);
+      final view = tester.widget<SnapshotComparePreview>(preview);
+      expect(view.diff.originalText, left);
+      expect(view.diff.modifiedText, right);
+      if (leftPath != null) expect(view.originalLabel, contains(leftPath));
+      await tester.tap(key('git-timeline-compare-close'));
+      await tester.pumpAndSettle();
+    }
+
+    final input = tester.widget<TextField>(key('rust-bounded-text-input'));
+    final previousFocus = FocusManager.instance.primaryFocus;
+    await menu(first, null);
+    expect(FocusManager.instance.primaryFocus, previousFocus);
+    expect(preview, findsNothing);
+    expect(commands.context['git.timeline.selectedForCompare'], isFalse);
+    await menu(first, '打开比较');
+    await check('', base);
+    await menu(first, '复制提交 ID');
+    await wait(() => copied.isNotEmpty, 'id');
+    await menu(first, '复制提交消息');
+    await wait(() => copied.length == 2, 'message');
+    expect(copied, [first, 'first\n\n正文 😀']);
+    await menu(first, '选作比较');
+    expect(commands.context['git.timeline.selectedForCompare'], isTrue);
+    await menu(last, '与所选版本比较');
+    await check(base, staged, leftPath: 'old.txt');
+    await menu('working', '与所选版本比较');
+    await check(base, 'dirty 😀', leftPath: 'old.txt');
+    await menu('working', '选作比较');
+    await menu(first, '与所选版本比较');
+    await check('dirty 😀', base, leftPath: name);
+    await tester.tap(key('timeline-source-$source'));
+    await tester.pumpAndSettle();
+    expect(commands.context['git.timeline.selectedForCompare'], isFalse);
+    await tester.tap(key('timeline-source-$source'));
+    await tester.pumpAndSettle();
+
+    final object = File(p.join(root.path, '.git', 'objects',
+        first.substring(0, 2), first.substring(2)));
+    final original = object.path;
+    final focusBeforeFailure = FocusManager.instance.primaryFocus;
+    final saved = object.renameSync('$original.hidden');
+    try {
+      await menu(first, '打开比较');
+      await until(find.textContaining('打开 Git 历史版本失败'));
+      expect(FocusManager.instance.primaryFocus, focusBeforeFailure);
+      expect(preview, findsNothing);
+    } finally {
+      saved.renameSync(original);
+    }
+    expect(input.controller!.text, 'dirty 😀');
+    await tester.ensureVisible(key('git-timeline-view-$first'));
+    await tester.tap(key('git-timeline-view-$first'));
+    await until(key('git-multi-old.txt-diff-rows'));
+    expect(file.readAsBytesSync(), bytes);
+    expect(git(['ls-files', '--stage', '-z']), index);
+    expect(git(['rev-parse', 'HEAD']).trim(), last);
+  });
+
+  testWidgets(
+      'workbench compares HEAD to index and index to unsaved buffer without writing',
+      (tester) async {
+    final disk = file.readAsBytesSync();
+    final index = git(['ls-files', '--stage', '-z']);
+    await openWorkbench(tester);
+    Finder key(String k) => find.byKey(ValueKey(k));
+    final editor = key('rust-bounded-text-input');
     final compare = find.byType(SnapshotComparePreview);
     for (final (id, before, after) in [
       ('index', base, staged),
       ('working', staged, 'dirty 😀')
     ]) {
       final row = key('timeline-item-$source-$id');
-      await until(row);
+      await until(tester, row);
       await tester.ensureVisible(row);
       await tester.tap(row);
-      await until(compare);
+      await until(tester, compare);
       final diff = tester.widget<SnapshotComparePreview>(compare).diff;
       expect(diff.originalText, before);
       expect(diff.modifiedText, after);
