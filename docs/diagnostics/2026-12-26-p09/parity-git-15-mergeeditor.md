@@ -40,6 +40,14 @@ flutter test --no-pub test/parity_git_15_mergeeditor_test.dart test/parity_git_1
 
 Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 324 项通过、31 项忽略，Clippy 零警告，Flutter 3,676 项通过、13 项跳过，Harness 100/100。GitNexus 重建后全量变更分析显示 30 个文件、117 个符号、6 条流程，本次 detect_changes 返回未标记 partial 或 truncated，整体风险高。建图时流程采样有上限，不能据此排除未收录的调用。单独评估共享工作台与 Git 客户端仍为极高风险。
 
+### 12 月 27 日的 CI 阻塞
+
+[PR #783 首次运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/51974370310) 的分片 2 下载构建产物超时，同一提交重跑后恢复。分片 7 [首次](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/51974370310/job/160696816999)和[重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/51974370310/job/160700239052)都在检出回归用例等待第一条历史行时超时。Windows 单跑 5 项通过。日志不能判定提交图内部丢失该行的原因。
+
+[检出测试](../../../app/test/parity_git_09_checkout_test.dart) 先确认 older 历史已加载，等切回 main 的命令完成和工作集恢复，显式请求刷新提交图，同时要求父提交及新 HEAD 可见，再输入未保存文本。保留右键检出、取消、保留修改、真实 HEAD 和磁盘断言，没有放宽原有等待上限或改动产品检出逻辑。
+
+同步后，Windows 检出及本项定向用例 19 项通过，重跑完整门禁仍为 Rust 324 项通过、31 项忽略，Flutter 3,676 项通过、13 项跳过，Clippy、静态分析及格式检查通过。仅针对这次追加提交，GitNexus 全量变更分析覆盖 4 个文件、8 个符号，未匹配到执行流程，无 partial 或 truncated 标记，风险低。
+
 ## 差异和未验证项
 
 - Alula 始终读取精确索引对象，标签附可用提交或对象短 ID，未列所有引用名。多个路径上各自不全的改名冲突不猜测来源。仅完整解析的标记显示按钮。对无法与 Rust 投影逐段对齐的标记、已手改的结果或缺一侧的三方请求保留原文并提示。固定版模型可在建立时保存，Alula 打开不写盘。
