@@ -2966,6 +2966,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             if (item is GitStashEntry) await _restoreGitStash(pop: pop, target: item);
           }, showInPalette: false, when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
     }
+    reg('git.stashDrop', 'Git', '删除储藏…', () => _dropGitStash(),
+        when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+    reg('git.stashDropAll', 'Git', '清空全部储藏…', () => _dropGitStash(all: true),
+        when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+    reg('git.stashDropEditor', 'Git', '删除当前储藏…', () => _dropGitStash(editor: true),
+        showInPalette: false, when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+    reg('git.repositories.stashDrop', 'Git', '删除仓库储藏…', () async {},
+        runWithArguments: (item) async {
+          if (item is GitStashEntry) await _dropGitStash(target: item);
+        }, showInPalette: false, when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
     reg('git.stashView', 'Git', '查看储藏…', () => _viewGitStash(),
         when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
     reg('git.repositories.stashView', 'Git', '浏览仓库储藏…', () => _viewGitStash(browser: true),
@@ -53624,7 +53634,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         item = browser ? await showDialog<GitStashEntry>(
             context: context,
             builder: (_) => GitStashBrowser(
-                entries: entries, refresh: refresh, restore: (item, pop) async {
+                entries: entries, refresh: refresh, drop: (item) async {
+                  if (live()) await _commands.execute('git.repositories.stashDrop', arguments: item);
+                }, restore: (item, pop) async {
                   if (live()) {
                     await _commands.execute(pop ? 'git.repositories.stashPop'
                         : 'git.repositories.stashApply', arguments: item);
@@ -53646,6 +53658,70 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _showGitMulti(GitMultiInput.stash(entry, changes));
     } catch (error) {
       if (live()) _gitViewFailure(error is GitError ? error.message : '无法读取储藏，请刷新仓库。');
+    }
+  }
+
+  Future<void> _dropGitStash({bool all = false, bool editor = false, GitStashEntry? target}) async {
+    final git = _git;
+    final actions = _currentGitActions();
+    if (git == null || actions == null || !_gitReady) return;
+    final input = editor ? _gitMulti : null;
+    bool editorCurrent() => !editor || (input?.stash != null && input == _gitMulti &&
+        _panelTab.index == 3 && !_layout.isCollapsed('panel'));
+    if (!editorCurrent() || target != null && target.root != git.root) return;
+    if (!_currentExplorerSettings.workspaceTrusted || actions.busy || _stashingRoot != null ||
+        !_gitWrites.add(git.root)) {
+      _gitViewFailure('请在可信工作区中完成当前 Git 操作，再删除储藏。');
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    final runner = _gitCommands;
+    bool selected() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        workspace == _quickOpenWorkspaceGeneration && identical(git, _git) &&
+        _gitSelection.active == git.root && _currentExplorerSettings.workspaceTrusted &&
+        identical(runner, _gitCommands);
+    bool current() => selected() && _gitReady && editorCurrent();
+    _stashingRoot = git.root;
+    _commands.context.setValue('gitStashInProgress', true);
+    var dispatched = false;
+    try {
+      var item = input?.stash ?? target;
+      if (!all && item == null) {
+        final items = await git.listStashes();
+        if (!mounted || !current()) return;
+        item = await pickGitStash(context, items, hint: '选择要删除的储藏');
+        if (item == null || !current()) return;
+      }
+      final plan = await git.planStashDrop(entry: item);
+      if (!mounted || !current()) return;
+      if (plan.count == 0) {
+        _notifications.notify(severity: WorkbenchNotificationSeverity.info,
+            source: 'Git', sourceId: 'alula.git', message: '此仓库没有储藏。');
+        return;
+      }
+      if (!await confirmGitStashDrop(context, plan) || !current()) return;
+      dispatched = true;
+      await git.dropStash(plan, current: current);
+      if (!selected()) return;
+      setState(() {
+        if (input != null && _gitMultiTabs[input.id] == input) {
+          _gitMultiTabs.remove(input.id);
+          if (_gitMultiTabs.isEmpty) _gitMultiActive = false;
+        }
+        _statusDetail = all ? '已清空储藏' : '已删除储藏';
+      });
+    } catch (error) {
+      if (selected()) _gitViewFailure(error is GitError ? error.message : '无法删除储藏，请刷新后重新确认。');
+    } finally {
+      _gitWrites.remove(git.root);
+      if (_stashingRoot == git.root) {
+        _stashingRoot = null;
+        if (mounted && !_disposing) {
+          _commands.context.setValue('gitStashInProgress', false);
+          setState(() {});
+        }
+      }
+      if (dispatched && selected()) await _refreshGit();
     }
   }
 
@@ -54435,6 +54511,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       PopupMenuItem(value: 'git.stashApplyLatest', enabled: canStash, child: const Text('应用最近的储藏')),
       PopupMenuItem(value: 'git.stashPop', enabled: canStash, child: const Text('弹出储藏…')),
       PopupMenuItem(value: 'git.stashPopLatest', enabled: canStash, child: const Text('弹出最近的储藏')),
+      const PopupMenuDivider(),
+      PopupMenuItem(value: 'git.stashDrop', enabled: canStash, child: const Text('删除储藏…')),
+      PopupMenuItem(value: 'git.stashDropAll', enabled: canStash, child: const Text('清空全部储藏…')),
     ];
     return LayoutBuilder(builder: (context, size) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63113,6 +63192,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return GitMultiDiffView(
         key: _multiKey, input: input, git: owner, buffer: _multiBuffer,
         tabs: _gitMultiTabs.values.toList(), onSelect: _showGitMulti,
+        dropStash: _gitWrites.contains(input.root) ? null : () {
+          if (_gitMulti == input && input.stash != null) {
+            unawaited(_commands.execute('git.stashDropEditor'));
+          }
+        },
         restoreStash: _gitWrites.contains(input.root) ? null : (pop) {
           if (_gitMulti == input && input.stash != null) {
             unawaited(_commands.execute(pop ? 'git.stashPopEditor' : 'git.stashApplyEditor'));

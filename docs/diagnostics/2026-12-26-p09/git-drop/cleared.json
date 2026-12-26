@@ -1,0 +1,44 @@
+{
+  "A": {
+    "head": "50da9bd8446ee666d41e7e3bd764c31b84015d1d",
+    "status": [
+      "M  staged.txt",
+      " M working.txt",
+      "?? untracked.txt"
+    ],
+    "index": [
+      "100644 11f9cbfc0c2094ea5ed364ed43cb81d69c00a139 0\tstaged.txt",
+      "100644 9a1337570889e0af9e0c4423bb38406ca8728ed5 0\tworking.txt",
+      "100644 52dba8caaab02da82deb2ada23c73413e72c00a2 0\t中文 😀.txt"
+    ],
+    "sha256": {
+      "中文 😀.txt": "A4C75BC81E0562865420A320E301EB4DFBCCC7A05DD4E69749B962BB27544098",
+      "staged.txt": "EE87BCBCB211B3939E1E1F8E0A6827EF23054ED94E6FEAA789298166FA745E7F",
+      "working.txt": "22B136C0257B6A0395B4C9D4B19A2CB9EC6D70389CCD2AFA330EA0BFC5D81647",
+      "untracked.txt": "36500805E75F638F8A8A751C87F995EDC31BEA9BAF2EA6D16A9140BAEE150BD2"
+    },
+    "stashes": [
+      "55660ce24acdf7af9c67ef8b66ed9413b8ae737b"
+    ]
+  },
+  "B": {
+    "head": "5622bc1db804449157688b051254f801a2045eb0",
+    "status": [
+      "M  staged.txt",
+      " M working.txt",
+      "?? untracked.txt"
+    ],
+    "index": [
+      "100644 15442353e27bfa85bd05f4050e52ebd5de26dcb8 0\tstaged.txt",
+      "100644 4013d8992862369aba180144581283b3f07431e5 0\tworking.txt",
+      "100644 b64a1bf380169ca6035322b40586bbae226f142c 0\t中文 😀.txt"
+    ],
+    "sha256": {
+      "中文 😀.txt": "F4105D2B97E08B01E0AC32EE0D65B3433615838316EBF3E4AB0CC6B6361147A4",
+      "staged.txt": "F82877AF548E9B77BE954C1E78B37C69F5AA0CF5C37D9A98349AD376C62B1C01",
+      "working.txt": "F9D107CE1333343FF4A7D76F0247C618A73AED2DF3602758FAF6BDC95D03E7D0",
+      "untracked.txt": "A499EF0061643BFA9933F830EFAE3AA393FE056E7882D60C9D839691883CEACC"
+    },
+    "stashes": []
+  }
+}

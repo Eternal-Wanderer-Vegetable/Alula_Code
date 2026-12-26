@@ -20,6 +20,7 @@ class GitMultiDiffView extends StatefulWidget {
       required this.buffer,
       required this.open,
       required this.stage,
+      this.dropStash,
       this.restoreStash,
       required this.details});
   final GitMultiInput input;
@@ -28,6 +29,7 @@ class GitMultiDiffView extends StatefulWidget {
   final ValueChanged<GitMultiInput> onSelect;
   final VoidCallback onClose, details;
   final ValueChanged<bool>? restoreStash;
+  final VoidCallback? dropStash;
   final GitMultiBufferReader buffer;
   final void Function(GitMultiResource, GitMultiSnapshot, bool edit) open;
   final ValueChanged<GitMultiResource> stage;
@@ -242,6 +244,9 @@ class GitMultiDiffViewState extends State<GitMultiDiffView> {
                               action('stash-pop', '弹出储藏', Icons.outbox_outlined,
                                   () => restore(true)),
                             ],
+                            if (widget.dropStash case final drop?)
+                              action('stash-drop', '删除储藏…',
+                                  Icons.delete_outline, drop),
                             Tooltip(
                               message: '${entry.branch} · ${entry.id}',
                               child: const Padding(

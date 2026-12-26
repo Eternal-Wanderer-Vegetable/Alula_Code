@@ -288,6 +288,81 @@ fn restore_stash<'a>(args: &'a [String], expected: Option<&str>) -> Option<(&'a 
     .then_some((action, selector))
 }
 
+// The stamp binds the confirmed action and ordinal to every reflog OID.
+// One extra record lets us reject a truncated list instead of clearing it.
+const STASH_DROP_LIMIT: usize = 4096;
+
+fn stash_deletion<'a>(args: &'a [String], expected: Option<&str>) -> Option<&'a str> {
+    let (action, records) = expected?.split_once('\n')?;
+    if records.len() > STASH_DROP_LIMIT * 65 {
+        return None;
+    }
+    let mut count = 0;
+    for oid in records.split('\n') {
+        if !matches!(oid.len(), 40 | 64)
+            || !oid
+                .bytes()
+                .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+            || oid.bytes().all(|c| c == b'0')
+        {
+            return None;
+        }
+        count += 1;
+        if count > STASH_DROP_LIMIT {
+            return None;
+        }
+    }
+    match args {
+        [verb, clear] if verb == "stash" && clear == "clear" && action == clear => Some(clear),
+        [verb, drop, selector] if verb == "stash" && drop == "drop" && action == selector => {
+            let index = selector
+                .strip_prefix("stash@{")?
+                .strip_suffix('}')?
+                .parse::<usize>()
+                .ok()?;
+            (index < count && *selector == format!("stash@{{{index}}}")).then_some(selector)
+        }
+        _ => None,
+    }
+}
+
+fn stash_drop_stamp(
+    request: &Invocation,
+    action: &str,
+    cancelled: &AtomicBool,
+) -> Result<String, Failure> {
+    let check = execute(
+        Invocation {
+            executable: request.executable.clone(),
+            root: request.root.clone(),
+            args: [
+                "log",
+                "-g",
+                "--no-show-signature",
+                "--no-color",
+                "--format=%H",
+                "-n",
+                &(STASH_DROP_LIMIT + 1).to_string(),
+                "refs/stash",
+                "--",
+            ]
+            .into_iter()
+            .map(String::from)
+            .collect(),
+            timeout_ms: request.timeout_ms.min(5000),
+        },
+        cancelled,
+    )?;
+    if check.exit_code != 0 {
+        return Err(Failure::WriteChanged);
+    }
+    let ids = std::str::from_utf8(&check.stdout).map_err(|_| Failure::WriteChanged)?;
+    Ok(format!(
+        "{action}\n{}",
+        ids.lines().collect::<Vec<_>>().join("\n")
+    ))
+}
+
 // A checkout must be a branch switch, a new tracking branch or an
 // immutable detached commit. Never accept file restoration or force.
 fn switch_revision(args: &[String]) -> bool {
@@ -350,6 +425,7 @@ pub fn execute_with_editor(
     let discard = Discard::parse(args);
     let tag_write = local_tag_write(args);
     let restore = restore_stash(args, expected);
+    let deletion = stash_deletion(args, expected);
     let write = match name.as_str() {
         "ls-files" if untracked.is_some() || matches!(discard, Some(Discard::Inspect(_))) => false,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
@@ -383,7 +459,7 @@ pub fn execute_with_editor(
         }
         "tag" | "update-ref" if tag_write => true,
         "branch" if manage_branch(args) => true,
-        "stash" if create_stash(args) || restore.is_some() => true,
+        "stash" if create_stash(args) || restore.is_some() || deletion.is_some() => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -473,6 +549,13 @@ pub fn execute_with_editor(
         // removal semantics and therefore needs a reflog selector.
         command.args(["stash", "apply", oid]);
         None
+    } else if deletion == Some("clear") {
+        // Compare-and-delete also protects a new tip arriving after preflight.
+        let tip = expected
+            .and_then(|s| s.lines().nth(1))
+            .ok_or(Failure::Invalid)?;
+        command.args(["update-ref", "--no-deref", "-d", "refs/stash", tip]);
+        None
     } else {
         command.args(args);
         None
@@ -502,7 +585,9 @@ pub fn execute_with_editor(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some((_, selector)) = restore {
+    let stamp = if let Some(action) = deletion {
+        Some(stash_drop_stamp(&request, action, cancelled)?)
+    } else if let Some((_, selector)) = restore {
         let check = execute(
             Invocation {
                 executable: request.executable.clone(),
@@ -824,6 +909,40 @@ mod tests {
             assert!(!check(&["stash", verb, "--index", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn deleting_stashes_requires_an_exact_action_position_and_bounded_list() {
+        let check = |args: &[&str], stamp: Option<&str>| {
+            let args = args.iter().copied().map(String::from).collect::<Vec<_>>();
+            stash_deletion(&args, stamp).is_some()
+        };
+        let id = "a".repeat(40);
+        let clear = ["stash", "clear"];
+        let drop = ["stash", "drop", "stash@{1}"];
+        let one = format!("clear\n{id}");
+        let two = format!("stash@{{1}}\n{id}\n{}", "b".repeat(40));
+        assert!(check(&clear, Some(&one)));
+        assert!(check(&drop, Some(&two)));
+        assert!(!check(&clear, Some(&two)));
+        assert!(!check(&drop, Some(&one)));
+        assert!(!check(&drop, Some(&format!("stash@{{1}}\n{id}"))));
+        assert!(!check(&["stash", "drop", "stash@{0}"], Some(&two)));
+        assert!(!check(&["stash", "drop", "stash@{1}", "-q"], Some(&two)));
+        assert!(!check(
+            &["stash", "drop", "HEAD"],
+            Some(&format!("HEAD\n{id}"))
+        ));
+        assert!(!check(&clear, None));
+        assert!(!check(&clear, Some("clear\n")));
+        assert!(!check(&clear, Some(&format!("clear\n{id}\nHEAD"))));
+        assert!(!check(
+            &clear,
+            Some(&format!(
+                "clear{}",
+                format!("\n{id}").repeat(STASH_DROP_LIMIT + 1)
+            ))
+        ));
     }
 
     #[test]

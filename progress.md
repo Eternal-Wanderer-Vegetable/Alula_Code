@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 确认删除指定储藏或清空储藏列表（#668）
+
+- #667 的 [PR #774](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/774) 在 61faeb44 的 19 项检查通过，已合入 1dac6074 并关闭对应 issue。
+- 选择器、仓库行和差异页可确认删除。删除或清空前核对仓库与完整的储藏顺序，遇到锁或确认期间列表变化则停止，避免移除未确认的条目。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-11-drop.md)。
+
 ### P09 / feat-031 · 应用或弹出指定储藏并保留冲突现场（#667）
 
 - #666 的 [PR #773](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/773) 在 f8ea9b87 的 19 项检查通过，已合入 26344bbe 并关闭对应 issue。
