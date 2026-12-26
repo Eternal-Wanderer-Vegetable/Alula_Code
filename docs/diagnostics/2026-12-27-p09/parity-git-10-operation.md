@@ -48,6 +48,14 @@ flutter test --no-pub test/parity_git_10_operation_test.dart test/parity_git_10_
 
 Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 326 项通过、31 项忽略，Clippy 零警告，Flutter 3,716 项通过、13 项跳过，Harness 100/100。GitNexus 重建后全量变更分析显示 37 个文件、70 个符号、3 条流程，本次 detect_changes 返回未标记 partial 或 truncated，整体风险中等。建图时流程采样有上限，不能据此排除未收录的调用。单独评估共享工作台与 Git 客户端仍为极高风险。
 
+### Linux 检出测试的等待条件
+
+[CI 首跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/51991533093/job/160751171945)和[原提交重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/51991533093/job/160754655965)均在检出 older 后等待第一条图行时超时。标题和真实 HEAD 断言已通过。Windows 单跑原测试文件 5 项通过，日志不足以判定首次图表未展示节点的原因。
+
+[检出测试](../../../app/test/parity_git_09_checkout_test.dart) 现在等待分支、Git 状态头、刷新结束及图表挂载，再显式请求历史。older 仍要求第一条提交，main 同时要求新 HEAD 和父提交。仅在图表显示失败按钮时允许点击一次重试。每次检查仍限 300 轮，失败日志增加头、挂载、加载和重试状态。保留右键检出、脏缓冲区取消与保留、磁盘全文和真实提交断言，未更改产品的检出或提交图逻辑。
+
+同步后检出、提交图和本项定向用例共 32 项通过。重新执行完整门禁，Rust 326 项通过、31 项忽略，Flutter 3,716 项通过、13 项跳过，静态分析、Clippy、格式及核心构建均通过。本次追加提交的 GitNexus 变更分析覆盖 2 个文件、4 个符号，未匹配到执行流程，无 partial 或 truncated 标记，风险低。
+
 ## 差异和未验证项
 
 - 固定版夹具中，未解决冲突与已暂存文件并存时仍可能启用 Continue。旧来源丢失后命令也可能改选其他仓库。Alula 在有任何未解决文件时阻止提交，仓库或操作已变化时要求重新选择。多头合并不放行自动写入。

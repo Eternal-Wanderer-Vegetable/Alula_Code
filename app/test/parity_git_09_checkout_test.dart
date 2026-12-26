@@ -280,9 +280,48 @@ void main() {
     await commands.execute('workbench.view.scm');
     Finder active(String name) => find.descendant(
         of: key('git-browse-references'), matching: find.text(name));
+    // SCM publishes the branch title before the graph has mounted and
+    // possibly while a previous checkout is still refreshing its snapshot.
+    Future<void> showHistory(String name, List<String> commits) async {
+      final header = key('git-graph-header');
+      final retry = find.descendant(
+          of: key('git-graph-more'), matching: find.text('加载失败，重试'));
+      bool visible(Finder f) => f.evaluate().isNotEmpty;
+      bool ready() =>
+          visible(active(name)) &&
+          visible(header) &&
+          commands.context['git.head'] == commits.first &&
+          commands.context['git.statusPending'] != true;
+      var refreshed = false;
+      var retried = false;
+      for (var i = 0; i < 300; i++) {
+        if (ready()) {
+          if (!refreshed) {
+            expect(await commands.execute('workbench.scm.action.graph.refresh'),
+                CommandExecutionStatus.executed);
+            refreshed = true;
+          } else if (commits.every((id) => visible(key('git-graph-$id')))) {
+            expect(head(), commits.first);
+            return;
+          } else if (!retried && visible(retry)) {
+            retried = true;
+            await tester.tap(retry);
+          }
+        }
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        await tester.pump(const Duration(milliseconds: 90));
+      }
+      fail('history $name $commits, head=${commands.context['git.head']}, '
+          'pending=${commands.context['git.statusPending']}, '
+          'header=${visible(header)}, refreshed=$refreshed, retried=$retried, '
+          'loading=${visible(key('git-graph-loading'))}, '
+          'empty=${visible(key('git-graph-empty'))}, failure=${visible(retry)}');
+    }
+
     await until(active('older'));
     expect(head(), first);
-    await until(key('git-graph-$first'));
+    await showHistory('older', [first]);
 
     // The reference title can change before checkout finishes restoring
     // editors and refreshing the repository. Pump both real Git and frames.
@@ -303,10 +342,7 @@ void main() {
     expect(head(), last);
     // Request history for the restored root before editing. The parent
     // alone could still be a row from the single-commit older branch.
-    expect(await commands.execute('workbench.scm.action.graph.refresh'),
-        CommandExecutionStatus.executed);
-    await until(key('git-graph-$last'));
-    await until(key('git-graph-$first'));
+    await showHistory('main', [last, first]);
     await tester.enterText(editor, 'dirty 👩‍💻');
     await tester.pump(const Duration(milliseconds: 500));
     final doc = tester
