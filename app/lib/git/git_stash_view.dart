@@ -41,17 +41,68 @@ Future<GitStashEntry?> pickGitStash(
   return selected;
 }
 
+Future<bool> confirmGitStashDrop(
+    BuildContext context, GitStashDeletion plan) async {
+  final target = plan.entry;
+  return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+                  key: const ValueKey('git-stash-drop-dialog'),
+                  title: Text(target == null ? '清空此仓库的全部储藏？' : '删除这条储藏？'),
+                  content: SizedBox(
+                      width: 520,
+                      child: SingleChildScrollView(
+                          child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(plan.root,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 12),
+                            Text('共 ${plan.count} 条储藏'),
+                            if (target != null) ...[
+                              Text(target.label,
+                                  maxLines: 4, overflow: TextOverflow.ellipsis),
+                              Text(target.id),
+                            ],
+                            const SizedBox(height: 16),
+                            Text(target == null
+                                ? '全部储藏都将被删除，Git 清理后可能无法恢复。'
+                                : '这条储藏将被删除，Git 清理后可能无法恢复。'),
+                          ]))),
+                  actions: [
+                    TextButton(
+                        key: const ValueKey('git-stash-drop-cancel'),
+                        autofocus: true,
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text('取消')),
+                    FilledButton(
+                        key: const ValueKey('git-stash-drop-confirm'),
+                        style: FilledButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.error,
+                            foregroundColor:
+                                Theme.of(context).colorScheme.onError),
+                        onPressed: () => Navigator.pop(context, true),
+                        child: Text(target == null ? '清空全部储藏' : '删除储藏')),
+                  ])) ??
+      false;
+}
+
 class GitStashBrowser extends StatefulWidget {
   const GitStashBrowser(
       {super.key,
       required this.entries,
       required this.refresh,
+      required this.drop,
       required this.restore,
       required this.copy});
   final List<GitStashEntry> entries;
   final Future<List<GitStashEntry>> Function() refresh;
   final Future<void> Function(GitStashEntry, bool branch) copy;
   final Future<void> Function(GitStashEntry, bool pop) restore;
+  final Future<void> Function(GitStashEntry) drop;
 
   @override
   State<GitStashBrowser> createState() => _GitStashBrowserState();
@@ -62,14 +113,21 @@ class _GitStashBrowserState extends State<GitStashBrowser> {
   bool _loading = false;
   String? _error;
 
-  Future<void> _refresh({GitStashEntry? item, bool pop = false}) async {
+  Future<void> _refresh(
+      {GitStashEntry? item, bool pop = false, bool drop = false}) async {
     if (_loading) return;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      if (item != null) await widget.restore(item, pop);
+      if (item != null) {
+        if (drop) {
+          await widget.drop(item);
+        } else {
+          await widget.restore(item, pop);
+        }
+      }
       if (!mounted) return;
       final next = await widget.refresh();
       if (mounted) setState(() => _entries = next);
@@ -150,6 +208,13 @@ class _GitStashBrowserState extends State<GitStashBrowser> {
                                 onPressed: entry.branch.isEmpty
                                     ? null
                                     : () => widget.copy(entry, true)),
+                            IconButton(
+                                key: ValueKey('git-stash-drop-$index'),
+                                tooltip: '删除储藏…',
+                                icon:
+                                    const Icon(Icons.delete_outline, size: 18),
+                                onPressed: () =>
+                                    _refresh(item: entry, drop: true)),
                           ]),
                         );
                       })),

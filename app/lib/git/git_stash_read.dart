@@ -175,3 +175,68 @@ extension GitStashRestore on GitCli {
     }
   }
 }
+
+class GitStashDeletion {
+  GitStashDeletion._(this.root, this.entry, this._ids);
+  final String root;
+  final GitStashEntry? entry;
+  final List<String> _ids;
+  int get count => _ids.length;
+  static const limit = 4096;
+}
+
+extension GitStashRemoval on GitCli {
+  Future<GitStashDeletion> planStashDrop({GitStashEntry? entry}) async {
+    final target = entry == null ? null : await resolveStash(entry);
+    final tip = await _stashTip();
+    if (tip == null && target == null) {
+      return GitStashDeletion._(root, null, const []);
+    }
+    // The browser is capped at 512 rows. Never infer a destructive count
+    // from that preview or from the tip alone.
+    final history = await _git([
+      'log',
+      '-g',
+      '--no-show-signature',
+      '--no-color',
+      '--format=%H',
+      '-n',
+      '${GitStashDeletion.limit + 1}',
+      'refs/stash',
+      '--'
+    ]);
+    final ids = const LineSplitter().convert(history.stdout as String);
+    if (ids.length > GitStashDeletion.limit) {
+      throw GitError('储藏超过 ${GitStashDeletion.limit} 条，无法安全核对全部记录。');
+    }
+    if (ids.isEmpty ||
+        ids.first != tip ||
+        !ids.every(GitGraphHistory._oid.hasMatch) ||
+        target != null &&
+            (target.index >= ids.length || ids[target.index] != target.id)) {
+      throw GitError('储藏列表已变化，请重新确认。');
+    }
+    return GitStashDeletion._(root, target, List.unmodifiable(ids));
+  }
+
+  Future<void> dropStash(GitStashDeletion plan,
+      {required bool Function() current}) async {
+    if (plan.root != root || plan.count == 0 || !current()) {
+      throw GitError('储藏或仓库已变化，请重新确认。');
+    }
+    final target = plan.entry;
+    final action = target == null ? 'clear' : 'stash@{${target.index}}';
+    try {
+      // The native runner re-reads the ordered list immediately before
+      // dispatch. A lock error must never replay an old confirmation.
+      await _git(['stash', if (target != null) 'drop', action],
+          current: current, retryStamp: [action, ...plan._ids].join('\n'));
+    } on GitRunFailure catch (error) {
+      throw GitError(error.status == 'writeChanged'
+          ? '储藏列表已变化，已停止删除，请重新确认。'
+          : '无法确认删除结果，请刷新并核对储藏列表。');
+    } on GitError {
+      throw GitError('删除储藏失败，请检查仓库锁与权限，刷新后重新确认。');
+    }
+  }
+}
