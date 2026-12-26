@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 应用或弹出指定储藏并保留冲突现场（#667）
+
+- #666 的 [PR #773](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/773) 在 f8ea9b87 的 19 项检查通过，已合入 26344bbe 并关闭对应 issue。
+- 选择、最近、仓库行与差异页共用恢复路径。按对象 ID 重新定位，由 Rust 在写入前核验，Git 自行决定 Pop 是否移除条目。真实仓库覆盖同名插队、过期选择、未跟踪文件同名冲突及索引三阶段。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-11-apply.md)。
+
 ### P09 / feat-031 · 浏览储藏列表并查看只读差异（#666）
 
 - #665 的 [PR #772](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/772) 在 a4fa782c 的 19 项检查通过，已合入 41210881 并关闭对应 issue。

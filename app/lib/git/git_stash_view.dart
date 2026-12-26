@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../workbench/quick_input.dart';
@@ -18,13 +19,14 @@ String _details(GitStashEntry entry, DateTime now) {
 const _empty = '此仓库没有储藏。';
 
 Future<GitStashEntry?> pickGitStash(
-    BuildContext context, List<GitStashEntry> entries) async {
+    BuildContext context, List<GitStashEntry> entries,
+    {String hint = '选择要查看的储藏'}) async {
   GitStashEntry? selected;
   final now = DateTime.now();
   await QuickInput.show(context,
       hint: entries.length < GitStashEntry.limit
-          ? '选择要查看的储藏'
-          : '选择要查看的储藏（最近 ${GitStashEntry.limit} 条）',
+          ? hint
+          : '$hint（最近 ${GitStashEntry.limit} 条）',
       emptyMessage: entries.isEmpty ? _empty : '没有匹配的储藏。',
       items: [
         for (final entry in entries)
@@ -44,10 +46,12 @@ class GitStashBrowser extends StatefulWidget {
       {super.key,
       required this.entries,
       required this.refresh,
+      required this.restore,
       required this.copy});
   final List<GitStashEntry> entries;
   final Future<List<GitStashEntry>> Function() refresh;
   final Future<void> Function(GitStashEntry, bool branch) copy;
+  final Future<void> Function(GitStashEntry, bool pop) restore;
 
   @override
   State<GitStashBrowser> createState() => _GitStashBrowserState();
@@ -58,13 +62,15 @@ class _GitStashBrowserState extends State<GitStashBrowser> {
   bool _loading = false;
   String? _error;
 
-  Future<void> _refresh() async {
+  Future<void> _refresh({GitStashEntry? item, bool pop = false}) async {
     if (_loading) return;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
+      if (item != null) await widget.restore(item, pop);
+      if (!mounted) return;
       final next = await widget.refresh();
       if (mounted) setState(() => _entries = next);
     } catch (error) {
@@ -117,6 +123,21 @@ class _GitStashBrowserState extends State<GitStashBrowser> {
                           onTap: () => Navigator.pop(context, entry),
                           trailing:
                               Row(mainAxisSize: MainAxisSize.min, children: [
+                            for (final pop in [false, true])
+                              IconButton(
+                                  key: ValueKey(
+                                      'git-stash-${pop ? "pop" : "apply"}-$index'),
+                                  tooltip: pop ? '弹出储藏' : '应用储藏（Alt 弹出）',
+                                  icon: Icon(
+                                      pop
+                                          ? Icons.outbox_outlined
+                                          : Icons.restore,
+                                      size: 18),
+                                  onPressed: () => _refresh(
+                                      item: entry,
+                                      pop: pop ||
+                                          HardwareKeyboard
+                                              .instance.isAltPressed)),
                             IconButton(
                                 key: ValueKey('git-stash-copy-name-$index'),
                                 tooltip: '复制储藏名称',

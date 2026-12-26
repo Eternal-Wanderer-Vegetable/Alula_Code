@@ -20,12 +20,14 @@ class GitMultiDiffView extends StatefulWidget {
       required this.buffer,
       required this.open,
       required this.stage,
+      this.restoreStash,
       required this.details});
   final GitMultiInput input;
   final GitCli git;
   final List<GitMultiInput> tabs;
   final ValueChanged<GitMultiInput> onSelect;
   final VoidCallback onClose, details;
+  final ValueChanged<bool>? restoreStash;
   final GitMultiBufferReader buffer;
   final void Function(GitMultiResource, GitMultiSnapshot, bool edit) open;
   final ValueChanged<GitMultiResource> stage;
@@ -229,14 +231,24 @@ class GitMultiDiffViewState extends State<GitMultiDiffView> {
                     child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(children: [
-                          if (input.stash case final entry?)
+                          if (input.stash case final entry?) ...[
+                            if (widget.restoreStash case final restore?) ...[
+                              action(
+                                  'stash-apply',
+                                  '应用储藏（Alt 弹出）',
+                                  Icons.restore,
+                                  () => restore(
+                                      HardwareKeyboard.instance.isAltPressed)),
+                              action('stash-pop', '弹出储藏', Icons.outbox_outlined,
+                                  () => restore(true)),
+                            ],
                             Tooltip(
                               message: '${entry.branch} · ${entry.id}',
                               child: const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 8),
                                   child: Icon(Icons.lock_outline, size: 16)),
                             )
-                          else if (input.group == null)
+                          ] else if (input.group == null)
                             action('details', '提交详情', Icons.info_outline,
                                 widget.details),
                           action(
