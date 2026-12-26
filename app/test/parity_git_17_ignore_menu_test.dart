@@ -30,6 +30,7 @@ void main() {
     WidgetTester tester, {
     String root = 'repo',
     bool folders = false,
+    List<GitStatusEntry>? entries,
     bool enabled = true,
     int revision = 0,
     Future<void>? pending,
@@ -39,7 +40,7 @@ void main() {
         theme: ThemeData.dark().copyWith(platform: TargetPlatform.windows),
         home: Scaffold(
             body: GitChangesList(
-          entries: folders ? tree : rows,
+          entries: entries ?? (folders ? tree : rows),
           repository: root,
           tree: folders,
           compact: false,
@@ -132,6 +133,48 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(calls, isEmpty);
+  });
+
+  testWidgets('ignore survives a refresh only for the same file selection',
+      (tester) async {
+    await show(tester);
+    await open(tester, 'w-second');
+    await show(tester, entries: [
+      for (final e in rows) GitStatusEntry(x: e.x, y: e.y, path: e.path)
+    ]);
+    await choose(tester, fileAction);
+    expect(paths(calls.single), ['w:second']);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    for (final key in ['git-w-first', 'git-w-second']) {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pump();
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await open(tester, 'w-second');
+    await show(tester, entries: [
+      const GitStatusEntry(x: ' ', y: 'M', path: 'first'),
+      ...rows.skip(1)
+    ]);
+    await choose(tester, fileAction);
+    expect(calls, hasLength(1));
+  });
+
+  testWidgets('ignore rechecks the children of a refreshed folder',
+      (tester) async {
+    await show(tester, folders: true);
+    await open(tester, 'folder-w-dir');
+    await show(tester, folders: true, entries: [...tree]);
+    await choose(tester, folderAction);
+    expect(paths(calls.single), ['w:dir/a', 'w:dir/sub/b']);
+
+    await open(tester, 'folder-w-dir');
+    await show(tester, folders: true, entries: [
+      ...tree,
+      const GitStatusEntry(x: ' ', y: 'M', path: 'dir/new')
+    ]);
+    await choose(tester, folderAction);
+    expect(calls, hasLength(1));
   });
 
   testWidgets('ignore rejects a retired batch and disables repeated writes',

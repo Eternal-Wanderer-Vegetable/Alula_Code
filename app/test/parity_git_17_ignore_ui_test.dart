@@ -10,6 +10,7 @@ import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/notifications.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:alula_app/workbench/workspace_search_results.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -224,18 +225,45 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.enterText(key('search-input'), 'needle682');
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    Future<void> matches(int count) => wait(
-        () =>
-            find.textContaining('$count 个匹配，$count 个文件').evaluate().isNotEmpty,
-        'search matches $count');
+    Future<void> matches(int count) => wait(() {
+          final result = tester.widget<WorkspaceSearchResults>(
+              find.byType(WorkspaceSearchResults));
+          return !result.searching &&
+              !result.refreshing &&
+              find
+                  .textContaining('$count 个匹配，$count 个文件')
+                  .evaluate()
+                  .isNotEmpty;
+        }, 'completed search matches $count');
     await matches(2);
     await run('workbench.view.scm');
+    await wait(
+        () =>
+            commands.context['git.statusPending'] != true &&
+            commands.context['gitRepositoryAvailable'] == true &&
+            visible('git-w-$_target') &&
+            visible('git-w-$_control'),
+        'SCM ready after returning from search');
+    var dispatched = false;
+    final previous = commands.onWillExecute;
+    commands.onWillExecute = (id) {
+      previous?.call(id);
+      if (id == 'git.ignore') dispatched = true;
+    };
     await tap(key('git-w-$_target'), buttons: kSecondaryMouseButton);
-    await tap(find.text('添加到 .gitignore'));
+    expect(find.text('添加到 .gitignore'), findsOneWidget);
+    await tap(key('scm-context-ignore'));
+    await wait(() => dispatched, 'dispatch git.ignore from the file menu');
+    commands.onWillExecute = previous;
+    const expected = '$_initial\n$_rule\n';
+    await wait(
+        () =>
+            file(_ignore).readAsStringSync().replaceAll('\r\n', '\n') ==
+            expected,
+        'save the ignore rule');
     await wait(() => !visible('git-w-$_target') && visible('git-w-$_ignore'),
         'refresh after ignoring the target');
     checkIgnored();
-    const expected = '$_initial\n$_rule\n';
     expect(file(_ignore).readAsBytesSync(), _bytes(expected));
     expect(buffer(), expected);
     await showFolder();

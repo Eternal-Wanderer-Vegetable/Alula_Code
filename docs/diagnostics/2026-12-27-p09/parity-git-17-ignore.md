@@ -27,7 +27,9 @@ flutter test --no-pub test/parity_git_17_ignore_test.dart test/parity_git_17_ign
 
 [菜单](../../../app/lib/git/git_changes_list.dart)传递资源快照，[工作台](../../../app/lib/workbench/workbench_page.dart)按仓库检查工作区信任、写入状态和最新资源分组。[规则实现](../../../app/lib/git/git_ignore.dart)检查目标文件和相对路径。通过编辑器一次追加，在保存参与者结束后、原子写入前再次比对保存点、编码和磁盘状态。操作后刷新 SCM，成功后刷新资源树，对启用忽略规则且查询未变的已有搜索重新执行。
 
-[规则](../../../app/test/parity_git_17_ignore_test.dart)、[菜单](../../../app/test/parity_git_17_ignore_menu_test.dart)和[工作台](../../../app/test/parity_git_17_ignore_ui_test.dart)覆盖文件夹、多选、命令面板、新建、末行、BOM、草稿、撤销、只读、目录联接和保存前外部改写。外部改写时磁盘上的新内容保留，编辑器中可恢复本地草稿。Windows 定向回归共 96 项通过，1 项非 Windows 文件软链接测试跳过。
+[规则](../../../app/test/parity_git_17_ignore_test.dart)、[菜单](../../../app/test/parity_git_17_ignore_menu_test.dart)和[工作台](../../../app/test/parity_git_17_ignore_ui_test.dart)覆盖文件夹、多选、命令面板、新建、末行、BOM、草稿、撤销、只读、目录联接和保存前外部改写。外部改写时磁盘上的新内容保留，编辑器中可恢复本地草稿。Windows 定向回归共 98 项通过，1 项非 Windows 文件软链接测试跳过。
+
+[首次 Linux 分片 9](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52015894892/job/160829216910)在点击菜单后等待 SCM 更新超时，[同一提交重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52015894892/job/160834567457)再次超时。日志未区分派发、保存和刷新，无法仅凭日志确定触发原因。另一个失败分片的本地历史清理等待在原提交重跑通过。独立组件测试复现了等值刷新造成的静默取消，原实现对文件和折叠目录均未调用回调。修正后逐项核对仓库、批次、选中状态、路径、原路径、分组和状态码。等值刷新后可正常调用，选中项状态变化或目录增加文件均会取消。工作台用例先等搜索完成和 SCM 就绪，再分别等待命令派发、落盘和列表刷新，保留原有内容、Git、资源树和搜索断言。
 
 ## Windows 桌面复测
 
@@ -42,15 +44,15 @@ flutter test --no-pub test/parity_git_17_ignore_test.dart test/parity_git_17_ign
 | 给原文件设置[只读属性](git-ignore/readonly-before.json)，再次追加 | 显示[只读提示](git-ignore/readonly.png)，[状态](git-ignore/readonly.json)全部不变。 |
 | 标准 Release，在[无规则文件的仓库](git-ignore/stock-before.json)从 SCM 追加 | 初测发现 Windows 下缺失文件的属性错误码不可靠，改用文件类型和长度查询确认缺失。[实测](git-ignore/stock.json)新建 31 字节 UTF-8 文件，无 BOM，末尾一个 LF。仅有新规则文件和对照文件未跟踪。 |
 
-截图来自临时 Windows Release 入口，调用应用 main 并导出窗口的 Flutter 图层。搜索和草稿截图采自资源树修正前，随后重新构建并实测资源树、SCM、多选、重复、只读及标准 Release 新建路径。核心 DLL 与 app/native 的 SHA-256 一致。Windows 构建成功，仍有 AppData 和 media_kit 警告。
+截图来自临时 Windows Release 入口，调用应用 main 并导出窗口的 Flutter 图层。搜索和草稿截图采自资源树修正前，随后重新构建并实测资源树、SCM、多选、重复、只读及标准 Release 新建路径。菜单修正后重建标准 Release，在菜单展开时仅更新对照文件的修改时间，等 3.4 秒再选择追加，前后采集结果与表中标准 Release 的两份 JSON 分别相同。组件测试主动重建列表，桌面试验未记录文件监视器的具体触发时刻。核心 DLL 与 app/native 的 SHA-256 一致。Windows 构建成功，仍有 AppData 和 media_kit 警告。
 
 ## 资源和门禁
 
-标准 Release 的[空窗进程树](git-ignore/682-after.json)每秒采样一次共 30 秒，Private Bytes 启动峰值 233.3 MiB，尾段中位数 218.1 MiB，较[上一项](git-pick/681-final.json)高 5.1 MiB，较[历史 MVP](../../baselines/2026-10-26/alula-mvp-empty.md)高 38.9 MiB。空窗采样无法衡量追加和重新搜索时的瞬时开销。资源树仍按 1 MiB 上限读取规则，保留原有状态缓存上限，无新增常驻轮询。
+标准 Release 的[空窗进程树](git-ignore/682-final.json)每秒采样一次共 30 秒，Private Bytes 启动峰值 233.0 MiB，尾段中位数 218.0 MiB，[菜单修正前](git-ignore/682-after.json)为 218.1 MiB。最终中位数较[上一项](git-pick/681-final.json)高 5.0 MiB，较[历史 MVP](../../baselines/2026-10-26/alula-mvp-empty.md)高 38.8 MiB。空窗采样无法衡量追加和重新搜索时的瞬时开销。资源树仍按 1 MiB 上限读取规则，保留原有状态缓存上限，无新增常驻轮询。
 
 首轮全量运行时，parity_lng_09_format_workbench_test.dart 在清理临时目录时遇到 Windows 文件占用错误 32。未改动测试和断言，单独重跑该文件 2 项通过，随后重新执行全套检查。
 
-Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 332 项通过、31 项忽略，Clippy 零警告，Flutter 3,776 项通过、14 项跳过，Harness 100/100。GitNexus 重建后全量变更分析显示 43 个文件、43 个符号、0 条流程，本次 detect_changes 返回未标记 partial 或 truncated，报告整体风险低。建图时流程采样有上限，两次全量分析均未列出流程。单独追踪 _saveDocToPath 仍有 106 个上游节点和 3 条流程，涵盖自动保存与接受合并结果，该入口仍为高风险，共享工作台为极高风险。
+Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 332 项通过、31 项忽略，Clippy 零警告，菜单修正后 Flutter 3,778 项通过、14 项跳过，Harness 100/100。首个提交在 GitNexus 重建后全量变更分析显示 43 个文件、43 个符号、0 条流程，本次 detect_changes 返回未标记 partial 或 truncated，报告整体风险低。建图时流程采样有上限，两次全量分析均未列出流程。单独追踪 _saveDocToPath 仍有 106 个上游节点和 3 条流程，涵盖自动保存与接受合并结果，该入口仍为高风险，共享工作台为极高风险。菜单修正单独分析显示 6 个文件、9 个符号、0 条流程，未标记 partial 或 truncated。单独追踪 _runIgnore 涉及两个菜单调用入口及一条流程。
 
 ## 差异和未验证项
 

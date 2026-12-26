@@ -509,7 +509,7 @@ class _GitChangesListState extends State<GitChangesList> {
     final origin = entry.origPath;
     var targetInvalidated = false;
     final selection = widget.onIndexAction == null ? null : _selection(row);
-    final snapshot = (_layout, widget.batchRevision);
+    final revision = widget.batchRevision;
     final multiple = selection != null && selection.targets.length > 1;
     final repository = widget.repository;
     final presentation = (widget.tree, widget.sort, widget.compact);
@@ -612,7 +612,7 @@ class _GitChangesListState extends State<GitChangesList> {
       final target = current.single;
       if (selected == 'git.ignore') {
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
-        if (selection != null && snapshot == (_layout, widget.batchRevision)) {
+        if (selection != null && revision == widget.batchRevision) {
           await _runIgnore(target, selection);
         }
       } else if (selected == 'discard' && _canDiscard(target)) {
@@ -857,11 +857,40 @@ class _GitChangesListState extends State<GitChangesList> {
       enabled: !_ignoring,
       child: const Text('添加到 .gitignore'));
 
+  // A refresh can rebuild every row while the menu is open. Recheck the
+  // ordered targets, including the hidden descendants of collapsed folders.
+  bool _sameIgnoreTargets(GitFileSelection before, GitFileSelection now) {
+    if (before.root != now.root ||
+        before.selected != now.selected ||
+        before.targets.length != now.targets.length) {
+      return false;
+    }
+    for (var i = 0; i < before.targets.length; i++) {
+      final a = before.targets[i];
+      final b = now.targets[i];
+      if (a.group != b.group ||
+          a.entry.path != b.entry.path ||
+          a.entry.origPath != b.entry.origPath ||
+          a.entry.x != b.entry.x ||
+          a.entry.y != b.entry.y) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   Future<void> _runIgnore(_GitRow row, GitFileSelection selection) async {
-    if (_ignoring || !_canIgnore(row) || selection.targets.isEmpty) return;
+    if (_ignoring ||
+        !_canIgnore(row) ||
+        selection.targets.isEmpty ||
+        !_layout.positions.containsKey(row.id)) {
+      return;
+    }
+    final current = _selection(row);
+    if (!_sameIgnoreTargets(selection, current)) return;
     _ignoring = true;
     try {
-      await widget.onIndexAction!('git.ignore', selection);
+      await widget.onIndexAction!('git.ignore', current);
     } finally {
       _ignoring = false;
     }
@@ -908,10 +937,12 @@ class _GitChangesListState extends State<GitChangesList> {
     } finally {
       _contextMenuOpen = false;
     }
-    if (!mounted || snapshot != (_layout, widget.batchRevision)) return;
+    if (!mounted || snapshot.$2 != widget.batchRevision) return;
     if (chosen == 'git.ignore') {
       await _runIgnore(row, selection);
-    } else if (chosen == 'git.clean' && _canDiscard(row)) {
+    } else if (chosen == 'git.clean' &&
+        snapshot.$1 == _layout &&
+        _canDiscard(row)) {
       await widget.onIndexAction!('git.clean', selection);
     }
   }
