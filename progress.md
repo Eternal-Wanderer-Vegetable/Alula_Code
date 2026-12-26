@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 浏览储藏列表并查看只读差异（#666）
+
+- #665 的 [PR #772](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/772) 在 a4fa782c 的 19 项检查通过，已合入 41210881 并关闭对应 issue。
+- 选择器和仓库列表按储藏对象打开只读多文件差异。已覆盖同名移位、改名、部分暂存、嵌套未跟踪文件、复制名称和分支。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-11-stashview.md)。
+
 ### P09 / feat-031 · 储藏本地修改并区分未跟踪和仅暂存模式（#665）
 
 - #664 的 [PR #771](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/771) 在 67bf4a3a 的 19 项检查通过，已合入 ab9eca09 并关闭对应 issue。

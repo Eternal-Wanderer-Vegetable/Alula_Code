@@ -125,6 +125,7 @@ import '../git/git_branch_name.dart';
 import '../git/git_branch_actions.dart';
 import '../git/git_tag_dialog.dart';
 import '../git/git_stash_dialog.dart';
+import '../git/git_stash_view.dart';
 import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_actions.dart';
@@ -2948,6 +2949,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               await _createGitBranch(start: arg);
             }
           }, when: 'gitRepositoryAvailable', showInPalette: false);
+    }
+    reg('git.stashView', 'Git', '查看储藏…', () => _viewGitStash(),
+        when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+    reg('git.repositories.stashView', 'Git', '浏览仓库储藏…', () => _viewGitStash(browser: true),
+        runWithArguments: (target) => _viewGitStash(browser: true, target: target),
+        showInPalette: false, when: 'gitRepositoryAvailable', enablement: '!gitStashInProgress');
+    for (final branch in [false, true]) {
+      reg(branch ? 'git.repositories.stashCopyBranchName' : 'git.repositories.copyStashName',
+          'Git', branch ? '复制分支名称' : '复制储藏名称', () async {},
+          runWithArguments: (item) async {
+            if (item is GitStashEntry) await _copyGitStash(item, branch: branch);
+          }, showInPalette: false, when: 'gitRepositoryAvailable');
     }
     for (final mode in GitStashMode.values) {
       reg(mode.command, 'Git', '${mode.label}…', () => _stashGit(mode),
@@ -53543,6 +53556,77 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _copyGitStash(GitStashEntry item, {required bool branch}) async {
+    final git = _git;
+    final workspace = _quickOpenWorkspaceGeneration;
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        _quickOpenWorkspaceGeneration == workspace && _gitReady &&
+        _git?.root == item.root && _gitSelection.active == item.root;
+    if (git == null || !current()) return;
+    try {
+      final row = await git.resolveStash(item);
+      if (!current()) return;
+      final text = branch ? row.branch : row.description;
+      if (text.isEmpty) return;
+      await Clipboard.setData(ClipboardData(text: text));
+      if (current()) setState(() => _statusDetail = branch ? '已复制分支名称' : '已复制储藏名称');
+    } catch (error) {
+      if (current()) _gitViewFailure(error is GitError ? error.message : '无法复制储藏信息。');
+    }
+  }
+
+  Future<void> _viewGitStash({bool browser = false, Object? target}) async {
+    if (target is String && browser && target != _git?.root) {
+      if (!_gitSelection.open.contains(target)) return;
+      await _selectGitRepository(target);
+      if (!mounted || _disposing || _git?.root != target) return;
+    }
+    final git = _git;
+    if (git == null || !_gitReady || _gitWrites.contains(git.root) ||
+        _currentGitActions()?.busy != false) {
+      return;
+    }
+    final workspace = _quickOpenWorkspaceGeneration;
+    final revision = _gitViewRevision;
+    bool live() => _gitViewCurrent(revision) && _gitReady &&
+        workspace == _quickOpenWorkspaceGeneration && _git?.root == git.root &&
+        _gitSelection.active == git.root && !_gitWrites.contains(git.root);
+    Future<List<GitStashEntry>> refresh() async {
+      if (!live()) throw GitError('已切换仓库，请重新选择。');
+      final entries = await git.listStashes();
+      if (!live()) throw GitError('已切换仓库，请重新选择。');
+      return entries;
+    }
+    try {
+      final GitStashEntry? item;
+      if (target is GitStashEntry) {
+        item = target;
+      } else {
+        final entries = await refresh();
+        if (!mounted || !live()) return;
+        item = browser ? await showDialog<GitStashEntry>(
+            context: context,
+            builder: (_) => GitStashBrowser(
+                entries: entries, refresh: refresh, copy: (item, branch) async {
+                  if (live()) {
+                    await _commands.execute(branch ? 'git.repositories.stashCopyBranchName'
+                        : 'git.repositories.copyStashName', arguments: item);
+                  }
+                })) : await pickGitStash(context, entries);
+      }
+      if (item == null || !live()) return;
+      final (:entry, :changes) = await git.stashChanges(item);
+      if (!live()) return;
+      if (changes.files.isEmpty) {
+        setState(() => _statusDetail = '此储藏没有可显示的更改。');
+        return;
+      }
+      _showGitMulti(GitMultiInput.stash(entry, changes));
+    } catch (error) {
+      if (live()) _gitViewFailure(error is GitError ? error.message : '无法读取储藏，请刷新仓库。');
+    }
+  }
+
   // Keep only the latest failed message, scoped to its repository and mode.
   ({String root, GitStashMode mode, String text})? _gitStashDraft;
   String? _stashingRoot;
@@ -54136,6 +54220,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               switch (action) {
                 case GitRepositoryAction.references:
                   unawaited(_browseGitReferences(path));
+                case GitRepositoryAction.stashView:
+                  unawaited(_commands.execute('git.repositories.stashView', arguments: path));
                 case GitRepositoryAction.stash:
                   unawaited(_stashGit(GitStashMode.tracked, repository: path));
                 case GitRepositoryAction.stashUntracked:
@@ -54240,6 +54326,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final mode in GitStashMode.values)
         if (mode != GitStashMode.staged || gitSupportsStagedStash(_gitInstallation?.version))
           PopupMenuItem(value: mode.command, enabled: canStash, child: Text('${mode.label}…')),
+      const PopupMenuDivider(),
+      PopupMenuItem(value: 'git.stashView', enabled: canStash, child: const Text('查看储藏…')),
+      PopupMenuItem(value: 'git.repositories.stashView', enabled: canStash, child: const Text('浏览仓库储藏…')),
     ];
     return LayoutBuilder(builder: (context, size) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

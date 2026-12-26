@@ -23,6 +23,7 @@ part 'git_branch_create.dart';
 part 'git_branch_manage.dart';
 part 'git_tags.dart';
 part 'git_stash.dart';
+part 'git_stash_read.dart';
 part 'git_checkout.dart';
 part 'git_commit_details.dart';
 part 'git_ref_compare.dart';

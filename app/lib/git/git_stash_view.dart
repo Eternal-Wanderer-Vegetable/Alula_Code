@@ -1,0 +1,141 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../workbench/quick_input.dart';
+import 'git_cli.dart';
+
+String _details(GitStashEntry entry, DateTime now) {
+  final age = now.difference(entry.date);
+  final time = age.inDays > 0
+      ? '${age.inDays} 天前'
+      : age.inHours > 0
+          ? '${age.inHours} 小时前'
+          : age.inMinutes > 0
+              ? '${age.inMinutes} 分钟前'
+              : '刚刚';
+  return [time, if (entry.branch.isNotEmpty) entry.branch].join(' • ');
+}
+
+const _empty = '此仓库没有储藏。';
+
+Future<GitStashEntry?> pickGitStash(
+    BuildContext context, List<GitStashEntry> entries) async {
+  GitStashEntry? selected;
+  final now = DateTime.now();
+  await QuickInput.show(context,
+      hint: entries.length < GitStashEntry.limit
+          ? '选择要查看的储藏'
+          : '选择要查看的储藏（最近 ${GitStashEntry.limit} 条）',
+      emptyMessage: entries.isEmpty ? _empty : '没有匹配的储藏。',
+      items: [
+        for (final entry in entries)
+          QuickItem(
+              label: entry.label,
+              description: _details(entry, now),
+              detail: entry.id.substring(0, 12),
+              onRun: () async {
+                selected = entry;
+              }),
+      ]);
+  return selected;
+}
+
+class GitStashBrowser extends StatefulWidget {
+  const GitStashBrowser(
+      {super.key,
+      required this.entries,
+      required this.refresh,
+      required this.copy});
+  final List<GitStashEntry> entries;
+  final Future<List<GitStashEntry>> Function() refresh;
+  final Future<void> Function(GitStashEntry, bool branch) copy;
+
+  @override
+  State<GitStashBrowser> createState() => _GitStashBrowserState();
+}
+
+class _GitStashBrowserState extends State<GitStashBrowser> {
+  late List<GitStashEntry> _entries = widget.entries;
+  bool _loading = false;
+  String? _error;
+
+  Future<void> _refresh() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final next = await widget.refresh();
+      if (mounted) setState(() => _entries = next);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = error is GitError ? error.message : '无法刷新储藏。');
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    return AlertDialog(
+      key: const ValueKey('git-stash-browser'),
+      title: Row(children: [
+        Expanded(
+            child: Text(_entries.length < GitStashEntry.limit
+                ? '储藏'
+                : '最近 ${GitStashEntry.limit} 条储藏')),
+        IconButton(
+            key: const ValueKey('git-stash-refresh'),
+            tooltip: '刷新储藏',
+            onPressed: _loading ? null : _refresh,
+            icon: const Icon(Icons.refresh)),
+      ]),
+      content: SizedBox(
+          width: 600,
+          height: 360,
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null || _entries.isEmpty
+                  ? Center(child: Text(_error ?? _empty))
+                  : ListView.builder(
+                      itemCount: _entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = _entries[index];
+                        return ListTile(
+                          key: ValueKey('git-stash-row-$index'),
+                          leading: const Icon(Icons.archive_outlined),
+                          title: Text(entry.label,
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                          subtitle: Tooltip(
+                              message: '${entry.date} · ${entry.id}',
+                              child: Text(
+                                  '${_details(entry, now)} · ${entry.id.substring(0, 12)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis)),
+                          onTap: () => Navigator.pop(context, entry),
+                          trailing:
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                            IconButton(
+                                key: ValueKey('git-stash-copy-name-$index'),
+                                tooltip: '复制储藏名称',
+                                icon: const Icon(Icons.copy, size: 18),
+                                onPressed: () => widget.copy(entry, false)),
+                            IconButton(
+                                key: ValueKey('git-stash-copy-branch-$index'),
+                                tooltip: '复制分支名称',
+                                icon: const Icon(Icons.call_split, size: 18),
+                                onPressed: entry.branch.isEmpty
+                                    ? null
+                                    : () => widget.copy(entry, true)),
+                          ]),
+                        );
+                      })),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: const Text('关闭'))
+      ],
+    );
+  }
+}
