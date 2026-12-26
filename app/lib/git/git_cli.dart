@@ -37,6 +37,7 @@ part 'git_graph_history.dart';
 part 'git_merge_branch.dart';
 part 'git_merge_editor.dart';
 part 'git_operation.dart';
+part 'git_rebase.dart';
 part 'git_undo_commit.dart';
 
 /// 进程执行器签名（与 Process.run 对齐，便于注入假实现）。
@@ -143,7 +144,9 @@ class GitBranchStatus {
       this.rebasing = false,
       this.cherryPicking = false,
       this.operationHead,
-      this.rebaseMessage});
+      this.rebaseMessage,
+      this.rebaseProgress,
+      this.rebasePending = false});
 
   final String? upstream;
   final int ahead;
@@ -152,7 +155,8 @@ class GitBranchStatus {
   final bool merging;
   final bool rebasing;
   final bool cherryPicking;
-  final String? operationHead, rebaseMessage;
+  final String? operationHead, rebaseMessage, rebaseProgress;
+  final bool rebasePending;
 
   GitInProgress? get operation {
     if (rebasing) return GitInProgress.rebase;
@@ -167,7 +171,9 @@ class GitBranchStatus {
       required bool rebasing,
       bool cherryPicking = false,
       String? operationHead,
-      String? rebaseMessage}) {
+      String? rebaseMessage,
+      String? rebaseProgress,
+      bool rebasePending = false}) {
     final prefix = '## $branch...';
     final tracking = branch != 'HEAD' && field.startsWith(prefix)
         ? field.substring(prefix.length)
@@ -186,7 +192,9 @@ class GitBranchStatus {
         rebasing: rebasing,
         cherryPicking: cherryPicking,
         operationHead: operationHead,
-        rebaseMessage: rebaseMessage);
+        rebaseMessage: rebaseMessage,
+        rebaseProgress: rebaseProgress,
+        rebasePending: rebasePending);
   }
 }
 
@@ -444,7 +452,9 @@ class GitCli {
           rebasing: active.operation == GitInProgress.rebase,
           cherryPicking: active.operation == GitInProgress.cherryPick,
           operationHead: active.head,
-          rebaseMessage: active.rebaseMessage);
+          rebaseMessage: active.rebaseMessage,
+          rebaseProgress: active.rebaseProgress,
+          rebasePending: active.rebasePending);
       if (includeIgnored) {
         // An optional decoration lookup must never make a valid status
         // unusable on a repository with excessive ignored output.

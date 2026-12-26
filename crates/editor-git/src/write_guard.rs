@@ -82,6 +82,16 @@ fn operation_git_dir(root: &Path) -> Option<std::path::PathBuf> {
     Some(git)
 }
 
+/// Even if Git stopped before publishing REBASE_HEAD, a staged resolution
+/// must not be committed as a new, unrelated commit by the ordinary SCM path.
+pub(crate) fn rebase_in_progress(root: &Path) -> bool {
+    operation_git_dir(root).is_some_and(|git| {
+        ["rebase-apply", "rebase-merge"].iter().any(|name| {
+            !matches!(git.join(name).symlink_metadata(), Err(e) if e.kind() == ErrorKind::NotFound)
+        })
+    })
+}
+
 pub(crate) fn can_start_merge(root: &Path) -> bool {
     // A malformed marker is still an active operation. REBASE_HEAD alone
     // can outlive a completed rebase, so check its worktree directories.

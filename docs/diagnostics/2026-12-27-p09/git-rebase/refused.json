@@ -1,0 +1,134 @@
+{
+  "issue": 680,
+  "plan": {
+    "mode": "Dirty",
+    "base": "d40bd3f00dbffca399998c91b0ad30366545b90f",
+    "main": "553bc00c3b9473279178f416b53bd892689113a9",
+    "topic": "0ad157db38f8dce86ee6285c59168814d14707b4",
+    "original": [
+      {
+        "hash": "19c7e09476826ece830e169714613b0fc876b301",
+        "parents": [
+          "d40bd3f00dbffca399998c91b0ad30366545b90f"
+        ],
+        "message": "680 第一步 😀\n\n重放第一份改动"
+      },
+      {
+        "hash": "553bc00c3b9473279178f416b53bd892689113a9",
+        "parents": [
+          "19c7e09476826ece830e169714613b0fc876b301"
+        ],
+        "message": "680 第二步 🍋\n\n重放第二份改动"
+      }
+    ],
+    "blobs": {
+      "01-第一步 😀.txt": {
+        "base": "ebf676288af0a3edc39b383b7ae1b27fa0f2f31e",
+        "main": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e",
+        "topic": "79ab12727d93db58cc2206523ae210d78791ee67"
+      },
+      "02-第二步 🍋.txt": {
+        "base": "1e6ef3e0d5a34a5cd7c03dd4a048f7933cf40d01",
+        "main": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34",
+        "topic": "d186882fd355bb5ddc73eb4b92ac0f09988ec0a7"
+      },
+      "topic.txt": {
+        "base": "bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7",
+        "main": "bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7",
+        "topic": "5416f6e1bc20b2783ffd21e84d600aadfa2435ce"
+      },
+      "保留本地.txt": {
+        "base": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2",
+        "main": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2",
+        "topic": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2"
+      }
+    }
+  },
+  "changed": [],
+  "state": {
+    "operation": "none",
+    "phase": "idle",
+    "msgnum": 0,
+    "end": 0,
+    "head": "553bc00c3b9473279178f416b53bd892689113a9",
+    "branch": "main",
+    "main": "553bc00c3b9473279178f416b53bd892689113a9",
+    "topic": "0ad157db38f8dce86ee6285c59168814d14707b4",
+    "refs": [
+      "main 553bc00c3b9473279178f416b53bd892689113a9",
+      "topic 0ad157db38f8dce86ee6285c59168814d14707b4"
+    ],
+    "commits": [
+      {
+        "hash": "553bc00c3b9473279178f416b53bd892689113a9",
+        "parents": [
+          "19c7e09476826ece830e169714613b0fc876b301"
+        ],
+        "message": "680 第二步 🍋\n\n重放第二份改动"
+      },
+      {
+        "hash": "19c7e09476826ece830e169714613b0fc876b301",
+        "parents": [
+          "d40bd3f00dbffca399998c91b0ad30366545b90f"
+        ],
+        "message": "680 第一步 😀\n\n重放第一份改动"
+      },
+      {
+        "hash": "d40bd3f00dbffca399998c91b0ad30366545b90f",
+        "parents": [],
+        "message": "680 base"
+      }
+    ],
+    "metadata": {},
+    "inputs": null,
+    "status": [
+      " M 保留本地.txt"
+    ],
+    "index": [
+      "100644 b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e 0\t01-第一步 😀.txt",
+      "100644 0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34 0\t02-第二步 🍋.txt",
+      "100644 bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7 0\ttopic.txt",
+      "100644 bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2 0\t保留本地.txt"
+    ],
+    "unmerged": [],
+    "lock": false,
+    "files": {
+      "01-第一步 😀.txt": {
+        "head": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e",
+        "sha256": "D3115E1D069813FAB794DF6AFF71FD0DDA651F259D63CD219DF398DEDC389656",
+        "oid": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e",
+        "stages": {
+          "0": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e"
+        },
+        "text": "01-第一步 😀.txt 开头 👩‍💻\r\nMAIN 1 重放 😀\r\n文件末尾\r\n"
+      },
+      "02-第二步 🍋.txt": {
+        "head": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34",
+        "sha256": "6A8D66C2190F92D2C8123F367C33F4815AE5E82D092AA0C5BAAB3FDABA979899",
+        "oid": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34",
+        "stages": {
+          "0": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34"
+        },
+        "text": "02-第二步 🍋.txt 开头 👩‍💻\r\nMAIN 2 重放 🍋\r\n文件末尾\r\n"
+      },
+      "topic.txt": {
+        "head": "bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7",
+        "sha256": "0680E8CFE7AA6DF2983CF2321C6300487E44E7552D2F6FB8A5D1A6A0FC53CE7F",
+        "oid": "bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7",
+        "stages": {
+          "0": "bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7"
+        },
+        "text": "初始上游文件\r\n"
+      },
+      "保留本地.txt": {
+        "head": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2",
+        "sha256": "C12B6EECF8FA1D7ADC1E97FCEEDA3DF815562B741CA732F1615990014F8DAFB8",
+        "oid": "49f6e778d70a42f8b514baa707f920ee212fadd1",
+        "stages": {
+          "0": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2"
+        },
+        "text": "不可丢失的本地修改 🫐\r\n"
+      }
+    }
+  }
+}

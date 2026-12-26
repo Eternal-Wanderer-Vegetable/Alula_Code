@@ -1,0 +1,177 @@
+{
+  "issue": 680,
+  "plan": {
+    "mode": "Conflict",
+    "base": "d40bd3f00dbffca399998c91b0ad30366545b90f",
+    "main": "553bc00c3b9473279178f416b53bd892689113a9",
+    "topic": "0ad157db38f8dce86ee6285c59168814d14707b4",
+    "original": [
+      {
+        "hash": "19c7e09476826ece830e169714613b0fc876b301",
+        "parents": [
+          "d40bd3f00dbffca399998c91b0ad30366545b90f"
+        ],
+        "message": "680 第一步 😀\n\n重放第一份改动"
+      },
+      {
+        "hash": "553bc00c3b9473279178f416b53bd892689113a9",
+        "parents": [
+          "19c7e09476826ece830e169714613b0fc876b301"
+        ],
+        "message": "680 第二步 🍋\n\n重放第二份改动"
+      }
+    ],
+    "blobs": {
+      "01-第一步 😀.txt": {
+        "base": "ebf676288af0a3edc39b383b7ae1b27fa0f2f31e",
+        "main": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e",
+        "topic": "79ab12727d93db58cc2206523ae210d78791ee67"
+      },
+      "02-第二步 🍋.txt": {
+        "base": "1e6ef3e0d5a34a5cd7c03dd4a048f7933cf40d01",
+        "main": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34",
+        "topic": "d186882fd355bb5ddc73eb4b92ac0f09988ec0a7"
+      },
+      "topic.txt": {
+        "base": "bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7",
+        "main": "bc087e9fc1fa8a0565e45e5ce6ade597564ae9e7",
+        "topic": "5416f6e1bc20b2783ffd21e84d600aadfa2435ce"
+      },
+      "保留本地.txt": {
+        "base": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2",
+        "main": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2",
+        "topic": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2"
+      }
+    }
+  },
+  "changed": [
+    "operation",
+    "phase",
+    "msgnum",
+    "end",
+    "head",
+    "branch",
+    "commits",
+    "metadata",
+    "inputs",
+    "status",
+    "index",
+    "files"
+  ],
+  "state": {
+    "operation": "rebase-merge",
+    "phase": "ready",
+    "msgnum": 2,
+    "end": 2,
+    "head": "6b7bb13ea89aef60979b37ab5be077d5ca10f335",
+    "branch": "HEAD",
+    "main": "553bc00c3b9473279178f416b53bd892689113a9",
+    "topic": "0ad157db38f8dce86ee6285c59168814d14707b4",
+    "refs": [
+      "main 553bc00c3b9473279178f416b53bd892689113a9",
+      "topic 0ad157db38f8dce86ee6285c59168814d14707b4"
+    ],
+    "commits": [
+      {
+        "hash": "6b7bb13ea89aef60979b37ab5be077d5ca10f335",
+        "parents": [
+          "0ad157db38f8dce86ee6285c59168814d14707b4"
+        ],
+        "message": "680 第一步 😀\n\n重放第一份改动"
+      },
+      {
+        "hash": "0ad157db38f8dce86ee6285c59168814d14707b4",
+        "parents": [
+          "d40bd3f00dbffca399998c91b0ad30366545b90f"
+        ],
+        "message": "680 topic"
+      },
+      {
+        "hash": "d40bd3f00dbffca399998c91b0ad30366545b90f",
+        "parents": [],
+        "message": "680 base"
+      }
+    ],
+    "metadata": {
+      "REBASE_HEAD": "553bc00c3b9473279178f416b53bd892689113a9\n",
+      "ORIG_HEAD": "553bc00c3b9473279178f416b53bd892689113a9\n",
+      "MERGE_MSG": "680 第二步 🍋\n\n重放第二份改动\n\n# Conflicts:\n#\t02-第二步 🍋.txt\n",
+      "rebase-merge/head-name": "refs/heads/main\n",
+      "rebase-merge/onto": "0ad157db38f8dce86ee6285c59168814d14707b4\n",
+      "rebase-merge/orig-head": "553bc00c3b9473279178f416b53bd892689113a9\n",
+      "rebase-merge/msgnum": "2\n",
+      "rebase-merge/end": "2\n",
+      "rebase-merge/stopped-sha": "553bc00c3b9473279178f416b53bd892689113a9\n",
+      "rebase-merge/message": "680 第二步 🍋\n\n重放第二份改动\n\n# Conflicts:\n#\t02-第二步 🍋.txt\n",
+      "rebase-merge/done": "pick 19c7e09476826ece830e169714613b0fc876b301 # 680 第一步 😀\npick 553bc00c3b9473279178f416b53bd892689113a9 # 680 第二步 🍋\n",
+      "rebase-merge/git-rebase-todo": ""
+    },
+    "inputs": {
+      "path": "02-第二步 🍋.txt",
+      "base": "1e6ef3e0d5a34a5cd7c03dd4a048f7933cf40d01",
+      "input1": {
+        "ref": "HEAD",
+        "stage": 2,
+        "commit": "6b7bb13ea89aef60979b37ab5be077d5ca10f335",
+        "blob": "d186882fd355bb5ddc73eb4b92ac0f09988ec0a7",
+        "text": "02-第二步 🍋.txt 开头 👩‍💻\nTOPIC 2 当前 🍊\n文件末尾"
+      },
+      "input2": {
+        "ref": "REBASE_HEAD",
+        "stage": 3,
+        "commit": "553bc00c3b9473279178f416b53bd892689113a9",
+        "blob": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34",
+        "text": "02-第二步 🍋.txt 开头 👩‍💻\nMAIN 2 重放 🍋\n文件末尾"
+      }
+    },
+    "status": [
+      "M  \"02-第二步 🍋.txt\""
+    ],
+    "index": [
+      "100644 b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e 0\t01-第一步 😀.txt",
+      "100644 0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34 0\t02-第二步 🍋.txt",
+      "100644 5416f6e1bc20b2783ffd21e84d600aadfa2435ce 0\ttopic.txt",
+      "100644 bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2 0\t保留本地.txt"
+    ],
+    "unmerged": [],
+    "lock": false,
+    "files": {
+      "01-第一步 😀.txt": {
+        "head": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e",
+        "sha256": "D3115E1D069813FAB794DF6AFF71FD0DDA651F259D63CD219DF398DEDC389656",
+        "oid": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e",
+        "stages": {
+          "0": "b21eb0c8a9dfdce0b98c45e0adbff3865e2c305e"
+        },
+        "text": "01-第一步 😀.txt 开头 👩‍💻\r\nMAIN 1 重放 😀\r\n文件末尾\r\n"
+      },
+      "02-第二步 🍋.txt": {
+        "head": "d186882fd355bb5ddc73eb4b92ac0f09988ec0a7",
+        "sha256": "6A8D66C2190F92D2C8123F367C33F4815AE5E82D092AA0C5BAAB3FDABA979899",
+        "oid": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34",
+        "stages": {
+          "0": "0f0f6dce9f43a5ed26ba7a2684acf22e8eeccd34"
+        },
+        "text": "02-第二步 🍋.txt 开头 👩‍💻\r\nMAIN 2 重放 🍋\r\n文件末尾\r\n"
+      },
+      "topic.txt": {
+        "head": "5416f6e1bc20b2783ffd21e84d600aadfa2435ce",
+        "sha256": "27375A58C407D3616528F2759AAE58EF85E3CFCF82D8A0121424DC69602B041E",
+        "oid": "5416f6e1bc20b2783ffd21e84d600aadfa2435ce",
+        "stages": {
+          "0": "5416f6e1bc20b2783ffd21e84d600aadfa2435ce"
+        },
+        "text": "保留上游提交 🥝\r\n"
+      },
+      "保留本地.txt": {
+        "head": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2",
+        "sha256": "AA35967E9DB5C2C259258503BD9CEEFC13113986C018784916690B90200C9DD5",
+        "oid": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2",
+        "stages": {
+          "0": "bb1f4454cda0e8b3bb52c6a58b26a84ca0953bb2"
+        },
+        "text": "干净内容\r\n"
+      }
+    }
+  }
+}

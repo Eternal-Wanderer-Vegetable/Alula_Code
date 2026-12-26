@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 执行变基并恢复多步冲突现场（#680）
+
+- #679 的 [PR #786](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/786) 在 d2ffe6ee 的 19 项检查通过，已合入 5bbfec47 并关闭对应 issue。
+- 命令面板、SCM 与仓库分支菜单可选择变基目标。检查每步操作头、输入方向、提交消息和实际进度，状态不完整时阻止普通提交。Windows 实机验证第一次冲突退出重开、两次选择重放版本后继续、第二次冲突中止及工作树有改动时拒绝。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-10-rebase.md)。
+
 ### P09 / feat-031 · 合并指定分支并在冲突后继续或中止（#679）
 
 - #678 的 [PR #785](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/785) 在 67260bb6 的 19 项检查通过，已合入 1a755052 并关闭对应 issue。

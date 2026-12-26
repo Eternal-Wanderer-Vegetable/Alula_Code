@@ -97,6 +97,23 @@ void main() {
     expect(ended.menu, isTrue);
   });
 
+  test('rebase progress follows the replay and incomplete state blocks commit',
+      () {
+    final active = actions(
+        const GitBranchStatus(
+            rebasing: true, operationHead: _head, rebaseProgress: '2/3'),
+        branch: 'HEAD');
+    expect(active.branchLabel, '01234567!（正在变基 2/3）');
+    expect(active.canCommit, isTrue);
+    final stopped = actions(const GitBranchStatus(rebasePending: true),
+        changes: ['M '], branch: 'HEAD');
+    expect(stopped.hint, contains('变基状态不完整'));
+    expect(stopped.canCommit, isFalse);
+    expect(stopped.canAcceptInput, isFalse);
+    expect(stopped.canAmend, isFalse);
+    expect(stopped.canCommitAll, isFalse);
+  });
+
   test('an operation marker with no validated object never authorizes a write',
       () {
     for (final tracking in const [
