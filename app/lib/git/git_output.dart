@@ -57,6 +57,7 @@ String gitDiagnostic(String? code) => switch (code) {
       'cannotConnect' => 'Git 无法连接到远端。',
       'unknownRevision' => '无法解析 Git 修订版本。',
       'pathspec' => '没有匹配的 Git 路径。',
+      'cherryPickEmpty' => '当前分支已包含这些更改。',
       'conflict' => '存在未解决的 Git 冲突。',
       'messageUnchanged' => '提交消息为空或模板未修改，已中止提交。',
       'nothingToCommit' => '没有可提交的更改。',

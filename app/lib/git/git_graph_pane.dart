@@ -14,6 +14,8 @@ import 'git_graph_layout.dart';
 
 String _short(String name) => name.split('/').skip(2).join('/');
 
+typedef GitGraphPick = ({String root, String id});
+
 /// The active repository owns one graph. Changes and graph share the SCM
 /// pane, but keyboard selection and scroll position belong to each view.
 class GitGraphPane extends StatefulWidget {
@@ -30,6 +32,7 @@ class GitGraphPane extends StatefulWidget {
       this.onViewCommit,
       this.onCreateBranch,
       this.onCheckout,
+      this.onCherryPick,
       this.onDeleteBranch,
       this.onCreateTag,
       this.onDeleteTag,
@@ -56,6 +59,7 @@ class GitGraphPane extends StatefulWidget {
   final ValueChanged<GitCommitChanges>? onViewCommit;
   final ValueChanged<String>? onCreateBranch;
   final ValueChanged<GitGraphCheckout>? onCheckout;
+  final ValueChanged<GitGraphPick>? onCherryPick;
   final ValueChanged<GitGraphBranch>? onDeleteBranch;
   final ValueChanged<String>? onCreateTag;
   final ValueChanged<GitGraphTag>? onDeleteTag;
@@ -509,9 +513,18 @@ class GitGraphPaneState extends State<GitGraphPane> {
 
   Future<void> _menu(String id, Offset position) async {
     final generation = _generation;
+    final owner = widget.repository;
+    final entry = _rows.where((r) => !r.marker && r.commit.id == id).firstOrNull;
+    if (entry == null) return;
     setState(() => _selected = _cursor = id);
     _focus.requestFocus();
-    final row = _rows.firstWhere((r) => r.commit.id == id).commit;
+    final row = entry.commit;
+    bool canPick() =>
+        widget.repository == owner &&
+        _selected == id &&
+        widget.isWriting?.call() != true &&
+        widget.tracking?.operation == null &&
+        widget.tracking?.rebasePending != true;
     final tags = widget.onDeleteTag == null
         ? const <String>[]
         : row.refs
@@ -552,8 +565,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
                 enabled: widget.isWriting?.call() != true,
                 child: Text(action.title)),
           if (widget.onCheckout != null) ...[
-            for (final ref
-                in _rows.firstWhere((r) => r.commit.id == id).commit.refs)
+            for (final ref in row.refs)
               PopupMenuItem(
                   value: 'checkout:$ref',
                   enabled: widget.isWriting?.call() != true,
@@ -565,8 +577,7 @@ class GitGraphPaneState extends State<GitGraphPane> {
                 child: const Text('游离检出此提交')),
           ],
           if (widget.onDeleteBranch != null)
-            for (final ref
-                in _rows.firstWhere((r) => r.commit.id == id).commit.refs)
+            for (final ref in row.refs)
               if (ref.startsWith(GitRefKind.local.prefix))
                 PopupMenuItem(
                     value: 'delete:$ref',
@@ -591,6 +602,11 @@ class GitGraphPaneState extends State<GitGraphPane> {
                 value: 'git.branch',
                 enabled: widget.isWriting?.call() != true,
                 child: const Text('从此提交创建分支…')),
+          if (widget.onCherryPick != null)
+            PopupMenuItem(
+                value: 'git.graph.cherryPick',
+                enabled: canPick(),
+                child: const Text('拣选提交')),
           const PopupMenuItem(
               value: 'git.copyCommitId', child: Text('复制提交 ID')),
           const PopupMenuItem(
@@ -599,6 +615,12 @@ class GitGraphPaneState extends State<GitGraphPane> {
     if (!mounted || choice == null) return;
     if (_generation != generation || _cursor != id) {
       setState(() => _notice = '提交选择已失效，请重新选择。');
+      return;
+    }
+    if (choice == 'git.graph.cherryPick') {
+      if (canPick()) {
+        widget.onCherryPick?.call((root: owner.root, id: row.id));
+      }
       return;
     }
     if (choice == 'git.graph.checkoutDetached' ||

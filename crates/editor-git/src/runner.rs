@@ -547,7 +547,21 @@ fn rebase_source<'a>(args: &'a [String], expected: Option<&str>) -> Option<&'a s
         .then_some(source.as_str())
 }
 
-// Merge and rebase share the same precondition on both sides of the operation.
+fn cherry_pick_source<'a>(args: &'a [String], expected: Option<&str>) -> Option<&'a str> {
+    let [op, source] = args else {
+        return None;
+    };
+    (op == "cherry-pick"
+        && expected.is_some()
+        && matches!(source.len(), 40 | 64)
+        && source.bytes().any(|b| b != b'0')
+        && source
+            .bytes()
+            .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+    .then_some(source.as_str())
+}
+
+// Merge, rebase and cherry-pick share the same precondition on both sides of the operation.
 // A branch can change without moving HEAD, and a tag object can change
 // without moving its peeled commit. Re-read all three identities at dispatch.
 fn merge_stamp(
@@ -573,6 +587,11 @@ fn merge_stamp(
         }
         Ok(String::from_utf8_lossy(&result.stdout).trim().to_owned())
     };
+    if request.args[0] == "cherry-pick"
+        && read(&["diff", "--cached", "--quiet", "--no-ext-diff", "--"])?.exit_code != 0
+    {
+        return Err(Failure::WriteChanged);
+    }
     let target = resolve(source)?;
     let head = resolve("HEAD")?;
     let symbolic = read(&["symbolic-ref", "--quiet", "HEAD"])?;
@@ -613,7 +632,9 @@ pub fn execute_with_editor(
     let untracked = crate::write_guard::untracked_path(args);
     let merge_add = crate::write_guard::merge_add_request(&request);
     let operation_write = operation_write(args, expected);
-    let merging = merge_source(args, expected).or_else(|| rebase_source(args, expected));
+    let merging = merge_source(args, expected)
+        .or_else(|| rebase_source(args, expected))
+        .or_else(|| cherry_pick_source(args, expected));
     let discard = Discard::parse(args);
     let tag_write = local_tag_write(args);
     let restore = restore_stash(args, expected);
@@ -658,7 +679,7 @@ pub fn execute_with_editor(
         "branch" if manage_branch(args) => true,
         "stash" if create_stash(args) || restore.is_some() || deletion.is_some() => true,
         "checkout" if create_branch(args) || switch_revision(args) => true,
-        "merge" | "rebase" if merging.is_some() => true,
+        "merge" | "rebase" | "cherry-pick" if merging.is_some() => true,
         "merge" | "rebase" | "cherry-pick" if operation_write => true,
         "update-ref" if crate::write_guard::undo_ref(&request) => true,
         "symbolic-ref" if args.as_slice() == ["symbolic-ref", "--quiet", "HEAD"] => false,
@@ -1169,6 +1190,38 @@ mod tests {
             assert!(!check(&["stash", verb, "--quiet", "stash@{0}"], Some(&id)));
         }
         assert!(!check(&["stash", "drop", "stash@{0}"], Some(&id)));
+    }
+
+    #[test]
+    fn cherry_pick_requires_one_full_object() {
+        let mut args = ["cherry-pick".to_string(), "a".repeat(40)];
+        for valid in ["a".repeat(40), "123abcdf".repeat(8)] {
+            args[1].clone_from(&valid);
+            assert_eq!(
+                cherry_pick_source(&args, Some("stamp")),
+                Some(valid.as_str())
+            );
+            assert!(cherry_pick_source(&args, None).is_none());
+        }
+        let mut extra = args.to_vec();
+        extra.push("b".repeat(40));
+        assert!(cherry_pick_source(&extra, Some("stamp")).is_none());
+        for invalid in [
+            "HEAD",
+            "--abort",
+            "--continue",
+            "--no-commit",
+            "-m",
+            "a1234",
+            "a..b",
+            &"0".repeat(40),
+            &"A".repeat(40),
+            &"a".repeat(41),
+            &"g".repeat(64),
+        ] {
+            args[1] = invalid.into();
+            assert!(cherry_pick_source(&args, Some("stamp")).is_none());
+        }
     }
 
     #[test]
