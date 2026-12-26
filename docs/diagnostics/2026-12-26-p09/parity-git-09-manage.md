@@ -35,7 +35,11 @@ flutter test --no-pub test/parity_git_09_manage_test.dart test/parity_git_09_man
 
 Windows Release 空白工作区每秒采样一次，共 30 秒。[本次记录](git-manage/663-after.json)进程树 Private Bytes 峰值 231.7 MiB，尾段中位数 212.6 MiB，比[上次](git-checkout/662-after.json)低 3.2 MiB，比[历史 MVP](../../baselines/2026-10-26/alula-mvp-empty.md)高 33.4 MiB。未测大规模分支目录的交互峰值。
 
-专项与回归测试共 49 项通过。`cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过，Rust 315 项通过、31 项忽略，Clippy 零警告，Flutter 3,541 项通过、13 项跳过。Harness 100/100。GitNexus 重建后全量分析 28 个文件、63 个符号和 4 条流程，整体风险中等，没有部分结果或截断。共享的 Git 客户端和工作台状态类单独评估仍为极高风险。
+首版专项与回归测试共 49 项通过。`cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过，Rust 315 项通过、31 项忽略，Clippy 零警告，Flutter 3,541 项通过、13 项跳过。Harness 100/100。GitNexus 重建后全量分析 28 个文件、63 个符号和 4 条流程，整体风险中等，没有部分结果或截断。共享的 Git 客户端和工作台状态类单独评估仍为极高风险。
+
+### 提交图删除测试的 CI 复测
+
+[首版 Linux Shard 6](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/51907311828/job/160484737997) 在取消选择后接着使用提交图删除 stable，等待分支消失时超时。同任务其余 231 项通过。原断言无法区分选择器是否已关闭、命令是否派发和 Git 是否实际写入。拆为两个独立仓库，先单独验证取消和同名上游筛选，再检验提交图只派发一次命令、操作记录中对应 Git 退出码为 0、最终分支确实消失。保留所有原有引用和确认断言。Windows 复跑 50 项专项与回归测试全部通过。完整提交检查再次通过，Flutter 3,542 项通过、13 项跳过，Rust 和静态检查结果不变。GitNexus 复测修改覆盖 2 个文件、3 个符号，未发现受影响流程，结果完整。
 
 ## 差异和未验证项
 

@@ -117,7 +117,12 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 40)));
       await tester.pump(const Duration(milliseconds: 90));
     }
-    fail('timeout $label');
+    final notices = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data)
+        .whereType<String>()
+        .where((s) => s.contains('分支') || s.contains('仓库') || s.contains('失效'));
+    fail('timeout $label. Visible messages: ${notices.join(' | ')}');
   }
 
   Future<void> until(Finder finder) => wait(
@@ -191,12 +196,15 @@ void main() {
   });
 
   testWidgets(
-      'delete picker only lists other local branches and graph removes a merged branch directly',
+      'delete picker excludes current, ambiguous upstream, tags and remote refs',
       (owner) async {
     git(['branch', '--no-track', 'origin/demo']);
     await openWorkbench(owner);
     final original = refs();
-    unawaited(commands.execute('git.deleteBranch'));
+    var finished = false;
+    final command = commands.execute('git.deleteBranch').whenComplete(() {
+      finished = true;
+    });
     await until(key('qi-stable'));
     expect(key('qi-topic'), findsOneWidget);
     for (final excluded in ['main', 'release', 'origin/demo']) {
@@ -204,11 +212,40 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 400));
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pump(const Duration(milliseconds: 500));
+    await wait(() => finished && key('quick-input').evaluate().isEmpty,
+        'delete picker cancellation');
+    expect(await command, CommandExecutionStatus.executed);
     expect(refs(), original);
+  });
+
+  testWidgets('graph deletes a merged local branch without prompting',
+      (owner) async {
+    await openWorkbench(owner);
+    final previous = commands.onWillExecute;
+    var calls = 0;
+    commands.onWillExecute = (id) {
+      previous?.call(id);
+      if (id == 'git.graph.deleteBranch') calls++;
+    };
     await tap(key('git-graph-$base'), buttons: kSecondaryMouseButton);
+    final output = tester
+        .widget<GitGraphPane>(find.byType(GitGraphPane))
+        .repository
+        .output!;
+    final since = output.rows.lastOrNull?.sequence ?? 0;
     await tap(find.text('删除分支 stable'));
-    await wait(() => idle() && !exists('stable'), 'merged branch removed');
+    await wait(() => calls > 0, 'graph command dispatch');
+    await wait(
+        () =>
+            idle() &&
+            output.rows
+                .any((row) => row.sequence > since && row.command == 'branch'),
+        'graph branch write completion');
+    expect(calls, 1);
+    final write = output.rows
+        .singleWhere((row) => row.sequence > since && row.command == 'branch');
+    expect(write.exitCode, 0, reason: write.text);
+    expect(exists('stable'), isFalse);
     expect(key('git-branch-delete-confirm'), findsNothing);
     expect(key('git-branch-unmerged-confirm'), findsNothing);
     expect(git(['rev-parse', 'HEAD']), head);
