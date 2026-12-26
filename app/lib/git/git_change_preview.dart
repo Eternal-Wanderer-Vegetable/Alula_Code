@@ -149,6 +149,39 @@ class GitChangePreview {
       }
     }
 
+    // Delete/modify has no second input. Keep both displayed versions
+    // immutable and never synthesize an empty replacement for the missing one.
+    if (!openHead &&
+        !compare &&
+        !staged &&
+        const {'DU', 'UD'}.contains(entry.code)) {
+      final pair = await git.mergeDeleteStages(path);
+      final ours = pair.remaining.stage == 2;
+      if (ours != (entry.code == 'UD')) {
+        throw GitError('删除冲突的输入方向已变化，请刷新仓库。');
+      }
+      final file = absolute(git.root, path);
+      GitChangeSide stage(GitMergeStage input) => GitChangeSide(
+          Uri.parse(localFileUri(file)).replace(
+              scheme: 'git',
+              query: Uri.encodeComponent(jsonEncode({
+                'path': file,
+                'ref': '~${input.stage}',
+              }))),
+          input.title,
+          input.text);
+      return GitChangePreview._(
+          '$name（${ours ? 'Ours' : 'Theirs'}）',
+          path,
+          stage(pair.base),
+          stage(pair.remaining),
+          includePatch
+              ? _workspacePatch(pair.base.text, pair.remaining.text,
+                  remainingStage: pair.remaining.stage)
+              : null,
+          source);
+    }
+
     final linked = compare && workspace != null;
     GitChangeSide? left;
     if (linked) {
@@ -186,7 +219,7 @@ class GitChangePreview {
 
   // A linked worktree's parent file is outside the Git pathspec. Project
   // the same two snapshots with P04's bounded line model instead.
-  static String _workspacePatch(String a, String b) {
+  static String _workspacePatch(String a, String b, {int? remainingStage}) {
     if (a == b) return '';
     final diff = computeDiffViewModel(a, b);
     if (diff.fallbackReason != null) throw GitError('差异超过预览大小限制。');
@@ -194,8 +227,10 @@ class GitChangePreview {
         diff.rows.where((r) => r.originalLineNumber != null).length;
     final modified =
         diff.rows.where((r) => r.modifiedLineNumber != null).length;
-    final text = StringBuffer(
-        '--- a/workspace\n+++ b/worktree\n@@ -1,$original +1,$modified @@\n');
+    final paths = remainingStage == null
+        ? '--- a/workspace\n+++ b/worktree'
+        : '--- a/index-stage-1\n+++ b/index-stage-$remainingStage';
+    final text = StringBuffer('$paths\n@@ -1,$original +1,$modified @@\n');
     for (final row in diff.rows) {
       if (row.kind == DiffViewRowKind.unchanged) {
         text.writeln(' ${row.originalText}');

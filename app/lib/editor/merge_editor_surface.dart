@@ -15,6 +15,10 @@ class MergeEditorSurface extends StatefulWidget {
     required this.input1,
     required this.input2,
     required this.resultEditor,
+    this.input1Title = 'Input 1',
+    this.input2Title = 'Input 2',
+    this.input1Detail,
+    this.input2Detail,
     this.conflicts = const [],
     this.resolutions = const {},
     this.unresolvedConflictCount = 0,
@@ -31,6 +35,8 @@ class MergeEditorSurface extends StatefulWidget {
   final String base;
   final String input1;
   final String input2;
+  final String input1Title, input2Title;
+  final String? input1Detail, input2Detail;
   final Widget resultEditor;
   final List<AlulaMergeConflict> conflicts;
   final Map<int, AlulaMergeSide> resolutions;
@@ -241,14 +247,19 @@ class _MergeEditorSurfaceState extends State<MergeEditorSurface> {
     );
   }
 
+  String _inputTitle(String name, String? detail) =>
+      detail == null ? name : '$name · $detail';
+
   List<Widget> _buildSourcePanes() => [
         _MergeSourcePane(
           key: const ValueKey('merge-editor-pane-input1'),
-          title: 'Input 1',
+          title: _inputTitle(widget.input1Title, widget.input1Detail),
           text: widget.input1,
           headerAction: _bulkAcceptButton(
             key: const ValueKey('merge-editor-accept-all-input1'),
-            tooltip: 'Accept All Incoming Changes from Left',
+            tooltip: widget.input1Title == 'Input 1'
+                ? 'Accept All Incoming Changes from Left'
+                : 'Accept All ${widget.input1Title} Changes from Left',
             onPressed: widget.onAcceptAllInput1,
           ),
         ),
@@ -260,11 +271,13 @@ class _MergeEditorSurfaceState extends State<MergeEditorSurface> {
           ),
         _MergeSourcePane(
           key: const ValueKey('merge-editor-pane-input2'),
-          title: 'Input 2',
+          title: _inputTitle(widget.input2Title, widget.input2Detail),
           text: widget.input2,
           headerAction: _bulkAcceptButton(
             key: const ValueKey('merge-editor-accept-all-input2'),
-            tooltip: 'Accept All Current Changes from Right',
+            tooltip: widget.input2Title == 'Input 2'
+                ? 'Accept All Current Changes from Right'
+                : 'Accept All ${widget.input2Title} Changes from Right',
             onPressed: widget.onAcceptAllInput2,
           ),
         ),

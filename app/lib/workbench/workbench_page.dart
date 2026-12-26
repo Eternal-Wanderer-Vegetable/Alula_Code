@@ -331,6 +331,7 @@ part 'workbench_html_editing.dart';
 part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
 part 'workbench_merge_markers.dart';
+part 'workbench_git_merge_editor.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -1454,6 +1455,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (value) unawaited(_loadGitTemplate());
     if (value && _gitChanges.active != null) unawaited(_reloadGitChanges());
     final snapshot = _gitSnapshot;
+    if (value && snapshot != null && snapshot.root == _migrationConflicts?.root &&
+        !snapshot.conflicts) {
+      _migrationConflicts = null;
+    }
     _commands.context.setValue('gitSeparateUntracked', value && snapshot != null &&
         _gitUntracked(snapshot.root) == GitUntrackedMode.separate);
     if (value && snapshot != null && _gitMultiTabs.isNotEmpty) {
@@ -1494,6 +1499,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Timer? _gitDocumentTimer;
   AlulaGitRunner? _gitPreviewReader;
   int _gitDiffGeneration = 0;
+  ({String root, int workspace})? _migrationConflicts;
   final FocusNode _gitDiffFocus = FocusNode(debugLabel: 'git-diff-panel');
   final _workbenchKeyboardFocus = FocusNode(debugLabel: 'workbench shortcuts');
   final FocusNode _problemsPanelFocus = FocusNode(debugLabel: 'problems-panel');
@@ -3270,6 +3276,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         () => _manageGitCandidate(unsafe: true),
         when: 'git.unsafeRepositoryCount > 0',
         enablement: 'git.unsafeRepositoryCount > 0');
+    for (final migration in [false, true]) {
+      reg(migration ? 'git.openWorktreeMergeEditor' : 'git.openMergeEditor',
+          'Git', '在合并编辑器中解决',
+          () => _gitMergeCommand(null, migration: migration),
+          runWithArguments: (arg) => _gitMergeCommand(arg, migration: migration),
+          when: 'gitRepositoryAvailable', showInPalette: false);
+    }
     reg('git.showOutput', 'Git', '显示 Git 输出', _showGitOutput,
         when: 'gitOutputEnabled', enablement: 'gitOutputEnabled');
     for (final action in const {
@@ -19065,8 +19078,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         save: () async {
           if (doc.path == null) {
             await _saveAsDoc(doc);
-          } else {
-            await _saveDocToPath(doc, doc.path!);
+          } else if (!await _saveDocToPath(doc, doc.path!)) {
+            return false;
           }
           return mounted &&
               !doc.doc.isDirty &&
@@ -30550,8 +30563,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (isCurrent?.call() == false) return false;
           if (doc.path == null) {
             await _saveAsDoc(doc, isCurrent: isCurrent);
-          } else {
-            await _saveDocToPath(doc, doc.path!, isCurrent: isCurrent);
+          } else if (!await _saveDocToPath(doc, doc.path!, isCurrent: isCurrent)) {
+            return false;
           }
           return mounted && isCurrent?.call() != false &&
               !doc.doc.isDirty &&
@@ -36401,6 +36414,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (initialDiskState == DiskDocumentState.current &&
           doc.diskState != DiskDocumentState.current && !pathChanged) {
         setState(() => _statusDetail = '保存期间磁盘版本已变化，修改仍在编辑器中');
+        return false;
+      }
+      final gitMerge = _gitMergeBinding(doc.mergeResultSession);
+      if (gitMerge != null &&
+          (!await _validateGitMergeSave(doc, targetPath, gitMerge, canSave) ||
+              !canSave())) {
         return false;
       }
       final captureHistory = pathChanged ||
@@ -47568,6 +47587,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _acceptGitStatus(GitStatusSnapshot snapshot) {
     if (_disposing || !mounted || _closingWorkbenchWindow) return;
     _gitFileSelections.remove(snapshot.root);
+    if (snapshot.root == _migrationConflicts?.root && !snapshot.conflicts) {
+      _migrationConflicts = null;
+    }
     if (_git?.root == snapshot.root && _gitSelection.active == snapshot.root &&
         _gitPendingRoot != snapshot.root) {
       setState(() {
@@ -49421,6 +49443,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final entry = target.entry;
       final staged = target.group == GitChangeGroup.staged;
       try {
+        if (command == 'git.openChange' && !staged &&
+            const {'UU', 'AA'}.contains(entry.code) &&
+            _currentExplorerSettings.configuration.forResource()
+                .getValue('git.mergeEditor') == true) {
+          final migration = _migrationConflicts;
+          await _openGitMergeEditor(git, entry.path, current: live,
+              preserveFocus: selection.preserveFocus,
+              migration: migration?.workspace == _quickOpenWorkspaceGeneration &&
+                  migration?.root == git.root);
+          if (!live()) return;
+          continue;
+        }
         final preview = await GitChangePreview.open(git, entry,
             head: snapshot.head, staged: staged, similarityThreshold: _gitSimilarity(git.root),
             openHead: command == 'git.openHEADFile',
@@ -54524,6 +54558,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _commands.context.setValue('gitStashInProgress', true);
     String? locked;
     var dispatched = false;
+    var migrationConflict = false;
     try {
       final trees = await git.listWorktrees();
       if (!selected() || !mounted) return;
@@ -54566,6 +54601,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     } catch (error) {
       if (!selected()) return;
       if (error is GitError && error.diagnostic == 'stashConflict') {
+        migrationConflict = true;
         _notifications.notify(severity: WorkbenchNotificationSeverity.warning,
             message: error.message, source: 'Git', sourceId: 'alula.git', actions: [
           WorkbenchNotificationAction(label: '显示更改', key: 'git-migrate-show',
@@ -54591,6 +54627,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           await _checkExternalChanges(affects: (file) =>
               p.isWithin(git.root, file) || p.isWithin(source, file));
           if (selected()) await _refreshGit(reportFailure: true);
+          if (selected()) {
+            _migrationConflicts = migrationConflict && _gitSnapshot?.conflicts == true
+                ? (root: git.root, workspace: workspace)
+                : null;
+          }
         }
       }
     }
@@ -58036,6 +58077,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final searchEditor = activeDoc != null && _isSearchEditor(activeDoc);
     final mac = Theme.of(context).platform == TargetPlatform.macOS;
     final mergeSession = activeDoc?.mergeResultSession;
+    final binding = _gitMergeBinding(mergeSession);
     final activeMergeConflict = activeDoc == null
         ? null
         : _mergeConflictAtSelection(activeDoc);
@@ -58181,6 +58223,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       base: mergeSession.baseText,
                       input1: mergeSession.input1Text,
                       input2: mergeSession.input2Text,
+                      input1Title: binding?.leftTitle ?? 'Input 1',
+                      input2Title: binding?.rightTitle ?? 'Input 2',
+                      input1Detail: binding?.leftDetail,
+                      input2Detail: binding?.rightDetail,
                       resultEditor: _buildEditor(g),
                       conflicts: mergeSession.conflicts,
                       resolutions: mergeSession.resolutions,
@@ -58225,6 +58271,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 activeDoc,
                                 AlulaMergeSide.input2,
                               ),
+                    ),
+                  if (activeDoc != null && _showGitMergeAction(activeDoc))
+                    Positioned(
+                      right: 28,
+                      bottom: 28,
+                      child: FilledButton(
+                        key: const ValueKey('git-open-merge-editor'),
+                        onPressed: () => unawaited(_commands.execute(
+                            'git.openMergeEditor', arguments: Uri.file(activeDoc.path!))),
+                        child: const Text('在合并编辑器中解决'),
+                      ),
                     ),
                   if (_shouldShowPasteAsWidget(g))
                     Positioned(

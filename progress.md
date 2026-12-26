@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 从真实 Git 索引打开三方合并编辑器（#676）
+
+- #675 的 [PR #782](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/782) 在 73d2b4af 的 19 项检查通过，已合入 3417f1a3 并关闭对应 issue。
+- 复用 P04 会话，按 Git 未合并的精确对象和 rebase 方向绑定输入。逐段保留结果原文，保存前再核对索引和磁盘。修改与删除冲突只读比较基线和保留侧，拒绝缺侧、二进制和分离路径的三方写入。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-15-mergeeditor.md)。
+
 ### P09 / feat-031 · 只读比较冲突的当前侧与传入侧（#675）
 
 - #674 的 [PR #781](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/781) 在 66c5533f 的 19 项检查通过，已合入 cc1eefd1 并关闭对应 issue。
