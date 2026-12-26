@@ -1,0 +1,109 @@
+{
+  "mode": "Unchanged",
+  "verified": true,
+  "refs": {
+    "clean": "1d3d7c843aa6803fefa6c786b08d95186188fff4",
+    "dirty": "e0092cab141ca8178ce49d77f9d5f54573786798",
+    "locked": "47b312bde718f1bfc21baf04a0e9b0ade3ce1630",
+    "main": "3fd5e265e0b173e2fc631e52f6943ef172ed6602",
+    "untracked": "60bc441c2a1c747a690806898aaa1143b36b274c"
+  },
+  "registered": [
+    "main",
+    "clean",
+    "dirty",
+    "locked",
+    "untracked"
+  ],
+  "linkedMetadata": [
+    "clean",
+    "dirty",
+    "locked",
+    "untracked"
+  ],
+  "cleanDirectoryPresent": true,
+  "cleanBranchRetained": true,
+  "lockedReason": "fixture-locked",
+  "trees": {
+    "main": {
+      "path": "repo",
+      "branch": "main",
+      "head": "3fd5e265e0b173e2fc631e52f6943ef172ed6602",
+      "locked": false,
+      "status": [],
+      "index": [
+        "100644 da8501cd2928ec149f64b7c09c8ab2239132f222 0\tchanges.txt",
+        "100644 d2d0932abbbfe2e26d730d28589ccd61243dd36e 0\t中文 😀.txt"
+      ],
+      "sha256": {
+        "changes.txt": "3BA3F2E227FC91F49CA205B52A7AD184851384FBF9B51B2C646BB0EE3AAF43A1",
+        "中文 😀.txt": "45EFD660C0F2A801BF4FA058E0397FEAD3F00476D6BCF9935160CDC35FD64689"
+      }
+    },
+    "clean": {
+      "path": "clean",
+      "branch": "clean",
+      "head": "1d3d7c843aa6803fefa6c786b08d95186188fff4",
+      "locked": false,
+      "status": [],
+      "index": [
+        "100644 da8501cd2928ec149f64b7c09c8ab2239132f222 0\tchanges.txt",
+        "100644 8987aaa130c8693cd8010a610807a8eb522531e4 0\t中文 😀.txt"
+      ],
+      "sha256": {
+        "changes.txt": "3BA3F2E227FC91F49CA205B52A7AD184851384FBF9B51B2C646BB0EE3AAF43A1",
+        "中文 😀.txt": "D963AD99B44566B45790D47CA6A3F790A74326C9FEC885D64860C87B1894D990"
+      }
+    },
+    "dirty": {
+      "path": "dirty",
+      "branch": "dirty",
+      "head": "e0092cab141ca8178ce49d77f9d5f54573786798",
+      "locked": false,
+      "status": [
+        "MM changes.txt"
+      ],
+      "index": [
+        "100644 cec9eb4d10a3dd844d107b2ce9e007f27bf09605 0\tchanges.txt",
+        "100644 967e70c3f2360604628c15ac830a1244764334ed 0\t中文 😀.txt"
+      ],
+      "sha256": {
+        "changes.txt": "16DBD040B468140662F44A5C4FB846C04666137D1C5876EBF18E0E8B5F26F2AD",
+        "中文 😀.txt": "522E1BD9DFC9EB89B1761AEE6E011D4888E7DABD358FAFA51D4B79FFA6CAE968"
+      }
+    },
+    "locked": {
+      "path": "locked",
+      "branch": "locked",
+      "head": "47b312bde718f1bfc21baf04a0e9b0ade3ce1630",
+      "locked": true,
+      "status": [],
+      "index": [
+        "100644 da8501cd2928ec149f64b7c09c8ab2239132f222 0\tchanges.txt",
+        "100644 2e27550d8ac0bc2a01b750d4bb3edb3562c002b4 0\t中文 😀.txt"
+      ],
+      "sha256": {
+        "changes.txt": "3BA3F2E227FC91F49CA205B52A7AD184851384FBF9B51B2C646BB0EE3AAF43A1",
+        "中文 😀.txt": "033F0AFF06C465C1510AB8B5421106BA10140B37A8EC9EFF55E01E8CE68446BB"
+      }
+    },
+    "untracked": {
+      "path": "untracked",
+      "branch": "untracked",
+      "head": "60bc441c2a1c747a690806898aaa1143b36b274c",
+      "locked": false,
+      "status": [
+        "?? loose.txt"
+      ],
+      "index": [
+        "100644 da8501cd2928ec149f64b7c09c8ab2239132f222 0\tchanges.txt",
+        "100644 0d464adc96b03875eeecd560c1691ba1122e50a8 0\t中文 😀.txt"
+      ],
+      "sha256": {
+        "changes.txt": "3BA3F2E227FC91F49CA205B52A7AD184851384FBF9B51B2C646BB0EE3AAF43A1",
+        "中文 😀.txt": "89BFDFBCC3489727C1450A19711174852F494E99F3E538406A20EBD247958889",
+        "loose.txt": "05973EE48351717EA4D5494C2E0A3A43A2B6808E2C037D68302D39A47E479FF7"
+      }
+    }
+  }
+}

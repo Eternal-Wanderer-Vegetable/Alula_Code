@@ -1,6 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 use crate::discard::Discard;
+use crate::write_guard::worktree_remove;
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -517,6 +518,8 @@ pub fn execute_with_editor(
     let restore = restore_stash(args, expected);
     let deletion = stash_deletion(args, expected);
     let worktree = worktree_source(args, expected);
+    let remove = worktree_remove::target(args, expected);
+    let inspect = args.as_slice() == worktree_remove::STATUS;
     let write = match name.as_str() {
         "ls-files" if untracked.is_some() || matches!(discard, Some(Discard::Inspect(_))) => false,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
@@ -542,7 +545,7 @@ pub fn execute_with_editor(
             false
         }
         "worktree" if args.as_slice() == ["worktree", "list", "--porcelain", "-z"] => false,
-        "worktree" if worktree.is_some() => true,
+        "worktree" if worktree.is_some() || remove.is_some() => true,
         "check-ref-format"
             if matches!(args.as_slice(), [op, tag] if op == "check-ref-format" &&
                 tag.strip_prefix("refs/tags/").is_some_and(branch)) =>
@@ -600,7 +603,12 @@ pub fn execute_with_editor(
     );
     let mut deadline = Instant::now() + timeout;
     let mut command = Command::new(&request.executable);
-    if tag_write || worktree.is_some() || matches!(name.as_str(), "checkout" | "branch" | "stash") {
+    if tag_write
+        || worktree.is_some()
+        || remove.is_some()
+        || inspect
+        || matches!(name.as_str(), "checkout" | "branch" | "stash")
+    {
         // If the selected repository disappears, discovery must not walk
         // up to a parent repository and switch its HEAD instead. A linked
         // worktree has a regular gitfile at the same location.
@@ -621,6 +629,11 @@ pub fn execute_with_editor(
             return Err(Failure::WriteChanged);
         }
         command.args(["--git-dir=.git", "--work-tree=."]);
+    }
+    if inspect || remove.is_some() {
+        command
+            .env_remove("GIT_CONFIG_COUNT")
+            .env_remove("GIT_CONFIG_PARAMETERS");
     }
     let staging = if let Some(Discard::Restore(path)) = &discard {
         let temp = tempfile::tempdir_in(&request.root).map_err(|_| Failure::Unavailable)?;
@@ -683,7 +696,9 @@ pub fn execute_with_editor(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some(action) = deletion {
+    let stamp = if let Some(target) = remove {
+        Some(worktree_remove::recheck(&request, target, cancelled)?)
+    } else if let Some(action) = deletion {
         Some(stash_drop_stamp(&request, action, cancelled)?)
     } else if let Some(reference) =
         worktree.or_else(|| restore.map(|(_, selector)| format!("refs/{selector}")))
@@ -725,7 +740,7 @@ pub fn execute_with_editor(
     if expected.is_some() && expected != stamp.as_deref() {
         return Err(Failure::WriteChanged);
     }
-    if name == "worktree" && write {
+    if name == "worktree" && write && remove.is_none() {
         check_worktree_destination(args)?;
     }
     if matches!(name.as_str(), "add" | "reset") {
@@ -809,6 +824,10 @@ pub fn execute_with_editor(
                 }
                 if result.exit_code != 0 && interaction.as_ref().is_some_and(|s| s.discarded) {
                     return Err(Failure::Cancelled);
+                }
+                if inspect && result.exit_code == 0 && result.stderr.is_empty() {
+                    result.retry_stamp =
+                        worktree_remove::receipt(&request, &result.stdout, cancelled);
                 }
                 if let Some(path) = untracked {
                     if result.exit_code != 0

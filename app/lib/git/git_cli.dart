@@ -27,6 +27,7 @@ part 'git_stash.dart';
 part 'git_stash_read.dart';
 part 'git_checkout.dart';
 part 'git_worktree.dart';
+part 'git_worktree_removal.dart';
 part 'git_worktree_migration.dart';
 part 'git_worktree_setup.dart';
 part 'git_commit_details.dart';
@@ -274,7 +275,7 @@ class GitCli {
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
         timeout: Duration(
-            seconds: (verb == 'worktree' && args[1] == 'add') || const {'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash', 'checkout', 'checkout-index', 'update-ref'}
+            seconds: (verb == 'worktree' && const {'add', 'remove'}.contains(args[1])) || const {'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash', 'checkout', 'checkout-index', 'update-ref'}
                     .contains(verb)
                 ? 120
                 : 15));

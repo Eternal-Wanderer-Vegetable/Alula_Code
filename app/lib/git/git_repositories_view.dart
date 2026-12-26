@@ -72,7 +72,7 @@ class GitVisibleRepositories extends StatelessWidget {
   }
 }
 
-enum GitRepositoryAction { references, createWorktree, worktrees, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
+enum GitRepositoryAction { references, createWorktree, worktrees, removeWorktree, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
 
 /// The keyboard cursor is independent of the active repository. Resolve
 /// every command against the path captured when its row was rendered.
@@ -96,6 +96,7 @@ class GitRepositoriesView extends StatefulWidget {
     required this.single,
     required this.onMode,
     this.stagedStash = false,
+    this.linked = const <String>{},
   });
 
   final FocusNode focus;
@@ -107,6 +108,7 @@ class GitRepositoriesView extends StatefulWidget {
   final bool expanded;
   final bool single;
   final bool stagedStash;
+  final Set<String> linked;
   final int limit;
   final String Function(String) label;
   final VoidCallback onExpand;
@@ -215,6 +217,8 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
             value: GitRepositoryAction.createWorktree, child: Text('创建工作树…')),
         const PopupMenuItem(
             value: GitRepositoryAction.worktrees, child: Text('浏览工作树…')),
+        if (widget.linked.contains(path))
+          const PopupMenuItem(value: GitRepositoryAction.removeWorktree, child: Text('移除此工作树…')),
         const PopupMenuItem(
             value: GitRepositoryAction.stash, child: Text('储藏更改…')),
         const PopupMenuItem(
