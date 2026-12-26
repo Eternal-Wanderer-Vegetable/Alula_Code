@@ -112,6 +112,8 @@ typedef GitFileVersion = ({String commit, String path, bool exists});
 typedef GitFileCommit = ({
   GitFileVersion version,
   DateTime timestamp,
+  DateTime authored,
+  String author,
   String subject,
 });
 
@@ -745,6 +747,13 @@ class GitCli {
     return result.exitCode == 0 ? (result.stdout as String).trim() : null;
   }
 
+  /// Pin a stage-zero entry so a later preview can reject a replaced index.
+  Future<String?> timelineIndexId(String path) async {
+    final result = await _git(['rev-parse', '--verify', '--quiet', ':$path'],
+        allowedExitCode: 1);
+    return result.exitCode == 0 ? (result.stdout as String).trim() : null;
+  }
+
   /// Follow a single literal path relative to [root]. Each result records the
   /// path at that commit, relative to the repository's top level.
   Future<List<GitFileCommit>> fileLog(
@@ -759,7 +768,7 @@ class GitCli {
       '--follow',
       '--name-status',
       '-z',
-      '--format=%x00%H%x00%ct%x00%<(160,trunc)%s',
+      '--format=%x00%H%x00%ct%x00%at%x00%an%x00%<(160,trunc)%s',
       '--encoding=UTF-8',
       // Git can lose rename traversal when --follow and --skip are combined.
       // Walk from the pinned HEAD and drop the prefix after Git follows it.
@@ -775,6 +784,8 @@ class GitCli {
       final hash = fields[index++];
       if (hash.isEmpty) continue;
       final seconds = int.parse(fields[index++]);
+      final authored = int.parse(fields[index++]);
+      final author = fields[index++];
       final subject = fields[index++].trimRight();
       final status = fields[index++].trim();
       var historicalPath = fields[index++];
@@ -785,6 +796,9 @@ class GitCli {
         version: (commit: hash, path: historicalPath, exists: status != 'D'),
         timestamp:
             DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true),
+        authored:
+            DateTime.fromMillisecondsSinceEpoch(authored * 1000, isUtc: true),
+        author: author,
         subject: subject,
       ));
     }

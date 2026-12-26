@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-26 更新）
 
+### P09 / feat-031 · 文件 Timeline 的暂存和未提交条目（#658）
+
+- #657 的 [PR #764](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/764) 在 dac6df7b 的 19 项检查通过，已合入 22ef72ae 并关闭对应 issue。
+- 首屏合并暂存、可选工作区、本地历史与提交，按设置显示作者和日期。改名分页固定路径和 HEAD。打开前后复核索引，工作区比较读取未保存内容。Windows 专项 30 项与固定版提供程序夹具通过。[复测及未验证项](docs/diagnostics/2026-12-26-p09/parity-git-08-timeline.md)。
+
 ### P09 / feat-031 · 状态栏与行尾的 Blame 提交详情（#657）
 
 - #656 的 [PR #756](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/756) 在 98e1b664 的 19 项检查通过，已合入 fb5bac18 并关闭对应 issue。

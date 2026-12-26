@@ -12,6 +12,7 @@ class TimelineItem {
     required this.timestamp,
     required this.label,
     this.description,
+    this.icon,
     this.revision,
     this.sequence = 0,
   });
@@ -20,6 +21,7 @@ class TimelineItem {
   final DateTime timestamp;
   final String label;
   final String? description;
+  final IconData? icon;
   final String? revision;
   final int sequence;
 
@@ -306,6 +308,7 @@ class TimelineView extends StatefulWidget {
     required this.resource,
     this.providers = const [],
     this.changedProvider,
+    this.secondaryChange,
     this.actionsFor,
     this.onOpen,
     this.inlineEdit,
@@ -315,6 +318,7 @@ class TimelineView extends StatefulWidget {
   final String? resource;
   final List<TimelineProvider> providers;
   final ({String id, int revision})? changedProvider;
+  final ({String id, Object revision})? secondaryChange;
   final List<TimelineItemAction> Function(TimelineEntry)? actionsFor;
   final ValueChanged<TimelineEntry>? onOpen;
   final TimelineInlineEdit? inlineEdit;
@@ -356,6 +360,12 @@ class _TimelineViewState extends State<TimelineView> {
           change != null &&
           oldWidget.changedProvider != change) {
         unawaited(_controller.invalidateSource(change.id, load: _expanded));
+      }
+      final secondary = widget.secondaryChange;
+      if (!resourceChanged &&
+          secondary != null &&
+          oldWidget.secondaryChange != secondary) {
+        unawaited(_controller.invalidateSource(secondary.id, load: _expanded));
       }
     }
   }
@@ -609,6 +619,9 @@ class _TimelineItemTileState extends State<_TimelineItemTile> {
       key: ValueKey('timeline-item-${entry.providerId}-${item.id}'),
       dense: true,
       selected: widget.selected,
+      leading: item.icon == null ? null : Icon(item.icon, size: 16),
+      minLeadingWidth: item.icon == null ? null : 16,
+      horizontalTitleGap: item.icon == null ? null : 6,
       title: finish == null
           ? Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis)
           : CallbackShortcuts(
