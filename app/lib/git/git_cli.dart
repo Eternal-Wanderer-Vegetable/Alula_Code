@@ -304,7 +304,7 @@ class GitCli {
         const {
           'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash',
           'checkout', 'checkout-index', 'update-ref', 'merge', 'rebase',
-          'cherry-pick',
+          'cherry-pick', 'mv',
         }.contains(verb);
     final result = await commands.execute(executable, root, args,
         edit: edit, binaryOutput: binaryOutput,
@@ -630,6 +630,32 @@ class GitCli {
       String path, String receipt, bool Function() current) async {
     await _git(['--literal-pathspecs', 'checkout-index', '--', path],
         retryStamp: receipt, current: current);
+  }
+
+  /// Both literal paths must resolve to exactly one ordinary source entry.
+  /// An absent destination on disk may still have entries in the index.
+  Future<String> moveEntry(String from, String to) async {
+    final result = await _git([
+      '--literal-pathspecs', 'ls-files', '--stage', '-z', '--', from, to
+    ]);
+    final row = result.stdout as String;
+    final tab = row.indexOf('\t');
+    if (tab > 0 && row.substring(tab + 1) == '$from\x00') {
+      final fields = row.substring(0, tab).split(' ');
+      if (fields.length == 3 &&
+          const {'100644', '100755'}.contains(fields.first) &&
+          GitGraphHistory._oid.hasMatch(fields[1]) && fields.last == '0') {
+        return row.substring(0, tab);
+      }
+    }
+    throw GitError('请确认源文件已在索引中，且目标路径未被占用。');
+  }
+
+  Future<void> move(String from, String to,
+      {String? receipt, bool Function()? current}) async {
+    final stamp = receipt ??
+        (runner == null ? await inspectDiscard(from, deleted: false) : null);
+    await _git(['mv', '--', from, to], retryStamp: stamp, current: current);
   }
 
   /// 暂存文件（paths 为相对仓库根路径）。

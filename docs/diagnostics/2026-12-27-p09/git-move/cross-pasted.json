@@ -1,0 +1,159 @@
+{
+  "issue": 683,
+  "plan": {
+    "mode": "Cross",
+    "source": "子 目录/中文 😀.txt",
+    "target": "目标/改名 😀.txt",
+    "collision": "目标/已存在.txt",
+    "cross": "../other/跨仓.txt",
+    "unrelated": "无关.txt",
+    "autorefresh": true
+  },
+  "state": {
+    "repo": {
+      "branch": "main",
+      "head": "31e7bfc750143e55447e8aa5bb1f8c31e9285132",
+      "headBlobs": [
+        {
+          "path": "Case.txt",
+          "oid": "badb9d685bb6af5302782f7c9511d3d23c74b614"
+        },
+        {
+          "path": "子 目录/中文 😀.txt",
+          "oid": "58e85366f36f6f3fb91f16a6ecaaa2ac461ea2f5"
+        },
+        {
+          "path": "无关.txt",
+          "oid": "3da14f32fa5c16620f4063e441ef813221e84de9"
+        },
+        {
+          "path": "目标/已存在.txt",
+          "oid": "044fa397911c683d3e3f80e99cd4c4661d97973e"
+        }
+      ],
+      "index": [
+        "100644 badb9d685bb6af5302782f7c9511d3d23c74b614 0\tCase.txt",
+        "100644 8e57000e9d7c27dd099fb0135130d3b1f4240546 0\t子 目录/中文 😀.txt",
+        "100644 096ed4fb79f59d7a88894f851d223cffd98e2d41 0\t无关.txt",
+        "100644 044fa397911c683d3e3f80e99cd4c4661d97973e 0\t目标/已存在.txt"
+      ],
+      "indexBlobs": [
+        {
+          "path": "Case.txt",
+          "oid": "badb9d685bb6af5302782f7c9511d3d23c74b614",
+          "mode": "100644",
+          "stage": 0
+        },
+        {
+          "path": "子 目录/中文 😀.txt",
+          "oid": "8e57000e9d7c27dd099fb0135130d3b1f4240546",
+          "mode": "100644",
+          "stage": 0
+        },
+        {
+          "path": "无关.txt",
+          "oid": "096ed4fb79f59d7a88894f851d223cffd98e2d41",
+          "mode": "100644",
+          "stage": 0
+        },
+        {
+          "path": "目标/已存在.txt",
+          "oid": "044fa397911c683d3e3f80e99cd4c4661d97973e",
+          "mode": "100644",
+          "stage": 0
+        }
+      ],
+      "status": [
+        "MD 子 目录/中文 😀.txt",
+        "M  无关.txt"
+      ],
+      "cached": [
+        "M\t子 目录/中文 😀.txt",
+        "M\t无关.txt"
+      ],
+      "unstaged": [
+        "D\t子 目录/中文 😀.txt"
+      ],
+      "files": [
+        {
+          "path": "目标/已存在.txt",
+          "oid": "044fa397911c683d3e3f80e99cd4c4661d97973e",
+          "sha256": "3005B2E0D0382743CF01D4E36454AB6E912FAAC1258CE3BC45F9B42E5D9FE300",
+          "size": 370,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE683 collision\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        },
+        {
+          "path": "无关.txt",
+          "oid": "096ed4fb79f59d7a88894f851d223cffd98e2d41",
+          "sha256": "C37FE683D3F18AE37153B7386846DC35E60256D33D76580DEA3014D0BA69DDE1",
+          "size": 377,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE683 unrelated staged\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        },
+        {
+          "path": "Case.txt",
+          "oid": "badb9d685bb6af5302782f7c9511d3d23c74b614",
+          "sha256": "CA96D021DE18B6616B1A0F0412039EECA1A28F0D924FE9810A80A83D387AFB5A",
+          "size": 365,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE683 case\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        }
+      ]
+    },
+    "other": {
+      "branch": "main",
+      "head": "94efc6c318bb1d568480a43f402fd14a8b89ce85",
+      "headBlobs": [
+        {
+          "path": "独立.txt",
+          "oid": "da1a5c5580105c4e4cb1eee89d70b125e7831603"
+        }
+      ],
+      "index": [
+        "100644 da1a5c5580105c4e4cb1eee89d70b125e7831603 0\t独立.txt"
+      ],
+      "indexBlobs": [
+        {
+          "path": "独立.txt",
+          "oid": "da1a5c5580105c4e4cb1eee89d70b125e7831603",
+          "mode": "100644",
+          "stage": 0
+        }
+      ],
+      "status": [
+        "?? 跨仓.txt"
+      ],
+      "cached": [],
+      "unstaged": [],
+      "files": [
+        {
+          "path": "独立.txt",
+          "oid": "da1a5c5580105c4e4cb1eee89d70b125e7831603",
+          "sha256": "5FFFDE6D01AD958504B77F646C7878EF6F715CE7BCE5597356386C66721BC968",
+          "size": 378,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE683 second repository\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        },
+        {
+          "path": "跨仓.txt",
+          "oid": "bb3c79c2e6dd9fe5ccba5ad0464bd4fb31dceb66",
+          "sha256": "5BD5B76DCC5671634A19D1F1BECD8DAA836020928063D6A72E25EC4D45F31B60",
+          "size": 368,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE683 working\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        }
+      ]
+    }
+  }
+}

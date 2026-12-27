@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 同步重命名和跨目录移动后的 Git 状态（#683）
+
+- #682 的 [PR #789](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/789) 在 43ec1097 的 19 项检查通过，已合入 2f8bbbe6 并关闭对应 issue。
+- 显式 git.rename 使用受保护的 git mv，携带原暂存版本，重建暂存与工作树比较。资源管理器改名、剪切粘贴保留两端索引，文档和未保存编辑跟随新路径。Windows 实测中文路径跨目录、取消、冲突、仅改大小写和跨仓操作。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-17-move.md)。
+
 ### P09 / feat-031 · 从资源操作追加并刷新忽略规则（#682）
 
 - #681 的 [PR #788](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/788) 在 35d579c2 的 19 项检查通过，已合入 44ab065b 并关闭对应 issue。

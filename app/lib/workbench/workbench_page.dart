@@ -144,6 +144,7 @@ import '../git/git_smart_commit.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_ignore.dart';
+import '../git/git_move.dart';
 import '../git/git_index_batch.dart';
 import '../git/git_discard.dart';
 import '../git/git_hunk.dart';
@@ -3418,6 +3419,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               : 'gitRepositoryAvailable && gitDiffNavigationAvailable',
           showInPalette: command.key == 'git.diff.stageHunk');
     }
+    reg('git.rename', 'Git', '重命名', () => _runGitRename(),
+        runWithArguments: _runGitRename, when: 'gitRepositoryAvailable');
     reg('git.ignore', 'Git', '添加到 .gitignore', () => _ignoreGitFiles(),
         runWithArguments: _ignoreGitFiles, when: 'gitRepositoryAvailable');
     for (final command in gitIndexCommands.entries) {
@@ -8470,7 +8473,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final c in _commands.all)
         if (c.showInPalette &&
             _referencePaletteVisible(c.id) &&
-            (c.id != 'git.ignore' || (_active?.path != null &&
+            (!const {'git.ignore', 'git.rename'}.contains(c.id) || (_active?.path != null &&
                 _gitSelection.open.contains(_gitRepositories.ownerOf(_active!.path!)))) &&
             (!const {'git.openFile', 'git.openChange', 'git.openHEADFile'}.contains(c.id) || _activeGitFile() != null) &&
             c.id != 'breadcrumbs.toggleToOn' &&
@@ -22912,6 +22915,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!mounted || _disposing || !identical(roots, _workspaceRoots)) return;
 
     if (completed.isNotEmpty) {
+      _retireMovedGitPreviews(completed);
       if (undo) {
         final remaining = moves.skip(completed.length).toList();
         _explorerMoveUndo = remaining.isEmpty
@@ -23334,6 +23338,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final documents = _prepareExplorerRelocation(move, node.isDir);
       core.workspace.renameEntry(source, input);
       _rebindExplorerDocuments(documents);
+      _retireMovedGitPreviews([move]);
     } on AlulaException catch (error) {
       reportFailure('${error.code} ${error.detail}');
       return;
@@ -49348,6 +49353,161 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? GitChangeGroup.workingTree : groups?.firstOrNull;
     if (entry == null || group == null) return null;
     return (root: root, targets: [(entry: entry, group: group)], preserveFocus: false, selected: false);
+  }
+
+  // Explorer only relocates disk resources. Its old staged comparison is
+  // still valid. Git mv also changes the index, so rebuild both sides from
+  // the newly reported entries, including Git's actual rename detection.
+  List<GitPreviewSource> _retireMovedGitPreviews(
+    Iterable<_ExplorerMove> moves, {bool indexMoved = false}
+  ) {
+    final root = _gitWorktreeRoot;
+    if (root == null) return const [];
+    _gitDiffGeneration++;
+    final retired = <GitPreviewSource>[];
+    for (final item in _gitChanges.items.toList().reversed) {
+      if (!indexMoved && item.right.readOnly) continue;
+      final file = p.join(root, item.path);
+      if (!moves.any((move) => _pathsEqual(file, move.source) ||
+          _isStrictWorkspaceChild(move.source, file))) {
+        continue;
+      }
+      retired.add(item.source);
+      _gitChanges.close(item);
+    }
+    final binding = _gitCompareBinding;
+    final route = _gitCompareRoute;
+    if (binding != null && route != null && route.isActive &&
+        retired.contains(binding.gitChange?.source)) {
+      _flushInput(binding.view, commitComposition: true);
+      route.navigator?.removeRoute(route);
+    }
+    return retired;
+  }
+
+  Future<void> _runGitRename([Object? argument]) async {
+    final source = switch (argument) {
+      Uri uri when uri.scheme == 'file' => uri.toFilePath(),
+      String path => path,
+      null => _active?.path,
+      _ => null,
+    };
+    if (source == null || !p.isAbsolute(source)) return;
+    final root = _gitRepositories.ownerOf(source);
+    if (root == null || !_gitSelection.open.contains(root)) return;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool attached() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        generation == _quickOpenWorkspaceGeneration;
+    bool live() => attached() && _currentExplorerSettings.workspaceTrusted &&
+        _gitSelection.open.contains(root) && _gitRepositories.ownerOf(source) == root;
+    if (!live()) {
+      _gitViewFailure('请在可信工作区中重命名 Git 文件。');
+      return;
+    }
+    final relative = p.relative(source, from: root);
+    final input = await QuickInput.input(
+      context,
+      prompt: 'Git: 重命名',
+      value: relative,
+      initialSelection: TextSelection(
+        baseOffset: relative.length - p.basename(relative).length,
+        extentOffset: relative.length,
+      ),
+      topInset: _quickAccessTopInset,
+      position: _quickInputPosition,
+    );
+    if (input == null || input.trim().isEmpty || !live()) return;
+    if (!_gitWrites.add(root)) {
+      _gitViewFailure('仓库正在写入，请稍后再重命名。');
+      return;
+    }
+    final git = _timelineGitForDirectory(root);
+    final reserved = <OpenDoc, String>{};
+    final release = Completer<void>();
+    GitMovePlan? plan;
+    var previews = <GitPreviewSource>[];
+    String? destination;
+    try {
+      final move = await GitMovePlan.prepare(git, relative, input);
+      if (!live()) return;
+      plan = move;
+      final target = p.joinAll([root, ...move.to.split('/')]);
+      final relocation = (source: source, destination: target);
+      final documents = _prepareExplorerRelocation(relocation, false);
+      // A save in flight must never recreate the old name. Keep typing and
+      // undo on the same shared Rust document while Git owns the disk path.
+      for (final doc in documents.keys) {
+        for (final view in _viewsOf(doc).toList(growable: false)) {
+          _flushInput(view, commitComposition: true);
+        }
+        doc._shared.pendingSave = release.future;
+        reserved[doc] = target;
+      }
+      try {
+        await move.execute(current: () => live() &&
+            reserved.keys.every((doc) => !doc._shared.closed &&
+                doc.path != null && _pathsEqual(doc.path!, source)));
+      } finally {
+        // A failed verification read cannot undo a completed Git write.
+        if (move.moved && attached()) {
+          destination = target;
+          reserved.removeWhere((doc, _) => doc._shared.closed);
+          _rebindExplorerDocuments(reserved);
+          for (final doc in reserved.keys) {
+            if (doc.diskState == DiskDocumentState.missing) {
+              doc.diskState = DiskDocumentState.current;
+            }
+          }
+          previews = _retireMovedGitPreviews([relocation], indexMoved: true);
+          _refreshTree(renamedPath: (path) =>
+              _relocatedExplorerPath(relocation, false, path));
+          _syncCommandContext();
+          _scheduleStateSave();
+          setState(() => _statusDetail = '已重命名为 ${move.to}');
+        }
+      }
+    } on Object catch (error) {
+      if (attached()) {
+        final detail = error is StateError ? error.message : _gitFailureText(error);
+        _gitViewFailure(plan?.moved == true
+            ? 'Git 已重命名，后续校验失败。$detail'
+            : 'Git 重命名失败。$detail');
+      }
+    } finally {
+      _gitWrites.remove(root);
+      for (final doc in reserved.keys) {
+        if (doc._shared.pendingSave == release.future) {
+          doc._shared.pendingSave = null;
+          if (attached() && !doc._shared.closed) _scheduleAutoSave(doc);
+        }
+      }
+      release.complete();
+    }
+    if (!attached() || !_gitSelection.open.contains(root)) return;
+    if (destination != null && _active?.path != destination) {
+      await _openFileByPath(destination, pinPreview: true, openInModal: false);
+    }
+    if (!attached()) return;
+    // The explicit command refreshes even when Git watching is disabled.
+    await _refreshGit(reportFailure: true);
+    if (!attached() || destination == null || _gitWorktreeRoot != root ||
+        !_gitReady || previews.isEmpty) {
+      return;
+    }
+    final entry = _gitEntries.where((e) => e.path == plan!.to).firstOrNull;
+    if (entry == null) return;
+    for (final source in previews) {
+      if (!attached() || _gitWorktreeRoot != root || !_gitEntries.contains(entry)) return;
+      final group = entry.groups(_gitUntracked(root)).where((g) =>
+          (g == GitChangeGroup.staged) == source.staged).firstOrNull;
+      if (group == null) continue;
+      await _resolveGitChangeAction(
+        source.openHead ? 'git.openHEADFile' :
+            source.compare ? 'git.compareWithWorkspace' : 'git.openChange',
+        (root: root, targets: [(entry: entry, group: group)],
+            preserveFocus: true, selected: false),
+      );
+    }
   }
 
   Future<void> _ignoreGitFiles([Object? argument]) async {
