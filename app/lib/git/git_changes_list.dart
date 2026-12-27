@@ -163,6 +163,7 @@ class _GitChangesListState extends State<GitChangesList> {
   _GitIdentity? _anchor;
   LogicalKeyboardKey? _contextMenuKeyDown;
   bool _contextMenuOpen = false;
+  bool _ignoring = false;
   final Set<VoidCallback> _openMenuInvalidators = {};
   late Set<String> _collapsed = widget.collapsed;
   late _GitLayout _layout = _rowsFor(widget);
@@ -508,6 +509,7 @@ class _GitChangesListState extends State<GitChangesList> {
     final origin = entry.origPath;
     var targetInvalidated = false;
     final selection = widget.onIndexAction == null ? null : _selection(row);
+    final revision = widget.batchRevision;
     final multiple = selection != null && selection.targets.length > 1;
     final repository = widget.repository;
     final presentation = (widget.tree, widget.sort, widget.compact);
@@ -595,6 +597,7 @@ class _GitChangesListState extends State<GitChangesList> {
               key: const ValueKey('scm-context-stage'),
               child: Text(multiple ? '暂存所选更改' : '暂存此文件'),
             ),
+          if (_canIgnore(row)) _ignoreMenuItem(row),
         ],
       );
       ownsVisibleMenu = false;
@@ -607,7 +610,12 @@ class _GitChangesListState extends State<GitChangesList> {
           candidate.entry.origPath == origin);
       if (current.length != 1) return;
       final target = current.single;
-      if (selected == 'discard' && _canDiscard(target)) {
+      if (selected == 'git.ignore') {
+        _openMenuInvalidators.remove(invalidateTargetOnRefresh);
+        if (selection != null && revision == widget.batchRevision) {
+          await _runIgnore(target, selection);
+        }
+      } else if (selected == 'discard' && _canDiscard(target)) {
         _openMenuInvalidators.remove(invalidateTargetOnRefresh);
         await widget.onIndexAction!('git.clean', selection);
       } else if (selected == 'open' || selected.startsWith('git.')) {
@@ -838,6 +846,56 @@ class _GitChangesListState extends State<GitChangesList> {
           row.group == GitChangeGroup.untracked) &&
       (row.folder || row.entry.hasUnstagedChanges || row.entry.isUntracked);
 
+  bool _canIgnore(_GitRow row) =>
+      widget.onIndexAction != null &&
+      (row.group == GitChangeGroup.workingTree ||
+          row.group == GitChangeGroup.untracked);
+
+  PopupMenuItem<String> _ignoreMenuItem(_GitRow row) => PopupMenuItem(
+      value: 'git.ignore',
+      key: ValueKey(row.folder ? 'scm-folder-ignore' : 'scm-context-ignore'),
+      enabled: !_ignoring,
+      child: const Text('添加到 .gitignore'));
+
+  // A refresh can rebuild every row while the menu is open. Recheck the
+  // ordered targets, including the hidden descendants of collapsed folders.
+  bool _sameIgnoreTargets(GitFileSelection before, GitFileSelection now) {
+    if (before.root != now.root ||
+        before.selected != now.selected ||
+        before.targets.length != now.targets.length) {
+      return false;
+    }
+    for (var i = 0; i < before.targets.length; i++) {
+      final a = before.targets[i];
+      final b = now.targets[i];
+      if (a.group != b.group ||
+          a.entry.path != b.entry.path ||
+          a.entry.origPath != b.entry.origPath ||
+          a.entry.x != b.entry.x ||
+          a.entry.y != b.entry.y) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<void> _runIgnore(_GitRow row, GitFileSelection selection) async {
+    if (_ignoring ||
+        !_canIgnore(row) ||
+        selection.targets.isEmpty ||
+        !_layout.positions.containsKey(row.id)) {
+      return;
+    }
+    final current = _selection(row);
+    if (!_sameIgnoreTargets(selection, current)) return;
+    _ignoring = true;
+    try {
+      await widget.onIndexAction!('git.ignore', current);
+    } finally {
+      _ignoring = false;
+    }
+  }
+
   String _discardLabel(String command) => switch (command) {
         'git.cleanAllUntracked' => '删除所有未跟踪的文件',
         'git.cleanAllTracked' => '放弃所有已跟踪的更改',
@@ -856,22 +914,37 @@ class _GitChangesListState extends State<GitChangesList> {
           unawaited(widget.onIndexAction!('git.clean', _selection(row))));
 
   Future<void> _folderDiscardMenu(_GitRow row, Offset point) async {
-    final run = widget.onIndexAction!;
+    if (_contextMenuOpen || !_canDiscard(row)) return;
     final selection = _selection(row);
+    final snapshot = (_layout, widget.batchRevision);
     final overlay =
         Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
-    final chosen = await showMenu<bool>(
-        context: context,
-        position: RelativeRect.fromRect(
-            overlay.globalToLocal(point) & Size.zero,
-            Offset.zero & overlay.size),
-        items: const [
-          PopupMenuItem(
-              value: true,
-              key: ValueKey('scm-folder-discard'),
-              child: Text('放弃更改'))
-        ]);
-    if (mounted && chosen == true) await run('git.clean', selection);
+    _contextMenuOpen = true;
+    final String? chosen;
+    try {
+      chosen = await showMenu<String>(
+          context: context,
+          position: RelativeRect.fromRect(
+              overlay.globalToLocal(point) & Size.zero,
+              Offset.zero & overlay.size),
+          items: [
+            const PopupMenuItem(
+                value: 'git.clean',
+                key: ValueKey('scm-folder-discard'),
+                child: Text('放弃更改')),
+            if (_canIgnore(row)) _ignoreMenuItem(row),
+          ]);
+    } finally {
+      _contextMenuOpen = false;
+    }
+    if (!mounted || snapshot.$2 != widget.batchRevision) return;
+    if (chosen == 'git.ignore') {
+      await _runIgnore(row, selection);
+    } else if (chosen == 'git.clean' &&
+        snapshot.$1 == _layout &&
+        _canDiscard(row)) {
+      await widget.onIndexAction!('git.clean', selection);
+    }
   }
 
   Widget _tile(_GitRow row) {

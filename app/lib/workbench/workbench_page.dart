@@ -143,6 +143,7 @@ import '../git/git_empty_commit.dart';
 import '../git/git_smart_commit.dart';
 import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
+import '../git/git_ignore.dart';
 import '../git/git_index_batch.dart';
 import '../git/git_discard.dart';
 import '../git/git_hunk.dart';
@@ -3417,6 +3418,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               : 'gitRepositoryAvailable && gitDiffNavigationAvailable',
           showInPalette: command.key == 'git.diff.stageHunk');
     }
+    reg('git.ignore', 'Git', '添加到 .gitignore', () => _ignoreGitFiles(),
+        runWithArguments: _ignoreGitFiles, when: 'gitRepositoryAvailable');
     for (final command in gitIndexCommands.entries) {
       reg(command.key, 'Git', command.value, () => _runGitIndexAction(command.key),
           runWithArguments: (argument) => _runGitIndexAction(command.key, argument),
@@ -8467,6 +8470,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final c in _commands.all)
         if (c.showInPalette &&
             _referencePaletteVisible(c.id) &&
+            (c.id != 'git.ignore' || (_active?.path != null &&
+                _gitSelection.open.contains(_gitRepositories.ownerOf(_active!.path!)))) &&
             (!const {'git.openFile', 'git.openChange', 'git.openHEADFile'}.contains(c.id) || _activeGitFile() != null) &&
             c.id != 'breadcrumbs.toggleToOn' &&
             c.id != copyActiveFilePathCommandId &&
@@ -36334,6 +36339,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     TextFileOptions? options,
     EditorSaveReason reason = EditorSaveReason.explicit,
     bool Function()? isCurrent,
+    Future<void> Function()? validateWrite,
   }) async {
     if (doc.doc.readOnly) return false;
     final generation = _quickOpenWorkspaceGeneration;
@@ -36508,6 +36514,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           });
           return false;
         }
+      }
+      if (validateWrite != null) {
+        final version = doc.doc.version;
+        await validateWrite();
+        if (!canSave() || doc.doc.version != version) return false;
       }
       doc.doc.saveFile(targetPath, options: targetOptions);
       if (captureHistory) unawaited(_recordLocalHistory(targetPath));
@@ -49337,6 +49348,152 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? GitChangeGroup.workingTree : groups?.firstOrNull;
     if (entry == null || group == null) return null;
     return (root: root, targets: [(entry: entry, group: group)], preserveFocus: false, selected: false);
+  }
+
+  Future<void> _ignoreGitFiles([Object? argument]) async {
+    // The palette resolves the editor resource. SCM passes the selection
+    // captured before opening the menu, including collapsed folder contents.
+    final selection = switch (argument) {
+      GitFileSelection value => value,
+      String path => _activeGitFile(path),
+      Uri uri when uri.scheme == 'file' => _activeGitFile(uri.toFilePath()),
+      null => _activeGitFile(),
+      _ => null,
+    };
+    if (selection == null || selection.targets.isEmpty) return;
+    if (argument == null && selection.targets.single.group == GitChangeGroup.untracked) return;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        generation == _quickOpenWorkspaceGeneration && _currentExplorerSettings.workspaceTrusted;
+    if (!current()) {
+      _gitViewFailure('请在可信工作区中添加忽略规则。');
+      return;
+    }
+    final batches = [
+      if (selection.selected && _gitFileSelections.containsKey(selection.root))
+        for (final prior in _gitFileSelections.values)
+          if (prior.root != selection.root && _gitSelection.visible.contains(prior.root)) prior,
+      selection,
+    ];
+    var changed = false;
+    for (final batch in batches) {
+      final root = batch.root;
+      bool live() => current() && _gitSelection.open.contains(root);
+      if (!live() || batch.targets.isEmpty) continue;
+      if (!_gitWrites.add(root)) {
+        _gitViewFailure('仓库正在写入，请稍后再添加忽略规则。');
+        continue;
+      }
+      var saved = false;
+      try {
+        final snapshot = await _gitStatuses.refresh(root);
+        if (!live()) return;
+        if (snapshot == null) throw GitError('仓库已变化，请重新选择资源。');
+        final mode = _gitUntracked(root);
+        final available = {
+          for (final e in snapshot.entries)
+            (e.path, e.origPath, e.x, e.y),
+        };
+        final paths = <String>[];
+        for (final target in batch.targets) {
+          final entry = target.entry;
+          if (!available.contains((entry.path, entry.origPath, entry.x, entry.y)) ||
+              !entry.groups(mode).contains(target.group)) {
+            throw GitError('所选资源已变化，请刷新后重新选择。');
+          }
+          paths.add(entry.path);
+        }
+        await _appendGitIgnore(root, paths, live);
+        saved = true;
+        changed = true;
+      } on Object catch (error) {
+        if (live()) {
+          _gitViewFailure(error is GitError ? error.message :
+              '无法更新 .gitignore，请检查文件权限和编辑器中保留的内容。');
+        }
+      } finally {
+        _gitWrites.remove(root);
+        if (live()) {
+          try {
+            final latest = await _gitStatuses.refresh(root,
+                retryUnavailable: saved ? live : null);
+            if (latest != null && live()) _acceptGitStatus(latest);
+          } on Object catch (error) {
+            if (live()) _gitStatusError(root, error);
+          }
+        }
+      }
+    }
+    if (!changed || !current()) return;
+    _refreshTree();
+    if (_searchUseExcludesAndIgnoreFiles && (_searching || _searchResults.isNotEmpty) &&
+        _searchBufferOverlay?.request.query == _searchQuery.text) {
+      await _runSearch();
+    }
+  }
+
+  Future<void> _appendGitIgnore(String root, List<String> paths, bool Function() current) async {
+    const name = '.gitignore';
+    final path = p.join(root, name);
+    final exists = await GitIgnoreEdit.checkTarget(root);
+    if (!current()) return;
+    final id = _nextDocId;
+    if (exists) {
+      await _openFileByPath(path, pinPreview: true, openInModal: false);
+    } else {
+      if (_findOpenDocumentByPath(path) != null || _detachedModalDocuments.containsKey(_canonicalPath(path))) {
+        throw GitError('.gitignore 已在磁盘上移除，请先处理编辑器中的内容。');
+      }
+      await _newUntitledFile(name: name);
+    }
+    if (!current()) return;
+    final doc = _active;
+    if (doc == null || (exists
+        ? doc.path == null || !_pathsEqual(doc.path!, path)
+        : doc.id != id || doc.path != null || doc.name != name)) {
+      throw GitError('无法打开 .gitignore，未添加规则。');
+    }
+    if (doc.doc.readOnly || doc.diskState == DiskDocumentState.readOnly) {
+      throw GitError('.gitignore 为只读，无法添加规则。');
+    }
+    if (doc._shared.pendingSave != null || doc.mergeResultSession != null) {
+      throw GitError('请先完成 .gitignore 的保存或合并。');
+    }
+    for (final view in _viewsOf(doc).toList(growable: false)) {
+      _flushInput(view, commitComposition: true);
+    }
+
+    // Compare with the saved text and codec to preserve unsaved edits.
+    // Repeat immediately before the atomic write, after all save participants.
+    Future<void> validate() async {
+      final present = await GitIgnoreEdit.checkTarget(root);
+      if (!current() || doc._shared.closed) throw GitError('仓库或文档已关闭。');
+      var matches = present == exists;
+      if (matches && present) {
+        final disk = _readDiskDocument(doc.doc.core, path,
+            preferredEncoding: doc.savedFileOptions.encoding);
+        matches = doc.doc.savepointMatches(disk.content) && disk.options == doc.savedFileOptions;
+      }
+      if (!matches || doc.diskState != DiskDocumentState.current) {
+        if (exists) {
+          setState(() => doc.diskState = present
+              ? DiskDocumentState.conflict : DiskDocumentState.missing);
+        }
+        throw GitError('.gitignore 在磁盘上已变化，未覆盖。请检查编辑器中保留的内容。');
+      }
+    }
+
+    await validate();
+    if (!identical(_active, doc) || doc._shared.pendingSave != null) {
+      throw GitError('.gitignore 已变化，请重新选择。');
+    }
+    final before = doc.doc.resync().content;
+    final text = before + GitIgnoreEdit.append(before, paths);
+    _applyProgrammaticEdit(doc, text,
+        selection: TextSelection.collapsed(offset: text.length));
+    if (!await _saveDocToPath(doc, path, isCurrent: current, validateWrite: validate)) {
+      throw GitError('.gitignore 未保存，可在编辑器中撤销追加内容或另存为。');
+    }
   }
 
   Future<void> _runGitFileAction(String command, [Object? argument]) async {

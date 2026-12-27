@@ -1,0 +1,68 @@
+{
+  "issue": 682,
+  "plan": {
+    "mode": "New",
+    "target": "子 目录/中文[1] 😀.txt",
+    "control": "子 目录/中文1 😀.txt",
+    "pattern": "子 目录/中文\\[1] 😀.txt",
+    "special": null
+  },
+  "changed": [
+    "status",
+    "ruleFile",
+    "checkIgnore"
+  ],
+  "state": {
+    "branch": "main",
+    "head": "05319c0d5fd465e931be491d44ae129f55bf54bd",
+    "index": [
+      "100644 bac47291c433dacdebd8ffaf74b698995d266291 0\t工作台.txt"
+    ],
+    "status": [
+      "?? .gitignore",
+      "?? \"子 目录/中文1 😀.txt\""
+    ],
+    "ruleFile": {
+      "exists": true,
+      "readOnly": false,
+      "sha256": "9E369CE816B4A43755B1DA7CCAAA3808A74DA01C9BCE4771CFAA58227F56A8F1",
+      "oid": "9b6231f2efae561e91fe786f923ac967a00f8a11",
+      "size": 31,
+      "bom": false,
+      "crlf": 0,
+      "bareLf": 1,
+      "bareCr": 0,
+      "finalNewline": true,
+      "targetCount": 1,
+      "text": "子 目录/中文\\[1] 😀.txt\n"
+    },
+    "files": {
+      "子 目录/中文[1] 😀.txt": {
+        "sha256": "E1204BD5CC7615BC30079B6D90AB0ED13C6D880CC7791CF60A80C50E94B8FDE4",
+        "oid": "53f7936789e005083aaa2f3c26d35a8600229e45"
+      },
+      "子 目录/中文1 😀.txt": {
+        "sha256": "4557B83BF6CDB827D428CBA2C905741DA47176047F1F1AFB31A206DE788D3664",
+        "oid": "e5ab3d7e78684325e369dea18bc5ce6c10edf4a2"
+      },
+      "工作台.txt": {
+        "sha256": "AFD81CD0D31B7BB14549A39656B9C17195BE612BCD5D039C1E6ED443D8B81684",
+        "oid": "bac47291c433dacdebd8ffaf74b698995d266291"
+      }
+    },
+    "checkIgnore": {
+      "子 目录/中文[1] 😀.txt": {
+        "ignored": true,
+        "exitCode": 0,
+        "verbose": [
+          ".gitignore:1:子 目录/中文\\[1] 😀.txt\t子 目录/中文[1] 😀.txt"
+        ]
+      },
+      "子 目录/中文1 😀.txt": {
+        "ignored": false,
+        "exitCode": 1,
+        "verbose": []
+      }
+    }
+  }
+}
