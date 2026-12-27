@@ -40,6 +40,7 @@ part 'git_gitlink.dart';
 part 'git_https.dart';
 part 'git_remote_read.dart';
 part 'git_remotes.dart';
+part 'git_remote_delete.dart';
 part 'git_fetch.dart';
 part 'git_pull.dart';
 part 'git_push.dart';

@@ -606,6 +606,17 @@ class GitGraphPaneState extends State<GitGraphPane> {
                         '删除分支 ${_short(ref)}${widget.isProtected?.call(_short(ref)) == true ? ' · 受保护' : ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis)),
+          if (widget.onDeleteBranch != null)
+            for (final ref in row.refs)
+              if (ref.startsWith(GitRefKind.remote.prefix) &&
+                  !ref.endsWith('/HEAD') &&
+                  _short(ref) != widget.tracking?.upstream &&
+                  _short(ref) != widget.branch)
+                PopupMenuItem(
+                    value: 'delete:$ref',
+                    enabled: widget.isWriting?.call() != true,
+                    child: Text('删除远端分支 ${_short(ref)}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
           if (widget.onCreateTag != null)
             PopupMenuItem(
                 value: 'git.createTag',

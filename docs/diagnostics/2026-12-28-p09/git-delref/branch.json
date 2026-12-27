@@ -1,0 +1,34 @@
+{
+  "branch": "refs/heads/main",
+  "head": "f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+  "origin": [
+    "refs/heads/main f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/heads/topic/one f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/tags/topic/one 37ba63fbf13912ee2095688fbf7cd4eaf79a73a9"
+  ],
+  "backup": [
+    "refs/heads/main f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/tags/topic/one 37ba63fbf13912ee2095688fbf7cd4eaf79a73a9"
+  ],
+  "local": [
+    "refs/heads/main f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/heads/topic/one f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/remotes/backup/HEAD f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/remotes/backup/main f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/remotes/origin/HEAD f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/remotes/origin/main f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/remotes/origin/topic/one f025ebf8ba80ad00ae38970c885e7fdf678d2222",
+    "refs/tags/topic/one 37ba63fbf13912ee2095688fbf7cd4eaf79a73a9"
+  ],
+  "index": [
+    "100644 a8ace4b4422110cb19f0e3a3828c1d11a0f5ca07 0\tsample.txt"
+  ],
+  "worktree": "7c517fa3d92e971db3f796bb7d2242c9db33f654",
+  "untracked": "100e702dbcee11360c7119a9210b1e5a63092868",
+  "status": [
+    "## main...origin/main",
+    "MM sample.txt",
+    "?? other.txt"
+  ],
+  "ahead": "0"
+}

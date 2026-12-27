@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 明确确认并删除远端分支或标签（#699）
+
+- #698 的 [PR #805](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/805) 在 4832a989 的 19 项检查通过，已合入 8f23fbf0 并关闭对应 issue。
+- 删除远端分支和标签前核对仓库、远端、完整引用和原始对象。分支排除当前上游，确认时提示保护规则。远端变更或拒绝请求时保留新对象并反馈原因。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-13-delref.md)。
+
 ### P09 / feat-031 · 按保护设置确认强制推送（#698）
 
 - #697 的 [PR #804](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/804) 在 2e325630 的 19 项检查通过，已合入 43a30f40 并关闭对应 issue。

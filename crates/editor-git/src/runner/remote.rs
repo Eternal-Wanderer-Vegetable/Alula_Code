@@ -264,6 +264,7 @@ impl<'a> Action<'a> {
         req: &Invocation,
         expected: Option<&str>,
         cancelled: &AtomicBool,
+        delete_ref: Option<super::delete_ref::DeleteRef<'_>>,
     ) -> Result<(), Failure> {
         let n = match self {
             Self::List => return Ok(()),
@@ -286,7 +287,7 @@ impl<'a> Action<'a> {
         }
         let mut exists = false;
         let mut target = None;
-        let pushing = req.args[0] == "push";
+        let pushing = req.args[0] == "push" || delete_ref.is_some();
         let mut push_url = None;
         let mut repeated = false;
         for entry in std::str::from_utf8(&list.stdout)
@@ -315,6 +316,11 @@ impl<'a> Action<'a> {
             if pushing && field == "pushurl" && push_url.replace(value).is_some() {
                 return Err(Failure::WriteChanged);
             }
+        }
+        if delete_ref.is_some_and(|p| p.branch)
+            && (repeated || push_url.is_some() && push_url != target)
+        {
+            return Err(Failure::WriteChanged);
         }
         match self {
             Self::Add(_) if !exists => Ok(()),

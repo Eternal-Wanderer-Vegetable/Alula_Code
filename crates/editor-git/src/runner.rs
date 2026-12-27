@@ -1,5 +1,6 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
+mod delete_ref;
 mod https;
 mod pull;
 mod push;
@@ -670,6 +671,7 @@ enum Mode {
     ResolveHttps,
     ResolveSsh,
     ResolveFetch,
+    ResolveList,
     InspectRemote,
     SetUpstream,
 }
@@ -684,7 +686,7 @@ fn execute_inner(
 ) -> Result<Execution, Failure> {
     let local_read = matches!(mode, Mode::Local);
     let resolve = matches!(mode, Mode::ResolveHttps | Mode::ResolveSsh);
-    let resolve_fetch = matches!(mode, Mode::ResolveFetch);
+    let resolve_fetch = matches!(mode, Mode::ResolveFetch | Mode::ResolveList);
     let inspect_remote = matches!(mode, Mode::InspectRemote);
     let set_upstream = matches!(mode, Mode::SetUpstream);
     let non_interactive = !matches!(
@@ -728,15 +730,18 @@ fn execute_inner(
     let module_path = update::path(args, expected);
     let pull = pull::Pull::parse(args, expected);
     let push = push::Push::parse(args, expected);
+    let delete_ref = delete_ref::DeleteRef::parse(args, expected);
     let preference = expected.is_none() && push::preference(args);
     let action = pull
         .map(|p| p.action)
         .or_else(|| push.as_ref().map(|p| p.action))
+        .or_else(|| delete_ref.map(|p| p.action))
         .or_else(|| preference.then_some(Action::List))
         .or_else(|| remote::Action::parse(args, expected));
     let catalog = pull
         .map(|p| p.catalog)
         .or_else(|| push.as_ref().map(|p| p.catalog))
+        .or_else(|| delete_ref.map(|p| p.catalog))
         .or(expected);
     let remote = match action {
         _ if inspect_remote || set_upstream => None,
@@ -748,6 +753,7 @@ fn execute_inner(
             !resolve_fetch && !inspect_remote && !matches!(action, Some(Action::List))
         }
         "ls-remote" if remote.is_some() && expected.is_none() && !local_read => false,
+        "ls-remote" if delete_ref.is_some() && !local_read => false,
         "submodule" if module_path.is_some() => expected.is_some(),
         "rev-list" if local_read => false,
         "ls-files"
@@ -865,7 +871,7 @@ fn execute_inner(
     };
     if let Some(action) = action {
         if !resolve_fetch && !inspect_remote {
-            action.check(&request, catalog, cancelled)?;
+            action.check(&request, catalog, cancelled, delete_ref)?;
             if matches!(action, Action::Fetch(..) | Action::Remove(_)) {
                 let refusal = preflight(Mode::InspectRemote)?;
                 if refusal.diagnostic.is_some() {
@@ -874,6 +880,9 @@ fn execute_inner(
             }
             if matches!(action, Action::Fetch(..)) {
                 preflight(Mode::ResolveFetch)?;
+                if delete_ref.is_some_and(|p| p.target.is_none()) {
+                    preflight(Mode::ResolveList)?;
+                }
             }
             if Instant::now() >= deadline {
                 return Err(Failure::Timeout);
@@ -982,19 +991,25 @@ fn execute_inner(
             .set_upstream(&mut command)?;
         None
     } else if inspect_remote {
-        command.args(if push.is_some() {
+        command.args(if delete_ref.is_some() {
+            delete_ref::OPTIONS
+        } else if push.is_some() {
             push::OPTIONS
         } else {
             remote::OPTIONS
         });
         None
-    } else if let Some(Action::Fetch(n, _, fetch)) = action {
+    } else if let Some(Action::Fetch(n, url, fetch)) = action {
         if resolve_fetch {
-            if push.is_some() {
+            if matches!(mode, Mode::ResolveList) {
+                command.args(["ls-remote", "--get-url", "--", url]);
+            } else if push.is_some() || delete_ref.is_some() {
                 command.args(["remote", "get-url", "--push", "--all", "--", n]);
             } else {
                 command.args(["ls-remote", "--get-url", "--", n]);
             }
+        } else if let Some(plan) = delete_ref {
+            plan.configure(&mut command);
         } else if let Some(push) = &push {
             push.configure(&mut command);
         } else if let Some(pull) = pull {
@@ -1100,6 +1115,9 @@ fn execute_inner(
     }
     if let Some(pull) = pull.filter(|_| write) {
         pull.check(&request, cancelled)?;
+    }
+    if let Some(plan) = delete_ref.filter(|_| write) {
+        plan.check(&request, cancelled)?;
     }
     if let Some(push) = push.as_ref().filter(|_| write) {
         let step = if set_upstream {
@@ -1263,8 +1281,11 @@ fn execute_inner(
         .spawn(move || drain(error, 256 * 1024, &flag))
         .map_err(io_failed)?;
     let mut status = None;
-    let fetching =
-        write && pull.is_none() && push.is_none() && matches!(action, Some(Action::Fetch(..)));
+    let fetching = write
+        && pull.is_none()
+        && push.is_none()
+        && delete_ref.is_none()
+        && matches!(action, Some(Action::Fetch(..)));
     loop {
         // A fetch can have updated some references before this signal.
         // Never retry it here. Its owner refreshes the repository on exit.
@@ -1326,6 +1347,9 @@ fn execute_inner(
                     stderr: collect(stderr)?,
                 };
                 if inspect_remote {
+                    if let Some(plan) = delete_ref {
+                        plan.inspect_options(&result)?;
+                    }
                     if let Some(push) = &push {
                         push.inspect_options(&mut result)?;
                     }
@@ -1367,7 +1391,7 @@ fn execute_inner(
                     result.stderr.clear();
                     return Ok(result);
                 }
-                if pull.is_some() || push.is_some() {
+                if pull.is_some() || push.is_some() || delete_ref.is_some() {
                     if result.exit_code != 0 && credentials.as_ref().is_some_and(|e| e.declined()) {
                         return Err(Failure::Cancelled);
                     }
@@ -1378,6 +1402,17 @@ fn execute_inner(
                             credentials.as_mut().and_then(|e| e.rejected()),
                         )
                     });
+                    if let Some(plan) = delete_ref {
+                        if plan.target.is_none()
+                            && result.exit_code == 0
+                            && credentials
+                                .as_ref()
+                                .is_some_and(|e| e.redact(&mut result.stdout))
+                        {
+                            return Err(Failure::Unavailable);
+                        }
+                        return plan.project(result, transport);
+                    }
                     if let Some(push) = push {
                         let mut out = push.project(result, transport)?;
                         if push.publish && out.exit_code == 0 {
