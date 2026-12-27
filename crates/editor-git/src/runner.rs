@@ -617,7 +617,17 @@ pub fn execute_with_editor(
     cancelled: &AtomicBool,
     editor: Option<&crate::CommitEditor>,
 ) -> Result<Execution, Failure> {
-    execute_inner(request, expected, cancelled, editor, false)
+    execute_interactive(request, expected, cancelled, editor, None)
+}
+
+pub fn execute_interactive(
+    request: Invocation,
+    expected: Option<&str>,
+    cancelled: &AtomicBool,
+    editor: Option<&crate::CommitEditor>,
+    askpass: Option<(&crate::Askpass, &std::path::Path)>,
+) -> Result<Execution, Failure> {
+    execute_inner(request, expected, cancelled, editor, askpass, false)
 }
 
 /// Nested gitlink probes must never fetch missing objects from a promisor.
@@ -625,7 +635,7 @@ pub(crate) fn execute_local(
     request: Invocation,
     cancelled: &AtomicBool,
 ) -> Result<Execution, Failure> {
-    execute_inner(request, None, cancelled, None, true)
+    execute_inner(request, None, cancelled, None, None, true)
 }
 
 fn execute_inner(
@@ -633,6 +643,7 @@ fn execute_inner(
     expected: Option<&str>,
     cancelled: &AtomicBool,
     editor: Option<&crate::CommitEditor>,
+    askpass: Option<(&crate::Askpass, &std::path::Path)>,
     local_read: bool,
 ) -> Result<Execution, Failure> {
     let args = &request.args;
@@ -1016,6 +1027,9 @@ fn execute_inner(
     let mut interaction = editor
         .map(|session| crate::commit_editor::EditorProcess::prepare(&mut command, session))
         .transpose()?;
+    let mut credentials = askpass
+        .map(|(session, helper)| crate::askpass::Endpoint::open(&mut command, session, helper))
+        .transpose()?;
     let label = format!("git {name}");
     let workspace = request.root.to_string_lossy().into_owned();
     let supervisor = ProcessSupervisor::global();
@@ -1065,6 +1079,14 @@ fn execute_inner(
         if let Some(session) = interaction.as_mut() {
             session.update(cancelled.load(Ordering::Acquire), &mut deadline, timeout)?;
         }
+        if let Some(endpoint) = credentials.as_mut() {
+            endpoint
+                .poll(child.id(), cancelled.load(Ordering::Acquire), deadline)
+                .map_err(failure)?;
+            if endpoint.declined() && !write {
+                return Err(Failure::Cancelled);
+            }
+        }
         if !write && cancelled.load(Ordering::Acquire) {
             return Err(Failure::Cancelled);
         }
@@ -1106,6 +1128,17 @@ fn execute_inner(
                     stdout: collect(stdout)?,
                     stderr: collect(stderr)?,
                 };
+                if let Some(endpoint) = &credentials {
+                    if endpoint.declined() && result.exit_code != 0 {
+                        return Err(Failure::Cancelled);
+                    }
+                    let hidden = endpoint.redact(&mut result.stdout);
+                    endpoint.redact(&mut result.stderr);
+                    if hidden && name == "status" && result.exit_code == 0 {
+                        // Withheld output cannot establish a clean worktree.
+                        return Err(Failure::Unavailable);
+                    }
+                }
                 if limited.is_some() && result.exit_code == 0 && result.stdout.is_empty() {
                     // Even a clean --branch status has a header.
                     return Err(Failure::Unavailable);

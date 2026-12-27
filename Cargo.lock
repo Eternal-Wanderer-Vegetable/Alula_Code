@@ -140,6 +140,7 @@ name = "editor-git"
 version = "0.1.0"
 dependencies = [
  "editor-process",
+ "getrandom",
  "serde",
  "sha2",
  "tempfile",

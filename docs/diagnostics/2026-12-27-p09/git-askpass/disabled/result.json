@@ -1,0 +1,126 @@
+{
+  "issue": 688,
+  "window": "disabled",
+  "useIntegratedAskPass": "false",
+  "reports": [
+    "disabled env 16584 0 disabled"
+  ],
+  "log_files_checked": 4,
+  "matched": false,
+  "saved_doc": {
+    "sha256": "93EE88218FCE0E6A56AE1D17B0A1471E5111195EC3FBA16379E7B47D9532F158",
+    "bom": true,
+    "crlf": 18,
+    "expected_text_matches": true,
+    "status": [
+      "?? new.txt"
+    ]
+  },
+  "observations": [
+    {
+      "issue": 688,
+      "phase": "off",
+      "utc": "2026-12-27T05:28:42.7534464Z",
+      "root_pid": 26276,
+      "report_rows": 1,
+      "n_processes": 1,
+      "total_private": 347684864,
+      "threads": 60,
+      "handles": 707,
+      "command_lines_checked": 1,
+      "command_lines_unverified_or_matched": 0,
+      "listeners": 0,
+      "established": 0,
+      "loopback_active": false,
+      "processes": [
+        {
+          "pid": 26276,
+          "role": "app",
+          "name": "alula_app.exe",
+          "alive": true,
+          "state": "running",
+          "command_line_checked": true,
+          "command_line_clean": true,
+          "parent_pid": null,
+          "started_utc": "2026-12-27T05:28:35.2504964Z",
+          "private_bytes": 347684864,
+          "threads": 60,
+          "handles": 707,
+          "loopback_active": false,
+          "other_tcp": 0,
+          "established": 0,
+          "listeners": 0
+        },
+        {
+          "pid": 16584,
+          "role": "runner",
+          "name": "git-runner-688.exe",
+          "alive": false,
+          "state": "exited",
+          "loopback_active": false,
+          "other_tcp": 0,
+          "established": 0,
+          "listeners": 0
+        }
+      ],
+      "profile": {
+        "files": 6,
+        "skipped": 0,
+        "unreadable": 0,
+        "reply_files": 0,
+        "token_files": 0,
+        "matched_files": 0
+      },
+      "elapsed_ms": 282.0
+    },
+    {
+      "issue": 688,
+      "phase": "closed",
+      "utc": "2026-12-27T05:28:51.8589876Z",
+      "root_pid": 26276,
+      "report_rows": 1,
+      "n_processes": 0,
+      "total_private": 0,
+      "threads": 0,
+      "handles": 0,
+      "command_lines_checked": 0,
+      "command_lines_unverified_or_matched": 0,
+      "listeners": 0,
+      "established": 0,
+      "loopback_active": false,
+      "processes": [
+        {
+          "pid": 26276,
+          "role": "app",
+          "name": "alula_app.exe",
+          "alive": false,
+          "state": "exited",
+          "loopback_active": false,
+          "other_tcp": 0,
+          "established": 0,
+          "listeners": 0
+        },
+        {
+          "pid": 16584,
+          "role": "runner",
+          "name": "git-runner-688.exe",
+          "alive": false,
+          "state": "exited",
+          "loopback_active": false,
+          "other_tcp": 0,
+          "established": 0,
+          "listeners": 0
+        }
+      ],
+      "profile": {
+        "files": 6,
+        "skipped": 0,
+        "unreadable": 0,
+        "reply_files": 0,
+        "token_files": 0,
+        "matched_files": 0
+      },
+      "elapsed_ms": 1.0
+    }
+  ]
+}

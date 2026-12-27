@@ -1,13 +1,18 @@
 //! On-demand discovery of the system Git executable, independent of the editor UI.
+mod askpass;
 mod commit_editor;
 mod diagnostic;
 mod discard;
 mod runner;
 mod scan;
 mod write_guard;
+pub use askpass::{run_helper, Askpass, Prompt};
 pub use commit_editor::CommitEditor;
 pub use diagnostic::{diagnose, stdout_preview, Diagnostic};
-pub use runner::{execute, execute_checked, execute_with_editor, Execution, Failure, Invocation};
+pub use runner::{
+    execute, execute_checked, execute_interactive, execute_with_editor, Execution, Failure,
+    Invocation,
+};
 pub use scan::{scan, ScanFolder, ScanOptions, ScanResult};
 
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};

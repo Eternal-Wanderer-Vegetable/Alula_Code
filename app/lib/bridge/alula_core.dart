@@ -17,7 +17,7 @@ export 'alula_merge.dart'
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
-import 'dart:io' show Platform, ProcessException;
+import 'dart:io' show File, Platform, ProcessException;
 import 'dart:isolate';
 import 'dart:typed_data';
 
@@ -34,10 +34,11 @@ part 'alula_html.dart';
 part 'alula_php_lint.dart';
 part 'alula_emmet.dart';
 part 'alula_git.dart';
+part 'alula_git_askpass.dart';
 
 /// ABI/协议版本，与 crates/editor-core/src/ffi.rs 的 ALULA_ABI_VERSION 对应，
 /// 加载时校验，防止 Rust 与 Dart 协议错位。
-const int expectedAbiVersion = 124;
+const int expectedAbiVersion = 125;
 
 enum WorkspaceLspFamily { standard, html, stylesheet, json, markdown, php }
 
