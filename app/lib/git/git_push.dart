@@ -1,5 +1,7 @@
 part of 'git_cli.dart';
 
+enum GitForcePushMode { force, lease, leaseIfIncludes }
+
 extension GitPushTargets on GitRemoteCatalog {
   bool supportsPush(GitRemote remote) => _pushTargets[remote] != null;
   bool matchesNewPushTarget(GitRemote remote, String url) =>
@@ -19,7 +21,9 @@ class GitPushPlan {
       this.branch,
       this.tags,
       this.followTags,
-      this._publishing);
+      this._publishing,
+      this.forceMode,
+      this.lease);
 
   final GitRemoteCatalog _catalog;
   final String _stamp;
@@ -28,6 +32,8 @@ class GitPushPlan {
   final GitRemote remote;
   final String? branch;
   final bool tags, followTags;
+  final GitForcePushMode? forceMode;
+  final String? lease;
 }
 
 extension GitPush on GitCli {
@@ -87,8 +93,65 @@ extension GitPush on GitCli {
   Future<GitPushPlan> planPublish(GitRemoteCatalog catalog, GitRemote remote) =>
       _planTransfer(catalog, remote: remote, publishing: true);
 
+  Future<GitPushPlan> planForcePush(GitRemoteCatalog catalog,
+      {required bool allowForcePush,
+      bool useForcePushWithLease = true,
+      bool useForcePushIfIncludes = true,
+      GitRemote? remote,
+      String? branch,
+      bool followTags = false}) async {
+    if (!allowForcePush) {
+      throw GitError('未允许强制推送，请先检查 git.allowForcePush 设置。');
+    }
+    var mode = GitForcePushMode.force;
+    if (useForcePushWithLease) {
+      mode = GitForcePushMode.lease;
+      if (useForcePushIfIncludes) {
+        final installation =
+            await (resolveInstallation?.call() ?? _discovery.resolve());
+        if (_supportsForceIfIncludes(installation.version)) {
+          mode = GitForcePushMode.leaseIfIncludes;
+        }
+      }
+    }
+    return _planTransfer(catalog,
+        remote: remote,
+        branch: branch,
+        followTags: followTags,
+        publishing: false,
+        forceMode: mode);
+  }
+
+  bool _supportsForceIfIncludes(String? version) {
+    final match = RegExp(r'^(\d+)\.(\d+)\b').firstMatch(version ?? '');
+    final major = int.tryParse(match?[1] ?? '');
+    final minor = int.tryParse(match?[2] ?? '');
+    if (major == null || minor == null) {
+      throw GitError('无法确认 Git 版本，未执行强制推送。');
+    }
+    return major > 2 || major == 2 && minor >= 30;
+  }
+
+  // Snapshot the tracking object before the confirmation dialog. An absent
+  // ref means that only creation of a missing remote branch is allowed.
+  Future<String> _forceLease(GitRemote remote, String target) async {
+    final result = await _git([
+      'rev-parse',
+      '--verify',
+      '--quiet',
+      'refs/remotes/${remote.name}/$target',
+    ], allowedExitCode: 1);
+    if (result.exitCode == 1) return '';
+    final oid = (result.stdout as String).trim();
+    if (!GitGraphHistory._oid.hasMatch(oid)) {
+      throw GitError('无法读取远端跟踪引用，请先获取再重试。');
+    }
+    return oid;
+  }
+
   Future<GitPushPlan> _planTransfer(GitRemoteCatalog catalog,
       {required bool publishing,
+      GitForcePushMode? forceMode,
       GitRemote? remote,
       String? branch,
       bool tags = false,
@@ -125,8 +188,9 @@ extension GitPush on GitCli {
       } else {
         if (upstream == null) {
           throw GitError('当前分支没有可用的上游分支，请指定推送目标。',
-              diagnostic:
-                  state.tracking.upstream == null ? 'noPushUpstream' : null);
+              diagnostic: forceMode == null && state.tracking.upstream == null
+                  ? 'noPushUpstream'
+                  : null);
         }
         remote = upstream.remote;
         if (!tags) branch = upstream.branch;
@@ -144,15 +208,42 @@ extension GitPush on GitCli {
     }
     final tagStamp = tags || followTags ? await _pushTagStamp() : '';
     if (tags && tagStamp.isEmpty) throw GitError('没有可推送的本地标签。');
-    final stamp = _pullStamp(catalog, head, state.branch);
-    return GitPushPlan._(catalog, '$stamp$tagStamp', implicit, head,
-        state.branch, remote, branch, tags, followTags, publishing);
+    var stamp = _pullStamp(catalog, head, state.branch);
+    String? lease;
+    if (forceMode != null) {
+      if (forceMode != GitForcePushMode.force) {
+        lease = await _forceLease(remote, branch!);
+      }
+      final policy = switch (forceMode) {
+        GitForcePushMode.force => 'force',
+        GitForcePushMode.lease => 'lease:$lease',
+        GitForcePushMode.leaseIfIncludes => 'includes:$lease',
+      };
+      stamp += '\n$policy ${remote.name} refs/heads/$branch';
+    }
+    return GitPushPlan._(
+        catalog,
+        '$stamp$tagStamp',
+        implicit,
+        head,
+        state.branch,
+        remote,
+        branch,
+        tags,
+        followTags,
+        publishing,
+        forceMode,
+        lease);
   }
 
   /// Returns false only after a successful branch push when the corresponding
   /// tracking ref could not be verified. Never repeat a write on that basis.
   Future<bool> push(GitPushPlan plan, {required bool Function() current}) =>
       _pushTransfer(plan, publishing: false, current: current);
+
+  Future<bool> forcePush(GitPushPlan plan,
+          {required bool Function() current}) =>
+      _pushTransfer(plan, publishing: false, force: true, current: current);
 
   Future<void> publish(GitPushPlan plan,
       {required bool Function() current}) async {
@@ -180,8 +271,12 @@ extension GitPush on GitCli {
   }
 
   Future<bool> _pushTransfer(GitPushPlan plan,
-      {required bool publishing, required bool Function() current}) async {
-    if (publishing != plan._publishing) throw GitError('操作已变化，请重新选择推送目标。');
+      {required bool publishing,
+      bool force = false,
+      required bool Function() current}) async {
+    if (publishing != plan._publishing || force != (plan.forceMode != null)) {
+      throw GitError('操作已变化，请重新选择推送目标。');
+    }
     if (plan._catalog._root != root || !current()) {
       throw GitError('仓库已变化，请重新选择推送目标。');
     }
@@ -190,6 +285,12 @@ extension GitPush on GitCli {
         'push',
         '--porcelain',
         '--no-recurse-submodules',
+        if (plan.forceMode == GitForcePushMode.force)
+          '--force'
+        else if (plan.forceMode != null)
+          '--force-with-lease',
+        if (plan.forceMode == GitForcePushMode.leaseIfIncludes)
+          '--force-if-includes',
         if (publishing) '--set-upstream',
         if (plan.tags) '--tags',
         if (plan.followTags) '--follow-tags',

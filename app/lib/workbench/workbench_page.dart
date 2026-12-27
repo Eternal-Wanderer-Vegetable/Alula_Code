@@ -345,6 +345,7 @@ part 'workbench_git_merge_editor.dart';
 part 'workbench_git_autofetch.dart';
 part 'workbench_git_pull.dart';
 part 'workbench_git_push.dart';
+part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
@@ -3094,6 +3095,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ...GitRemoteCommands.fetchEntries,
       ...GitRemoteCommands.pullEntries,
       ...GitRemoteCommands.pushEntries,
+      ...GitRemoteCommands.forceEntries,
+      ('git.pushWithTagsForce', '强制推送并包含带注释的标签'),
       ('git.publish', '发布分支…'),
       ('git.pushTags', '推送标签'),
       ('git.pushWithTags', '推送并包含带注释的标签'),
@@ -3104,7 +3107,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       reg(command, 'Git', title, () => _manageGitRemote(command),
           runWithArguments: (root) => _manageGitRemote(command, root),
           showInPalette: command != 'git.fetchRef' && command != 'git.pullRef' && command != 'git.pushRef',
-          when: 'gitRepositoryAvailable');
+          when: command.endsWith('Force')
+              ? 'gitRepositoryAvailable && gitAllowForcePush' : 'gitRepositoryAvailable');
     }
     reg('git.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
         when: 'gitRepositoryAvailable');
@@ -7241,6 +7245,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'editorDirty': active?.isDirty ?? false,
       'gitCommitEditorActive': _gitEditors.containsKey(active?.id),
       'gitAllowNoVerify': _allowNoVerify,
+      'gitAllowForcePush': _allowGitForcePush,
       'editorTextFocus': active != null && _isEditorRegion(_focusedRegion),
       'editorHasSignatureHelpProvider': _signatureProvider(active)?.supported == true,
       'tsSupportsSourceDefinition': _typescript.supportsSourceDefinition(active),
@@ -47363,6 +47368,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _updateGitSettings({WorkspaceConfiguration? previous}) {
     if (_core == null || _gitDiscovery == null) return;
+    // A change to this window setting alone does not trigger a status read.
+    _commands.context.setValue('gitAllowForcePush', _allowGitForcePush);
     if (!_configureGit()) {
       _syncGitAutoFetch();
       _gitTerminals.cancelWhere((root) => _terminalGitSettings(root) == null);
@@ -55476,7 +55483,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final revision = _gitViewRevision;
     if (!_gitSelection.open.contains(root)) return;
     final command = await showDialog<String>(context: context,
-        builder: (_) => GitRemoteCommands(repository: _gitOutput.label(root), pullPush: pullPush));
+        builder: (_) => GitRemoteCommands(repository: _gitOutput.label(root),
+            pullPush: pullPush, allowForcePush: _allowGitForcePush));
     if (command == null || !_gitViewCurrent(revision) || !_gitSelection.open.contains(root)) return;
     await _commands.execute(command, arguments: root);
   }
@@ -55485,6 +55493,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<void> _manageGitRemote(String command, [Object? repository]) async {
     if (_managingGitRemote || _gitSelection.open.isEmpty || _closingWorkbenchWindow) return;
+    if (command.endsWith('Force') && !_allowGitForcePush) {
+      _gitViewFailure('请先在设置中启用 git.allowForcePush。');
+      return;
+    }
     final workspace = _quickOpenWorkspaceGeneration;
     final revision = _gitViewRevision;
     String? ref;
@@ -55493,7 +55505,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (command == 'git.publish' && repository is (String, String, String?)) {
       expected = (repository.$2, repository.$3);
       repository = repository.$1;
-    } else if (command == 'git.pushTo') {
+    } else if (command == 'git.pushTo' || command == 'git.pushToForce') {
       if (repository is (String, String, String)) {
         pushRemote = repository.$2;
         ref = repository.$3;

@@ -1107,7 +1107,9 @@ fn execute_inner(
         } else {
             push::Step::Send
         };
-        push.check(&request, cancelled, step)?;
+        if let Some(rejected) = push.check(&request, cancelled, step)? {
+            return Ok(rejected);
+        }
     }
     let stamp = if let Some(action) = action {
         Some(action.receipt(&request, cancelled)?)

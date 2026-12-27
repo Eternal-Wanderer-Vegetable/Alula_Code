@@ -6,8 +6,11 @@ import 'git_cli.dart';
 /// Shared by the SCM title and the context menu of a specific repository.
 class GitRemoteCommands extends StatelessWidget {
   const GitRemoteCommands(
-      {super.key, required this.repository, this.pullPush = false});
-  final bool pullPush;
+      {super.key,
+      required this.repository,
+      this.pullPush = false,
+      this.allowForcePush = false});
+  final bool pullPush, allowForcePush;
   static const pullEntries = [
     ('git.pull', '拉取'),
     ('git.pullRebase', '拉取（变基）'),
@@ -16,6 +19,10 @@ class GitRemoteCommands extends StatelessWidget {
   static const pushEntries = [
     ('git.push', '推送'),
     ('git.pushTo', '推送到…'),
+  ];
+  static const forceEntries = [
+    ('git.pushForce', '强制推送'),
+    ('git.pushToForce', '强制推送到…'),
   ];
   static const fetchEntries = [
     ('git.fetch', '获取'),
@@ -36,7 +43,14 @@ class GitRemoteCommands extends StatelessWidget {
             maxLines: 2, overflow: TextOverflow.ellipsis),
         children: [
           for (final (command, title) in pullPush
-              ? [...pullEntries, ...pushEntries, ...fetchEntries]
+              ? [
+                  ...pullEntries,
+                  for (var i = 0; i < pushEntries.length; i++) ...[
+                    pushEntries[i],
+                    if (allowForcePush) forceEntries[i],
+                  ],
+                  ...fetchEntries
+                ]
               : entries)
             SimpleDialogOption(
               key: ValueKey(command),
