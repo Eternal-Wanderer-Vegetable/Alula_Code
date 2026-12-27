@@ -84,6 +84,11 @@ class GitActions {
           _ => null,
         };
 
+  bool get canPublish =>
+      !busy && !detached && status.head != null &&
+      status.tracking.upstream == null && !status.conflicts &&
+      status.tracking.operation == null && !status.tracking.rebasePending;
+
   bool get canCommit =>
       primary == GitAction.commit && canAcceptInput;
 
@@ -152,7 +157,10 @@ class GitActions {
   String get hint {
     if (busy) return progress;
     if (status.tracking.rebasePending) return '变基状态不完整，请核对仓库后刷新';
-    if (primary == GitAction.publish) return '发布分支“${status.branch}”（暂不可用）';
+    if (primary == GitAction.publish) {
+      if (status.head == null) return '请先提交更改再发布分支';
+      return canPublish ? '发布分支“${status.branch}”' : '请先完成当前 Git 操作再发布';
+    }
     if (primary == GitAction.sync) return '$syncHint（暂不可用）';
     if (postCommit != null) return '$postCommit（暂不可用）';
     if (continuing) {
@@ -194,7 +202,7 @@ enum GitAmend {
 class GitActionButton extends StatelessWidget {
   const GitActionButton(
       {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll,
-      required this.noVerify, required this.amend, required this.undoCommit});
+      required this.noVerify, required this.amend, required this.undoCommit, this.publish});
 
   final GitActions actions;
   final void Function({bool signOff}) commit;
@@ -203,6 +211,7 @@ class GitActionButton extends StatelessWidget {
   final ValueChanged<GitNoVerifyCommit> noVerify;
   final ValueChanged<GitAmend> amend;
   final VoidCallback undoCommit;
+  final VoidCallback? publish;
 
   @override
   Widget build(BuildContext context) {
@@ -220,8 +229,9 @@ class GitActionButton extends StatelessWidget {
               message: actions.hint,
               child: FilledButton.icon(
                 key: ValueKey('${action.name}-button'),
-                onPressed:
-                    enabled && actions.postCommit == null ? commit : null,
+                onPressed: action == GitAction.publish && actions.canPublish
+                    ? publish
+                    : enabled && actions.postCommit == null ? commit : null,
                 icon: Icon(
                     actions.busy
                         ? Icons.hourglass_top
@@ -298,17 +308,24 @@ class GitStatusItems extends StatelessWidget {
       {super.key,
       required this.actions,
       this.checkout,
+      this.onPublish,
+      this.publishers = const [],
       required this.branchFocus,
       required this.syncFocus});
   final GitActions actions;
   final VoidCallback? checkout;
+  final VoidCallback? onPublish;
+  final List<String> publishers;
   final FocusNode branchFocus;
   final FocusNode syncFocus;
 
   @override
   Widget build(BuildContext context) {
     final a = actions;
-    final showSync = a.setting('git.enableStatusBarSync') != false;
+    final t = a.status.tracking;
+    final named = !a.detached && a.status.head != null;
+    final showSync = a.setting('git.enableStatusBarSync') != false &&
+        (t.hasRemotes ? named : publishers.isNotEmpty);
     if (!showSync && syncFocus.hasPrimaryFocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted && branchFocus.context?.mounted == true) {
@@ -316,20 +333,15 @@ class GitStatusItems extends StatelessWidget {
         }
       });
     }
-    final t = a.status.tracking;
     final branch = a.branchLabel;
-    final named = !a.detached && a.status.head != null;
-    final publish = !t.hasRemotes || named && t.upstream == null;
+    final publish = t.upstream == null;
+    final action = a.canPublish ? onPublish : null;
     final counts = named && t.upstream != null && a.diverged
         ? '${t.behind}↓ ${t.ahead}↑'
         : '';
-    final sync = !t.hasRemotes
-        ? '发布到 GitHub'
-        : !named
-            ? '没有可同步的分支'
-            : publish
-                ? '发布分支'
-                : a.syncHint;
+    final sync = !publish ? a.syncHint : t.hasRemotes ? '发布分支'
+        : publishers.length == 1 ? '发布到 ${publishers.single}' : '发布到…';
+    final hint = a.busy ? a.progress : action == null ? '$sync（暂不可用）' : sync;
     return Row(children: [
       Expanded(
           flex: 3,
@@ -347,14 +359,14 @@ class GitStatusItems extends StatelessWidget {
             child: _GitItem(
                 node: syncFocus,
                 id: 'git-status-sync',
+                action: action,
                 icon: a.busy
                     ? Icons.hourglass_top
                     : publish
                         ? Icons.cloud_upload_outlined
                         : Icons.sync,
                 text: counts,
-                hint:
-                    '${a.status.root} · ${a.busy ? a.progress : "$sync（暂不可用）"}')),
+                hint: '${a.status.root} · $hint')),
     ]);
   }
 }

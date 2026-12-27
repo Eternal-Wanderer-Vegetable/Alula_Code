@@ -79,6 +79,37 @@ extension _GitPushWorkbench on _WorkbenchPageState {
     return branch;
   }
 
+  Future<(GitRemoteCatalog, GitRemote)?> _pickGitPushRemote(
+      GitCli git,
+      String label,
+      String branch,
+      GitRemoteCatalog catalog,
+      bool Function() current,
+      bool Function() reserve,
+      {bool publish = false}) async {
+    final selected = await showDialog<List<GitRemote>>(
+        context: context,
+        builder: (_) => GitRemotePicker(
+            repository: '$label · $branch',
+            catalog: catalog,
+            push: true,
+            publish: publish));
+    if (selected == null || !current()) return null;
+    if (selected.isNotEmpty) return (catalog, selected.single);
+    final input = await _inputGitRemote(label, catalog, current);
+    if (input == null || !reserve()) return null;
+    await git.addRemote(catalog, input.name, input.url, current: current);
+    if (!current()) return null;
+    catalog = await git.remotes();
+    final added = catalog.entries
+        .where((r) => r.name == sanitizeRemoteName(input.name))
+        .singleOrNull;
+    if (added == null || !catalog.matchesNewPushTarget(added, input.url)) {
+      throw GitError('新增的远端地址已变化，请重新选择推送目标。');
+    }
+    return (catalog, added);
+  }
+
   Future<String?> _runGitPush(
       String command,
       GitCli git,
@@ -118,30 +149,10 @@ extension _GitPushWorkbench on _WorkbenchPageState {
           ref == null ? before.branch : _pushRefBranch(ref, before.branch);
       final GitRemote remote;
       if (pushRemote == null) {
-        final selected = await showDialog<List<GitRemote>>(
-            context: context,
-            builder: (_) => GitRemotePicker(
-                repository: '$label · ${before.branch}',
-                catalog: catalog,
-                push: true));
-        if (selected == null || !current()) return null;
-        if (selected.isEmpty) {
-          final input = await _inputGitRemote(label, catalog, current);
-          if (input == null || !reserve()) return null;
-          await git.addRemote(catalog, input.name, input.url, current: current);
-          if (!current()) return null;
-          catalog = await git.remotes();
-          final added = catalog.entries
-              .where((r) => r.name == sanitizeRemoteName(input.name))
-              .singleOrNull;
-          if (added == null ||
-              !catalog.matchesNewPushTarget(added, input.url)) {
-            throw GitError('新增的远端地址已变化，请重新选择推送目标。');
-          }
-          remote = added;
-        } else {
-          remote = selected.single;
-        }
+        final selected = await _pickGitPushRemote(
+            git, label, before.branch, catalog, current, reserve);
+        if (selected == null) return null;
+        (catalog, remote) = selected;
       } else {
         final match =
             catalog.entries.where((r) => r.name == pushRemote).singleOrNull;
@@ -154,9 +165,18 @@ extension _GitPushWorkbench on _WorkbenchPageState {
         throw GitError('推送前当前分支或提交已变化，请重新选择。');
       }
     } else {
-      plan = await git.planPush(catalog,
-          tags: command == 'git.pushTags',
-          followTags: command == 'git.pushWithTags');
+      try {
+        plan = await git.planPush(catalog,
+            tags: command == 'git.pushTags',
+            followTags: command == 'git.pushWithTags');
+      } on GitError catch (error) {
+        if (command != 'git.push' || error.diagnostic != 'noPushUpstream') {
+          rethrow;
+        }
+        final state = await git.readStatus(hideUntracked: true);
+        if (current()) _offerGitPublish(git.root, label, state, error.message);
+        return null;
+      }
     }
     if (!reserve()) return null;
     final verified = await git.push(plan, current: current);

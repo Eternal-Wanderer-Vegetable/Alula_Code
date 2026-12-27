@@ -39,6 +39,7 @@ pub(super) fn preference_output(mut out: Execution) -> Result<Execution, Failure
 pub(super) struct Push<'a> {
     pub action: Action<'a>,
     pub catalog: &'a str,
+    pub publish: bool,
     head: &'a str,
     current: &'a str,
     remote: &'a str,
@@ -46,6 +47,13 @@ pub(super) struct Push<'a> {
     default: bool,
     follow: bool,
     tags: BTreeMap<&'a str, &'a str>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Step {
+    Send,
+    SetUpstream,
+    Verify,
 }
 
 fn target(reference: &str) -> Option<&str> {
@@ -79,13 +87,14 @@ impl<'a> Push<'a> {
         }
         let all = rest.first().is_some_and(|flag| flag == "--tags");
         let follow = rest.first().is_some_and(|flag| flag == "--follow-tags");
-        if all || follow {
+        let publish = rest.first().is_some_and(|flag| flag == "--set-upstream");
+        if all || follow || publish {
             rest = &rest[1..];
         }
         let default = rest
             .first()
             .is_some_and(|flag| flag == "--alula-default-push");
-        if default {
+        if default && !publish {
             rest = &rest[1..];
         }
         let [end, remote, url, specs @ ..] = rest else {
@@ -98,7 +107,7 @@ impl<'a> Push<'a> {
             [] if all => (None, Fetch::First),
             [spec] if !all && current != "HEAD" => {
                 let (source, dest) = spec.split_once(':')?;
-                if source != current {
+                if source != current || publish && dest != current {
                     return None;
                 }
                 (Some(dest), Fetch::Branch(target(dest)?))
@@ -128,6 +137,7 @@ impl<'a> Push<'a> {
         Some(Self {
             action: Action::Fetch(remote, url, scope),
             catalog,
+            publish,
             head,
             current,
             remote,
@@ -149,11 +159,18 @@ impl<'a> Push<'a> {
         let mut merge = None;
         let mut policy = "simple";
         let mut mapped = false;
+        let mut tracking = None;
         for entry in options.split_terminator('\0') {
             let (key, value) = entry.split_once('\n').ok_or(Failure::WriteChanged)?;
             match key.strip_prefix(&prefix) {
                 Some("receivepack") => return Err(Failure::WriteChanged),
                 Some("push") => mapped = true,
+                Some("fetch") if self.publish => {
+                    let mapping = value.strip_prefix('+').unwrap_or(value);
+                    if tracking.replace(mapping).is_some() {
+                        return Err(Failure::WriteChanged);
+                    }
+                }
                 _ => (),
             }
             match key.strip_prefix(&owner) {
@@ -168,6 +185,19 @@ impl<'a> Push<'a> {
             if key == "push.default" {
                 policy = value;
             }
+        }
+        // An upstream whose destination no longer exists is still configured.
+        // Require a single fetch mapping that Git can reverse unambiguously.
+        if self.publish
+            && (upstream.is_some()
+                || merge.is_some()
+                || !tracking.is_some_and(|mapping| {
+                    mapping == format!("refs/heads/*:refs/remotes/{}/*", self.remote)
+                        || mapping
+                            == format!("{}:refs/remotes/{}/{branch}", self.current, self.remote)
+                }))
+        {
+            result.diagnostic = Some(Diagnostic::UnsupportedPushTarget);
         }
         // push/pushRef explicitly name the configured upstream. Only the
         // upstream application's bare --tags/--follow-tags select a push remote.
@@ -189,9 +219,14 @@ impl<'a> Push<'a> {
         Ok(())
     }
 
-    pub fn check(&self, req: &Invocation, cancelled: &AtomicBool) -> Result<(), Failure> {
+    pub fn check(
+        &self,
+        req: &Invocation,
+        cancelled: &AtomicBool,
+        step: Step,
+    ) -> Result<(), Failure> {
         let default = self.default && !self.follow && self.destination.is_some();
-        if default || self.follow || self.destination.is_none() {
+        if default || self.follow || self.destination.is_none() || self.publish {
             let out = execute(
                 Invocation {
                     executable: req.executable.clone(),
@@ -213,18 +248,28 @@ impl<'a> Push<'a> {
                 )
             });
             let mut tracked = false;
+            let mut source_matches = false;
+            let mut published = false;
             let mut tags = 0;
             for line in refs.lines() {
                 let fields = line.split('\0').collect::<Vec<_>>();
-                let [name, id, _, _, _, tracking, symbolic] = fields.as_slice() else {
+                let [name, id, kind, _, _, tracking, symbolic] = fields.as_slice() else {
                     return Err(Failure::WriteChanged);
                 };
-                if *name == self.current
-                    && *id == self.head
-                    && upstream.as_deref() == Some(*tracking)
-                    && symbolic.is_empty()
-                {
-                    tracked = true;
+                if *name == self.current && *id == self.head && symbolic.is_empty() {
+                    tracked = upstream.as_deref() == Some(*tracking);
+                    source_matches = *kind == "commit"
+                        && if step == Step::Verify {
+                            tracked
+                        } else {
+                            tracking.is_empty()
+                        };
+                }
+                if self.publish && upstream.as_deref() == Some(*name) {
+                    if !symbolic.is_empty() || *kind != "commit" {
+                        return Err(Failure::WriteChanged);
+                    }
+                    published = *id == self.head;
                 }
                 if name.starts_with("refs/tags/") && (self.follow || self.destination.is_none()) {
                     if !symbolic.is_empty() || self.tags.get(name) != Some(id) {
@@ -236,12 +281,32 @@ impl<'a> Push<'a> {
             if default && !tracked || tags != self.tags.len() {
                 return Err(Failure::WriteChanged);
             }
+            if self.publish && (!source_matches || step != Step::Send && !published) {
+                return Err(Failure::WriteChanged);
+            }
         }
         if merge_stamp(req, "HEAD", cancelled)?
             != format!("{}\n{}\n{}", self.head, self.current, self.head)
         {
             return Err(Failure::WriteChanged);
         }
+        Ok(())
+    }
+
+    // Git push -u requires a mutable local ref. Send only the approved OID
+    // instead and let Git set its upstream after the tracking ref is verified.
+    pub fn set_upstream(&self, command: &mut Command) -> Result<(), Failure> {
+        if !self.publish {
+            return Err(Failure::Invalid);
+        }
+        let branch = target(self.current).ok_or(Failure::Invalid)?;
+        command
+            .args(["-c", "branch.autoSetupRebase=never", "branch"])
+            .arg(format!(
+                "--set-upstream-to=refs/remotes/{}/{branch}",
+                self.remote
+            ))
+            .args(["--", branch]);
         Ok(())
     }
 

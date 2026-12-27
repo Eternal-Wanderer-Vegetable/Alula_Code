@@ -176,7 +176,7 @@ void main() {
             commands.context['scmActiveRepositoryBranchName'] == 'main' &&
             commands.context['git.statusPending'] != true &&
             commands.isEnabled('git.addRemote') &&
-            visible('git-status-sync'),
+            visible('git-status-branch'),
         'SCM readiness');
   }
 
@@ -198,6 +198,7 @@ void main() {
     GitActions actions() =>
         tester.widget<GitStatusItems>(find.byType(GitStatusItems)).actions;
     expect(actions().status.tracking.hasRemotes, isFalse);
+    expect(visible('git-status-sync'), isFalse);
     final add = commands.execute('git.addRemote');
     await enterUrl('  $first  ');
     await type('git-remote-name', 'origin');

@@ -32,6 +32,7 @@ class GitGraphPane extends StatefulWidget {
       this.onFetchAll,
       this.onPull,
       this.onPush,
+      this.onPublish,
       this.onViewCommit,
       this.onCreateBranch,
       this.onCheckout,
@@ -56,6 +57,7 @@ class GitGraphPane extends StatefulWidget {
   final VoidCallback? onFetchAll;
   final VoidCallback? onPull;
   final VoidCallback? onPush;
+  final VoidCallback? onPublish;
   final String? head;
   final String branch;
   final Map<String, int?> colors;
@@ -193,6 +195,11 @@ class GitGraphPaneState extends State<GitGraphPane> {
       (_filter.isEmpty ||
           _all ||
           _filter.contains(_layout?.branch ?? 'refs/heads/${widget.branch}'));
+
+  bool get _canPublish =>
+      widget.tracking?.operation == null &&
+      widget.tracking?.rebasePending != true &&
+      widget.isWriting?.call() != true;
 
   bool get _canPull =>
       _canReveal &&
@@ -1013,6 +1020,24 @@ class GitGraphPaneState extends State<GitGraphPane> {
                                               child: ProductIcon('arrow-down',
                                                   size: 16,
                                                   color: _canPull
+                                                      ? theme.foreground
+                                                      : theme['disabledForeground'])))),
+                                if (open &&
+                                    widget.onPublish != null &&
+                                    widget.head != null &&
+                                    widget.branch != 'HEAD' &&
+                                    widget.tracking?.upstream == null &&
+                                    size.maxWidth >= 280)
+                                  Tooltip(
+                                      message: '发布分支…',
+                                      child: InkWell(
+                                          key: const ValueKey('git-graph-publish'),
+                                          onTap: _canPublish ? widget.onPublish : null,
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: Icon(Icons.cloud_upload_outlined,
+                                                  size: 16,
+                                                  color: _canPublish
                                                       ? theme.foreground
                                                       : theme['disabledForeground'])))),
                                 if (open &&

@@ -64,6 +64,7 @@ String gitDiagnostic(String? code) => switch (code) {
       'hookRejected' => '远端钩子拒绝了推送。请检查远端仓库策略。',
       'pushRejected' => '推送被拒绝，请检查远端权限和引用状态。',
       'unsupportedPushTarget' => '推送配置指定了其他目标或引用范围。请显式选择推送远端和分支。',
+      'publicationIncomplete' => '远端已接受推送，但无法确认本地上游关系。请刷新并检查分支配置。',
       'dirtyWorkTree' => '本地更改阻止了拉取。请先提交或储藏更改，并移开可能被覆盖的未跟踪文件。',
       'unknownRevision' => '无法解析 Git 修订版本。',
       'pathspec' => '没有匹配的 Git 路径。',
