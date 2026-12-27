@@ -1,6 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 use crate::discard::Discard;
+use crate::write_guard::gitlink::update;
 use crate::write_guard::{file_delete::Delete, file_move, gitlink, worktree_remove};
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};
@@ -614,6 +615,24 @@ pub fn execute_with_editor(
     cancelled: &AtomicBool,
     editor: Option<&crate::CommitEditor>,
 ) -> Result<Execution, Failure> {
+    execute_inner(request, expected, cancelled, editor, false)
+}
+
+/// Nested gitlink probes must never fetch missing objects from a promisor.
+pub(crate) fn execute_local(
+    request: Invocation,
+    cancelled: &AtomicBool,
+) -> Result<Execution, Failure> {
+    execute_inner(request, None, cancelled, None, true)
+}
+
+fn execute_inner(
+    request: Invocation,
+    expected: Option<&str>,
+    cancelled: &AtomicBool,
+    editor: Option<&crate::CommitEditor>,
+    local_read: bool,
+) -> Result<Execution, Failure> {
     let args = &request.args;
     let operation = crate::write_guard::scm_args(args);
     if editor.is_some() && (expected.is_some() || !crate::write_guard::editor_commit(operation)) {
@@ -645,7 +664,10 @@ pub fn execute_with_editor(
     let moving = file_move::paths(args);
     let inspect_move = file_move::index_query(args);
     let inspect = args.as_slice() == worktree_remove::STATUS;
+    let module_path = update::path(args, expected);
     let write = match name.as_str() {
+        "submodule" if module_path.is_some() => expected.is_some(),
+        "rev-list" if local_read => false,
         "ls-files"
             if untracked.is_some()
                 || inspect_move
@@ -744,8 +766,28 @@ pub fn execute_with_editor(
             .clamp(1, if write { 120_000 } else { 30_000 }),
     );
     let mut deadline = Instant::now() + timeout;
+    let update = if let Some(path) = module_path {
+        let (probe, plan) = update::inspect(&request, path, cancelled)?;
+        if !write {
+            return Ok(probe);
+        }
+        if expected != probe.retry_stamp.as_deref() {
+            return Err(Failure::WriteChanged);
+        }
+        Some(plan.ok_or(Failure::WriteChanged)?)
+    } else {
+        None
+    };
     let link = gitlink::prepare(&request, cancelled)?;
     let mut command = Command::new(&request.executable);
+    let gitlink_diff = name == "diff"
+        && args
+            .iter()
+            .take_while(|arg| *arg != "--")
+            .any(|arg| arg == "--submodule=short");
+    if local_read || update.is_some() || gitlink_diff {
+        update::local_only(&mut command);
+    }
     if tag_write
         || link.is_some()
         || merge_add.is_some()
@@ -799,7 +841,10 @@ pub fn execute_with_editor(
                 .ok_or(Failure::WriteChanged)
         })
         .transpose()?;
-    let staging = if let Some(entry) = &link {
+    let staging = if let Some(plan) = &update {
+        plan.checkout(&mut command);
+        None
+    } else if let Some(entry) = &link {
         // Never pass a directory to add or reset. No --add: this entry must
         // already exist. The command is internal, not part of the FFI surface.
         command.args(["update-index", "--cacheinfo", &entry.cacheinfo]);
@@ -851,7 +896,7 @@ pub fn execute_with_editor(
         None
     };
     command
-        .current_dir(&request.root)
+        .current_dir(update.as_ref().map_or(&request.root, |plan| &plan.child))
         .env("GIT_TERMINAL_PROMPT", "0")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -883,7 +928,9 @@ pub fn execute_with_editor(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some(entry) = &link {
+    let stamp = if let Some(plan) = &update {
+        Some(plan.receipt.clone())
+    } else if let Some(entry) = &link {
         Some(entry.stamp.clone())
     } else if deleting.is_some() {
         deleting_stamp
@@ -945,7 +992,9 @@ pub fn execute_with_editor(
     if name == "worktree" && write && remove.is_none() {
         check_worktree_destination(args)?;
     }
-    if let Some(entry) = &link {
+    if let Some(plan) = &update {
+        plan.recheck(&request, cancelled)?;
+    } else if let Some(entry) = &link {
         if !entry.current(&request, cancelled)? {
             return Err(Failure::WriteChanged);
         }
@@ -1030,6 +1079,13 @@ pub fn execute_with_editor(
                 }
                 if result.exit_code != 0 && interaction.as_ref().is_some_and(|s| s.discarded) {
                     return Err(Failure::Cancelled);
+                }
+                if let Some(plan) = &update {
+                    if result.exit_code == 0 {
+                        plan.verify(&request).map_err(|_| Failure::WriteUnknown)?;
+                    }
+                    result.stdout.clear();
+                    return Ok(result);
                 }
                 if let Some(action) = &deleting {
                     if result.exit_code == 0 {

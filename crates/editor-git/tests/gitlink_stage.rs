@@ -264,3 +264,277 @@ fn reset_refuses_to_remove_a_gitlink_missing_from_parent_head() {
     assert_eq!(repo.exec(RESET, None).err(), Some(Failure::WriteChanged));
     assert_eq!(repo.index(repo.root()), before);
 }
+
+const INSPECT: &[&str] = &["--literal-pathspecs", "submodule", "status", "--", CHILD];
+const UPDATE: &[&str] = &["--literal-pathspecs", "submodule", "update", "--", CHILD];
+
+fn clean_repo() -> Repo {
+    let repo = Repo::new();
+    repo.run(&repo.child(), &["add", "--", "other"]);
+    repo.commit(&repo.child(), "clean");
+    repo
+}
+
+fn inspect(repo: &Repo, expected: &str) -> Option<String> {
+    let result = repo.exec(INSPECT, None).unwrap();
+    assert_eq!(result.exit_code, 0);
+    assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
+    assert_eq!(result.retry_stamp.is_some(), expected == "ready");
+    result.retry_stamp
+}
+
+fn set_target(repo: &Repo, id: &str) {
+    repo.run(
+        repo.root(),
+        &[
+            "update-index",
+            "--cacheinfo",
+            &format!("160000,{id},{CHILD}"),
+        ],
+    );
+}
+
+#[test]
+fn update_detaches_only_the_selected_child_without_running_configured_strategy() {
+    let repo = clean_repo();
+    let target = repo.run(repo.root(), &["rev-parse", &format!(":{CHILD}")]);
+    let head = repo.head();
+    let before = fs::read(repo.root().join(".git/index")).unwrap();
+    repo.run(
+        repo.root(),
+        &[
+            "config",
+            "submodule.code.update",
+            "!echo ran > should-not-run",
+        ],
+    );
+    let stamp = inspect(&repo, "ready").unwrap();
+    assert!(stamp.starts_with(&format!("gitlink-update:{target}:{head}:")));
+    let result = repo.exec(UPDATE, Some(&stamp)).unwrap();
+    assert_eq!(
+        result.exit_code,
+        0,
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(repo.head(), target);
+    assert_eq!(
+        repo.run(&repo.child(), &["rev-parse", "--abbrev-ref", "HEAD"]),
+        "HEAD"
+    );
+    assert_eq!(repo.run(&repo.child(), &["rev-parse", "topic"]), head);
+    assert!(!repo.child().join("other").exists());
+    assert!(!repo.child().join("should-not-run").exists());
+    assert!(!repo.root().join("should-not-run").exists());
+    assert_eq!(fs::read(repo.root().join(".git/index")).unwrap(), before);
+    assert_eq!(
+        fs::read_to_string(repo.root().join("other")).unwrap(),
+        "edited"
+    );
+    inspect(&repo, "current");
+    assert_eq!(
+        repo.exec(UPDATE, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+}
+
+#[test]
+fn update_refuses_dirty_child_changed_after_confirmation() {
+    let repo = Repo::new();
+    inspect(&repo, "dirty");
+    repo.run(&repo.child(), &["add", "--", "other"]);
+    inspect(&repo, "dirty");
+    repo.commit(&repo.child(), "clean");
+    let stamp = inspect(&repo, "ready").unwrap();
+    let before = repo.head();
+    let extra = repo.child().join("extra");
+    fs::write(&extra, "untracked").unwrap();
+    inspect(&repo, "dirty");
+    assert_eq!(
+        repo.exec(UPDATE, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+    fs::remove_file(&extra).unwrap();
+    fs::write(repo.child().join("other"), "after confirmation").unwrap();
+    assert_eq!(
+        repo.exec(UPDATE, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+    assert_eq!(repo.head(), before);
+    assert_eq!(
+        fs::read_to_string(repo.child().join("other")).unwrap(),
+        "after confirmation"
+    );
+    set_target(&repo, &before);
+    inspect(&repo, "dirty");
+}
+
+#[test]
+fn update_rechecks_parent_index_head_and_uninitialized_child() {
+    let repo = clean_repo();
+    let stamp = inspect(&repo, "ready").unwrap();
+    repo.commit(&repo.child(), "changed HEAD");
+    let new = repo.head();
+    assert_eq!(
+        repo.exec(UPDATE, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+    let stamp = inspect(&repo, "ready").unwrap();
+    repo.run(repo.root(), &["add", "--", "other"]);
+    assert_eq!(
+        repo.exec(UPDATE, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+    let stamp = inspect(&repo, "ready").unwrap();
+    let before = repo.index(repo.root());
+    fs::remove_file(repo.child().join(".git")).unwrap();
+    inspect(&repo, "uninitialized");
+    assert_eq!(
+        repo.exec(UPDATE, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+    assert_eq!(repo.index(repo.root()), before);
+    assert_eq!(
+        repo.run(
+            repo.root(),
+            &["--git-dir=.git/modules/code", "rev-parse", "HEAD"]
+        ),
+        new
+    );
+    assert!(!repo.child().join(".git").exists());
+}
+
+#[test]
+fn update_never_fetches_missing_commits_or_overwrites_ignored_files() {
+    let repo = clean_repo();
+    let target = repo.head();
+    set_target(&repo, &"1".repeat(target.len()));
+    inspect(&repo, "missing");
+    set_target(&repo, &target);
+    repo.run(&repo.child(), &["checkout", "-q", "--detach", "HEAD~1"]);
+    let old = repo.head();
+    fs::write(
+        repo.root().join(".git/modules/code/info/exclude"),
+        "other\n",
+    )
+    .unwrap();
+    fs::write(repo.child().join("other"), "ignored").unwrap();
+    let stamp = inspect(&repo, "ready").unwrap();
+    let result = repo.exec(UPDATE, Some(&stamp)).unwrap();
+    assert_ne!(result.exit_code, 0);
+    assert_eq!(repo.head(), old);
+    assert_eq!(
+        fs::read_to_string(repo.child().join("other")).unwrap(),
+        "ignored"
+    );
+}
+
+#[test]
+fn update_rejects_malformed_paths_flags_and_missing_approval() {
+    let repo = clean_repo();
+    let stamp = inspect(&repo, "ready").unwrap();
+    assert_eq!(repo.exec(UPDATE, None).err(), Some(Failure::Invalid));
+    for args in [
+        &["submodule", "update", "--", CHILD][..],
+        &[
+            "--literal-pathspecs",
+            "submodule",
+            "update",
+            "--force",
+            "--",
+            CHILD,
+        ],
+        &[
+            "--literal-pathspecs",
+            "submodule",
+            "update",
+            "--init",
+            "--",
+            CHILD,
+        ],
+        &[
+            "--literal-pathspecs",
+            "submodule",
+            "update",
+            "--",
+            CHILD,
+            "extra",
+        ],
+        &[
+            "--literal-pathspecs",
+            "submodule",
+            "update",
+            "--",
+            "../child",
+        ],
+        &[
+            "--literal-pathspecs",
+            "submodule",
+            "update",
+            "--",
+            ".git/config",
+        ],
+        &["rev-list", "--objects", "HEAD"],
+    ] {
+        assert_eq!(repo.exec(args, Some(&stamp)).err(), Some(Failure::Invalid));
+    }
+    fs::write(repo.child().join(".git"), "gitdir: ../.git\n").unwrap();
+    assert_eq!(
+        repo.exec(UPDATE, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+}
+
+#[test]
+fn update_preflight_requires_the_target_blob_to_be_local() {
+    let repo = clean_repo();
+    let blob = repo.run(&repo.child(), &["rev-parse", "HEAD:other"]);
+    set_target(&repo, &repo.head());
+    repo.run(&repo.child(), &["checkout", "--detach", "-q", "HEAD~1"]);
+    let before = repo.head();
+    let obj = repo
+        .root()
+        .join(".git/modules/code/objects")
+        .join(&blob[..2])
+        .join(&blob[2..]);
+    fs::rename(&obj, repo.root().join(".git/saved-blob")).unwrap();
+    inspect(&repo, "missing");
+    assert_eq!(repo.head(), before);
+    assert!(!repo.child().join("other").exists());
+}
+
+#[test]
+fn update_rejects_nested_dirt_and_never_recurses_into_nested_checkout() {
+    let repo = clean_repo();
+    let child = repo.child();
+    let inner = child.join("nested");
+    fs::create_dir(&inner).unwrap();
+    repo.run(&inner, &["init", "-q", "-b", "inner"]);
+    fs::write(inner.join("tracked"), "committed").unwrap();
+    repo.run(&inner, &["add", "--", "tracked"]);
+    repo.commit(&inner, "first");
+    fs::write(
+        child.join(".gitmodules"),
+        "[submodule \"nested\"]\n\tpath = nested\n\turl = ./nested\n",
+    )
+    .unwrap();
+    repo.run(&child, &["add", "--", ".gitmodules", "nested"]);
+    repo.commit(&child, "nested 1");
+    set_target(&repo, &repo.head());
+    repo.commit(&inner, "second");
+    repo.run(&child, &["add", "--", "nested"]);
+    repo.commit(&child, "nested 2");
+    repo.run(&child, &["config", "submodule.nested.ignore", "all"]);
+    repo.run(&child, &["config", "submodule.recurse", "true"]);
+    let before = repo.run(&inner, &["rev-parse", "HEAD"]);
+    fs::write(inner.join("tracked"), "uncommitted").unwrap();
+    inspect(&repo, "dirty");
+    fs::write(inner.join("tracked"), "committed").unwrap();
+    let stamp = inspect(&repo, "ready").unwrap();
+    assert_eq!(repo.exec(UPDATE, Some(&stamp)).unwrap().exit_code, 0);
+    assert_eq!(repo.run(&inner, &["rev-parse", "HEAD"]), before);
+    assert_eq!(
+        repo.run(&inner, &["symbolic-ref", "HEAD"]),
+        "refs/heads/inner"
+    );
+}

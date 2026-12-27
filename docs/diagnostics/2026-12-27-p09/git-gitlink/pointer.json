@@ -1,0 +1,82 @@
+{
+  "issue": 686,
+  "file": "中文 😀.txt",
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "git.detectSubmodules": true,
+    "git.detectSubmodulesLimit": 10,
+    "git.ignoreSubmodules": false,
+    "git.autoRepositoryDetection": false,
+    "git.autorefresh": true,
+    "scm.alwaysShowRepositories": true,
+    "files.autoSave": "off",
+    "explorer.compactFolders": false,
+    "workbench.editor.useModal": "off"
+  },
+  "cases": {
+    "alpha": "Mixed"
+  },
+  "external": null,
+  "state": {
+    "repo": {
+      "path": "repo",
+      "initialized": true,
+      "dotGit": "directory",
+      "superProject": null,
+      "head": "4d49684938fb1296901f4696b58b48915665897c",
+      "branch": "main",
+      "headTree": [
+        "100644 blob acb2a74c67a8c40614fefd4054d96c9365bd332e\t.gitmodules",
+        "160000 commit ab2ab9401f5193bd14607fa29bb8389ced321891\talpha",
+        "100644 blob ba63d46a97b7b29bee28676bce0de5704c0b79a1\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 acb2a74c67a8c40614fefd4054d96c9365bd332e 0\t.gitmodules",
+        "160000 97a25ea79636d3b5db87f9811634ab12e9567a81 0\talpha",
+        "100644 ba63d46a97b7b29bee28676bce0de5704c0b79a1 0\t中文 😀.txt"
+      ],
+      "status": [
+        "MM alpha"
+      ],
+      "ignoreStatus": [],
+      "disk": "B9E2D3E1695FFD2C2397B0AB9F55B02BA884F38D2D9EC7F0096287C97FA43CBA"
+    },
+    "alpha": {
+      "path": "repo/alpha",
+      "initialized": true,
+      "dotGit": "file",
+      "superProject": "repo",
+      "head": "37a108d97c186ba30302b533865fa98497a05fe7",
+      "branch": "child",
+      "headTree": [
+        "100644 blob 4a093260f5384beb9dc40454f592ad601a3a5451\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 4a093260f5384beb9dc40454f592ad601a3a5451 0\t中文 😀.txt"
+      ],
+      "status": [],
+      "ignoreStatus": [],
+      "disk": "7CEDC0A09BA61F611BA83F193F7CC8C517007E5B68A11B2843B60448C8C3DDF5",
+      "parentHead": "ab2ab9401f5193bd14607fa29bb8389ced321891",
+      "parentIndex": "97a25ea79636d3b5db87f9811634ab12e9567a81",
+      "stagedDiff": [
+        "diff --git a/alpha b/alpha",
+        "index ab2ab94..97a25ea 160000",
+        "--- a/alpha",
+        "+++ b/alpha",
+        "@@ -1 +1 @@",
+        "-Subproject commit ab2ab9401f5193bd14607fa29bb8389ced321891",
+        "+Subproject commit 97a25ea79636d3b5db87f9811634ab12e9567a81"
+      ],
+      "workingDiff": [
+        "diff --git a/alpha b/alpha",
+        "index 97a25ea..37a108d 160000",
+        "--- a/alpha",
+        "+++ b/alpha",
+        "@@ -1 +1 @@",
+        "-Subproject commit 97a25ea79636d3b5db87f9811634ab12e9567a81",
+        "+Subproject commit 37a108d97c186ba30302b533865fa98497a05fe7"
+      ]
+    }
+  }
+}

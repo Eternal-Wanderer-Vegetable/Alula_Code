@@ -43,7 +43,8 @@ class GitMultiInput {
   }
 
   GitMultiInput._snapshot(GitCommitChanges changes, this.title, this.stash)
-      : root = changes.info.root,
+      : isGitlink = null,
+        root = changes.info.root,
         group = null,
         head = changes.info.id,
         files = [
@@ -53,7 +54,8 @@ class GitMultiInput {
         ];
 
   GitMultiInput.scm(this.root, GitChangeGroup source, String? revision,
-      List<GitStatusEntry> entries, GitUntrackedMode mode)
+      List<GitStatusEntry> entries, GitUntrackedMode mode,
+      {this.isGitlink})
       : group = source,
         stash = null,
         title = 'Git · ${source.label}',
@@ -63,6 +65,7 @@ class GitMultiInput {
   }
 
   final String root, title;
+  final bool Function(String path)? isGitlink;
   final GitChangeGroup? group;
   String? head;
   final GitStashEntry? stash;
@@ -186,12 +189,13 @@ class GitMultiReader {
     } else {
       final preview = await GitChangePreview.open(_git, item.entry!,
           head: input.head,
+          gitlink: input.isGitlink?.call(item.path) ?? false,
           staged: input.group == GitChangeGroup.staged,
           similarityThreshold: 50,
           includePatch: false);
       check();
       if (preview.binary) throw GitError('二进制文件，无法显示文本差异。');
-      if (item.kind == 'D') {
+      if (item.kind == 'D' && !preview.source.gitlink) {
         left = preview.right.text;
         leftLabel = preview.right.label;
       } else {

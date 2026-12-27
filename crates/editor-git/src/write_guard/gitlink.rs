@@ -1,8 +1,10 @@
 //! Treat an initialized gitlink as one index entry, never a directory pathspec.
 use super::file_move::{endpoint, plain, valid};
-use crate::{execute, Failure, Invocation};
+use crate::{runner::execute_local, Failure, Invocation};
 use sha2::{Digest, Sha256};
 use std::{fs, io::Read, path::Path, sync::atomic::AtomicBool};
+
+pub(crate) mod update;
 
 pub(crate) struct Gitlink<'a> {
     pub cacheinfo: String,
@@ -22,7 +24,7 @@ fn read(
     args: &[&str],
     cancelled: &AtomicBool,
 ) -> Result<Vec<u8>, Failure> {
-    let result = execute(
+    let result = execute_local(
         Invocation {
             executable: req.executable.clone(),
             root: root.to_owned(),
@@ -162,6 +164,12 @@ fn snapshot(
     super::field(&mut hash, head.as_bytes());
     // Reuse the ordinary write receipt to bind .gitmodules, the complete
     // parent index, HEAD, branch, operation state and executable. No add runs.
+    let state = parent_stamp(req, cancelled)?;
+    super::field(&mut hash, state.as_bytes());
+    Ok((format!("gitlink:{:x}", hash.finalize()), head.to_owned()))
+}
+
+fn parent_stamp(req: &Invocation, cancelled: &AtomicBool) -> Result<String, Failure> {
     let parent = Invocation {
         executable: req.executable.clone(),
         root: req.root.clone(),
@@ -170,9 +178,7 @@ fn snapshot(
             .into(),
         timeout_ms: req.timeout_ms,
     };
-    let state = super::stamp(&parent, cancelled).ok_or(Failure::WriteChanged)?;
-    super::field(&mut hash, state.as_bytes());
-    Ok((format!("gitlink:{:x}", hash.finalize()), head.to_owned()))
+    super::stamp(&parent, cancelled).ok_or(Failure::WriteChanged)
 }
 
 fn index_entry(
@@ -181,6 +187,10 @@ fn index_entry(
     cancelled: &AtomicBool,
 ) -> Result<Option<String>, Failure> {
     let rows = read(req, &req.root, &super::STAGED, cancelled)?;
+    gitlink_id(&rows, path)
+}
+
+fn gitlink_id(rows: &[u8], path: &str) -> Result<Option<String>, Failure> {
     for row in rows.split(|&b| b == 0) {
         let Some(tab) = row.iter().position(|&b| b == b'\t') else {
             continue;
