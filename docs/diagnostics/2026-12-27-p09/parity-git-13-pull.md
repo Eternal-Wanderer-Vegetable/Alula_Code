@@ -49,6 +49,8 @@ Pop-Location
 
 Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 389 项通过、31 项忽略，Clippy 零警告，Flutter 3,926 项通过、14 项跳过，Harness 100/100。GitNexus 重建后全量变更分析显示 34 个文件、113 个符号、4 条流程，本次 detect_changes 返回未标记 partial 或 truncated，整体风险中等。建图时流程采样有上限，不能据此排除未收录的调用。单独评估共享工作台与 Git 客户端仍为极高风险。
 
+首次 Linux CI [分片 7](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52110140893/job/161131422520)在第二个仓库确认替换后超时，收到通用 Git 进程错误。原测试在工作台执行期间每轮都启动 git rev-parse，存在与 Rust 监督子进程并发回收的风险，日志不足以确定具体系统错误码。改为先等目标仓库的工作台完成信号并检查拉取退出码，随后用独立 Git 核对两端 HEAD 和标签。未给写入增加重试。本地重新执行本项 20 个用例全部通过，完整门禁重跑结果同上。修订仅涉及测试和本记录，GitNexus 全量变更分析返回 2 个文件、2 个符号、0 条已识别流程，未标记 partial 或 truncated。
+
 ## 差异和未验证项
 
 - 普通拉取缺上游时提前提示用户明确选择，不执行 Git 的无参拉取。手动选择只列出地址可用的远端，分支选择显示短名和提交缩写。拉取和获取遵守当前根、工作区信任、受限传输和引用校验。禁用自动递归子模块更新，拉取本身不隐式清理远端引用。旧于 Git 2.27 或版本未知时，若请求自动储藏则在写入前提示升级，不执行旧版的手动储藏回退。

@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:alula_app/git/git_actions.dart';
+import 'package:alula_app/git/git_output_panel.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/notifications.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/status_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -332,9 +334,23 @@ void main() {
     await finish(commands.execute('workbench.scm.repositories.focus'));
     await tap(key(('git-repository', second)), buttons: kSecondaryButton);
     await tap(key('git-repository-pull'));
+    final output =
+        tester.widget<GitProgress>(find.byType(GitProgress).first).output;
+    final repository = output.label(second);
     await tap(key('git-pull-replace-always'));
-    await wait(() => oid('HEAD', cwd: second) == tip,
+    // The second repository is inactive. Observe its completion in the
+    // workbench without spawning Dart children while Rust supervises Git.
+    await wait(
+        () =>
+            tester.widgetList<AlulaStatusBar>(find.byType(AlulaStatusBar)).any(
+                (bar) => bar.detail == '$repository · 已从 origin/main 拉取') ||
+            notices.items
+                .any((n) => n.severity == WorkbenchNotificationSeverity.error),
         'pull after replacing local tag');
+    final reports = output.rows.where((row) => row.repository == repository);
+    expect(reports.lastWhere((r) => r.command == 'pull').exitCode, 0,
+        reason: reports.map((r) => r.text).join('\n'));
+    expect(oid('HEAD', cwd: second), tip);
     expect(oid('v1', cwd: second), tip);
     expect(oid('HEAD'), base);
     expect(oid('v1'), base);
