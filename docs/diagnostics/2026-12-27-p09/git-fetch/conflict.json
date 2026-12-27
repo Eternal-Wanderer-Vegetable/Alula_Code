@@ -1,0 +1,22 @@
+{
+  "branch": "refs/heads/main",
+  "head": "741139d6d1109e7499f5766066d474a8f3d85264",
+  "index": "100644 a8ace4b4422110cb19f0e3a3828c1d11a0f5ca07 0\tsample.txt",
+  "worktree": "7c517fa3d92e971db3f796bb7d2242c9db33f654",
+  "untracked": "100e702dbcee11360c7119a9210b1e5a63092868",
+  "status": [
+    "## main...origin/main [behind 4]",
+    "MM sample.txt",
+    "?? other.txt"
+  ],
+  "refs": [
+    "refs/remotes/mirror/HEAD d9a58284425d5f95f7458718c00323a217edb130",
+    "refs/remotes/mirror/main d9a58284425d5f95f7458718c00323a217edb130",
+    "refs/remotes/mirror/mirror-new d9a58284425d5f95f7458718c00323a217edb130",
+    "refs/remotes/mirror/obsolete 741139d6d1109e7499f5766066d474a8f3d85264",
+    "refs/remotes/origin/HEAD d727dae32d34e994416d9db04ffdd5bfa62ca3ad",
+    "refs/remotes/origin/feature 76d1fe126ba48de5ee10ddb87dd6a54db48f5084",
+    "refs/remotes/origin/main d727dae32d34e994416d9db04ffdd5bfa62ca3ad",
+    "refs/tags/v1 76d1fe126ba48de5ee10ddb87dd6a54db48f5084"
+  ]
+}

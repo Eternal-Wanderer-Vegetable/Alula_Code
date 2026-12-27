@@ -1,4 +1,4 @@
-use editor_git::{execute_checked, Execution, Failure, Invocation};
+use editor_git::{execute_checked, Diagnostic, Execution, Failure, Invocation};
 use std::{
     env, fs,
     path::{Path, PathBuf},
@@ -295,4 +295,353 @@ fn malformed_remotes_do_not_reach_git() {
     ] {
         repo.apply(&["remote", "add", "--", name, address]);
     }
+}
+
+#[test]
+fn selective_fetch_and_pruning_preserve_other_refs_and_local_state() {
+    let repo = Repo::new();
+    let head = repo.run(&["rev-parse", "HEAD"]);
+    let second = repo.root.with_file_name("second.git");
+    let second = second.to_str().unwrap();
+    repo.run(&["clone", "-q", "--bare", "--", ".", second]);
+    for (name, url) in [("one", repo.url.as_str()), ("two", second)] {
+        repo.run(&["--git-dir", url, "branch", "topic/sub", "main"]);
+        repo.apply(&["remote", "add", "--", name, url]);
+        repo.apply(&[
+            "fetch",
+            "--no-recurse-submodules",
+            "--refmap=",
+            "--",
+            name,
+            url,
+        ]);
+        assert_eq!(
+            repo.run(&["rev-parse", &format!("refs/remotes/{name}/topic/sub")]),
+            head
+        );
+    }
+    fs::write(repo.root.join("f"), "index").unwrap();
+    repo.run(&["add", "--", "f"]);
+    fs::write(repo.root.join("f"), "working").unwrap();
+    fs::write(repo.root.join("untracked"), "private").unwrap();
+    let index = repo.run(&["ls-files", "--stage"]);
+    let worktree = repo.run(&["status", "--porcelain"]);
+    let tag = "local-tag";
+    repo.run(&["tag", tag]);
+    repo.run(&["config", "fetch.pruneTags", "true"]);
+    repo.run(&["config", "fetch.prune", "true"]);
+    let mut updated = Vec::new();
+    for url in [repo.url.as_str(), second] {
+        repo.run(&["--git-dir", url, "branch", "-D", "topic/sub"]);
+        repo.run(&["--git-dir", url, "branch", "new", "main"]);
+        let tip = repo.run(&[
+            "--git-dir",
+            url,
+            "commit-tree",
+            "HEAD^{tree}",
+            "-p",
+            "HEAD",
+            "-m",
+            &format!("advance {}", updated.len()),
+        ]);
+        repo.run(&["--git-dir", url, "update-ref", "refs/heads/main", &tip]);
+        updated.push(tip);
+    }
+    let refs = || repo.run(&["for-each-ref", "--format=%(refname:short)", "refs/remotes"]);
+    repo.apply(&[
+        "fetch",
+        "--no-recurse-submodules",
+        "--refmap=",
+        "--prune",
+        "--",
+        "one",
+        &repo.url,
+        "refs/heads/new",
+    ]);
+    assert_eq!(repo.run(&["rev-parse", "refs/remotes/one/main"]), head);
+    assert_eq!(
+        refs().lines().collect::<Vec<_>>(),
+        [
+            "one/main",
+            "one/new",
+            "one/topic/sub",
+            "two/main",
+            "two/topic/sub"
+        ]
+    );
+    repo.apply(&[
+        "fetch",
+        "--no-recurse-submodules",
+        "--refmap=",
+        "--",
+        "one",
+        &repo.url,
+    ]);
+    assert_eq!(
+        refs().lines().collect::<Vec<_>>(),
+        ["one/main", "one/new", "two/main", "two/topic/sub"]
+    );
+    repo.run(&["config", "fetch.prune", "false"]);
+    repo.apply(&[
+        "fetch",
+        "--no-recurse-submodules",
+        "--refmap=",
+        "--",
+        "two",
+        second,
+    ]);
+    assert!(refs().contains("two/topic/sub"));
+    repo.apply(&[
+        "fetch",
+        "--no-recurse-submodules",
+        "--refmap=",
+        "--prune",
+        "--",
+        "two",
+        second,
+    ]);
+    assert_eq!(
+        refs().lines().collect::<Vec<_>>(),
+        ["one/main", "one/new", "two/main", "two/new"]
+    );
+    assert_eq!(repo.run(&["rev-parse", tag]), head);
+    assert_eq!(
+        repo.run(&["rev-parse", "refs/remotes/one/main"]),
+        updated[0]
+    );
+    assert_eq!(
+        repo.run(&["rev-parse", "refs/remotes/two/main"]),
+        updated[1]
+    );
+    assert_eq!(repo.run(&["rev-parse", "HEAD"]), head);
+    assert_eq!(repo.run(&["ls-files", "--stage"]), index);
+    assert_eq!(repo.run(&["status", "--porcelain"]), worktree);
+    assert_eq!(fs::read(repo.root.join("f")).unwrap(), b"working");
+    assert_eq!(fs::read(repo.root.join("untracked")).unwrap(), b"private");
+}
+
+#[test]
+fn fetch_honors_tags_and_reports_partial_failure() {
+    let repo = Repo::new();
+    let target = repo.run(&["rev-parse", "HEAD"]);
+    repo.run(&["commit", "--allow-empty", "-qm", "client"]);
+    let head = repo.run(&["rev-parse", "HEAD"]);
+    let fetch = [
+        "fetch",
+        "--no-recurse-submodules",
+        "--refmap=",
+        "--",
+        "one",
+        &repo.url,
+    ];
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    repo.run(&["--git-dir", &repo.url, "tag", "auto", "main"]);
+    repo.run(&["config", "remote.one.tagOpt", "--no-tags"]);
+    repo.apply(&fetch);
+    assert!(repo.run(&["tag", "-l"]).is_empty());
+    repo.run(&["config", "--unset", "remote.one.tagOpt"]);
+    repo.apply(&fetch);
+    assert_eq!(repo.run(&["rev-parse", "auto"]), target);
+    repo.run(&["tag", "shared"]);
+    repo.run(&["--git-dir", &repo.url, "tag", "shared", "main"]);
+    repo.run(&["--git-dir", &repo.url, "branch", "extra", "main"]);
+    repo.run(&["config", "remote.one.tagOpt", "--tags"]);
+    let result = repo.at(&repo.root, &fetch, Some(&repo.list().1)).unwrap();
+    assert_ne!(result.exit_code, 0);
+    assert_eq!(result.diagnostic, Some(Diagnostic::TagConflict));
+    assert!(result.stderr.is_empty() && result.stdout.is_empty());
+    assert_eq!(repo.run(&["rev-parse", "refs/remotes/one/extra"]), target);
+    assert_eq!(repo.run(&["rev-parse", "shared"]), head);
+    assert_eq!(repo.run(&["rev-parse", "HEAD"]), head);
+}
+
+#[test]
+fn fetch_rejects_unsafe_arguments_and_reports_unreachable() {
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    let stamp = repo.list().1;
+    let fetch = [
+        "fetch",
+        "--no-recurse-submodules",
+        "--refmap=",
+        "--",
+        "one",
+        &repo.url,
+    ];
+    let refused = |args: &[&str]| {
+        assert_eq!(
+            repo.at(&repo.root, args, Some(&stamp)).err(),
+            Some(Failure::Invalid),
+            "{args:?}"
+        );
+    };
+    for branch in [
+        "main",
+        "refs/tags/v1",
+        "refs/heads/-c",
+        "refs/heads/a..b",
+        "refs/heads/topic.",
+        "refs/heads/x\n",
+        "refs/heads/*",
+        "refs/heads/foo:refs/heads/main",
+        "refs/heads/b.lock",
+    ] {
+        let mut args = fetch.to_vec();
+        args.push(branch);
+        refused(&args);
+    }
+    for option in [
+        "--force",
+        "--refmap=+refs/heads/*:refs/heads/*",
+        "--tags",
+        "--prune-tags",
+        "--recurse-submodules",
+        "--all",
+    ] {
+        let mut args = fetch.to_vec();
+        args.insert(3, option);
+        refused(&args);
+    }
+    assert_eq!(
+        repo.at(&repo.root, &fetch, None).err(),
+        Some(Failure::Invalid)
+    );
+    let failure = |args: &[&str], diagnostic| {
+        let result = repo.at(&repo.root, args, Some(&stamp)).unwrap();
+        assert_ne!(result.exit_code, 0);
+        assert_eq!(result.diagnostic, Some(diagnostic));
+        assert!(result.stdout.is_empty() && result.stderr.is_empty());
+    };
+    let mut missing = fetch.to_vec();
+    missing.push("refs/heads/missing");
+    failure(&missing, Diagnostic::UnknownRevision);
+    fs::rename(&repo.url, repo.root.with_file_name("offline.git")).unwrap();
+    failure(&fetch, Diagnostic::CannotConnect);
+    assert!(repo.run(&["for-each-ref", "refs/remotes"]).is_empty());
+}
+
+#[test]
+fn fetch_cancellation_reaps_the_running_process() {
+    use std::{
+        sync::atomic::Ordering,
+        thread,
+        time::{Duration, Instant},
+    };
+
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "team/one", &repo.url]);
+    let stamp = repo.list().1;
+    // Let real Git publish the tracking ref, then hold the enclosing process
+    // open. Cancellation must not be mistaken for an unmodified repository.
+    let source = repo.root.join("slow.rs");
+    let exe = source.with_extension(env::consts::EXE_EXTENSION);
+    fs::write(
+        repo.root.join(".git/executable"),
+        repo.git.to_str().unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        &source,
+        r#"
+        use std::{env, fs, process, thread, time};
+        fn main() {
+            let git = fs::read_to_string(".git/executable").unwrap();
+            let args: Vec<_> = env::args().skip(1).collect();
+            let status = process::Command::new(git).args(&args).status().unwrap();
+            if args[0] == "fetch" && status.success() {
+                fs::write(".git/published", "").unwrap();
+                thread::sleep(time::Duration::from_secs(30));
+            }
+            process::exit(status.code().unwrap());
+        }
+    "#,
+    )
+    .unwrap();
+    assert!(Command::new("rustc")
+        .arg(source)
+        .arg("-o")
+        .arg(&exe)
+        .status()
+        .unwrap()
+        .success());
+    let request = Invocation {
+        executable: exe,
+        root: repo.root.clone(),
+        args: [
+            "fetch",
+            "--no-recurse-submodules",
+            "--refmap=",
+            "--",
+            "team/one",
+            &repo.url,
+        ]
+        .map(str::to_owned)
+        .into(),
+        timeout_ms: 20000,
+    };
+    let cancel = AtomicBool::new(false);
+    thread::scope(|s| {
+        let job = s.spawn(|| execute_checked(request, Some(&stamp), &cancel));
+        let deadline = Instant::now() + Duration::from_secs(12);
+        while !repo.root.join(".git/published").is_file() {
+            assert!(Instant::now() < deadline && !job.is_finished());
+            thread::sleep(Duration::from_millis(10));
+        }
+        cancel.store(true, Ordering::Release);
+        assert_eq!(job.join().unwrap().err(), Some(Failure::Cancelled));
+    });
+    assert!(!editor_process::ProcessSupervisor::global()
+        .snapshot()
+        .unwrap()
+        .into_iter()
+        .any(|p| p.workspace.map(PathBuf::from).as_ref() == Some(&repo.root)));
+    assert_eq!(
+        repo.run(&["rev-parse", "refs/remotes/team/one/main"]),
+        repo.run(&["rev-parse", "HEAD"])
+    );
+}
+
+#[test]
+fn fetch_isolates_nested_remote_namespaces() {
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "team/one", &repo.url]);
+    repo.apply(&repo.fetch());
+    repo.run(&["config", "remote.team.url", &repo.url]);
+    repo.run(&[
+        "config",
+        "remote.team.fetch",
+        "+refs/heads/*:refs/remotes/team/*",
+    ]);
+    let stamp = repo.list().1;
+    let mut args = vec![
+        "fetch",
+        "--no-recurse-submodules",
+        "--refmap=",
+        "--prune",
+        "--",
+        "team",
+        &repo.url,
+    ];
+    let rejected = repo.at(&repo.root, &args, Some(&stamp)).err();
+    assert_eq!(
+        repo.run(&[
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/remotes/team/one"
+        ]),
+        "refs/remotes/team/one/main"
+    );
+    assert_eq!(rejected, Some(Failure::WriteChanged));
+    args.push("refs/heads/one/main");
+    assert_eq!(
+        repo.at(&repo.root, &args, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+    args.pop();
+    args.push("refs/heads/main");
+    repo.apply(&args);
+    assert_eq!(
+        repo.run(&["rev-parse", "refs/remotes/team/one/main"]),
+        repo.run(&["rev-parse", "HEAD"])
+    );
 }

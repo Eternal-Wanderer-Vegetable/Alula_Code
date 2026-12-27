@@ -1,5 +1,5 @@
-//! Local configuration is the source of truth. The last fetch argument is
-//! evidence supplied by the caller, never a second Git command argument.
+//! Local configuration is the source of truth. The fetch URL is evidence
+//! supplied by the caller, never a second Git command argument.
 use super::https::Remote;
 use crate::{execute, write_guard::remote::stamp, Diagnostic, Execution, Failure, Invocation};
 use std::{
@@ -30,14 +30,96 @@ pub(super) enum Action<'a> {
     List,
     Add(&'a str),
     Remove(&'a str),
-    Fetch(&'a str, &'a str),
+    Fetch(&'a str, &'a str, Fetch<'a>),
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Fetch<'a> {
+    First,
+    All { prune: bool },
+    Branch(&'a str),
+}
+
+impl Fetch<'_> {
+    // An existing config may contain both "team" and "team/one". Git's
+    // wildcard prune for the former would remove the latter's tracking refs.
+    fn overlaps(self, name: &str, other: &str) -> bool {
+        if name == other {
+            return false;
+        }
+        let key = |s: &str| {
+            if cfg!(any(windows, target_os = "macos")) {
+                s.to_lowercase()
+            } else {
+                s.to_owned()
+            }
+        };
+        let other = key(other);
+        let Ok(nested) = Path::new(&other).strip_prefix(key(name)) else {
+            return false;
+        };
+        if let Self::Branch(branch) = self {
+            let branch = key(branch);
+            return nested.starts_with(&branch) || Path::new(&branch).starts_with(nested);
+        }
+        true
+    }
+
+    pub fn configure_fetch(self, command: &mut Command, remote: &str) {
+        command.args([
+            "fetch",
+            "--no-recurse-submodules",
+            "--no-prune-tags",
+            "--refmap=",
+        ]);
+        let branch = match self {
+            // Only a full fetch can apply the remote's prune policy.
+            Self::All { prune } => {
+                if prune {
+                    command.arg("--prune");
+                }
+                "*"
+            }
+            Self::First => {
+                command.arg("--no-prune");
+                "*"
+            }
+            Self::Branch(branch) => {
+                command.arg("--no-prune");
+                branch
+            }
+        };
+        command.args(["--", remote]).arg(format!(
+            "+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
+        ));
+    }
+}
+
+pub(super) fn fetch_diagnostic(stderr: &[u8]) -> Option<Diagnostic> {
+    let text = String::from_utf8_lossy(stderr);
+    for line in text.lines().map(str::trim) {
+        if line.starts_with("! [rejected]") && line.ends_with("(would clobber existing tag)") {
+            return Some(Diagnostic::TagConflict);
+        }
+        if line.starts_with("fatal: couldn't find remote ref ") {
+            return Some(Diagnostic::UnknownRevision);
+        }
+        if line.starts_with("fatal: ")
+            && (line.ends_with("does not appear to be a git repository")
+                || line.starts_with("fatal: Could not read from remote repository.")
+                || line.ends_with("not found"))
+        {
+            return Some(Diagnostic::CannotConnect);
+        }
+    }
+    None
 }
 
 fn name(s: &str) -> bool {
     super::branch(s) && !s.ends_with('.') && !s.contains('"')
 }
 
-fn local_url(url: &str) -> bool {
+fn local_url(url: &str, allow_missing: bool) -> bool {
     let decoded;
     let path = if let Some(raw) = url.strip_prefix("file://") {
         if !raw.starts_with('/') || raw.starts_with("//") || raw.contains('\\') {
@@ -80,15 +162,18 @@ fn local_url(url: &str) -> bool {
     let dir = Path::new(path);
     dir.is_absolute()
         && dir.components().all(|c| c != Component::ParentDir)
-        && dir.symlink_metadata().is_ok_and(|m| m.is_dir())
+        && match dir.symlink_metadata() {
+            Ok(m) => m.is_dir(),
+            Err(err) => allow_missing && err.kind() == std::io::ErrorKind::NotFound,
+        }
 }
 
-fn address(url: &str) -> bool {
+fn address(url: &str, allow_missing: bool) -> bool {
     !url.is_empty()
         && url.len() <= 4096
         && !url.contains(['?', '#'])
         && !url.chars().any(char::is_control)
-        && (Remote::for_fetch(url).is_some() || local_url(url))
+        && (Remote::for_fetch(url).is_some() || local_url(url, allow_missing))
 }
 
 impl<'a> Action<'a> {
@@ -106,7 +191,11 @@ impl<'a> Action<'a> {
         }
         match args {
             [op, action, sep, n, url]
-                if op == "remote" && action == "add" && sep == "--" && name(n) && address(url) =>
+                if op == "remote"
+                    && action == "add"
+                    && sep == "--"
+                    && name(n)
+                    && address(url, false) =>
             {
                 Some(Self::Add(n))
             }
@@ -120,9 +209,32 @@ impl<'a> Action<'a> {
                     && flag == "--no-recurse-submodules"
                     && sep == "--"
                     && name(n)
-                    && address(url) =>
+                    && address(url, false) =>
             {
-                Some(Self::Fetch(n, url))
+                Some(Self::Fetch(n, url, Fetch::First))
+            }
+            [op, flag, map, rest @ ..]
+                if op == "fetch" && flag == "--no-recurse-submodules" && map == "--refmap=" =>
+            {
+                let prune = rest.first().is_some_and(|arg| arg == "--prune");
+                let [sep, n, url, tail @ ..] = &rest[usize::from(prune)..] else {
+                    return None;
+                };
+                if sep != "--" || !name(n) || !address(url, true) {
+                    return None;
+                }
+                let mode = match tail {
+                    [] => Fetch::All { prune },
+                    [reference] => {
+                        let branch = reference.strip_prefix("refs/heads/")?;
+                        if !super::branch(branch) || branch.ends_with('.') {
+                            return None;
+                        }
+                        Fetch::Branch(branch)
+                    }
+                    _ => return None,
+                };
+                Some(Self::Fetch(n, url, mode))
             }
             _ => None,
         }
@@ -155,7 +267,7 @@ impl<'a> Action<'a> {
     ) -> Result<(), Failure> {
         let n = match self {
             Self::List => return Ok(()),
-            Self::Add(n) | Self::Remove(n) | Self::Fetch(n, _) => n,
+            Self::Add(n) | Self::Remove(n) | Self::Fetch(n, ..) => n,
         };
         if Some(self.receipt(req, cancelled)?.as_str()) != expected {
             return Err(Failure::WriteChanged);
@@ -179,15 +291,22 @@ impl<'a> Action<'a> {
             .split_terminator('\0')
         {
             let (key, value) = entry.split_once('\n').ok_or(Failure::WriteChanged)?;
-            let Some(suffix) = key.strip_prefix("remote.").and_then(|s| s.strip_prefix(n)) else {
+            let (other, field) = key
+                .strip_prefix("remote.")
+                .and_then(|s| s.rsplit_once('.'))
+                .ok_or(Failure::WriteChanged)?;
+            if let Self::Fetch(_, _, fetch) = self {
+                if fetch.overlaps(n, other) {
+                    return Err(Failure::WriteChanged);
+                }
+            }
+            if other != n {
                 continue;
-            };
-            if matches!(suffix, ".url" | ".pushurl") {
+            }
+            if matches!(field, "url" | "pushurl") {
                 exists = true
             }
-            if suffix == ".url"
-                && target.replace(value).is_some()
-                && matches!(self, Self::Fetch(..))
+            if field == "url" && target.replace(value).is_some() && matches!(self, Self::Fetch(..))
             {
                 return Err(Failure::WriteChanged);
             }
@@ -195,7 +314,7 @@ impl<'a> Action<'a> {
         match self {
             Self::Add(_) if !exists => Ok(()),
             Self::Remove(_) if exists => Ok(()),
-            Self::Fetch(_, url) if target == Some(url) => Ok(()),
+            Self::Fetch(_, url, _) if target == Some(url) => Ok(()),
             _ => Err(Failure::WriteChanged),
         }
     }
@@ -222,15 +341,20 @@ impl<'a> Action<'a> {
         } else {
             out.stdout.clear();
             if !ok {
-                out.diagnostic = Some(match crate::diagnose(&out.stderr, out.exit_code) {
-                    Some(
-                        d @ (Diagnostic::Permission
-                        | Diagnostic::DiskFull
-                        | Diagnostic::RefLocked
-                        | Diagnostic::WriteFailed),
-                    ) => d,
-                    _ => Diagnostic::Other,
-                });
+                let fetch = matches!(self, Self::Fetch(..))
+                    .then(|| fetch_diagnostic(&out.stderr))
+                    .flatten();
+                out.diagnostic = Some(fetch.unwrap_or_else(|| {
+                    match crate::diagnose(&out.stderr, out.exit_code) {
+                        Some(
+                            d @ (Diagnostic::Permission
+                            | Diagnostic::DiskFull
+                            | Diagnostic::RefLocked
+                            | Diagnostic::WriteFailed),
+                        ) => d,
+                        _ => Diagnostic::Other,
+                    }
+                }));
             }
         }
         out.stderr.clear();
@@ -239,7 +363,7 @@ impl<'a> Action<'a> {
 
     pub fn inspect_options(self, mut result: Execution) -> Result<Execution, Failure> {
         let name = match self {
-            Self::Remove(n) | Self::Fetch(n, _) => n,
+            Self::Remove(n) | Self::Fetch(n, ..) => n,
             _ => return Err(Failure::Invalid),
         };
         if !matches!(result.exit_code, 0 | 1) || !result.stderr.is_empty() {

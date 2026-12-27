@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 按远端或引用获取更新并清理失效引用（#693）
+
+- #692 的 [PR #799](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/799) 在 5cc2ee9a 的 19 项检查通过，已合入 a81852a7 并关闭对应 issue。
+- 按仓库获取单个远端、全部远端或指定分支，支持显式清理和 git.pruneOnFetch。逐个报告结果，取消或部分失败后也刷新提交图。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-13-fetch.md)。
+
 ### P09 / feat-031 · 列出、添加和删除 Git 远端（#692）
 
 - #691 的 [PR #798](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/798) 在 2deafdda 的 19 项检查通过，已合入 9467e021 并关闭对应 issue。
