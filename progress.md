@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 从上游或指定分支拉取并处理变基与冲突（#695）
+
+- #694 的 [PR #801](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/801) 在 b2696df8 的 19 项检查通过，已合入 85b0e32d 并关闭对应 issue。
+- 新增从上游、指定远端分支或提交图拉取和变基入口。拉取前可先获取或自动储藏，冲突标签按确认清单替换，检出前只快进已有跟踪分支。分别显示合并、变基及自动储藏恢复冲突。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-13-pull.md)。
+
 ### P09 / feat-031 · 按设置调度并停止后台自动获取（#694）
 
 - #693 的 [PR #800](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/800) 在 24e4bab8 的 19 项检查通过，已合入 4b242c92 并关闭对应 issue。

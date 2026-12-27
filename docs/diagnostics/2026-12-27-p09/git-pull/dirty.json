@@ -1,0 +1,22 @@
+{
+  "branch": "refs/heads/main",
+  "head": "b2f05eade3a067d0a2fe3edbbd95b8d8b307dfdf",
+  "origin": "b2f05eade3a067d0a2fe3edbbd95b8d8b307dfdf",
+  "remote": "29e039aaf5bae62131d053accceeab7a3b2ce807",
+  "tag": "b2f05eade3a067d0a2fe3edbbd95b8d8b307dfdf",
+  "keep": "791ff2c9c430c29547573651c4682d56099008c8",
+  "index": [
+    "100644 f7e3631c7aaf0d19ea7289b58c3b259ca356f41f 0\tsample.txt"
+  ],
+  "worktree": [
+    "Local saved"
+  ],
+  "untracked": "100e702dbcee11360c7119a9210b1e5a63092868",
+  "status": [
+    "## main...origin/main",
+    " M sample.txt",
+    "?? other.txt"
+  ],
+  "stash": [],
+  "operation": []
+}

@@ -1,0 +1,31 @@
+{
+  "branch": "refs/heads/main",
+  "head": "29e039aaf5bae62131d053accceeab7a3b2ce807",
+  "origin": "29e039aaf5bae62131d053accceeab7a3b2ce807",
+  "remote": "29e039aaf5bae62131d053accceeab7a3b2ce807",
+  "tag": "b2f05eade3a067d0a2fe3edbbd95b8d8b307dfdf",
+  "keep": "791ff2c9c430c29547573651c4682d56099008c8",
+  "index": [
+    "100644 f7e3631c7aaf0d19ea7289b58c3b259ca356f41f 1\tsample.txt",
+    "100644 4626c7314199587e12a22fb58f44fc801a9f2203 2\tsample.txt",
+    "100644 07644f0de32e369b451a09808106df997bda4579 3\tsample.txt"
+  ],
+  "worktree": [
+    "<<<<<<< Updated upstream",
+    "Remote second",
+    "=======",
+    "Local saved",
+    ">>>>>>> Stashed changes"
+  ],
+  "untracked": "100e702dbcee11360c7119a9210b1e5a63092868",
+  "status": [
+    "## main...origin/main",
+    "UU sample.txt",
+    "?? other.txt"
+  ],
+  "stash": [
+    "e4791d0f4a332ff4dd4ec6c39e1d5eb35e61b0ee"
+  ],
+  "operation": [],
+  "saved": "Local saved"
+}

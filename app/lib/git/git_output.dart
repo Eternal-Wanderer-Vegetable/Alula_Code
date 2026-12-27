@@ -60,6 +60,7 @@ String gitDiagnostic(String? code) => switch (code) {
       'permission' => 'Git 访问被拒绝，请检查目录权限和只读状态。',
       'cannotConnect' => 'Git 无法连接到远端。',
       'tagConflict' => '远端标签与本地标签冲突，原有标签未被覆盖。',
+      'dirtyWorkTree' => '本地更改阻止了拉取。请先提交或储藏更改，并移开可能被覆盖的未跟踪文件。',
       'unknownRevision' => '无法解析 Git 修订版本。',
       'pathspec' => '没有匹配的 Git 路径。',
       'cherryPickEmpty' => '当前分支已包含这些更改。',
@@ -193,12 +194,13 @@ class GitOutput extends ChangeNotifier {
             !const {
               'submodule status', 'submodule update', 'ls-remote', 'ls-files',
               'stash', 'worktree', 'config', 'config --get-regexp', 'remote',
-              'remote add', 'remote remove', 'fetch',
+              'remote add', 'remote remove', 'fetch', 'pull',
             }.contains(command),
         command == 'worktree' && args.length > 1 && args[1] == 'add',
         command == 'worktree' && args.length > 1 && args[1] == 'remove',
         command == 'fetch' && parts.elementAtOrNull(1) == '--no-recurse-submodules' &&
-            parts.elementAtOrNull(2) == '--refmap=');
+            parts.elementAtOrNull(2) == '--refmap=' &&
+            !(args.last.startsWith('refs/heads/') && args.last.contains(':refs/heads/')));
     _active.add(op);
     notifyListeners();
     return op;

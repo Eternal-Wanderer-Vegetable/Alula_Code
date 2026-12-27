@@ -8,6 +8,11 @@ class GitRemoteCommands extends StatelessWidget {
   const GitRemoteCommands(
       {super.key, required this.repository, this.pullPush = false});
   final bool pullPush;
+  static const pullEntries = [
+    ('git.pull', '拉取'),
+    ('git.pullRebase', '拉取（变基）'),
+    ('git.pullFrom', '从…拉取'),
+  ];
   static const fetchEntries = [
     ('git.fetch', '获取'),
     ('git.fetchPrune', '获取并清理失效引用'),
@@ -26,7 +31,8 @@ class GitRemoteCommands extends StatelessWidget {
         title: Text('${pullPush ? '拉取、推送' : '远端'} · $repository',
             maxLines: 2, overflow: TextOverflow.ellipsis),
         children: [
-          for (final (command, title) in pullPush ? fetchEntries : entries)
+          for (final (command, title)
+              in pullPush ? [...pullEntries, ...fetchEntries] : entries)
             SimpleDialogOption(
               key: ValueKey(command),
               onPressed: () => Navigator.pop(context, command),
@@ -201,8 +207,9 @@ class GitRemotePicker extends StatefulWidget {
       required this.repository,
       required this.catalog,
       this.fetch = false,
+      this.pull = false,
       this.preferred});
-  final bool fetch;
+  final bool fetch, pull;
   final GitRemote? preferred;
   final String repository;
   final GitRemoteCatalog catalog;
@@ -241,7 +248,9 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
     final order = [
       if (widget.preferred != null) widget.preferred!,
       for (final r in widget.catalog.entries)
-        if (r != widget.preferred) r,
+        if (r != widget.preferred &&
+            (!widget.pull || widget.catalog.supportsPull(r)))
+          r,
     ];
     final matches = order
         .where((remote) =>
@@ -262,7 +271,7 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
 
     return AlertDialog(
       title: Text(
-          '${widget.fetch ? '选择要获取的远端' : '选择要移除的远端'} · ${widget.repository}',
+          '${widget.pull ? '选择要拉取的远端' : widget.fetch ? '选择要获取的远端' : '选择要移除的远端'} · ${widget.repository}',
           maxLines: 2,
           overflow: TextOverflow.ellipsis),
       content: SizedBox(
@@ -271,7 +280,7 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!widget.fetch) const Text('选中后将移除该远端及其跟踪引用。'),
+              if (!widget.pull && !widget.fetch) const Text('选中后将移除该远端及其跟踪引用。'),
               Focus(
                 onKeyEvent: (_, event) {
                   if (event is KeyUpEvent) return KeyEventResult.ignored;

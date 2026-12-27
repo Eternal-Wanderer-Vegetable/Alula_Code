@@ -30,6 +30,7 @@ class GitGraphPane extends StatefulWidget {
       this.tracking,
       this.onFilterChanged,
       this.onFetchAll,
+      this.onPull,
       this.onViewCommit,
       this.onCreateBranch,
       this.onCheckout,
@@ -52,6 +53,7 @@ class GitGraphPane extends StatefulWidget {
   final GitBranchStatus? tracking;
   final VoidCallback? onFilterChanged;
   final VoidCallback? onFetchAll;
+  final VoidCallback? onPull;
   final String? head;
   final String branch;
   final Map<String, int?> colors;
@@ -189,6 +191,13 @@ class GitGraphPaneState extends State<GitGraphPane> {
       (_filter.isEmpty ||
           _all ||
           _filter.contains(_layout?.branch ?? 'refs/heads/${widget.branch}'));
+
+  bool get _canPull =>
+      _canReveal &&
+      widget.tracking?.upstream != null &&
+      widget.tracking?.operation == null &&
+      widget.tracking?.rebasePending != true &&
+      widget.isWriting?.call() != true;
 
   void _save(List<String> names) {
     if ((widget.filters ?? _local).save(widget.repository.root, names)) {
@@ -989,6 +998,21 @@ class GitGraphPaneState extends State<GitGraphPane> {
                                               child: ProductIcon('close',
                                                   size: 16,
                                                   color: theme.foreground)))),
+                                if (open &&
+                                    widget.onPull != null &&
+                                    size.maxWidth >= 256)
+                                  Tooltip(
+                                      message: '拉取',
+                                      child: InkWell(
+                                          key: const ValueKey('git-graph-pull'),
+                                          onTap: _canPull ? widget.onPull : null,
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: ProductIcon('arrow-down',
+                                                  size: 16,
+                                                  color: _canPull
+                                                      ? theme.foreground
+                                                      : theme['disabledForeground'])))),
                                 if (open &&
                                     widget.onFetchAll != null &&
                                     size.maxWidth >= 222)

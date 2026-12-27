@@ -24,6 +24,7 @@ pub enum Diagnostic {
     CannotConnect,
     TagConflict,
     UnknownRevision,
+    DirtyWorkTree,
     Pathspec,
     Conflict,
     CherryPickEmpty,

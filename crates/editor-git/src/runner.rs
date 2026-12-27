@@ -1,6 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 mod https;
+mod pull;
 mod remote;
 mod ssh;
 mod status_limit;
@@ -722,14 +723,18 @@ fn execute_inner(
     let inspect_move = file_move::index_query(args);
     let inspect = args.as_slice() == worktree_remove::STATUS;
     let module_path = update::path(args, expected);
-    let action = remote::Action::parse(args, expected);
+    let pull = pull::Pull::parse(args, expected);
+    let action = pull
+        .map(|p| p.action)
+        .or_else(|| remote::Action::parse(args, expected));
+    let catalog = pull.map(|p| p.catalog).or(expected);
     let remote = match action {
         _ if inspect_remote => None,
         Some(Action::Fetch(_, url, _)) => https::Remote::for_fetch(url),
         _ => https::Remote::parse(args),
     };
     let write = match name.as_str() {
-        "config" | "remote" | "fetch" if action.is_some() && !local_read => {
+        "config" | "remote" | "fetch" | "pull" if action.is_some() && !local_read => {
             !resolve_fetch && !inspect_remote && !matches!(action, Some(Action::List))
         }
         "ls-remote" if remote.is_some() && expected.is_none() && !local_read => false,
@@ -835,7 +840,7 @@ fn execute_inner(
     let mut deadline = Instant::now() + timeout;
     if let Some(action) = action {
         if !resolve_fetch && !inspect_remote {
-            action.check(&request, expected, cancelled)?;
+            action.check(&request, catalog, cancelled)?;
             let preflight = |mode| {
                 execute_inner(
                     Invocation {
@@ -964,6 +969,8 @@ fn execute_inner(
     } else if let Some(Action::Fetch(n, _, fetch)) = action {
         if resolve_fetch {
             command.args(["ls-remote", "--get-url", "--", n]);
+        } else if let Some(pull) = pull {
+            pull.configure(&mut command);
         } else {
             fetch.configure_fetch(&mut command, n);
         }
@@ -1063,6 +1070,9 @@ fn execute_inner(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
+    if let Some(pull) = pull.filter(|_| write) {
+        pull.check(&request, cancelled)?;
+    }
     let stamp = if let Some(action) = action {
         Some(action.receipt(&request, cancelled)?)
     } else if let Some(plan) = &update {
@@ -1120,7 +1130,7 @@ fn execute_inner(
     if cancelled.load(Ordering::Acquire) {
         return Err(Failure::Cancelled);
     }
-    if expected.is_some() && expected != stamp.as_deref() {
+    if catalog.is_some() && catalog != stamp.as_deref() {
         return Err(Failure::WriteChanged);
     }
     if name == "commit" && crate::write_guard::rebase_in_progress(&request.root) {
@@ -1212,7 +1222,7 @@ fn execute_inner(
         .spawn(move || drain(error, 256 * 1024, &flag))
         .map_err(io_failed)?;
     let mut status = None;
-    let fetching = write && matches!(action, Some(Action::Fetch(..)));
+    let fetching = write && pull.is_none() && matches!(action, Some(Action::Fetch(..)));
     loop {
         // A fetch can have updated some references before this signal.
         // Never retry it here. Its owner refreshes the repository on exit.
@@ -1292,6 +1302,19 @@ fn execute_inner(
                     result.stdout.clear();
                     result.stderr.clear();
                     return Ok(result);
+                }
+                if let Some(pull) = pull {
+                    if result.exit_code != 0 && credentials.as_ref().is_some_and(|e| e.declined()) {
+                        return Err(Failure::Cancelled);
+                    }
+                    let transport = remote.as_ref().map(|remote| {
+                        (
+                            remote,
+                            non_interactive,
+                            credentials.as_mut().and_then(|e| e.rejected()),
+                        )
+                    });
+                    return pull.project(&request, result, cancelled, transport);
                 }
                 if let Some(action) = action {
                     if remote.is_none() {
