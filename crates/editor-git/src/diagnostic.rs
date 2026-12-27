@@ -18,6 +18,8 @@ pub enum Diagnostic {
     Authentication,
     Certificate,
     InteractionRequired,
+    HostKeyRejected,
+    HostKeyMismatch,
     Permission,
     CannotConnect,
     UnknownRevision,

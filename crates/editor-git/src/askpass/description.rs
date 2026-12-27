@@ -10,7 +10,7 @@ pub(super) fn describe(id: u64, pid: u32, text: &str, confirm: bool) -> Prompt {
             .strip_prefix("the authenticity of host '")
             .and_then(|s| s.split_once('\''))
             .and_then(|(s, _)| s.split_ascii_whitespace().next());
-        ("confirm", host.and_then(safe_host).map(str::to_owned))
+        ("confirm", host.and_then(ssh_server))
     } else if text.starts_with("enter passphrase") || text.starts_with("passphrase") {
         ("passphrase", None)
     } else if let Some(s) = text.strip_prefix("username for ") {
@@ -22,7 +22,7 @@ pub(super) fn describe(id: u64, pid: u32, text: &str, confirm: bool) -> Prompt {
             .strip_suffix("'s password:")
             .and_then(|s| s.rsplit_once('@'))
             .map(|(_, h)| h);
-        ("password", host.and_then(safe_host).map(str::to_owned))
+        ("password", host.and_then(ssh_server))
     };
     Prompt {
         id,
@@ -37,10 +37,25 @@ pub(super) fn describe(id: u64, pid: u32, text: &str, confirm: bool) -> Prompt {
     }
 }
 
+// OpenSSH brackets every host on a non-default port, including IPv4 and
+// DNS. Normalize that spelling to the authority displayed for the request.
+fn ssh_server(value: &str) -> Option<String> {
+    if let Some((name, port)) = value.strip_prefix('[').and_then(|v| v.split_once("]:")) {
+        if !name.contains(':') {
+            return server(&format!("{name}:{port}"));
+        }
+    }
+    if let Ok(ip) = value.parse::<std::net::Ipv6Addr>() {
+        return Some(format!("[{ip}]"));
+    }
+    server(value)
+}
+
 fn fingerprint(text: &str) -> Option<&str> {
-    let mut keys = text
-        .lines()
-        .filter_map(|line| line.split_once(" key fingerprint is "));
+    let mut keys = text.lines().filter_map(|line| {
+        line.split_once(" key fingerprint is ")
+            .or_else(|| line.split_once(" key fingerprint is: "))
+    });
     let (_, value) = keys.next()?;
     if keys.next().is_some() {
         return None;
@@ -189,6 +204,13 @@ mod tests {
             assert_eq!(prompt.kind, "confirm");
             assert_eq!(prompt.host, "git.example.test");
             assert_eq!(prompt.fingerprint, value);
+            // OpenSSH 10.6 uses a colon and omits the trailing period.
+            let modern = text(value)
+                .replace("is ", "is: ")
+                .replace(".\r\nAre", "\r\nAre");
+            assert_eq!(describe(1, 2, &modern, false).fingerprint, value);
+            let duplicate = format!("{modern}\nED25519 key fingerprint is {value}.");
+            assert!(describe(1, 2, &duplicate, false).fingerprint.is_empty());
         }
         for invalid in ["SHA256:short", "MD5:01:23:45", "unrecognized"] {
             assert!(describe(1, 2, &text(invalid), true).fingerprint.is_empty());

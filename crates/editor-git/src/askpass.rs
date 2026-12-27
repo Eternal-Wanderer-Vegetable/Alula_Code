@@ -2,9 +2,10 @@
 //! The runner polls it alongside its child. No server threads, files or
 //! process-global environment changes survive a command.
 mod description;
+mod ssh;
 pub(crate) use description::server;
 
-use crate::Failure;
+use crate::{Diagnostic, Failure};
 use serde::Serialize;
 use std::{
     env,
@@ -184,7 +185,8 @@ pub(crate) struct Endpoint<'a> {
     private: Vec<Sensitive>,
     declined: bool,
     https: Option<HttpsPrompts>,
-    rejected: bool,
+    ssh: Option<ssh::SshPrompts>,
+    rejected: Option<Diagnostic>,
 }
 
 impl<'a> Endpoint<'a> {
@@ -235,7 +237,8 @@ impl<'a> Endpoint<'a> {
             private: Vec::new(),
             declined: false,
             https: None,
-            rejected: false,
+            ssh: None,
+            rejected: None,
         })
     }
 
@@ -246,8 +249,12 @@ impl<'a> Endpoint<'a> {
         });
     }
 
-    pub fn rejected(&self) -> bool {
-        self.rejected
+    pub fn require_ssh(&mut self, host: &str) {
+        self.ssh = Some(ssh::SshPrompts::new(host));
+    }
+
+    pub fn rejected(&mut self) -> Option<Diagnostic> {
+        self.rejected.take()
     }
 
     fn close(&mut self) {
@@ -322,9 +329,21 @@ impl<'a> Endpoint<'a> {
                 .as_mut()
                 .is_some_and(|p| !p.accept(text, &mut prompt))
             {
-                self.rejected = true;
+                self.rejected = Some(Diagnostic::Authentication);
                 self.close();
                 return Ok(());
+            }
+            if let Some(ssh) = &mut self.ssh {
+                let repeated = self
+                    .private
+                    .iter()
+                    .step_by(2)
+                    .any(|entry| entry.text == text.trim());
+                if let Err(reason) = ssh.accept(&mut prompt, repeated) {
+                    self.rejected = Some(reason);
+                    self.close();
+                    return Ok(());
+                }
             }
             self.owner.offer(prompt, peer.expires)?;
             self.private.push(Sensitive {
@@ -361,6 +380,10 @@ impl<'a> Endpoint<'a> {
             stream.write_all(answer.text.as_bytes())
         };
         sent().map_err(|_| Failure::Unavailable)?;
+        if self.ssh.as_ref().is_some_and(|ssh| ssh.confirming) && answer.text == "no" {
+            self.rejected = Some(Diagnostic::HostKeyRejected);
+            self.close();
+        }
         self.private.push(answer);
         self.connection.take();
         Ok(())

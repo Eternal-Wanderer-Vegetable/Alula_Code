@@ -1,0 +1,268 @@
+{
+  "platform": "Windows x64 Release, SSH probe",
+  "abi": 126,
+  "cases": [
+    {
+      "case": "decline",
+      "agent": false,
+      "silent": false,
+      "prompts": [
+        "confirm"
+      ],
+      "pid": 24948,
+      "targetMatched": true,
+      "fingerprintMatched": true,
+      "result": "hostKeyRejected",
+      "events": [
+        "connect"
+      ],
+      "state": "失败",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "cancel-host",
+      "agent": false,
+      "silent": false,
+      "prompts": [
+        "confirm"
+      ],
+      "pid": 43612,
+      "targetMatched": true,
+      "fingerprintMatched": true,
+      "result": "cancelled",
+      "events": [
+        "connect"
+      ],
+      "state": "已取消",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "first",
+      "agent": false,
+      "silent": false,
+      "prompts": [
+        "confirm",
+        "passphrase"
+      ],
+      "pid": 23084,
+      "targetMatched": true,
+      "fingerprintMatched": true,
+      "sha": "9377f4df8183fe76ef5dc398acfe117528a4819d",
+      "result": "match",
+      "events": [
+        "connect",
+        "refs"
+      ],
+      "state": "成功",
+      "hostKeyAdded": true,
+      "hostFileUnchanged": false,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "known",
+      "agent": false,
+      "silent": false,
+      "prompts": [
+        "passphrase"
+      ],
+      "pid": 30188,
+      "targetMatched": true,
+      "sha": "9377f4df8183fe76ef5dc398acfe117528a4819d",
+      "result": "match",
+      "events": [
+        "connect",
+        "refs"
+      ],
+      "state": "成功",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "cancel-key",
+      "agent": false,
+      "silent": false,
+      "prompts": [
+        "passphrase"
+      ],
+      "pid": 41284,
+      "targetMatched": true,
+      "result": "cancelled",
+      "events": [
+        "connect"
+      ],
+      "state": "已取消",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "close-owner",
+      "agent": false,
+      "silent": false,
+      "prompts": [
+        "passphrase"
+      ],
+      "pid": 43116,
+      "targetMatched": true,
+      "result": "cancelled",
+      "events": [
+        "connect"
+      ],
+      "state": "已取消",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "silent-locked",
+      "agent": false,
+      "silent": true,
+      "prompts": [],
+      "result": "interactionRequired",
+      "events": [
+        "connect"
+      ],
+      "state": "失败",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "agent",
+      "agent": true,
+      "silent": false,
+      "prompts": [],
+      "sha": "9377f4df8183fe76ef5dc398acfe117528a4819d",
+      "result": "match",
+      "events": [
+        "connect",
+        "refs"
+      ],
+      "state": "成功",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "silent-agent",
+      "agent": true,
+      "silent": true,
+      "prompts": [],
+      "sha": "9377f4df8183fe76ef5dc398acfe117528a4819d",
+      "result": "match",
+      "events": [
+        "connect",
+        "refs"
+      ],
+      "state": "成功",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "changed",
+      "agent": true,
+      "silent": false,
+      "prompts": [],
+      "result": "hostKeyMismatch",
+      "events": [
+        "connect"
+      ],
+      "state": "失败",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "denied",
+      "agent": true,
+      "silent": false,
+      "prompts": [],
+      "result": "authentication",
+      "events": [
+        "connect",
+        "reject"
+      ],
+      "state": "失败",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "lost",
+      "agent": true,
+      "silent": false,
+      "prompts": [],
+      "result": "cannotConnect",
+      "events": [
+        "connect",
+        "disconnect"
+      ],
+      "state": "失败",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "restored",
+      "agent": true,
+      "silent": false,
+      "prompts": [],
+      "sha": "9377f4df8183fe76ef5dc398acfe117528a4819d",
+      "result": "match",
+      "events": [
+        "connect",
+        "refs"
+      ],
+      "state": "成功",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    },
+    {
+      "case": "unloaded",
+      "agent": false,
+      "silent": false,
+      "prompts": [
+        "passphrase"
+      ],
+      "pid": 38412,
+      "targetMatched": true,
+      "sha": "9377f4df8183fe76ef5dc398acfe117528a4819d",
+      "result": "match",
+      "events": [
+        "connect",
+        "refs"
+      ],
+      "state": "成功",
+      "hostKeyAdded": false,
+      "hostFileUnchanged": true,
+      "pending": 0,
+      "ownedGit": 0
+    }
+  ],
+  "expected": "9377f4df8183fe76ef5dc398acfe117528a4819d",
+  "diagnosticsFiltered": true,
+  "stopped": true,
+  "exit": 0,
+  "identityAndAgentRemoved": true,
+  "success": true
+}

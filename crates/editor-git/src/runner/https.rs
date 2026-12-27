@@ -1,6 +1,5 @@
-//! The single network read admitted by this runner. Keep the transport
-//! overrides command-local. System Git still owns credential lookup and
-//! approval, including configured helpers and CA trust.
+//! One branch read, shared by HTTPS and SSH. Keep the transport overrides
+//! command-local. Git and SSH own credential lookup and trust.
 use super::{Execution, Failure};
 use crate::Diagnostic;
 use std::process::Command;
@@ -8,6 +7,7 @@ use std::process::Command;
 pub(super) struct Remote<'a> {
     pub url: &'a str,
     pub host: String,
+    pub ssh: bool,
     reference: &'a str,
 }
 
@@ -27,8 +27,13 @@ impl<'a> Remote<'a> {
         {
             return None;
         }
-        let (authority, path) = url.strip_prefix("https://")?.split_once('/')?;
-        let host = crate::askpass::server(authority)?;
+        let (protocol, rest) = url.split_once("://")?;
+        let (authority, path) = rest.split_once('/')?;
+        let host = match protocol {
+            "https" => crate::askpass::server(authority)?,
+            "ssh" => super::ssh::authority(authority)?,
+            _ => return None,
+        };
         if path
             .strip_suffix('/')
             .unwrap_or(path)
@@ -45,13 +50,14 @@ impl<'a> Remote<'a> {
         Some(Self {
             url,
             host,
+            ssh: protocol == "ssh",
             reference,
         })
     }
 
     pub fn prepare(&self, command: &mut Command, non_interactive: bool) {
         command
-            .env("GIT_ALLOW_PROTOCOL", "https")
+            .env("GIT_ALLOW_PROTOCOL", if self.ssh { "ssh" } else { "https" })
             .env("GIT_TERMINAL_PROMPT", "0")
             .env("LC_ALL", "C")
             .env("LANGUAGE", "C");
@@ -81,17 +87,21 @@ impl<'a> Remote<'a> {
         ] {
             command.env_remove(name);
         }
-        // Git's URL-specific settings take priority over general settings.
-        // Override both forms, without changing credential.helper or sslCAInfo.
-        let mut options = vec![
-            ("http.sslVerify".to_owned(), "true"),
-            ("http.followRedirects".to_owned(), "false"),
-            (format!("http.{}.sslVerify", self.url), "true"),
-            (format!("http.{}.followRedirects", self.url), "false"),
-            // The longest prefix wins over a shorter insteadOf rule.
-            (format!("url.{}.insteadOf", self.url), self.url),
-        ];
-        if non_interactive {
+        // The longest prefix wins over a shorter insteadOf rule.
+        let mut options = vec![(format!("url.{}.insteadOf", self.url), self.url)];
+        if self.ssh {
+            super::ssh::prepare(command, non_interactive);
+        } else {
+            // Git's URL-specific settings take priority over general settings.
+            // Override both forms, without changing credential.helper or sslCAInfo.
+            options.extend([
+                ("http.sslVerify".to_owned(), "true"),
+                ("http.followRedirects".to_owned(), "false"),
+                (format!("http.{}.sslVerify", self.url), "true"),
+                (format!("http.{}.followRedirects", self.url), "false"),
+            ]);
+        }
+        if non_interactive && !self.ssh {
             // Existing helpers are still queried. Suppress UI and terminal
             // fallback even on Git versions predating credential.interactive.
             options.extend([
@@ -134,19 +144,39 @@ impl<'a> Remote<'a> {
         &self,
         mut result: Execution,
         non_interactive: bool,
-        rejected: bool,
+        rejected: Option<Diagnostic>,
     ) -> Result<Execution, Failure> {
         let stderr = String::from_utf8_lossy(&result.stderr).to_ascii_lowercase();
-        let diagnostic = classify(&stderr, non_interactive);
+        let diagnostic = if self.ssh {
+            // OpenSSH can lose the final disconnect packet after Git has
+            // already received the requested ref. Still require a successful
+            // exit, a nonempty exact reply and no other transport failure.
+            let mut text = stderr.trim_end();
+            if result.exit_code == 0 && !result.stdout.is_empty() {
+                let final_notice = "client_loop: send disconnect: broken pipe";
+                if let Some(prefix) = text.strip_suffix(final_notice) {
+                    if prefix.is_empty() || prefix.ends_with('\n') {
+                        text = prefix;
+                    }
+                }
+            }
+            super::ssh::classify(text, non_interactive)
+        } else {
+            classify(&stderr, non_interactive)
+        };
         result.stderr.clear();
-        if result.exit_code != 0 {
+        if let Some(reason) = rejected {
+            // A denied host must not be mistaken for a missing branch, even
+            // when a transport wrapper returns success with empty stdout.
+            if result.exit_code == 0 {
+                result.exit_code = 128;
+            }
             result.stdout.clear();
-            result.diagnostic = Some(if rejected {
-                Diagnostic::Authentication
-            } else {
-                diagnostic.unwrap_or(Diagnostic::Other)
-            });
-        } else if rejected || diagnostic.is_some() || !self.valid_reply(&result.stdout) {
+            result.diagnostic = Some(reason);
+        } else if result.exit_code != 0 {
+            result.stdout.clear();
+            result.diagnostic = Some(diagnostic.unwrap_or(Diagnostic::Other));
+        } else if diagnostic.is_some() || !self.valid_reply(&result.stdout) {
             return Err(Failure::Unavailable);
         }
         Ok(result)

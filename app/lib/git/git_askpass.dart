@@ -222,8 +222,19 @@ class _AskpassCardState extends State<_AskpassCard>
     super.dispose();
   }
 
+  bool get _canTrust {
+    final request = widget.entry.prompt;
+    return _displayTarget(request.host) != '未知' &&
+        _validFingerprint(request.fingerprint);
+  }
+
+  bool _validFingerprint(String fingerprint) => RegExp(
+          r'^(?:SHA256:[A-Za-z0-9+/]{43}=?|MD5:(?:[A-Fa-f0-9]{2}:){15}[A-Fa-f0-9]{2})$')
+      .hasMatch(fingerprint);
+
   void _finish(String? value) {
     if (!mounted || _retired) return;
+    if (_confirm && value == 'yes' && !_canTrust) return;
     widget.owner._finish(widget.entry.token, value);
   }
 
@@ -309,9 +320,7 @@ class _AskpassCardState extends State<_AskpassCard>
     };
     final target = _displayTarget(request.host);
     final fingerprint = request.fingerprint;
-    final hasFingerprint = RegExp(
-            r'^(?:SHA256:[A-Za-z0-9+/]{43}=?|MD5:(?:[A-Fa-f0-9]{2}:){15}[A-Fa-f0-9]{2})$')
-        .hasMatch(fingerprint);
+    final hasFingerprint = _validFingerprint(fingerprint);
     final repo = gitDisplayName(request.root);
     final name =
         RegExp(r'[\u200e\u200f\u202a-\u202e\u2066-\u2069]').hasMatch(repo)
@@ -350,7 +359,7 @@ class _AskpassCardState extends State<_AskpassCard>
                       const Icon(Icons.lock_outline, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
-                          child: Text(_confirm ? 'Git 请求确认' : 'Git 身份验证',
+                          child: Text(_confirm ? '确认 SSH 主机身份' : 'Git 身份验证',
                               style: theme.textTheme.titleMedium)),
                       if (widget.owner.pendingCount > 1)
                         Text('另有 ${widget.owner.pendingCount - 1} 个请求'),
@@ -401,7 +410,7 @@ class _AskpassCardState extends State<_AskpassCard>
                     const SizedBox(height: 8),
                     Text(
                         _confirm
-                            ? '请核对目标和发起请求的 Git 操作，再决定是否继续。'
+                            ? '请通过可信渠道核对指纹。确认后，SSH 可能会记住此主机密钥。'
                             : '仅发送给此 Git 进程。切换到编辑器会清空输入。',
                         style: theme.textTheme.bodySmall),
                     const SizedBox(height: 8),
@@ -417,15 +426,19 @@ class _AskpassCardState extends State<_AskpassCard>
                           key: const ValueKey('git-askpass-no'),
                           focusNode: _no,
                           onPressed: () => _finish('no'),
-                          child: const Text('否'),
+                          child: const Text('拒绝'),
                         ),
                       FilledButton(
                         key: ValueKey(_confirm
                             ? 'git-askpass-yes'
                             : 'git-askpass-submit'),
                         focusNode: _accept,
-                        onPressed: _confirm ? () => _finish('yes') : _submit,
-                        child: Text(_confirm ? '是' : '提交'),
+                        onPressed: !_confirm
+                            ? _submit
+                            : _canTrust
+                                ? () => _finish('yes')
+                                : null,
+                        child: Text(_confirm ? '确认并继续' : '提交'),
                       ),
                     ]),
                   ],
