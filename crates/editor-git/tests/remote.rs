@@ -1,6 +1,8 @@
 use editor_git::{execute_checked, Diagnostic, Execution, Failure, Invocation};
 #[path = "remote/pull.rs"]
 mod pull;
+#[path = "remote/push.rs"]
+mod push;
 use std::{
     env, fs,
     path::{Path, PathBuf},

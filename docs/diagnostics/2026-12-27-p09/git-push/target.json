@@ -1,0 +1,39 @@
+{
+  "branch": "refs/heads/main",
+  "head": "f9341900351b59ca931bc3d76696994484dc3d48",
+  "origin": [
+    "refs/heads/main 2f38c40a3e087d8ef1e31e1e06490c20389e6888",
+    "refs/heads/stable e1430bfa008d78a54d90772d72e41d2265f6a774"
+  ],
+  "backup": [
+    "refs/heads/main f9341900351b59ca931bc3d76696994484dc3d48",
+    "refs/tags/light e1430bfa008d78a54d90772d72e41d2265f6a774",
+    "refs/tags/side cb459429d2170630a1e148379ed6f62a3cf1e9f6",
+    "refs/tags/v1 eaf9c04bd23cdf7b03e4dd575704d716b0882d48",
+    "refs/tags/v2 2c924e5112aed3aed82d92d07081a4aef8bbd858"
+  ],
+  "local": [
+    "refs/heads/local-only 976014afc8b6840b3ec4d95d50fdfc6e16f1e217",
+    "refs/heads/main f9341900351b59ca931bc3d76696994484dc3d48",
+    "refs/remotes/backup/HEAD f9341900351b59ca931bc3d76696994484dc3d48",
+    "refs/remotes/backup/main f9341900351b59ca931bc3d76696994484dc3d48",
+    "refs/remotes/origin/HEAD 2f38c40a3e087d8ef1e31e1e06490c20389e6888",
+    "refs/remotes/origin/main 2f38c40a3e087d8ef1e31e1e06490c20389e6888",
+    "refs/remotes/origin/stable e1430bfa008d78a54d90772d72e41d2265f6a774",
+    "refs/tags/light e1430bfa008d78a54d90772d72e41d2265f6a774",
+    "refs/tags/side cb459429d2170630a1e148379ed6f62a3cf1e9f6",
+    "refs/tags/v1 eaf9c04bd23cdf7b03e4dd575704d716b0882d48",
+    "refs/tags/v2 2c924e5112aed3aed82d92d07081a4aef8bbd858"
+  ],
+  "index": [
+    "100644 a8ace4b4422110cb19f0e3a3828c1d11a0f5ca07 0\tsample.txt"
+  ],
+  "worktree": "7c517fa3d92e971db3f796bb7d2242c9db33f654",
+  "untracked": "100e702dbcee11360c7119a9210b1e5a63092868",
+  "status": [
+    "## main...origin/stable [ahead 1]",
+    "MM sample.txt",
+    "?? other.txt"
+  ],
+  "ahead": "1"
+}

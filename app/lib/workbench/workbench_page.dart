@@ -343,6 +343,7 @@ part 'workbench_merge_markers.dart';
 part 'workbench_git_merge_editor.dart';
 part 'workbench_git_autofetch.dart';
 part 'workbench_git_pull.dart';
+part 'workbench_git_push.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -3086,12 +3087,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ...GitRemoteCommands.entries,
       ...GitRemoteCommands.fetchEntries,
       ...GitRemoteCommands.pullEntries,
+      ...GitRemoteCommands.pushEntries,
+      ('git.pushTags', '推送标签'),
+      ('git.pushWithTags', '推送并包含带注释的标签'),
+      ('git.pushRef', '推送'),
       ('git.pullRef', '拉取指定引用'),
       ('git.fetchRef', '获取指定引用'),
     ]) {
       reg(command, 'Git', title, () => _manageGitRemote(command),
           runWithArguments: (root) => _manageGitRemote(command, root),
-          showInPalette: command != 'git.fetchRef' && command != 'git.pullRef',
+          showInPalette: command != 'git.fetchRef' && command != 'git.pullRef' && command != 'git.pushRef',
           when: 'gitRepositoryAvailable');
     }
     reg('git.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
@@ -55474,6 +55479,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final workspace = _quickOpenWorkspaceGeneration;
     final revision = _gitViewRevision;
     String? ref;
+    String? pushRemote;
+    if (command == 'git.pushTo') {
+      if (repository is (String, String, String)) {
+        pushRemote = repository.$2;
+        ref = repository.$3;
+        repository = repository.$1;
+      } else if (repository is (String, String)) {
+        pushRemote = repository.$2;
+        repository = repository.$1;
+      }
+    } else if (command == 'git.pushRef') {
+      repository ??= _gitSelection.active;
+      if (repository == null || repository != _gitSelection.active) return;
+    }
     if (command == 'git.fetchRef' || command == 'git.pullRef') {
       if (repository is (String, String)) {
         ref = repository.$2;
@@ -55522,7 +55541,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final catalog = await git.remotes();
         if (!current() || !mounted) return;
         final String result;
-        if (command.startsWith('git.pull')) {
+        if (command.startsWith('git.push')) {
+          bool reserve() {
+            if (!current() || !writing && !_gitWrites.add(target)) return false;
+            writing = true;
+            return true;
+          }
+          final outcome = await _runGitPush(
+              command, git, label, catalog, current, reserve, pushRemote, ref);
+          if (outcome == null) return;
+          result = outcome;
+        } else if (command.startsWith('git.pull')) {
           final plan = await _selectPullTarget(command, git, catalog, label, current, ref);
           if (plan == null || !current() || !_gitWrites.add(target)) return;
           writing = true;
@@ -55554,16 +55583,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               ].join('\n'));
           if (!failed && !cancelled) await _offerGitAutoFetch(target);
         } else if (command == 'git.addRemote') {
-          final url = await showDialog<String>(context: context,
-              builder: (_) => GitRemoteInput(repository: label));
-          if (url == null || !current() || !mounted) return;
-          final name = await showDialog<String>(context: context, barrierDismissible: false,
-              builder: (_) => GitRemoteInput(repository: label, catalog: catalog));
-          if (name == null || !current() || !_gitWrites.add(target)) return;
+          final input = await _inputGitRemote(label, catalog, current);
+          if (input == null || !current() || !_gitWrites.add(target)) return;
           writing = true;
-          await git.addRemote(catalog, name, url, current: current);
+          await git.addRemote(catalog, input.name, input.url, current: current);
           if (ownsRoot()) await _offerGitAutoFetch(target);
-          result = '已添加远端 ${sanitizeRemoteName(name)}';
+          result = '已添加远端 ${sanitizeRemoteName(input.name)}';
         } else {
           if (catalog.entries.isEmpty) {
             _gitViewFailure('此仓库没有远端。');
@@ -55579,7 +55604,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
         if (ownsRoot()) setState(() => _statusDetail = '$label · $result');
       } catch (error) {
-        if (ownsRoot()) _gitViewFailure(_gitFailureText(error));
+        if (ownsRoot()) {
+          if (command.startsWith('git.push')) {
+            setState(() => _statusDetail = '$label · 推送未完成');
+          }
+          _gitViewFailure(_gitFailureText(error));
+        }
       } finally {
         if (writing) {
           _gitWrites.remove(target);
@@ -56193,6 +56223,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final protection = GitBranchProtection(settings.getValue('git.branchProtection'));
       content = GitGraphPane(
         key: _gitGraph,
+        onPush: () {
+          if (current() && _git == owner && !_gitWrites.contains(owner.root)) {
+            _runCommand('git.pushRef', arguments: owner.root);
+          }
+        },
         onPull: () {
           if (current() && _git == owner && !_gitWrites.contains(owner.root)) {
             _runCommand('git.pullRef');
@@ -56300,6 +56335,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onAction: (path, action) {
               if (!current()) return;
               switch (action) {
+                case GitRepositoryAction.push:
+                  unawaited(_commands.execute('git.push', arguments: path));
+                case GitRepositoryAction.tags:
+                  unawaited(_openGitTags(path));
                 case GitRepositoryAction.pull:
                   unawaited(_commands.execute('git.pull', arguments: path));
                 case GitRepositoryAction.fetch:
@@ -56525,12 +56564,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         value: 'git.pull', enabled: canStash && _gitSnapshot?.conflicts == false &&
                             _gitSnapshot?.tracking.operation == null && _gitSnapshot?.tracking.rebasePending == false,
                         child: const Text('拉取')),
+                    PopupMenuItem(key: const ValueKey('git-push-menu'),
+                        value: 'git.push', enabled: canStash, child: const Text('推送')),
                     PopupMenuItem(key: const ValueKey('git-fetch-menu'),
                         value: 'git.fetch', enabled: canStash, child: const Text('获取')),
                     PopupMenuItem(key: const ValueKey('git-pullpush-menu'),
                         value: 'git.pullpush', enabled: canStash,
                         child: const Row(children: [
                           Expanded(child: Text('拉取、推送')), Icon(Icons.chevron_right, size: 16),
+                        ])),
+                    PopupMenuItem(key: const ValueKey('git-tags-menu'),
+                        value: 'git.tags', enabled: canStash,
+                        child: const Row(children: [
+                          Expanded(child: Text('标签')), Icon(Icons.chevron_right, size: 16),
                         ])),
                     PopupMenuItem(key: const ValueKey('git-remotes-menu'),
                         value: 'git.remotes', enabled: canStash,
@@ -56553,7 +56599,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ],
                   onSelected: (action) {
                     if (!live()) return;
-                    if (action == 'git.fetch' || action == 'git.pull') {
+                    if (action == 'git.tags') {
+                      unawaited(_openGitTags(repository));
+                      return;
+                    }
+                    if (action == 'git.fetch' || action == 'git.pull' || action == 'git.push') {
                       unawaited(_commands.execute(action, arguments: repository));
                       return;
                     }

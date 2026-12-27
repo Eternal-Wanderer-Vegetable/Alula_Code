@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 向上游或指定目标推送分支和标签（#696）
+
+- #695 的 [PR #802](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/802) 在 c6602653 的 19 项检查通过，已合入 f0fd69ad 并关闭对应 issue。
+- 从命令面板、SCM、仓库和提交图向上游或指定目标推送，区分所有标签与可达附注标签。核对远端地址、提交、跟踪引用及出站计数。非快进和远端钩子拒绝会明确提示，不改用强制推送。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-13-push.md)。
+
 ### P09 / feat-031 · 从上游或指定分支拉取并处理变基与冲突（#695）
 
 - #694 的 [PR #801](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/801) 在 b2696df8 的 19 项检查通过，已合入 85b0e32d 并关闭对应 issue。

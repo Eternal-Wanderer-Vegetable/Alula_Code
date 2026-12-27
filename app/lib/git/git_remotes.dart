@@ -10,15 +10,18 @@ class GitRemote {
 }
 
 class GitRemoteCatalog {
-  GitRemoteCatalog._(this._root, this._stamp, Map<GitRemote, String?> targets)
+  GitRemoteCatalog._(this._root, this._stamp, Map<GitRemote, String?> targets,
+      Map<GitRemote, String?> pushTargets)
       : entries = List.unmodifiable(targets.keys),
-        _targets = Map.unmodifiable(targets);
+        _targets = Map.unmodifiable(targets),
+        _pushTargets = Map.unmodifiable(pushTargets);
 
   final String _root;
   final String? _stamp;
   // Keep the original transport (including an SSH login) out of display
   // objects. An unsupported remote may still be selected for removal.
   final Map<GitRemote, String?> _targets;
+  final Map<GitRemote, String?> _pushTargets;
   final List<GitRemote> entries;
 }
 
@@ -152,6 +155,7 @@ extension GitRemotes on GitCli {
     final fetch = <String, String>{};
     final push = <String, String>{};
     final ambiguous = <String>{};
+    final multiplePush = <String>{};
     final key = RegExp(r'^remote\.(.+)\.(url|pushurl)$');
     for (final field in raw.split('\x00')) {
       if (field.isEmpty) continue;
@@ -170,20 +174,31 @@ extension GitRemotes on GitCli {
         throw GitError('新增的远端配置已变化。');
       }
       if (match[2] == 'url' && fetch.containsKey(name)) ambiguous.add(name);
+      if (match[2] == 'pushurl' && push.containsKey(name)) {
+        multiplePush.add(name);
+      }
       target.putIfAbsent(name, () => value);
     }
     if (addedName != null && fetch[addedName] != addedUrl) {
       throw GitError('无法确认新增远端的地址。');
     }
     final targets = <GitRemote, String?>{};
+    final pushTargets = <GitRemote, String?>{};
     for (final name in names) {
       final fetchUrl = _displayRemote(fetch[name] ?? '');
-      final pushUrl = push[name];
-      final remote = GitRemote._(name, fetchUrl.label,
-          pushUrl == null ? fetchUrl.label : _displayRemote(pushUrl).label);
+      final pushUrl =
+          push.containsKey(name) ? _displayRemote(push[name]!) : fetchUrl;
+      final remote = GitRemote._(name, fetchUrl.label, pushUrl.label);
       targets[remote] = ambiguous.contains(name) ? null : fetchUrl.source;
+      // One explicit push URL takes precedence over the entire fetch list.
+      // Otherwise Git may send the same update to every configured URL.
+      pushTargets[remote] = !fetch.containsKey(name) ||
+              multiplePush.contains(name) ||
+              !push.containsKey(name) && ambiguous.contains(name)
+          ? null
+          : pushUrl.source;
     }
-    return GitRemoteCatalog._(root, receipt, targets);
+    return GitRemoteCatalog._(root, receipt, targets, pushTargets);
   }
 
   Future<void> _writeRemote(
