@@ -29,14 +29,17 @@ impl Repo {
             .find(|p| p.is_absolute() && p.is_file())
             .unwrap();
         let temp = tempfile::tempdir().unwrap();
-        let root = temp.path().join("client");
+        // Discovery supplies physical roots. TEMP can instead use a short
+        // Windows alias, different casing, or a symlink such as macOS /var.
+        let base = temp.path().canonicalize().unwrap();
+        #[cfg(windows)]
+        let base = {
+            let path = base.to_str().unwrap();
+            Path::new(path.strip_prefix(r"\\?\").unwrap_or(path))
+        };
+        let root = base.join("client");
         fs::create_dir(&root).unwrap();
-        let url = temp
-            .path()
-            .join("本地 空格 😀.git")
-            .to_str()
-            .unwrap()
-            .to_owned();
+        let url = base.join("本地 空格 😀.git").to_str().unwrap().to_owned();
         let repo = Self {
             _temp: temp,
             root,

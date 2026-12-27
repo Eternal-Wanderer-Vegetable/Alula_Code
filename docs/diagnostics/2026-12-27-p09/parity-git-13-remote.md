@@ -44,6 +44,12 @@ flutter test --no-pub test/parity_git_13_remote_test.dart test/parity_git_13_rem
 
 Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 378 项通过、31 项忽略，Clippy 零警告，Flutter 3,875 项通过、14 项跳过，Harness 100/100。GitNexus 重建后全量变更分析显示 31 个文件、124 个符号、8 条流程，本次 detect_changes 返回未标记 partial 或 truncated，整体风险高。4 条流程经过共享执行器的重命名阈值、提交和未跟踪路径分支，另 4 条覆盖新增名称和地址校验。建图时流程采样有上限，不能据此排除未收录的调用。单独评估共享工作台与 Git 客户端仍为极高风险。
 
+## Windows CI 临时目录复测
+
+[首次 Windows Rust 检查](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52087297193/job/161057605437)中，四个实仓测试在首次读取列表时均报 WriteChanged。夹具把系统分配的临时目录直接作为仓库根，生产调用由仓库发现提供规范物理路径。Windows 本地仅将 TEMP、TMP 的目录大小写改为与磁盘不一致，即可在相同行复现 4/4 失败。CI 未输出该目录字面值，不能判断所用别名形式。
+
+夹具现先对临时目录做 canonicalize，再在 Windows 移除扩展路径前缀。仓库、裸远端和关联检出使用同一物理路径。保持原有生产校验和全部断言。本地对普通路径、大小写别名以及 GetShortPathNameW 取得的 8.3 短路径分别运行 `cargo test -p editor-git --test remote`，每次均 4/4 通过。补丁的 GitNexus 全量变更分析覆盖 2 个文件、4 个符号，风险低，没有标记 partial 或 truncated。图谱未解析到测试构造方法的调用流程，另外按字面核对了 4 个 Repo::new 调用。
+
 ## 差异和未验证项
 
 - Alula 使用两步对话框和可搜索的移除列表，未实现扩展来源提供方。多仓库沿用工作台选择器，未复刻活动编辑器仓库置顶。只读本地显式地址，不解析所有 include、全局或历史配置文件。对不支持的既有地址隐藏细节，不复刻原始日志。
