@@ -3,6 +3,7 @@
 use crate::Invocation;
 pub(crate) mod file_delete;
 pub(crate) mod file_move;
+pub(crate) mod gitlink;
 pub(crate) mod worktree_remove;
 use sha2::{Digest, Sha256};
 use std::{

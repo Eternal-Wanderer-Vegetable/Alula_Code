@@ -434,6 +434,7 @@ class GitCli {
   Future<GitStatusData> readStatus(
       {bool hideUntracked = false,
       bool includeIgnored = false,
+      bool ignoreSubmodules = false,
       num similarityThreshold = 50}) async {
     final metadata = await _linkedMetadata();
     for (var attempt = 0; attempt < 2; attempt++) {
@@ -443,6 +444,7 @@ class GitCli {
       final entries = await status(
           expandUntracked: !hideUntracked,
           hideUntracked: hideUntracked,
+          ignoreSubmodules: ignoreSubmodules,
           similarityThreshold: similarityThreshold,
           onBranch: (field) => header = field);
       final active = await _operationState(metadata);
@@ -506,6 +508,7 @@ class GitCli {
       {bool expandUntracked = false,
       num similarityThreshold = 50,
       bool hideUntracked = false,
+      bool ignoreSubmodules = false,
       void Function(String)? onBranch}) async {
     final r = await _git([
       if (expandUntracked || resolveInstallation != null) '--no-optional-locks',
@@ -518,6 +521,7 @@ class GitCli {
         '--untracked-files=no'
       else if (expandUntracked)
         '--untracked-files=all',
+      if (ignoreSubmodules) '--ignore-submodules',
     ]);
     final raw = r.stdout as String;
     final fields = raw.split('\u0000');
@@ -552,6 +556,24 @@ class GitCli {
       out.add(GitStatusEntry(x: x, y: y, path: path, origPath: orig));
     }
     return out;
+  }
+
+  /// A declaration in .gitmodules alone does not make a nested repo a
+  /// submodule. Read the parent's stage-zero gitlinks, including clean ones.
+  Future<Set<String>> gitlinkPaths() async {
+    final result = await _git(['ls-files', '--stage', '-v', '-z']);
+    final paths = <String>{};
+    for (final row in (result.stdout as String).split('\x00')) {
+      if (row.isEmpty || !row.startsWith(' 160000 ', 1)) continue;
+      final tab = row.indexOf('\t');
+      if (tab < 0 || tab + 1 == row.length) continue;
+      final fields = row.substring(0, tab).split(' ');
+      if (fields.length == 4 && fields.last == '0' &&
+          GitGraphHistory._oid.hasMatch(fields[2])) {
+        paths.add(row.substring(tab + 1));
+      }
+    }
+    return paths;
   }
 
   /// Returns changed files relative to this workspace folder.

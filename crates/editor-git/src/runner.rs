@@ -1,7 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 use crate::discard::Discard;
-use crate::write_guard::{file_delete::Delete, file_move, worktree_remove};
+use crate::write_guard::{file_delete::Delete, file_move, gitlink, worktree_remove};
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -744,8 +744,10 @@ pub fn execute_with_editor(
             .clamp(1, if write { 120_000 } else { 30_000 }),
     );
     let mut deadline = Instant::now() + timeout;
+    let link = gitlink::prepare(&request, cancelled)?;
     let mut command = Command::new(&request.executable);
     if tag_write
+        || link.is_some()
         || merge_add.is_some()
         || operation_write
         || merging.is_some()
@@ -778,7 +780,13 @@ pub fn execute_with_editor(
         }
         command.args(["--git-dir=.git", "--work-tree=."]);
     }
-    if inspect || remove.is_some() || moving.is_some() || inspect_move || deleting.is_some() {
+    if inspect
+        || remove.is_some()
+        || moving.is_some()
+        || inspect_move
+        || deleting.is_some()
+        || link.is_some()
+    {
         command
             .env_remove("GIT_CONFIG_COUNT")
             .env_remove("GIT_CONFIG_PARAMETERS");
@@ -791,7 +799,12 @@ pub fn execute_with_editor(
                 .ok_or(Failure::WriteChanged)
         })
         .transpose()?;
-    let staging = if let Some(action @ Delete::Remove(_)) = &deleting {
+    let staging = if let Some(entry) = &link {
+        // Never pass a directory to add or reset. No --add: this entry must
+        // already exist. The command is internal, not part of the FFI surface.
+        command.args(["update-index", "--cacheinfo", &entry.cacheinfo]);
+        None
+    } else if let Some(action @ Delete::Remove(_)) = &deleting {
         let confirmed = expected.ok_or(Failure::Invalid)?;
         if deleting_stamp.as_deref() != Some(confirmed) {
             return Err(Failure::WriteChanged);
@@ -870,7 +883,9 @@ pub fn execute_with_editor(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if deleting.is_some() {
+    let stamp = if let Some(entry) = &link {
+        Some(entry.stamp.clone())
+    } else if deleting.is_some() {
         deleting_stamp
     } else if let Some((from, to)) = moving {
         file_move::check(&request, from, to, cancelled)?
@@ -930,7 +945,11 @@ pub fn execute_with_editor(
     if name == "worktree" && write && remove.is_none() {
         check_worktree_destination(args)?;
     }
-    if matches!(name.as_str(), "add" | "reset") {
+    if let Some(entry) = &link {
+        if !entry.current(&request, cancelled)? {
+            return Err(Failure::WriteChanged);
+        }
+    } else if matches!(name.as_str(), "add" | "reset") {
         // Both halves of a rename must still denote individual files.
         for path in args.iter().skip_while(|arg| *arg != "--").skip(1) {
             if !crate::write_guard::single_file(&request.root, path) {
@@ -1081,7 +1100,10 @@ pub fn execute_with_editor(
                                 | crate::Diagnostic::WriteFailed
                         )
                     )
-                    && stamp == crate::write_guard::stamp(&request, cancelled)
+                    && match &link {
+                        Some(entry) => entry.current(&request, cancelled).unwrap_or(false),
+                        None => stamp == crate::write_guard::stamp(&request, cancelled),
+                    }
                 {
                     result.retry_stamp = stamp;
                 }

@@ -97,6 +97,7 @@ class GitRepositoriesView extends StatefulWidget {
     required this.onMode,
     this.stagedStash = false,
     this.linked = const <String>{},
+    this.submoduleParents = const {},
   });
 
   final FocusNode focus;
@@ -109,6 +110,7 @@ class GitRepositoriesView extends StatefulWidget {
   final bool single;
   final bool stagedStash;
   final Set<String> linked;
+  final Map<String, String> submoduleParents;
   final int limit;
   final String Function(String) label;
   final VoidCallback onExpand;
@@ -246,6 +248,7 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
 
   Widget _row(String path) {
     final label = widget.label(path);
+    final parent = widget.submoduleParents[path];
     final duplicate =
         widget.roots.any((r) => r != path && widget.label(r) == label);
     final selected = widget.visible.contains(path);
@@ -270,7 +273,15 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
                     ? Border.all(color: colors.primary)
                     : null),
             child: Row(children: [
-              Icon(
+              if (parent != null)
+                Tooltip(
+                  message: '子模块 · 父仓库 $parent',
+                  child: Icon(Icons.archive_outlined, size: 15,
+                      key: ValueKey(('git-submodule', path)),
+                      color: active ? colors.primary : null),
+                )
+              else
+                Icon(
                   widget.pinned == path
                       ? Icons.push_pin
                       : active
@@ -290,6 +301,8 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
                                     fontWeight: active
                                         ? FontWeight.bold
                                         : FontWeight.normal))),
+                        if (parent != null && widget.pinned == path)
+                          const Icon(Icons.push_pin, size: 13),
                         if (duplicate)
                           Expanded(
                               child: Text(

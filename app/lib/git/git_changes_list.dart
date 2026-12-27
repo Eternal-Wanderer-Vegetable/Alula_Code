@@ -59,6 +59,8 @@ class GitChangesList extends StatefulWidget {
     this.showInlineOpen = true,
     this.openDiffOnClick = true,
     this.linkedWorktree = false,
+    this.submodules = const {},
+    this.onOpenSubmodule,
     required this.onOpen,
     required this.onStage,
     required this.onUnstage,
@@ -71,6 +73,8 @@ class GitChangesList extends StatefulWidget {
   final bool showInlineOpen;
   final bool openDiffOnClick;
   final bool linkedWorktree;
+  final Map<String, String> submodules;
+  final Future<void> Function(String path)? onOpenSubmodule;
 
   static GitFileSelection? focusedSelection() {
     final state = FocusManager.instance.primaryFocus?.context
@@ -995,6 +999,7 @@ class _GitChangesListState extends State<GitChangesList> {
     }
     final entry = row.entry;
     final name = p.posix.basename(entry.path);
+    final submodule = widget.submodules[entry.path];
     final folder = p.posix.dirname(entry.path);
     final origin = entry.origPath;
     final detail = origin != null && (row.staged || entry.y == 'R')
@@ -1061,7 +1066,18 @@ class _GitChangesListState extends State<GitChangesList> {
           trailing: entry.isIgnored
               ? null
               : Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (widget.onFileAction != null && widget.showInlineOpen)
+                  if (submodule != null && widget.onOpenSubmodule != null && widget.showInlineOpen)
+                    IconButton(
+                      key: ValueKey('git-open-submodule-${row.group.rowKey}-${entry.path}'),
+                      style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                      constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+                      padding: EdgeInsets.zero,
+                      tooltip: '打开子模块仓库',
+                      onPressed: () => unawaited(widget.onOpenSubmodule!(submodule)),
+                      icon: Icon(Icons.archive_outlined, size: 15, color: Colors.grey.shade400),
+                    )
+                  else if (widget.onFileAction != null && widget.showInlineOpen)
                     IconButton(
                       style: IconButton.styleFrom(
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap),
