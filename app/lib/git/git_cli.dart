@@ -37,6 +37,8 @@ part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
 part 'git_gitlink.dart';
 part 'git_https.dart';
+part 'git_remote_read.dart';
+part 'git_ssh.dart';
 part 'git_status_parser.dart';
 part 'git_merge_branch.dart';
 part 'git_merge_editor.dart';

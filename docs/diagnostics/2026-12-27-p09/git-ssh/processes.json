@@ -1,0 +1,42 @@
+{
+  "sample": "owned Windows process tree, 110ms between queries",
+  "observed": [
+    {
+      "name": "alula_app.exe",
+      "count": 1
+    },
+    {
+      "name": "alula-askpass.exe",
+      "count": 8
+    },
+    {
+      "name": "git.exe",
+      "count": 26
+    },
+    {
+      "name": "one-use-git.exe",
+      "count": 16
+    },
+    {
+      "name": "python.exe",
+      "count": 2
+    },
+    {
+      "name": "sh.exe",
+      "count": 7
+    },
+    {
+      "name": "ssh-add.exe",
+      "count": 2
+    },
+    {
+      "name": "ssh-agent.exe",
+      "count": 1
+    },
+    {
+      "name": "ssh.exe",
+      "count": 15
+    }
+  ],
+  "remainingPids": 0
+}

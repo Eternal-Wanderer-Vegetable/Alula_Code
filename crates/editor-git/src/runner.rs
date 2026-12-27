@@ -1,6 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 mod https;
+mod ssh;
 mod status_limit;
 
 use crate::discard::Discard;
@@ -663,6 +664,7 @@ enum Mode {
     Command { non_interactive: bool },
     Local,
     ResolveHttps,
+    ResolveSsh,
 }
 
 fn execute_inner(
@@ -674,7 +676,7 @@ fn execute_inner(
     mode: Mode,
 ) -> Result<Execution, Failure> {
     let local_read = matches!(mode, Mode::Local);
-    let resolve = matches!(mode, Mode::ResolveHttps);
+    let resolve = matches!(mode, Mode::ResolveHttps | Mode::ResolveSsh);
     let non_interactive = !matches!(
         mode,
         Mode::Command {
@@ -817,7 +819,7 @@ fn execute_inner(
             .clamp(1, if write { 120_000 } else { 30_000 }),
     );
     let mut deadline = Instant::now() + timeout;
-    if !resolve && remote.is_some() {
+    if let Some(target) = remote.as_ref().filter(|_| !resolve) {
         execute_inner(
             Invocation {
                 executable: request.executable.clone(),
@@ -829,7 +831,11 @@ fn execute_inner(
             cancelled,
             None,
             None,
-            Mode::ResolveHttps,
+            if target.ssh {
+                Mode::ResolveSsh
+            } else {
+                Mode::ResolveHttps
+            },
         )?;
         if Instant::now() >= deadline {
             return Err(Failure::Timeout);
@@ -1097,7 +1103,11 @@ fn execute_inner(
         .map(|(session, helper)| crate::askpass::Endpoint::open(&mut command, session, helper))
         .transpose()?;
     if let (Some(endpoint), Some(remote)) = (&mut credentials, &remote) {
-        endpoint.require_https(&remote.host);
+        if remote.ssh {
+            endpoint.require_ssh(&remote.host);
+        } else {
+            endpoint.require_https(&remote.host);
+        }
     }
     let label = format!("git {name}");
     let workspace = request.root.to_string_lossy().into_owned();
@@ -1202,7 +1212,7 @@ fn execute_inner(
                     if resolve {
                         return remote.verify_url(result);
                     }
-                    let rejected = credentials.as_ref().is_some_and(|e| e.rejected());
+                    let rejected = credentials.as_mut().and_then(|e| e.rejected());
                     if result.exit_code == 0
                         && credentials
                             .as_ref()

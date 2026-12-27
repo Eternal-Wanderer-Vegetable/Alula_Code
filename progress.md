@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 处理 SSH 主机确认和密钥口令提示（#690）
+
+- #689 的 [PR #796](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/796) 在 58fe0035 的 19 项检查通过，已合入 23876250 并关闭对应 issue。
+- 接入系统 Git 的 SSH 单分支读取，沿用 SSH 代理和主机校验。按仓库和目标显示指纹与口令提示，区分拒绝、密钥变化、认证错误、断线及取消。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-14-ssh.md)。
+
 ### P09 / feat-031 · 处理 HTTPS 凭据助手、拒绝与重新认证（#689）
 
 - #688 的 [PR #795](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/795) 在 eb2b2c16 的 19 项检查通过，已合入 00bc4e37 并关闭对应 issue。

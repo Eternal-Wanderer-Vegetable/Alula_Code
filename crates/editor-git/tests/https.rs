@@ -34,7 +34,7 @@ fn only_exact_https_branch_queries_are_dispatched() {
     for url in [
         "http://example.test/repo",
         "file:///tmp/repo",
-        "ssh://example.test/repo",
+        "ssh://user:password@example.test/repo",
         "ext::cmd",
         "https://name@example.test/r",
         "https://x:y@example.test/r",
