@@ -365,7 +365,9 @@ class _AskpassCardState extends State<_AskpassCard>
                         Text('另有 ${widget.owner.pendingCount - 1} 个请求'),
                     ]),
                     const SizedBox(height: 8),
-                    Text('仓库 $name · Git PID ${request.pid}'),
+                    Text(request.terminal
+                        ? '仓库 $name · 终端 Git 助手 PID ${request.pid}'
+                        : '仓库 $name · Git PID ${request.pid}'),
                     Text('目标 $target', textDirection: TextDirection.ltr),
                     if (_confirm)
                       Text(hasFingerprint ? 'SSH 指纹 $fingerprint' : '未提供可核对的指纹',
@@ -411,7 +413,9 @@ class _AskpassCardState extends State<_AskpassCard>
                     Text(
                         _confirm
                             ? '请通过可信渠道核对指纹。确认后，SSH 可能会记住此主机密钥。'
-                            : '仅发送给此 Git 进程。切换到编辑器会清空输入。',
+                            : request.terminal
+                                ? '请确认你刚在此终端发起 Git 操作。切换到编辑器会清空输入。'
+                                : '仅发送给此 Git 进程。切换到编辑器会清空输入。',
                         style: theme.textTheme.bodySmall),
                     const SizedBox(height: 8),
                     Wrap(alignment: WrapAlignment.end, spacing: 8, children: [

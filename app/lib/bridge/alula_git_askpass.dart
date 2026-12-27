@@ -10,9 +10,12 @@ class GitAskpassPrompt {
     required this.host,
     required this.closed,
     this.fingerprint = '',
+    this.terminal = false,
   });
 
   final String root;
+  // The terminal owns its Git child. Only the helper PID is known there.
+  final bool terminal;
   final int pid;
   final String kind;
   final String host;
@@ -35,6 +38,8 @@ String _askpassExecutable() {
 /// (eight in the process) and are dropped with their individual tickets.
 class GitAskpass {
   GitAskpass({required this.enabled, required this.prompt});
+
+  static String get helperExecutable => _askpassExecutable();
 
   final bool Function(String root) enabled;
   final Future<String?> Function(GitAskpassPrompt) prompt;

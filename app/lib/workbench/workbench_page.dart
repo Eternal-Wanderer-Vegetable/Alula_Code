@@ -138,6 +138,7 @@ import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_status_limit.dart';
 import '../git/git_askpass.dart';
+import '../git/git_terminal.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
 import '../git/git_commit_hooks.dart';
@@ -756,8 +757,13 @@ class WorkbenchPage extends StatefulWidget {
   @visibleForTesting
   final Future<bool> Function(String path)? explorerPathRevealer;
 
-  /// Opens an integrated terminal in the directory requested by Explorer.
-  final Future<void> Function({required String cwd})? openIntegratedTerminal;
+  /// For each new shell, call openGitSession, overlay its environment only
+  /// on that child, and close the session on launch failure or terminal exit.
+  /// Never serialize this overlay into terminal persistence or diagnostics.
+  final Future<void> Function({
+    required String cwd,
+    required Future<GitTerminalSession?> Function({bool strictEnv}) openGitSession,
+  })? openIntegratedTerminal;
 
   final ValueChanged<WorkbenchColors>? onWorkbenchColorsChanged;
 
@@ -1436,6 +1442,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final _gitAskpass = GitAskpass(
     enabled: _allowGitAskpass,
     prompt: _gitAskpassPanel.prompt,
+  );
+  late final _gitTerminals = GitTerminalSessions(
+    settings: _terminalGitSettings,
+    prompt: _gitAskpassPanel.prompt,
+    edit: _editTerminalCommit,
   );
   AlulaGitRunner? _gitCommands;
   AlulaGitRunner? _gitRefreshCommands;
@@ -25181,11 +25192,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           setState(() => _statusDetail = '当前窗口没有可用的集成终端');
           return;
         }
+        final cwd = WorkbenchPathActions.terminalWorkingDirectory(
+          node.path,
+          isDirectory: node.isDir,
+        );
         await openTerminal(
-          cwd: WorkbenchPathActions.terminalWorkingDirectory(
-            node.path,
-            isDirectory: node.isDir,
-          ),
+          cwd: cwd,
+          openGitSession: ({bool strictEnv = false}) async {
+            if (strictEnv || !isCurrent()) return null;
+            final root = _gitRepositories.ownerOf(cwd);
+            return root == null ? null : _gitTerminals.open(root);
+          },
         );
     }
   }
@@ -47022,6 +47039,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             .getValue('git.enabled') != false;
   }
 
+  GitTerminalSettings? _terminalGitSettings(String root) {
+    if (!mounted || _disposing || _closingWorkbenchWindow ||
+        !_currentExplorerSettings.workspaceTrusted || !_gitEnabled(root) ||
+        !_gitSelection.open.contains(root) || !_gitRepositories.roots.contains(root)) {
+      return null;
+    }
+    final window = _currentExplorerSettings.configuration.forResource();
+    return GitTerminalSettings(
+      authentication: window.getValue('git.useIntegratedAskPass') != false &&
+          window.getValue('git.terminalAuthentication') != false,
+      editor: window.getValue('git.useEditorAsCommitInput') != false &&
+          window.getValue('git.terminalGitEditor') == true,
+    );
+  }
+
   bool _allowGitAskpass(String root) =>
       mounted && !_disposing && !_closingWorkbenchWindow &&
       !_gitSelection.closed.contains(root) && _gitEnabled(root) &&
@@ -47084,6 +47116,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _retireGitCommands() {
+    _gitTerminals.cancelWhere((_) => true);
     _gitAskpass.cancelWhere((_) => true);
     for (final session in _gitEditors.values.toSet()) {
       _abortGitEditor(session);
@@ -47293,6 +47326,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _updateGitSettings({WorkspaceConfiguration? previous}) {
     if (_core == null || _gitDiscovery == null) return;
     if (!_configureGit()) {
+      _gitTerminals.cancelWhere((root) => _terminalGitSettings(root) == null);
       _gitAskpass.cancelWhere((root) => !_allowGitAskpass(root));
       if (previous != null && _gitInstallation?.path != null) {
         final changed = <String>[];
@@ -47594,6 +47628,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (closing.contains(session.root)) _abortGitEditor(session);
     }
     selection.close(closing);
+    _gitTerminals.cancelWhere(closing.contains);
     _gitAskpass.cancelWhere(closing.contains);
     if (others) {
       // Closing its superproject must not drop the explicitly retained module.
@@ -47744,6 +47779,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _setGitCandidates(GitRepositories repositories) {
     _gitRepositories = repositories;
+    _gitTerminals.cancelWhere((root) => _terminalGitSettings(root) == null);
     _gitFileSelections.removeWhere((root, _) =>
         repositories.roots.isEmpty || !_gitSelection.visible.contains(root));
     final count = repositories.roots.isEmpty ? 0 : _gitSelection.open.length;
@@ -48137,6 +48173,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // never retargets the waiting process or authorizes a reply to its ticket.
   final _gitEditors = <int, GitCommitEditorSession>{};
 
+  Future<String?> _editTerminalCommit(
+      String root, String text, Future<void> closed) async {
+    if (_terminalGitSettings(root) == null ||
+        _gitEditors.values.any((session) => session.root == root)) {
+      return null;
+    }
+    final session = GitCommitEditorSession(root, text, terminal: true);
+    unawaited(closed.then((_) {
+      if (!session.finished) _abortGitEditor(session);
+    }));
+    return _openGitEditor(session);
+  }
+
   Future<String?> _openGitEditor(GitCommitEditorSession session) async {
     if (!mounted || _disposing || _closingWorkbenchWindow ||
         !_gitSelection.open.contains(session.root)) {
@@ -48153,8 +48202,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _flushInput(view, commitComposition: true);
     }
     final text = doc.doc.resync().content;
-    if (text.contains('\x00') || utf8.encode(text).length > 4 * 1024 * 1024) {
-      setState(() => _statusDetail = '提交消息不能包含 NUL 或超过 4 MiB。');
+    final limit = session.terminal ? 1 : 4;
+    if (text.contains('\x00') || utf8.encode(text).length > limit * 1024 * 1024) {
+      setState(() => _statusDetail = '提交消息不能包含 NUL 或超过 $limit MiB。');
       return false;
     }
     doc.doc.setSavepoint(text);
@@ -48165,8 +48215,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return true;
   }
 
-  void _abortGitEditor(GitCommitEditorSession session) {
-    session.close(discard: true);
+  void _abortGitEditor(GitCommitEditorSession session, {bool clearMessage = false}) {
+    // Explicit terminal discard saves an empty message. Losing the owner
+    // (root, terminal or window) must instead fail the helper without a write.
+    if (clearMessage) session.saved = '';
+    session.close(discard: !clearMessage);
     if (!mounted || _disposing || _closingWorkbenchWindow) return;
     for (final group in _groups.values.toList()) {
       for (final view in group.docs.toList()) {
@@ -48180,7 +48233,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final session = _gitEditors[doc.id];
     if (session == null || session.finished) return;
     if (discard) {
-      _abortGitEditor(session);
+      _abortGitEditor(session, clearMessage: session.terminal);
     } else {
       if (!_saveGitEditor(doc, session)) return;
       await _requestCloseEditorViews([
@@ -51559,6 +51612,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _markerDiff = null;
     _gitOutputFocus.dispose();
     _retireGitCommands();
+    _gitTerminals.dispose();
     _gitAskpassPanel.dispose();
     _gitDiscovery?.invalidate();
     _wordHighlights.close();

@@ -3,6 +3,7 @@
 //! process-global environment changes survive a command.
 mod description;
 mod ssh;
+mod terminal;
 pub(crate) use description::server;
 
 use crate::{Diagnostic, Failure};
@@ -425,6 +426,14 @@ impl Drop for Endpoint<'_> {
 // Invoked only by the standalone askpass executable. Its sole successful
 // output is the response line on the pipe Git or SSH provided.
 pub fn run_helper() -> io::Result<()> {
+    // Even a partial SCM environment belongs to the supervised request.
+    // Never fall back to an unrelated terminal if that request is invalid.
+    if env::var_os(PORT).is_none()
+        && env::var_os(TOKEN).is_none()
+        && env::var_os(terminal::PORT).is_some()
+    {
+        return terminal::run();
+    }
     let invalid = || io::Error::from(io::ErrorKind::InvalidInput);
     let mut args = env::args_os().skip(1);
     let prompt = args
