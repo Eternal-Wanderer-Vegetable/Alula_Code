@@ -119,6 +119,10 @@ extension _GitPushWorkbench on _WorkbenchPageState {
       bool Function() reserve,
       String? pushRemote,
       String? ref) async {
+    final policy = command.endsWith('Force') ? _gitForcePolicy : null;
+    if (policy != null && !policy.allowed) {
+      throw GitError('请先在设置中启用 git.allowForcePush。');
+    }
     if (catalog.entries.isEmpty) {
       final add = await showDialog<bool>(
           context: context,
@@ -139,7 +143,7 @@ extension _GitPushWorkbench on _WorkbenchPageState {
       return '已添加远端 ${sanitizeRemoteName(input.name)}';
     }
     final GitPushPlan plan;
-    if (command == 'git.pushTo') {
+    if (command == 'git.pushTo' || command == 'git.pushToForce') {
       final before = await git.readStatus(hideUntracked: true);
       if (!current() || !mounted) return null;
       if (before.head == null || before.branch == 'HEAD') {
@@ -160,10 +164,23 @@ extension _GitPushWorkbench on _WorkbenchPageState {
         remote = match;
       }
       if (!current()) return null;
-      plan = await git.planPush(catalog, remote: remote, branch: branch);
+      plan = policy == null
+          ? await git.planPush(catalog, remote: remote, branch: branch)
+          : await git.planForcePush(catalog,
+              allowForcePush: policy.allowed,
+              useForcePushWithLease: policy.lease,
+              useForcePushIfIncludes: policy.includes,
+              remote: remote,
+              branch: branch);
       if (plan.head != before.head || plan.localBranch != before.branch) {
         throw GitError('推送前当前分支或提交已变化，请重新选择。');
       }
+    } else if (policy != null) {
+      plan = await git.planForcePush(catalog,
+          allowForcePush: policy.allowed,
+          useForcePushWithLease: policy.lease,
+          useForcePushIfIncludes: policy.includes,
+          followTags: command == 'git.pushWithTagsForce');
     } else {
       try {
         plan = await git.planPush(catalog,
@@ -178,8 +195,14 @@ extension _GitPushWorkbench on _WorkbenchPageState {
         return null;
       }
     }
+    if (policy != null &&
+        !await _confirmGitForcePush(git, label, plan, policy, current)) {
+      return null;
+    }
     if (!reserve()) return null;
-    final verified = await git.push(plan, current: current);
+    final verified = policy == null
+        ? await git.push(plan, current: current)
+        : await git.forcePush(plan, current: current);
     if (!current()) return null;
     final destination = plan.tags
         ? '${plan.remote.name} 的标签'

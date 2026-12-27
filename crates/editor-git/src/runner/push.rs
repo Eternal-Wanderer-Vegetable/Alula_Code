@@ -1,8 +1,10 @@
-//! Ordinary pushes only. The remote and URL are independently verified and
-//! every explicit refspec uses a pinned object, with no leading force marker.
+//! The remote and URL are independently verified. Every explicit refspec
+//! uses a pinned object. Force approvals are separate from ordinary pushes.
+mod force;
 use super::remote::{self, Action, Fetch};
 use super::{execute, merge_stamp, Execution, Failure, Invocation, GRAPH_REFS};
 use crate::Diagnostic;
+use force::Force;
 use std::{collections::BTreeMap, process::Command, sync::atomic::AtomicBool};
 
 pub(super) const OPTIONS: [&str; 4] = [
@@ -46,6 +48,7 @@ pub(super) struct Push<'a> {
     destination: Option<&'a str>,
     default: bool,
     follow: bool,
+    force: Option<Force<'a>>,
     tags: BTreeMap<&'a str, &'a str>,
 }
 
@@ -85,6 +88,12 @@ impl<'a> Push<'a> {
         {
             return None;
         }
+        let approval = if rest.first().is_some_and(|flag| flag.starts_with("--force")) {
+            let (policy, approved) = fields.next()?.split_once(' ')?;
+            Some((Force::parse(&mut rest, policy, head.len())?, approved))
+        } else {
+            None
+        };
         let all = rest.first().is_some_and(|flag| flag == "--tags");
         let follow = rest.first().is_some_and(|flag| flag == "--follow-tags");
         let publish = rest.first().is_some_and(|flag| flag == "--set-upstream");
@@ -113,6 +122,14 @@ impl<'a> Push<'a> {
                 (Some(dest), Fetch::Branch(target(dest)?))
             }
             _ => return None,
+        };
+        let force = if let Some((mode, approved)) = approval {
+            if publish || approved != format!("{remote} {}", destination?) {
+                return None;
+            }
+            Some(mode)
+        } else {
+            None
         };
         let mut tags = BTreeMap::new();
         let mut length = 0;
@@ -144,6 +161,7 @@ impl<'a> Push<'a> {
             destination,
             default,
             follow,
+            force,
             tags,
         })
     }
@@ -165,7 +183,7 @@ impl<'a> Push<'a> {
             match key.strip_prefix(&prefix) {
                 Some("receivepack") => return Err(Failure::WriteChanged),
                 Some("push") => mapped = true,
-                Some("fetch") if self.publish => {
+                Some("fetch") if self.publish || self.force.is_some() => {
                     let mapping = value.strip_prefix('+').unwrap_or(value);
                     if tracking.replace(mapping).is_some() {
                         return Err(Failure::WriteChanged);
@@ -188,14 +206,15 @@ impl<'a> Push<'a> {
         }
         // An upstream whose destination no longer exists is still configured.
         // Require a single fetch mapping that Git can reverse unambiguously.
-        if self.publish
-            && (upstream.is_some()
-                || merge.is_some()
-                || !tracking.is_some_and(|mapping| {
+        if self.publish && (upstream.is_some() || merge.is_some())
+            || (self.publish || self.force.is_some())
+                && !tracking.is_some_and(|mapping| {
                     mapping == format!("refs/heads/*:refs/remotes/{}/*", self.remote)
-                        || mapping
-                            == format!("{}:refs/remotes/{}/{branch}", self.current, self.remote)
-                }))
+                        || self.destination.and_then(target).is_some_and(|dest| {
+                            mapping
+                                == format!("refs/heads/{dest}:refs/remotes/{}/{dest}", self.remote)
+                        })
+                })
         {
             result.diagnostic = Some(Diagnostic::UnsupportedPushTarget);
         }
@@ -224,10 +243,15 @@ impl<'a> Push<'a> {
         req: &Invocation,
         cancelled: &AtomicBool,
         step: Step,
-    ) -> Result<(), Failure> {
+    ) -> Result<Option<Execution>, Failure> {
         let default = self.default && !self.follow && self.destination.is_some();
-        if default || self.follow || self.destination.is_none() || self.publish {
-            let out = execute(
+        if default
+            || self.follow
+            || self.destination.is_none()
+            || self.publish
+            || self.force.is_some()
+        {
+            let mut out = execute(
                 Invocation {
                     executable: req.executable.clone(),
                     root: req.root.clone(),
@@ -250,6 +274,7 @@ impl<'a> Push<'a> {
             let mut tracked = false;
             let mut source_matches = false;
             let mut published = false;
+            let mut remote_tip = "";
             let mut tags = 0;
             for line in refs.lines() {
                 let fields = line.split('\0').collect::<Vec<_>>();
@@ -265,11 +290,12 @@ impl<'a> Push<'a> {
                             tracking.is_empty()
                         };
                 }
-                if self.publish && upstream.as_deref() == Some(*name) {
+                if (self.publish || self.force.is_some()) && upstream.as_deref() == Some(*name) {
                     if !symbolic.is_empty() || *kind != "commit" {
                         return Err(Failure::WriteChanged);
                     }
                     published = *id == self.head;
+                    remote_tip = *id;
                 }
                 if name.starts_with("refs/tags/") && (self.follow || self.destination.is_none()) {
                     if !symbolic.is_empty() || self.tags.get(name) != Some(id) {
@@ -284,13 +310,40 @@ impl<'a> Push<'a> {
             if self.publish && (!source_matches || step != Step::Send && !published) {
                 return Err(Failure::WriteChanged);
             }
+            if let Some(mode) = self.force {
+                let diagnostic = match mode {
+                    Force::Lease(id) | Force::Includes(id) if id != remote_tip => {
+                        Some(Diagnostic::LeaseRejected)
+                    }
+                    Force::Includes(id)
+                        if !force::includes(
+                            req,
+                            self.current,
+                            upstream.as_deref().ok_or(Failure::Invalid)?,
+                            id,
+                            cancelled,
+                        )? =>
+                    {
+                        Some(Diagnostic::IncludesRejected)
+                    }
+                    _ => None,
+                };
+                if diagnostic.is_some() {
+                    out.stdout.clear();
+                    out.stderr.clear();
+                    out.command = "push".into();
+                    out.exit_code = 1;
+                    out.diagnostic = diagnostic;
+                    return Ok(Some(out));
+                }
+            }
         }
         if merge_stamp(req, "HEAD", cancelled)?
             != format!("{}\n{}\n{}", self.head, self.current, self.head)
         {
             return Err(Failure::WriteChanged);
         }
-        Ok(())
+        Ok(None)
     }
 
     // Git push -u requires a mutable local ref. Send only the approved OID
@@ -330,10 +383,29 @@ impl<'a> Push<'a> {
                 "--follow-tags"
             } else {
                 "--no-follow-tags"
-            })
-            .args(["--", self.remote]);
+            });
+        if let (Some(mode), Some(dest)) = (self.force, self.destination) {
+            if self.follow {
+                // A rejected branch lease must not still publish tags.
+                command.arg("--atomic");
+            }
+            if let Some(oid) = mode.lease() {
+                command.arg(format!("--force-with-lease={dest}:{oid}"));
+                if matches!(mode, Force::Includes(_)) {
+                    command.arg("--force-if-includes");
+                }
+            }
+        }
+        command.args(["--", self.remote]);
         if let Some(dest) = self.destination {
-            command.arg(format!("{}:{dest}", self.head));
+            // Scope an unconditional force to the approved branch, even if
+            // --follow-tags adds missing annotated tags to this push.
+            let prefix = if matches!(self.force, Some(Force::Plain)) {
+                "+"
+            } else {
+                ""
+            };
+            command.arg(format!("{prefix}{}:{dest}", self.head));
         } else {
             for (tag, id) in &self.tags {
                 command.arg(format!("{id}:{tag}"));
@@ -359,6 +431,12 @@ impl<'a> Push<'a> {
                     if summary.starts_with("[remote rejected]") && summary.contains("hook declined")
                     {
                         Diagnostic::HookRejected
+                    } else if self.force.is_some() && summary.ends_with("(stale info)") {
+                        Diagnostic::LeaseRejected
+                    } else if self.force.is_some()
+                        && summary.ends_with("(remote ref updated since checkout)")
+                    {
+                        Diagnostic::IncludesRejected
                     } else if summary.starts_with("[rejected]")
                         && (summary.contains("(non-fast-forward)")
                             || summary.contains("(fetch first)"))
@@ -373,7 +451,9 @@ impl<'a> Push<'a> {
                 ));
             }
             if out.exit_code == 0 {
-                if !matches!(flag, " " | "*" | "=") {
+                if !matches!(flag, " " | "*" | "=")
+                    && !(flag == "+" && self.force.is_some() && Some(dest) == self.destination)
+                {
                     return Err(Failure::WriteUnknown);
                 }
                 if Some(dest) == self.destination {
@@ -399,7 +479,15 @@ impl<'a> Push<'a> {
         transport: Option<(&super::https::Remote, bool, Option<Diagnostic>)>,
     ) -> Result<Execution, Failure> {
         let report = self.report(&out)?;
-        let fallback = remote::fetch_diagnostic(&out.stderr).unwrap_or(Diagnostic::PushRejected);
+        let fallback = if self.force.is_some()
+            && self.follow
+            && String::from_utf8_lossy(&out.stderr).lines().any(|line| {
+                line.starts_with("fatal: the receiving end does not support --atomic push")
+            }) {
+            Diagnostic::AtomicPushUnsupported
+        } else {
+            remote::fetch_diagnostic(&out.stderr).unwrap_or(Diagnostic::PushRejected)
+        };
         out.stdout.clear();
         if let Some((remote, silent, rejected)) = transport {
             if out.exit_code == 0 || report.is_some() {
