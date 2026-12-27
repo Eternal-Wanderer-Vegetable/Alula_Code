@@ -1,6 +1,7 @@
 //! Short-lived evidence for an explicit retry. Never acquire or remove a Git
 //! lock here. Git remains the writer and owns the final locking transaction.
 use crate::Invocation;
+pub(crate) mod file_delete;
 pub(crate) mod file_move;
 pub(crate) mod worktree_remove;
 use sha2::{Digest, Sha256};

@@ -1,7 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 use crate::discard::Discard;
-use crate::write_guard::{file_move, worktree_remove};
+use crate::write_guard::{file_delete::Delete, file_move, worktree_remove};
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -641,6 +641,7 @@ pub fn execute_with_editor(
     let deletion = stash_deletion(args, expected);
     let worktree = worktree_source(args, expected);
     let remove = worktree_remove::target(args, expected);
+    let deleting = Delete::parse(args);
     let moving = file_move::paths(args);
     let inspect_move = file_move::index_query(args);
     let inspect = args.as_slice() == worktree_remove::STATUS;
@@ -648,9 +649,15 @@ pub fn execute_with_editor(
         "ls-files"
             if untracked.is_some()
                 || inspect_move
+                || matches!(deleting, Some(Delete::Inspect(_))) && expected.is_none()
                 || matches!(discard, Some(Discard::Inspect(_))) =>
         {
             false
+        }
+        "rm" if matches!(deleting, Some(Delete::Remove(_)))
+            && expected.is_some_and(|s| s.starts_with("delete:")) =>
+        {
+            true
         }
         "mv" if moving.is_some() && expected.is_some_and(|s| s.starts_with("file:")) => true,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
@@ -744,6 +751,7 @@ pub fn execute_with_editor(
         || merging.is_some()
         || worktree.is_some()
         || remove.is_some()
+        || deleting.is_some()
         || moving.is_some()
         || inspect_move
         || inspect
@@ -770,12 +778,30 @@ pub fn execute_with_editor(
         }
         command.args(["--git-dir=.git", "--work-tree=."]);
     }
-    if inspect || remove.is_some() || moving.is_some() || inspect_move {
+    if inspect || remove.is_some() || moving.is_some() || inspect_move || deleting.is_some() {
         command
             .env_remove("GIT_CONFIG_COUNT")
             .env_remove("GIT_CONFIG_PARAMETERS");
     }
-    let staging = if let Some(Discard::Restore(path)) = &discard {
+    let deleting_stamp = deleting
+        .as_ref()
+        .map(|action| {
+            action
+                .receipt(&request, cancelled)
+                .ok_or(Failure::WriteChanged)
+        })
+        .transpose()?;
+    let staging = if let Some(action @ Delete::Remove(_)) = &deleting {
+        let confirmed = expected.ok_or(Failure::Invalid)?;
+        if deleting_stamp.as_deref() != Some(confirmed) {
+            return Err(Failure::WriteChanged);
+        }
+        let temp = action.stage(&request, confirmed, cancelled)?;
+        let mut worktree = std::ffi::OsString::from("--work-tree=");
+        worktree.push(temp.path());
+        command.arg(worktree).arg("--literal-pathspecs").args(args);
+        Some(temp)
+    } else if let Some(Discard::Restore(path)) = &discard {
         let temp = tempfile::tempdir_in(&request.root).map_err(|_| Failure::Unavailable)?;
         let prefix = temp
             .path()
@@ -844,7 +870,9 @@ pub fn execute_with_editor(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some((from, to)) = moving {
+    let stamp = if deleting.is_some() {
+        deleting_stamp
+    } else if let Some((from, to)) = moving {
         file_move::check(&request, from, to, cancelled)?
     } else if let Some(source) = merging {
         Some(merge_stamp(&request, source, cancelled)?)
@@ -983,6 +1011,20 @@ pub fn execute_with_editor(
                 }
                 if result.exit_code != 0 && interaction.as_ref().is_some_and(|s| s.discarded) {
                     return Err(Failure::Cancelled);
+                }
+                if let Some(action) = &deleting {
+                    if result.exit_code == 0 {
+                        if write {
+                            action.finish(&request.root, expected.ok_or(Failure::Invalid)?)?;
+                        } else if action.regular(&result.stdout)
+                            && stamp == action.receipt(&request, cancelled)
+                        {
+                            result.retry_stamp = stamp;
+                        } else {
+                            return Err(Failure::WriteChanged);
+                        }
+                    }
+                    return Ok(result);
                 }
                 if inspect && result.exit_code == 0 && result.stderr.is_empty() {
                     result.retry_stamp =

@@ -1,0 +1,165 @@
+{
+  "issue": 684,
+  "plan": {
+    "mode": "Case",
+    "source": "干净 😀.txt",
+    "unrelated": "无关.txt",
+    "autorefresh": true
+  },
+  "state": {
+    "repo": {
+      "branch": "main",
+      "head": "3eb7b134f84bd182b68842d40ddc46a908efc731",
+      "headBlobs": [
+        {
+          "path": "子 目录/中文 😀.txt",
+          "oid": "927e10c71b92920421218175ecc7af8169e4e4a7"
+        },
+        {
+          "path": "干净 😀.txt",
+          "oid": "d3535521b59e29beebacb0447eddc4561d7cbe4b"
+        },
+        {
+          "path": "无关.txt",
+          "oid": "3871b045bdb6496ece2678733122323138246566"
+        },
+        {
+          "path": "目标/已存在.txt",
+          "oid": "a4d6d68659323af89f813ed77f7226b24a20f42a"
+        }
+      ],
+      "index": [
+        "100644 de367f3a8a8adcff7c692235779d7d8c19ff230b 0\t子 目录/中文 😀.txt",
+        "100644 d3535521b59e29beebacb0447eddc4561d7cbe4b 0\t干净 😀.txt",
+        "100644 ccace7c21932c9a66bdb3a88b4a3e455724ae2a7 0\t无关.txt",
+        "100644 a4d6d68659323af89f813ed77f7226b24a20f42a 0\t目标/已存在.txt"
+      ],
+      "indexBlobs": [
+        {
+          "path": "子 目录/中文 😀.txt",
+          "oid": "de367f3a8a8adcff7c692235779d7d8c19ff230b",
+          "mode": "100644",
+          "stage": 0
+        },
+        {
+          "path": "干净 😀.txt",
+          "oid": "d3535521b59e29beebacb0447eddc4561d7cbe4b",
+          "mode": "100644",
+          "stage": 0
+        },
+        {
+          "path": "无关.txt",
+          "oid": "ccace7c21932c9a66bdb3a88b4a3e455724ae2a7",
+          "mode": "100644",
+          "stage": 0
+        },
+        {
+          "path": "目标/已存在.txt",
+          "oid": "a4d6d68659323af89f813ed77f7226b24a20f42a",
+          "mode": "100644",
+          "stage": 0
+        }
+      ],
+      "status": [
+        "MM 子 目录/中文 😀.txt",
+        "M  无关.txt",
+        "?? 新建.txt"
+      ],
+      "cached": [
+        "M\t子 目录/中文 😀.txt",
+        "M\t无关.txt"
+      ],
+      "unstaged": [
+        "M\t子 目录/中文 😀.txt"
+      ],
+      "files": [
+        {
+          "path": "干净 😀.txt",
+          "oid": "d3535521b59e29beebacb0447eddc4561d7cbe4b",
+          "sha256": "7321FB36D324F69635AF138B10A4F3CA53018827E4CD8D6F9A1C75E406279264",
+          "size": 365,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE684 case\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        },
+        {
+          "path": "目标/已存在.txt",
+          "oid": "a4d6d68659323af89f813ed77f7226b24a20f42a",
+          "sha256": "B43BE043F9C9FF5720F3C588922FAE740E842F2E31CBE145F9162B930BD2B885",
+          "size": 370,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE684 collision\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        },
+        {
+          "path": "无关.txt",
+          "oid": "ccace7c21932c9a66bdb3a88b4a3e455724ae2a7",
+          "sha256": "BDD417C41B2AE4DA93DBCB3BDA7FB53E427480B99F98B25EE4ED702887951A78",
+          "size": 377,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE684 unrelated staged\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        },
+        {
+          "path": "新建.txt",
+          "oid": "c377b747bce907569454784caadd5e292c6a2fd6",
+          "sha256": "AB637653E02901E97ED0496C4DD6B735733AA399427648FAC86648E6CBE5912F",
+          "size": 364,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE684 new\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        },
+        {
+          "path": "子 目录/中文 😀.txt",
+          "oid": "1605500b81bbec79296d8e07c670dc56b8965348",
+          "sha256": "77FED608E2701A65340F0A548FC7BDF0C44B9B60CB7B9018CCF86A79048C5985",
+          "size": 368,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE684 working\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        }
+      ]
+    },
+    "other": {
+      "branch": "main",
+      "head": "a00d2e0d3e35dbc676df82e93d03fd23efd4ad32",
+      "headBlobs": [
+        {
+          "path": "独立.txt",
+          "oid": "bb6a09e077f75caff528cd45b21177efbadc0eff"
+        }
+      ],
+      "index": [
+        "100644 bb6a09e077f75caff528cd45b21177efbadc0eff 0\t独立.txt"
+      ],
+      "indexBlobs": [
+        {
+          "path": "独立.txt",
+          "oid": "bb6a09e077f75caff528cd45b21177efbadc0eff",
+          "mode": "100644",
+          "stage": 0
+        }
+      ],
+      "status": [],
+      "cached": [],
+      "unstaged": [],
+      "files": [
+        {
+          "path": "独立.txt",
+          "oid": "bb6a09e077f75caff528cd45b21177efbadc0eff",
+          "sha256": "C9DE6B220E6286E51C64F9C8F2ACC13EA9586C7FB0D58C754993B8F719457C2D",
+          "size": 378,
+          "bom": true,
+          "crlf": 13,
+          "bareLf": 0,
+          "text": "MOVE684 second repository\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n中文 😀 — stable line\r\n"
+        }
+      ]
+    }
+  }
+}

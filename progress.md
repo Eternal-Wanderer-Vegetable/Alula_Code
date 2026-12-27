@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 同步文件删除、恢复与已打开的 Git 比较（#684）
+
+- #683 的 [PR #790](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/790) 在 5b914894 的 19 项检查通过，已合入 be97f892 并关闭对应 issue。
+- git.delete 只接受 Git 状态干净的已跟踪普通文件，保留未保存文档。资源管理器删除复查确认时的磁盘状态，撤销不覆盖同路径新文件。外部删除结束失效比较，保留有效暂存版本。Windows 实测取消、只读、删除、恢复和外部重建。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-17-delete.md)。
+
 ### P09 / feat-031 · 同步重命名和跨目录移动后的 Git 状态（#683）
 
 - #682 的 [PR #789](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/789) 在 43ec1097 的 19 项检查通过，已合入 2f8bbbe6 并关闭对应 issue。

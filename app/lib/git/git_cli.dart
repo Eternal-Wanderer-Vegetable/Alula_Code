@@ -304,7 +304,7 @@ class GitCli {
         const {
           'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash',
           'checkout', 'checkout-index', 'update-ref', 'merge', 'rebase',
-          'cherry-pick', 'mv',
+          'cherry-pick', 'mv', 'rm',
         }.contains(verb);
     final result = await commands.execute(executable, root, args,
         edit: edit, binaryOutput: binaryOutput,
@@ -630,6 +630,21 @@ class GitCli {
       String path, String receipt, bool Function() current) async {
     await _git(['--literal-pathspecs', 'checkout-index', '--', path],
         retryStamp: receipt, current: current);
+  }
+
+  Future<String> inspectDelete(String path) async {
+    String? receipt;
+    await _git(['--literal-pathspecs', 'ls-files', '--stage', '-v', '-z', '--', path],
+        binaryOutput: true, onReceipt: (stamp) => receipt = stamp);
+    if (receipt?.startsWith('delete:') != true) {
+      throw GitError('无法确认文件身份、权限或索引状态。');
+    }
+    return receipt!;
+  }
+
+  Future<void> removeTracked(
+      String path, String receipt, bool Function() current) async {
+    await _git(['rm', '--', path], retryStamp: receipt, current: current);
   }
 
   /// Both literal paths must resolve to exactly one ordinary source entry.

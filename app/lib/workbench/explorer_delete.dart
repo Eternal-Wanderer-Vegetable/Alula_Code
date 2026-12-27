@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../bridge/alula_core.dart';
+import 'explorer_import.dart';
 
 typedef ExplorerDeleteTarget = ({String root, String path});
 typedef ExplorerDeleteBackup = ({
@@ -14,11 +16,13 @@ const explorerDeleteUndoLimit = 5000000;
 const explorerDeleteUndoMaxFiles = 256;
 
 Future<
-    ({
-      List<ExplorerDeleteTarget> removed,
-      List<ExplorerDeleteBackup> backups,
-      List<ExplorerDeleteFailure> failures,
-    })> deleteExplorerEntries(List<ExplorerDeleteTarget> targets, bool trash) {
+        ({
+          List<ExplorerDeleteTarget> removed,
+          List<ExplorerDeleteBackup> backups,
+          List<ExplorerDeleteFailure> failures,
+        })>
+    deleteExplorerEntries(List<ExplorerDeleteTarget> targets, bool trash,
+        {Map<String, FileStat> confirmed = const {}}) {
   return Isolate.run(() {
     final workspace = AlulaCore.load().workspace;
     final removed = <ExplorerDeleteTarget>[];
@@ -27,6 +31,15 @@ Future<
     var remainingBytes = explorerDeleteUndoLimit;
     for (final target in targets) {
       try {
+        final before = confirmed[target.path];
+        if (before != null &&
+            (FileSystemEntity.typeSync(target.path, followLinks: false) !=
+                    before.type ||
+                !isSameExplorerImportTarget(
+                    before, FileStat.statSync(target.path)))) {
+          failures.add((target: target, message: '确认期间磁盘资源发生变化，请重新选择。'));
+          continue;
+        }
         final contents = workspace.deleteEntry(
           target.root,
           target.path,
