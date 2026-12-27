@@ -347,6 +347,7 @@ part 'workbench_git_autofetch.dart';
 part 'workbench_git_pull.dart';
 part 'workbench_git_push.dart';
 part 'workbench_git_sync.dart';
+part 'workbench_git_interrupt.dart';
 part 'workbench_git_delref.dart';
 part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
@@ -48171,7 +48172,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       {_GitWrite? retry, String? path, bool signOff = false, GitPostCommit? postCommit}) {
     if (error is GitRunFailure && error.status == 'cancelled') return;
     final repository = _gitOutput.label(git.root);
-    final message = '[$repository] $operation 失败 · ${_gitFailureText(error)}';
+    final outcome = error is GitRunFailure && error.status == 'writeUnknown' ? '结果不明' : '失败';
+    final message = '[$repository] $operation $outcome · ${_gitFailureText(error)}';
     if (_notifications.items.any(
         (item) => item.sourceId == 'alula.git' && item.message == message)) {
       return;
@@ -55555,6 +55557,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     await _commands.execute(command, arguments: root);
   }
 
+  void _setGitPushOutcome(String label, GitPushVerification verification, String prefix) {
+    final outcome = switch (verification) {
+      GitPushVerification.matches => '远端分支已指向预期提交',
+      GitPushVerification.differs => '远端分支未指向预期提交',
+      GitPushVerification.unknown => '推送结果不明',
+    };
+    setState(() => _statusDetail = '$label · $prefix$outcome');
+  }
+
   bool _managingGitRemote = false;
 
   Future<void> _manageGitRemote(String command, [Object? repository, GitGraphBranch? graph]) async {
@@ -55720,6 +55731,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (ownsRoot()) setState(() => _statusDetail = '$label · $prefix$result');
       } catch (error) {
         if (ownsRoot()) {
+          if (error is GitPushInterrupted) {
+            _setGitPushOutcome(label, error.verification, prefix);
+            _reportGitPushInterruption(error, label, prefix);
+            return;
+          }
           if (sync) {
             setState(() => _statusDetail = '$label · $prefix同步未完成');
           } else if (command == 'git.publish') {

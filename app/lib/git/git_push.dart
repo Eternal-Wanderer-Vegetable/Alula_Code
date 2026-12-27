@@ -2,6 +2,42 @@ part of 'git_cli.dart';
 
 enum GitForcePushMode { force, lease, leaseIfIncludes }
 
+enum GitPushVerification { matches, differs, unknown }
+
+String gitPushVerificationMessage(GitPushVerification result) =>
+    switch (result) {
+      GitPushVerification.matches => '推送确认中断。已核对远端分支，当前指向预期提交。请获取并刷新本地状态。',
+      GitPushVerification.differs => '推送确认中断。远端分支当前未指向预期提交，请核对后再决定是否重试。',
+      GitPushVerification.unknown => '推送结果不明。请先核对远端状态，切勿直接重复推送。',
+    };
+
+/// A short-lived read-only check, never a push plan. Do not retain the URL,
+/// credentials, a runner or the original write arguments for a later action.
+class GitPushCheck {
+  const GitPushCheck._(
+      this.root, this.remoteName, this.branch, this.head, this._stamp);
+  final String root, remoteName, branch, head;
+  final String _stamp;
+}
+
+class GitPushInterrupted extends GitError {
+  GitPushInterrupted._(this.check, this.verification, {String extra = ''})
+      : super(gitPushVerificationMessage(verification) + extra,
+            diagnostic: switch (verification) {
+              GitPushVerification.matches => 'pushVerified',
+              GitPushVerification.differs => 'pushNotVerified',
+              GitPushVerification.unknown => 'pushUnknown',
+            });
+
+  GitPushInterrupted._afterPull(GitPushInterrupted error)
+      : check = error.check,
+        verification = error.verification,
+        super('拉取已完成。${error.message}', diagnostic: error.diagnostic);
+
+  final GitPushCheck? check;
+  final GitPushVerification verification;
+}
+
 extension GitPushTargets on GitRemoteCatalog {
   bool supportsPush(GitRemote remote) => _pushTargets[remote] != null;
   bool matchesNewPushTarget(GitRemote remote, String url) =>
@@ -37,6 +73,66 @@ class GitPushPlan {
 }
 
 extension GitPush on GitCli {
+  /// The tracking ref can be stale after either a failed write or a lost
+  /// acknowledgement. Only the original push endpoint can answer this check.
+  Future<GitPushVerification> verifyPush(GitPushCheck check,
+      {required bool Function() current}) async {
+    const unknown = GitPushVerification.unknown;
+    if (root != check.root || !current()) return unknown;
+    try {
+      final catalog =
+          await _readRemotes(current: current, nonInteractive: true);
+      if (!current() || catalog._stamp != check._stamp) return unknown;
+      final target = catalog.entries
+          .where((item) => item.name == check.remoteName)
+          .singleOrNull;
+      final url = catalog._pushTargets[target];
+      if (target == null || url == null) return unknown;
+      final ref = 'refs/heads/${check.branch}';
+      final result = await _git(
+          ['ls-remote', '--refs', '--heads', '--', target.name, url, ref],
+          retryStamp: check._stamp, nonInteractive: true, current: current);
+      if (!current()) return unknown;
+      // Absence can also mean that the server hides this branch from reads.
+      final fields = (result.stdout as String).split('\t');
+      if (fields.length != 2 ||
+          fields[1] != '$ref\n' ||
+          fields.first.length != check.head.length ||
+          !GitGraphHistory._oid.hasMatch(fields.first) ||
+          RegExp(r'^0+$').hasMatch(fields.first)) {
+        return unknown;
+      }
+      return fields.first == check.head
+          ? GitPushVerification.matches
+          : GitPushVerification.differs;
+    } on GitRunFailure {
+      return unknown;
+    } on GitError {
+      return unknown;
+    } on GitUnavailable {
+      return unknown;
+    } on FormatException {
+      return unknown;
+    }
+  }
+
+  Future<GitPushInterrupted> _checkInterruptedPush(
+      GitPushPlan plan, bool Function() current) async {
+    final branch = plan.branch;
+    if (branch == null) {
+      return GitPushInterrupted._(null, GitPushVerification.unknown);
+    }
+    final check = GitPushCheck._(
+        root, plan.remote.name, branch, plan.head, plan._catalog._stamp!);
+    final verification = await verifyPush(check, current: current);
+    return GitPushInterrupted._(check, verification,
+        extra: plan._publishing
+            ? '请另行确认本地上游设置。'
+            : plan.followTags
+                ? '请另行核对附注标签。'
+                : '');
+  }
+
   Future<GitRemote?> _defaultPushOverride(
       GitRemoteCatalog catalog, String branch) async {
     for (final key in [
@@ -312,6 +408,9 @@ extension GitPush on GitCli {
           'refs/heads/${plan.localBranch}:refs/heads/${plan.branch!}',
       ], retryStamp: plan._stamp, current: current);
     } on GitRunFailure catch (error) {
+      if (error.status == 'writeUnknown') {
+        throw await _checkInterruptedPush(plan, current);
+      }
       throw GitError(error.status == 'writeChanged'
           ? '远端、分支、标签或推送配置已变化，请刷新后重新选择。'
           : error.toString());

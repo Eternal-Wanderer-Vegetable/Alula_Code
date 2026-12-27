@@ -89,6 +89,8 @@ extension GitSync on GitCli {
       if (!current()) return cancelled;
       final verified = await push(target, current: current);
       return GitSyncResult._(outcome, pushed: true, trackingVerified: verified);
+    } on GitPushInterrupted catch (error) {
+      throw GitPushInterrupted._afterPull(error);
     } on GitError catch (error) {
       throw GitError('$phase${error.message}', diagnostic: error.diagnostic);
     } on GitRunFailure catch (error) {

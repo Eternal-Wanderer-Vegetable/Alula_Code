@@ -1,0 +1,33 @@
+{
+  "transfers": [
+    "push",
+    "ls-remote"
+  ],
+  "locks": [],
+  "textBytes": "EFBBBF416C70686120F09F918B0D0A",
+  "branch": "refs/heads/main",
+  "head": "4e4433d46c3c96e5c7703e0807e522015fb98fa6",
+  "origin": [
+    "refs/heads/main 3c2fb57c384364bd1291e4d94003e7e595f3c5eb"
+  ],
+  "parents": "3c2fb57c384364bd1291e4d94003e7e595f3c5eb",
+  "local": [
+    "refs/heads/main 4e4433d46c3c96e5c7703e0807e522015fb98fa6",
+    "refs/remotes/origin/HEAD 3c2fb57c384364bd1291e4d94003e7e595f3c5eb",
+    "refs/remotes/origin/main 3c2fb57c384364bd1291e4d94003e7e595f3c5eb"
+  ],
+  "index": [
+    "100644 3ac3a8e5c7e2c834180c13f835eadcaf4e73d664 0\tsample.txt"
+  ],
+  "worktree": "911f3bcbc957d177d2870680ae38ec47ff91594e",
+  "counts": "1\t0",
+  "commits": [
+    "4e4433d one outgoing",
+    "3c2fb57 remote baseline"
+  ],
+  "status": [
+    "## main...origin/main [ahead 1]",
+    " M sample.txt"
+  ],
+  "ahead": "1"
+}

@@ -427,6 +427,11 @@ impl<'a> Push<'a> {
                 continue;
             };
             if flag == "!" && out.exit_code != 0 {
+                // "[remote failure] ... (remote failed to report status)"
+                // is a lost acknowledgement, not an explicit rejection.
+                if !summary.starts_with("[remote rejected]") && !summary.starts_with("[rejected]") {
+                    return Err(Failure::WriteUnknown);
+                }
                 return Ok(Some(
                     if summary.starts_with("[remote rejected]") && summary.contains("hook declined")
                     {
@@ -484,25 +489,55 @@ impl<'a> Push<'a> {
             && String::from_utf8_lossy(&out.stderr).lines().any(|line| {
                 line.starts_with("fatal: the receiving end does not support --atomic push")
             }) {
-            Diagnostic::AtomicPushUnsupported
+            Some(Diagnostic::AtomicPushUnsupported)
         } else {
-            remote::fetch_diagnostic(&out.stderr).unwrap_or(Diagnostic::PushRejected)
+            remote::fetch_diagnostic(&out.stderr)
         };
+        // A peer may close the connection after updating its ref but before
+        // Git receives a report. Do not collapse this into "push rejected".
+        let lost = out.exit_code != 0
+            && report.is_none()
+            && fallback != Some(Diagnostic::AtomicPushUnsupported)
+            && disconnected(&out.stderr);
         out.stdout.clear();
         if let Some((remote, silent, rejected)) = transport {
-            if out.exit_code == 0 || report.is_some() {
+            if out.exit_code == 0
+                || report.is_some()
+                || fallback == Some(Diagnostic::AtomicPushUnsupported)
+            {
                 out.stderr.clear();
             }
             out = remote.complete(out, silent, rejected)?;
-            if !matches!(out.diagnostic, None | Some(Diagnostic::Other)) {
+            if !matches!(out.diagnostic, None | Some(Diagnostic::Other))
+                && !(lost && out.diagnostic == Some(Diagnostic::CannotConnect))
+            {
                 return Ok(out);
             }
         } else {
             out.stderr.clear();
         }
+        if lost {
+            return Err(Failure::WriteUnknown);
+        }
         if out.exit_code != 0 {
-            out.diagnostic = Some(report.unwrap_or(fallback));
+            out.diagnostic = Some(report.or(fallback).ok_or(Failure::WriteUnknown)?);
         }
         Ok(out)
     }
+}
+
+fn disconnected(stderr: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(stderr).to_ascii_lowercase();
+    [
+        "unexpected disconnect",
+        "remote end hung up",
+        "connection reset",
+        "connection closed",
+        "broken pipe",
+        "rpc failed",
+        "failed to report status",
+        "early eof",
+    ]
+    .iter()
+    .any(|marker| text.contains(marker))
 }

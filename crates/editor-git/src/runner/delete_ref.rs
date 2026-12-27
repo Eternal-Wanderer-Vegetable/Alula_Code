@@ -18,6 +18,9 @@ pub(super) struct DeleteRef<'a> {
     pub action: Action<'a>,
     pub branch: bool,
     pub target: Option<(&'a str, &'a str)>,
+    // A post-interruption check is a silent read of one approved push URL.
+    // It neither relies on nor updates local tracking references.
+    pub readback: Option<&'a str>,
     remote: &'a str,
     url: &'a str,
 }
@@ -30,7 +33,18 @@ fn valid_oid(id: &str) -> bool {
 
 impl<'a> DeleteRef<'a> {
     pub fn parse(args: &'a [String], expected: Option<&'a str>) -> Option<Self> {
+        let mut readback = None;
         let (catalog, remote, url, branch, target, scope) = match args {
+            [op, refs, heads, sep, remote, url, reference]
+                if op == "ls-remote" && refs == "--refs" && heads == "--heads" && sep == "--" =>
+            {
+                let name = reference.strip_prefix("refs/heads/")?;
+                if !remote::name(name) {
+                    return None;
+                }
+                readback = Some(reference.as_str());
+                (expected?, remote, url, true, None, Fetch::Branch(name))
+            }
             [op, refs, kind, sep, remote, url]
                 if op == "ls-remote"
                     && refs == "--refs"
@@ -90,6 +104,7 @@ impl<'a> DeleteRef<'a> {
             action: Action::Fetch(remote, url, scope),
             branch,
             target,
+            readback,
             remote,
             url,
         })
@@ -125,6 +140,9 @@ impl<'a> DeleteRef<'a> {
                 "--",
                 self.url,
             ]);
+            if let Some(reference) = self.readback {
+                cmd.arg(reference);
+            }
         }
     }
 
@@ -148,6 +166,9 @@ impl<'a> DeleteRef<'a> {
                 }
                 _ => (),
             }
+        }
+        if self.readback.is_some() {
+            return Ok(());
         }
         match mapping {
             Some(m) if m == format!("refs/heads/*:refs/remotes/{}/*", self.remote) => Ok(()),
@@ -245,6 +266,7 @@ impl<'a> DeleteRef<'a> {
             let (id, full) = line.split_once('\t').ok_or(Failure::Unavailable)?;
             if !valid_oid(id)
                 || !full.strip_prefix(prefix).is_some_and(remote::name)
+                || self.readback.is_some_and(|reference| full != reference)
                 || !names.insert(full)
             {
                 return Err(Failure::Unavailable);
