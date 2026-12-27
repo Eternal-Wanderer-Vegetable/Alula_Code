@@ -1,4 +1,6 @@
 use editor_git::{execute_checked, Diagnostic, Execution, Failure, Invocation};
+#[path = "remote/delete_ref.rs"]
+mod delete_ref;
 #[path = "remote/pull.rs"]
 mod pull;
 #[path = "remote/push.rs"]

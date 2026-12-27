@@ -345,6 +345,7 @@ part 'workbench_git_merge_editor.dart';
 part 'workbench_git_autofetch.dart';
 part 'workbench_git_pull.dart';
 part 'workbench_git_push.dart';
+part 'workbench_git_delref.dart';
 part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
 part 'workbench_typescript_completion.dart';
@@ -3098,6 +3099,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ...GitRemoteCommands.forceEntries,
       ('git.pushWithTagsForce', '强制推送并包含带注释的标签'),
       ('git.publish', '发布分支…'),
+      ('git.deleteRemoteBranch', '删除远端分支…'),
+      ('git.deleteRemoteTag', '删除远端标签…'),
       ('git.pushTags', '推送标签'),
       ('git.pushWithTags', '推送并包含带注释的标签'),
       ('git.pushRef', '推送'),
@@ -55491,7 +55494,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   bool _managingGitRemote = false;
 
-  Future<void> _manageGitRemote(String command, [Object? repository]) async {
+  Future<void> _manageGitRemote(String command, [Object? repository, GitGraphBranch? graph]) async {
     if (_managingGitRemote || _gitSelection.open.isEmpty || _closingWorkbenchWindow) return;
     if (command.endsWith('Force') && !_allowGitForcePush) {
       _gitViewFailure('请先在设置中启用 git.allowForcePush。');
@@ -55566,12 +55569,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final catalog = await git.remotes();
         if (!current() || !mounted) return;
         final String result;
-        if (command == 'git.publish' || command.startsWith('git.push')) {
-          bool reserve() {
-            if (!current() || !writing && !_gitWrites.add(target)) return false;
-            writing = true;
-            return true;
-          }
+        bool reserve() {
+          if (!current() || !writing && !_gitWrites.add(target)) return false;
+          writing = true;
+          return true;
+        }
+        if (command == 'git.deleteRemoteBranch' || command == 'git.deleteRemoteTag') {
+          final outcome = await _deleteRemoteGitRef(git, label, catalog, current, reserve,
+              tag: command == 'git.deleteRemoteTag', graph: graph);
+          if (outcome == null) return;
+          result = outcome;
+        } else if (command == 'git.publish' || command.startsWith('git.push')) {
           final outcome = command == 'git.publish'
               ? await _publishGitBranch(git, label, catalog, current, reserve, expected)
               : await _runGitPush(command, git, label, catalog, current, reserve, pushRemote, ref);
@@ -55635,6 +55643,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             setState(() => _statusDetail = '$label · 发布未完成');
           } else if (command.startsWith('git.push')) {
             setState(() => _statusDetail = '$label · 推送未完成');
+          } else if (command.startsWith('git.deleteRemote')) {
+            setState(() => _statusDetail = '$label · 未确认远端删除结果');
           }
           _gitViewFailure(_gitFailureText(error));
         }
@@ -55664,6 +55674,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _managingGitBranch = false;
 
   Future<void> _manageGitBranch(String command, Object? target) async {
+    if (command == 'git.graph.deleteBranch' && target is GitGraphBranch &&
+        target.ref.startsWith(GitRefKind.remote.prefix)) {
+      if (target.root == _gitSelection.active) {
+        await _manageGitRemote('git.deleteRemoteBranch', target.root, target);
+      }
+      return;
+    }
     final git = _git;
     final actions = _currentGitActions();
     if (git == null || actions == null || _managingGitBranch ||
@@ -56371,6 +56388,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   unawaited(_commands.execute('git.publish', arguments: path));
                 case GitRepositoryAction.push:
                   unawaited(_commands.execute('git.push', arguments: path));
+                case GitRepositoryAction.deleteRemoteBranch:
+                  unawaited(_commands.execute('git.deleteRemoteBranch', arguments: path));
                 case GitRepositoryAction.tags:
                   unawaited(_openGitTags(path));
                 case GitRepositoryAction.pull:
@@ -56603,6 +56622,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     PopupMenuItem(key: const ValueKey('git-publish-menu'),
                         value: 'git.publish', enabled: canStash && _currentGitActions()?.canPublish == true,
                         child: const Text('发布分支…')),
+                    PopupMenuItem(key: const ValueKey('git-delete-remote-branch-menu'),
+                        value: 'git.deleteRemoteBranch', enabled: canStash,
+                        child: const Text('删除远端分支…')),
                     PopupMenuItem(key: const ValueKey('git-fetch-menu'),
                         value: 'git.fetch', enabled: canStash, child: const Text('获取')),
                     PopupMenuItem(key: const ValueKey('git-pullpush-menu'),
@@ -56640,7 +56662,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       unawaited(_openGitTags(repository));
                       return;
                     }
-                    if (action == 'git.publish' || action == 'git.fetch' ||
+                    if (action == 'git.deleteRemoteBranch' ||
+                        action == 'git.publish' || action == 'git.fetch' ||
                         action == 'git.pull' || action == 'git.push') {
                       unawaited(_commands.execute(action, arguments: repository));
                       return;

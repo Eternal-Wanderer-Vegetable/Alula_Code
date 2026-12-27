@@ -13,6 +13,7 @@ extension _GitPushWorkbench on _WorkbenchPageState {
                   for (final (id, title) in const [
                     ('git.createTag', '创建标签…'),
                     ('git.deleteTag', '删除标签…'),
+                    ('git.deleteRemoteTag', '删除远端标签…'),
                     ('git.pushTags', '推送标签'),
                   ])
                     SimpleDialogOption(
@@ -28,7 +29,7 @@ extension _GitPushWorkbench on _WorkbenchPageState {
         !_gitSelection.open.contains(root)) {
       return;
     }
-    if (command == 'git.pushTags') {
+    if (command == 'git.pushTags' || command == 'git.deleteRemoteTag') {
       await _commands.execute(command, arguments: root);
       return;
     }
