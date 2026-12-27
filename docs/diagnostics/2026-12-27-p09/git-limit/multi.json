@@ -1,0 +1,76 @@
+{
+  "issue": 687,
+  "batch": "batch",
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "git.statusLimit": 256,
+    "git.ignoreLimitWarning": true,
+    "git.untrackedChanges": "mixed",
+    "git.autoRepositoryDetection": false,
+    "git.autorefresh": true,
+    "scm.alwaysShowRepositories": true,
+    "files.autoSave": "off",
+    "explorer.compactFolders": false,
+    "workbench.editor.useModal": "off"
+  },
+  "workspace": null,
+  "state": {
+    "repo": {
+      "head": "474cff43da8858a15803423e895590a00f716c78",
+      "branch": "main",
+      "index": [
+        "100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\t001-tracked.txt",
+        "100644 2ae18e77d9ded66f6776c1fc52275c9e438398fa 0\t中文 😀.txt"
+      ],
+      "cached": [],
+      "count": 3200,
+      "statusSha256": "42D90D93F6FF996548F68382293B04A8EE0FE8550EA9B02C89E3D617BA8643CA",
+      "first": [
+        " M 001-tracked.txt",
+        "?? batch/change-00001.txt",
+        "?? batch/change-00002.txt",
+        "?? batch/change-00003.txt",
+        "?? batch/change-00004.txt",
+        "?? batch/change-00005.txt"
+      ],
+      "last": [
+        "?? batch/change-03197.txt",
+        "?? batch/change-03198.txt",
+        "?? batch/change-03199.txt"
+      ],
+      "trackedSha256": "62CDB565070F988CC62176AF70F56C4AA052A43C6191FBC5A6027DFF9FC3F4AF",
+      "ignore": null,
+      "edit": {
+        "path": "中文 😀.txt",
+        "size": 246,
+        "bom": true,
+        "crlf": 13,
+        "text": "LIMIT687 main\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n",
+        "sha256": "251B7F99B6997B169D9B150AFB17E6CC8D8F81CE539302BB846BFCCB7BF2BC4E"
+      }
+    },
+    "other": {
+      "head": "639874da256f04fb1bbb58d9ee2d13524e5cf1e2",
+      "branch": "secondary",
+      "index": [
+        "100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\t001-tracked.txt",
+        "100644 d8b8fe65e2cad3967ae7d8b8189d7f8f7ab096af 0\t中文 😀.txt"
+      ],
+      "cached": [],
+      "count": 0,
+      "statusSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "first": [],
+      "last": [],
+      "trackedSha256": "F8BA93752C42985276CAB7DE1169609631ED696B04999D05D49D93169EC05C1A",
+      "ignore": null,
+      "edit": {
+        "path": "中文 😀.txt",
+        "size": 251,
+        "bom": true,
+        "crlf": 13,
+        "text": "LIMIT687 secondary\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n",
+        "sha256": "B13A8871C3DD4CFED8A8A90F3DDE94B069F108BA4799035A1CBFF7634E333D63"
+      }
+    }
+  }
+}

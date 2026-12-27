@@ -1,0 +1,1330 @@
+{
+  "issue": 687,
+  "phase": "navigate",
+  "root_pid": 17296,
+  "started_utc": "2026-12-27T04:41:18.6836139Z",
+  "requested_seconds": 24.0,
+  "interval_ms": 350,
+  "elapsed_seconds": 23.8175,
+  "samples": [
+    {
+      "t": 0.0012,
+      "utc": "2026-12-27T04:41:18.6860772Z",
+      "total_private": 382713856,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 687,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382713856,
+          "threads": 53,
+          "handles": 687
+        }
+      ]
+    },
+    {
+      "t": 0.3671,
+      "utc": "2026-12-27T04:41:19.0514797Z",
+      "total_private": 382713856,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 687,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382713856,
+          "threads": 53,
+          "handles": 687
+        }
+      ]
+    },
+    {
+      "t": 0.709,
+      "utc": "2026-12-27T04:41:19.3934031Z",
+      "total_private": 382713856,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 687,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382713856,
+          "threads": 53,
+          "handles": 687
+        }
+      ]
+    },
+    {
+      "t": 1.051,
+      "utc": "2026-12-27T04:41:19.7353939Z",
+      "total_private": 382713856,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 687,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382713856,
+          "threads": 53,
+          "handles": 687
+        }
+      ]
+    },
+    {
+      "t": 1.4119,
+      "utc": "2026-12-27T04:41:20.0962551Z",
+      "total_private": 382713856,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 687,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382713856,
+          "threads": 53,
+          "handles": 687
+        }
+      ]
+    },
+    {
+      "t": 1.7558,
+      "utc": "2026-12-27T04:41:20.4401560Z",
+      "total_private": 382713856,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 687,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382713856,
+          "threads": 53,
+          "handles": 687
+        }
+      ]
+    },
+    {
+      "t": 2.1168,
+      "utc": "2026-12-27T04:41:20.8011502Z",
+      "total_private": 381661184,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 687,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 381661184,
+          "threads": 53,
+          "handles": 687
+        }
+      ]
+    },
+    {
+      "t": 2.4592,
+      "utc": "2026-12-27T04:41:21.1435133Z",
+      "total_private": 380698624,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 695,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 380698624,
+          "threads": 55,
+          "handles": 695
+        }
+      ]
+    },
+    {
+      "t": 2.8034,
+      "utc": "2026-12-27T04:41:21.4876846Z",
+      "total_private": 381747200,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 695,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 381747200,
+          "threads": 55,
+          "handles": 695
+        }
+      ]
+    },
+    {
+      "t": 3.162,
+      "utc": "2026-12-27T04:41:21.8462522Z",
+      "total_private": 382795776,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 695,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382795776,
+          "threads": 55,
+          "handles": 695
+        }
+      ]
+    },
+    {
+      "t": 3.5081,
+      "utc": "2026-12-27T04:41:22.1923983Z",
+      "total_private": 405590016,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 695,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 405590016,
+          "threads": 55,
+          "handles": 695
+        }
+      ]
+    },
+    {
+      "t": 3.87,
+      "utc": "2026-12-27T04:41:22.5542769Z",
+      "total_private": 405585920,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 697,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 405585920,
+          "threads": 55,
+          "handles": 697
+        }
+      ]
+    },
+    {
+      "t": 4.2154,
+      "utc": "2026-12-27T04:41:22.8996654Z",
+      "total_private": 412409856,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 698,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 412409856,
+          "threads": 55,
+          "handles": 698
+        }
+      ]
+    },
+    {
+      "t": 4.5608,
+      "utc": "2026-12-27T04:41:23.2450782Z",
+      "total_private": 412409856,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 412409856,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 4.905,
+      "utc": "2026-12-27T04:41:23.5892951Z",
+      "total_private": 412934144,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 412934144,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 5.2531,
+      "utc": "2026-12-27T04:41:23.9373147Z",
+      "total_private": 384950272,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 384950272,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 5.6115,
+      "utc": "2026-12-27T04:41:24.2957639Z",
+      "total_private": 415899648,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 415899648,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 5.9565,
+      "utc": "2026-12-27T04:41:24.6406783Z",
+      "total_private": 407629824,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 407629824,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 6.3048,
+      "utc": "2026-12-27T04:41:24.9890075Z",
+      "total_private": 408154112,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 408154112,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 6.6679,
+      "utc": "2026-12-27T04:41:25.3520687Z",
+      "total_private": 382738432,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382738432,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 7.0152,
+      "utc": "2026-12-27T04:41:25.6993915Z",
+      "total_private": 412250112,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 412250112,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 7.3627,
+      "utc": "2026-12-27T04:41:26.0468602Z",
+      "total_private": 410136576,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 410136576,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 7.7035,
+      "utc": "2026-12-27T04:41:26.3876967Z",
+      "total_private": 410136576,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 410136576,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 8.0625,
+      "utc": "2026-12-27T04:41:26.7466953Z",
+      "total_private": 410136576,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 410136576,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 8.4079,
+      "utc": "2026-12-27T04:41:27.0920860Z",
+      "total_private": 407973888,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 407973888,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 8.7545,
+      "utc": "2026-12-27T04:41:27.4386030Z",
+      "total_private": 407711744,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 407711744,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 9.1119,
+      "utc": "2026-12-27T04:41:27.7960033Z",
+      "total_private": 379150336,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 379150336,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 9.453,
+      "utc": "2026-12-27T04:41:28.1371138Z",
+      "total_private": 379052032,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 379052032,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 9.8124,
+      "utc": "2026-12-27T04:41:28.4965394Z",
+      "total_private": 359899136,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 359899136,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 10.1553,
+      "utc": "2026-12-27T04:41:28.8393909Z",
+      "total_private": 359899136,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 359899136,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 10.5145,
+      "utc": "2026-12-27T04:41:29.1986010Z",
+      "total_private": 356458496,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 356458496,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 10.8575,
+      "utc": "2026-12-27T04:41:29.5415498Z",
+      "total_private": 352784384,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 690,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 352784384,
+          "threads": 53,
+          "handles": 690
+        }
+      ]
+    },
+    {
+      "t": 11.2149,
+      "utc": "2026-12-27T04:41:29.8989281Z",
+      "total_private": 355405824,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 690,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 355405824,
+          "threads": 53,
+          "handles": 690
+        }
+      ]
+    },
+    {
+      "t": 11.5589,
+      "utc": "2026-12-27T04:41:30.2429478Z",
+      "total_private": 356982784,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 690,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 356982784,
+          "threads": 53,
+          "handles": 690
+        }
+      ]
+    },
+    {
+      "t": 11.9052,
+      "utc": "2026-12-27T04:41:30.5892185Z",
+      "total_private": 385888256,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 690,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 385888256,
+          "threads": 53,
+          "handles": 690
+        }
+      ]
+    },
+    {
+      "t": 12.267,
+      "utc": "2026-12-27T04:41:30.9510355Z",
+      "total_private": 382218240,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 690,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 382218240,
+          "threads": 53,
+          "handles": 690
+        }
+      ]
+    },
+    {
+      "t": 12.6145,
+      "utc": "2026-12-27T04:41:31.2985345Z",
+      "total_private": 378540032,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 690,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 378540032,
+          "threads": 53,
+          "handles": 690
+        }
+      ]
+    },
+    {
+      "t": 12.9618,
+      "utc": "2026-12-27T04:41:31.6457680Z",
+      "total_private": 406466560,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 690,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 406466560,
+          "threads": 53,
+          "handles": 690
+        }
+      ]
+    },
+    {
+      "t": 13.3074,
+      "utc": "2026-12-27T04:41:31.9914365Z",
+      "total_private": 427778048,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 698,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 427778048,
+          "threads": 55,
+          "handles": 698
+        }
+      ]
+    },
+    {
+      "t": 13.6701,
+      "utc": "2026-12-27T04:41:32.3541249Z",
+      "total_private": 416653312,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 701,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 416653312,
+          "threads": 56,
+          "handles": 701
+        }
+      ]
+    },
+    {
+      "t": 14.0123,
+      "utc": "2026-12-27T04:41:32.6962538Z",
+      "total_private": 418680832,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 701,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 418680832,
+          "threads": 56,
+          "handles": 701
+        }
+      ]
+    },
+    {
+      "t": 14.3578,
+      "utc": "2026-12-27T04:41:33.0417278Z",
+      "total_private": 419205120,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 701,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 419205120,
+          "threads": 56,
+          "handles": 701
+        }
+      ]
+    },
+    {
+      "t": 14.7192,
+      "utc": "2026-12-27T04:41:33.4032012Z",
+      "total_private": 448516096,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 701,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 448516096,
+          "threads": 56,
+          "handles": 701
+        }
+      ]
+    },
+    {
+      "t": 15.0643,
+      "utc": "2026-12-27T04:41:33.7482361Z",
+      "total_private": 446730240,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 446730240,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 15.41,
+      "utc": "2026-12-27T04:41:34.0939903Z",
+      "total_private": 416063488,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 416063488,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 15.7519,
+      "utc": "2026-12-27T04:41:34.4358615Z",
+      "total_private": 416587776,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 416587776,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 16.1112,
+      "utc": "2026-12-27T04:41:34.7951520Z",
+      "total_private": 446013440,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 446013440,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 16.4506,
+      "utc": "2026-12-27T04:41:35.1345037Z",
+      "total_private": 446013440,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 446013440,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 16.8118,
+      "utc": "2026-12-27T04:41:35.4957012Z",
+      "total_private": 446013440,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 446013440,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 17.1545,
+      "utc": "2026-12-27T04:41:35.8384399Z",
+      "total_private": 446013440,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 446013440,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 17.5144,
+      "utc": "2026-12-27T04:41:36.1982313Z",
+      "total_private": 446013440,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 446013440,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 17.8546,
+      "utc": "2026-12-27T04:41:36.5384642Z",
+      "total_private": 417452032,
+      "n_processes": 1,
+      "threads": 56,
+      "handles": 703,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 417452032,
+          "threads": 56,
+          "handles": 703
+        }
+      ]
+    },
+    {
+      "t": 18.2155,
+      "utc": "2026-12-27T04:41:36.8993607Z",
+      "total_private": 359096320,
+      "n_processes": 1,
+      "threads": 55,
+      "handles": 700,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 359096320,
+          "threads": 55,
+          "handles": 700
+        }
+      ]
+    },
+    {
+      "t": 18.5565,
+      "utc": "2026-12-27T04:41:37.2403433Z",
+      "total_private": 358039552,
+      "n_processes": 1,
+      "threads": 54,
+      "handles": 697,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 358039552,
+          "threads": 54,
+          "handles": 697
+        }
+      ]
+    },
+    {
+      "t": 18.9133,
+      "utc": "2026-12-27T04:41:37.5971291Z",
+      "total_private": 356982784,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 356982784,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 19.2565,
+      "utc": "2026-12-27T04:41:37.9403287Z",
+      "total_private": 356982784,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 356982784,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 19.6151,
+      "utc": "2026-12-27T04:41:38.2988786Z",
+      "total_private": 356982784,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 356982784,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 19.9582,
+      "utc": "2026-12-27T04:41:38.6419898Z",
+      "total_private": 356982784,
+      "n_processes": 1,
+      "threads": 53,
+      "handles": 692,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 356982784,
+          "threads": 53,
+          "handles": 692
+        }
+      ]
+    },
+    {
+      "t": 20.3134,
+      "utc": "2026-12-27T04:41:38.9971999Z",
+      "total_private": 354865152,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354865152,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 20.6563,
+      "utc": "2026-12-27T04:41:39.3400685Z",
+      "total_private": 354865152,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354865152,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 21.0178,
+      "utc": "2026-12-27T04:41:39.7015994Z",
+      "total_private": 354865152,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354865152,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 21.365,
+      "utc": "2026-12-27T04:41:40.0488055Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 21.7059,
+      "utc": "2026-12-27T04:41:40.3896322Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 22.0654,
+      "utc": "2026-12-27T04:41:40.7491003Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 22.4122,
+      "utc": "2026-12-27T04:41:41.0959505Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 22.7531,
+      "utc": "2026-12-27T04:41:41.4368365Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 23.1125,
+      "utc": "2026-12-27T04:41:41.7962363Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 23.4534,
+      "utc": "2026-12-27T04:41:42.1371373Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    },
+    {
+      "t": 23.8021,
+      "utc": "2026-12-27T04:41:42.4857788Z",
+      "total_private": 354766848,
+      "n_processes": 1,
+      "threads": 51,
+      "handles": 682,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 354766848,
+          "threads": 51,
+          "handles": 682
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "count": 69,
+    "peak_private": 448516096,
+    "final_private": 354766848,
+    "max_processes": 1.0,
+    "max_threads": 56.0,
+    "max_handles": 703.0
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "issue": 687,
+  "batch": "batch",
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "git.statusLimit": 0,
+    "git.ignoreLimitWarning": false,
+    "git.untrackedChanges": "mixed",
+    "git.autoRepositoryDetection": false,
+    "git.autorefresh": true,
+    "scm.alwaysShowRepositories": true,
+    "files.autoSave": "off",
+    "explorer.compactFolders": false,
+    "workbench.editor.useModal": "off"
+  },
+  "workspace": null,
+  "state": {
+    "repo": {
+      "head": "474cff43da8858a15803423e895590a00f716c78",
+      "branch": "main",
+      "index": [
+        "100644 7eb3a21f140002278f41ca564b1e6c68158a34af 0\t001-tracked.txt",
+        "100644 fe3766ecbdac8cc5b61d2f46aa94441cb550e8f9 0\tbatch/change-00001.txt",
+        "100644 98a811932ee52b4f7e9acd16fcb2fe09829e189c 0\tbatch/change-00002.txt",
+        "100644 326b887dc6b09ac0e5b82d14235370c7a60215ca 0\tbatch/change-00003.txt",
+        "100644 2ae18e77d9ded66f6776c1fc52275c9e438398fa 0\t中文 😀.txt"
+      ],
+      "cached": [
+        "M\t001-tracked.txt",
+        "A\tbatch/change-00001.txt",
+        "A\tbatch/change-00002.txt",
+        "A\tbatch/change-00003.txt"
+      ],
+      "count": 4,
+      "statusSha256": "A8DA5CF476B33C8C2349057F994D67493F584B5959C5F0F046DF2FF21FEF4263",
+      "first": [
+        "M  001-tracked.txt",
+        "A  batch/change-00001.txt",
+        "A  batch/change-00002.txt",
+        "A  batch/change-00003.txt"
+      ],
+      "last": [
+        "A  batch/change-00001.txt",
+        "A  batch/change-00002.txt",
+        "A  batch/change-00003.txt"
+      ],
+      "trackedSha256": "62CDB565070F988CC62176AF70F56C4AA052A43C6191FBC5A6027DFF9FC3F4AF",
+      "ignore": null,
+      "edit": {
+        "path": "中文 😀.txt",
+        "size": 246,
+        "bom": true,
+        "crlf": 13,
+        "text": "LIMIT687 main\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n",
+        "sha256": "251B7F99B6997B169D9B150AFB17E6CC8D8F81CE539302BB846BFCCB7BF2BC4E"
+      }
+    }
+  }
+}

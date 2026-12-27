@@ -8,6 +8,7 @@
 /// - 一律以工作区根为 cwd；仓库根 ≠ 工作区根时路径以仓库根为基准（git 语义）。
 library;
 
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -35,6 +36,7 @@ part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
 part 'git_gitlink.dart';
+part 'git_status_parser.dart';
 part 'git_merge_branch.dart';
 part 'git_merge_editor.dart';
 part 'git_operation.dart';
@@ -431,24 +433,29 @@ class GitCli {
     return paths.toList();
   }
 
-  /// Keep the porcelain v1 -z parser shared with search and the redacted
-  /// Output preview. Retry once if checkout moved HEAD during the read.
+  /// Only the SCM view opts into a positive limit. Checks for writes, diffs
+  /// and other consumers keep the complete result or fail the entire read.
+  /// Retry once if checkout moved HEAD during the read.
   Future<GitStatusData> readStatus(
       {bool hideUntracked = false,
       bool includeIgnored = false,
       bool ignoreSubmodules = false,
+      int statusLimit = 0,
       num similarityThreshold = 50}) async {
+    RangeError.checkValueInInterval(statusLimit, 0, 0x7fffffff, 'statusLimit');
     final metadata = await _linkedMetadata();
     for (var attempt = 0; attempt < 2; attempt++) {
       final branch = await currentBranch();
       final head = await _headRevision();
       var header = '';
-      final entries = await status(
+      final page = await _readPorcelain(
+          statusLimit: statusLimit,
           expandUntracked: !hideUntracked,
           hideUntracked: hideUntracked,
           ignoreSubmodules: ignoreSubmodules,
           similarityThreshold: similarityThreshold,
           onBranch: (field) => header = field);
+      final entries = page.entries;
       final active = await _operationState(metadata);
       final remotes = await _git(['remote']);
       final tracking = GitBranchStatus.parse(header, branch,
@@ -460,7 +467,7 @@ class GitCli {
           rebaseMessage: active.rebaseMessage,
           rebaseProgress: active.rebaseProgress,
           rebasePending: active.rebasePending);
-      if (includeIgnored) {
+      if (includeIgnored && !page.didHitLimit) {
         // An optional decoration lookup must never make a valid status
         // unusable on a repository with excessive ignored output.
         try {
@@ -496,7 +503,9 @@ class GitCli {
         return (
           branch: branch,
           head: head,
-          entries: entries,
+          entries: statusLimit == 0
+              ? entries
+              : _StatusEntries(entries, statusLimit, page.didHitLimit),
           metadata: metadata,
           tracking: tracking,
         );
@@ -512,52 +521,14 @@ class GitCli {
       bool hideUntracked = false,
       bool ignoreSubmodules = false,
       void Function(String)? onBranch}) async {
-    final r = await _git([
-      if (expandUntracked || resolveInstallation != null) '--no-optional-locks',
-      'status',
-      '--porcelain',
-      '-z',
-      if (onBranch != null) ...['--branch', '--ahead-behind'],
-      ..._renameOptions(similarityThreshold),
-      if (hideUntracked)
-        '--untracked-files=no'
-      else if (expandUntracked)
-        '--untracked-files=all',
-      if (ignoreSubmodules) '--ignore-submodules',
-    ]);
-    final raw = r.stdout as String;
-    final fields = raw.split('\u0000');
-    final out = <GitStatusEntry>[];
-    for (var i = 0; i < fields.length; i++) {
-      final f = fields[i];
-      if (i == 0 && onBranch != null && f.startsWith('## ')) {
-        onBranch(f);
-        continue;
-      }
-      if (f.isEmpty) continue;
-      if (f.length < 4) continue; // 'XY ' 至少 4 字符
-      final x = f[0];
-      final y = f[1];
-      // 未跟踪目录带尾部 '/'（git 语义），归一化去掉便于显示
-      var path = f.substring(3);
-      // With -uall Git already expanded ordinary directories. An opaque
-      // directory such as a nested repository is not a disposable file.
-      if (expandUntracked && x == '?' && y == '?' && path.endsWith('/')) {
-        continue;
-      }
-      while (path.endsWith('/')) {
-        path = path.substring(0, path.length - 1);
-      }
-      String? orig;
-      // rename/copy 在 -z 格式里紧跟一个原路径字段
-      if ((x == 'R' || x == 'C' || y == 'R' || y == 'C') &&
-          i + 1 < fields.length) {
-        orig = fields[i + 1];
-        i++;
-      }
-      out.add(GitStatusEntry(x: x, y: y, path: path, origPath: orig));
-    }
-    return out;
+    final page = await _readPorcelain(
+        statusLimit: 0,
+        expandUntracked: expandUntracked,
+        similarityThreshold: similarityThreshold,
+        hideUntracked: hideUntracked,
+        ignoreSubmodules: ignoreSubmodules,
+        onBranch: onBranch);
+    return page.entries;
   }
 
   /// A declaration in .gitmodules alone does not make a nested repo a

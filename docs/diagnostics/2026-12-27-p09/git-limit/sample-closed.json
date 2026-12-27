@@ -1,0 +1,38 @@
+{
+  "issue": 687,
+  "phase": "closed",
+  "root_pid": 17296,
+  "started_utc": "2026-12-27T04:44:27.0126028Z",
+  "requested_seconds": 0.0,
+  "interval_ms": 1000,
+  "elapsed_seconds": 0.0623,
+  "samples": [
+    {
+      "t": 0.0014,
+      "utc": "2026-12-27T04:44:27.0162039Z",
+      "total_private": 355237888,
+      "n_processes": 1,
+      "threads": 48,
+      "handles": 669,
+      "processes": [
+        {
+          "pid": 17296,
+          "parent_pid": null,
+          "name": "alula_app.exe",
+          "started_utc": "2026-12-27T04:40:15.6431722Z",
+          "private_bytes": 355237888,
+          "threads": 48,
+          "handles": 669
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "count": 1,
+    "peak_private": 355237888,
+    "final_private": 355237888,
+    "max_processes": 1.0,
+    "max_threads": 48.0,
+    "max_handles": 669.0
+  }
+}

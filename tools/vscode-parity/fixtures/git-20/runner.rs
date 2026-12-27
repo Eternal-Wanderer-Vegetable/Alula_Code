@@ -26,6 +26,14 @@ fn main() {
         )
         .find(|a| !a.starts_with("--"))
         .map(String::as_str);
+    // Match status --branch -z on the fixture's main branch. Omitting the
+    // header would turn a late (but valid) result into a parser failure.
+    let status_row = |path: &str| {
+        if args.iter().any(|arg| arg == "--branch") {
+            print!("## main\0");
+        }
+        print!("?? {path}\0");
+    };
     match (op, mode.trim()) {
         (Some("status"), "slow" | "crash" | "late") => {
             assert_eq!(env::var("GIT_OPTIONAL_LOCKS").unwrap(), "0");
@@ -46,14 +54,14 @@ fn main() {
             }
             if mode.trim() == "late" {
                 sleep(Duration::from_millis(500));
-                print!("?? stale.txt\0");
+                status_row("stale.txt");
                 return;
             }
             child.wait().unwrap();
         }
         (Some("status"), "verbose") if std::path::Path::new(".git/finished").exists() => {
             fs::write(".git/reread", b"after-write").unwrap();
-            print!("?? verified.txt\0");
+            status_row("verified.txt");
         }
         (Some("status"), "stdout") => io::stdout()
             .write_all(&vec![b'x'; 5 * 1024 * 1024])
