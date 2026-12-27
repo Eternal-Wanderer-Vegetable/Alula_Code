@@ -725,7 +725,7 @@ fn execute_inner(
     let action = remote::Action::parse(args, expected);
     let remote = match action {
         _ if inspect_remote => None,
-        Some(Action::Fetch(_, url)) => https::Remote::for_fetch(url),
+        Some(Action::Fetch(_, url, _)) => https::Remote::for_fetch(url),
         _ => https::Remote::parse(args),
     };
     let write = match name.as_str() {
@@ -961,23 +961,11 @@ fn execute_inner(
     let staging = if inspect_remote {
         command.args(remote::OPTIONS);
         None
-    } else if let Some(Action::Fetch(n, _)) = action {
+    } else if let Some(Action::Fetch(n, _, fetch)) = action {
         if resolve_fetch {
             command.args(["ls-remote", "--get-url", "--", n]);
         } else {
-            // Do not inherit pruning or map a ref through a second remote's
-            // namespace. This is the default mapping installed by add.
-            command
-                .args([
-                    "fetch",
-                    "--no-recurse-submodules",
-                    "--no-prune",
-                    "--no-prune-tags",
-                    "--refmap=",
-                    "--",
-                    n,
-                ])
-                .arg(format!("+refs/heads/*:refs/remotes/{n}/*"));
+            fetch.configure_fetch(&mut command, n);
         }
         None
     } else if resolve {
@@ -1224,7 +1212,14 @@ fn execute_inner(
         .spawn(move || drain(error, 256 * 1024, &flag))
         .map_err(io_failed)?;
     let mut status = None;
+    let fetching = write && matches!(action, Some(Action::Fetch(..)));
     loop {
+        // A fetch can have updated some references before this signal.
+        // Never retry it here. Its owner refreshes the repository on exit.
+        if fetching && status.is_none() && cancelled.load(Ordering::Acquire) {
+            child.kill_tree_and_wait().map_err(io_failed)?;
+            return Err(Failure::Cancelled);
+        }
         if let Some(session) = interaction.as_mut() {
             session.update(cancelled.load(Ordering::Acquire), &mut deadline, timeout)?;
         }
@@ -1282,7 +1277,7 @@ fn execute_inner(
                     return action.ok_or(Failure::Invalid)?.inspect_options(result);
                 }
                 if resolve_fetch {
-                    let Some(Action::Fetch(_, url)) = action else {
+                    let Some(Action::Fetch(_, url, _)) = action else {
                         return Err(Failure::Invalid);
                     };
                     let line = result
@@ -1322,7 +1317,17 @@ fn execute_inner(
                     {
                         return Err(Failure::Unavailable);
                     }
-                    return remote.complete(result, non_interactive, rejected);
+                    let fetch_error = if fetching && result.exit_code != 0 {
+                        remote::fetch_diagnostic(&result.stderr)
+                    } else {
+                        None
+                    };
+                    let mut result = remote.complete(result, non_interactive, rejected)?;
+                    if result.diagnostic == Some(crate::Diagnostic::Other) && fetch_error.is_some()
+                    {
+                        result.diagnostic = fetch_error;
+                    }
+                    return Ok(result);
                 }
                 if let Some(endpoint) = &credentials {
                     if endpoint.declined() && result.exit_code != 0 {

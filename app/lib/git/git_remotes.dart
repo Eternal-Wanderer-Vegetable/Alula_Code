@@ -10,11 +10,15 @@ class GitRemote {
 }
 
 class GitRemoteCatalog {
-  GitRemoteCatalog._(this._root, this._stamp, Iterable<GitRemote> remotes)
-      : entries = List.unmodifiable(remotes);
+  GitRemoteCatalog._(this._root, this._stamp, Map<GitRemote, String?> targets)
+      : entries = List.unmodifiable(targets.keys),
+        _targets = Map.unmodifiable(targets);
 
   final String _root;
   final String? _stamp;
+  // Keep the original transport (including an SSH login) out of display
+  // objects. An unsupported remote may still be selected for removal.
+  final Map<GitRemote, String?> _targets;
   final List<GitRemote> entries;
 }
 
@@ -97,15 +101,21 @@ String? validateRemoteUrl(String raw) {
   return null;
 }
 
-String _displayRemote(String url) {
-  if (url != url.trim() ||
-      validateRemoteUrl(url) != null ||
-      RegExp(r'password|token|secret|credential|authorization|bearer|gh[pousr]_|github_pat_|api[_-]?key',
-              caseSensitive: false)
-          .hasMatch(_localRemote(url) ?? url)) {
-    return '[已隐藏]';
+({String label, String? source}) _displayRemote(String url) {
+  if (url != url.trim() || validateRemoteUrl(url) != null) {
+    return (label: '[已隐藏]', source: null);
   }
-  return url.replaceFirst(RegExp(r'^ssh://[^/@]+@'), 'ssh://');
+  final local = _localRemote(url);
+  if (RegExp(
+          r'password|token|secret|credential|authorization|bearer|gh[pousr]_|github_pat_|api[_-]?key',
+          caseSensitive: false)
+      .hasMatch(local ?? url)) {
+    return (label: '[已隐藏]', source: local == null ? null : url);
+  }
+  return (
+    label: url.replaceFirst(RegExp(r'^ssh://[^/@]+@'), 'ssh://'),
+    source: url
+  );
 }
 
 extension GitRemotes on GitCli {
@@ -139,6 +149,7 @@ extension GitRemotes on GitCli {
     final names = <String>{};
     final fetch = <String, String>{};
     final push = <String, String>{};
+    final ambiguous = <String>{};
     final key = RegExp(r'^remote\.(.+)\.(url|pushurl)$');
     for (final field in raw.split('\x00')) {
       if (field.isEmpty) continue;
@@ -156,17 +167,21 @@ extension GitRemotes on GitCli {
       if (name == addedName && target.containsKey(name)) {
         throw GitError('新增的远端配置已变化。');
       }
+      if (match[2] == 'url' && fetch.containsKey(name)) ambiguous.add(name);
       target.putIfAbsent(name, () => value);
     }
     if (addedName != null && fetch[addedName] != addedUrl) {
       throw GitError('无法确认新增远端的地址。');
     }
-    return GitRemoteCatalog._(root, receipt, names.map((name) {
+    final targets = <GitRemote, String?>{};
+    for (final name in names) {
       final fetchUrl = _displayRemote(fetch[name] ?? '');
       final pushUrl = push[name];
-      return GitRemote._(
-          name, fetchUrl, pushUrl == null ? fetchUrl : _displayRemote(pushUrl));
-    }));
+      final remote = GitRemote._(name, fetchUrl.label,
+          pushUrl == null ? fetchUrl.label : _displayRemote(pushUrl).label);
+      targets[remote] = ambiguous.contains(name) ? null : fetchUrl.source;
+    }
+    return GitRemoteCatalog._(root, receipt, targets);
   }
 
   Future<void> _writeRemote(GitRemoteCatalog catalog, List<String> args,

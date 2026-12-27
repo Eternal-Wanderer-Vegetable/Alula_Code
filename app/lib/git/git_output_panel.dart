@@ -35,7 +35,7 @@ class GitProgress extends StatelessWidget {
                             overflow: TextOverflow.ellipsis)),
                     if (op.cancellable)
                       IconButton(
-                        tooltip: '取消 Git 查询',
+                        tooltip: op.command == 'fetch' ? '取消获取' : '取消 Git 查询',
                         icon: const Icon(Icons.close, size: 15),
                         visualDensity: VisualDensity.compact,
                         onPressed: op.cancel,

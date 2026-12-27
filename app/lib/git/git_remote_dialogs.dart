@@ -5,7 +5,14 @@ import 'git_cli.dart';
 
 /// Shared by the SCM title and the context menu of a specific repository.
 class GitRemoteCommands extends StatelessWidget {
-  const GitRemoteCommands({super.key, required this.repository});
+  const GitRemoteCommands(
+      {super.key, required this.repository, this.pullPush = false});
+  final bool pullPush;
+  static const fetchEntries = [
+    ('git.fetch', '获取'),
+    ('git.fetchPrune', '获取并清理失效引用'),
+    ('git.fetchAll', '从所有远端获取'),
+  ];
 
   final String repository;
 
@@ -16,15 +23,20 @@ class GitRemoteCommands extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SimpleDialog(
-        title: Text('远端 · $repository',
+        title: Text('${pullPush ? '拉取、推送' : '远端'} · $repository',
             maxLines: 2, overflow: TextOverflow.ellipsis),
         children: [
-          for (final (command, title) in entries)
+          for (final (command, title) in pullPush ? fetchEntries : entries)
             SimpleDialogOption(
               key: ValueKey(command),
               onPressed: () => Navigator.pop(context, command),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(command == 'git.addRemote' ? Icons.add : Icons.remove,
+                Icon(
+                    pullPush
+                        ? Icons.cloud_download_outlined
+                        : command == 'git.addRemote'
+                            ? Icons.add
+                            : Icons.remove,
                     size: 18),
                 const SizedBox(width: 12),
                 Text(title),
@@ -123,10 +135,76 @@ class _GitRemoteInputState extends State<GitRemoteInput> {
   }
 }
 
-/// As in git.removeRemote, choosing one item confirms the removal.
+/// Resolve only a local ref recorded by Git. A missing or malformed argument
+/// must never expand a request for one ref into a fetch of the entire remote.
+typedef GitFetchPlan = ({List<GitRemote> targets, String? branch});
+
+Future<GitFetchPlan?> selectGitFetch(BuildContext context, String command,
+    GitCli git, String repository, GitRemoteCatalog catalog,
+    {required bool Function() current, String? ref}) async {
+  final all = catalog.entries;
+  if (all.isEmpty) {
+    if (command == 'git.fetchRef' && ref == null) return null;
+    throw GitError('此仓库没有远端。');
+  }
+  if (command == 'git.fetchAll' ||
+      all.length == 1 && command != 'git.fetchRef') {
+    return (targets: all, branch: null);
+  }
+  final upstream = ref == null
+      ? (await git.readStatus(hideUntracked: true, statusLimit: 1))
+          .tracking
+          .upstream
+      : null;
+  if (!current() || !context.mounted) return null;
+  final prefix = GitRefKind.remote.prefix;
+  final id = ref ?? (upstream == null ? null : '$prefix$upstream');
+  final matches = all.where((r) => id?.startsWith('$prefix${r.name}/') == true);
+  final preferred = matches.length == 1 ? matches.first : null;
+  if (command == 'git.fetchRef') {
+    if (id == null) return null;
+    if (preferred == null) throw GitError('找不到对应的远程分支。');
+    final history = GitGraphHistory()..open(git);
+    try {
+      final known = await history.references();
+      if (!known.any((r) => r.id == id && r.target.isEmpty)) {
+        throw GitError('未找到指定的远程分支，请先获取远端引用。');
+      }
+      return (
+        targets: [preferred],
+        branch: id.substring(prefix.length + preferred.name.length + 1)
+      );
+    } finally {
+      history.close();
+    }
+  }
+  if (command == 'git.fetchPrune') {
+    final remote =
+        preferred ?? all.where((r) => r.name == 'origin').firstOrNull;
+    if (remote == null) throw GitError('无法确定默认远端，请先设置上游分支。');
+    return (targets: [remote], branch: null);
+  }
+  final selection = await showDialog<List<GitRemote>>(
+    context: context,
+    builder: (_) => GitRemotePicker(
+        repository: repository,
+        catalog: catalog,
+        fetch: true,
+        preferred: preferred),
+  );
+  return selection == null ? null : (targets: selection, branch: null);
+}
+
+/// Removal always requires a single choice. Fetch can also target all remotes.
 class GitRemotePicker extends StatefulWidget {
   const GitRemotePicker(
-      {super.key, required this.repository, required this.catalog});
+      {super.key,
+      required this.repository,
+      required this.catalog,
+      this.fetch = false,
+      this.preferred});
+  final bool fetch;
+  final GitRemote? preferred;
   final String repository;
   final GitRemoteCatalog catalog;
   @override
@@ -161,27 +239,40 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
 
   @override
   Widget build(BuildContext context) {
-    final matches = widget.catalog.entries
+    final order = [
+      if (widget.preferred != null) widget.preferred!,
+      for (final r in widget.catalog.entries)
+        if (r != widget.preferred) r,
+    ];
+    final matches = order
         .where((remote) =>
             remote.name.toLowerCase().contains(_search) ||
             remote.fetchUrl.toLowerCase().contains(_search))
         .toList();
-    void choose(GitRemote remote) {
+    final includeAll = widget.fetch && '从所有远端获取'.contains(_search);
+    final count = matches.length + (includeAll ? 1 : 0);
+    void choose(int index) {
       if (ModalRoute.of(context)?.isCurrent == true) {
-        Navigator.pop(context, remote);
+        Navigator.pop(
+            context,
+            index == matches.length
+                ? widget.catalog.entries
+                : <GitRemote>[matches[index]]);
       }
     }
 
     return AlertDialog(
-      title: Text('选择要移除的远端 · ${widget.repository}',
-          maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(
+          '${widget.fetch ? '选择要获取的远端' : '选择要移除的远端'} · ${widget.repository}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis),
       content: SizedBox(
           width: 520,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('选中后将移除该远端及其跟踪引用。'),
+              if (!widget.fetch) const Text('选中后将移除该远端及其跟踪引用。'),
               Focus(
                 onKeyEvent: (_, event) {
                   if (event is KeyUpEvent) return KeyEventResult.ignored;
@@ -190,8 +281,7 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
                       key != LogicalKeyboardKey.arrowUp) {
                     return KeyEventResult.ignored;
                   }
-                  _move(key == LogicalKeyboardKey.arrowDown ? 1 : -1,
-                      matches.length);
+                  _move(key == LogicalKeyboardKey.arrowDown ? 1 : -1, count);
                   return KeyEventResult.handled;
                 },
                 child: TextField(
@@ -207,22 +297,38 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
                     });
                   },
                   onSubmitted: (_) {
-                    if (matches.isNotEmpty) choose(matches[_selected]);
+                    if (_selected < count) choose(_selected);
                   },
                 ),
               ),
               const SizedBox(height: 8),
-              if (matches.isEmpty)
+              if (count == 0)
                 const Text('没有匹配的远端')
               else
                 Flexible(
                     child: SizedBox(
-                        height: _extent * matches.length.clamp(1, 5),
+                        height: _extent * count.clamp(1, 5),
                         child: ListView.builder(
                           controller: _scroll,
-                          itemCount: matches.length,
+                          itemCount: count,
                           itemExtent: _extent,
                           itemBuilder: (context, i) {
+                            if (i == matches.length) {
+                              return Column(children: [
+                                const Divider(height: 8),
+                                ListTile(
+                                  key: const ValueKey('git-fetch-all'),
+                                  selected: _selected == i,
+                                  selectedTileColor: Theme.of(context)
+                                      .colorScheme
+                                      .secondaryContainer,
+                                  leading:
+                                      const Icon(Icons.cloud_download_outlined),
+                                  title: const Text('从所有远端获取'),
+                                  onTap: () => choose(i),
+                                )
+                              ]);
+                            }
                             final item = matches[i];
                             return ListTile(
                               key: ValueKey('git-remote-${item.name}'),
@@ -235,7 +341,7 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
                                   maxLines: 1, overflow: TextOverflow.ellipsis),
                               subtitle: Text(item.fetchUrl,
                                   maxLines: 1, overflow: TextOverflow.ellipsis),
-                              onTap: () => choose(item),
+                              onTap: () => choose(i),
                             );
                           },
                         ))),

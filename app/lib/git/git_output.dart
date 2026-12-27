@@ -59,6 +59,7 @@ String gitDiagnostic(String? code) => switch (code) {
       'hostKeyMismatch' => 'SSH 主机密钥与已知记录不符，已停止连接。请通过可信渠道核对主机指纹。',
       'permission' => 'Git 访问被拒绝，请检查目录权限和只读状态。',
       'cannotConnect' => 'Git 无法连接到远端。',
+      'tagConflict' => '远端标签与本地标签冲突，原有标签未被覆盖。',
       'unknownRevision' => '无法解析 Git 修订版本。',
       'pathspec' => '没有匹配的 Git 路径。',
       'cherryPickEmpty' => '当前分支已包含这些更改。',
@@ -195,7 +196,9 @@ class GitOutput extends ChangeNotifier {
               'remote add', 'remote remove', 'fetch',
             }.contains(command),
         command == 'worktree' && args.length > 1 && args[1] == 'add',
-        command == 'worktree' && args.length > 1 && args[1] == 'remove');
+        command == 'worktree' && args.length > 1 && args[1] == 'remove',
+        command == 'fetch' && parts.elementAtOrNull(1) == '--no-recurse-submodules' &&
+            parts.elementAtOrNull(2) == '--refmap=');
     _active.add(op);
     notifyListeners();
     return op;
@@ -269,7 +272,11 @@ class GitOutput extends ChangeNotifier {
 }
 
 class GitOperation {
-  GitOperation._(this._owner, this.repository, this.command, this.logStdout, this.createsWorktree, this.removesWorktree);
+  GitOperation._(this._owner, this.repository, this.command, this.logStdout,
+      this.createsWorktree, this.removesWorktree, this._cancellableFetch);
+  // An explicit fetch is interruptible, but unlike a read it may have
+  // published some references. Detaching still reports an uncertain write.
+  final bool _cancellableFetch;
   final bool createsWorktree, removesWorktree;
   bool get writesWorktree => createsWorktree || removesWorktree;
   final GitOutput _owner;
@@ -281,7 +288,7 @@ class GitOperation {
   bool get cancellable => _cancel != null;
 
   void started(void Function() cancel) {
-    if (!_reads.contains(command)) return;
+    if (!_reads.contains(command) && !_cancellableFetch) return;
     if (!_owner._active.contains(this)) {
       cancel();
       return;
@@ -329,7 +336,8 @@ class GitOperation {
   void failed(Object error) {
     _cancel = null;
     final cancelled = error is GitRunFailure && error.status == 'cancelled';
+    final message = error is GitRunFailure ? error.toString() : 'Git 请求未完成。';
     _owner._finish(this, cancelled ? '已取消' : '失败', null,
-        error is GitRunFailure ? error.toString() : 'Git 请求未完成。', null);
+        _cancellableFetch ? '$message部分引用可能已更新。' : message, null);
   }
 }

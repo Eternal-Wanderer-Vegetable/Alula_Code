@@ -29,6 +29,7 @@ class GitGraphPane extends StatefulWidget {
       this.filters,
       this.tracking,
       this.onFilterChanged,
+      this.onFetchAll,
       this.onViewCommit,
       this.onCreateBranch,
       this.onCheckout,
@@ -50,6 +51,7 @@ class GitGraphPane extends StatefulWidget {
   final GitGraphFilters? filters;
   final GitBranchStatus? tracking;
   final VoidCallback? onFilterChanged;
+  final VoidCallback? onFetchAll;
   final String? head;
   final String branch;
   final Map<String, int?> colors;
@@ -985,6 +987,22 @@ class GitGraphPaneState extends State<GitGraphPane> {
                                           child: Padding(
                                               padding: const EdgeInsets.all(4),
                                               child: ProductIcon('close',
+                                                  size: 16,
+                                                  color: theme.foreground)))),
+                                if (open &&
+                                    widget.onFetchAll != null &&
+                                    size.maxWidth >= 222)
+                                  Tooltip(
+                                      message: '从所有远端获取',
+                                      child: InkWell(
+                                          key: const ValueKey(
+                                              'git-graph-fetch-all'),
+                                          onTap: widget.isWriting?.call() == true
+                                              ? null
+                                              : widget.onFetchAll,
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: ProductIcon('cloud-download',
                                                   size: 16,
                                                   color: theme.foreground)))),
                                 if (open && size.maxWidth >= 60)

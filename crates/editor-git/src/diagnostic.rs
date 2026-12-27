@@ -22,6 +22,7 @@ pub enum Diagnostic {
     HostKeyMismatch,
     Permission,
     CannotConnect,
+    TagConflict,
     UnknownRevision,
     Pathspec,
     Conflict,

@@ -3078,9 +3078,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             }, when: 'gitRepositoryAvailable');
       }
     }
-    for (final (command, title) in GitRemoteCommands.entries) {
+    for (final (command, title) in [
+      ...GitRemoteCommands.entries,
+      ...GitRemoteCommands.fetchEntries,
+      ('git.fetchRef', '获取指定引用'),
+    ]) {
       reg(command, 'Git', title, () => _manageGitRemote(command),
           runWithArguments: (root) => _manageGitRemote(command, root),
+          showInPalette: command != 'git.fetchRef',
           when: 'gitRepositoryAvailable');
     }
     reg('git.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
@@ -55423,11 +55428,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
-  Future<void> _openGitRemotes(String root) async {
+  Future<void> _openGitRemotes(String root, {bool pullPush = false}) async {
     final revision = _gitViewRevision;
     if (!_gitSelection.open.contains(root)) return;
     final command = await showDialog<String>(context: context,
-        builder: (_) => GitRemoteCommands(repository: _gitOutput.label(root)));
+        builder: (_) => GitRemoteCommands(repository: _gitOutput.label(root), pullPush: pullPush));
     if (command == null || !_gitViewCurrent(revision) || !_gitSelection.open.contains(root)) return;
     await _commands.execute(command, arguments: root);
   }
@@ -55438,6 +55443,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (_managingGitRemote || _gitSelection.open.isEmpty || _closingWorkbenchWindow) return;
     final workspace = _quickOpenWorkspaceGeneration;
     final revision = _gitViewRevision;
+    String? ref;
+    if (command == 'git.fetchRef') {
+      if (repository is (String, String)) {
+        ref = repository.$2;
+        repository = repository.$1;
+      } else if (repository is String || repository == null) {
+        ref = repository as String?;
+        repository = _gitSelection.active;
+      } else {
+        return;
+      }
+    }
     _managingGitRemote = true;
     try {
       final roots = _gitSelection.open;
@@ -55470,7 +55487,32 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final catalog = await git.remotes();
         if (!current() || !mounted) return;
         final String result;
-        if (command == 'git.addRemote') {
+        if (command.startsWith('git.fetch')) {
+          final plan = await selectGitFetch(context, command, git, label, catalog,
+              current: current, ref: ref);
+          if (plan == null || !current() || !_gitWrites.add(target)) return;
+          writing = true;
+          final settings = _currentExplorerSettings.configuration.forResource(localFileUri(target));
+          final reports = await git.fetchRemotes(catalog, plan.targets, current: current,
+              prune: command == 'git.fetchPrune' || settings.getValue('git.pruneOnFetch') == true,
+              branch: plan.branch);
+          if (!ownsRoot()) return;
+          final failed = reports.any((r) => !r.ok && !r.cancelled);
+          final cancelled = reports.any((r) => r.cancelled);
+          final completed = reports.where((r) => r.ok).length;
+          final outcome = cancelled ? '获取已取消' : failed
+              ? completed == 0 ? '获取失败' : '部分远端获取失败'
+              : '获取完成';
+          result = '$outcome · 成功 $completed/${reports.length}';
+          _notifications.notify(
+              severity: failed ? WorkbenchNotificationSeverity.error
+                  : cancelled ? WorkbenchNotificationSeverity.warning : WorkbenchNotificationSeverity.info,
+              source: 'Git', sourceId: 'alula.git',
+              message: [
+                '$label · $result',
+                for (final report in reports) '${report.name} · ${report.message}',
+              ].join('\n'));
+        } else if (command == 'git.addRemote') {
           final url = await showDialog<String>(context: context,
               builder: (_) => GitRemoteInput(repository: label));
           if (url == null || !current() || !mounted) return;
@@ -55485,10 +55527,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             _gitViewFailure('此仓库没有远端。');
             return;
           }
-          final remote = await showDialog<GitRemote>(context: context,
+          final selected = await showDialog<List<GitRemote>>(context: context,
               builder: (_) => GitRemotePicker(repository: label, catalog: catalog));
-          if (remote == null || !current() || !_gitWrites.add(target)) return;
+          if (selected == null || !current() || !_gitWrites.add(target)) return;
           writing = true;
+          final remote = selected.single;
           await git.removeRemote(catalog, remote, current: current);
           result = '已移除远端 ${remote.name}';
         }
@@ -56103,6 +56146,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final protection = GitBranchProtection(settings.getValue('git.branchProtection'));
       content = GitGraphPane(
         key: _gitGraph,
+        onFetchAll: () {
+          if (current() && _git == owner && !_gitWrites.contains(owner.root)) {
+            _runCommand('git.fetchAll', arguments: owner.root);
+          }
+        },
         isProtected: protection.matches,
         onCreateTag: (id) {
           if (current() && _git == owner) _runCommand('git.createTag', arguments: (owner.root, id));
@@ -56200,6 +56248,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onAction: (path, action) {
               if (!current()) return;
               switch (action) {
+                case GitRepositoryAction.fetch:
+                  unawaited(_commands.execute('git.fetch', arguments: path));
+                case GitRepositoryAction.pullPush:
+                  unawaited(_openGitRemotes(path, pullPush: true));
                 case GitRepositoryAction.remotes:
                   unawaited(_openGitRemotes(path));
                 case GitRepositoryAction.references:
@@ -56415,6 +56467,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     if (_gitSnapshot?.tracking.rebasing == true)
                       PopupMenuItem(value: 'git.rebaseAbort', enabled: canStash,
                           child: const Text('中止变基')),
+                    PopupMenuItem(key: const ValueKey('git-fetch-menu'),
+                        value: 'git.fetch', enabled: canStash, child: const Text('获取')),
+                    PopupMenuItem(key: const ValueKey('git-pullpush-menu'),
+                        value: 'git.pullpush', enabled: canStash,
+                        child: const Row(children: [
+                          Expanded(child: Text('拉取、推送')), Icon(Icons.chevron_right, size: 16),
+                        ])),
                     PopupMenuItem(key: const ValueKey('git-remotes-menu'),
                         value: 'git.remotes', enabled: canStash,
                         child: const Row(children: [
@@ -56436,8 +56495,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ],
                   onSelected: (action) {
                     if (!live()) return;
-                    if (action == 'git.remotes') {
-                      unawaited(_openGitRemotes(repository));
+                    if (action == 'git.fetch') {
+                      unawaited(_commands.execute(action, arguments: repository));
+                      return;
+                    }
+                    if (action == 'git.remotes' || action == 'git.pullpush') {
+                      unawaited(_openGitRemotes(repository, pullPush: action == 'git.pullpush'));
                       return;
                     }
                     unawaited(_commands.execute(action.startsWith('git.') ? action : 'workbench.scm.action.$action'));
