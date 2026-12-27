@@ -317,7 +317,7 @@ impl<'a> Action<'a> {
                 return Err(Failure::WriteChanged);
             }
         }
-        if delete_ref.is_some_and(|p| p.branch)
+        if delete_ref.is_some_and(|p| p.branch && p.readback.is_none())
             && (repeated || push_url.is_some() && push_url != target)
         {
             return Err(Failure::WriteChanged);

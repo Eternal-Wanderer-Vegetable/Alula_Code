@@ -731,6 +731,9 @@ fn execute_inner(
     let pull = pull::Pull::parse(args, expected);
     let push = push::Push::parse(args, expected);
     let delete_ref = delete_ref::DeleteRef::parse(args, expected);
+    if delete_ref.is_some_and(|plan| plan.readback.is_some()) && !non_interactive {
+        return Err(Failure::Invalid);
+    }
     let preference = expected.is_none() && push::preference(args);
     let action = pull
         .map(|p| p.action)
@@ -1308,6 +1311,9 @@ fn execute_inner(
             return Err(Failure::Cancelled);
         }
         if Instant::now() >= deadline {
+            if status.is_none() {
+                child.kill_tree_and_wait().map_err(io_failed)?;
+            }
             return Err(failure(Failure::Timeout));
         }
         if !write && overflow.load(Ordering::Acquire) {
@@ -1346,6 +1352,11 @@ fn execute_inner(
                     stdout: collect(stdout)?,
                     stderr: collect(stderr)?,
                 };
+                // A terminated process can report a numeric exception code
+                // on Windows instead of Unix's missing exit code.
+                if write && !(0..=255).contains(&result.exit_code) {
+                    return Err(Failure::WriteUnknown);
+                }
                 if inspect_remote {
                     if let Some(plan) = delete_ref {
                         plan.inspect_options(&result)?;
@@ -1403,6 +1414,11 @@ fn execute_inner(
                         )
                     });
                     if let Some(plan) = delete_ref {
+                        if plan.readback.is_some()
+                            && plan.action.receipt(&request, cancelled)? != plan.catalog
+                        {
+                            return Err(Failure::WriteChanged);
+                        }
                         if plan.target.is_none()
                             && result.exit_code == 0
                             && credentials

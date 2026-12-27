@@ -2,6 +2,8 @@ use super::*;
 
 #[path = "force.rs"]
 mod force;
+#[path = "interrupt.rs"]
+mod interrupt;
 
 const MAIN: &str = "refs/heads/main:refs/heads/main";
 const DEFAULT: &str = "--alula-default-push";

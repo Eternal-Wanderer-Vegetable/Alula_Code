@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 断网或强杀 Git 后恢复仓库的真实状态（#701）
+
+- #700 的 [PR #807](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/807) 在 b557129e 的 19 项检查通过，已合入 7e08d430 并关闭对应 issue。
+- 获取、推送前后和写索引中断时回收子进程，复读仓库并保留未知锁。推送确认丢失后只读核对原目标分支，区分匹配、不匹配和未知。显式重试及重开后的未提交编辑已纳入测试。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-20-interrupt.md)。
+
 ### P09 / feat-031 · 同步分支并按设置执行提交后动作（#700）
 
 - #699 的 [PR #806](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/806) 在 392e9e37 的 19 项检查通过，已合入 6df009f4 并关闭对应 issue。
