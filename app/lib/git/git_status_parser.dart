@@ -28,6 +28,8 @@ extension _Porcelain on GitCli {
     required bool ignoreSubmodules,
     required num similarityThreshold,
     required void Function(String)? onBranch,
+    bool nonInteractive = false,
+    bool Function()? current,
   }) async {
     final result = await _git([
       if (expandUntracked || resolveInstallation != null) '--no-optional-locks',
@@ -45,7 +47,7 @@ extension _Porcelain on GitCli {
       // ordinary Git arguments, with the same limit applied below.
       if (statusLimit > 0 && runner == null)
         '--alula-status-limit=$statusLimit',
-    ]);
+    ], nonInteractive: nonInteractive, current: current);
     final raw = result.stdout as String;
     final entries = <GitStatusEntry>[];
     var cursor = 0;

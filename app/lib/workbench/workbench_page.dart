@@ -126,6 +126,8 @@ import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
 import '../git/git_remote_dialogs.dart';
+import '../git/git_autofetch.dart';
+import '../git/git_autofetch_prompt.dart';
 import '../git/git_branch_name.dart';
 import '../git/git_worktree_dialog.dart';
 import '../git/git_worktree_list.dart';
@@ -339,6 +341,7 @@ part 'workbench_typescript_code_actions.dart';
 part 'workbench_typescript_code_lens.dart';
 part 'workbench_merge_markers.dart';
 part 'workbench_git_merge_editor.dart';
+part 'workbench_git_autofetch.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -7334,6 +7337,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _mainNativeFocusGeneration++;
     final changed = _mainWindowFocused != focused;
     _mainWindowFocused = focused;
+    _gitAutoFetch.setFocused(focused);
     if (changed) _triggerFocusCodeActions();
     _systemWideKeybindings?.setWindowFocused(null, focused);
     if (focused) unawaited(_refreshWorkspaceTrust());
@@ -28951,6 +28955,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final focused = await windowManager.isFocused();
         if (mounted && focusGeneration == _mainNativeFocusGeneration) {
           _mainWindowFocused = focused;
+          _gitAutoFetch.setFocused(focused);
           _systemWideKeybindings?.setWindowFocused(null, focused);
           setState(() {});
           _publishMainFocusContext(force: true);
@@ -47127,6 +47132,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _retireGitCommands() {
+    if (_disposing) {
+      _gitAutoFetch.dispose();
+      _gitAutoFetchPrompt.dispose();
+    } else {
+      _gitAutoFetch.retain(const []);
+      _gitAutoFetchPrompt.retain(const []);
+    }
     _gitTerminals.cancelWhere((_) => true);
     _gitAskpass.cancelWhere((_) => true);
     for (final session in _gitEditors.values.toSet()) {
@@ -47337,6 +47349,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _updateGitSettings({WorkspaceConfiguration? previous}) {
     if (_core == null || _gitDiscovery == null) return;
     if (!_configureGit()) {
+      _syncGitAutoFetch();
       _gitTerminals.cancelWhere((root) => _terminalGitSettings(root) == null);
       _gitAskpass.cancelWhere((root) => !_allowGitAskpass(root));
       if (previous != null && _gitInstallation?.path != null) {
@@ -47639,6 +47652,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (closing.contains(session.root)) _abortGitEditor(session);
     }
     selection.close(closing);
+    _gitAutoFetch.retain(selection.open);
+    _gitAutoFetchPrompt.retain(selection.open);
     _gitTerminals.cancelWhere(closing.contains);
     _gitAskpass.cancelWhere(closing.contains);
     if (others) {
@@ -48116,6 +48131,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitPendingRoot = null;
         _commands.context.setValues({'git.statusPending': false});
         _gitStatuses.resume();
+        _syncGitAutoFetch();
         _invalidateSearchChanges();
       }
     }
@@ -48853,7 +48869,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   // A write only retires controls in its own repository. Keep the lock
   // through the final refresh, even if the active repository changes.
-  final _gitWrites = <String>{};
+  final _gitAutoFetchOwners = <String, AlulaGitRunner>{};
+  late final _gitAutoFetchPrompt = GitAutoFetchPrompt(_notifications);
+  late final GitAutoFetchScheduler _gitAutoFetch = GitAutoFetchScheduler(
+    fetch: _runGitAutoFetch,
+    busy: _gitAutoFetchBusy,
+    cancel: (root) => _gitAutoFetchOwners[root]?.close(),
+  );
+  late final _gitWrites = _GitWriteLocks(_gitAutoFetch);
+  String? _manualGitRemoteRoot;
 
   Future<bool> _confirmEmptyCommit(GitEmptyCommit mode, GitStatusSnapshot status,
       bool Function() current) async {
@@ -55484,6 +55508,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _gitEnabled(target);
       bool current() => ownsRoot() && (writing || revision == _gitViewRevision);
       try {
+        _manualGitRemoteRoot = target;
+        if (_gitAutoFetch.running(target)) {
+          await _gitAutoFetch.interrupt(target);
+          if (!current()) return;
+        }
         final catalog = await git.remotes();
         if (!current() || !mounted) return;
         final String result;
@@ -55512,6 +55541,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 '$label · $result',
                 for (final report in reports) '${report.name} · ${report.message}',
               ].join('\n'));
+          if (!failed && !cancelled) await _offerGitAutoFetch(target);
         } else if (command == 'git.addRemote') {
           final url = await showDialog<String>(context: context,
               builder: (_) => GitRemoteInput(repository: label));
@@ -55521,6 +55551,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (name == null || !current() || !_gitWrites.add(target)) return;
           writing = true;
           await git.addRemote(catalog, name, url, current: current);
+          if (ownsRoot()) await _offerGitAutoFetch(target);
           result = '已添加远端 ${sanitizeRemoteName(name)}';
         } else {
           if (catalog.entries.isEmpty) {
@@ -55552,7 +55583,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       }
     } finally {
+      _manualGitRemoteRoot = null;
       _managingGitRemote = false;
+      _gitAutoFetch.idle();
     }
   }
 

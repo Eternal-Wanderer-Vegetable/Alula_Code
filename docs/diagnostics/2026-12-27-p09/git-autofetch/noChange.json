@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-27T19:08:57.8680162+08:00",
+  "marker": true,
+  "mode": true,
+  "period": 4,
+  "fetchTime": "2026-12-27T11:08:55.4569551Z",
+  "origin": "454fbb73d7c25e59c5414f3915bb1464e8f194e7",
+  "mirror": "dcbb44b5d2c35a0445b55830425a2d1361a5fd57",
+  "branch": "refs/heads/main",
+  "head": "b7916ef0d98e57392101098eeae75584135d5d9e",
+  "index": "100644 a8ace4b4422110cb19f0e3a3828c1d11a0f5ca07 0\tsample.txt",
+  "worktree": "7c517fa3d92e971db3f796bb7d2242c9db33f654",
+  "untracked": "100e702dbcee11360c7119a9210b1e5a63092868",
+  "status": [
+    "## main...origin/main [behind 6]",
+    "MM sample.txt",
+    "?? other.txt"
+  ],
+  "refs": [
+    "refs/remotes/mirror/HEAD dcbb44b5d2c35a0445b55830425a2d1361a5fd57",
+    "refs/remotes/mirror/main dcbb44b5d2c35a0445b55830425a2d1361a5fd57",
+    "refs/remotes/mirror/mirror-new a7d92d0e4671735bec6ec81f79a7169c6b594f84",
+    "refs/remotes/mirror/obsolete b7916ef0d98e57392101098eeae75584135d5d9e",
+    "refs/remotes/origin/HEAD 454fbb73d7c25e59c5414f3915bb1464e8f194e7",
+    "refs/remotes/origin/feature faebd5891b42c2d136caf24571a289ee6131c927",
+    "refs/remotes/origin/main 454fbb73d7c25e59c5414f3915bb1464e8f194e7",
+    "refs/remotes/origin/obsolete b7916ef0d98e57392101098eeae75584135d5d9e",
+    "refs/tags/v1 faebd5891b42c2d136caf24571a289ee6131c927"
+  ]
+}

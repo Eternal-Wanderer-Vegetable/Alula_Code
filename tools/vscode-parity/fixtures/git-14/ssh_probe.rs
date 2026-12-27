@@ -29,8 +29,44 @@ fn fail(reason: &str) -> ! {
     exit(128)
 }
 
+// For the auto-fetch tests only, stand in for the SSH executable launched by
+// real Git. No socket, credential lookup or executable from the environment.
+fn autofetch_probe(args: &[String]) -> ! {
+    let root = env::current_dir().unwrap();
+    if !root
+        .file_name()
+        .and_then(|s| s.to_str())
+        .is_some_and(|s| s.starts_with("alula-auto-"))
+        || !args.iter().any(|s| s == "git@127.0.0.1")
+        || args.last().map(String::as_str) != Some("git-upload-pack '/repo.git'")
+        || env::var("GIT_TERMINAL_PROMPT").as_deref() != Ok("0")
+        || env::var_os("ALULA_GIT_ASKPASS_TOKEN").is_some()
+        || env::var("SSH_ASKPASS_REQUIRE").as_deref() != Ok("force")
+        || !matches!(
+            env::var("SSH_ASKPASS").as_deref(),
+            Ok("/dev/null" | r"\\.\NUL")
+        )
+    {
+        exit(1);
+    }
+    let mode = std::fs::read_to_string(root.join(".git/fixture-ssh-mode")).unwrap();
+    match mode.as_str() {
+        "denied" => fail("git@127.0.0.1: Permission denied (publickey)."),
+        "offline" => fail("ssh: connect to host 127.0.0.1: Connection refused"),
+        "wait" => {
+            std::fs::File::create_new(root.join(".git/fixture-ssh-started")).unwrap();
+            std::thread::sleep(std::time::Duration::from_secs(20));
+            exit(1);
+        }
+        _ => exit(1),
+    }
+}
+
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
+    if args.first().is_some_and(|s| s == "--autofetch") {
+        autofetch_probe(&args[1..]);
+    }
     if let [cmd, action, sep, url] = &args[..] {
         assert_eq!(
             [cmd.as_str(), action, sep],

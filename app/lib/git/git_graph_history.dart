@@ -1,5 +1,14 @@
 part of 'git_cli.dart';
 
+const _graphReferenceArgs = [
+  'for-each-ref',
+  '--count=1025',
+  '--format=%(refname)%00%(objectname)%00%(objecttype)%00%(*objectname)%00%(*objecttype)%00%(upstream)%00%(symref)',
+  'refs/heads',
+  'refs/remotes',
+  'refs/tags'
+];
+
 /// Repository-wide, in Git's topological order. Parents may be on later
 /// pages. A shallow boundary has no visible parents, just like git log.
 typedef GitGraphCommit = ({
@@ -155,14 +164,7 @@ class GitGraphHistory {
       {Map<String, String>? tagObjects}) async {
     final git = _git;
     if (git == null) return const [];
-    final result = await git._git([
-      'for-each-ref',
-      '--count=1025',
-      '--format=%(refname)%00%(objectname)%00%(objecttype)%00%(*objectname)%00%(*objecttype)%00%(upstream)%00%(symref)',
-      'refs/heads',
-      'refs/remotes',
-      'refs/tags'
-    ], current: () => git == _git);
+    final result = await git._git(_graphReferenceArgs, current: () => git == _git);
     if (_git != git) return const [];
     final refs = <GitGraphRef>[];
     final lines = const LineSplitter().convert(result.stdout as String);
