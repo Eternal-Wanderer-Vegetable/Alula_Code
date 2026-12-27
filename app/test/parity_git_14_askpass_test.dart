@@ -88,8 +88,9 @@ void main() {
   test(
       'ABI, two windows, same root and duplicate names stay bound to the launching PID',
       () async {
-    expect(core.abiVersion, 125);
-    expect(() => AlulaCore.validateAbiVersion(124), throwsA(anything));
+    expect(core.abiVersion, expectedAbiVersion);
+    expect(() => AlulaCore.validateAbiVersion(expectedAbiVersion - 1),
+        throwsStateError);
     mode('a', 'alpha');
     mode('b', 'beta');
     final offers = <String, GitAskpassPrompt>{};

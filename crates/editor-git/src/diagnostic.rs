@@ -16,6 +16,8 @@ pub enum Diagnostic {
     NotRepository,
     UnsafeRepository,
     Authentication,
+    Certificate,
+    InteractionRequired,
     Permission,
     CannotConnect,
     UnknownRevision,

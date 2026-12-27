@@ -2,6 +2,7 @@
 //! The runner polls it alongside its child. No server threads, files or
 //! process-global environment changes survive a command.
 mod description;
+pub(crate) use description::server;
 
 use crate::Failure;
 use serde::Serialize;
@@ -110,11 +111,10 @@ impl Askpass {
         true
     }
 
-    fn offer(&self, pid: u32, text: &str, confirm: bool, expires: Instant) -> Result<(), Failure> {
+    fn offer(&self, mut prompt: Prompt, expires: Instant) -> Result<(), Failure> {
         let mut bytes = [0u8; 8];
         getrandom::fill(&mut bytes).map_err(|_| Failure::Unavailable)?;
-        let id = (u64::from_le_bytes(bytes) >> 1) | 1;
-        let prompt = description::describe(id, pid, text, confirm);
+        prompt.id = (u64::from_le_bytes(bytes) >> 1) | 1;
         let mut state = self.state.lock().map_err(|_| Failure::Unavailable)?;
         if !matches!(*state, State::Idle) {
             return Err(Failure::Invalid);
@@ -146,6 +146,36 @@ struct Connection {
     expires: Instant,
 }
 
+#[derive(Default)]
+struct HttpsPrompts {
+    host: String,
+    username: bool,
+    password: bool,
+}
+
+impl HttpsPrompts {
+    // Git may already have a username from a helper. Do not retry either
+    // question or send a response to a different host, protocol or port.
+    fn accept(&mut self, text: &str, prompt: &mut Prompt) -> bool {
+        fn canonical(host: &str) -> &str {
+            host.strip_suffix(":443").unwrap_or(host)
+        }
+        if self.password || canonical(&self.host) != canonical(&prompt.host) {
+            return false;
+        }
+        let text = text.trim().to_ascii_lowercase();
+        match prompt.kind {
+            "username" if !self.username && text.starts_with("username for 'https://") => {
+                self.username = true
+            }
+            "password" if text.starts_with("password for 'https://") => self.password = true,
+            _ => return false,
+        }
+        prompt.host.clone_from(&self.host);
+        true
+    }
+}
+
 pub(crate) struct Endpoint<'a> {
     owner: &'a Askpass,
     listener: Option<TcpListener>,
@@ -153,6 +183,8 @@ pub(crate) struct Endpoint<'a> {
     connection: Option<Connection>,
     private: Vec<Sensitive>,
     declined: bool,
+    https: Option<HttpsPrompts>,
+    rejected: bool,
 }
 
 impl<'a> Endpoint<'a> {
@@ -202,7 +234,20 @@ impl<'a> Endpoint<'a> {
             connection: None,
             private: Vec::new(),
             declined: false,
+            https: None,
+            rejected: false,
         })
+    }
+
+    pub fn require_https(&mut self, host: &str) {
+        self.https = Some(HttpsPrompts {
+            host: host.to_owned(),
+            ..HttpsPrompts::default()
+        });
+    }
+
+    pub fn rejected(&self) -> bool {
+        self.rejected
     }
 
     fn close(&mut self) {
@@ -271,8 +316,17 @@ impl<'a> Endpoint<'a> {
                 .map_err(|_| Failure::Invalid)?
                 .trim_end_matches('\0');
             peer.expires = deadline.min(Instant::now() + WAIT);
-            self.owner
-                .offer(pid, text, peer.frame[KEY] != 0, peer.expires)?;
+            let mut prompt = description::describe(0, pid, text, peer.frame[KEY] != 0);
+            if self
+                .https
+                .as_mut()
+                .is_some_and(|p| !p.accept(text, &mut prompt))
+            {
+                self.rejected = true;
+                self.close();
+                return Ok(());
+            }
+            self.owner.offer(prompt, peer.expires)?;
             self.private.push(Sensitive {
                 text: text.trim().to_owned(),
                 username: false,

@@ -38,6 +38,8 @@ enum Request {
         retry_stamp: Option<String>,
         #[serde(default, rename = "askpassPath")]
         askpass_path: Option<std::path::PathBuf>,
+        #[serde(default, rename = "nonInteractive")]
+        non_interactive: bool,
         #[serde(flatten)]
         invocation: editor_git::Invocation,
     },
@@ -154,21 +156,23 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                     log_stdout,
                     retry_stamp,
                     askpass_path,
+                    non_interactive,
                     ..
                 } => {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
-                    match editor_git::execute_interactive(
+                    match editor_git::execute_with_policy(
                         invocation,
                         retry_stamp.as_deref(),
                         &cancelled,
                         interactive.then_some(&editor),
                         askpass_path.as_deref().map(|path| (askpass.as_ref(), path)),
+                        non_interactive,
                     ) {
                         Ok(output) => json!({
                             "status":"done", "pid":output.pid, "exitCode":output.exit_code,
                             "retryStamp":output.retry_stamp,
-                            "diagnostic":editor_git::diagnose(&output.stderr, output.exit_code),
-                            "stdoutPreview":if log_stdout && !askpass.used() {
+                            "diagnostic":output.diagnostic.or_else(||editor_git::diagnose(&output.stderr, output.exit_code)),
+                            "stdoutPreview":if log_stdout && !askpass.used() && output.command != "ls-remote" {
                                 editor_git::stdout_preview(&output.command, &output.stdout)
                             } else { None },
                             "stdout":STANDARD.encode(&output.stdout)
@@ -239,9 +243,27 @@ mod tests {
                 .unwrap()["accepted"],
                 false
             );
-            let request=serde_json::from_value(json!({"action":"execute","ticket":ticket,
+            let mut input = json!({"action":"execute","ticket":ticket,
                 "root":"仓库😀","executable":"missing","args":["commit","-m","\u{feff}e\u{301}👨‍💻\r\n"],
-                "askpassPath":"/临时 目录😀/alula-askpass","timeoutMs":10})).unwrap();
+                "askpassPath":"/临时 目录😀/alula-askpass","timeoutMs":10});
+            let request = serde_json::from_value(input.clone()).unwrap();
+            assert!(matches!(
+                request,
+                Request::Execute {
+                    non_interactive: false,
+                    ..
+                }
+            ));
+            assert_eq!(dispatch(request).unwrap()["status"], "cancelled");
+            input["nonInteractive"] = json!(true);
+            let request = serde_json::from_value(input).unwrap();
+            assert!(matches!(
+                request,
+                Request::Execute {
+                    non_interactive: true,
+                    ..
+                }
+            ));
             assert_eq!(dispatch(request).unwrap()["status"], "cancelled");
         }
         let ticket = reserve()["ticket"].as_u64().unwrap();

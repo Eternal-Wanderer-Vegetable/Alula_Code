@@ -8,6 +8,32 @@ import 'package:material_ui/material_ui.dart';
 import '../bridge/alula_core.dart';
 import 'git_output.dart';
 
+String _displayTarget(String target) {
+  if (target.isEmpty || target.length > 261) return '未知';
+  if (RegExp(r'^[0-9a-fA-F:.]+$').hasMatch(target) &&
+      InternetAddress.tryParse(target) != null) {
+    return target;
+  }
+  final parts = RegExp(r'^(\[[0-9a-fA-F:]+\]|[a-zA-Z0-9.-]+)(?::(\d{1,5}))?$')
+      .firstMatch(target);
+  if (parts == null) return '未知';
+  final host = parts[1]!;
+  final port = parts[2];
+  if (port != null && (int.parse(port) < 1 || int.parse(port) > 65535)) {
+    return '未知';
+  }
+  if (host.startsWith('[')) {
+    return InternetAddress.tryParse(host.substring(1, host.length - 1)) != null
+        ? target
+        : '未知';
+  }
+  return host.length <= 253 &&
+          (host == 'localhost' ||
+              RegExp(r'^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$').hasMatch(host))
+      ? target
+      : '未知';
+}
+
 class _AskpassRequest {
   _AskpassRequest(this.prompt);
 
@@ -281,14 +307,7 @@ class _AskpassCardState extends State<_AskpassCard>
       'passphrase' => '密钥口令',
       _ => '确认',
     };
-    final host = request.host;
-    final target = host.length <= 253 &&
-            (host == 'localhost' ||
-                RegExp(r'^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$').hasMatch(host) ||
-                RegExp(r'^[0-9a-fA-F:.]+$').hasMatch(host) &&
-                    InternetAddress.tryParse(host) != null)
-        ? host
-        : '未知';
+    final target = _displayTarget(request.host);
     final fingerprint = request.fingerprint;
     final hasFingerprint = RegExp(
             r'^(?:SHA256:[A-Za-z0-9+/]{43}=?|MD5:(?:[A-Fa-f0-9]{2}:){15}[A-Fa-f0-9]{2})$')

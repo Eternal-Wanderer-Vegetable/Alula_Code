@@ -139,6 +139,7 @@ class AlulaGitRunner {
     List<String> args, {
     bool binaryOutput = false,
     bool logStdout = false,
+    bool nonInteractive = false,
     String? retryStamp,
     void Function(void Function())? onStarted,
     Future<String?> Function(String)? edit,
@@ -159,7 +160,8 @@ class AlulaGitRunner {
 
       onStarted?.call(cancel);
       if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
-      final askpassPath = askpass?._start(_ffi, ticket, root, cancel);
+      final askpassPath =
+          nonInteractive ? null : askpass?._start(_ffi, ticket, root, cancel);
       if (edit != null) {
         offer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
           if (!_active.contains(ticket)) {
@@ -182,7 +184,8 @@ class AlulaGitRunner {
           timeout,
           retryStamp,
           edit != null,
-          askpassPath);
+          askpassPath,
+          nonInteractive);
       if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
       return result;
     } finally {
@@ -220,7 +223,8 @@ Future<GitExecution> _executeGit(
         Duration timeout,
         String? retryStamp,
         bool editor,
-        String? askpassPath) =>
+        String? askpassPath,
+        bool nonInteractive) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
@@ -228,6 +232,7 @@ Future<GitExecution> _executeGit(
         'action': 'execute',
         if (editor) 'editor': true,
         if (askpassPath != null) 'askpassPath': askpassPath,
+        if (nonInteractive) 'nonInteractive': true,
         'logStdout': logStdout,
         if (retryStamp != null) 'retryStamp': retryStamp,
         'ticket': ticket,
