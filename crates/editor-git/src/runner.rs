@@ -1,7 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 use crate::discard::Discard;
-use crate::write_guard::worktree_remove;
+use crate::write_guard::{file_move, worktree_remove};
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -641,9 +641,18 @@ pub fn execute_with_editor(
     let deletion = stash_deletion(args, expected);
     let worktree = worktree_source(args, expected);
     let remove = worktree_remove::target(args, expected);
+    let moving = file_move::paths(args);
+    let inspect_move = file_move::index_query(args);
     let inspect = args.as_slice() == worktree_remove::STATUS;
     let write = match name.as_str() {
-        "ls-files" if untracked.is_some() || matches!(discard, Some(Discard::Inspect(_))) => false,
+        "ls-files"
+            if untracked.is_some()
+                || inspect_move
+                || matches!(discard, Some(Discard::Inspect(_))) =>
+        {
+            false
+        }
+        "mv" if moving.is_some() && expected.is_some_and(|s| s.starts_with("file:")) => true,
         "checkout-index" if matches!(discard, Some(Discard::Restore(_))) && expected.is_some() => {
             true
         }
@@ -735,6 +744,8 @@ pub fn execute_with_editor(
         || merging.is_some()
         || worktree.is_some()
         || remove.is_some()
+        || moving.is_some()
+        || inspect_move
         || inspect
         || matches!(name.as_str(), "checkout" | "branch" | "stash")
     {
@@ -759,7 +770,7 @@ pub fn execute_with_editor(
         }
         command.args(["--git-dir=.git", "--work-tree=."]);
     }
-    if inspect || remove.is_some() {
+    if inspect || remove.is_some() || moving.is_some() || inspect_move {
         command
             .env_remove("GIT_CONFIG_COUNT")
             .env_remove("GIT_CONFIG_PARAMETERS");
@@ -833,7 +844,9 @@ pub fn execute_with_editor(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some(source) = merging {
+    let stamp = if let Some((from, to)) = moving {
+        file_move::check(&request, from, to, cancelled)?
+    } else if let Some(source) = merging {
         Some(merge_stamp(&request, source, cancelled)?)
     } else if operation_write {
         crate::write_guard::operation_head(&request.root, name)

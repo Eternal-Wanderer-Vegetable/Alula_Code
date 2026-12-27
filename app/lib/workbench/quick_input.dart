@@ -182,6 +182,7 @@ class QuickInput {
     bool ignoreFocusOut = false,
     String value = '',
     bool selectInitialValue = false,
+    TextSelection? initialSelection,
     double? topInset,
     QuickInputPosition position = QuickInputPosition.top,
     FutureOr<String?> Function(String value)? validateInput,
@@ -208,6 +209,7 @@ class QuickInput {
       inputMode: true,
       initialValue: value,
       selectInitialValue: selectInitialValue,
+      initialSelection: initialSelection,
       validateInput: validateInput,
       validateInputMessage: validateInputMessage,
       onValueChanged: onValueChanged,
@@ -247,6 +249,7 @@ class QuickInput {
     bool inputMode = false,
     String initialValue = '',
     bool selectInitialValue = false,
+    TextSelection? initialSelection,
     FutureOr<String?> Function(String value)? validateInput,
     FutureOr<QuickInputValidationMessage?> Function(String value)?
         validateInputMessage,
@@ -315,6 +318,7 @@ class QuickInput {
               inputMode: inputMode,
               initialValue: initialValue,
               selectInitialValue: selectInitialValue,
+              initialSelection: initialSelection,
               validateInput: validateInput,
               validateInputMessage: validateInputMessage,
               inputHistory: inputHistory,
@@ -381,6 +385,7 @@ class _QuickInputPanel extends StatefulWidget {
     required this.inputMode,
     required this.initialValue,
     required this.selectInitialValue,
+    this.initialSelection,
     this.validateInput,
     this.validateInputMessage,
     required this.inputHistory,
@@ -420,6 +425,7 @@ class _QuickInputPanel extends StatefulWidget {
   final bool inputMode;
   final String initialValue;
   final bool selectInitialValue;
+  final TextSelection? initialSelection;
   final FutureOr<String?> Function(String value)? validateInput;
   final FutureOr<QuickInputValidationMessage?> Function(String value)?
       validateInputMessage;
@@ -495,7 +501,12 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
       if (widget.canSelectMany && item.picked) _picked.add(item);
     }
     _controller.text = widget.initialValue;
-    if (widget.selectInitialValue) {
+    final selection = widget.initialSelection;
+    if (selection != null &&
+        selection.isValid &&
+        selection.end <= widget.initialValue.length) {
+      _controller.selection = selection;
+    } else if (widget.selectInitialValue) {
       _controller.selection = TextSelection(
         baseOffset: 0,
         extentOffset: widget.initialValue.length,
