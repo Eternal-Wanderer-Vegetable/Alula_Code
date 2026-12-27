@@ -17,6 +17,8 @@ class GitStatusSnapshot {
             ? p.dirname(data.metadata[1])
             : null,
         tracking = data.tracking,
+        statusLimit = data.statusLimit,
+        didHitLimit = data.didHitLimit,
         branch = data.branch,
         head = data.head,
         entries = List.unmodifiable(data.entries.where((e) => !e.isIgnored)),
@@ -27,6 +29,8 @@ class GitStatusSnapshot {
   // Only linked worktrees have a distinct common .git directory.
   final String? workspace;
   final GitBranchStatus tracking;
+  final int statusLimit;
+  final bool didHitLimit;
   late final bool staged = entries.any((e) => e.hasStagedChanges);
   late final bool unstaged = entries.any((e) => e.hasUnstagedChanges);
   late final bool untracked = entries.any((e) => e.isUntracked);
@@ -42,6 +46,8 @@ typedef GitStatusRead = Future<GitStatusData> Function(
 
 class _Repository {
   int version = 0;
+  // Keep suppression independent of the window's snapshot cache budget.
+  bool didHitLimit = false;
   GitStatusSnapshot? snapshot;
   void Function()? cancel;
   final watches = <String, WorkspaceWatcher>{};
@@ -78,7 +84,9 @@ class GitStatusStore {
   final Future<void> Function() onDiscover;
   final Duration delay;
   final _roots = <String, _Repository>{};
-  final _pending = <String>{};
+  // True means only filesystem events requested this read. An explicit
+  // settings change or completed write always takes precedence.
+  final _pending = <String, bool>{};
   final _submoduleParents = <String, String>{};
   final _moduleIndexes = <String>{};
   List<String> _workspace = const [];
@@ -177,7 +185,7 @@ class GitStatusStore {
                 changes.affects(p.join(path, 'index'))) {
               _discover = true;
             }
-            invalidate(root);
+            _enqueue(root, fromWatcher: true);
           }
         },
       );
@@ -251,7 +259,7 @@ class GitStatusStore {
           }
         }
         if (!key.startsWith('$git/') || _metadataChange(key, git)) {
-          invalidate(root);
+          _enqueue(root, fromWatcher: true);
         }
       }
     }
@@ -263,12 +271,20 @@ class GitStatusStore {
     }
   }
 
-  void invalidate(String root) {
+  void invalidate(String root) => _enqueue(root, fromWatcher: false);
+
+  void _enqueue(String root, {required bool fromWatcher}) {
     if (!_automatic || !_roots.containsKey(root)) return;
     // Submodule HEAD and index updates may occur entirely under an external
     // gitdir. Each ancestor still reports its own gitlink via Git status.
     for (String? path = root; path != null; path = _submoduleParents[path]) {
-      _pending.add(path);
+      final slot = _roots[path];
+      // A manual refresh may lift the limit. Keep events arriving during
+      // that read until its result determines whether to suppress them.
+      if (slot == null || fromWatcher && slot.didHitLimit && slot.cancel == null) {
+        continue;
+      }
+      _pending[path] = fromWatcher && (_pending[path] ?? true);
     }
     _arm();
   }
@@ -307,9 +323,11 @@ class GitStatusStore {
         await onDiscover();
         return;
       }
-      for (final root in _pending.toList()) {
+      for (final root in _pending.keys.toList()) {
         if (_paused || !_automatic) break;
-        if (!_pending.contains(root) || _roots[root]?.cancel != null) continue;
+        if (!_pending.containsKey(root) || _roots[root]?.cancel != null) {
+          continue;
+        }
 
         try {
           final result = await refresh(root, background: true);
@@ -372,10 +390,13 @@ class GitStatusStore {
       slot.metadata = data.metadata;
       _syncWatches(root, slot);
       final result = GitStatusSnapshot(root, version, data);
-      // Keep full results, never a truncated file list. A large inactive
-      // worktree may have to be read again when selected.
+      slot.didHitLimit = result.didHitLimit;
+      // Only the display limit can trim rows. Evict whole snapshots when
+      // caching, and still publish an oversized active result to the caller.
       slot.snapshot = null;
-      var remaining = 50000 - result.entries.length;
+      const capacity = 50000;
+      if (result.entries.length > capacity) return result;
+      var remaining = capacity - result.entries.length;
       for (final other in _roots.values) {
         final size = other.snapshot?.entries.length ?? 0;
         if (size > remaining) {
@@ -384,13 +405,16 @@ class GitStatusStore {
           remaining -= size;
         }
       }
-      if (result.entries.length <= 50000) slot.snapshot = result;
+      slot.snapshot = result;
       return result;
     } catch (_) {
       if (current()) rethrow;
       return null;
     } finally {
-      if (current()) slot.cancel = null;
+      if (current()) {
+        if (slot.didHitLimit && _pending[root] == true) _pending.remove(root);
+        slot.cancel = null;
+      }
     }
   }
 

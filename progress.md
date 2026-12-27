@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 大量变更超过阈值时提示并允许继续操作（#687）
+
+- #686 的 [PR #793](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/793) 在 6d93005e 的 19 项检查通过，已合入 1a8efcd3 并关闭对应 issue。
+- 按仓库读取 git.statusLimit。超过上限时保留提示并提供临时加载和恢复，窗口设置单独控制弹窗。超限结果暂停文件事件触发的刷新，批量写入和提交前需要完整列表。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-18-limit.md)。
+
 ### P09 / feat-031 · 显示子模块差异并跟踪更新结果（#686）
 
 - #685 的 [PR #792](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/792) 在 dad7b5b0 的 19 项检查通过，已合入 027debfa 并关闭对应 issue。

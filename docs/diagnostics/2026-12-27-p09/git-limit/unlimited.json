@@ -1,0 +1,51 @@
+{
+  "issue": 687,
+  "batch": "batch",
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "git.statusLimit": 0,
+    "git.ignoreLimitWarning": false,
+    "git.untrackedChanges": "mixed",
+    "git.autoRepositoryDetection": false,
+    "git.autorefresh": true,
+    "scm.alwaysShowRepositories": true,
+    "files.autoSave": "off",
+    "explorer.compactFolders": false,
+    "workbench.editor.useModal": "off"
+  },
+  "workspace": null,
+  "state": {
+    "repo": {
+      "head": "474cff43da8858a15803423e895590a00f716c78",
+      "branch": "main",
+      "index": [
+        "100644 db5ca3d5e3eaae11d0c33912c27fac0a7e76c587 0\t001-tracked.txt",
+        "100644 2ae18e77d9ded66f6776c1fc52275c9e438398fa 0\t中文 😀.txt"
+      ],
+      "cached": [],
+      "count": 4,
+      "statusSha256": "246B95701CDFD93C5CE9BB2B92D2C535F1FADDA66015A6CE3BA3240D46E20BC9",
+      "first": [
+        " M 001-tracked.txt",
+        "?? batch/change-00001.txt",
+        "?? batch/change-00002.txt",
+        "?? batch/change-00003.txt"
+      ],
+      "last": [
+        "?? batch/change-00001.txt",
+        "?? batch/change-00002.txt",
+        "?? batch/change-00003.txt"
+      ],
+      "trackedSha256": "62CDB565070F988CC62176AF70F56C4AA052A43C6191FBC5A6027DFF9FC3F4AF",
+      "ignore": null,
+      "edit": {
+        "path": "中文 😀.txt",
+        "size": 246,
+        "bom": true,
+        "crlf": 13,
+        "text": "LIMIT687 main\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n编辑保存 😀\r\n",
+        "sha256": "251B7F99B6997B169D9B150AFB17E6CC8D8F81CE539302BB846BFCCB7BF2BC4E"
+      }
+    }
+  }
+}

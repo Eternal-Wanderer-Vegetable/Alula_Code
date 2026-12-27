@@ -136,6 +136,7 @@ import '../git/git_stash_dialog.dart';
 import '../git/git_stash_view.dart';
 import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
+import '../git/git_status_limit.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
 import '../git/git_commit_hooks.dart';
@@ -1457,6 +1458,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitReady = value;
     if (value && _gitSnapshot != null) {
       final active = _gitSnapshot!;
+      _publishGitLimit(active);
       final tracking = active.tracking;
       final history = _gitSelection.history(active.root);
       final input = history.bindOperation(
@@ -1495,6 +1497,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'scmActiveRepositoryBranchName': value ? _gitBranch : '',
       'git.head': value ? _gitSnapshot?.head ?? '' : '',
       'git.statusVersion': value ? _gitSnapshot?.version ?? 0 : 0,
+      'git.statusLimited': value && _gitSnapshot?.didHitLimit == true,
       'scmProvider': value ? 'git' : '',
     });
   }
@@ -47070,6 +47073,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     _clearGitChanges();
     _gitStatuses.clear();
+    _retainGitLimits(const []);
     _gitFileSelections.clear();
     _gitViewRevision++;
     _gitRefreshGeneration++;
@@ -47089,6 +47093,149 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final settings = configuration ?? _currentExplorerSettings.configuration;
     return GitUntrackedMode.fromSetting(
         settings.forResource(localFileUri(root)).getValue('git.untrackedChanges'));
+  }
+
+  // Keep a temporary expansion and the notification lifetime tied to one
+  // opening of a physical root, including when another provider is active.
+  final _gitLimitSessions = <String, GitLimitSession>{};
+
+  int _configuredGitLimit(String root, [WorkspaceConfiguration? configuration]) =>
+      GitLimitSession.configured((configuration ?? _currentExplorerSettings.configuration)
+          .forResource(localFileUri(root)).getValue('git.statusLimit'));
+
+  int _gitStatusLimit(String root) =>
+      _gitLimitSessions[root]?.expanded == true ? 0 : _configuredGitLimit(root);
+
+  void _retainGitLimits(Iterable<String> open) {
+    for (final root in _gitLimitSessions.keys.where((r) => !open.contains(r)).toList()) {
+      final id = _gitLimitSessions.remove(root)?.notification;
+      if (id != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_disposing) _notifications.dismiss(id);
+        });
+      }
+    }
+  }
+
+  bool _currentGitLimit(String root, GitLimitSession state) =>
+      mounted && !_disposing && !_closingWorkbenchWindow &&
+      identical(state, _gitLimitSessions[root]) && _gitSelection.open.contains(root);
+
+  Future<void> _toggleGitLimit(String root, GitLimitSession state) async {
+    if (!_currentGitLimit(root, state) || state.loading || _gitWrites.contains(root) ||
+        _gitPendingRoot == root) {
+      return;
+    }
+    final before = state.expanded;
+    setState(() {
+      state.loading = true;
+      state.expanded = !before;
+    });
+    try {
+      final result = await _gitStatuses.refresh(root);
+      if (!_currentGitLimit(root, state)) return;
+      if (result == null) {
+        if (_gitStatuses[root]?.didHitLimit == true) state.expanded = false;
+        return;
+      }
+      _acceptGitStatus(result);
+    } catch (error) {
+      if (!_currentGitLimit(root, state)) return;
+      state.expanded = before;
+      if (error is! GitRunFailure || error.status != 'cancelled') {
+        _gitViewFailure('加载 Git 更改失败，已保留原列表。${_gitFailureText(error)}');
+      }
+    } finally {
+      if (_currentGitLimit(root, state)) setState(() => state.loading = false);
+    }
+  }
+
+  Future<void> _muteGitLimit(String root, GitLimitSession state) async {
+    if (!_currentGitLimit(root, state)) return;
+    try {
+      final target = _settingsJsonTarget(SettingsJsonScope.workspace);
+      await _updateSettingsJson(SettingsJsonWrite(SettingsJsonScope.workspace,
+          JsoncPropertyEdit.set(['git.ignoreLimitWarning'], true)));
+      if (!_currentGitLimit(root, state)) return;
+      _reloadExplorerSettings(paths: {target.path});
+    } on Object {
+      if (_currentGitLimit(root, state)) _gitViewFailure('无法写入工作区设置 git.ignoreLimitWarning。');
+    }
+  }
+
+  Future<void> _ignoreGitLimitFolder(String root, GitLimitSession state) async {
+    bool current() => _currentGitLimit(root, state) && _git?.root == root &&
+        _currentExplorerSettings.workspaceTrusted && _gitReady;
+    if (!current() || !_gitWrites.add(root)) return;
+    try {
+      final fresh = await _gitStatuses.refresh(root);
+      if (fresh == null || !current()) return;
+      if (!fresh.didHitLimit || !_hasUntrackedModules(fresh) ||
+          await FileSystemEntity.type(p.join(root, 'node_modules'), followLinks: false)
+              != FileSystemEntityType.directory) {
+        if (current()) _acceptGitStatus(fresh);
+        return;
+      }
+      if (!current()) return;
+      await _appendGitIgnore(root, ['node_modules'], current);
+      if (current()) _refreshTree();
+    } on Object catch (error) {
+      if (current()) _gitViewFailure(error is GitError ? error.message : '无法更新 .gitignore。');
+    } finally {
+      _gitWrites.remove(root);
+      if (current()) await _refreshGitVisibility([root]);
+    }
+  }
+
+  bool _hasUntrackedModules(GitStatusSnapshot snapshot) => snapshot.entries
+      .any((e) => e.isUntracked && e.path.startsWith('node_modules/'));
+
+  void _publishGitLimit(GitStatusSnapshot snapshot) {
+    final root = snapshot.root;
+    if (!snapshot.didHitLimit && !_gitLimitSessions.containsKey(root)) return;
+    final state = _gitLimitSessions.putIfAbsent(root, GitLimitSession.new);
+    // This can be called inside setState. Never synchronously notify the
+    // overlay, and only act on the latest snapshot for this opening.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final latest = _gitSnapshot;
+      if (!_currentGitLimit(root, state) || !_gitReady || latest == null ||
+          latest.root != root) {
+        return;
+      }
+      final muted = _currentExplorerSettings.configuration.forResource()
+          .getValue('git.ignoreLimitWarning') == true;
+      if (!latest.didHitLimit || muted) {
+        final id = state.notification;
+        if (id != null) _notifications.dismiss(id);
+        state.notification = null;
+        return;
+      }
+      if (state.warned) return;
+      state.warned = true;
+      final folder = _currentExplorerSettings.workspaceTrusted && _hasUntrackedModules(latest);
+      state.notification = _notifications.notify(
+        severity: WorkbenchNotificationSeverity.warning,
+        source: 'Git', sourceId: 'alula.git',
+        message: '仓库“${gitDisplayName(root)}”更改过多，仅显示前 ${latest.statusLimit} 条。'
+            '批量操作和提交前请先加载全部。'
+            '${folder ? '要将 node_modules 添加到 .gitignore 吗？' : ''}',
+        actions: [
+          if (folder)
+            WorkbenchNotificationAction(label: '添加到 .gitignore', key: 'git-limit-ignore-folder',
+                run: () => _ignoreGitLimitFolder(root, state)),
+          WorkbenchNotificationAction(label: folder ? '否' : '确定', key: 'git-limit-ok',
+              run: () async {}),
+          WorkbenchNotificationAction(label: '不再显示', key: 'git-limit-mute',
+              run: () => _muteGitLimit(root, state)),
+        ],
+      ).id;
+    });
+  }
+
+  bool _incompleteGitScope(GitStatusSnapshot status) {
+    if (!status.didHitLimit) return false;
+    _gitViewFailure('仅显示前 ${status.statusLimit} 条更改，本次未执行完整操作。请加载全部，核对工作区和暂存区后重试。');
+    return true;
   }
 
   bool _gitIgnoreSubmodules(String root, [WorkspaceConfiguration? configuration]) {
@@ -47141,14 +47288,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final after = _gitUntracked(root);
           final thresholdChanged = _gitSimilarity(root, previous) != _gitSimilarity(root);
           final ignoreChanged = _gitIgnoreSubmodules(root, previous) != _gitIgnoreSubmodules(root);
-          if (before == after && !thresholdChanged && !ignoreChanged) continue;
+          final limitChanged = _configuredGitLimit(root, previous) != _configuredGitLimit(root);
+          if (limitChanged) _gitLimitSessions[root]?.expanded = false;
+          if (before == after && !thresholdChanged && !ignoreChanged && !limitChanged) continue;
           if (root == _gitWorktreeRoot) _gitViewRevision++;
-          if (ignoreChanged || thresholdChanged ||
+          if (ignoreChanged || thresholdChanged || limitChanged ||
               before == GitUntrackedMode.hidden || after == GitUntrackedMode.hidden) {
             changed.add(root);
           }
         }
         if (changed.isNotEmpty) unawaited(_refreshGitVisibility(changed));
+        if (_gitReady && _gitSnapshot != null && previous.forResource().getValue('git.ignoreLimitWarning') !=
+            _currentExplorerSettings.configuration.forResource().getValue('git.ignoreLimitWarning')) {
+          _publishGitLimit(_gitSnapshot!);
+        }
       }
       _invalidateSearchChanges();
       return;
@@ -47432,6 +47585,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       }
     }
+    _retainGitLimits(selection.open);
     _gitStatuses.reconcile(selection.open, submodulePaths: _gitRepositories.submodulePaths);
     _showRepositories = true;
     await _updateGitTarget();
@@ -47711,14 +47865,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final hide = hidden();
       final threshold = _gitSimilarity(root);
       final ignore = _gitIgnoreSubmodules(root);
-      final data = await reader.readStatus(hideUntracked: hide, includeIgnored: true,
+      final limit = _gitStatusLimit(root);
+      final data = await reader.readStatus(statusLimit: limit, hideUntracked: hide, includeIgnored: true,
           similarityThreshold: threshold, ignoreSubmodules: ignore);
       if (hide == hidden() && threshold == _gitSimilarity(root) &&
-          ignore == _gitIgnoreSubmodules(root)) {
+          ignore == _gitIgnoreSubmodules(root) && limit == _gitStatusLimit(root)) {
         return data;
       }
       // A settings reload may have arrived while initial discovery was pending.
       return await reader.readStatus(hideUntracked: hidden(), includeIgnored: true,
+          statusLimit: _gitStatusLimit(root),
           similarityThreshold: _gitSimilarity(root), ignoreSubmodules: _gitIgnoreSubmodules(root));
     } finally {
       commands.close();
@@ -47837,6 +47993,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitSelection.reconcile(repositories.roots, repositories.activeFile,
             repositories.activeRoot, requested: requested);
       }
+      _retainGitLimits(tool.path == null ? const [] : _gitSelection.open);
       _gitStatuses.reconcile(tool.path == null ? const [] : _gitSelection.open,
           submodulePaths: repositories.submodulePaths);
       final selected = tool.path == null ? null : _gitSelection.active;
@@ -48432,6 +48589,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if ((noVerify || amend?.noVerify == true) && !_allowNoVerify) return;
     final actions = _currentGitActions();
     if (actions == null || !actions.canStartCommit || _gitWrites.contains(actions.status.root)) return;
+    if (_incompleteGitScope(actions.status)) return;
     if (empty && actions.status.tracking.operation != null) return;
     if (amend != null) {
       if (actions.status.head == null || actions.status.tracking.operation != null) {
@@ -48588,7 +48746,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // The status store also verifies the worktree root and owns cancellation.
     final status = await _gitStatuses.refresh(git.root);
     if (status == null) throw const GitRunFailure('cancelled');
-    final now = target(status.entries);
+    // A hidden path could be a descendant of a selected deletion. Check
+    // the complete set before passing even a single pathspec to Git.
+    final entries = status.didHitLimit ? await git.status(
+        expandUntracked: true, similarityThreshold: _gitSimilarity(git.root),
+        ignoreSubmodules: _gitIgnoreSubmodules(git.root)) : status.entries;
+    final now = target(entries);
     // Even literal pathspecs include descendants in the index or HEAD.
     if (status.head != snapshot.head || status.branch != snapshot.branch ||
         before == null || now == null || now.x != before.x || now.y != before.y ||
@@ -48597,7 +48760,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final paths = now.pathsForSide(staged: action == _GitWrite.unstage);
     for (final name in paths) {
-      if (status.entries.any((e) =>
+      if (entries.any((e) =>
           e.path.startsWith('$name/') || name.startsWith('${e.path}/'))) {
         throw GitError('文件与目录路径冲突，请核对后重新操作。');
       }
@@ -48634,6 +48797,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
         identical(git, _git) && _gitSelection.active == git.root;
+    if (action == _GitWrite.commit && _gitSnapshot != null && _incompleteGitScope(_gitSnapshot!)) return;
     if (!current() || !_gitWrites.add(git.root)) return;
     var dispatched = action != _GitWrite.commit;
     final selected = _gitSnapshot;
@@ -48687,6 +48851,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final addTrailer = shouldSignOff();
           final signCommit = shouldSignCommit();
           bool live() => current() && _gitReady && _gitInputVisible(git.root) &&
+              _gitSnapshot?.didHitLimit != true &&
               (operation == null || _currentExplorerSettings.workspaceTrusted) &&
               _gitSnapshot?.tracking.operation == operation &&
               _gitSnapshot?.tracking.rebasePending == false &&
@@ -48722,6 +48887,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final initial = _gitSnapshot!;
             final status = await _gitStatuses.refresh(git.root);
             if (!live() || status == null) return;
+            if (status.didHitLimit) {
+              _acceptGitStatus(status);
+              _incompleteGitScope(status);
+              return;
+            }
             if (status.head != original!.head || status.branch != original.branch ||
                 initial.head != status.head || initial.branch != status.branch ||
                 initial.staged != status.staged || status.conflicts || status.tracking.rebasing ||
@@ -48750,7 +48920,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final stageNormal = commitAll || !initial.staged &&
                 !initial.tracking.merging && !initial.tracking.rebasing;
             if (amend == null ? stageNormal : stageAmend) {
-              Future<GitStatusSnapshot?> refresh() => _gitStatuses.refresh(git.root);
+              Future<GitStatusSnapshot?> refresh() async {
+                final next = await _gitStatuses.refresh(git.root);
+                if (next != null && next.didHitLimit && live()) {
+                  _acceptGitStatus(next);
+                  _incompleteGitScope(next);
+                  return null;
+                }
+                return next;
+              }
               final before = saved.isEmpty ? initial : await refresh();
               if (!live() || before == null) return;
               if (initial.head != before.head || initial.branch != before.branch ||
@@ -49294,6 +49472,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
+    final single = selected && selection?.targets.length == 1;
+    if (!single && _incompleteGitScope(before)) return;
     var targets = gitIndexTargets(command, before, mode, selection);
     if (targets.isEmpty) return;
     if (!discard && selection != null && selection.targets.length == 1) {
@@ -49315,6 +49495,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     try {
       final live = await _gitStatuses.refresh(git.root);
       if (!current() || live == null) return;
+      if (!single && live.didHitLimit) {
+        _acceptGitStatus(live);
+        _incompleteGitScope(live);
+        return;
+      }
       if (discard) {
         final workspace = _quickOpenWorkspaceGeneration;
         final links = _gitRepositories.submoduleLinks[git.root] ?? const <String, String>{};
@@ -49375,7 +49560,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current()) return;
       final after = await _gitStatuses.refresh(git.root);
       if (!current() || after == null) return;
-      verifyGitBatch(targets, failures, after, mode);
+      if (after.didHitLimit) {
+        // An absent row in a partial result is not proof of success.
+        // A complete, uncached read is only needed for verification.
+        final full = await git.readStatus(hideUntracked: mode == GitUntrackedMode.hidden,
+            similarityThreshold: _gitSimilarity(git.root), ignoreSubmodules: _gitIgnoreSubmodules(git.root));
+        if (!current()) return;
+        verifyGitBatch(targets, failures, GitStatusSnapshot(git.root, after.version, full), mode);
+      } else {
+        verifyGitBatch(targets, failures, after, mode);
+      }
       final failed = failures.map((f) => f.target).toSet();
       _closeGitDiffEditors(operation: true, staged: command.startsWith('git.unstage'),
           paths: {for (final target in targets) if (!failed.contains(target)) target.entry.path});
@@ -50280,7 +50474,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final changed = <String>{};
     for (final root in _gitSelection.open) {
       final status = root == _gitSnapshot?.root ? _gitSnapshot : _gitStatuses[root];
-      if (status == null) return;
+      if (status == null || _incompleteGitScope(status)) return;
       for (final entry in status.entries) {
         changed.add(localFilePathKey(p.join(root, entry.path)));
       }
@@ -54878,6 +55072,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final git = _git;
     final actions = _currentGitActions();
     if (git == null || actions == null) return;
+    if (_incompleteGitScope(actions.status)) return;
     if (mode == GitStashMode.staged && !gitSupportsStagedStash(_gitInstallation?.version)) {
       _gitViewFailure('仅储藏暂存的更改需要 Git 2.35 或更高版本。');
       return;
@@ -56093,6 +56288,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
           ..._gitCandidateActions(),
           GitProgress(output: _gitOutput, compact: true, root: repository),
+          if (_gitLimitSessions[repository] case final state?
+              when _gitSnapshot!.didHitLimit || state.expanded)
+            GitStatusLimitBar(
+              limit: _gitSnapshot!.statusLimit,
+              limited: _gitSnapshot!.didHitLimit,
+              onToggle: state.loading ? null : () {
+                if (live()) unawaited(_toggleGitLimit(repository, state));
+              },
+            ),
           if (_gitSnapshot?.tracking.rebaseProgress case final String step)
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),

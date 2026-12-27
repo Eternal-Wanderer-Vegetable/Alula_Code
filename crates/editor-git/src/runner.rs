@@ -1,5 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
+mod status_limit;
+
 use crate::discard::Discard;
 use crate::write_guard::gitlink::update;
 use crate::write_guard::{file_delete::Delete, file_move, gitlink, worktree_remove};
@@ -634,6 +636,7 @@ fn execute_inner(
     local_read: bool,
 ) -> Result<Execution, Failure> {
     let args = &request.args;
+    let limit = status_limit::parse(args)?;
     let operation = crate::write_guard::scm_args(args);
     if editor.is_some() && (expected.is_some() || !crate::write_guard::editor_commit(operation)) {
         return Err(Failure::Invalid);
@@ -892,7 +895,11 @@ fn execute_inner(
         command.args(["update-ref", "--no-deref", "-d", "refs/stash", tip]);
         None
     } else {
-        command.args(args);
+        if limit.is_some() {
+            command.args(&args[..args.len() - 1]);
+        } else {
+            command.args(args);
+        }
         None
     };
     command
@@ -1034,8 +1041,20 @@ fn execute_inner(
         .take_stderr()
         .ok_or_else(|| failure(Failure::Unavailable))?;
     let flag = overflow.clone();
+    let limited = limit
+        .filter(|&n| n > 0)
+        .map(|n| (n, Arc::new(AtomicBool::new(false))));
+    let stream_limit = limited.clone();
+    let hit_limit = || {
+        limited
+            .as_ref()
+            .is_some_and(|(_, hit)| hit.load(Ordering::Acquire))
+    };
     let stdout = thread::Builder::new()
-        .spawn(move || drain(output, 4 * 1024 * 1024, &flag))
+        .spawn(move || match stream_limit {
+            Some((limit, cutoff)) => status_limit::read_status(output, limit, &flag, &cutoff),
+            None => drain(output, status_limit::MAX_BYTES, &flag),
+        })
         .map_err(io_failed)?;
     let flag = overflow.clone();
     let stderr = thread::Builder::new()
@@ -1056,7 +1075,11 @@ fn execute_inner(
             return Err(Failure::OutputLimit);
         }
         if status.is_none() {
-            status = child.try_wait().map_err(io_failed)?;
+            status = if hit_limit() {
+                Some(child.kill_tree_and_wait().map_err(io_failed)?)
+            } else {
+                child.try_wait().map_err(io_failed)?
+            };
         }
         if let Some(exit) = status {
             if stdout.is_finished() && stderr.is_finished() {
@@ -1066,16 +1089,26 @@ fn execute_inner(
                         .map_err(|_| failure(Failure::Unavailable))?
                         .map_err(io_failed)
                 };
+                if overflow.load(Ordering::Acquire) {
+                    return Err(failure(Failure::OutputLimit));
+                }
                 let mut result = Execution {
                     retry_stamp: None,
                     command: name.clone(),
                     pid: child.id(),
-                    exit_code: exit.code().ok_or_else(|| failure(Failure::Unavailable))?,
+                    // The extra complete record is the host's truncation
+                    // signal. The supervised stop or broken pipe is expected.
+                    exit_code: if hit_limit() {
+                        0
+                    } else {
+                        exit.code().ok_or_else(|| failure(Failure::Unavailable))?
+                    },
                     stdout: collect(stdout)?,
                     stderr: collect(stderr)?,
                 };
-                if overflow.load(Ordering::Acquire) {
-                    return Err(failure(Failure::OutputLimit));
+                if limited.is_some() && result.exit_code == 0 && result.stdout.is_empty() {
+                    // Even a clean --branch status has a header.
+                    return Err(Failure::Unavailable);
                 }
                 if result.exit_code != 0 && interaction.as_ref().is_some_and(|s| s.discarded) {
                     return Err(Failure::Cancelled);
