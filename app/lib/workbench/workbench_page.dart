@@ -125,6 +125,7 @@ import '../git/git_input_history.dart';
 import '../git/git_repository_selection.dart';
 import '../git/git_repositories_view.dart';
 import '../git/git_reference_browser.dart';
+import '../git/git_remote_dialogs.dart';
 import '../git/git_branch_name.dart';
 import '../git/git_worktree_dialog.dart';
 import '../git/git_worktree_list.dart';
@@ -3076,6 +3077,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               }
             }, when: 'gitRepositoryAvailable');
       }
+    }
+    for (final (command, title) in GitRemoteCommands.entries) {
+      reg(command, 'Git', title, () => _manageGitRemote(command),
+          runWithArguments: (root) => _manageGitRemote(command, root),
+          when: 'gitRepositoryAvailable');
     }
     reg('git.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
         when: 'gitRepositoryAvailable');
@@ -55417,6 +55423,96 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Future<void> _openGitRemotes(String root) async {
+    final revision = _gitViewRevision;
+    if (!_gitSelection.open.contains(root)) return;
+    final command = await showDialog<String>(context: context,
+        builder: (_) => GitRemoteCommands(repository: _gitOutput.label(root)));
+    if (command == null || !_gitViewCurrent(revision) || !_gitSelection.open.contains(root)) return;
+    await _commands.execute(command, arguments: root);
+  }
+
+  bool _managingGitRemote = false;
+
+  Future<void> _manageGitRemote(String command, [Object? repository]) async {
+    if (_managingGitRemote || _gitSelection.open.isEmpty || _closingWorkbenchWindow) return;
+    final workspace = _quickOpenWorkspaceGeneration;
+    final revision = _gitViewRevision;
+    _managingGitRemote = true;
+    try {
+      final roots = _gitSelection.open;
+      final target = repository ?? (roots.length == 1 ? roots.first
+          : await _pickGitRoots('选择 Git 仓库', roots));
+      if (target is! String || !_gitViewCurrent(revision) || !mounted ||
+          workspace != _quickOpenWorkspaceGeneration || !_gitSelection.open.contains(target)) {
+        return;
+      }
+      if (!_currentExplorerSettings.workspaceTrusted || !_gitEnabled(target)) {
+        _gitViewFailure('请在受信任且已启用 Git 的工作区中管理远端。');
+        return;
+      }
+      if (_gitWrites.contains(target)) {
+        _gitViewFailure('仓库正在执行其他 Git 操作，请稍后重试。');
+        return;
+      }
+      final git = _timelineGitForDirectory(target);
+      final runner = _gitCommands;
+      final label = _gitOutput.label(target);
+      var writing = false;
+      // Keep the explicit repository, even when the context menu was opened
+      // for an inactive provider. Our own config write may refresh the view.
+      bool ownsRoot() => mounted && !_disposing && !_closingWorkbenchWindow &&
+          workspace == _quickOpenWorkspaceGeneration && identical(runner, _gitCommands) &&
+          _currentExplorerSettings.workspaceTrusted && _gitSelection.open.contains(target) &&
+          _gitEnabled(target);
+      bool current() => ownsRoot() && (writing || revision == _gitViewRevision);
+      try {
+        final catalog = await git.remotes();
+        if (!current() || !mounted) return;
+        final String result;
+        if (command == 'git.addRemote') {
+          final url = await showDialog<String>(context: context,
+              builder: (_) => GitRemoteInput(repository: label));
+          if (url == null || !current() || !mounted) return;
+          final name = await showDialog<String>(context: context, barrierDismissible: false,
+              builder: (_) => GitRemoteInput(repository: label, catalog: catalog));
+          if (name == null || !current() || !_gitWrites.add(target)) return;
+          writing = true;
+          await git.addRemote(catalog, name, url, current: current);
+          result = '已添加远端 ${sanitizeRemoteName(name)}';
+        } else {
+          if (catalog.entries.isEmpty) {
+            _gitViewFailure('此仓库没有远端。');
+            return;
+          }
+          final remote = await showDialog<GitRemote>(context: context,
+              builder: (_) => GitRemotePicker(repository: label, catalog: catalog));
+          if (remote == null || !current() || !_gitWrites.add(target)) return;
+          writing = true;
+          await git.removeRemote(catalog, remote, current: current);
+          result = '已移除远端 ${remote.name}';
+        }
+        if (ownsRoot()) setState(() => _statusDetail = '$label · $result');
+      } catch (error) {
+        if (ownsRoot()) _gitViewFailure(_gitFailureText(error));
+      } finally {
+        if (writing) {
+          _gitWrites.remove(target);
+          if (ownsRoot()) {
+            if (_gitSelection.active == target) {
+              _gitGraph.currentState?.refresh();
+              await _refreshGit();
+            } else {
+              await _refreshGitVisibility([target]);
+            }
+          }
+        }
+      }
+    } finally {
+      _managingGitRemote = false;
+    }
+  }
+
   bool _managingGitBranch = false;
 
   Future<void> _manageGitBranch(String command, Object? target) async {
@@ -56104,6 +56200,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onAction: (path, action) {
               if (!current()) return;
               switch (action) {
+                case GitRepositoryAction.remotes:
+                  unawaited(_openGitRemotes(path));
                 case GitRepositoryAction.references:
                   unawaited(_browseGitReferences(path));
                 case GitRepositoryAction.createWorktree:
@@ -56317,6 +56415,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     if (_gitSnapshot?.tracking.rebasing == true)
                       PopupMenuItem(value: 'git.rebaseAbort', enabled: canStash,
                           child: const Text('中止变基')),
+                    PopupMenuItem(key: const ValueKey('git-remotes-menu'),
+                        value: 'git.remotes', enabled: canStash,
+                        child: const Row(children: [
+                          Expanded(child: Text('远端')), Icon(Icons.chevron_right, size: 16),
+                        ])),
                     PopupMenuItem(value: 'git.createWorktree', enabled: canStash, child: const Text('创建工作树…')),
                     PopupMenuItem(value: 'git.repositories.worktrees', enabled: canStash, child: const Text('浏览工作树…')),
                     if (_gitSnapshot?.workspace == null)
@@ -56333,6 +56436,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ],
                   onSelected: (action) {
                     if (!live()) return;
+                    if (action == 'git.remotes') {
+                      unawaited(_openGitRemotes(repository));
+                      return;
+                    }
                     unawaited(_commands.execute(action.startsWith('git.') ? action : 'workbench.scm.action.$action'));
                   },
                 )),

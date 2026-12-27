@@ -27,13 +27,32 @@ impl<'a> Remote<'a> {
         {
             return None;
         }
-        let (protocol, rest) = url.split_once("://")?;
-        let (authority, path) = rest.split_once('/')?;
-        let host = match protocol {
-            "https" => crate::askpass::server(authority)?,
-            "ssh" => super::ssh::authority(authority)?,
-            _ => return None,
-        };
+        Self::address(url, reference)
+    }
+
+    pub fn for_fetch(url: &'a str) -> Option<Self> {
+        Self::address(url, "")
+    }
+
+    fn address(url: &'a str, reference: &'a str) -> Option<Self> {
+        let (host, ssh, path) =
+            if let Some(scp) = url.strip_prefix("git@").filter(|_| reference.is_empty()) {
+                let (host, path) = scp.split_once(':')?;
+                (
+                    crate::askpass::server(&host.to_ascii_lowercase())?,
+                    true,
+                    path.strip_prefix('/').unwrap_or(path),
+                )
+            } else {
+                let (protocol, rest) = url.split_once("://")?;
+                let (authority, path) = rest.split_once('/')?;
+                let host = match protocol {
+                    "https" => crate::askpass::server(authority)?,
+                    "ssh" => super::ssh::authority(authority)?,
+                    _ => return None,
+                };
+                (host, protocol == "ssh", path)
+            };
         if path
             .strip_suffix('/')
             .unwrap_or(path)
@@ -50,14 +69,13 @@ impl<'a> Remote<'a> {
         Some(Self {
             url,
             host,
-            ssh: protocol == "ssh",
+            ssh,
             reference,
         })
     }
 
-    pub fn prepare(&self, command: &mut Command, non_interactive: bool) {
+    pub fn clean_environment(command: &mut Command) {
         command
-            .env("GIT_ALLOW_PROTOCOL", if self.ssh { "ssh" } else { "https" })
             .env("GIT_TERMINAL_PROMPT", "0")
             .env("LC_ALL", "C")
             .env("LANGUAGE", "C");
@@ -87,6 +105,11 @@ impl<'a> Remote<'a> {
         ] {
             command.env_remove(name);
         }
+    }
+
+    pub fn prepare(&self, command: &mut Command, non_interactive: bool) {
+        Self::clean_environment(command);
+        command.env("GIT_ALLOW_PROTOCOL", if self.ssh { "ssh" } else { "https" });
         // The longest prefix wins over a shorter insteadOf rule.
         let mut options = vec![(format!("url.{}.insteadOf", self.url), self.url)];
         if self.ssh {

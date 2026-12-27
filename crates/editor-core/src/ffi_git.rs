@@ -160,6 +160,10 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                     ..
                 } => {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
+                    let log_stdout = log_stdout
+                        && !matches!(invocation.args.as_slice(),
+                        [op,..] if op=="fetch" || (op=="remote" && invocation.args.len()>1)
+                            || (op=="config" && invocation.args.get(1).is_some_and(|a|a=="--local")));
                     match editor_git::execute_with_policy(
                         invocation,
                         retry_stamp.as_deref(),
