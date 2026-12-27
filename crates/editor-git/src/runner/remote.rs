@@ -115,7 +115,7 @@ pub(super) fn fetch_diagnostic(stderr: &[u8]) -> Option<Diagnostic> {
     None
 }
 
-fn name(s: &str) -> bool {
+pub(super) fn name(s: &str) -> bool {
     super::branch(s) && !s.ends_with('.') && !s.contains('"')
 }
 
@@ -168,7 +168,7 @@ fn local_url(url: &str, allow_missing: bool) -> bool {
         }
 }
 
-fn address(url: &str, allow_missing: bool) -> bool {
+pub(super) fn address(url: &str, allow_missing: bool) -> bool {
     !url.is_empty()
         && url.len() <= 4096
         && !url.contains(['?', '#'])

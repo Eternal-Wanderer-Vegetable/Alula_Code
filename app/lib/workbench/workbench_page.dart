@@ -342,6 +342,7 @@ part 'workbench_typescript_code_lens.dart';
 part 'workbench_merge_markers.dart';
 part 'workbench_git_merge_editor.dart';
 part 'workbench_git_autofetch.dart';
+part 'workbench_git_pull.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -3084,11 +3085,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final (command, title) in [
       ...GitRemoteCommands.entries,
       ...GitRemoteCommands.fetchEntries,
+      ...GitRemoteCommands.pullEntries,
+      ('git.pullRef', '拉取指定引用'),
       ('git.fetchRef', '获取指定引用'),
     ]) {
       reg(command, 'Git', title, () => _manageGitRemote(command),
           runWithArguments: (root) => _manageGitRemote(command, root),
-          showInPalette: command != 'git.fetchRef',
+          showInPalette: command != 'git.fetchRef' && command != 'git.pullRef',
           when: 'gitRepositoryAvailable');
     }
     reg('git.createWorktree', 'Git', '创建工作树…', () => _createGitWorktree(),
@@ -55302,7 +55305,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _checkingOutGit = true;
     var writing = false;
     try {
-      final GitCheckout plan;
+      GitCheckout plan;
       if (target is GitCheckout) {
         plan = target;
       } else {
@@ -55337,6 +55340,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!current() || !_gitWrites.add(git.root)) throw GitError('仓库已变化，请重新选择。');
       writing = true;
       final previous = _gitEditorTabs(git.root);
+      if (target is GitGraphCheckout || target == null && plan.source?.kind == GitRefKind.local) {
+        plan = await _beforeGitCheckout(git, reader, plan, current);
+      }
       await git.checkout(plan, current: current);
       if (!selected()) return;
       await _applyGitSwitch(git.root, plan.catalog.branch ?? '@${plan.catalog.head}',
@@ -55468,7 +55474,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final workspace = _quickOpenWorkspaceGeneration;
     final revision = _gitViewRevision;
     String? ref;
-    if (command == 'git.fetchRef') {
+    if (command == 'git.fetchRef' || command == 'git.pullRef') {
       if (repository is (String, String)) {
         ref = repository.$2;
         repository = repository.$1;
@@ -55516,7 +55522,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final catalog = await git.remotes();
         if (!current() || !mounted) return;
         final String result;
-        if (command.startsWith('git.fetch')) {
+        if (command.startsWith('git.pull')) {
+          final plan = await _selectPullTarget(command, git, catalog, label, current, ref);
+          if (plan == null || !current() || !_gitWrites.add(target)) return;
+          writing = true;
+          result = await _runGitPull(command, git, plan, current);
+        } else if (command.startsWith('git.fetch')) {
           final plan = await selectGitFetch(context, command, git, label, catalog,
               current: current, ref: ref);
           if (plan == null || !current() || !_gitWrites.add(target)) return;
@@ -55573,7 +55584,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (writing) {
           _gitWrites.remove(target);
           if (ownsRoot()) {
-            if (_gitSelection.active == target) {
+            if (command.startsWith('git.pull')) {
+              await _refreshGitAfterOperation(git, workspace, reload: true);
+              if (ownsRoot() && _gitSelection.active == target) _gitGraph.currentState?.refresh();
+            } else if (_gitSelection.active == target) {
               _gitGraph.currentState?.refresh();
               await _refreshGit();
             } else {
@@ -56179,6 +56193,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final protection = GitBranchProtection(settings.getValue('git.branchProtection'));
       content = GitGraphPane(
         key: _gitGraph,
+        onPull: () {
+          if (current() && _git == owner && !_gitWrites.contains(owner.root)) {
+            _runCommand('git.pullRef');
+          }
+        },
         onFetchAll: () {
           if (current() && _git == owner && !_gitWrites.contains(owner.root)) {
             _runCommand('git.fetchAll', arguments: owner.root);
@@ -56281,6 +56300,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onAction: (path, action) {
               if (!current()) return;
               switch (action) {
+                case GitRepositoryAction.pull:
+                  unawaited(_commands.execute('git.pull', arguments: path));
                 case GitRepositoryAction.fetch:
                   unawaited(_commands.execute('git.fetch', arguments: path));
                 case GitRepositoryAction.pullPush:
@@ -56500,6 +56521,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     if (_gitSnapshot?.tracking.rebasing == true)
                       PopupMenuItem(value: 'git.rebaseAbort', enabled: canStash,
                           child: const Text('中止变基')),
+                    PopupMenuItem(key: const ValueKey('git-pull-menu'),
+                        value: 'git.pull', enabled: canStash && _gitSnapshot?.conflicts == false &&
+                            _gitSnapshot?.tracking.operation == null && _gitSnapshot?.tracking.rebasePending == false,
+                        child: const Text('拉取')),
                     PopupMenuItem(key: const ValueKey('git-fetch-menu'),
                         value: 'git.fetch', enabled: canStash, child: const Text('获取')),
                     PopupMenuItem(key: const ValueKey('git-pullpush-menu'),
@@ -56528,7 +56553,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   ],
                   onSelected: (action) {
                     if (!live()) return;
-                    if (action == 'git.fetch') {
+                    if (action == 'git.fetch' || action == 'git.pull') {
                       unawaited(_commands.execute(action, arguments: repository));
                       return;
                     }

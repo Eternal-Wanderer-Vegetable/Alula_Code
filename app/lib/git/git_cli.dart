@@ -41,6 +41,7 @@ part 'git_https.dart';
 part 'git_remote_read.dart';
 part 'git_remotes.dart';
 part 'git_fetch.dart';
+part 'git_pull.dart';
 part 'git_ssh.dart';
 part 'git_status_parser.dart';
 part 'git_merge_branch.dart';
@@ -256,6 +257,10 @@ class GitCli {
           !gitSupportsStagedStash(installation?.version)) {
         throw GitError('仅储藏暂存的更改需要 Git 2.35 或更高版本。');
       }
+      if (args.first == 'pull' && args.contains('--autostash') &&
+          !_supportsPullAutoStash(installation?.version)) {
+        throw GitError('拉取时自动储藏需要 Git 2.27 或更高版本。');
+      }
       final executable = installation?.executable ?? 'git';
       if (installation != null &&
           args.first == '--no-optional-locks' &&
@@ -282,6 +287,10 @@ class GitCli {
       if (!ok) {
         final diagnostic =
             customRunner == null ? result.stderr as String? : null;
+        if (args.first == 'pull' && diagnostic == 'tagConflict' &&
+            receipt != null) {
+          throw _PullTagConflict(result.stdout as String, receipt);
+        }
         throw GitError(
             'git ${op?.command ?? operationArgs.first} (exit ${result.exitCode}) · ${gitDiagnostic(diagnostic)}',
             diagnostic: diagnostic,
@@ -317,7 +326,7 @@ class GitCli {
         const {
           'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash',
           'checkout', 'checkout-index', 'update-ref', 'merge', 'rebase',
-          'cherry-pick', 'mv', 'rm', 'fetch',
+          'cherry-pick', 'mv', 'rm', 'fetch', 'pull',
         }.contains(verb);
     final result = await commands.execute(executable, root, args,
         nonInteractive: nonInteractive,
