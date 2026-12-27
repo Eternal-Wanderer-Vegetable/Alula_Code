@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 按设置调度并停止后台自动获取（#694）
+
+- #693 的 [PR #800](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/800) 在 24e4bab8 的 19 项检查通过，已合入 4b242c92 并关闭对应 issue。
+- 按仓库读取自动获取开关和周期，在前台闲置时静默更新跟踪引用。首次手动成功后按配置提示，认证失败暂停，关闭设置、根或窗口时回收任务。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-13-autofetch.md)。
+
 ### P09 / feat-031 · 按远端或引用获取更新并清理失效引用（#693）
 
 - #692 的 [PR #799](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/799) 在 5cc2ee9a 的 19 项检查通过，已合入 a81852a7 并关闭对应 issue。

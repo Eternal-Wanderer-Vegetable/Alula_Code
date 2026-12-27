@@ -125,6 +125,7 @@ extension GitRemotes on GitCli {
     String? addedName,
     String? addedUrl,
     bool Function()? current,
+    bool nonInteractive = false,
   }) async {
     String? receipt;
     final ProcessResult result;
@@ -138,6 +139,7 @@ extension GitRemotes on GitCli {
       ],
           allowedExitCode: 1,
           current: current,
+          nonInteractive: nonInteractive,
           onReceipt: (value) => receipt = value);
     } on FormatException {
       throw GitError('无法解码远端配置。');
@@ -184,14 +186,16 @@ extension GitRemotes on GitCli {
     return GitRemoteCatalog._(root, receipt, targets);
   }
 
-  Future<void> _writeRemote(GitRemoteCatalog catalog, List<String> args,
-      bool Function() current) async {
+  Future<void> _writeRemote(
+      GitRemoteCatalog catalog, List<String> args, bool Function() current,
+      {bool nonInteractive = false}) async {
     final stamp = catalog._stamp;
     if (catalog._root != root || stamp == null || stamp.isEmpty || !current()) {
       throw GitError('远端配置已变化，请刷新后重试。');
     }
     try {
-      await _git(args, current: current, retryStamp: stamp);
+      await _git(args,
+          current: current, retryStamp: stamp, nonInteractive: nonInteractive);
     } on GitRunFailure catch (error) {
       if (error.status == 'writeChanged') {
         throw GitError('远端配置已变化或被锁定，请刷新后重试。');

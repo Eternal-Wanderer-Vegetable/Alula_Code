@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-27T18:59:25.3328317+08:00",
+  "marker": false,
+  "mode": null,
+  "period": 4,
+  "fetchTime": "2026-12-27T10:59:13.3848357Z",
+  "origin": "e96a961729dc3e73180660d6c1f596866b0df4b1",
+  "mirror": "a7d92d0e4671735bec6ec81f79a7169c6b594f84",
+  "branch": "refs/heads/main",
+  "head": "b7916ef0d98e57392101098eeae75584135d5d9e",
+  "index": "100644 a8ace4b4422110cb19f0e3a3828c1d11a0f5ca07 0\tsample.txt",
+  "worktree": "7c517fa3d92e971db3f796bb7d2242c9db33f654",
+  "untracked": "100e702dbcee11360c7119a9210b1e5a63092868",
+  "status": [
+    "## main...origin/main [behind 1]",
+    "MM sample.txt",
+    "?? other.txt"
+  ],
+  "refs": [
+    "refs/remotes/mirror/HEAD b7916ef0d98e57392101098eeae75584135d5d9e",
+    "refs/remotes/mirror/main b7916ef0d98e57392101098eeae75584135d5d9e",
+    "refs/remotes/mirror/obsolete b7916ef0d98e57392101098eeae75584135d5d9e",
+    "refs/remotes/origin/HEAD faebd5891b42c2d136caf24571a289ee6131c927",
+    "refs/remotes/origin/feature faebd5891b42c2d136caf24571a289ee6131c927",
+    "refs/remotes/origin/main faebd5891b42c2d136caf24571a289ee6131c927",
+    "refs/remotes/origin/obsolete b7916ef0d98e57392101098eeae75584135d5d9e",
+    "refs/tags/v1 faebd5891b42c2d136caf24571a289ee6131c927"
+  ]
+}

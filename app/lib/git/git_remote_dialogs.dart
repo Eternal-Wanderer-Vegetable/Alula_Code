@@ -179,8 +179,7 @@ Future<GitFetchPlan?> selectGitFetch(BuildContext context, String command,
     }
   }
   if (command == 'git.fetchPrune') {
-    final remote =
-        preferred ?? all.where((r) => r.name == 'origin').firstOrNull;
+    final remote = defaultFetchRemote(catalog, upstream);
     if (remote == null) throw GitError('无法确定默认远端，请先设置上游分支。');
     return (targets: [remote], branch: null);
   }
