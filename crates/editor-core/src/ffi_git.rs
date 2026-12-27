@@ -162,8 +162,9 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
                     let log_stdout = log_stdout
                         && !matches!(invocation.args.as_slice(),
-                        [op,..] if matches!(op.as_str(), "fetch" | "pull") || (op=="remote" && invocation.args.len()>1)
-                            || (op=="config" && invocation.args.get(1).is_some_and(|a|a=="--local")));
+                        [op,..] if matches!(op.as_str(), "fetch" | "pull" | "push") || (op=="remote" && invocation.args.len()>1)
+                            || (op=="config" && (invocation.args.get(1).is_some_and(|a|a=="--local")
+                                || invocation.args.last().is_some_and(|key|key=="remote.pushDefault" || key.ends_with(".pushRemote")))));
                     match editor_git::execute_with_policy(
                         invocation,
                         retry_stamp.as_deref(),

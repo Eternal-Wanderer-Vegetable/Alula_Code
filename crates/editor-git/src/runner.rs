@@ -2,6 +2,7 @@
 //! whole request, including the time before a worker is dispatched.
 mod https;
 mod pull;
+mod push;
 mod remote;
 mod ssh;
 mod status_limit;
@@ -724,17 +725,24 @@ fn execute_inner(
     let inspect = args.as_slice() == worktree_remove::STATUS;
     let module_path = update::path(args, expected);
     let pull = pull::Pull::parse(args, expected);
+    let push = push::Push::parse(args, expected);
+    let preference = expected.is_none() && push::preference(args);
     let action = pull
         .map(|p| p.action)
+        .or_else(|| push.as_ref().map(|p| p.action))
+        .or_else(|| preference.then_some(Action::List))
         .or_else(|| remote::Action::parse(args, expected));
-    let catalog = pull.map(|p| p.catalog).or(expected);
+    let catalog = pull
+        .map(|p| p.catalog)
+        .or_else(|| push.as_ref().map(|p| p.catalog))
+        .or(expected);
     let remote = match action {
         _ if inspect_remote => None,
         Some(Action::Fetch(_, url, _)) => https::Remote::for_fetch(url),
         _ => https::Remote::parse(args),
     };
     let write = match name.as_str() {
-        "config" | "remote" | "fetch" | "pull" if action.is_some() && !local_read => {
+        "config" | "remote" | "fetch" | "pull" | "push" if action.is_some() && !local_read => {
             !resolve_fetch && !inspect_remote && !matches!(action, Some(Action::List))
         }
         "ls-remote" if remote.is_some() && expected.is_none() && !local_read => false,
@@ -857,7 +865,10 @@ fn execute_inner(
                 )
             };
             if matches!(action, Action::Fetch(..) | Action::Remove(_)) {
-                preflight(Mode::InspectRemote)?;
+                let refusal = preflight(Mode::InspectRemote)?;
+                if refusal.diagnostic.is_some() {
+                    return Ok(refusal);
+                }
             }
             if matches!(action, Action::Fetch(..)) {
                 preflight(Mode::ResolveFetch)?;
@@ -964,11 +975,21 @@ fn execute_inner(
         })
         .transpose()?;
     let staging = if inspect_remote {
-        command.args(remote::OPTIONS);
+        command.args(if push.is_some() {
+            push::OPTIONS
+        } else {
+            remote::OPTIONS
+        });
         None
     } else if let Some(Action::Fetch(n, _, fetch)) = action {
         if resolve_fetch {
-            command.args(["ls-remote", "--get-url", "--", n]);
+            if push.is_some() {
+                command.args(["remote", "get-url", "--push", "--all", "--", n]);
+            } else {
+                command.args(["ls-remote", "--get-url", "--", n]);
+            }
+        } else if let Some(push) = &push {
+            push.configure(&mut command);
         } else if let Some(pull) = pull {
             pull.configure(&mut command);
         } else {
@@ -1072,6 +1093,9 @@ fn execute_inner(
     }
     if let Some(pull) = pull.filter(|_| write) {
         pull.check(&request, cancelled)?;
+    }
+    if let Some(push) = push.as_ref().filter(|_| write) {
+        push.check(&request, cancelled)?;
     }
     let stamp = if let Some(action) = action {
         Some(action.receipt(&request, cancelled)?)
@@ -1222,7 +1246,8 @@ fn execute_inner(
         .spawn(move || drain(error, 256 * 1024, &flag))
         .map_err(io_failed)?;
     let mut status = None;
-    let fetching = write && pull.is_none() && matches!(action, Some(Action::Fetch(..)));
+    let fetching =
+        write && pull.is_none() && push.is_none() && matches!(action, Some(Action::Fetch(..)));
     loop {
         // A fetch can have updated some references before this signal.
         // Never retry it here. Its owner refreshes the repository on exit.
@@ -1284,7 +1309,17 @@ fn execute_inner(
                     stderr: collect(stderr)?,
                 };
                 if inspect_remote {
-                    return action.ok_or(Failure::Invalid)?.inspect_options(result);
+                    if let Some(push) = &push {
+                        push.inspect_options(&mut result)?;
+                    }
+                    let mut checked = action.ok_or(Failure::Invalid)?.inspect_options(result)?;
+                    if checked.diagnostic.is_some() {
+                        checked.exit_code = 128;
+                    }
+                    return Ok(checked);
+                }
+                if preference {
+                    return push::preference_output(result);
                 }
                 if resolve_fetch {
                     let Some(Action::Fetch(_, url, _)) = action else {
@@ -1303,7 +1338,7 @@ fn execute_inner(
                     result.stderr.clear();
                     return Ok(result);
                 }
-                if let Some(pull) = pull {
+                if pull.is_some() || push.is_some() {
                     if result.exit_code != 0 && credentials.as_ref().is_some_and(|e| e.declined()) {
                         return Err(Failure::Cancelled);
                     }
@@ -1314,7 +1349,12 @@ fn execute_inner(
                             credentials.as_mut().and_then(|e| e.rejected()),
                         )
                     });
-                    return pull.project(&request, result, cancelled, transport);
+                    if let Some(push) = push {
+                        return push.project(result, transport);
+                    }
+                    return pull
+                        .ok_or(Failure::Invalid)?
+                        .project(&request, result, cancelled, transport);
                 }
                 if let Some(action) = action {
                     if remote.is_none() {

@@ -286,6 +286,9 @@ impl<'a> Action<'a> {
         }
         let mut exists = false;
         let mut target = None;
+        let pushing = req.args[0] == "push";
+        let mut push_url = None;
+        let mut repeated = false;
         for entry in std::str::from_utf8(&list.stdout)
             .map_err(|_| Failure::WriteChanged)?
             .split_terminator('\0')
@@ -306,15 +309,23 @@ impl<'a> Action<'a> {
             if matches!(field, "url" | "pushurl") {
                 exists = true
             }
-            if field == "url" && target.replace(value).is_some() && matches!(self, Self::Fetch(..))
-            {
+            if field == "url" && target.replace(value).is_some() {
+                repeated = true;
+            }
+            if pushing && field == "pushurl" && push_url.replace(value).is_some() {
                 return Err(Failure::WriteChanged);
             }
         }
         match self {
             Self::Add(_) if !exists => Ok(()),
             Self::Remove(_) if exists => Ok(()),
-            Self::Fetch(_, url, _) if target == Some(url) => Ok(()),
+            Self::Fetch(_, url, _)
+                if target.is_some()
+                    && (push_url.is_some() || !repeated)
+                    && push_url.or(target) == Some(url) =>
+            {
+                Ok(())
+            }
             _ => Err(Failure::WriteChanged),
         }
     }

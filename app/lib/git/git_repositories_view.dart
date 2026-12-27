@@ -72,7 +72,7 @@ class GitVisibleRepositories extends StatelessWidget {
   }
 }
 
-enum GitRepositoryAction { references, fetch, pull, pullPush, remotes, createWorktree, worktrees, removeWorktree, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
+enum GitRepositoryAction { references, fetch, pull, push, tags, pullPush, remotes, createWorktree, worktrees, removeWorktree, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
 
 /// The keyboard cursor is independent of the active repository. Resolve
 /// every command against the path captured when its row was rendered.
@@ -234,6 +234,9 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
             key: ValueKey('git-repository-pull'),
             value: GitRepositoryAction.pull, child: Text('拉取')),
         const PopupMenuItem(
+            key: ValueKey('git-repository-push'),
+            value: GitRepositoryAction.push, child: Text('推送')),
+        const PopupMenuItem(
             key: ValueKey('git-repository-fetch'),
             value: GitRepositoryAction.fetch, child: Text('获取')),
         const PopupMenuItem(
@@ -241,6 +244,12 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
             value: GitRepositoryAction.pullPush,
             child: Row(children: [
               Expanded(child: Text('拉取、推送')), Icon(Icons.chevron_right, size: 16),
+            ])),
+        const PopupMenuItem(
+            key: ValueKey('git-repository-tags'),
+            value: GitRepositoryAction.tags,
+            child: Row(children: [
+              Expanded(child: Text('标签')), Icon(Icons.chevron_right, size: 16),
             ])),
         const PopupMenuItem(
             key: ValueKey('git-repository-remotes'),

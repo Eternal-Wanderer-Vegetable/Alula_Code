@@ -42,6 +42,7 @@ part 'git_remote_read.dart';
 part 'git_remotes.dart';
 part 'git_fetch.dart';
 part 'git_pull.dart';
+part 'git_push.dart';
 part 'git_ssh.dart';
 part 'git_status_parser.dart';
 part 'git_merge_branch.dart';
@@ -326,7 +327,7 @@ class GitCli {
         const {
           'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash',
           'checkout', 'checkout-index', 'update-ref', 'merge', 'rebase',
-          'cherry-pick', 'mv', 'rm', 'fetch', 'pull',
+          'cherry-pick', 'mv', 'rm', 'fetch', 'pull', 'push',
         }.contains(verb);
     final result = await commands.execute(executable, root, args,
         nonInteractive: nonInteractive,

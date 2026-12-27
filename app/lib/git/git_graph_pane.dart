@@ -31,6 +31,7 @@ class GitGraphPane extends StatefulWidget {
       this.onFilterChanged,
       this.onFetchAll,
       this.onPull,
+      this.onPush,
       this.onViewCommit,
       this.onCreateBranch,
       this.onCheckout,
@@ -54,6 +55,7 @@ class GitGraphPane extends StatefulWidget {
   final VoidCallback? onFilterChanged;
   final VoidCallback? onFetchAll;
   final VoidCallback? onPull;
+  final VoidCallback? onPush;
   final String? head;
   final String branch;
   final Map<String, int?> colors;
@@ -1009,6 +1011,22 @@ class GitGraphPaneState extends State<GitGraphPane> {
                                           child: Padding(
                                               padding: const EdgeInsets.all(4),
                                               child: ProductIcon('arrow-down',
+                                                  size: 16,
+                                                  color: _canPull
+                                                      ? theme.foreground
+                                                      : theme['disabledForeground'])))),
+                                if (open &&
+                                    widget.onPush != null &&
+                                    widget.tracking?.upstream != null &&
+                                    size.maxWidth >= 280)
+                                  Tooltip(
+                                      message: '推送',
+                                      child: InkWell(
+                                          key: const ValueKey('git-graph-push'),
+                                          onTap: _canPull ? widget.onPush : null,
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: ProductIcon('arrow-up',
                                                   size: 16,
                                                   color: _canPull
                                                       ? theme.foreground

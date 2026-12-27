@@ -1,0 +1,160 @@
+part of 'git_cli.dart';
+
+extension GitPushTargets on GitRemoteCatalog {
+  bool supportsPush(GitRemote remote) => _pushTargets[remote] != null;
+  bool matchesNewPushTarget(GitRemote remote, String url) =>
+      _pushTargets[remote] == url.trim() && _targets[remote] == url.trim();
+}
+
+/// One selected destination. The transport and native preconditions never
+/// come from the labels rendered by a picker.
+class GitPushPlan {
+  const GitPushPlan._(this._catalog, this._stamp, this._implicit, this.head,
+      this.localBranch, this.remote, this.branch, this.tags, this.followTags);
+
+  final GitRemoteCatalog _catalog;
+  final String _stamp;
+  final bool _implicit;
+  final String head, localBranch;
+  final GitRemote remote;
+  final String? branch;
+  final bool tags, followTags;
+}
+
+extension GitPush on GitCli {
+  Future<GitRemote?> _defaultPushOverride(
+      GitRemoteCatalog catalog, String branch) async {
+    for (final key in [
+      if (branch != 'HEAD') 'branch.$branch.pushRemote',
+      'remote.pushDefault',
+    ]) {
+      final result = await _git(['config', '--get', key], allowedExitCode: 1);
+      if (result.exitCode == 1) continue;
+      final name =
+          (result.stdout as String).replaceFirst(RegExp(r'\r?\n$'), '');
+      final remote = catalog.entries.where((r) => r.name == name).singleOrNull;
+      if (remote == null) {
+        throw GitError('未找到配置指定的推送远端，请显式选择推送目标。');
+      }
+      return remote;
+    }
+    return null;
+  }
+
+  // Tag objects themselves are the source of a push. Peeling them to commits
+  // would hide changes to annotations and lose tags pointing to trees/blobs.
+  Future<String> _pushTagStamp() async {
+    final result = await _git(_graphReferenceArgs);
+    final rows = const LineSplitter().convert(result.stdout as String);
+    if (rows.length > 1024) throw GitGraphCatalogLimit();
+    final stamp = StringBuffer();
+    for (final row in rows) {
+      final fields = row.split('\x00');
+      if (fields.length != 7) throw GitError('无法核对本地标签。');
+      final ref = fields.first;
+      if (!ref.startsWith('refs/tags/')) continue;
+      if (!GitGraphHistory._oid.hasMatch(fields[1]) ||
+          !GitGraphHistory._ref.hasMatch(ref) ||
+          fields.last.isNotEmpty) {
+        throw GitError('本地标签引用无效，请刷新后重试。');
+      }
+      stamp.write('\n${fields[1]} $ref');
+    }
+    return stamp.toString();
+  }
+
+  Future<GitPushPlan> planPush(GitRemoteCatalog catalog,
+      {GitRemote? remote,
+      String? branch,
+      bool tags = false,
+      bool followTags = false}) async {
+    if (catalog._root != root || catalog._stamp == null) {
+      throw GitError('远端列表已变化，请刷新后重试。');
+    }
+    if (catalog.entries.isEmpty) throw GitError('此仓库没有远端。');
+    if (tags && (followTags || branch != null) ||
+        remote == null && branch != null) {
+      throw GitError('请选择一个推送目标或仅推送标签。');
+    }
+    final state = await readStatus(hideUntracked: true);
+    final head = state.head;
+    if (head == null) throw GitError('当前仓库尚无提交，无法推送。');
+    if (!tags && state.branch == 'HEAD') throw GitError('请先检出一个本地分支再推送。');
+    final implicit = remote == null;
+    if (implicit) {
+      final upstream = _pullUpstream(catalog, state.tracking.upstream);
+      // Plain push/pushRef supply an explicit upstream refspec. Only the
+      // tag commands use Git's implicit push destination.
+      final override = tags || followTags
+          ? await _defaultPushOverride(catalog, state.branch)
+          : null;
+      if (override != null) {
+        remote = override;
+        if (followTags) branch = state.branch;
+      } else if (tags && state.tracking.upstream == null) {
+        remote = defaultFetchRemote(catalog, null);
+        if (remote == null) throw GitError('请显式选择推送标签的远端。');
+      } else {
+        if (upstream == null) throw GitError('当前分支没有可用的上游分支，请指定推送目标。');
+        remote = upstream.remote;
+        if (!tags) branch = upstream.branch;
+      }
+    }
+    if (!catalog.supportsPush(remote)) {
+      throw GitError('请检查推送地址是否唯一、受支持且不含凭据。');
+    }
+    if (!tags) {
+      branch ??= state.branch;
+      if (!_validRemoteBranch(state.branch) ||
+          validateFetchBranch(branch) != null) {
+        throw GitError('请指定有效的目标分支短名称。');
+      }
+    }
+    final tagStamp = tags || followTags ? await _pushTagStamp() : '';
+    if (tags && tagStamp.isEmpty) throw GitError('没有可推送的本地标签。');
+    final stamp = _pullStamp(catalog, head, state.branch);
+    return GitPushPlan._(catalog, '$stamp$tagStamp', implicit, head,
+        state.branch, remote, branch, tags, followTags);
+  }
+
+  /// Returns false only after a successful branch push when the corresponding
+  /// tracking ref could not be verified. Never repeat a write on that basis.
+  Future<bool> push(GitPushPlan plan,
+      {required bool Function() current}) async {
+    if (plan._catalog._root != root || !current()) {
+      throw GitError('仓库已变化，请重新选择推送目标。');
+    }
+    try {
+      await _git([
+        'push',
+        '--porcelain',
+        '--no-recurse-submodules',
+        if (plan.tags) '--tags',
+        if (plan.followTags) '--follow-tags',
+        if (plan._implicit) '--alula-default-push',
+        '--',
+        plan.remote.name,
+        plan._catalog._pushTargets[plan.remote]!,
+        if (!plan.tags)
+          'refs/heads/${plan.localBranch}:refs/heads/${plan.branch!}',
+      ], retryStamp: plan._stamp, current: current);
+    } on GitRunFailure catch (error) {
+      throw GitError(error.status == 'writeChanged'
+          ? '远端、分支、标签或推送配置已变化，请刷新后重新选择。'
+          : error.toString());
+    }
+    if (plan.tags) return true;
+    if (!current()) return false;
+    try {
+      final ref = 'refs/remotes/${plan.remote.name}/${plan.branch!}';
+      final result = await _git(['rev-parse', '--verify', '--quiet', ref],
+          allowedExitCode: 1, current: current);
+      return result.exitCode == 0 &&
+          (result.stdout as String).trim() == plan.head;
+    } on GitError {
+      return false;
+    } on GitRunFailure {
+      return false;
+    }
+  }
+}
