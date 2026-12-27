@@ -53,13 +53,23 @@ flutter test --no-pub test/parity_git_14_https_test.dart test/parity_git_14_askp
 
 最后活动命令、面板待答请求和运行时登记的两仓 Git 进程均为零。端点退出码 0，临时 TLS 文件已清除。检查导出诊断、测试程序标准输出与错误流和已保存的报告，未见测试答复、认证头、Askpass 环境键、凭据助手设置或原始 URL。面板和记录只留目标、仓库标识、进程号、事件类型及公开测试提交等复测信息。
 
+### Linux 端点生命周期与复测
+
+[首轮 Linux 分片](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52068616976/job/160998440770)中，调用 Git 的 6 个用例都在执行阶段报错，拒绝无效参数的用例通过。用该轮 CI 原生库及辅助程序、Ubuntu 26.04.1 用户空间和 Flutter 3.50.3 对应的 Linux flutter_tester 复现。在同样的回环仓库上，直接调用 FFI 可以读到目标 SHA。在 Flutter 中保留 Dart 管理的常驻 Python 子进程后，两仓均返回 unavailable。系统调用跟踪看到 Dart 线程的 `wait4(-1)` 取走正常退出的 Git 预检进程，Rust 按同一 PID 等待时得到 ECHILD。没有把退出状态丢失当作读取成功。
+
+测试在 Unix 通过 `detachedWithStdio` 将常驻端点与 Dart 的子进程等待分开，仍以管道控制生存期。输入流断开也会关停。收到 stop 后先关闭服务、删除证书，再确认 stopped 和输出流结束，Windows 另验退出码。未更改正式执行器、重试策略或证书规则。
+
+[两轮 Linux 日志](git-https/linux-https.txt)来自 WSL2 内的 Ubuntu 用户空间。使用同一 Linux 原生库、普通用户、相同的测试源码及着色器资源，直接以 flutter_tester 运行编译后的独立测试文件。分别用发行版 Git 2.53.0 和自行编译的 Git 2.56.1 执行，均通过 7 个用例（含面板）及初始化和收尾。未覆盖正式 Linux 桌面或其他长寿命 Dart 子进程与原生子进程并存的情形。
+
 ## 回归与资源
 
 GitNexus 编辑前将 GitCli、_git、_runTracked、AlulaGitRunner、gitDiagnostic、GitOutput.begin 及 Rust Execution 标为极高风险，涉及状态、提交、认证及输出流程。GitOutput 及 Rust execute_inner、execute_interactive、execute_local 等为高风险，额外回归共享本地执行路径的子模块。未解析的 FFI、注册和动态调用另查源码。首轮联动测试中 Windows Git 禁止交互时返回 `unable to get password from user`，原先落入普通错误。补齐分类和等长地址改写验证后，新增 Flutter 7 项，定向回归 90 项全部通过。
 
 测试入口、标准 Release 及 app/native 的核心库、Askpass 程序各自 SHA-256 相同。[标准空窗](git-https/689-after.json)用 mem-probe 每秒采样一次持续 30 秒，进程树私有字节峰值 228.0 MiB，尾段中位数 213.0 MiB，较[上项](git-askpass/688-after.json)低 0.9 MiB，较[历史 MVP](../../baselines/2026-10-26/alula-mvp-empty.md)高 33.8 MiB。单次空窗不能判定改动的内存影响。构建时仍有 cargokit 解析 AppData 和 media_kit 缺包提示，两次 Release 均构建成功并启动。
 
-Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 366 项通过、31 项忽略，Clippy 零警告，Flutter 3,852 项通过、14 项跳过，Harness 100/100。GitNexus 重建后全量变更分析显示 28 个文件、92 个符号、17 条流程，本次 detect_changes 返回未标记 partial 或 truncated，整体风险为极高。建图时流程采样有上限，不能据此排除未收录的调用。单独评估共享的 Git 执行器与客户端仍为极高风险。
+Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 366 项通过、31 项忽略，Clippy 零警告，Flutter 3,852 项通过、14 项跳过，Harness 100/100。首个提交前 GitNexus 重建后全量变更分析显示 28 个文件、92 个符号、17 条流程，本次 detect_changes 返回未标记 partial 或 truncated，整体风险为极高。建图时流程采样有上限，不能据此排除未收录的调用。单独评估共享的 Git 执行器与客户端仍为极高风险。
+
+Linux 夹具修复提交前再次执行全量变更分析，本次差异 5 个文件、8 个符号，图谱识别的受影响流程为 0，风险低，未标记 partial 或 truncated。测试入口与外部脚本的编辑前影响查询为 UNKNOWN，另核对测试注册、启动和收尾调用，并运行上述真实环境验证。
 
 ## 差异和未验证项
 

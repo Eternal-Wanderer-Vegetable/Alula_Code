@@ -92,8 +92,13 @@ void main() {
         ['--edition', '2021', '$fixtures/https_git.rs', '-o', launcher]);
     expect(build.exitCode, 0, reason: build.stderr.toString());
     final folder = Directory(p.join(scratch.path, '测试 👨‍💻'))..createSync();
+    // On Unix, Dart's waitpid(-1) for a long-lived child can reap the
+    // supervisor's Git process first. Own the fixture via its pipes instead.
     endpoint = await Process.start(Platform.isWindows ? 'python' : 'python3',
-        ['-I', '-S', '-B', '$fixtures/https_server.py', folder.path]);
+        ['-I', '-S', '-B', '$fixtures/https_server.py', folder.path],
+        mode: Platform.isWindows
+            ? ProcessStartMode.normal
+            : ProcessStartMode.detachedWithStdio);
     unawaited(endpoint.stderr.drain<void>());
     replies = StreamIterator(endpoint.stdout
         .transform(utf8.decoder)
@@ -106,8 +111,13 @@ void main() {
   tearDownAll(() async {
     endpoint.stdin.writeln('stop');
     await endpoint.stdin.close();
+    expect(await receive(), {'stopped': true});
+    const timeout = Duration(seconds: 10);
+    expect(await replies.moveNext().timeout(timeout), isFalse);
     await replies.cancel();
-    expect(await endpoint.exitCode.timeout(const Duration(seconds: 10)), 0);
+    if (Platform.isWindows) {
+      expect(await endpoint.exitCode.timeout(timeout), 0);
+    }
     for (final pem in ['local.pem', 'wrong.pem']) {
       expect(File(p.join(p.dirname(root('a')), pem)).existsSync(), isFalse);
     }

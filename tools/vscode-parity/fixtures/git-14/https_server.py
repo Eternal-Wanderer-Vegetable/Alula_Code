@@ -6,6 +6,7 @@ lines on stdin can change one client, for example
 {"repo":"a","helper":"username","reject":false,"badCA":false}.
 Helper modes are valid, empty, expired and username. Each change returns
 {"ok":true} or {"ok":false}. Send stop or close stdin to shut down.
+The final {"stopped":true} confirms cleanup before stdout closes.
 
 Run clients with HOME and USERPROFILE set to home, GIT_CONFIG_NOSYSTEM=1
 and GIT_CONFIG_GLOBAL set to global. Never inherit proxies or TLS overrides.
@@ -356,6 +357,7 @@ if __name__ == "__main__":
             print("PASS", flush=True)
         elif len(sys.argv) == 2:
             fixture_main(Path(sys.argv[1]))
+            print(json.dumps({"stopped": True}), flush=True)
         else:
             raise ValueError
     except Exception:

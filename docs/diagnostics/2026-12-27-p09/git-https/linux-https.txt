@@ -1,0 +1,28 @@
+Ubuntu 26.04.1 user space on WSL2, flutter_tester engine 95122026668d749d712dbdb069255e7385e5029f
+Standalone test kernel for app/test/parity_git_14_https_test.dart
+Native library and helper from workflow 52068616976, PR 796 head 75508c80
+Python 3.14.4
+e1770ad7219644e809ddd44ba29a6b03cca8d73e873300c5e9ab7a1bdbda9542  native/libalula_core.so
+3bcf543038fb41ea38d963ef214b42f472ea51dc1ff8a2acc21335001e8f478c  native/alula-askpass
+git version 2.53.0
+00:00 +0: (setUpAll)
+00:00 +1: credential helper precedes prompts in manual and silent reads; empty is a real missing branch
+00:01 +2: expired credential is erased once, a new explicit read obtains fresh credentials
+00:02 +3: silent read, cancellation and certificate failure never fall back to another prompt
+00:03 +4: two hosts and roots keep concurrent challenges, PIDs and results separate
+00:03 +5: a local URL rewrite must not send a read to the other host
+00:03 +6: reject ambiguous targets, inline credentials and patterns before dispatch
+00:03 +7: HTTPS read displays the precise host and port, never the supplied username
+00:05 +8: (tearDownAll)
+00:05 +9: All tests passed!
+git version 2.56.1
+00:00 +0: (setUpAll)
+00:00 +1: credential helper precedes prompts in manual and silent reads; empty is a real missing branch
+00:01 +2: expired credential is erased once, a new explicit read obtains fresh credentials
+00:02 +3: silent read, cancellation and certificate failure never fall back to another prompt
+00:03 +4: two hosts and roots keep concurrent challenges, PIDs and results separate
+00:03 +5: a local URL rewrite must not send a read to the other host
+00:03 +6: reject ambiguous targets, inline credentials and patterns before dispatch
+00:03 +7: HTTPS read displays the precise host and port, never the supplied username
+00:04 +8: (tearDownAll)
+00:05 +9: All tests passed!

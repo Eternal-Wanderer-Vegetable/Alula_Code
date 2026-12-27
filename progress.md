@@ -9,6 +9,7 @@
 
 - #688 的 [PR #795](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/795) 在 eb2b2c16 的 19 项检查通过，已合入 00bc4e37 并关闭对应 issue。
 - 增加按分支读取 HTTPS 引用的内部接口，先走 Git 凭据助手，按交互策略向对应窗口询问。拒绝、取消及证书错误立即终止，禁止自动重试，凭据不随诊断导出。Git FFI 版本同步到 126。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-14-https.md)。
+- PR #796 首轮 Linux CI 失败后，在相同原生库上定位到 Dart 和 Rust 竞争回收 Git 子进程，已隔离 Unix 测试端点。Ubuntu 26.04.1 用户空间下实际运行两版 Git，均通过 7 项 HTTPS 测试。下一步另行核对正式工作台中长寿命 Dart 子进程与原生进程并存的影响。
 
 ### P09 / feat-031 · 将 Git Askpass 请求路由到对应窗口（#688）
 
