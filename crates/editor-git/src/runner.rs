@@ -1,6 +1,7 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 mod https;
+mod remote;
 mod ssh;
 mod status_limit;
 
@@ -8,6 +9,7 @@ use crate::discard::Discard;
 use crate::write_guard::gitlink::update;
 use crate::write_guard::{file_delete::Delete, file_move, gitlink, worktree_remove};
 use editor_process::{ProcessKind, ProcessMetadata, ProcessSupervisor};
+use remote::Action;
 use serde::{Deserialize, Serialize};
 use std::{
     io::{self, Read},
@@ -665,6 +667,8 @@ enum Mode {
     Local,
     ResolveHttps,
     ResolveSsh,
+    ResolveFetch,
+    InspectRemote,
 }
 
 fn execute_inner(
@@ -677,6 +681,8 @@ fn execute_inner(
 ) -> Result<Execution, Failure> {
     let local_read = matches!(mode, Mode::Local);
     let resolve = matches!(mode, Mode::ResolveHttps | Mode::ResolveSsh);
+    let resolve_fetch = matches!(mode, Mode::ResolveFetch);
+    let inspect_remote = matches!(mode, Mode::InspectRemote);
     let non_interactive = !matches!(
         mode,
         Mode::Command {
@@ -716,8 +722,16 @@ fn execute_inner(
     let inspect_move = file_move::index_query(args);
     let inspect = args.as_slice() == worktree_remove::STATUS;
     let module_path = update::path(args, expected);
-    let remote = https::Remote::parse(args);
+    let action = remote::Action::parse(args, expected);
+    let remote = match action {
+        _ if inspect_remote => None,
+        Some(Action::Fetch(_, url)) => https::Remote::for_fetch(url),
+        _ => https::Remote::parse(args),
+    };
     let write = match name.as_str() {
+        "config" | "remote" | "fetch" if action.is_some() && !local_read => {
+            !resolve_fetch && !inspect_remote && !matches!(action, Some(Action::List))
+        }
         "ls-remote" if remote.is_some() && expected.is_none() && !local_read => false,
         "submodule" if module_path.is_some() => expected.is_some(),
         "rev-list" if local_read => false,
@@ -819,7 +833,35 @@ fn execute_inner(
             .clamp(1, if write { 120_000 } else { 30_000 }),
     );
     let mut deadline = Instant::now() + timeout;
-    if let Some(target) = remote.as_ref().filter(|_| !resolve) {
+    if let Some(action) = action {
+        if !resolve_fetch && !inspect_remote {
+            action.check(&request, expected, cancelled)?;
+            let preflight = |mode| {
+                execute_inner(
+                    Invocation {
+                        executable: request.executable.clone(),
+                        root: request.root.clone(),
+                        args: args.clone(),
+                        timeout_ms: request.timeout_ms.min(5000),
+                    },
+                    expected,
+                    cancelled,
+                    None,
+                    None,
+                    mode,
+                )
+            };
+            if matches!(action, Action::Fetch(..) | Action::Remove(_)) {
+                preflight(Mode::InspectRemote)?;
+            }
+            if matches!(action, Action::Fetch(..)) {
+                preflight(Mode::ResolveFetch)?;
+            }
+            if Instant::now() >= deadline {
+                return Err(Failure::Timeout);
+            }
+        }
+    } else if let Some(target) = remote.as_ref().filter(|_| !resolve) {
         execute_inner(
             Invocation {
                 executable: request.executable.clone(),
@@ -916,7 +958,29 @@ fn execute_inner(
                 .ok_or(Failure::WriteChanged)
         })
         .transpose()?;
-    let staging = if resolve {
+    let staging = if inspect_remote {
+        command.args(remote::OPTIONS);
+        None
+    } else if let Some(Action::Fetch(n, _)) = action {
+        if resolve_fetch {
+            command.args(["ls-remote", "--get-url", "--", n]);
+        } else {
+            // Do not inherit pruning or map a ref through a second remote's
+            // namespace. This is the default mapping installed by add.
+            command
+                .args([
+                    "fetch",
+                    "--no-recurse-submodules",
+                    "--no-prune",
+                    "--no-prune-tags",
+                    "--refmap=",
+                    "--",
+                    n,
+                ])
+                .arg(format!("+refs/heads/*:refs/remotes/{n}/*"));
+        }
+        None
+    } else if resolve {
         let target = remote.as_ref().ok_or(Failure::Invalid)?;
         command.args(["ls-remote", "--get-url", "--", target.url]);
         None
@@ -1011,7 +1075,9 @@ fn execute_inner(
             command.env("GIT_LITERAL_PATHSPECS", "1");
         }
     }
-    let stamp = if let Some(plan) = &update {
+    let stamp = if let Some(action) = action {
+        Some(action.receipt(&request, cancelled)?)
+    } else if let Some(plan) = &update {
         Some(plan.receipt.clone())
     } else if let Some(entry) = &link {
         Some(entry.stamp.clone())
@@ -1092,13 +1158,17 @@ fn execute_inner(
     let mut interaction = editor
         .map(|session| crate::commit_editor::EditorProcess::prepare(&mut command, session))
         .transpose()?;
+    if let Some(action) = action {
+        action.prepare(&mut command, resolve_fetch || inspect_remote);
+    }
     if let Some(remote) = &remote {
         remote.prepare(&mut command, non_interactive);
-        if resolve {
+        if resolve || resolve_fetch {
             command.env("GIT_ALLOW_PROTOCOL", "");
         }
     }
     let mut credentials = askpass
+        .filter(|_| action.is_none() || remote.is_some())
         .filter(|_| !(non_interactive && remote.is_some()))
         .map(|(session, helper)| crate::askpass::Endpoint::open(&mut command, session, helper))
         .transpose()?;
@@ -1208,6 +1278,38 @@ fn execute_inner(
                     stdout: collect(stdout)?,
                     stderr: collect(stderr)?,
                 };
+                if inspect_remote {
+                    return action.ok_or(Failure::Invalid)?.inspect_options(result);
+                }
+                if resolve_fetch {
+                    let Some(Action::Fetch(_, url)) = action else {
+                        return Err(Failure::Invalid);
+                    };
+                    let line = result
+                        .stdout
+                        .strip_suffix(b"\n")
+                        .ok_or(Failure::WriteChanged)?;
+                    if result.exit_code != 0
+                        || line.strip_suffix(b"\r").unwrap_or(line) != url.as_bytes()
+                    {
+                        return Err(Failure::WriteChanged);
+                    }
+                    result.stdout.clear();
+                    result.stderr.clear();
+                    return Ok(result);
+                }
+                if let Some(action) = action {
+                    if remote.is_none() {
+                        return action.complete(result, &request, stamp.as_deref(), cancelled);
+                    }
+                    if result.exit_code != 0 && credentials.as_ref().is_some_and(|e| e.declined()) {
+                        return Err(Failure::Cancelled);
+                    }
+                    result.stdout.clear();
+                    if result.exit_code == 0 {
+                        result.stderr.clear();
+                    }
+                }
                 if let Some(remote) = &remote {
                     if resolve {
                         return remote.verify_url(result);

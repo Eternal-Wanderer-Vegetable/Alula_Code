@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 列出、添加和删除 Git 远端（#692）
+
+- #691 的 [PR #798](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/798) 在 2deafdda 的 19 项检查通过，已合入 9467e021 并关闭对应 issue。
+- 从命令面板和 SCM 为目标仓库添加远端、首次获取和选择移除。写入前复查目标与配置锁，地址脱敏。固定版没有独立重命名入口。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-13-remote.md)。
+
 ### P09 / feat-031 · 衔接终端中的 Git 认证和提交编辑请求（#691）
 
 - #690 的 [PR #797](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/797) 在 7ef21ec5 的 19 项检查通过，已合入 1d29ef61 并关闭对应 issue。

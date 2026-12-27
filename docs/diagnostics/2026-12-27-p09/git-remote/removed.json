@@ -1,0 +1,16 @@
+{
+  "config": "7AF7FDAF439F09DE16CB90429A56DBE6EF131321DC99CA4297FBF29708EDE04C",
+  "head": "2dcae09217c5a7e8a2ae0783cacf8f5b7bdb9319",
+  "remotes": [
+    "mirror-two"
+  ],
+  "upstream": [
+    ""
+  ],
+  "tracking": [
+    "refs/remotes/mirror-two/main 00c0655ea14fcdeb43825a9b88eeaa5ccec7ba1e"
+  ],
+  "mirrorPrune": "false",
+  "mirrorUrl": "mirror 仓库.git",
+  "lock": false
+}

@@ -1,0 +1,18 @@
+{
+  "config": "38F8C3B4F4B26DFE90C426D6A3A6F05A5D9B0A04EEA4354E24E06F5C98529DBB",
+  "head": "2dcae09217c5a7e8a2ae0783cacf8f5b7bdb9319",
+  "remotes": [
+    "mirror-two",
+    "origin"
+  ],
+  "upstream": [
+    "refs/remotes/origin/main"
+  ],
+  "tracking": [
+    "refs/remotes/mirror-two/main 00c0655ea14fcdeb43825a9b88eeaa5ccec7ba1e",
+    "refs/remotes/origin/main 00c0655ea14fcdeb43825a9b88eeaa5ccec7ba1e"
+  ],
+  "mirrorPrune": "false",
+  "mirrorUrl": "mirror 仓库.git",
+  "lock": false
+}
