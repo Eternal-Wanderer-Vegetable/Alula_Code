@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 将 Git Askpass 请求路由到对应窗口（#688）
+
+- #687 的 [PR #794](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/794) 在 4b85f075 的 19 项检查通过，已合入 286eb6bf 并关闭对应 issue。
+- 按 git.useIntegratedAskPass 及工作区信任控制提示。每个命令单独绑定窗口、仓库、进程和请求，凭据遮罩输入，取消、超时和关窗时清空并回收。Git FFI 版本同步到 125。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-14-askpass.md)。
+
 ### P09 / feat-031 · 大量变更超过阈值时提示并允许继续操作（#687）
 
 - #686 的 [PR #793](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/793) 在 6d93005e 的 19 项检查通过，已合入 1a8efcd3 并关闭对应 issue。

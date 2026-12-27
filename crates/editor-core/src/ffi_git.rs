@@ -20,6 +20,14 @@ enum Request {
         ticket: u64,
         text: Option<String>,
     },
+    ReadAskpass {
+        ticket: u64,
+    },
+    FinishAskpass {
+        ticket: u64,
+        id: u64,
+        answer: Option<String>,
+    },
     Execute {
         #[serde(default)]
         editor: bool,
@@ -28,6 +36,8 @@ enum Request {
         log_stdout: bool,
         #[serde(default, rename = "retryStamp")]
         retry_stamp: Option<String>,
+        #[serde(default, rename = "askpassPath")]
+        askpass_path: Option<std::path::PathBuf>,
         #[serde(flatten)]
         invocation: editor_git::Invocation,
     },
@@ -50,6 +60,7 @@ struct Ticket {
     command: bool,
     running: bool,
     editor: Arc<editor_git::CommitEditor>,
+    askpass: Arc<editor_git::Askpass>,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -91,6 +102,20 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
             });
             Ok(json!({"ok":true,"accepted":accepted}))
         }
+        Request::ReadAskpass { ticket } => {
+            let prompt = active
+                .get(&ticket)
+                .filter(|t| t.running && !t.cancelled.load(Ordering::Acquire))
+                .and_then(|t| t.askpass.take_prompt());
+            drop(active);
+            Ok(json!({"ok":true,"prompt":prompt}))
+        }
+        Request::FinishAskpass { ticket, id, answer } => {
+            let accepted = active.get(&ticket).is_some_and(|t| {
+                t.running && !t.cancelled.load(Ordering::Acquire) && t.askpass.finish(id, answer)
+            });
+            Ok(json!({"ok":true,"accepted":accepted}))
+        }
         Request::Cancel { ticket } => {
             if let Some(probe) = active.get(&ticket) {
                 probe.cancelled.store(true, Ordering::Release);
@@ -114,6 +139,7 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
             }
             probe.running = true;
             let editor = probe.editor.clone();
+            let askpass = probe.askpass.clone();
             let cancelled = probe.cancelled.clone();
             drop(active);
             let result = std::panic::catch_unwind(|| match request {
@@ -127,20 +153,22 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                     invocation,
                     log_stdout,
                     retry_stamp,
+                    askpass_path,
                     ..
                 } => {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
-                    match editor_git::execute_with_editor(
+                    match editor_git::execute_interactive(
                         invocation,
                         retry_stamp.as_deref(),
                         &cancelled,
                         interactive.then_some(&editor),
+                        askpass_path.as_deref().map(|path| (askpass.as_ref(), path)),
                     ) {
                         Ok(output) => json!({
                             "status":"done", "pid":output.pid, "exitCode":output.exit_code,
                             "retryStamp":output.retry_stamp,
                             "diagnostic":editor_git::diagnose(&output.stderr, output.exit_code),
-                            "stdoutPreview":if log_stdout {
+                            "stdoutPreview":if log_stdout && !askpass.used() {
                                 editor_git::stdout_preview(&output.command, &output.stdout)
                             } else { None },
                             "stdout":STANDARD.encode(&output.stdout)
@@ -192,7 +220,16 @@ mod tests {
             .collect();
         assert_eq!(reserve()["status"], "busy");
         for ticket in tickets {
+            let call = |value| dispatch(serde_json::from_value(value).unwrap()).unwrap();
+            let read = || call(json!({"action":"readAskpass","ticket":ticket}));
+            assert_eq!(read(), json!({"ok":true,"prompt":null}));
             dispatch(Request::Cancel { ticket }).unwrap();
+            assert_eq!(read(), json!({"ok":true,"prompt":null}));
+            for answer in [None, Some("\u{feff}已过期😀\r\n")] {
+                let reply =
+                    call(json!({"action":"finishAskpass","ticket":ticket,"id":1,"answer":answer}));
+                assert_eq!(reply, json!({"ok":true,"accepted":false}));
+            }
             assert!(dispatch(Request::ReadEditor { ticket }).unwrap()["text"].is_null());
             assert_eq!(
                 dispatch(Request::FinishEditor {
@@ -203,7 +240,8 @@ mod tests {
                 false
             );
             let request=serde_json::from_value(json!({"action":"execute","ticket":ticket,
-                "root":"仓库😀","executable":"missing","args":["commit","-m","\u{feff}e\u{301}👨‍💻\r\n"],"timeoutMs":10})).unwrap();
+                "root":"仓库😀","executable":"missing","args":["commit","-m","\u{feff}e\u{301}👨‍💻\r\n"],
+                "askpassPath":"/临时 目录😀/alula-askpass","timeoutMs":10})).unwrap();
             assert_eq!(dispatch(request).unwrap()["status"], "cancelled");
         }
         let ticket = reserve()["ticket"].as_u64().unwrap();

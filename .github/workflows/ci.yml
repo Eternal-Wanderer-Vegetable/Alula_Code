@@ -156,7 +156,7 @@ jobs:
       - name: Archive native test dependencies
         run: >-
           tar --zstd -cf "$RUNNER_TEMP/flutter-test-native.tar.zst"
-          app/native/libalula_core.so app/native/tsserver app/native/tsserver-test-sdk
+          app/native/libalula_core.so app/native/alula-askpass app/native/tsserver app/native/tsserver-test-sdk
           scripts/html-language-server/node_modules target/debug/async_completion_fake_lsp
           target/test-tools/rg target/test-tools/shard-*
       - uses: actions/upload-artifact@v7

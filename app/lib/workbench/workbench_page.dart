@@ -137,6 +137,7 @@ import '../git/git_stash_view.dart';
 import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_status_limit.dart';
+import '../git/git_askpass.dart';
 import '../git/git_actions.dart';
 import '../git/git_commit_editor.dart';
 import '../git/git_commit_hooks.dart';
@@ -1431,6 +1432,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ..addListener(_markerDiffFocusChanged);
   final _gitOutputFocus = FocusNode(debugLabel: 'git output');
   GitDiscovery? _gitDiscovery;
+  final _gitAskpassPanel = GitAskpassController();
+  late final _gitAskpass = GitAskpass(
+    enabled: _allowGitAskpass,
+    prompt: _gitAskpassPanel.prompt,
+  );
   AlulaGitRunner? _gitCommands;
   AlulaGitRunner? _gitRefreshCommands;
   GitInstallation? _gitInstallation;
@@ -5611,7 +5617,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   KeyEventResult _observeKeybindingEvent(KeyEvent event) {
-    if (_disposing ||
+    if (_gitAskpassPanel.hasFocus || _disposing ||
         _closingWorkbenchWindow ||
         _mainWindowFocused == false ||
         (event is! KeyDownEvent && event is! KeyRepeatEvent)) {
@@ -5649,6 +5655,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   KeyEventResult _observeUnhandledKeybindingEvent(KeyEvent event) {
+    if (_gitAskpassPanel.hasFocus) return KeyEventResult.ignored;
     if (event is KeyDownEvent || event is KeyRepeatEvent) {
       _keybindingLog.unhandled();
     }
@@ -37022,7 +37029,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       root: directory,
       resolveInstallation: () => _resolveGit(directory),
       output: _gitOutput,
-      commands: _gitCommands ??= AlulaGitRunner(_core!),
+      commands: _gitCommands ??= _newGitRunner(),
     );
   }
 
@@ -47015,6 +47022,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             .getValue('git.enabled') != false;
   }
 
+  bool _allowGitAskpass(String root) =>
+      mounted && !_disposing && !_closingWorkbenchWindow &&
+      !_gitSelection.closed.contains(root) && _gitEnabled(root) &&
+      _currentExplorerSettings.workspaceTrusted &&
+      _currentExplorerSettings.configuration.forResource()
+          .getValue('git.useIntegratedAskPass') != false;
+
+  AlulaGitRunner _newGitRunner() => AlulaGitRunner(_core!, askpass: _gitAskpass);
+
   bool _configureGit() {
     final settings = _currentExplorerSettings;
     _gitOutput.configure(
@@ -47068,6 +47084,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _retireGitCommands() {
+    _gitAskpass.cancelWhere((_) => true);
     for (final session in _gitEditors.values.toSet()) {
       _abortGitEditor(session);
     }
@@ -47276,6 +47293,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _updateGitSettings({WorkspaceConfiguration? previous}) {
     if (_core == null || _gitDiscovery == null) return;
     if (!_configureGit()) {
+      _gitAskpass.cancelWhere((root) => !_allowGitAskpass(root));
       if (previous != null && _gitInstallation?.path != null) {
         final changed = <String>[];
         for (final root in _gitSelection.open) {
@@ -47576,6 +47594,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (closing.contains(session.root)) _abortGitEditor(session);
     }
     selection.close(closing);
+    _gitAskpass.cancelWhere(closing.contains);
     if (others) {
       // Closing its superproject must not drop the explicitly retained module.
       for (final path in selection.open) {
@@ -47791,7 +47810,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         // Use the installation that reported the refusal. Do not re-resolve
         // git.path or execute a suggested command from the error text.
         final git = GitCli(root: target, output: _gitOutput,
-            commands: _gitCommands ??= AlulaGitRunner(_core!),
+            commands: _gitCommands ??= _newGitRunner(),
             resolveInstallation: () async => tool!);
         await git.addSafeDirectory();
       } else if (choice == TrustChoice.allow) {
@@ -47849,7 +47868,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   Future<GitStatusData> _readGitStatus(
       String root, void Function(void Function()) bindCancel) async {
-    final commands = AlulaGitRunner(_core!);
+    final commands = _newGitRunner();
     bindCancel(commands.close);
     final installation = _gitInstallation!;
     final reader = GitCli(root: root, commands: commands, output: _gitOutput,
@@ -47937,7 +47956,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _gitStatuses.pause(_gitPendingRoot);
     if (reportFailure) _gitDiscovery?.invalidate();
     _gitRefreshCommands?.close();
-    final commands = _gitRefreshCommands = AlulaGitRunner(_core!);
+    final commands = _gitRefreshCommands = _newGitRunner();
     _gitPendingRoot = null;
     final generation = ++_gitRefreshGeneration;
     bool current() => mounted &&
@@ -50445,7 +50464,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       setState(() {});
     }
     _gitPreviewReader?.close();
-    final reader = _gitPreviewReader = AlulaGitRunner(_core!);
+    final reader = _gitPreviewReader = _newGitRunner();
     final cli = GitCli(root: git.root, commands: reader, output: _gitOutput,
         resolveInstallation: () => _resolveGit(git.root));
     try {
@@ -51540,6 +51559,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _markerDiff = null;
     _gitOutputFocus.dispose();
     _retireGitCommands();
+    _gitAskpassPanel.dispose();
     _gitDiscovery?.invalidate();
     _wordHighlights.close();
     _npmTree.dispose();
@@ -52096,7 +52116,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       body: Focus(
         canRequestFocus: false,
         onKeyEvent: (_, event) {
-          if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+          if (_gitAskpassPanel.hasFocus ||
+              event is! KeyDownEvent && event is! KeyRepeatEvent) {
             return KeyEventResult.ignored;
           }
           final result = _deferPlatformTextKey(event);
@@ -52128,6 +52149,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           focusNode: _workbenchKeyboardFocus,
           autofocus: true, // 无处可聚焦时也保证全局键位可达（W3-1）
           onKeyEvent: (_, event) {
+            if (_gitAskpassPanel.hasFocus) return KeyEventResult.ignored;
             if (_layoutCustomizationVisible &&
                 event is KeyDownEvent &&
                 event.logicalKey == LogicalKeyboardKey.escape) {
@@ -52422,6 +52444,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ),
                   ),
                 ),
+              GitAskpassPanel(controller: _gitAskpassPanel),
             ],
           ),
         ),

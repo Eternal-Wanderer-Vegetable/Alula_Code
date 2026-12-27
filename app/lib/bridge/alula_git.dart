@@ -58,13 +58,16 @@ typedef GitExecution = ({
 /// Owned by one workbench or refresh. Closing an owner also prevents a
 /// request delayed by installation discovery from starting in a new root.
 class AlulaGitRunner {
-  AlulaGitRunner(AlulaCore core) : _ffi = core._ffi;
+  AlulaGitRunner(AlulaCore core, {this.askpass}) : _ffi = core._ffi;
+
+  final GitAskpass? askpass;
 
   final AlulaFfi _ffi;
   final _active = <int>{};
   bool _closed = false;
 
   void _retire(int ticket) {
+    askpass?._retire(ticket);
     final raw =
         _ffi.gitProbe(jsonEncode({'action': 'cancel', 'ticket': ticket}));
     _check(raw);
@@ -150,9 +153,13 @@ class AlulaGitRunner {
     _active.add(ticket);
     Timer? offer;
     try {
-      onStarted?.call(() {
+      void cancel() {
         if (_active.remove(ticket)) _retire(ticket);
-      });
+      }
+
+      onStarted?.call(cancel);
+      if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
+      final askpassPath = askpass?._start(_ffi, ticket, root, cancel);
       if (edit != null) {
         offer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
           if (!_active.contains(ticket)) {
@@ -165,8 +172,17 @@ class AlulaGitRunner {
           }));
         });
       }
-      final result = await _executeGit(ticket, executable, root, args,
-          binaryOutput, logStdout, timeout, retryStamp, edit != null);
+      final result = await _executeGit(
+          ticket,
+          executable,
+          root,
+          args,
+          binaryOutput,
+          logStdout,
+          timeout,
+          retryStamp,
+          edit != null,
+          askpassPath);
       if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
       return result;
     } finally {
@@ -203,13 +219,15 @@ Future<GitExecution> _executeGit(
         bool logStdout,
         Duration timeout,
         String? retryStamp,
-        bool editor) =>
+        bool editor,
+        String? askpassPath) =>
     Isolate.run(() {
       final ffi = AlulaFfi(loadAlulaCore());
       AlulaCore.validateAbiVersion(ffi.abiVersion());
       final raw = ffi.gitProbe(jsonEncode({
         'action': 'execute',
         if (editor) 'editor': true,
+        if (askpassPath != null) 'askpassPath': askpassPath,
         'logStdout': logStdout,
         if (retryStamp != null) 'retryStamp': retryStamp,
         'ticket': ticket,

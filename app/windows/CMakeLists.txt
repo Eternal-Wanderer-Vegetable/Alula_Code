@@ -94,6 +94,9 @@ if(NOT EXISTS "${ALULA_CORE_LIBRARY}")
   message(FATAL_ERROR
     "Missing ${ALULA_CORE_LIBRARY}; run scripts/build_core.ps1 from the repository root first.")
 endif()
+install(PROGRAMS "${CMAKE_CURRENT_SOURCE_DIR}/../native/alula-askpass.exe"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
 install(FILES "${ALULA_CORE_LIBRARY}"
   DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
