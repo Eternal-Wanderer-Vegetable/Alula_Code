@@ -1,0 +1,25 @@
+{
+  "memory": {
+    "root": "E:\\alula-p09-tmp\\native700a-sync\\repo",
+    "choice": "sync"
+  },
+  "settings": {
+    "git.followTagsWhenSync": true,
+    "git.rememberPostCommitCommand": true,
+    "git.ignoreRebaseWarning": true,
+    "git.useEditorAsCommitInput": false,
+    "git.commandsToLog": [
+      "config",
+      "remote",
+      "fetch",
+      "push"
+    ],
+    "files.autoSave": "off",
+    "scm.alwaysShowRepositories": true,
+    "git.supportCancellation": true,
+    "workbench.editor.useModal": "off",
+    "security.workspace.trust.enabled": false,
+    "git.autorefresh": false,
+    "git.confirmSync": false
+  }
+}

@@ -119,7 +119,8 @@ extension _GitPushWorkbench on _WorkbenchPageState {
       bool Function() current,
       bool Function() reserve,
       String? pushRemote,
-      String? ref) async {
+      String? ref,
+      {_GitRemoteSource? source}) async {
     final policy = command.endsWith('Force') ? _gitForcePolicy : null;
     if (policy != null && !policy.allowed) {
       throw GitError('请先在设置中启用 git.allowForcePush。');
@@ -192,10 +193,20 @@ extension _GitPushWorkbench on _WorkbenchPageState {
           rethrow;
         }
         final state = await git.readStatus(hideUntracked: true);
-        if (current()) _offerGitPublish(git.root, label, state, error.message);
+        _checkPostTarget(source, state.branch, state.head);
+        if (current()) {
+          _offerGitPublish(
+              git.root,
+              label,
+              state,
+              source?.committed == true
+                  ? '本地提交已完成。${error.message}'
+                  : error.message);
+        }
         return null;
       }
     }
+    _checkPostTarget(source, plan.localBranch, plan.head);
     if (policy != null &&
         !await _confirmGitForcePush(git, label, plan, policy, current)) {
       return null;

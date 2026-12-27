@@ -11,6 +11,10 @@ class GitRemoteCommands extends StatelessWidget {
       this.pullPush = false,
       this.allowForcePush = false});
   final bool pullPush, allowForcePush;
+  static const syncEntries = [
+    ('git.sync', '同步'),
+    ('git.syncRebase', '同步（变基）'),
+  ];
   static const pullEntries = [
     ('git.pull', '拉取'),
     ('git.pullRebase', '拉取（变基）'),
@@ -44,6 +48,7 @@ class GitRemoteCommands extends StatelessWidget {
         children: [
           for (final (command, title) in pullPush
               ? [
+                  ...syncEntries,
                   ...pullEntries,
                   for (var i = 0; i < pushEntries.length; i++) ...[
                     pushEntries[i],
@@ -57,13 +62,15 @@ class GitRemoteCommands extends StatelessWidget {
               onPressed: () => Navigator.pop(context, command),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(
-                    command.startsWith('git.push')
-                        ? Icons.cloud_upload_outlined
-                        : pullPush
-                            ? Icons.cloud_download_outlined
-                            : command == 'git.addRemote'
-                                ? Icons.add
-                                : Icons.remove,
+                    command.startsWith('git.sync')
+                        ? Icons.sync
+                        : command.startsWith('git.push')
+                            ? Icons.cloud_upload_outlined
+                            : pullPush
+                                ? Icons.cloud_download_outlined
+                                : command == 'git.addRemote'
+                                    ? Icons.add
+                                    : Icons.remove,
                     size: 18),
                 const SizedBox(width: 12),
                 Text(title),

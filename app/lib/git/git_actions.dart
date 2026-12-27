@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'git_output.dart';
+import 'git_post_commit.dart';
 import 'git_smart_commit.dart';
 import 'git_commit_hooks.dart';
 import 'git_status_store.dart';
@@ -11,7 +12,7 @@ enum GitAction { commit, publish, sync }
 /// Both surfaces derive from the same immutable status and only this root's
 /// live operations. Displaying a command never grants the ability to run it.
 class GitActions {
-  GitActions(this.status, this.setting, GitOutput output)
+  GitActions(this.status, this.setting, GitOutput output, {this.remembered})
       : operations = {
           for (final op in output.running)
             if (output.rootFor(op.repository) == status.root &&
@@ -19,6 +20,7 @@ class GitActions {
         };
 
   final GitStatusSnapshot status;
+  final GitPostCommit? remembered;
   final Object? Function(String) setting;
   final Set<String> operations;
   bool get detached => status.branch == 'HEAD';
@@ -76,13 +78,16 @@ class GitActions {
 
   bool get menu => primary == GitAction.commit &&
       status.tracking.operation == null && !detached;
-  String? get postCommit => !menu
-      ? null
-      : switch (setting('git.postCommitCommand')) {
-          'push' => '提交并推送',
-          'sync' => '提交并同步',
-          _ => null,
-        };
+  GitPostCommit get postCommitChoice => detached || status.tracking.operation != null
+      ? GitPostCommit.none
+      : remembered ?? GitPostCommit.fromSetting(setting('git.postCommitCommand'));
+  String? get postCommit =>
+      menu && postCommitChoice != GitPostCommit.none ? postCommitChoice.label : null;
+
+  bool get canSync =>
+      !busy && !detached && status.head != null &&
+      status.tracking.upstream != null && !status.conflicts &&
+      status.tracking.operation == null && !status.tracking.rebasePending;
 
   bool get canPublish =>
       !busy && !detached && status.head != null &&
@@ -161,8 +166,8 @@ class GitActions {
       if (status.head == null) return '请先提交更改再发布分支';
       return canPublish ? '发布分支“${status.branch}”' : '请先完成当前 Git 操作再发布';
     }
-    if (primary == GitAction.sync) return '$syncHint（暂不可用）';
-    if (postCommit != null) return '$postCommit（暂不可用）';
+    if (primary == GitAction.sync) return canSync ? syncHint : '$syncHint（暂不可用）';
+    if (postCommit != null) return canCommit ? postCommit! : '$postCommit（暂不可用）';
     if (continuing) {
       final label = status.tracking.rebasing ? '继续变基' : '继续合并';
       if (status.conflicts) return '$label前请解决冲突';
@@ -202,7 +207,8 @@ enum GitAmend {
 class GitActionButton extends StatelessWidget {
   const GitActionButton(
       {super.key, required this.actions, required this.commit, required this.commitStaged, required this.commitAll,
-      required this.noVerify, required this.amend, required this.undoCommit, this.publish});
+      required this.noVerify, required this.amend, required this.undoCommit,
+      this.publish, this.sync, this.commitWith});
 
   final GitActions actions;
   final void Function({bool signOff}) commit;
@@ -212,6 +218,8 @@ class GitActionButton extends StatelessWidget {
   final ValueChanged<GitAmend> amend;
   final VoidCallback undoCommit;
   final VoidCallback? publish;
+  final VoidCallback? sync;
+  final ValueChanged<GitPostCommit>? commitWith;
 
   @override
   Widget build(BuildContext context) {
@@ -223,20 +231,35 @@ class GitActionButton extends StatelessWidget {
       _ => true,
     };
     final canAmend = actions.canAmend;
+    void choose(GitPostCommit choice) {
+      if (commitWith != null) {
+        commitWith!(choice);
+      } else if (choice == GitPostCommit.none) {
+        commit();
+      }
+    }
     return Row(children: [
       Expanded(
           child: Tooltip(
               message: actions.hint,
               child: FilledButton.icon(
                 key: ValueKey('${action.name}-button'),
-                onPressed: action == GitAction.publish && actions.canPublish
-                    ? publish
-                    : enabled && actions.postCommit == null ? commit : null,
+                onPressed: switch (action) {
+                  GitAction.publish => actions.canPublish ? publish : null,
+                  GitAction.sync => actions.canSync ? sync : null,
+                  GitAction.commit => enabled && (actions.postCommit == null || commitWith != null)
+                      ? () => choose(actions.postCommitChoice)
+                      : null,
+                },
                 icon: Icon(
                     actions.busy
                         ? Icons.hourglass_top
                         : switch (action) {
-                            GitAction.commit => Icons.check,
+                            GitAction.commit => switch (actions.postCommitChoice) {
+                              GitPostCommit.none => Icons.check,
+                              GitPostCommit.push => Icons.arrow_upward,
+                              GitPostCommit.sync => Icons.sync,
+                            },
                             GitAction.publish => Icons.cloud_upload_outlined,
                             GitAction.sync => Icons.sync,
                           },
@@ -247,7 +270,7 @@ class GitActionButton extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     textStyle: const TextStyle(fontSize: 12)),
               ))),
-      if (actions.menu || actions.status.head != null &&
+      if (actions.menu || !actions.detached && actions.status.head != null &&
           actions.status.tracking.operation == null && showHistory)
         PopupMenuButton<String>(
           key: const ValueKey('git-commit-menu'),
@@ -256,7 +279,9 @@ class GitActionButton extends StatelessWidget {
           icon: const Icon(Icons.arrow_drop_down),
           onSelected: (value) {
             if (value == 'git.undoCommit') undoCommit();
-            if (value == 'commit') commit();
+            if (value == 'commit') choose(GitPostCommit.none);
+            if (value == 'git.push') choose(GitPostCommit.push);
+            if (value == 'git.sync') choose(GitPostCommit.sync);
             if (value == 'commitStaged') commitStaged();
             if (value == 'commitAll') commitAll();
             if (value == 'commitSigned') commit(signOff: true);
@@ -280,8 +305,11 @@ class GitActionButton extends StatelessWidget {
               if (!variant.noVerify || actions.setting('git.allowNoVerifyCommit') == true)
                 PopupMenuItem(value: variant.id, enabled: canAmend, child: Text(variant.title)),
             const PopupMenuDivider(),
-            const PopupMenuItem(enabled: false, child: Text('提交并推送')),
-            const PopupMenuItem(enabled: false, child: Text('提交并同步')),
+            for (final choice in [GitPostCommit.push, GitPostCommit.sync])
+              PopupMenuItem(value: choice.command,
+                  key: ValueKey('git-commit-${choice.name}'),
+                  enabled: enabled && actions.menu && commitWith != null,
+                  child: Text(choice.label)),
             const PopupMenuDivider(),
             PopupMenuItem(value: 'commitSigned', enabled: enabled,
                 child: const Text('提交并添加尾注')),
@@ -309,12 +337,14 @@ class GitStatusItems extends StatelessWidget {
       required this.actions,
       this.checkout,
       this.onPublish,
+      this.onSync,
       this.publishers = const [],
       required this.branchFocus,
       required this.syncFocus});
   final GitActions actions;
   final VoidCallback? checkout;
   final VoidCallback? onPublish;
+  final VoidCallback? onSync;
   final List<String> publishers;
   final FocusNode branchFocus;
   final FocusNode syncFocus;
@@ -335,7 +365,7 @@ class GitStatusItems extends StatelessWidget {
     }
     final branch = a.branchLabel;
     final publish = t.upstream == null;
-    final action = a.canPublish ? onPublish : null;
+    final action = a.canPublish ? onPublish : a.canSync ? onSync : null;
     final counts = named && t.upstream != null && a.diverged
         ? '${t.behind}↓ ${t.ahead}↑'
         : '';

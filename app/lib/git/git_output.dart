@@ -22,7 +22,7 @@ class GitReport {
   final String? stdout;
 
   String get text => [
-        '#$sequence [$repository] > git $command [$elapsedMs ms] $state'
+        '#$sequence [$repository] > ${command == 'sync' ? '同步更改' : 'git $command'} [$elapsedMs ms] $state'
             '${exitCode == null ? '' : ' (exit $exitCode)'}',
         if (stdout != null) 'stdout  $stdout',
         if (message != null) message!,

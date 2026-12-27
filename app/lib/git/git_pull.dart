@@ -14,12 +14,13 @@ enum GitPullOutcome {
 
 class GitPullPlan {
   const GitPullPlan._(this._catalog, this.head, this.localBranch, this.remote,
-      this.branch, this._fromUpstream);
+      this.branch, this._fromUpstream, this.ahead, this.behind);
 
   final GitRemoteCatalog _catalog;
   final String head, localBranch, branch;
   final GitRemote remote;
   final bool _fromUpstream;
+  final int ahead, behind;
   String get _stamp => _pullStamp(_catalog, head, localBranch);
   String get _url => _catalog._targets[remote]!;
 }
@@ -96,7 +97,11 @@ extension GitPull on GitCli {
     if (remote == null) {
       final upstream = _pullUpstream(catalog, state.tracking.upstream);
       if (upstream == null) {
-        throw GitError('当前分支没有可用的上游分支，请指定拉取的远端和分支。');
+        throw GitError('当前分支没有可用的上游分支，请指定拉取的远端和分支。',
+            diagnostic:
+                state.tracking.upstream == null && state.branch != 'HEAD'
+                    ? 'noPushUpstream'
+                    : null);
       }
       remote = upstream.remote;
       branch = upstream.branch;
@@ -106,8 +111,8 @@ extension GitPull on GitCli {
     if (!catalog.supportsPull(remote)) {
       throw GitError('请检查远端地址是否唯一、受支持且不含凭据。');
     }
-    return GitPullPlan._(
-        catalog, state.head!, state.branch, remote, branch, fromUpstream);
+    return GitPullPlan._(catalog, state.head!, state.branch, remote, branch,
+        fromUpstream, state.tracking.ahead, state.tracking.behind);
   }
 
   Future<void> _checkPull(GitPullPlan plan) async {
@@ -142,7 +147,8 @@ extension GitPull on GitCli {
       bool pruneOnFetch = false,
       bool replaceTagsWhenPull = false,
       Future<bool> Function(List<String> tags)? confirmReplaceTags,
-      Future<bool> Function()? confirmRebased}) async {
+      Future<bool> Function()? confirmRebased,
+      void Function(GitStatusData)? onSuccess}) async {
     if (!current()) return GitPullOutcome.cancelled;
     try {
       await _checkPull(plan);
@@ -176,7 +182,7 @@ extension GitPull on GitCli {
         'refs/heads/${plan.branch}',
       ];
       try {
-        return await _runPull(plan, args, current);
+        return await _runPull(plan, args, current, onSuccess);
       } on _PullTagConflict catch (error) {
         if (!current() ||
             !replaceTagsWhenPull &&
@@ -198,7 +204,7 @@ extension GitPull on GitCli {
         // Exactly one retry. Another conflict must never force a new tag.
         if (!current()) return GitPullOutcome.cancelled;
         await _checkPull(plan);
-        return await _runPull(plan, args, current);
+        return await _runPull(plan, args, current, onSuccess);
       }
     } on GitRunFailure catch (error) {
       if (error.status == 'cancelled') return GitPullOutcome.cancelled;
@@ -208,8 +214,8 @@ extension GitPull on GitCli {
     }
   }
 
-  Future<GitPullOutcome> _runPull(
-      GitPullPlan plan, List<String> args, bool Function() current) async {
+  Future<GitPullOutcome> _runPull(GitPullPlan plan, List<String> args,
+      bool Function() current, void Function(GitStatusData)? onSuccess) async {
     GitError? failure;
     try {
       await _git(args, retryStamp: plan._stamp, current: current);
@@ -235,6 +241,7 @@ extension GitPull on GitCli {
         after.tracking.operation != null) {
       throw GitError('拉取期间分支或操作状态已变化，请检查当前仓库。');
     }
+    onSuccess?.call(after);
     return GitPullOutcome.success;
   }
 

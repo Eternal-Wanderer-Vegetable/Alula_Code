@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 同步分支并按设置执行提交后动作（#700）
+
+- #699 的 [PR #806](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/806) 在 392e9e37 的 19 项检查通过，已合入 6df009f4 并关闭对应 issue。
+- 按上游先拉取后推送，支持同步确认、变基及附注标签。提交后动作按仓库记忆，提交成功后只执行一次。取消或冲突会停止推送，远端拒绝时保留本地提交和恢复提示。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-13-sync.md)。
+
 ### P09 / feat-031 · 明确确认并删除远端分支或标签（#699）
 
 - #698 的 [PR #805](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/805) 在 4832a989 的 19 项检查通过，已合入 8f23fbf0 并关闭对应 issue。

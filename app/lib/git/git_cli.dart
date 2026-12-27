@@ -44,6 +44,7 @@ part 'git_remote_delete.dart';
 part 'git_fetch.dart';
 part 'git_pull.dart';
 part 'git_push.dart';
+part 'git_sync.dart';
 part 'git_ssh.dart';
 part 'git_status_parser.dart';
 part 'git_merge_branch.dart';

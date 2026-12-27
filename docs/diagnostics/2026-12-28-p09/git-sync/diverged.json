@@ -1,0 +1,34 @@
+{
+  "branch": "refs/heads/main",
+  "head": "f169b3da94f8c70b0473ee97831f189a87404d87",
+  "origin": [
+    "refs/heads/deploy 397fcbb06ab0293e18c933b687a121a61c0b02ed",
+    "refs/heads/main ab79b1bb27d1a9aee88b98a1d3d69b80d638155e",
+    "refs/tags/v1 25dba001900bf140c267275ebc4013ffab9d21fc"
+  ],
+  "parents": "41934b7164794ff1600bcbbf7ca805c397c53da9",
+  "local": [
+    "refs/heads/main f169b3da94f8c70b0473ee97831f189a87404d87",
+    "refs/remotes/origin/HEAD ab79b1bb27d1a9aee88b98a1d3d69b80d638155e",
+    "refs/remotes/origin/deploy 397fcbb06ab0293e18c933b687a121a61c0b02ed",
+    "refs/remotes/origin/main ab79b1bb27d1a9aee88b98a1d3d69b80d638155e",
+    "refs/tags/light b3f36df721c3b9479c04b94e0356eabf99db7de1",
+    "refs/tags/v1 25dba001900bf140c267275ebc4013ffab9d21fc"
+  ],
+  "index": [
+    "100644 ea35a87ca89191b486513d92bf87cb03df59be2c 0\tlocal.txt",
+    "100644 3ac3a8e5c7e2c834180c13f835eadcaf4e73d664 0\tsample.txt"
+  ],
+  "worktree": "3ac3a8e5c7e2c834180c13f835eadcaf4e73d664",
+  "counts": "1\t1",
+  "commits": [
+    "f169b3d replay local work",
+    "41934b7 incoming only",
+    "b3f36df one outgoing",
+    "ab79b1b remote baseline"
+  ],
+  "status": [
+    "## main...origin/deploy [ahead 1, behind 1]"
+  ],
+  "ahead": "1"
+}

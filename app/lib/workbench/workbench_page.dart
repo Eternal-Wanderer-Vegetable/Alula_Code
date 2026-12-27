@@ -144,6 +144,7 @@ import '../git/git_status_limit.dart';
 import '../git/git_askpass.dart';
 import '../git/git_terminal.dart';
 import '../git/git_actions.dart';
+import '../git/git_post_commit.dart';
 import '../git/git_commit_editor.dart';
 import '../git/git_commit_hooks.dart';
 import '../git/git_empty_commit.dart';
@@ -345,6 +346,7 @@ part 'workbench_git_merge_editor.dart';
 part 'workbench_git_autofetch.dart';
 part 'workbench_git_pull.dart';
 part 'workbench_git_push.dart';
+part 'workbench_git_sync.dart';
 part 'workbench_git_delref.dart';
 part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
@@ -3094,6 +3096,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     for (final (command, title) in [
       ...GitRemoteCommands.entries,
       ...GitRemoteCommands.fetchEntries,
+      ...GitRemoteCommands.syncEntries,
       ...GitRemoteCommands.pullEntries,
       ...GitRemoteCommands.pushEntries,
       ...GitRemoteCommands.forceEntries,
@@ -47374,6 +47377,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     // A change to this window setting alone does not trigger a status read.
     _commands.context.setValue('gitAllowForcePush', _allowGitForcePush);
     if (!_configureGit()) {
+      _configurePostCommit(_gitSelection.open);
       _syncGitAutoFetch();
       _gitTerminals.cancelWhere((root) => _terminalGitSettings(root) == null);
       _gitAskpass.cancelWhere((root) => !_allowGitAskpass(root));
@@ -47830,6 +47834,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   void _setGitCandidates(GitRepositories repositories) {
     _gitRepositories = repositories;
+    _configurePostCommit(repositories.roots.isEmpty ? const [] : _gitSelection.open);
     _gitTerminals.cancelWhere((root) => _terminalGitSettings(root) == null);
     _gitFileSelections.removeWhere((root, _) =>
         repositories.roots.isEmpty || !_gitSelection.visible.contains(root));
@@ -48163,7 +48168,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _notifyGitOperationFailure(GitCli git, String operation, Object error,
-      {_GitWrite? retry, String? path, bool signOff = false}) {
+      {_GitWrite? retry, String? path, bool signOff = false, GitPostCommit? postCommit}) {
     if (error is GitRunFailure && error.status == 'cancelled') return;
     final repository = _gitOutput.label(git.root);
     final message = '[$repository] $operation 失败 · ${_gitFailureText(error)}';
@@ -48191,7 +48196,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             run: () async {
               if (consumed || !identical(git, _git)) return;
               consumed = true;
-              await _writeGit(retry, path: path, retryStamp: stamp, signOff: signOff);
+              await _writeGit(retry, path: path, retryStamp: stamp, signOff: signOff,
+                  postCommit: postCommit);
             },
           ),
       ],
@@ -48708,7 +48714,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  final _gitPostCommitMemory = GitPostCommitMemory();
+
+  void _configurePostCommit(Iterable<String> roots) {
+    final config = _currentExplorerSettings.configuration;
+    _gitPostCommitMemory.configure(_userSettingsPath, roots, (root) =>
+        config.forResource(localFileUri(root)).getValue('git.rememberPostCommitCommand') == true);
+  }
+
   Future<void> _gitCommit({bool stagedOnly = false, bool all = false,
+      GitPostCommit? postCommit,
       bool signOff = false, bool noVerify = false, bool empty = false, GitAmend? amend}) async {
     if ((noVerify || amend?.noVerify == true) && !_allowNoVerify) return;
     final actions = _currentGitActions();
@@ -48732,6 +48747,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !canStageForCommit(actions.status, gitCommitPolicy(actions.setting));
     if (!empty && !noChanges && !all && !actions.canAcceptInput) return;
     await _writeGit(_GitWrite.commit, commitAll: all, signOff: signOff, noVerify: noVerify,
+        postCommit: postCommit,
         empty: empty ? GitEmptyCommit.explicit : noChanges ? GitEmptyCommit.noChanges : null);
   }
 
@@ -48922,9 +48938,30 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return current();
   }
 
+  // Bind the follow-up to this commit, not any later HEAD observed after
+  // refresh. A failed read must not turn a completed commit into a retry.
+  Future<String?> _gitCommitCompleted(GitCli git, GitStatusSnapshot before,
+      {required bool amend}) async {
+    GitCommitDetails? details;
+    try {
+      details = GitCommitDetails(git);
+      final head = await git.historyHead();
+      if (head == null || await git.currentBranch() != before.branch) return null;
+      final previous = before.head;
+      final parents = amend && previous != null
+          ? (await details.read(previous)).parents
+          : [if (previous != null) previous];
+      return listEquals((await details.read(head)).parents, parents) ? head : null;
+    } catch (_) {
+      return null;
+    } finally {
+      details?.close();
+    }
+  }
+
   Future<void> _writeGit(_GitWrite action,
       {String? path, String? retryStamp, bool commitAll = false, bool signOff = false,
-      bool noVerify = false, GitEmptyCommit? empty, GitAmend? amend}) async {
+      bool noVerify = false, GitEmptyCommit? empty, GitAmend? amend, GitPostCommit? postCommit}) async {
     final git = _git;
     if (git == null || !_gitReady) return;
     bool current() => mounted && !_disposing && !_closingWorkbenchWindow &&
@@ -48934,6 +48971,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var dispatched = action != _GitWrite.commit;
     final selected = _gitSnapshot;
     final operation = selected?.tracking.operation;
+    final profile = _userSettingsPath;
+    final after = action == _GitWrite.commit && operation == null && selected?.branch != 'HEAD'
+        ? postCommit ?? _currentGitActions()?.postCommitChoice
+        : null;
+    String? committedHead;
     GitCommitEditorSession? editor;
     try {
       var paths = [if (path != null) path];
@@ -49118,6 +49160,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             await _checkGitOperation(git, selected);
             if (!live()) return;
           }
+          if (postCommit != null && after != null && retryStamp == null && profile == _userSettingsPath) {
+            _gitPostCommitMemory.remember(git.root, postCommit);
+          }
           dispatched = true;
           if (_statusDetail == '更改已提交') setState(() => _statusDetail = '');
           final requireIdentity = settings.getValue('git.requireGitUserConfig') != false;
@@ -49156,6 +49201,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 allowEmpty: empty != null, noVerify: noVerify, amend: amend != null);
           }
           if (!current()) return;
+          if (after?.command != null) {
+            committedHead = await _gitCommitCompleted(git, selected, amend: amend != null);
+            if (!current()) return;
+          }
           if (!rebase && !useEditor && !reuse && _commitMessage.text == message && _gitInputRevision == revision) {
             history.remember(message);
             history.suggest(null);
@@ -49209,7 +49258,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _notifyGitOperationFailure(git, target, error,
           retry: (action != _GitWrite.commit || operation == null) && amend == null &&
               empty == null && !noVerify && dispatched && verified && retryStamp == null ? action : null,
-          path: path, signOff: signOff);
+          path: path, signOff: signOff, postCommit: after);
+      return;
     } finally {
       final session = editor;
       if (session != null) {
@@ -49228,6 +49278,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
       }
       _gitWrites.remove(git.root);
+    }
+    // Remote commands own their own progress, cancellation and recovery.
+    // Never hold the commit lock or offer a second commit on remote failure.
+    final command = after?.command;
+    if (command != null && selected != null && current()) {
+      if (committedHead == null || profile != _userSettingsPath ||
+          _gitSnapshot?.head != committedHead || _gitSnapshot?.branch != selected.branch ||
+          !_currentExplorerSettings.workspaceTrusted) {
+        setState(() => _statusDetail = '本地提交已完成，无法核对当前仓库，已停止后续操作。');
+        return;
+      }
+      await _runPostCommitRemote(command, git.root, selected.branch, committedHead);
     }
   }
 
@@ -52421,6 +52483,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       actions: actions,
                       publishers: [for (final provider in widget.gitPublishProviders) provider.name],
                       onPublish: () => _publishFromStatus(actions.status),
+                      onSync: () => _syncFromStatus(actions.status),
                       checkout: () {
                         if (identical(actions.status, _gitSnapshot)) _runCommand('git.checkout');
                       },
@@ -55495,7 +55558,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _managingGitRemote = false;
 
   Future<void> _manageGitRemote(String command, [Object? repository, GitGraphBranch? graph]) async {
-    if (_managingGitRemote || _gitSelection.open.isEmpty || _closingWorkbenchWindow) return;
+    final sync = command == 'git.sync' || command == 'git.syncRebase';
+    final source = repository is _GitRemoteSource ? repository : null;
+    if (source != null) {
+      if (!sync && command != 'git.push') return;
+      repository = source.root;
+    }
+    final prefix = source?.committed == true ? '本地提交已完成。' : '';
+    if (_managingGitRemote || _gitSelection.open.isEmpty || _closingWorkbenchWindow) {
+      if (prefix.isNotEmpty && mounted && !_disposing && !_closingWorkbenchWindow) {
+        _gitViewFailure('$prefix仓库不可用或正在执行其他操作，未执行后续操作。');
+      }
+      return;
+    }
     if (command.endsWith('Force') && !_allowGitForcePush) {
       _gitViewFailure('请先在设置中启用 git.allowForcePush。');
       return;
@@ -55542,11 +55617,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return;
       }
       if (!_currentExplorerSettings.workspaceTrusted || !_gitEnabled(target)) {
-        _gitViewFailure('请在受信任且已启用 Git 的工作区中管理远端。');
+        _gitViewFailure('$prefix请在受信任且已启用 Git 的工作区中管理远端。');
         return;
       }
       if (_gitWrites.contains(target)) {
-        _gitViewFailure('仓库正在执行其他 Git 操作，请稍后重试。');
+        _gitViewFailure('$prefix仓库正在执行其他 Git 操作，请稍后重试。');
         return;
       }
       final git = _timelineGitForDirectory(target);
@@ -55574,7 +55649,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           writing = true;
           return true;
         }
-        if (command == 'git.deleteRemoteBranch' || command == 'git.deleteRemoteTag') {
+        if (sync) {
+          result = await _runGitSync(command, git, label, catalog, current, reserve, source,
+              (step) {
+                if (current()) setState(() => _statusDetail = '$label · $prefix$step');
+              });
+        } else if (command == 'git.deleteRemoteBranch' || command == 'git.deleteRemoteTag') {
           final outcome = await _deleteRemoteGitRef(git, label, catalog, current, reserve,
               tag: command == 'git.deleteRemoteTag', graph: graph);
           if (outcome == null) return;
@@ -55582,9 +55662,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         } else if (command == 'git.publish' || command.startsWith('git.push')) {
           final outcome = command == 'git.publish'
               ? await _publishGitBranch(git, label, catalog, current, reserve, expected)
-              : await _runGitPush(command, git, label, catalog, current, reserve, pushRemote, ref);
-          if (outcome == null) return;
-          result = outcome;
+              : await _runGitPush(command, git, label, catalog, current, reserve, pushRemote, ref,
+                  source: source);
+          if (outcome == null && prefix.isEmpty) return;
+          result = outcome ?? '未推送，请检查远端和上游设置。';
         } else if (command.startsWith('git.pull')) {
           final plan = await _selectPullTarget(command, git, catalog, label, current, ref);
           if (plan == null || !current() || !_gitWrites.add(target)) return;
@@ -55636,23 +55717,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           await git.removeRemote(catalog, remote, current: current);
           result = '已移除远端 ${remote.name}';
         }
-        if (ownsRoot()) setState(() => _statusDetail = '$label · $result');
+        if (ownsRoot()) setState(() => _statusDetail = '$label · $prefix$result');
       } catch (error) {
         if (ownsRoot()) {
-          if (command == 'git.publish') {
+          if (sync) {
+            setState(() => _statusDetail = '$label · $prefix同步未完成');
+          } else if (command == 'git.publish') {
             setState(() => _statusDetail = '$label · 发布未完成');
           } else if (command.startsWith('git.push')) {
-            setState(() => _statusDetail = '$label · 推送未完成');
+            setState(() => _statusDetail = '$label · $prefix推送未完成');
           } else if (command.startsWith('git.deleteRemote')) {
             setState(() => _statusDetail = '$label · 未确认远端删除结果');
           }
-          _gitViewFailure(_gitFailureText(error));
+          _gitViewFailure('$prefix${_gitFailureText(error)}');
         }
       } finally {
         if (writing) {
           _gitWrites.remove(target);
           if (ownsRoot()) {
-            if (command.startsWith('git.pull')) {
+            if (sync || command.startsWith('git.pull')) {
               await _refreshGitAfterOperation(git, workspace, reload: true);
               if (ownsRoot() && _gitSelection.active == target) _gitGraph.currentState?.refresh();
             } else if (_gitSelection.active == target) {
@@ -56441,7 +56524,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return null;
     }
     final settings = _currentExplorerSettings.configuration.forResource(localFileUri(snapshot.root));
-    return GitActions(snapshot, (key) => settings.getValue(key), _gitOutput);
+    return GitActions(snapshot, (key) => settings.getValue(key), _gitOutput,
+        remembered: _gitPostCommitMemory.read(snapshot.root));
   }
 
   Widget _gitActionView(Widget Function(GitActions) builder) => ListenableBuilder(
@@ -56758,6 +56842,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
+                  sync: () {
+                    if (live()) _syncFromStatus(actions.status);
+                  },
+                  commitWith: (choice) {
+                    if (!live()) return;
+                    final latest = _currentGitActions();
+                    if (latest == null || !latest.canCommit ||
+                        latest.status.head != actions.status.head ||
+                        latest.status.branch != actions.status.branch ||
+                        !latest.menu && choice != GitPostCommit.none) {
+                      return;
+                    }
+                    unawaited(_gitCommit(postCommit: choice));
+                  },
                   publish: () {
                     if (live()) _publishFromStatus(actions.status);
                   },

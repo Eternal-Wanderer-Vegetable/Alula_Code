@@ -30,7 +30,8 @@ class GitProgress extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                         child: Text(
-                            '正在执行 git ${op.command} · ${op.repository}${compact && active.length > 1 ? " (+${active.length - 1})" : ""}',
+                            '${op.command == 'sync' ? '正在同步更改' : '正在执行 git ${op.command}'}'
+                            ' · ${op.repository}${compact && active.length > 1 ? " (+${active.length - 1})" : ""}',
                             style: const TextStyle(fontSize: 12),
                             overflow: TextOverflow.ellipsis)),
                     if (op.cancellable)
