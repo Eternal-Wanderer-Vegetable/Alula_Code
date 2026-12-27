@@ -8,21 +8,41 @@ import '../workbench/workspace_configuration.dart';
 import '../workspace/local_file_uri.dart';
 import 'git_cli.dart';
 
+part 'git_submodule_discovery.dart';
+
 /// Capture the effective settings once per workspace/settings change. Ordinary
 /// editor events never read a directory or walk configuration synchronously.
 class GitScanPlan {
-  GitScanPlan._(this._options, this.firstFolder, this.looseFiles,
-      this._parentModes, this._limits, this._windowLimit);
+  GitScanPlan._(
+      this._options,
+      this.firstFolder,
+      this.looseFiles,
+      this._parentModes,
+      this._limits,
+      this._windowLimit,
+      this._submoduleLimits,
+      this._windowSubmoduleLimit);
   final List<int?> _limits;
   final int? _windowLimit;
+  final List<int?> _submoduleLimits;
+  final int? _windowSubmoduleLimit;
   bool get detectWorktrees =>
       _windowLimit != null || _limits.any((n) => n != null);
+  bool get detectSubmodules =>
+      _windowSubmoduleLimit != null || _submoduleLimits.any((n) => n != null);
   final List<String> _parentModes;
   final Map<String, Object?> _options;
   final String? firstFolder;
   final bool looseFiles;
-  late final String identity =
-      jsonEncode([looseFiles, _options, _parentModes, _limits, _windowLimit]);
+  late final String identity = jsonEncode([
+    looseFiles,
+    _options,
+    _parentModes,
+    _limits,
+    _windowLimit,
+    _submoduleLimits,
+    _windowSubmoduleLimit
+  ]);
 
   factory GitScanPlan.from(WorkspaceConfiguration configuration,
       {Set<String> unavailable = const {}}) {
@@ -38,12 +58,15 @@ class GitScanPlan {
             .take(129)
             .toList()
         : const [];
-    int? limit(Object? enabled, Object? bound) {
+    int? limit(Object? enabled, Object? bound, [int fallback = 50]) {
       if (!trusted || enabled != true) return null;
-      return bound is num && bound.isFinite ? bound.toInt().clamp(0, 4096) : 50;
+      return bound is num && bound.isFinite
+          ? bound.toInt().clamp(0, 4096)
+          : fallback;
     }
 
     final limits = <int?>[];
+    final submoduleLimits = <int?>[];
     final modes = <String>[];
     final folders = <Map<String, Object?>>[];
     for (final root in configuration.roots.paths) {
@@ -56,6 +79,8 @@ class GitScanPlan {
       modes.add(parent is String ? parent : 'prompt');
       limits.add(limit(settings.getValue('git.detectWorktrees'),
           settings.getValue('git.detectWorktreesLimit')));
+      submoduleLimits.add(limit(settings.getValue('git.detectSubmodules'),
+          settings.getValue('git.detectSubmodulesLimit'), 10));
       folders.add({
         'path': root,
         'depth':
@@ -78,7 +103,10 @@ class GitScanPlan {
         modes,
         limits,
         limit(window.getValue('git.detectWorktrees'),
-            window.getValue('git.detectWorktreesLimit')));
+            window.getValue('git.detectWorktreesLimit')),
+        submoduleLimits,
+        limit(window.getValue('git.detectSubmodules'),
+            window.getValue('git.detectSubmodulesLimit'), 10));
   }
 
   Future<GitRepositories> discover(
@@ -87,6 +115,7 @@ class GitScanPlan {
     required GitCli Function(String) query,
     Future<Iterable<String>> Function()? rememberedParents,
     Iterable<String> manual = const [],
+    Iterable<String> closed = const [],
   }) async {
     if (manual.isEmpty &&
         firstFolder == null &&
@@ -163,22 +192,27 @@ class GitScanPlan {
     }
     var overLimit = false;
     var truncated = result['truncated'] == true;
+    int? limitFor(String source, List<int?> limits, int? fallback) {
+      var limit = fallback;
+      var longest = -1;
+      for (final (i, folder) in folders.take(limits.length).indexed) {
+        if (folder != null &&
+            folder.length > longest &&
+            (p.equals(folder, source) || p.isWithin(folder, source))) {
+          limit = limits[i];
+          longest = folder.length;
+        }
+      }
+      return limit;
+    }
+
+    final ignored = (_options['ignored'] as List).cast<String>();
     if (detectWorktrees) {
       final pending = <String, GitCli>{};
-      final ignored = (_options['ignored'] as List).cast<String>();
       // Only expand the initial scan. A linked tree cannot discover its
       // siblings, and explicit roots always take priority over auto-detection.
       for (final source in roots) {
-        var limit = _windowLimit;
-        var longest = -1;
-        for (final (i, folder) in folders.take(_limits.length).indexed) {
-          if (folder != null &&
-              folder.length > longest &&
-              (p.equals(folder, source) || p.isWithin(folder, source))) {
-            limit = _limits[i];
-            longest = folder.length;
-          }
-        }
+        final limit = limitFor(source, _limits, _windowLimit);
         if (limit == null) continue;
         final git = query(source);
         final List<GitWorktree> rows;
@@ -229,30 +263,58 @@ class GitScanPlan {
         }
       }
     }
+    final modules = _SubmoduleDiscovery();
+    await modules.expand(
+      roots: roots,
+      query: query,
+      closed: closed,
+      ignored: ignored,
+      folders: folders.whereType<String>(),
+      unsafe: unsafe,
+      activeFile: _options['detectEditor'] == true
+          ? result['activeFile'] as String?
+          : null,
+      limitFor: (source) =>
+          limitFor(source, _submoduleLimits, _windowSubmoduleLimit),
+    );
     return GitRepositories._(
         List.unmodifiable(roots),
         List.unmodifiable(parents),
         List.unmodifiable(unsafe),
         prompt,
         result['activeFile'] as String?,
-        truncated,
+        truncated || modules.truncated,
         overLimit,
         result['directories'] as int,
-        result['entries'] as int);
+        result['entries'] as int,
+        submoduleLimitReached: modules.overLimit,
+        submoduleParents: Map.unmodifiable(modules.parents),
+        submoduleLinks: Map.unmodifiable(modules.links),
+        submodulePaths: Map.unmodifiable(modules.paths),
+        boundaries: Set.unmodifiable(modules.boundaries),
+        closed: Set.unmodifiable(closed.map(localFilePathKey)));
   }
 }
 
 class GitRepositories {
   const GitRepositories._(
-      this.roots,
-      this.parents,
-      this.unsafe,
-      this.prompt,
-      this.activeFile,
-      this.truncated,
-      this.worktreeLimitReached,
-      this.directories,
-      this.entries);
+    this.roots,
+    this.parents,
+    this.unsafe,
+    this.prompt,
+    this.activeFile,
+    this.truncated,
+    this.worktreeLimitReached,
+    this.directories,
+    this.entries, {
+    this.submoduleLimitReached = false,
+    this.submoduleParents = const {},
+    this.submoduleLinks = const {},
+    this.submodulePaths = const {},
+    Set<String> boundaries = const {},
+    Set<String> closed = const {},
+  })  : _boundaries = boundaries,
+        _closed = closed;
   const GitRepositories.empty()
       : this._(const [], const [], const [], false, null, false, false, 0, 0);
   final List<String> parents;
@@ -262,15 +324,67 @@ class GitRepositories {
   final String? activeFile;
   final bool truncated;
   final bool worktreeLimitReached;
+  final bool submoduleLimitReached;
+  final Map<String, String> submoduleParents;
+  final Map<String, Map<String, String>> submoduleLinks;
+  final Map<String, List<String>> submodulePaths;
+  final Set<String> _boundaries;
+  final Set<String> _closed;
   final int directories;
   final int entries;
+
+  String? submoduleParentOf(String path) =>
+      submoduleParents[path] ??
+      submoduleParents.entries
+          .where((e) => p.equals(e.key, path))
+          .firstOrNull
+          ?.value;
+
+  /// Revalidate the original row after the user clicks it. An ordinary open
+  /// has its own entry point and never requires a submodule declaration.
+  Future<bool> canOpenSubmodule(GitCli parent, String child) async {
+    final root = parent.root;
+    if (submodulePaths[root]?.contains(child) != true) return false;
+    final relative = p.split(p.relative(child, from: root)).join('/');
+    try {
+      final text = await _moduleText(p.join(root, '.gitmodules'), 1024 * 1024);
+      if (text == null) return false;
+      final declaration = _moduleDeclarations(text)
+          .where((entry) => entry.path == relative)
+          .firstOrNull;
+      return declaration != null &&
+          (await parent.gitlinkPaths()).contains(relative) &&
+          await _moduleMarker(root, child, declaration.name);
+    } on GitError {
+      return false;
+    } on ProcessException {
+      // Includes cancelled and failed supervised Git reads (GitRunFailure).
+      return false;
+    } on FileSystemException {
+      return false;
+    } on FormatException {
+      return false;
+    }
+  }
 
   String? ownerOf(String physicalPath) {
     String? owner;
     for (final root in roots) {
+      if (_closed.isNotEmpty && _closed.contains(localFilePathKey(root))) {
+        continue;
+      }
       if ((owner == null || root.length > owner.length) &&
           (p.isWithin(root, physicalPath) || p.equals(root, physicalPath))) {
         owner = root;
+      }
+    }
+    // The gitlink itself is a resource of its parent. Its contents never
+    // belong to the parent, even while the child is closed or uninitialized.
+    if (owner != null && _boundaries.isNotEmpty) {
+      var dir = p.dirname(physicalPath);
+      while (p.isWithin(owner, dir)) {
+        if (_boundaries.contains(localFilePathKey(dir))) return null;
+        dir = p.dirname(dir);
       }
     }
     return owner;

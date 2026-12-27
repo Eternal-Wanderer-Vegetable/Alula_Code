@@ -79,11 +79,14 @@ class GitStatusStore {
   final Duration delay;
   final _roots = <String, _Repository>{};
   final _pending = <String>{};
+  final _submoduleParents = <String, String>{};
+  final _moduleIndexes = <String>{};
   List<String> _workspace = const [];
   Timer? _timer;
   bool _discover = false;
   bool _automatic = true;
   bool _detectWorktrees = false;
+  bool _detectSubmodules = false;
   bool _draining = false;
   bool _paused = false;
   void Function()? _cancelBackground;
@@ -96,8 +99,9 @@ class GitStatusStore {
   int get pendingCount => _pending.length;
 
   void configure(bool enabled, List<String> workspace,
-      {bool detectWorktrees = false}) {
+      {bool detectWorktrees = false, bool detectSubmodules = false}) {
     _detectWorktrees = detectWorktrees;
+    _detectSubmodules = detectSubmodules;
     final resume = enabled && !_automatic;
     _workspace = workspace;
     _automatic = enabled;
@@ -109,8 +113,23 @@ class GitStatusStore {
     if (resume) invalidateAll();
   }
 
-  void reconcile(Iterable<String> open) {
+  void reconcile(Iterable<String> open,
+      {Map<String, List<String>> submodulePaths = const {}}) {
     final keep = open.take(64).toSet();
+    // Keep edges for open roots only. A strict descendant cannot introduce
+    // a cycle, and a declared but uninitialized module owns no watches.
+    _submoduleParents.clear();
+    _moduleIndexes.clear();
+    for (final parent in keep) {
+      final children = submodulePaths[parent];
+      if (children == null) continue;
+      _moduleIndexes.add(parent);
+      for (final child in children) {
+        if (keep.contains(child) && p.isWithin(parent, child)) {
+          _submoduleParents[child] = parent;
+        }
+      }
+    }
     for (final root in _roots.keys.where((r) => !keep.contains(r)).toList()) {
       _pending.remove(root);
       _roots.remove(root)!.stop();
@@ -153,6 +172,11 @@ class GitStatusStore {
             changed(changes);
           } else if (changes.paths
               .any((key) => _metadataChange(key, localFilePathKey(path)))) {
+            if (_detectSubmodules && _moduleIndexes.contains(root) &&
+                slot.metadata.firstOrNull == path &&
+                changes.affects(p.join(path, 'index'))) {
+              _discover = true;
+            }
             invalidate(root);
           }
         },
@@ -206,6 +230,15 @@ class GitStatusStore {
         }
         if (!key.startsWith('$base/')) continue;
         final git = '$base/.git';
+        // Re-read declarations even when an editor modified the same inode.
+        // Staging/removing only the gitlink can change the mapping as well.
+        if (_detectSubmodules &&
+            (key == '$base/.gitmodules' ||
+                (key == '$git/index' && _moduleIndexes.contains(root)) ||
+                (key == git && _submoduleParents.containsKey(root)))) {
+          _discover = true;
+          _arm();
+        }
         if (key == git || key.contains('/.watchman-cookie-')) continue;
         if (_detectWorktrees && key.startsWith('$git/worktrees/')) {
           // A registered tree is added, moved or removed. Ignore unrelated
@@ -232,7 +265,11 @@ class GitStatusStore {
 
   void invalidate(String root) {
     if (!_automatic || !_roots.containsKey(root)) return;
-    _pending.add(root);
+    // Submodule HEAD and index updates may occur entirely under an external
+    // gitdir. Each ancestor still reports its own gitlink via Git status.
+    for (String? path = root; path != null; path = _submoduleParents[path]) {
+      _pending.add(path);
+    }
     _arm();
   }
 
@@ -366,6 +403,8 @@ class GitStatusStore {
 
   void clear() {
     _clearQueue();
+    _submoduleParents.clear();
+    _moduleIndexes.clear();
     _paused = false;
     for (final slot in _roots.values) {
       slot.stop();

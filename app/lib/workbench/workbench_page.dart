@@ -47025,7 +47025,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         unavailable: _unavailableWorkspaceRoots);
     final window = settings.configuration.forResource();
     _gitStatuses.configure(window.getValue('git.autorefresh') != false,
-        _workspaceRoots.paths, detectWorktrees: nextPlan.detectWorktrees);
+        _workspaceRoots.paths, detectWorktrees: nextPlan.detectWorktrees,
+        detectSubmodules: nextPlan.detectSubmodules);
     _commands.context.setValues({'git.autorefresh': _gitStatuses.automatic});
     final workspaceChanged = _gitSelection.bind(
         jsonEncode([_userSettingsPath, _untrustedFileWorkspaceIdentity]),
@@ -47090,6 +47091,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         settings.forResource(localFileUri(root)).getValue('git.untrackedChanges'));
   }
 
+  bool _gitIgnoreSubmodules(String root, [WorkspaceConfiguration? configuration]) {
+    final settings = configuration ?? _currentExplorerSettings.configuration;
+    return settings.forResource(localFileUri(root)).getValue('git.ignoreSubmodules') == true;
+  }
+
   num _gitSimilarity(String root, [WorkspaceConfiguration? configuration]) {
     final version = _gitInstallation?.version?.split('.');
     if (version == null || version.length < 2) return 50;
@@ -47134,9 +47140,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           final before = _gitUntracked(root, previous);
           final after = _gitUntracked(root);
           final thresholdChanged = _gitSimilarity(root, previous) != _gitSimilarity(root);
-          if (before == after && !thresholdChanged) continue;
+          final ignoreChanged = _gitIgnoreSubmodules(root, previous) != _gitIgnoreSubmodules(root);
+          if (before == after && !thresholdChanged && !ignoreChanged) continue;
           if (root == _gitWorktreeRoot) _gitViewRevision++;
-          if (thresholdChanged || before == GitUntrackedMode.hidden || after == GitUntrackedMode.hidden) {
+          if (ignoreChanged || thresholdChanged ||
+              before == GitUntrackedMode.hidden || after == GitUntrackedMode.hidden) {
             changed.add(root);
           }
         }
@@ -47393,7 +47401,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _setGitCandidates(_gitRepositories);
     });
     _scheduleStateSave();
-    await _refreshGit(requested: requested);
+    // An explicit selection may supersede discovery for a newly opened
+    // editor. Reconcile that file without letting it undo the user's click.
+    await _refreshGit(requested: requested ?? _gitSelection.active);
   }
 
   Future<void> _selectGitRepository(String path, {bool toggle = false,
@@ -47413,7 +47423,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (closing.contains(session.root)) _abortGitEditor(session);
     }
     selection.close(closing);
-    _gitStatuses.reconcile(selection.open);
+    if (others) {
+      // Closing its superproject must not drop the explicitly retained module.
+      for (final path in selection.open) {
+        if (_gitRepositories.submoduleParents.containsKey(path) &&
+            selection.manual.length < GitRepositorySelection.limit) {
+          selection.manual.add(path);
+        }
+      }
+    }
+    _gitStatuses.reconcile(selection.open, submodulePaths: _gitRepositories.submodulePaths);
     _showRepositories = true;
     await _updateGitTarget();
     if (mounted && !_disposing && _gitRepositoryFocus.canRequestFocus) {
@@ -47479,6 +47498,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
       final physical = await Directory(root).resolveSymbolicLinks();
       if (!_gitViewCurrent(revision)) return;
+      // rev-parse in an uninitialized module reports the superproject.
+      // A stale link must never switch SCM to that ancestor or a replacement.
+      for (final paths in _gitRepositories.submodulePaths.values) {
+        for (final path in paths) {
+          if ((p.equals(path, picked) && !p.equals(path, physical)) ||
+              ((p.equals(path, folder) || p.isWithin(path, folder)) &&
+                  p.isWithin(physical, path))) {
+            _gitViewFailure('子模块未初始化或路径已变化，请检查后刷新仓库。');
+            return;
+          }
+        }
+      }
       await _openGitTargets([physical]);
     } on GitError catch (error) {
       if (!_gitViewCurrent(revision)) return;
@@ -47679,12 +47710,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       bool hidden() => _gitUntracked(root) == GitUntrackedMode.hidden;
       final hide = hidden();
       final threshold = _gitSimilarity(root);
+      final ignore = _gitIgnoreSubmodules(root);
       final data = await reader.readStatus(hideUntracked: hide, includeIgnored: true,
-          similarityThreshold: threshold);
-      if (hide == hidden() && threshold == _gitSimilarity(root)) return data;
+          similarityThreshold: threshold, ignoreSubmodules: ignore);
+      if (hide == hidden() && threshold == _gitSimilarity(root) &&
+          ignore == _gitIgnoreSubmodules(root)) {
+        return data;
+      }
       // A settings reload may have arrived while initial discovery was pending.
       return await reader.readStatus(hideUntracked: hidden(), includeIgnored: true,
-          similarityThreshold: _gitSimilarity(root));
+          similarityThreshold: _gitSimilarity(root), ignoreSubmodules: _gitIgnoreSubmodules(root));
     } finally {
       commands.close();
     }
@@ -47778,9 +47813,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ? const GitRepositories.empty()
           : await plan.discover(commands, activeFile: active, query: reader,
               manual: _gitSelection.manual.where(_gitEnabled).toList(),
+              closed: _gitSelection.closed.toSet(),
               rememberedParents: () async => (await _gitParentStore.load())
                   .trustedUris.map(localPathFromFileUri).toList());
       if (!current()) return;
+      if (repositories.submoduleLimitReached && !_gitRepositories.submoduleLimitReached) {
+        _notifications.notify(
+          severity: WorkbenchNotificationSeverity.warning,
+          source: 'Git',
+          sourceId: 'alula.git',
+          message: '子模块数量超过自动探测上限。可使用“打开仓库”或调整 git.detectSubmodulesLimit。',
+        );
+      }
       if (repositories.worktreeLimitReached && !_gitRepositories.worktreeLimitReached) {
         _notifications.notify(
           severity: WorkbenchNotificationSeverity.warning,
@@ -47793,7 +47837,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _gitSelection.reconcile(repositories.roots, repositories.activeFile,
             repositories.activeRoot, requested: requested);
       }
-      _gitStatuses.reconcile(tool.path == null ? const [] : _gitSelection.open);
+      _gitStatuses.reconcile(tool.path == null ? const [] : _gitSelection.open,
+          submodulePaths: repositories.submodulePaths);
       final selected = tool.path == null ? null : _gitSelection.active;
       if (selected != _git?.root && _git != null) {
         setState(_clearGitTarget);
@@ -55714,6 +55759,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             key: const ValueKey('git-repositories-view'),
             stagedStash: gitSupportsStagedStash(_gitInstallation?.version),
             linked: {for (final root in state.open) if (_gitStatuses[root]?.workspace != null) root},
+            submoduleParents: _gitRepositories.submoduleParents,
             focus: _gitRepositoryFocus,
             roots: state.open,
             visible: state.visible.toSet(),
@@ -56121,6 +56167,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     },
                     untracked: untracked,
                     linkedWorktree: _gitSnapshot?.workspace != null,
+                    submodules: _gitRepositories.submoduleLinks[repository] ?? const {},
+                    onOpenSubmodule: (path) async {
+                      if (!live()) return;
+                      final valid = await _gitRepositories.canOpenSubmodule(owner, path);
+                      if (!live()) return;
+                      if (!valid) {
+                        _gitViewFailure('子模块未初始化或路径已变化，请检查后刷新仓库。');
+                        return;
+                      }
+                      await _openGitRepository(path);
+                    },
                     openDiffOnClick: settings.getValue('git.openDiffOnClick') != false,
                     showInlineOpen: settings.getValue('git.showInlineOpenFileAction') != false,
                     onFileSelection: (selection) {

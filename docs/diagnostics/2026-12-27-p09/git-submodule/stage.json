@@ -1,0 +1,159 @@
+{
+  "issue": 685,
+  "file": "中文 😀.txt",
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "git.detectSubmodules": true,
+    "git.detectSubmodulesLimit": 10,
+    "git.ignoreSubmodules": false,
+    "git.autoRepositoryDetection": false,
+    "git.repositoryScanMaxDepth": 1,
+    "git.autorefresh": true,
+    "scm.alwaysShowRepositories": true,
+    "files.autoSave": "off",
+    "explorer.compactFolders": false,
+    "workbench.editor.useModal": "off"
+  },
+  "state": {
+    "repo": {
+      "path": "repo",
+      "initialized": true,
+      "dotGit": "directory",
+      "superProject": null,
+      "head": "0bcdcdbf1612158570de5f3431bec7d892a33a9e",
+      "branch": "main",
+      "headTree": [
+        "100644 blob 51b7ac97a5c765aa16905f0ce00f117f1f49fa64\t.gitmodules",
+        "160000 commit 601b99db12e4ed4249baa402a1c17e6290f2c552\talpha",
+        "160000 commit c73ff2e9d1bd57b26cd929dbf8fe1dc4eb606496\tbeta",
+        "160000 commit c73ff2e9d1bd57b26cd929dbf8fe1dc4eb606496\tpending",
+        "100644 blob 8449ec51f8c3243f9b160651ab92cbc73efa3367\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 51b7ac97a5c765aa16905f0ce00f117f1f49fa64 0\t.gitmodules",
+        "160000 601b99db12e4ed4249baa402a1c17e6290f2c552 0\talpha",
+        "160000 f11c35ca24644128cfbb6afaf036bee6b90f5345 0\tbeta",
+        "160000 c73ff2e9d1bd57b26cd929dbf8fe1dc4eb606496 0\tpending",
+        "100644 8449ec51f8c3243f9b160651ab92cbc73efa3367 0\t中文 😀.txt"
+      ],
+      "status": [
+        " M alpha",
+        "M  beta",
+        " M 中文 😀.txt",
+        "?? ordinary/"
+      ],
+      "ignoreStatus": [
+        " M 中文 😀.txt",
+        "?? ordinary/"
+      ],
+      "disk": "519BB842B719C4F8C2B0C77C5F72E4A13018A499FF08CFE0F9D90A43FBF9A800"
+    },
+    "alpha": {
+      "path": "repo/alpha",
+      "initialized": true,
+      "dotGit": "file",
+      "superProject": "repo",
+      "head": "601b99db12e4ed4249baa402a1c17e6290f2c552",
+      "branch": "alpha-head",
+      "headTree": [
+        "100644 blob 95e3ae518082274a78fd7a9bc25c1e5ac77333e9\t.gitmodules",
+        "160000 commit 46414f0c6b6976a8a49fadf331542a5f34329c7a\tdeep",
+        "100644 blob 1ba3b7dfc46859be5782435ac5281fb2d1dd9a9f\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 95e3ae518082274a78fd7a9bc25c1e5ac77333e9 0\t.gitmodules",
+        "160000 46414f0c6b6976a8a49fadf331542a5f34329c7a 0\tdeep",
+        "100644 1ba3b7dfc46859be5782435ac5281fb2d1dd9a9f 0\t中文 😀.txt"
+      ],
+      "status": [
+        " M deep",
+        " M 中文 😀.txt"
+      ],
+      "ignoreStatus": [
+        " M 中文 😀.txt"
+      ],
+      "disk": "39E77C5FC6B1E160BB98F37E9C9C30C8D0F0A434A6D7B55F5246FACD5717FB6A"
+    },
+    "deep": {
+      "path": "repo/alpha/deep",
+      "initialized": true,
+      "dotGit": "file",
+      "superProject": "repo/alpha",
+      "head": "46414f0c6b6976a8a49fadf331542a5f34329c7a",
+      "branch": "deep-head",
+      "headTree": [
+        "100644 blob 2de9ca32e233a74cf57e2f241a03d704127a1237\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 2de9ca32e233a74cf57e2f241a03d704127a1237 0\t中文 😀.txt"
+      ],
+      "status": [
+        " M 中文 😀.txt"
+      ],
+      "ignoreStatus": [
+        " M 中文 😀.txt"
+      ],
+      "disk": "E544DC08C96DE3A5E5BD4350244D410E96347FD7C191F3EEDA7C1F694F575E5D"
+    },
+    "pending": {
+      "path": "repo/pending",
+      "initialized": false,
+      "top": "repo"
+    },
+    "beta": {
+      "path": "repo/beta",
+      "initialized": true,
+      "dotGit": "file",
+      "superProject": "repo",
+      "head": "f11c35ca24644128cfbb6afaf036bee6b90f5345",
+      "branch": "HEAD",
+      "headTree": [
+        "100644 blob a85906829084ad398cd6bc83384d5b0d0922413a\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 a85906829084ad398cd6bc83384d5b0d0922413a 0\t中文 😀.txt"
+      ],
+      "status": [],
+      "ignoreStatus": [],
+      "disk": "9F901FBDD33BE7320451B906A19F6C7732F7640ADFB78E88C514434A1A8D0073"
+    },
+    "ordinary": {
+      "path": "repo/ordinary",
+      "initialized": true,
+      "dotGit": "directory",
+      "superProject": null,
+      "head": "05dcf290f617b78659ae7b9812a8f73a00f5eb1f",
+      "branch": "plain-head",
+      "headTree": [
+        "100644 blob 14a7d0780b519ada42391473c21dbdf449fc4193\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 14a7d0780b519ada42391473c21dbdf449fc4193 0\t中文 😀.txt"
+      ],
+      "status": [
+        " M 中文 😀.txt"
+      ],
+      "ignoreStatus": [
+        " M 中文 😀.txt"
+      ],
+      "disk": "1D04521CAEC0466793AFC51F75C4AE8BE088964C4310FEFB1A61C9625A17D07E"
+    },
+    "other": {
+      "path": "other",
+      "initialized": true,
+      "dotGit": "directory",
+      "superProject": null,
+      "head": "22ef243a302b6e0dfc35583afb05c0ea70f50294",
+      "branch": "other-head",
+      "headTree": [
+        "100644 blob f87de58e1c6f77f4ec397dab447ceea5bda04e35\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 f87de58e1c6f77f4ec397dab447ceea5bda04e35 0\t中文 😀.txt"
+      ],
+      "status": [],
+      "ignoreStatus": [],
+      "disk": "D62AB9546162FDB34008FD8516A10D06DBB729B7FEE7C1A1AB5B9E024E2FE034"
+    }
+  }
+}

@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 探测并打开子模块的独立仓库（#685）
+
+- #684 的 [PR #791](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/791) 在 2406703f 的 19 项检查通过，已合入 00016617 并关闭对应 issue。
+- 按各父仓的声明顺序、探测开关和上限发现多层子模块。普通目录、手动打开和编辑器入口保持独立。父仓状态可忽略子模块，子仓仍有自己的状态和监听。Windows 真实 Git 和工作台测试覆盖未初始化占位、身份失效、移除父根及单个 gitlink 暂存和取消暂存。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-18-submodule.md)。
+
 ### P09 / feat-031 · 同步文件删除、恢复与已打开的 Git 比较（#684）
 
 - #683 的 [PR #790](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/790) 在 5b914894 的 19 项检查通过，已合入 be97f892 并关闭对应 issue。
