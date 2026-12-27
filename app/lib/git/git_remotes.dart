@@ -3,10 +3,11 @@ part of 'git_cli.dart';
 /// Display data only. Neither a picker nor a command can recover a credential
 /// or use this text to select a transport for a subsequent operation.
 class GitRemote {
-  const GitRemote._(this.name, this.fetchUrl, this.pushUrl);
+  const GitRemote._(this.name, this.fetchUrl, this.pushUrl, this.isReadOnly);
   final String name;
   final String fetchUrl;
   final String pushUrl;
+  final bool isReadOnly;
 }
 
 class GitRemoteCatalog {
@@ -188,7 +189,8 @@ extension GitRemotes on GitCli {
       final fetchUrl = _displayRemote(fetch[name] ?? '');
       final pushUrl =
           push.containsKey(name) ? _displayRemote(push[name]!) : fetchUrl;
-      final remote = GitRemote._(name, fetchUrl.label, pushUrl.label);
+      final remote = GitRemote._(name, fetchUrl.label, pushUrl.label,
+          push[name] == 'no_push' && !multiplePush.contains(name));
       targets[remote] = ambiguous.contains(name) ? null : fetchUrl.source;
       // One explicit push URL takes precedence over the entire fetch list.
       // Otherwise Git may send the same update to every configured URL.

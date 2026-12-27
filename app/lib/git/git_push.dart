@@ -151,6 +151,7 @@ extension GitPush on GitCli {
 
   Future<GitPushPlan> _planTransfer(GitRemoteCatalog catalog,
       {required bool publishing,
+      GitStatusData? afterPull,
       GitForcePushMode? forceMode,
       GitRemote? remote,
       String? branch,
@@ -166,6 +167,15 @@ extension GitPush on GitCli {
     }
     final state = await readStatus(hideUntracked: true);
     final head = state.head;
+    if (afterPull != null &&
+        (state.branch != afterPull.branch ||
+            head != afterPull.head ||
+            state.tracking.upstream != afterPull.tracking.upstream ||
+            state.tracking.operation != null ||
+            state.tracking.rebasePending ||
+            state.entries.any((entry) => entry.isConflict))) {
+      throw GitError('拉取后本地分支、提交、上游或操作状态已变化，未执行推送。');
+    }
     if (head == null) throw GitError('当前仓库尚无提交，无法推送。');
     if (!tags && state.branch == 'HEAD') throw GitError('请先检出一个本地分支再推送。');
     if (publishing && state.tracking.upstream != null) {

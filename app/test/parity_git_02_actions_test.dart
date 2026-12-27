@@ -118,7 +118,7 @@ void main() {
     settings.clear();
     settings['git.postCommitCommand'] = 'push';
     expect(model(codes: ['A ']).title, '提交并推送');
-    expect(model(codes: ['A ']).hint, contains('暂不可用'));
+    expect(model(codes: ['A ']).hint, '提交并推送');
     settings.clear();
     for (final op in [
       'commit',
@@ -292,7 +292,7 @@ void main() {
                   of: find.text(label),
                   matching: find.byType(PopupMenuItem<String>)))
               .enabled,
-          isFalse);
+          label != '提交（修改上次提交）');
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
