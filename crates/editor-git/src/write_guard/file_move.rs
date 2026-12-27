@@ -8,7 +8,7 @@ use std::{
     sync::atomic::AtomicBool,
 };
 
-fn valid(path: &str) -> bool {
+pub(super) fn valid(path: &str) -> bool {
     path.len() <= 4096
         && !path.contains('\0')
         && path.split('/').all(|part| {
@@ -38,7 +38,7 @@ pub(crate) fn index_query(args: &[String]) -> bool {
     args.len() == 7 && args[..5] == INDEX && valid(&args[5]) && valid(&args[6])
 }
 
-fn plain(path: &Path) -> Option<Metadata> {
+pub(super) fn plain(path: &Path) -> Option<Metadata> {
     let meta = path.symlink_metadata().ok()?;
     #[cfg(windows)]
     {
@@ -51,7 +51,7 @@ fn plain(path: &Path) -> Option<Metadata> {
 }
 
 // A copied gitfile must not redirect a move into another worktree's index.
-fn repository(root: &Path) -> Option<()> {
+pub(super) fn repository(root: &Path) -> Option<()> {
     if !plain(root)?.is_dir() {
         return None;
     }
@@ -69,7 +69,7 @@ fn repository(root: &Path) -> Option<()> {
     plain(&admin.join("index"))?.is_file().then_some(())
 }
 
-fn endpoint(root: &Path, path: &str) -> Option<PathBuf> {
+pub(super) fn endpoint(root: &Path, path: &str) -> Option<PathBuf> {
     let mut dir = root.to_owned();
     let mut parts = path.split('/').peekable();
     while let Some(part) = parts.next() {

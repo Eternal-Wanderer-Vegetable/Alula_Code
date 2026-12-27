@@ -145,6 +145,7 @@ import '../git/git_output_panel.dart';
 import '../git/git_changes_list.dart';
 import '../git/git_ignore.dart';
 import '../git/git_move.dart';
+import '../git/git_delete.dart';
 import '../git/git_index_batch.dart';
 import '../git/git_discard.dart';
 import '../git/git_hunk.dart';
@@ -3419,6 +3420,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               : 'gitRepositoryAvailable && gitDiffNavigationAvailable',
           showInPalette: command.key == 'git.diff.stageHunk');
     }
+    reg('git.delete', 'Git', '删除', () => _runGitDelete(),
+        runWithArguments: _runGitDelete, when: 'gitRepositoryAvailable');
     reg('git.rename', 'Git', '重命名', () => _runGitRename(),
         runWithArguments: _runGitRename, when: 'gitRepositoryAvailable');
     reg('git.ignore', 'Git', '添加到 .gitignore', () => _ignoreGitFiles(),
@@ -8473,6 +8476,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final c in _commands.all)
         if (c.showInPalette &&
             _referencePaletteVisible(c.id) &&
+            (c.id != 'git.delete' || _active?.path != null) &&
             (!const {'git.ignore', 'git.rename'}.contains(c.id) || (_active?.path != null &&
                 _gitSelection.open.contains(_gitRepositories.ownerOf(_active!.path!)))) &&
             (!const {'git.openFile', 'git.openChange', 'git.openHEADFile'}.contains(c.id) || _activeGitFile() != null) &&
@@ -23066,6 +23070,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? '可在系统回收站中还原。'
         : '可尝试撤销最近一次删除中的普通小文件。目录、链接和超出容量的文件无法通过工作台还原。';
 
+    // Bind consent to the resource shown when the dialog opened. Keep
+    // symbolic links as links, never follow them to inspect their targets.
+    final stamps = {
+      for (final target in targets)
+        if (FileSystemEntity.typeSync(target.path, followLinks: false) != FileSystemEntityType.link)
+          target.path: FileStat.statSync(target.path),
+    };
     _explorerDeleteBusy = true;
     try {
       final confirmed = await showDialog<bool>(
@@ -23101,13 +23112,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         return;
       }
 
-      final result = await deleteExplorerEntries(targets, trash);
+      final result = await deleteExplorerEntries(targets, trash, confirmed: stamps);
       if (!current()) return;
       if (result.removed.isNotEmpty) {
         if (!trash) {
           _explorerDeleteUndoRoots = roots;
           _explorerDeleteBackups = result.backups;
           if (result.backups.isNotEmpty) _preferExplorerMoveUndo = false;
+        }
+        final root = _gitWorktreeRoot;
+        if (root != null) {
+          _retireGitPreviews((item) =>
+              !item.right.readOnly && covers(p.join(root, item.path), result.removed));
         }
         // A view may have acquired new edits while filesystem work was running.
         final closed = [
@@ -49363,15 +49379,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   ) {
     final root = _gitWorktreeRoot;
     if (root == null) return const [];
+    return _retireGitPreviews((item) {
+      if (!indexMoved && item.right.readOnly) return false;
+      final file = p.join(root, item.path);
+      return moves.any((move) => _pathsEqual(file, move.source) ||
+          _isStrictWorkspaceChild(move.source, file));
+    });
+  }
+
+  List<GitPreviewSource> _retireGitPreviews(bool Function(GitChangePreview) stale) {
     _gitDiffGeneration++;
     final retired = <GitPreviewSource>[];
     for (final item in _gitChanges.items.toList().reversed) {
-      if (!indexMoved && item.right.readOnly) continue;
-      final file = p.join(root, item.path);
-      if (!moves.any((move) => _pathsEqual(file, move.source) ||
-          _isStrictWorkspaceChild(move.source, file))) {
-        continue;
-      }
+      if (!stale(item)) continue;
       retired.add(item.source);
       _gitChanges.close(item);
     }
@@ -49383,6 +49403,97 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       route.navigator?.removeRoute(route);
     }
     return retired;
+  }
+
+  Future<void> _runGitDelete([Object? argument]) async {
+    final source = switch (argument) {
+      Uri uri when uri.scheme == 'file' => uri.toFilePath(),
+      String path => path,
+      null => _active?.path,
+      _ => null,
+    };
+    if (source == null || !p.isAbsolute(source)) return;
+    final root = _gitRepositories.ownerOf(source);
+    if (root == null || !_gitSelection.open.contains(root)) return;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool live() => mounted && !_disposing && !_closingWorkbenchWindow &&
+        generation == _quickOpenWorkspaceGeneration &&
+        _currentExplorerSettings.workspaceTrusted &&
+        _gitSelection.open.contains(root) && _gitRepositories.ownerOf(source) == root;
+    if (!live() || !_gitWrites.add(root)) {
+      _gitViewFailure('请在可信工作区中等待仓库完成写入后再删除。');
+      return;
+    }
+    final git = _timelineGitForDirectory(root);
+    final initial = _active;
+    bool matches(OpenDoc doc) => doc.path != null && _pathsEqual(doc.path!, source);
+    final reserved = <OpenDoc>[];
+    final release = Completer<void>();
+    var attempted = false;
+    try {
+      final relative = p.split(p.relative(source, from: root)).join('/');
+      final plan = await GitDeletePlan.prepare(git, relative);
+      if (!mounted || !live()) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('使用 Git 删除文件？'),
+          content: Text('$relative\n\n将从磁盘删除文件并暂存删除。未保存的编辑会保留在编辑器中。'),
+          actions: [
+            TextButton(autofocus: true, onPressed: () => Navigator.pop(dialog, false),
+                child: const Text('取消')),
+            FilledButton(key: const ValueKey('git-delete-confirm'),
+                onPressed: () => Navigator.pop(dialog, true), child: const Text('删除')),
+          ],
+        ),
+      );
+      if (confirmed != true || !live()) return;
+      if ([..._auxiliarySharedDocuments.values, ..._detachedModalDocuments.values]
+          .any((doc) => doc.path != null && _pathsEqual(doc.path!, source))) {
+        throw GitError('请先关闭相关辅助窗口或模态编辑器。');
+      }
+      for (final doc in _allDocs.where(matches)) {
+        if (reserved.any((other) => other.sameDocumentAs(doc))) continue;
+        if (doc._shared.pendingSave != null || doc.mergeResultSession != null) {
+          throw GitError('请先完成文件保存或合并。');
+        }
+        for (final view in _viewsOf(doc).toList()) {
+          _flushInput(view, commitComposition: true);
+        }
+        doc._shared.pendingSave = release.future;
+        reserved.add(doc);
+      }
+      attempted = true;
+      await plan.execute(current: () => live() && reserved.every((doc) =>
+          !doc._shared.closed && matches(doc)));
+      if (!live()) return;
+      // A filesystem notification can set dirtyDisk merely because the file
+      // disappeared. Never close a real draft or a different active editor.
+      if (initial != null && identical(initial, _active) && matches(initial) &&
+          !initial._shared.closed) {
+        _flushInput(initial, commitComposition: true);
+        if (!initial.doc.isDirty && initial.fileOptions == initial.savedFileOptions &&
+            FileSystemEntity.typeSync(source, followLinks: false) == FileSystemEntityType.notFound &&
+            _focused.docs.contains(initial)) {
+          initial._shared.pendingSave = null;
+          _closeDocNow(_focused, initial, keepEmptyGroup: true);
+        }
+      }
+      _refreshTree();
+      setState(() => _statusDetail = '已暂存删除 $relative');
+    } on Object catch (error) {
+      if (live()) _gitViewFailure('Git 删除失败，请核对文件与索引。另存可保留草稿。 ${_gitFailureText(error)}');
+    } finally {
+      _gitWrites.remove(root);
+      for (final doc in reserved) {
+        if (doc._shared.pendingSave == release.future) doc._shared.pendingSave = null;
+      }
+      release.complete();
+      if (attempted && live()) {
+        await _checkExternalChanges(affects: (path) => _pathsEqual(path, source));
+        if (live()) await _refreshGit(reportFailure: true);
+      }
+    }
   }
 
   Future<void> _runGitRename([Object? argument]) async {
@@ -50027,6 +50138,27 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (!_gitReady || _disposing || git == null || snapshot == null ||
         snapshot.root != git.root || _gitChanges.active == null) {
       return;
+    }
+    // A working comparison cannot read a deleted disk resource. Retire
+    // its presentation only. Its Rust document may still contain a draft.
+    final obsolete = <GitPreviewSource>{};
+    for (final item in _gitChanges.items.toList()) {
+      final source = item.source;
+      if (source.openHead || source.entry.isConflict) continue;
+      final current = snapshot.entries.where((e) => e.path == item.path).firstOrNull;
+      final previous = source.staged ? source.entry.x : source.entry.y;
+      final status = source.staged ? current?.x : current?.y;
+      if ((previous == 'D') != (status == 'D') ||
+          (!source.staged && !item.right.readOnly &&
+              (current?.x == 'D' || current == null &&
+                !File(p.join(git.root, item.path)).existsSync())) ||
+          (source.staged && previous == 'A' && current == null)) {
+        obsolete.add(source);
+      }
+    }
+    if (obsolete.isNotEmpty) {
+      _retireGitPreviews((item) => obsolete.contains(item.source));
+      setState(() {});
     }
     _gitPreviewReader?.close();
     final reader = _gitPreviewReader = AlulaGitRunner(_core!);
