@@ -49316,8 +49316,45 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final live = await _gitStatuses.refresh(git.root);
       if (!current() || live == null) return;
       if (discard) {
+        final workspace = _quickOpenWorkspaceGeneration;
+        final links = _gitRepositories.submoduleLinks[git.root] ?? const <String, String>{};
+        bool draft(String child) => _groups.values.any((group) => group.docs.any((doc) =>
+            doc.path != null && p.isWithin(child, doc.path!) &&
+            (doc.isDirty || doc.doc.isDirty)));
+        bool available(String path, String child) => current() &&
+            workspace == _quickOpenWorkspaceGeneration &&
+            _currentExplorerSettings.workspaceTrusted && _gitEnabled(child) &&
+            _gitRepositories.submoduleLinks[git.root]?[path] == child;
+        void check(String path, String child) {
+          if (!available(path, child)) throw GitError('请确认工作区可信且子模块路径仍然有效。');
+          if (draft(child)) throw GitError('子模块中有未保存的编辑，请先处理草稿。');
+          if (_gitWrites.contains(child)) throw GitError('子模块正在执行其他操作。');
+        }
         final result = await discardGitFiles(
           git: git, targets: targets, before: before, live: live, current: current,
+          inspectGitlink: links.isEmpty ? null : (path) async {
+            final child = links[path];
+            if (child == null) return null;
+            check(path, child);
+            return git.inspectGitlinkUpdate(path);
+          },
+          updateGitlink: (plan) async {
+            final child = links[plan.path]!;
+            check(plan.path, child);
+            _gitWrites.add(child);
+            try {
+              await git.updateGitlink(plan,
+                  current: () => available(plan.path, child) && !draft(child));
+            } finally {
+              _gitWrites.remove(child);
+              // External Git can change a child even on a failed checkout.
+              if (mounted && !_disposing && !_closingWorkbenchWindow &&
+                  workspace == _quickOpenWorkspaceGeneration) {
+                await _checkExternalChanges(affects: (path) => p.isWithin(child, path));
+                await _refreshGitVisibility([child]);
+              }
+            }
+          },
           dirty: (path) {
             final doc = _findOpenDocumentByPath(p.join(git.root, path));
             return doc != null && (doc.isDirty || doc.doc.isDirty);
@@ -49966,8 +50003,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !gitMultiCommands.containsKey(group)) {
       return;
     }
+    final root = snapshot.root;
     final input = GitMultiInput.scm(
-        snapshot.root, group, snapshot.head, snapshot.entries, _gitUntracked(snapshot.root));
+        root, group, snapshot.head, snapshot.entries, _gitUntracked(root),
+        isGitlink: (path) => _gitRepositories.submoduleLinks[root]?.containsKey(path) == true);
     if (input.files.isEmpty) {
       _gitViewFailure('当前仓库没有${group.label}。');
       return;
@@ -50189,6 +50228,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final obsolete = <GitPreviewSource>{};
     for (final item in _gitChanges.items.toList()) {
       final source = item.source;
+      if (source.gitlink) {
+        if (_gitRepositories.submoduleLinks[git.root]?.containsKey(item.path) != true) {
+          obsolete.add(source);
+        }
+        continue;
+      }
       if (source.openHead || source.entry.isConflict) continue;
       final current = snapshot.entries.where((e) => e.path == item.path).firstOrNull;
       final previous = source.staged ? source.entry.x : source.entry.y;
@@ -50297,6 +50342,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           continue;
         }
         final preview = await GitChangePreview.open(git, entry,
+            gitlink: _gitRepositories.submoduleLinks[git.root]?.containsKey(entry.path) == true,
             head: snapshot.head, staged: staged, similarityThreshold: _gitSimilarity(git.root),
             openHead: command == 'git.openHEADFile',
             compare: command == 'git.compareWithWorkspace', workspace: snapshot.workspace);

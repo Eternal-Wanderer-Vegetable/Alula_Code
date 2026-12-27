@@ -72,6 +72,8 @@ Future<GitDiscardResult?> discardGitFiles({
   required bool Function(String) dirty,
   required bool trash,
   required Future<GitDiscardChoice?> Function(Widget) confirm,
+  Future<GitlinkUpdatePlan?> Function(String)? inspectGitlink,
+  Future<void> Function(GitlinkUpdatePlan)? updateGitlink,
   Future<void> Function(String, String, bool) remove = _removeUntracked,
 }) async {
   if (git.root != live.root ||
@@ -85,6 +87,7 @@ Future<GitDiscardResult?> discardGitFiles({
       if (e.hasUnstagedChanges || e.isUntracked) (e.path, e.isUntracked): e
   };
   final receipts = <GitFileTarget, String>{};
+  final modules = <GitFileTarget, GitlinkUpdatePlan>{};
   final failures = <GitBatchFailure>[];
   for (final target in targets) {
     if (!current()) return null;
@@ -98,6 +101,14 @@ Future<GitDiscardResult?> discardGitFiles({
           !e.isUntracked && !const {'M', 'D', 'T'}.contains(e.y)) {
         throw GitError('无法确认工作区更改，请刷新后单独核对。');
       }
+      final module = e.isUntracked ? null : await inspectGitlink?.call(e.path);
+      if (module != null) {
+        if (module.path != e.path || updateGitlink == null) {
+          throw GitError('无法确认子模块的更新目标。');
+        }
+        modules[target] = module;
+        continue;
+      }
       receipts[target] = e.isUntracked
           ? await git.inspectUntracked(e.path)
           : await git.inspectDiscard(e.path, deleted: e.y == 'D');
@@ -106,14 +117,20 @@ Future<GitDiscardResult?> discardGitFiles({
     }
   }
   if (!current()) return null;
-  if (receipts.isEmpty) return (attempted: targets, failures: failures);
-  final files = receipts.keys.toList();
+  if (receipts.isEmpty && modules.isEmpty) {
+    return (attempted: targets, failures: failures);
+  }
+  final files = [...receipts.keys, ...modules.keys];
   final unsaved = {
     for (final t in files)
       if (dirty(t.entry.path)) t.entry.path
   };
   final choice = await confirm(GitDiscardDialog(
-      files: files, unsaved: unsaved, skipped: failures.length, trash: trash));
+      files: files,
+      unsaved: unsaved,
+      skipped: failures.length,
+      trash: trash,
+      modules: {for (final m in modules.values) m.path: m}));
   if (choice == null || !current()) return null;
   final attempted = choice == GitDiscardChoice.tracked
       ? targets.where((t) => !t.entry.isUntracked).toList()
@@ -187,6 +204,16 @@ Future<GitDiscardResult?> discardGitFiles({
       }
     }
   }
+  // Only the previously confirmed gitlinks can reach the update path.
+  // A failure here must never fall back to ordinary file discard or removal.
+  for (final entry in modules.entries) {
+    if (!current()) return null;
+    try {
+      await updateGitlink!(entry.value);
+    } catch (error) {
+      failures.add((target: entry.key, error: error));
+    }
+  }
   return (attempted: attempted, failures: failures);
 }
 
@@ -197,7 +224,9 @@ class GitDiscardDialog extends StatelessWidget {
       required this.unsaved,
       required this.skipped,
       required this.trash,
+      this.modules = const {},
       this.retry = false});
+  final Map<String, GitlinkUpdatePlan> modules;
   final List<GitFileTarget> files;
   final Set<String> unsaved;
   final int skipped;
@@ -210,19 +239,22 @@ class GitDiscardDialog extends StatelessWidget {
     final untracked = files.where((t) => t.entry.isUntracked).length;
     final tracked = count - untracked;
     final mixed = tracked > 0 && untracked > 0;
-    final restore = files.every((t) => t.entry.y == 'D');
+    final onlyModules = modules.length == count && count != 0;
+    final restore = modules.isEmpty && files.every((t) => t.entry.y == 'D');
     final subject =
         count == 1 ? '“${files.single.entry.path}”' : '全部 $count 个文件';
     final bin = Platform.isMacOS ? '废纸篓' : '回收站';
-    final message = retry
-        ? '无法移到$bin，改为永久删除吗？'
-        : mixed
-            ? '放弃 $tracked 个已跟踪文件的更改并删除 $untracked 个未跟踪文件？'
-            : untracked > 0
-                ? '确定要删除$subject吗？'
-                : restore
-                    ? '确定要还原$subject吗？'
-                    : '确定要放弃$subject的更改吗？';
+    final message = onlyModules
+        ? '将子模块切换到父仓索引记录的提交吗？'
+        : retry
+            ? '无法移到$bin，改为永久删除吗？'
+            : mixed
+                ? '放弃 $tracked 个已跟踪文件的更改并删除 $untracked 个未跟踪文件？'
+                : untracked > 0
+                    ? '确定要删除$subject吗？'
+                    : restore
+                        ? '确定要还原$subject吗？'
+                        : '确定要放弃$subject的更改吗？';
     final action = restore ? '还原' : '放弃';
     final delete = trash ? '移到$bin' : '永久删除';
     return AlertDialog(
@@ -234,7 +266,9 @@ class GitDiscardDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (tracked > 0) ...[
+                  if (modules.isNotEmpty)
+                    const Text('子模块将以分离 HEAD 检出已有提交。不会拉取或覆盖本地修改。'),
+                  if (tracked > modules.length) ...[
                     Text(restore
                         ? '将从暂存区恢复已删除的文件。'
                         : '此操作无法撤销。磁盘上的工作区更改将被暂存区内容替换。'),
@@ -252,6 +286,13 @@ class GitDiscardDialog extends StatelessWidget {
                           itemCount: count,
                           itemBuilder: (_, i) {
                             final e = files[i].entry;
+                            final module = modules[e.path];
+                            if (module != null) {
+                              return SelectableText(
+                                  '${e.path}\n当前    ${module.current}\n目标    ${module.target}',
+                                  key:
+                                      ValueKey('git-discard-module-${e.path}'));
+                            }
                             final verb = e.isUntracked
                                 ? delete
                                 : e.y == 'D'
@@ -275,13 +316,15 @@ class GitDiscardDialog extends StatelessWidget {
           FilledButton(
               key: const ValueKey('git-discard-confirm'),
               onPressed: () => Navigator.pop(context, GitDiscardChoice.all),
-              child: Text(mixed
-                  ? '全部处理（$count）'
-                  : untracked > 0
-                      ? delete
-                      : count == 1
-                          ? '$action文件'
-                          : '$action全部 $count 个文件'))
+              child: Text(onlyModules
+                  ? '切换子模块提交'
+                  : mixed
+                      ? '全部处理（$count）'
+                      : untracked > 0
+                          ? delete
+                          : count == 1
+                              ? '$action文件'
+                              : '$action全部 $count 个文件'))
         ]);
   }
 }

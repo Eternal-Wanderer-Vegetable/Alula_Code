@@ -80,6 +80,7 @@ String gitDisplayName(String path) {
 
 const _reads = {
   'check-ref-format',
+  'submodule status',
   'worktree',
   'remote',
   'ls-files',
@@ -94,6 +95,7 @@ const _reads = {
 };
 const _commands = {
   ..._reads,
+  'submodule update',
   'config',
   'commit',
   'merge',
@@ -162,13 +164,19 @@ class GitOutput extends ChangeNotifier {
 
   GitOperation? begin(String root, List<String> args) {
     if (_disposed || _active.length >= maxActive) return null;
-    final verb = args
-        .skipWhile(
-            (a) => a == '--no-optional-locks' || a == '--literal-pathspecs')
-        .firstOrNull;
+    final parts = args.skipWhile(
+        (a) => a == '--no-optional-locks' || a == '--literal-pathspecs');
+    final verb = parts.firstOrNull == 'submodule'
+        ? switch (parts.elementAtOrNull(1)) {
+            'status' => 'submodule status',
+            'update' => 'submodule update',
+            _ => null,
+          }
+        : parts.firstOrNull;
     final command = _commands.contains(verb) ? verb! : '[已隐藏]';
     final op = GitOperation._(this, label(root), command,
-        command != 'ls-files' && command != 'stash' && command != 'worktree' && _include.contains(command),
+        !command.startsWith('submodule ') &&
+            command != 'ls-files' && command != 'stash' && command != 'worktree' && _include.contains(command),
         command == 'worktree' && args.length > 1 && args[1] == 'add',
         command == 'worktree' && args.length > 1 && args[1] == 'remove');
     _active.add(op);
@@ -184,6 +192,7 @@ class GitOutput extends ChangeNotifier {
     if (code == 0 &&
         onWrite != null &&
         (op.writesWorktree || const {
+          'submodule update',
           'commit',
           'merge',
           'rebase',

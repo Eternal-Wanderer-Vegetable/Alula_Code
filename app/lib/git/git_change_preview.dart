@@ -19,7 +19,9 @@ class GitChangeSide {
 
 /// Stable for one open resource, including when the status row disappears.
 class GitPreviewSource {
-  GitPreviewSource(this.entry, this.staged, this.openHead, this.compare);
+  GitPreviewSource(this.entry, this.staged, this.openHead, this.compare,
+      {this.gitlink = false});
+  final bool gitlink;
   final GitStatusEntry entry;
   final bool staged;
   final bool openHead;
@@ -82,8 +84,10 @@ class GitChangePreview {
     GitPreviewSource? owner,
     bool? preferIndex,
     bool includePatch = true,
+    bool gitlink = false,
   }) async {
-    final source = owner ?? GitPreviewSource(entry, staged, openHead, compare);
+    final source = owner ??
+        GitPreviewSource(entry, staged, openHead, compare, gitlink: gitlink);
     final path = entry.path;
     final status = staged ? entry.x : entry.y;
     final rename = status == 'R';
@@ -105,6 +109,29 @@ class GitChangePreview {
         throw GitError('资源路径已变化，请刷新仓库状态。');
       }
       return file;
+    }
+
+    // The superproject owns the patch. Neither side of a gitlink is a
+    // file blob, and a checkout directory must never become editable text.
+    if (source.gitlink) {
+      final file = absolute(git.root, path);
+      final uri = Uri.parse(localFileUri('$file.diff')).replace(
+          scheme: 'git',
+          query: Uri.encodeComponent(jsonEncode({
+            'path': file,
+            'ref': staged ? 'index' : 'wt',
+            'submoduleOf': git.root,
+          })));
+      final text = await git.gitlinkPatch(path, staged: staged);
+      if (text.length > _limit) throw GitError('子模块差异超过预览大小限制。');
+      final label = staged ? 'HEAD → 索引' : '索引 → 子模块工作树';
+      return GitChangePreview._(
+          '$name.diff（${staged ? '暂存区' : '工作区'}）',
+          path,
+          null,
+          GitChangeSide(uri, label, text.isEmpty ? '当前没有子模块差异。' : text),
+          null,
+          source);
     }
 
     String? decode(List<int> bytes) {

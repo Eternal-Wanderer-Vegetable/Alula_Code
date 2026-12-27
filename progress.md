@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 显示子模块差异并跟踪更新结果（#686）
+
+- #685 的 [PR #792](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/792) 在 dad7b5b0 的 19 项检查通过，已合入 027debfa 并关闭对应 issue。
+- 父仓 SCM 分别展示 HEAD 到索引、索引到子仓工作树的只读补丁。放弃更改前确认当前提交和已存在的目标，拒绝脏状态、缺失对象和过期确认，外部 Git 更新后重读。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-18-gitlink.md)。
+
 ### P09 / feat-031 · 探测并打开子模块的独立仓库（#685）
 
 - #684 的 [PR #791](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/791) 在 2406703f 的 19 项检查通过，已合入 00016617 并关闭对应 issue。

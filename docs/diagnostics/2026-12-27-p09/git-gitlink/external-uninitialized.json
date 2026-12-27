@@ -1,0 +1,72 @@
+{
+  "issue": 686,
+  "file": "中文 😀.txt",
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "git.detectSubmodules": true,
+    "git.detectSubmodulesLimit": 10,
+    "git.ignoreSubmodules": false,
+    "git.autoRepositoryDetection": false,
+    "git.autorefresh": true,
+    "scm.alwaysShowRepositories": true,
+    "files.autoSave": "off",
+    "explorer.compactFolders": false,
+    "workbench.editor.useModal": "off"
+  },
+  "cases": {
+    "alpha": "Uninitialized"
+  },
+  "external": {
+    "git": [
+      "submodule",
+      "update",
+      "--",
+      "alpha"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "Submodule path 'alpha' not initialized\nMaybe you want to use 'update --init'?\n"
+  },
+  "state": {
+    "repo": {
+      "path": "repo",
+      "initialized": true,
+      "dotGit": "directory",
+      "superProject": null,
+      "head": "d8354a24c9bef928a9a1d7ec7a6f8e0b003fdb70",
+      "branch": "main",
+      "headTree": [
+        "100644 blob acb2a74c67a8c40614fefd4054d96c9365bd332e\t.gitmodules",
+        "160000 commit 43bfae4a2e93f2768943e41756173a82ab1297f8\talpha",
+        "100644 blob ba63d46a97b7b29bee28676bce0de5704c0b79a1\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 acb2a74c67a8c40614fefd4054d96c9365bd332e 0\t.gitmodules",
+        "160000 d8354a24c9bef928a9a1d7ec7a6f8e0b003fdb70 0\talpha",
+        "100644 ba63d46a97b7b29bee28676bce0de5704c0b79a1 0\t中文 😀.txt"
+      ],
+      "status": [
+        "M  alpha"
+      ],
+      "ignoreStatus": [],
+      "disk": "B9E2D3E1695FFD2C2397B0AB9F55B02BA884F38D2D9EC7F0096287C97FA43CBA"
+    },
+    "alpha": {
+      "path": "repo/alpha",
+      "initialized": false,
+      "top": "repo",
+      "parentHead": "43bfae4a2e93f2768943e41756173a82ab1297f8",
+      "parentIndex": "d8354a24c9bef928a9a1d7ec7a6f8e0b003fdb70",
+      "stagedDiff": [
+        "diff --git a/alpha b/alpha",
+        "index 43bfae4..d8354a2 160000",
+        "--- a/alpha",
+        "+++ b/alpha",
+        "@@ -1 +1 @@",
+        "-Subproject commit 43bfae4a2e93f2768943e41756173a82ab1297f8",
+        "+Subproject commit d8354a24c9bef928a9a1d7ec7a6f8e0b003fdb70"
+      ],
+      "workingDiff": []
+    }
+  }
+}

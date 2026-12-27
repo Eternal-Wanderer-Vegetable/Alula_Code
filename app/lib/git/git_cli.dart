@@ -34,6 +34,7 @@ part 'git_commit_details.dart';
 part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
+part 'git_gitlink.dart';
 part 'git_merge_branch.dart';
 part 'git_merge_editor.dart';
 part 'git_operation.dart';
@@ -300,6 +301,7 @@ class GitCli {
       _ => args.first,
     };
     final longRunning =
+        (verb == 'submodule' && args.elementAtOrNull(2) == 'update') ||
         (verb == 'worktree' && const {'add', 'remove'}.contains(args[1])) ||
         const {
           'commit', 'reset', 'add', 'apply', 'branch', 'tag', 'stash',

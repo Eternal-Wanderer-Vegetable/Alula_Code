@@ -1,0 +1,92 @@
+{
+  "issue": 686,
+  "file": "中文 😀.txt",
+  "settings": {
+    "security.workspace.trust.enabled": false,
+    "git.detectSubmodules": true,
+    "git.detectSubmodulesLimit": 10,
+    "git.ignoreSubmodules": false,
+    "git.autoRepositoryDetection": false,
+    "git.autorefresh": true,
+    "scm.alwaysShowRepositories": true,
+    "files.autoSave": "off",
+    "explorer.compactFolders": false,
+    "workbench.editor.useModal": "off"
+  },
+  "cases": {
+    "alpha": "Missing"
+  },
+  "external": {
+    "git": [
+      "submodule",
+      "update",
+      "--",
+      "alpha"
+    ],
+    "exit": 128,
+    "stdout": "",
+    "stderr": "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.\nfatal: Fetched in submodule path 'alpha', but it did not contain ffffffffffffffffffffffffffffffffffffffff. Direct fetching of that commit failed.\n"
+  },
+  "state": {
+    "repo": {
+      "path": "repo",
+      "initialized": true,
+      "dotGit": "directory",
+      "superProject": null,
+      "head": "4d49684938fb1296901f4696b58b48915665897c",
+      "branch": "main",
+      "headTree": [
+        "100644 blob acb2a74c67a8c40614fefd4054d96c9365bd332e\t.gitmodules",
+        "160000 commit ab2ab9401f5193bd14607fa29bb8389ced321891\talpha",
+        "100644 blob ba63d46a97b7b29bee28676bce0de5704c0b79a1\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 acb2a74c67a8c40614fefd4054d96c9365bd332e 0\t.gitmodules",
+        "160000 ffffffffffffffffffffffffffffffffffffffff 0\talpha",
+        "100644 ba63d46a97b7b29bee28676bce0de5704c0b79a1 0\t中文 😀.txt"
+      ],
+      "status": [
+        "MM alpha"
+      ],
+      "ignoreStatus": [],
+      "disk": "B9E2D3E1695FFD2C2397B0AB9F55B02BA884F38D2D9EC7F0096287C97FA43CBA"
+    },
+    "alpha": {
+      "path": "repo/alpha",
+      "initialized": true,
+      "dotGit": "file",
+      "superProject": "repo",
+      "head": "ab2ab9401f5193bd14607fa29bb8389ced321891",
+      "branch": "child",
+      "headTree": [
+        "100644 blob ddbb277cfb4bc2ae10b2a82fbdc995c3d26f5747\t中文 😀.txt"
+      ],
+      "index": [
+        "100644 ddbb277cfb4bc2ae10b2a82fbdc995c3d26f5747 0\t中文 😀.txt"
+      ],
+      "status": [],
+      "ignoreStatus": [],
+      "disk": "C2E5F494EB42319109EA5A5D0B9B967AA8887847FD05F69852178D9F93992C87",
+      "parentHead": "ab2ab9401f5193bd14607fa29bb8389ced321891",
+      "parentIndex": "ffffffffffffffffffffffffffffffffffffffff",
+      "stagedDiff": [
+        "diff --git a/alpha b/alpha",
+        "index ab2ab94..fffffff 160000",
+        "--- a/alpha",
+        "+++ b/alpha",
+        "@@ -1 +1 @@",
+        "-Subproject commit ab2ab9401f5193bd14607fa29bb8389ced321891",
+        "+Subproject commit ffffffffffffffffffffffffffffffffffffffff"
+      ],
+      "workingDiff": [
+        "diff --git a/alpha b/alpha",
+        "index fffffff..ab2ab94 160000",
+        "--- a/alpha",
+        "+++ b/alpha",
+        "@@ -1 +1 @@",
+        "-Subproject commit ffffffffffffffffffffffffffffffffffffffff",
+        "+Subproject commit ab2ab9401f5193bd14607fa29bb8389ced321891"
+      ]
+    }
+  }
+}
