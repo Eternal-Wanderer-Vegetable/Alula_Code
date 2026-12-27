@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 处理 HTTPS 凭据助手、拒绝与重新认证（#689）
+
+- #688 的 [PR #795](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/795) 在 eb2b2c16 的 19 项检查通过，已合入 00bc4e37 并关闭对应 issue。
+- 增加按分支读取 HTTPS 引用的内部接口，先走 Git 凭据助手，按交互策略向对应窗口询问。拒绝、取消及证书错误立即终止，禁止自动重试，凭据不随诊断导出。Git FFI 版本同步到 126。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-14-https.md)。
+
 ### P09 / feat-031 · 将 Git Askpass 请求路由到对应窗口（#688）
 
 - #687 的 [PR #794](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/794) 在 4b85f075 的 19 项检查通过，已合入 286eb6bf 并关闭对应 issue。

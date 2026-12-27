@@ -36,6 +36,7 @@ part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
 part 'git_gitlink.dart';
+part 'git_https.dart';
 part 'git_status_parser.dart';
 part 'git_merge_branch.dart';
 part 'git_merge_editor.dart';
@@ -237,6 +238,7 @@ class GitCli {
     void Function(String?)? onReceipt,
     Future<String?> Function(String)? edit,
     bool binaryOutput = false,
+    bool nonInteractive = false,
     bool Function()? current,
   }) async {
     // Keep operation labels, redaction and timeouts scoped to the verb.
@@ -265,6 +267,7 @@ class GitCli {
           : await _runTracked(executable, args,
               edit: edit, retryStamp: retryStamp,
               binaryOutput: binaryOutput,
+              nonInteractive: nonInteractive,
               operation: op,
               allowedExitCode: allowedExitCode);
       final ok = result.exitCode == 0 || result.exitCode == allowedExitCode;
@@ -291,6 +294,7 @@ class GitCli {
     String executable,
     List<String> args, {
     required bool binaryOutput,
+    required bool nonInteractive,
     required String? retryStamp,
     required GitOperation? operation,
     required Future<String?> Function(String)? edit,
@@ -311,6 +315,7 @@ class GitCli {
           'cherry-pick', 'mv', 'rm',
         }.contains(verb);
     final result = await commands.execute(executable, root, args,
+        nonInteractive: nonInteractive,
         edit: edit, binaryOutput: binaryOutput,
         retryStamp: retryStamp,
         logStdout: operation?.logStdout ?? false,

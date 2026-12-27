@@ -1,0 +1,252 @@
+{
+  "platform": "Windows x64 Release (temporary QA entry, synthetic answers)",
+  "abi": 126,
+  "cases": [
+    {
+      "case": "helper",
+      "repo": "a",
+      "helper": "valid",
+      "interactive": true,
+      "prompts": [],
+      "sha": "1df2f8d42dbb52e07fb362539f0ef405675ea7bd",
+      "result": "match",
+      "events": [
+        "challenge",
+        "get",
+        "accepted",
+        "store",
+        "accepted"
+      ],
+      "state": "成功"
+    },
+    {
+      "case": "silent-helper",
+      "repo": "a",
+      "helper": "valid",
+      "interactive": false,
+      "prompts": [],
+      "sha": "1df2f8d42dbb52e07fb362539f0ef405675ea7bd",
+      "result": "match",
+      "events": [
+        "challenge",
+        "get",
+        "accepted",
+        "store",
+        "accepted"
+      ],
+      "state": "成功"
+    },
+    {
+      "case": "expired",
+      "repo": "a",
+      "helper": "expired",
+      "interactive": true,
+      "prompts": [],
+      "result": "authentication",
+      "events": [
+        "challenge",
+        "get",
+        "rejected",
+        "erase"
+      ],
+      "state": "失败"
+    },
+    {
+      "case": "new-request",
+      "repo": "a",
+      "helper": "empty",
+      "interactive": true,
+      "prompts": [
+        {
+          "target": "localhost:54757",
+          "kind": "username",
+          "pid": 22360,
+          "matched": true
+        },
+        {
+          "target": "localhost:54757",
+          "kind": "password",
+          "pid": 22360,
+          "matched": true
+        }
+      ],
+      "sha": "1df2f8d42dbb52e07fb362539f0ef405675ea7bd",
+      "result": "match",
+      "events": [
+        "challenge",
+        "get",
+        "accepted",
+        "store",
+        "accepted"
+      ],
+      "state": "成功"
+    },
+    {
+      "case": "denied",
+      "repo": "a",
+      "helper": "username",
+      "interactive": true,
+      "prompts": [
+        {
+          "target": "localhost:54757",
+          "kind": "password",
+          "pid": 18832,
+          "matched": true
+        }
+      ],
+      "result": "authentication",
+      "events": [
+        "challenge",
+        "get",
+        "rejected",
+        "erase"
+      ],
+      "state": "失败"
+    },
+    {
+      "case": "reauthorized-panel",
+      "repo": "a",
+      "helper": "username",
+      "interactive": true,
+      "prompts": [
+        {
+          "target": "localhost:54757",
+          "kind": "password",
+          "pid": 16800,
+          "matched": true
+        }
+      ],
+      "sha": "1df2f8d42dbb52e07fb362539f0ef405675ea7bd",
+      "result": "match",
+      "events": [
+        "challenge",
+        "get",
+        "accepted",
+        "store",
+        "accepted"
+      ],
+      "state": "成功"
+    },
+    {
+      "case": "silent-empty",
+      "repo": "b",
+      "helper": "empty",
+      "interactive": false,
+      "prompts": [],
+      "result": "interactionRequired",
+      "events": [
+        "challenge",
+        "get"
+      ],
+      "state": "失败"
+    },
+    {
+      "case": "cancel",
+      "repo": "b",
+      "helper": "empty",
+      "interactive": true,
+      "prompts": [
+        {
+          "target": "127.0.0.1:54757",
+          "kind": "username",
+          "pid": 23684,
+          "matched": true
+        }
+      ],
+      "result": "cancelled",
+      "events": [
+        "challenge",
+        "get"
+      ],
+      "state": "已取消"
+    },
+    {
+      "case": "untrusted-ca",
+      "repo": "b",
+      "helper": "valid",
+      "interactive": true,
+      "prompts": [],
+      "result": "certificate",
+      "events": [],
+      "state": "失败"
+    },
+    {
+      "case": "restored-ca",
+      "repo": "b",
+      "helper": "valid",
+      "interactive": true,
+      "prompts": [],
+      "sha": "614409d20b8121d241cedfdf6dc1a752d9e48f40",
+      "result": "match",
+      "events": [
+        "challenge",
+        "get",
+        "accepted",
+        "store",
+        "accepted"
+      ],
+      "state": "成功"
+    },
+    {
+      "case": "parallel-a",
+      "repo": "a",
+      "helper": "username",
+      "interactive": true,
+      "prompts": [
+        {
+          "target": "localhost:54757",
+          "kind": "password",
+          "pid": 34564,
+          "matched": true
+        }
+      ],
+      "sha": "1df2f8d42dbb52e07fb362539f0ef405675ea7bd",
+      "result": "match",
+      "events": [
+        "challenge",
+        "get",
+        "accepted",
+        "store",
+        "accepted"
+      ],
+      "state": "成功"
+    },
+    {
+      "case": "parallel-b",
+      "repo": "b",
+      "helper": "username",
+      "interactive": true,
+      "prompts": [
+        {
+          "target": "127.0.0.1:54757",
+          "kind": "password",
+          "pid": 39904,
+          "matched": true
+        }
+      ],
+      "sha": "614409d20b8121d241cedfdf6dc1a752d9e48f40",
+      "result": "match",
+      "events": [
+        "challenge",
+        "get",
+        "accepted",
+        "store",
+        "accepted"
+      ],
+      "state": "成功"
+    }
+  ],
+  "advertised": {
+    "a": "1df2f8d42dbb52e07fb362539f0ef405675ea7bd",
+    "b": "614409d20b8121d241cedfdf6dc1a752d9e48f40"
+  },
+  "simultaneous": 2,
+  "runningAfterB": 1,
+  "runningAtEnd": 0,
+  "pendingAtEnd": 0,
+  "ownedGitAtEnd": 0,
+  "diagnosticsFiltered": true,
+  "endpointExit": 0,
+  "tlsFilesRemoved": true,
+  "success": true
+}

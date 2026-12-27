@@ -10,8 +10,8 @@ pub use askpass::{run_helper, Askpass, Prompt};
 pub use commit_editor::CommitEditor;
 pub use diagnostic::{diagnose, stdout_preview, Diagnostic};
 pub use runner::{
-    execute, execute_checked, execute_interactive, execute_with_editor, Execution, Failure,
-    Invocation,
+    execute, execute_checked, execute_interactive, execute_with_editor, execute_with_policy,
+    Execution, Failure, Invocation,
 };
 pub use scan::{scan, ScanFolder, ScanOptions, ScanResult};
 

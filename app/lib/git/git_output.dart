@@ -53,6 +53,8 @@ String gitDiagnostic(String? code) => switch (code) {
       'notRepository' => '当前目录不是 Git 仓库。',
       'unsafeRepository' => 'Git 拒绝访问该仓库，请检查目录所有者。',
       'authentication' => 'Git 认证失败，请检查凭据。',
+      'interactionRequired' => 'Git 需要凭据，此次操作禁止交互。请手动重新发起操作。',
+      'certificate' => 'Git 无法验证远端证书，请核对主机和受信任的证书颁发机构。',
       'permission' => 'Git 访问被拒绝，请检查目录权限和只读状态。',
       'cannotConnect' => 'Git 无法连接到远端。',
       'unknownRevision' => '无法解析 Git 修订版本。',
@@ -84,6 +86,7 @@ const _reads = {
   'worktree',
   'remote',
   'ls-files',
+  'ls-remote',
   'hash-object',
   'status',
   'symbolic-ref',
@@ -176,7 +179,7 @@ class GitOutput extends ChangeNotifier {
     final command = _commands.contains(verb) ? verb! : '[已隐藏]';
     final op = GitOperation._(this, label(root), command,
         !command.startsWith('submodule ') &&
-            command != 'ls-files' && command != 'stash' && command != 'worktree' && _include.contains(command),
+            command != 'ls-remote' && command != 'ls-files' && command != 'stash' && command != 'worktree' && _include.contains(command),
         command == 'worktree' && args.length > 1 && args[1] == 'add',
         command == 'worktree' && args.length > 1 && args[1] == 'remove');
     _active.add(op);

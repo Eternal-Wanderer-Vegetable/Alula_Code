@@ -1,5 +1,6 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
+mod https;
 mod status_limit;
 
 use crate::discard::Discard;
@@ -34,6 +35,8 @@ pub struct Execution {
     pub exit_code: i32,
     pub stdout: Vec<u8>,
     pub stderr: Vec<u8>,
+    /// The HTTPS reader projects errors before discarding its private streams.
+    pub diagnostic: Option<crate::Diagnostic>,
     pub retry_stamp: Option<String>,
 }
 
@@ -627,7 +630,25 @@ pub fn execute_interactive(
     editor: Option<&crate::CommitEditor>,
     askpass: Option<(&crate::Askpass, &std::path::Path)>,
 ) -> Result<Execution, Failure> {
-    execute_inner(request, expected, cancelled, editor, askpass, false)
+    execute_with_policy(request, expected, cancelled, editor, askpass, false)
+}
+
+pub fn execute_with_policy(
+    request: Invocation,
+    expected: Option<&str>,
+    cancelled: &AtomicBool,
+    editor: Option<&crate::CommitEditor>,
+    askpass: Option<(&crate::Askpass, &std::path::Path)>,
+    non_interactive: bool,
+) -> Result<Execution, Failure> {
+    execute_inner(
+        request,
+        expected,
+        cancelled,
+        editor,
+        askpass,
+        Mode::Command { non_interactive },
+    )
 }
 
 /// Nested gitlink probes must never fetch missing objects from a promisor.
@@ -635,7 +656,13 @@ pub(crate) fn execute_local(
     request: Invocation,
     cancelled: &AtomicBool,
 ) -> Result<Execution, Failure> {
-    execute_inner(request, None, cancelled, None, None, true)
+    execute_inner(request, None, cancelled, None, None, Mode::Local)
+}
+
+enum Mode {
+    Command { non_interactive: bool },
+    Local,
+    ResolveHttps,
 }
 
 fn execute_inner(
@@ -644,8 +671,16 @@ fn execute_inner(
     cancelled: &AtomicBool,
     editor: Option<&crate::CommitEditor>,
     askpass: Option<(&crate::Askpass, &std::path::Path)>,
-    local_read: bool,
+    mode: Mode,
 ) -> Result<Execution, Failure> {
+    let local_read = matches!(mode, Mode::Local);
+    let resolve = matches!(mode, Mode::ResolveHttps);
+    let non_interactive = !matches!(
+        mode,
+        Mode::Command {
+            non_interactive: false
+        }
+    );
     let args = &request.args;
     let limit = status_limit::parse(args)?;
     let operation = crate::write_guard::scm_args(args);
@@ -679,7 +714,9 @@ fn execute_inner(
     let inspect_move = file_move::index_query(args);
     let inspect = args.as_slice() == worktree_remove::STATUS;
     let module_path = update::path(args, expected);
+    let remote = https::Remote::parse(args);
     let write = match name.as_str() {
+        "ls-remote" if remote.is_some() && expected.is_none() && !local_read => false,
         "submodule" if module_path.is_some() => expected.is_some(),
         "rev-list" if local_read => false,
         "ls-files"
@@ -780,6 +817,24 @@ fn execute_inner(
             .clamp(1, if write { 120_000 } else { 30_000 }),
     );
     let mut deadline = Instant::now() + timeout;
+    if !resolve && remote.is_some() {
+        execute_inner(
+            Invocation {
+                executable: request.executable.clone(),
+                root: request.root.clone(),
+                args: args.clone(),
+                timeout_ms: request.timeout_ms,
+            },
+            None,
+            cancelled,
+            None,
+            None,
+            Mode::ResolveHttps,
+        )?;
+        if Instant::now() >= deadline {
+            return Err(Failure::Timeout);
+        }
+    }
     let update = if let Some(path) = module_path {
         let (probe, plan) = update::inspect(&request, path, cancelled)?;
         if !write {
@@ -855,7 +910,11 @@ fn execute_inner(
                 .ok_or(Failure::WriteChanged)
         })
         .transpose()?;
-    let staging = if let Some(plan) = &update {
+    let staging = if resolve {
+        let target = remote.as_ref().ok_or(Failure::Invalid)?;
+        command.args(["ls-remote", "--get-url", "--", target.url]);
+        None
+    } else if let Some(plan) = &update {
         plan.checkout(&mut command);
         None
     } else if let Some(entry) = &link {
@@ -1027,9 +1086,19 @@ fn execute_inner(
     let mut interaction = editor
         .map(|session| crate::commit_editor::EditorProcess::prepare(&mut command, session))
         .transpose()?;
+    if let Some(remote) = &remote {
+        remote.prepare(&mut command, non_interactive);
+        if resolve {
+            command.env("GIT_ALLOW_PROTOCOL", "");
+        }
+    }
     let mut credentials = askpass
+        .filter(|_| !(non_interactive && remote.is_some()))
         .map(|(session, helper)| crate::askpass::Endpoint::open(&mut command, session, helper))
         .transpose()?;
+    if let (Some(endpoint), Some(remote)) = (&mut credentials, &remote) {
+        endpoint.require_https(&remote.host);
+    }
     let label = format!("git {name}");
     let workspace = request.root.to_string_lossy().into_owned();
     let supervisor = ProcessSupervisor::global();
@@ -1115,6 +1184,7 @@ fn execute_inner(
                     return Err(failure(Failure::OutputLimit));
                 }
                 let mut result = Execution {
+                    diagnostic: None,
                     retry_stamp: None,
                     command: name.clone(),
                     pid: child.id(),
@@ -1128,6 +1198,20 @@ fn execute_inner(
                     stdout: collect(stdout)?,
                     stderr: collect(stderr)?,
                 };
+                if let Some(remote) = &remote {
+                    if resolve {
+                        return remote.verify_url(result);
+                    }
+                    let rejected = credentials.as_ref().is_some_and(|e| e.rejected());
+                    if result.exit_code == 0
+                        && credentials
+                            .as_ref()
+                            .is_some_and(|e| e.redact(&mut result.stdout))
+                    {
+                        return Err(Failure::Unavailable);
+                    }
+                    return remote.complete(result, non_interactive, rejected);
+                }
                 if let Some(endpoint) = &credentials {
                     if endpoint.declined() && result.exit_code != 0 {
                         return Err(Failure::Cancelled);

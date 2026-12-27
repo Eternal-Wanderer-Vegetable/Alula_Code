@@ -10,7 +10,7 @@ pub(super) fn describe(id: u64, pid: u32, text: &str, confirm: bool) -> Prompt {
             .strip_prefix("the authenticity of host '")
             .and_then(|s| s.split_once('\''))
             .and_then(|(s, _)| s.split_ascii_whitespace().next());
-        ("confirm", host)
+        ("confirm", host.and_then(safe_host).map(str::to_owned))
     } else if text.starts_with("enter passphrase") || text.starts_with("passphrase") {
         ("passphrase", None)
     } else if let Some(s) = text.strip_prefix("username for ") {
@@ -22,13 +22,13 @@ pub(super) fn describe(id: u64, pid: u32, text: &str, confirm: bool) -> Prompt {
             .strip_suffix("'s password:")
             .and_then(|s| s.rsplit_once('@'))
             .map(|(_, h)| h);
-        ("password", host)
+        ("password", host.and_then(safe_host).map(str::to_owned))
     };
     Prompt {
         id,
         pid,
         kind,
-        host: host.and_then(safe_host).unwrap_or_default().to_owned(),
+        host: host.unwrap_or_default(),
         fingerprint: if kind == "confirm" {
             fingerprint(original).unwrap_or_default().to_owned()
         } else {
@@ -67,7 +67,7 @@ fn fingerprint(text: &str) -> Option<&str> {
     None
 }
 
-fn authority(s: &str) -> Option<&str> {
+fn authority(s: &str) -> Option<String> {
     let url = s.strip_prefix('\'')?.strip_suffix("':")?;
     let (scheme, rest) = url.split_once("://")?;
     if !matches!(scheme, "http" | "https" | "ssh") || rest.contains(['\\', '\'', '\r', '\n']) {
@@ -77,20 +77,36 @@ fn authority(s: &str) -> Option<&str> {
     if authority.bytes().any(|b| b.is_ascii_whitespace()) {
         return None;
     }
-    let server = authority.split_once('@').map_or(authority, |(_, h)| h);
-    if let Some(v6) = server.strip_prefix('[') {
+    server(authority.split_once('@').map_or(authority, |(_, h)| h))
+}
+
+pub(crate) fn server(authority: &str) -> Option<String> {
+    let (host, port) = if let Some(v6) = authority.strip_prefix('[') {
         let (addr, port) = v6.split_once(']')?;
-        addr.parse::<std::net::Ipv6Addr>().ok()?;
-        if !port.is_empty() {
-            port.strip_prefix(':')?.parse::<u16>().ok()?;
-        }
-        return Some(addr);
-    }
-    if let Some((h, port)) = server.split_once(':') {
-        port.parse::<u16>().ok()?;
-        Some(h)
+        let ip = addr.parse::<std::net::Ipv6Addr>().ok()?;
+        (
+            format!("[{ip}]"),
+            if port.is_empty() {
+                None
+            } else {
+                Some(port.strip_prefix(':')?)
+            },
+        )
     } else {
-        Some(server)
+        let (h, port) = authority
+            .split_once(':')
+            .map_or((authority, None), |(h, p)| (h, Some(p)));
+        let h = safe_host(h)?.to_ascii_lowercase();
+        (h, port)
+    };
+    if let Some(value) = port {
+        let number = value.parse::<u16>().ok()?;
+        if number == 0 || value != number.to_string() {
+            return None;
+        }
+        Some(format!("{host}:{number}"))
+    } else {
+        Some(host)
     }
 }
 
@@ -129,9 +145,13 @@ mod tests {
             (
                 "Password for 'https://user:ignored@server.test:443/a':",
                 "password",
-                "server.test",
+                "server.test:443",
             ),
-            ("Password for 'https://user@[::1]:80/x':", "password", "::1"),
+            (
+                "Password for 'https://user@[::1]:80/x':",
+                "password",
+                "[::1]:80",
+            ),
             ("user@server.test's password:", "password", "server.test"),
             ("Enter passphrase for key 'C:/用户/私钥':", "passphrase", ""),
             ("Password for 'https://user@a@server.test':", "password", ""),
