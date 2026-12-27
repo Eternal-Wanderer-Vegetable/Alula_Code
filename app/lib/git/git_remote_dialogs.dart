@@ -216,8 +216,9 @@ class GitRemotePicker extends StatefulWidget {
       this.fetch = false,
       this.pull = false,
       this.push = false,
+      this.publish = false,
       this.preferred});
-  final bool fetch, pull, push;
+  final bool fetch, pull, push, publish;
   final GitRemote? preferred;
   final String repository;
   final GitRemoteCatalog catalog;
@@ -282,7 +283,7 @@ class _GitRemotePickerState extends State<GitRemotePicker> {
 
     return AlertDialog(
       title: Text(
-          '${widget.push ? '选择要推送到的远端' : widget.pull ? '选择要拉取的远端' : widget.fetch ? '选择要获取的远端' : '选择要移除的远端'} · ${widget.repository}',
+          '${widget.publish ? '发布分支' : widget.push ? '选择要推送到的远端' : widget.pull ? '选择要拉取的远端' : widget.fetch ? '选择要获取的远端' : '选择要移除的远端'} · ${widget.repository}',
           maxLines: 2,
           overflow: TextOverflow.ellipsis),
       content: SizedBox(

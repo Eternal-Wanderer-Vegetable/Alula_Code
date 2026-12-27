@@ -671,6 +671,7 @@ enum Mode {
     ResolveSsh,
     ResolveFetch,
     InspectRemote,
+    SetUpstream,
 }
 
 fn execute_inner(
@@ -685,6 +686,7 @@ fn execute_inner(
     let resolve = matches!(mode, Mode::ResolveHttps | Mode::ResolveSsh);
     let resolve_fetch = matches!(mode, Mode::ResolveFetch);
     let inspect_remote = matches!(mode, Mode::InspectRemote);
+    let set_upstream = matches!(mode, Mode::SetUpstream);
     let non_interactive = !matches!(
         mode,
         Mode::Command {
@@ -737,7 +739,7 @@ fn execute_inner(
         .or_else(|| push.as_ref().map(|p| p.catalog))
         .or(expected);
     let remote = match action {
-        _ if inspect_remote => None,
+        _ if inspect_remote || set_upstream => None,
         Some(Action::Fetch(_, url, _)) => https::Remote::for_fetch(url),
         _ => https::Remote::parse(args),
     };
@@ -846,24 +848,24 @@ fn execute_inner(
             .clamp(1, if write { 120_000 } else { 30_000 }),
     );
     let mut deadline = Instant::now() + timeout;
+    let preflight = |mode| {
+        execute_inner(
+            Invocation {
+                executable: request.executable.clone(),
+                root: request.root.clone(),
+                args: args.clone(),
+                timeout_ms: request.timeout_ms.min(5000),
+            },
+            expected,
+            cancelled,
+            None,
+            None,
+            mode,
+        )
+    };
     if let Some(action) = action {
         if !resolve_fetch && !inspect_remote {
             action.check(&request, catalog, cancelled)?;
-            let preflight = |mode| {
-                execute_inner(
-                    Invocation {
-                        executable: request.executable.clone(),
-                        root: request.root.clone(),
-                        args: args.clone(),
-                        timeout_ms: request.timeout_ms.min(5000),
-                    },
-                    expected,
-                    cancelled,
-                    None,
-                    None,
-                    mode,
-                )
-            };
             if matches!(action, Action::Fetch(..) | Action::Remove(_)) {
                 let refusal = preflight(Mode::InspectRemote)?;
                 if refusal.diagnostic.is_some() {
@@ -974,7 +976,12 @@ fn execute_inner(
                 .ok_or(Failure::WriteChanged)
         })
         .transpose()?;
-    let staging = if inspect_remote {
+    let staging = if set_upstream {
+        push.as_ref()
+            .ok_or(Failure::Invalid)?
+            .set_upstream(&mut command)?;
+        None
+    } else if inspect_remote {
         command.args(if push.is_some() {
             push::OPTIONS
         } else {
@@ -1095,7 +1102,12 @@ fn execute_inner(
         pull.check(&request, cancelled)?;
     }
     if let Some(push) = push.as_ref().filter(|_| write) {
-        push.check(&request, cancelled)?;
+        let step = if set_upstream {
+            push::Step::SetUpstream
+        } else {
+            push::Step::Send
+        };
+        push.check(&request, cancelled, step)?;
     }
     let stamp = if let Some(action) = action {
         Some(action.receipt(&request, cancelled)?)
@@ -1181,7 +1193,10 @@ fn execute_inner(
         .map(|session| crate::commit_editor::EditorProcess::prepare(&mut command, session))
         .transpose()?;
     if let Some(action) = action {
-        action.prepare(&mut command, resolve_fetch || inspect_remote);
+        action.prepare(
+            &mut command,
+            resolve_fetch || inspect_remote || set_upstream,
+        );
     }
     if let Some(remote) = &remote {
         remote.prepare(&mut command, non_interactive);
@@ -1321,6 +1336,18 @@ fn execute_inner(
                 if preference {
                     return push::preference_output(result);
                 }
+                if set_upstream {
+                    result.stdout.clear();
+                    result.stderr.clear();
+                    if result.exit_code == 0 {
+                        push.as_ref().ok_or(Failure::Invalid)?.check(
+                            &request,
+                            cancelled,
+                            push::Step::Verify,
+                        )?;
+                    }
+                    return Ok(result);
+                }
                 if resolve_fetch {
                     let Some(Action::Fetch(_, url, _)) = action else {
                         return Err(Failure::Invalid);
@@ -1350,7 +1377,17 @@ fn execute_inner(
                         )
                     });
                     if let Some(push) = push {
-                        return push.project(result, transport);
+                        let mut out = push.project(result, transport)?;
+                        if push.publish && out.exit_code == 0 {
+                            // Re-run the catalog, branch and target checks after
+                            // transport. A partial publication must not be retried.
+                            let setup = preflight(Mode::SetUpstream);
+                            if !setup.is_ok_and(|s| s.exit_code == 0) {
+                                out.exit_code = 128;
+                                out.diagnostic = Some(crate::Diagnostic::PublicationIncomplete);
+                            }
+                        }
+                        return Ok(out);
                     }
                     return pull
                         .ok_or(Failure::Invalid)?

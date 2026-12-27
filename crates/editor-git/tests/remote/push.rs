@@ -186,7 +186,7 @@ fn push_refuses_unsafe_inputs_and_stale_receipts() {
         "--delete",
         "--all",
         "--mirror",
-        "--set-upstream",
+        "-u",
         "--no-verify",
         "--receive-pack=custom",
         "--tags",
@@ -378,4 +378,249 @@ fn push_resolves_branch_and_default_overrides() {
     );
     repo.run(&["config", "branch.main.pushRemote", "bad:target"]);
     assert_eq!(read("branch.main.pushRemote").err(), Some(Failure::Invalid));
+}
+
+const PUBLISH: &str = "--set-upstream";
+
+#[test]
+fn publish_selected() {
+    let repo = Repo::new();
+    let backup = repo.root.with_file_name("publish target.git");
+    let backup = backup.to_str().unwrap();
+    repo.run(&["clone", "--bare", "-q", "--", &repo.url, backup]);
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    repo.apply(&["remote", "add", "--", "two", backup]);
+    repo.run(&["checkout", "-qb", "topic/中文"]);
+    repo.run(&["commit", "--allow-empty", "-qm", "chosen"]);
+    repo.run(&["config", "remote.pushDefault", "one"]);
+    repo.run(&["config", "push.followTags", "true"]);
+    repo.run(&["tag", "-a", "excluded", "-m", "separate"]);
+    let head = repo.run(&["rev-parse", "HEAD"]);
+    let branch = "refs/heads/topic/中文";
+    let mapping = format!("{branch}:{branch}");
+    let out = repo.push_to(&[PUBLISH], "two", backup, Some(&mapping));
+    assert_eq!(out.exit_code, 0, "{:?}", out.diagnostic);
+    assert_eq!(repo.run(&["--git-dir", backup, "rev-parse", branch]), head);
+    assert!(repo.run(&["--git-dir", backup, "tag"]).is_empty());
+    assert!(repo
+        .run(&["--git-dir", &repo.url, "for-each-ref", branch])
+        .is_empty());
+    assert_eq!(repo.run(&["config", "branch.topic/中文.remote"]), "two");
+    assert_eq!(repo.run(&["config", "branch.topic/中文.merge"]), branch);
+    assert_eq!(repo.run(&["rev-parse", "@{upstream}"]), head);
+    assert_eq!(
+        repo.run(&["status", "--short", "--branch"]),
+        "## topic/中文...two/topic/中文"
+    );
+    repo.run(&["update-ref", "-d", "refs/remotes/two/topic/中文"]);
+    let gone = repo.push_to(&[PUBLISH], "one", &repo.url, Some(&mapping));
+    assert_eq!(gone.diagnostic, Some(Diagnostic::UnsupportedPushTarget));
+    assert_eq!(repo.run(&["config", "branch.topic/中文.remote"]), "two");
+    assert!(repo
+        .run(&["--git-dir", &repo.url, "for-each-ref", branch])
+        .is_empty());
+}
+
+#[test]
+fn publish_rejected() {
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    let stamp = repo.list().1;
+    let other = repo.run(&[
+        "--git-dir",
+        &repo.url,
+        "commit-tree",
+        "HEAD^{tree}",
+        "-p",
+        "HEAD",
+        "-m",
+        "unrelated",
+    ]);
+    repo.run(&[
+        "--git-dir",
+        &repo.url,
+        "update-ref",
+        "refs/heads/main",
+        &other,
+    ]);
+    repo.run(&["commit", "--allow-empty", "-qm", "local"]);
+    let out = repo.push_to(&[PUBLISH], "one", &repo.url, Some(MAIN));
+    assert_eq!(out.diagnostic, Some(Diagnostic::NonFastForward));
+    assert_ne!(out.exit_code, 0);
+    assert_eq!(
+        repo.run(&["--git-dir", &repo.url, "rev-parse", "main"]),
+        other
+    );
+    assert_eq!(repo.list().1, stamp);
+    repo.run(&["checkout", "-qb", "topic"]);
+    repo.run(&[
+        "--git-dir",
+        &repo.url,
+        "config",
+        "receive.hideRefs",
+        "refs/heads/topic",
+    ]);
+    let out = repo.push_to(
+        &[PUBLISH],
+        "one",
+        &repo.url,
+        Some("refs/heads/topic:refs/heads/topic"),
+    );
+    assert_eq!(out.diagnostic, Some(Diagnostic::PushRejected));
+    assert_ne!(out.exit_code, 0);
+    assert!(repo
+        .run(&["--git-dir", &repo.url, "for-each-ref", "refs/heads/topic"])
+        .is_empty());
+    assert_eq!(repo.list().1, stamp);
+}
+
+#[test]
+fn publish_invalid() {
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    let old = repo.run(&["rev-parse", "HEAD"]);
+    repo.run(&["commit", "--allow-empty", "-qm", "local"]);
+    let stamp = repo.push_stamp(false);
+    let args = [
+        "push",
+        "--porcelain",
+        "--no-recurse-submodules",
+        PUBLISH,
+        "--",
+        "one",
+        &repo.url,
+        MAIN,
+    ];
+    let run = |a: &[&str]| repo.at(&repo.root, a, Some(&stamp)).err();
+    for flag in [DEFAULT, "--tags", "--follow-tags", "--force"] {
+        let mut bad = args.to_vec();
+        bad.insert(4, flag);
+        assert_eq!(run(&bad), Some(Failure::Invalid));
+    }
+    let mut bad = args;
+    bad[7] = "refs/heads/main:refs/heads/other";
+    assert_eq!(run(&bad), Some(Failure::Invalid));
+    let cancelled = execute_checked(
+        Invocation {
+            executable: repo.git.clone(),
+            root: repo.root.clone(),
+            args: args.map(String::from).into(),
+            timeout_ms: 5000,
+        },
+        Some(&stamp),
+        &AtomicBool::new(true),
+    );
+    assert_eq!(cancelled.err(), Some(Failure::Cancelled));
+    let lock = repo.root.join(".git/config.lock");
+    fs::write(&lock, "occupied").unwrap();
+    assert_eq!(run(&args), Some(Failure::WriteChanged));
+    assert_eq!(fs::read_to_string(&lock).unwrap(), "occupied");
+    fs::remove_file(lock).unwrap();
+    repo.run(&["checkout", "--detach", "-q"]);
+    assert_eq!(run(&args), Some(Failure::WriteChanged));
+    repo.run(&["checkout", "-q", "main"]);
+    repo.run(&["commit", "--allow-empty", "-qm", "newer"]);
+    assert_eq!(run(&args), Some(Failure::WriteChanged));
+    assert_eq!(repo.list().1, stamp.lines().next().unwrap());
+    repo.run(&["config", "branch.main.merge", "refs/heads/gone"]);
+    assert_eq!(run(&args), Some(Failure::WriteChanged));
+    assert_eq!(
+        repo.push_to(&[PUBLISH], "one", &repo.url, Some(MAIN))
+            .diagnostic,
+        Some(Diagnostic::UnsupportedPushTarget)
+    );
+    repo.run(&["config", "--unset", "branch.main.merge"]);
+    repo.run(&[
+        "config",
+        "remote.one.fetch",
+        "+refs/heads/*:refs/remotes/one/other/*",
+    ]);
+    assert_eq!(
+        repo.push_to(&[PUBLISH], "one", &repo.url, Some(MAIN))
+            .diagnostic,
+        Some(Diagnostic::UnsupportedPushTarget)
+    );
+    assert_eq!(
+        repo.run(&["--git-dir", &repo.url, "rev-parse", "main"]),
+        old
+    );
+}
+
+#[test]
+fn publish_incomplete() {
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    repo.run(&["commit", "--allow-empty", "-qm", "approved"]);
+    let head = repo.run(&["rev-parse", "HEAD"]);
+    let stamp = repo.list().1;
+    // A concurrent local ref change must not alter what is sent or make the
+    // now different branch look published. No configuration write is allowed.
+    let hook = repo.root.join(".git/hooks/pre-push");
+    fs::create_dir_all(hook.parent().unwrap()).unwrap();
+    fs::write(
+        &hook,
+        "#!/bin/sh\ngit update-ref refs/heads/main HEAD^ HEAD\n",
+    )
+    .unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&hook, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let out = repo.push_to(&[PUBLISH], "one", &repo.url, Some(MAIN));
+    assert_eq!(out.diagnostic, Some(Diagnostic::PublicationIncomplete));
+    assert_ne!(out.exit_code, 0);
+    assert_ne!(repo.run(&["rev-parse", "HEAD"]), head);
+    assert_eq!(
+        repo.run(&["--git-dir", &repo.url, "rev-parse", "main"]),
+        head
+    );
+    assert_eq!(repo.list().1, stamp);
+}
+
+#[test]
+fn publish_unchanged() {
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    let head = repo.run(&["rev-parse", "HEAD"]);
+    assert!(repo.run(&["for-each-ref", "refs/remotes"]).is_empty());
+    let out = repo.push_to(&[PUBLISH], "one", &repo.url, Some(MAIN));
+    assert_eq!(out.exit_code, 0, "{:?}", out.diagnostic);
+    assert_eq!(repo.run(&["rev-parse", "@{upstream}"]), head);
+    assert_eq!(repo.run(&["config", "branch.main.remote"]), "one");
+    assert_eq!(
+        repo.run(&["config", "branch.main.merge"]),
+        "refs/heads/main"
+    );
+}
+
+#[test]
+fn publish_symbolic() {
+    let repo = Repo::new();
+    repo.apply(&["remote", "add", "--", "one", &repo.url]);
+    let old = repo.run(&["rev-parse", "HEAD"]);
+    repo.run(&["branch", "other"]);
+    repo.run(&["symbolic-ref", "refs/remotes/one/main", "refs/heads/other"]);
+    repo.run(&["commit", "--allow-empty", "-qm", "local"]);
+    let stamp = repo.push_stamp(false);
+    let args = [
+        "push",
+        "--porcelain",
+        "--no-recurse-submodules",
+        PUBLISH,
+        "--",
+        "one",
+        &repo.url,
+        MAIN,
+    ];
+    assert_eq!(
+        repo.at(&repo.root, &args, Some(&stamp)).err(),
+        Some(Failure::WriteChanged)
+    );
+    assert_eq!(repo.run(&["rev-parse", "other"]), old);
+    assert_eq!(
+        repo.run(&["--git-dir", &repo.url, "rev-parse", "main"]),
+        old
+    );
+    assert_eq!(repo.push_stamp(false), stamp);
 }

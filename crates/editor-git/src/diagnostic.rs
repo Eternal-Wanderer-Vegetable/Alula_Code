@@ -27,6 +27,7 @@ pub enum Diagnostic {
     HookRejected,
     PushRejected,
     UnsupportedPushTarget,
+    PublicationIncomplete,
     UnknownRevision,
     DirtyWorkTree,
     Pathspec,

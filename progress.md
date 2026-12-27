@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 发布当前分支并建立正确的上游关系（#697）
+
+- #696 的 [PR #803](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/803) 在 c53d6ce0 的 19 项检查通过，已合入 e97ee55e 并关闭对应 issue。
+- 从命令面板、SCM、仓库、提交图和状态栏发布未跟踪的当前分支。多远端可选目标或新增，无远端时交给可用的发布提供程序。拒绝、取消及上游写入失败独立反馈。核对本地分支配置、对象与跟踪引用后显示成功。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-09-publish.md)。
+
 ### P09 / feat-031 · 向上游或指定目标推送分支和标签（#696）
 
 - #695 的 [PR #802](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/802) 在 c6602653 的 19 项检查通过，已合入 f0fd69ad 并关闭对应 issue。

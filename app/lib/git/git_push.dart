@@ -9,12 +9,21 @@ extension GitPushTargets on GitRemoteCatalog {
 /// One selected destination. The transport and native preconditions never
 /// come from the labels rendered by a picker.
 class GitPushPlan {
-  const GitPushPlan._(this._catalog, this._stamp, this._implicit, this.head,
-      this.localBranch, this.remote, this.branch, this.tags, this.followTags);
+  const GitPushPlan._(
+      this._catalog,
+      this._stamp,
+      this._implicit,
+      this.head,
+      this.localBranch,
+      this.remote,
+      this.branch,
+      this.tags,
+      this.followTags,
+      this._publishing);
 
   final GitRemoteCatalog _catalog;
   final String _stamp;
-  final bool _implicit;
+  final bool _implicit, _publishing;
   final String head, localBranch;
   final GitRemote remote;
   final String? branch;
@@ -64,7 +73,23 @@ extension GitPush on GitCli {
   }
 
   Future<GitPushPlan> planPush(GitRemoteCatalog catalog,
-      {GitRemote? remote,
+          {GitRemote? remote,
+          String? branch,
+          bool tags = false,
+          bool followTags = false}) =>
+      _planTransfer(catalog,
+          remote: remote,
+          branch: branch,
+          tags: tags,
+          followTags: followTags,
+          publishing: false);
+
+  Future<GitPushPlan> planPublish(GitRemoteCatalog catalog, GitRemote remote) =>
+      _planTransfer(catalog, remote: remote, publishing: true);
+
+  Future<GitPushPlan> _planTransfer(GitRemoteCatalog catalog,
+      {required bool publishing,
+      GitRemote? remote,
       String? branch,
       bool tags = false,
       bool followTags = false}) async {
@@ -80,6 +105,9 @@ extension GitPush on GitCli {
     final head = state.head;
     if (head == null) throw GitError('当前仓库尚无提交，无法推送。');
     if (!tags && state.branch == 'HEAD') throw GitError('请先检出一个本地分支再推送。');
+    if (publishing && state.tracking.upstream != null) {
+      throw GitError('当前分支已有上游，请使用推送。');
+    }
     final implicit = remote == null;
     if (implicit) {
       final upstream = _pullUpstream(catalog, state.tracking.upstream);
@@ -95,7 +123,11 @@ extension GitPush on GitCli {
         remote = defaultFetchRemote(catalog, null);
         if (remote == null) throw GitError('请显式选择推送标签的远端。');
       } else {
-        if (upstream == null) throw GitError('当前分支没有可用的上游分支，请指定推送目标。');
+        if (upstream == null) {
+          throw GitError('当前分支没有可用的上游分支，请指定推送目标。',
+              diagnostic:
+                  state.tracking.upstream == null ? 'noPushUpstream' : null);
+        }
         remote = upstream.remote;
         if (!tags) branch = upstream.branch;
       }
@@ -114,13 +146,42 @@ extension GitPush on GitCli {
     if (tags && tagStamp.isEmpty) throw GitError('没有可推送的本地标签。');
     final stamp = _pullStamp(catalog, head, state.branch);
     return GitPushPlan._(catalog, '$stamp$tagStamp', implicit, head,
-        state.branch, remote, branch, tags, followTags);
+        state.branch, remote, branch, tags, followTags, publishing);
   }
 
   /// Returns false only after a successful branch push when the corresponding
   /// tracking ref could not be verified. Never repeat a write on that basis.
-  Future<bool> push(GitPushPlan plan,
+  Future<bool> push(GitPushPlan plan, {required bool Function() current}) =>
+      _pushTransfer(plan, publishing: false, current: current);
+
+  Future<void> publish(GitPushPlan plan,
       {required bool Function() current}) async {
+    final tracked =
+        await _pushTransfer(plan, publishing: true, current: current);
+    GitError incomplete() => GitError(gitDiagnostic('publicationIncomplete'),
+        diagnostic: 'publicationIncomplete');
+    if (!tracked || !current()) throw incomplete();
+    // A successful transfer alone cannot establish a local upstream. The
+    // supervisor also verifies branch.remote and branch.merge before return.
+    final GitStatusData state;
+    try {
+      state = await readStatus(hideUntracked: true);
+    } on GitError {
+      throw incomplete();
+    } on GitRunFailure {
+      throw incomplete();
+    }
+    if (!current() ||
+        state.branch != plan.localBranch ||
+        state.head != plan.head ||
+        state.tracking.upstream != '${plan.remote.name}/${plan.localBranch}') {
+      throw incomplete();
+    }
+  }
+
+  Future<bool> _pushTransfer(GitPushPlan plan,
+      {required bool publishing, required bool Function() current}) async {
+    if (publishing != plan._publishing) throw GitError('操作已变化，请重新选择推送目标。');
     if (plan._catalog._root != root || !current()) {
       throw GitError('仓库已变化，请重新选择推送目标。');
     }
@@ -129,6 +190,7 @@ extension GitPush on GitCli {
         'push',
         '--porcelain',
         '--no-recurse-submodules',
+        if (publishing) '--set-upstream',
         if (plan.tags) '--tags',
         if (plan.followTags) '--follow-tags',
         if (plan._implicit) '--alula-default-push',

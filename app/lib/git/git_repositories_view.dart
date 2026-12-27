@@ -72,7 +72,7 @@ class GitVisibleRepositories extends StatelessWidget {
   }
 }
 
-enum GitRepositoryAction { references, fetch, pull, push, tags, pullPush, remotes, createWorktree, worktrees, removeWorktree, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
+enum GitRepositoryAction { references, fetch, pull, push, publish, tags, pullPush, remotes, createWorktree, worktrees, removeWorktree, close, closeOthers, pin, unpin, stash, stashUntracked, stashStaged, stashView }
 
 /// The keyboard cursor is independent of the active repository. Resolve
 /// every command against the path captured when its row was rendered.
@@ -236,6 +236,9 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
         const PopupMenuItem(
             key: ValueKey('git-repository-push'),
             value: GitRepositoryAction.push, child: Text('推送')),
+        const PopupMenuItem(
+            key: ValueKey('git-repository-publish'),
+            value: GitRepositoryAction.publish, child: Text('发布分支…')),
         const PopupMenuItem(
             key: ValueKey('git-repository-fetch'),
             value: GitRepositoryAction.fetch, child: Text('获取')),

@@ -1,0 +1,29 @@
+{
+  "branch": "topic/发布",
+  "head": "8040b0efaf17381817e5a90d24183142855e1594",
+  "origin": [
+    "refs/heads/main 9a5487e6bd76ccf74ca24678cfef2e8ef5e39539",
+    "refs/heads/topic/发布 fc2d51f5f915210db7159451864587282298225b"
+  ],
+  "backup": [
+    "refs/heads/main 9a5487e6bd76ccf74ca24678cfef2e8ef5e39539"
+  ],
+  "local": [
+    "refs/heads/main 9a5487e6bd76ccf74ca24678cfef2e8ef5e39539",
+    "refs/heads/topic/发布 8040b0efaf17381817e5a90d24183142855e1594",
+    "refs/remotes/backup/HEAD 9a5487e6bd76ccf74ca24678cfef2e8ef5e39539",
+    "refs/remotes/backup/main 9a5487e6bd76ccf74ca24678cfef2e8ef5e39539",
+    "refs/remotes/origin/HEAD 9a5487e6bd76ccf74ca24678cfef2e8ef5e39539",
+    "refs/remotes/origin/main 9a5487e6bd76ccf74ca24678cfef2e8ef5e39539",
+    "refs/remotes/origin/topic/发布 fc2d51f5f915210db7159451864587282298225b"
+  ],
+  "index": [
+    "100644 3ac3a8e5c7e2c834180c13f835eadcaf4e73d664 0\tsample.txt"
+  ],
+  "worktree": "3ac3a8e5c7e2c834180c13f835eadcaf4e73d664",
+  "config": [],
+  "status": [
+    "## topic/发布"
+  ],
+  "upstream": ""
+}

@@ -6,6 +6,7 @@ import 'package:alula_app/git/git_actions.dart';
 import 'package:alula_app/git/git_cli.dart';
 import 'package:alula_app/git/git_output.dart';
 import 'package:alula_app/git/git_output_panel.dart';
+import 'package:alula_app/git/git_publish_provider.dart';
 import 'package:alula_app/git/git_status_store.dart';
 import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
@@ -21,6 +22,20 @@ import 'package:path/path.dart' as p;
 import 'helpers/file_paths.dart';
 import 'helpers/local_history.dart';
 import 'helpers/native_drag_drop.dart';
+
+class _FixturePublisher implements GitPublishProvider {
+  @override
+  String get name => 'Fixture';
+
+  @override
+  Future<bool> publishRepository({
+    required String root,
+    required String branch,
+    required String head,
+    required bool Function() current,
+  }) =>
+      throw StateError('An unborn branch must never publish');
+}
 
 void main() {
   setUpAll(mockNativeDragDrop);
@@ -249,6 +264,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: WorkbenchPage(
       autoFolder: manifest.path,
+      gitPublishProviders: [_FixturePublisher()],
       autoLsp: false,
       layoutStore: LayoutStore(path: path('layout.json')),
       sessionStore: SessionStore(path: path('session.json')),
@@ -261,11 +277,12 @@ void main() {
     await until(() => has('commit-button') && has('git-status-branch'),
         'initial status');
     expect(hint('git-status-branch'), contains('left+'));
-    expect(hint('git-status-sync'), contains('发布到 GitHub'));
+    expect(hint('git-status-sync'), contains('发布到 Fixture'));
     final button = key('commit-button');
     final stale = tester.widget<FilledButton>(button).onPressed!;
     final signed = tester
-        .widget<PopupMenuButton<String>>(key('git-commit-menu')).onSelected!;
+        .widget<PopupMenuButton<String>>(key('git-commit-menu'))
+        .onSelected!;
     await tester.tap(key('git-commit-menu'));
     await tester.pumpAndSettle();
     for (final label in ['提交并推送', '提交并同步', '提交（修改上次提交）']) {
@@ -349,6 +366,8 @@ void main() {
     await until(
         () => has('publish-button') && commands.context['git.head'] != '',
         'commit right');
+    expect(tester.widget<FilledButton>(key('publish-button')).onPressed,
+        isNotNull);
     expect(
         Process.runSync('git', ['rev-parse', '--verify', 'HEAD'],
                 workingDirectory: left)

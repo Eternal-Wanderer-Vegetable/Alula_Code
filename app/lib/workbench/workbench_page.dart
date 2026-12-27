@@ -118,6 +118,7 @@ import '../git/git_multi_diff.dart';
 import '../git/git_multi_diff_view.dart';
 import '../git/git_installation.dart';
 import '../git/git_output.dart';
+import '../git/git_publish_provider.dart';
 import '../git/git_repositories.dart';
 import '../git/git_change_view.dart';
 import '../git/git_commit_input.dart';
@@ -344,6 +345,7 @@ part 'workbench_git_merge_editor.dart';
 part 'workbench_git_autofetch.dart';
 part 'workbench_git_pull.dart';
 part 'workbench_git_push.dart';
+part 'workbench_git_publish.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -641,6 +643,7 @@ class WorkbenchPage extends StatefulWidget {
     this.searchProcessStarter = Process.start,
     this.mergeResultSessionFactory,
     this.onCommandServiceReady,
+    this.gitPublishProviders = const [],
     this.onWorkbenchColorsChanged,
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
@@ -776,6 +779,9 @@ class WorkbenchPage extends StatefulWidget {
   /// Host integration hook invoked after Workbench commands are registered.
   /// The service remains owned and disposed by this Workbench.
   final void Function(CommandService commands)? onCommandServiceReady;
+
+  /// Publishers supplied by the host for repositories without remotes.
+  final List<GitPublishProvider> gitPublishProviders;
 
   static final LayoutStore _defaultStore = LayoutStore();
   static final SessionStore _defaultSessionStore = SessionStore();
@@ -3088,6 +3094,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ...GitRemoteCommands.fetchEntries,
       ...GitRemoteCommands.pullEntries,
       ...GitRemoteCommands.pushEntries,
+      ('git.publish', '发布分支…'),
       ('git.pushTags', '推送标签'),
       ('git.pushWithTags', '推送并包含带注释的标签'),
       ('git.pushRef', '推送'),
@@ -52402,6 +52409,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     gitBlame: _blameStatus(),
                     gitStatus: _gitReady ? _gitActionView((actions) => GitStatusItems(
                       actions: actions,
+                      publishers: [for (final provider in widget.gitPublishProviders) provider.name],
+                      onPublish: () => _publishFromStatus(actions.status),
                       checkout: () {
                         if (identical(actions.status, _gitSnapshot)) _runCommand('git.checkout');
                       },
@@ -55480,7 +55489,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final revision = _gitViewRevision;
     String? ref;
     String? pushRemote;
-    if (command == 'git.pushTo') {
+    (String, String?)? expected;
+    if (command == 'git.publish' && repository is (String, String, String?)) {
+      expected = (repository.$2, repository.$3);
+      repository = repository.$1;
+    } else if (command == 'git.pushTo') {
       if (repository is (String, String, String)) {
         pushRemote = repository.$2;
         ref = repository.$3;
@@ -55541,14 +55554,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         final catalog = await git.remotes();
         if (!current() || !mounted) return;
         final String result;
-        if (command.startsWith('git.push')) {
+        if (command == 'git.publish' || command.startsWith('git.push')) {
           bool reserve() {
             if (!current() || !writing && !_gitWrites.add(target)) return false;
             writing = true;
             return true;
           }
-          final outcome = await _runGitPush(
-              command, git, label, catalog, current, reserve, pushRemote, ref);
+          final outcome = command == 'git.publish'
+              ? await _publishGitBranch(git, label, catalog, current, reserve, expected)
+              : await _runGitPush(command, git, label, catalog, current, reserve, pushRemote, ref);
           if (outcome == null) return;
           result = outcome;
         } else if (command.startsWith('git.pull')) {
@@ -55605,7 +55619,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (ownsRoot()) setState(() => _statusDetail = '$label · $result');
       } catch (error) {
         if (ownsRoot()) {
-          if (command.startsWith('git.push')) {
+          if (command == 'git.publish') {
+            setState(() => _statusDetail = '$label · 发布未完成');
+          } else if (command.startsWith('git.push')) {
             setState(() => _statusDetail = '$label · 推送未完成');
           }
           _gitViewFailure(_gitFailureText(error));
@@ -56221,8 +56237,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final pageSize = settings.getValue('scm.graph.pageSize');
       final hashLength = settings.getValue('git.commitShortHashLength');
       final protection = GitBranchProtection(settings.getValue('git.branchProtection'));
+      final graphStatus = _gitSnapshot;
       content = GitGraphPane(
         key: _gitGraph,
+        onPublish: graphStatus == null ? null : () {
+          if (current() && _git == owner) _publishFromStatus(graphStatus);
+        },
         onPush: () {
           if (current() && _git == owner && !_gitWrites.contains(owner.root)) {
             _runCommand('git.pushRef', arguments: owner.root);
@@ -56335,6 +56355,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             onAction: (path, action) {
               if (!current()) return;
               switch (action) {
+                case GitRepositoryAction.publish:
+                  unawaited(_commands.execute('git.publish', arguments: path));
                 case GitRepositoryAction.push:
                   unawaited(_commands.execute('git.push', arguments: path));
                 case GitRepositoryAction.tags:
@@ -56566,6 +56588,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         child: const Text('拉取')),
                     PopupMenuItem(key: const ValueKey('git-push-menu'),
                         value: 'git.push', enabled: canStash, child: const Text('推送')),
+                    PopupMenuItem(key: const ValueKey('git-publish-menu'),
+                        value: 'git.publish', enabled: canStash && _currentGitActions()?.canPublish == true,
+                        child: const Text('发布分支…')),
                     PopupMenuItem(key: const ValueKey('git-fetch-menu'),
                         value: 'git.fetch', enabled: canStash, child: const Text('获取')),
                     PopupMenuItem(key: const ValueKey('git-pullpush-menu'),
@@ -56603,7 +56628,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       unawaited(_openGitTags(repository));
                       return;
                     }
-                    if (action == 'git.fetch' || action == 'git.pull' || action == 'git.push') {
+                    if (action == 'git.publish' || action == 'git.fetch' ||
+                        action == 'git.pull' || action == 'git.push') {
                       unawaited(_commands.execute(action, arguments: repository));
                       return;
                     }
@@ -56697,6 +56723,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitActionView((actions) => GitActionButton(
                   key: ValueKey(('git-actions', repository)),
                   actions: actions,
+                  publish: () {
+                    if (live()) _publishFromStatus(actions.status);
+                  },
                   undoCommit: () {
                     if (live() && actions.status.head == _currentGitActions()?.status.head) {
                       unawaited(_undoGitCommit());
