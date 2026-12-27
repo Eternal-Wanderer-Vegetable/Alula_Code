@@ -128,7 +128,8 @@ void main() {
             keybindingsStore: keys,
             useDesktopStartupEditor: true,
             onCommandServiceReady: (service) => commands = service,
-            openIntegratedTerminal: ({required cwd}) async {
+            openIntegratedTerminal: ({required cwd, required openGitSession}) async {
+              expect(await openGitSession(), isNull);
               terminalDirectories.add(cwd);
             },
             explorerPathRevealer: (path) async {

@@ -8,5 +8,12 @@ license.workspace = true
 editor-process.workspace = true
 getrandom = "0.4.3"
 serde.workspace = true
+serde_json.workspace = true
 sha2 = "0.10.9"
 tempfile = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }

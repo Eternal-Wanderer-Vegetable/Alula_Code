@@ -1,0 +1,37 @@
+{
+  "platform": "Windows x64 Release, external ConPTY, cmd.exe",
+  "git": "git version 2.56.0.windows.3",
+  "cases": [
+    {
+      "mode": "credential",
+      "tty": true,
+      "gitExit": 0,
+      "credentialMatched": true,
+      "retired": true
+    },
+    {
+      "mode": "accept",
+      "tty": true,
+      "gitExit": 0,
+      "commitMessageMatched": true,
+      "retired": true
+    },
+    {
+      "mode": "discard",
+      "tty": true,
+      "gitExit": 1,
+      "headUnchanged": true,
+      "message": "empty",
+      "retired": true
+    },
+    {
+      "mode": "close",
+      "tty": true,
+      "gitExit": 1,
+      "headUnchanged": true,
+      "message": "unchanged",
+      "retired": true
+    }
+  ],
+  "passed": true
+}

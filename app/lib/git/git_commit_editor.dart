@@ -5,9 +5,10 @@ import 'package:material_ui/material_ui.dart';
 /// Save updates the editor buffer's savepoint. Only closing its final view
 /// resolves the Git process's single-use editor request.
 class GitCommitEditorSession {
-  GitCommitEditorSession(this.root, this.saved);
+  GitCommitEditorSession(this.root, this.saved, {this.terminal = false});
 
   final String root;
+  final bool terminal;
   String saved;
   final _result = Completer<String?>();
   Future<String?> get result => _result.future;

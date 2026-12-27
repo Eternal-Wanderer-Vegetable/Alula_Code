@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-27 更新）
 
+### P09 / feat-031 · 衔接终端中的 Git 认证和提交编辑请求（#691）
+
+- #690 的 [PR #797](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/797) 在 7ef21ec5 的 19 项检查通过，已合入 1d29ef61 并关闭对应 issue。
+- 资源管理器的终端回调可按新会话快照取得 Git 环境，助手向所属窗口请求认证或提交编辑。主动放弃清空消息，失去会话则不写入。P10 终端仍待联调。[复测及未验证项](docs/diagnostics/2026-12-27-p09/parity-git-14-terminal.md)。
+
 ### P09 / feat-031 · 处理 SSH 主机确认和密钥口令提示（#690）
 
 - #689 的 [PR #796](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/796) 在 58fe0035 的 19 项检查通过，已合入 23876250 并关闭对应 issue。
