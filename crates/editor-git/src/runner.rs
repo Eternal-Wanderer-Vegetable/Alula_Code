@@ -824,6 +824,15 @@ fn execute_inner(
             false
         }
         "for-each-ref" if args.as_slice() == GRAPH_REFS => false,
+        "for-each-ref"
+            if matches!(args.as_slice(), [_, limit, format, contains, prefix]
+                if limit == "--count=1025" && format == "--format=%(refname)"
+                && prefix == "refs/remotes/"
+                && contains.strip_prefix("--contains=").is_some_and(|oid|
+                    matches!(oid.len(), 40 | 64) && oid.bytes().all(|b| b.is_ascii_hexdigit()))) =>
+        {
+            false
+        }
         "remote" if args.as_slice() == ["remote"] => false,
         "check-ref-format"
             if matches!(args.as_slice(), [op, mode, branch]
@@ -2395,6 +2404,29 @@ mod tests {
         assert_eq!(run(pair.clone()), Some(Failure::Cancelled));
         pair[1] = "--all".into();
         assert_eq!(run(pair), Some(Failure::Invalid));
+        for length in [40, 64] {
+            let query = vec![
+                "for-each-ref".into(),
+                "--count=1025".into(),
+                "--format=%(refname)".into(),
+                format!("--contains={}", "a".repeat(length)),
+                "refs/remotes/".into(),
+            ];
+            assert_eq!(run(query.clone()), Some(Failure::Cancelled));
+            for (index, arg) in [
+                (1, "--count=0"),
+                (2, "--format=%(contents)"),
+                (3, "--contains=HEAD"),
+                (4, "refs/"),
+            ] {
+                let mut bad = query.clone();
+                bad[index] = arg.into();
+                assert_eq!(run(bad), Some(Failure::Invalid));
+            }
+            let mut extra = query;
+            extra.push("--shell".into());
+            assert_eq!(run(extra), Some(Failure::Invalid));
+        }
         let mut args = GRAPH_REFS.map(String::from).to_vec();
         assert_eq!(run(args.clone()), Some(Failure::Cancelled));
         for (i, value) in [(1, "--count=0"), (2, "--format=%(contents)"), (3, "refs")] {

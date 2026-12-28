@@ -7,6 +7,7 @@ const gitTimelineCommands = {
   'git.timeline.viewCommit': '查看提交',
   'git.timeline.compareWithSelected': '与所选版本比较',
   'git.timeline.selectForCompare': '选作比较',
+  'github.timeline.openOnGitHub': '在 GitHub 上打开',
   'git.timeline.copyCommitId': '复制提交 ID',
   'git.timeline.copyCommitMessage': '复制提交消息',
 };
