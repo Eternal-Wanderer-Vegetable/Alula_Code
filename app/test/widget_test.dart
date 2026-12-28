@@ -144,6 +144,32 @@ void main() {
         reason: '活动栏应有资源管理器');
   });
 
+  testWidgets('empty folder section collapses and opens the folder picker',
+      (tester) async {
+    await tester.pumpWidget(AlulaApp(
+      layoutStore: store,
+      sessionStore: session,
+      keybindingsStore: keybindings,
+    ));
+    await tester.pumpAndSettle();
+    final heading = find.text('无打开的文件夹');
+    final open = find.byKey(const ValueKey('explorer-open-folder'));
+    expect(open, findsOneWidget);
+    expect(tester.getSize(open).height, greaterThanOrEqualTo(26));
+    await tester.tap(heading);
+    await tester.pumpAndSettle();
+    expect(open, findsNothing);
+    await tester.tap(heading);
+    await tester.pumpAndSettle();
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+    expect(find.text('文件夹路径'), findsOneWidget);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(find.text('文件夹路径'), findsNothing);
+    expect(open, findsOneWidget);
+  });
+
   testWidgets('File 菜单按默认分组排序并服从编辑器上下文（P05.4）', (tester) async {
     final workspace = createP025Workspace(tmp);
     await tester.runAsync(() async {
@@ -1218,12 +1244,14 @@ void main() {
       expect(tester.getRect(forward).right,
           lessThanOrEqualTo(tester.getRect(search).left));
       expect(tester.getRect(search).width, greaterThan(28));
-      expect(tester.getRect(search).right,
-          lessThanOrEqualTo(tester.getRect(menu).left));
-      var previous = tester.getRect(menu);
-      for (final id in ids) {
-        expect(button(id), findsOneWidget);
-        final rect = tester.getRect(button(id));
+      var previous = tester.getRect(search);
+      for (final control in [
+        button(ids.first),
+        menu,
+        ...ids.skip(1).map(button),
+      ]) {
+        expect(control, findsOneWidget);
+        final rect = tester.getRect(control);
         expect(previous.right, lessThanOrEqualTo(rect.left));
         previous = rect;
       }
@@ -2893,6 +2921,10 @@ void main() {
     );
 
     // View > Appearance 和默认快捷键仍执行相同的注册命令。
+    if (find.text('查看(V)').evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('title-menu-overflow')));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('查看(V)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('外观(A)'));
@@ -2911,7 +2943,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
-      for (final width in [640.0, 520.0, 1024.0]) {
+      for (final width in [680.0, 640.0, 520.0, 1024.0, 1200.0]) {
         tester.view.physicalSize = Size(width, 720);
         await tester.pumpWidget(AlulaApp(
           autoFolder: fixtureRoot,
@@ -2932,7 +2964,9 @@ void main() {
           of: titleBar,
           matching: find.byMaterialTooltip('文件'),
         );
-        final controls = [center, layout, fileMenu];
+        final overflow = find.byKey(const ValueKey('title-menu-overflow'));
+        final menuEntry = fileMenu.evaluate().isEmpty ? overflow : fileMenu;
+        final controls = [center, layout, menuEntry];
         if (Theme.of(tester.element(titleBar)).platform ==
             TargetPlatform.linux) {
           controls.add(close);
@@ -2948,7 +2982,25 @@ void main() {
           expect(tester.getRect(close).right, closeTo(titleBounds.right, 0.01));
         }
         final centerBounds = tester.getRect(center);
-        expect(tester.getRect(fileMenu).right, lessThan(centerBounds.left));
+        expect(tester.getRect(menuEntry).right, lessThan(centerBounds.left));
+        if (Theme.of(tester.element(titleBar)).platform ==
+            TargetPlatform.windows) {
+          if (width == 680 || width == 1200) {
+            expect(centerBounds.left, closeTo(width == 680 ? 172.8 : 397.6, 1));
+            expect(centerBounds.right, closeTo(width == 680 ? 422.4 : 855.2, 1));
+          }
+        }
+        if (width <= 680) {
+          expect(fileMenu, findsNothing);
+          await tester.tap(overflow);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('文件(F)'));
+          await tester.pumpAndSettle();
+          expect(find.text('打开文件夹(O)'), findsOneWidget);
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+          expect(find.text('打开文件夹(O)'), findsNothing);
+        }
         if (width >= 1024) {
           expect(centerBounds.width, greaterThan(240));
           expect(centerBounds.width, lessThanOrEqualTo(width * 0.38 + 2));
@@ -4020,8 +4072,20 @@ void main() {
     // 越过 100ms 延迟触发 + listDir FFI + setState
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('rust-mini'), findsOneWidget,
-        reason: '资源管理器标题应为打开的文件夹名');
+    for (final key in ['explorer-folder-heading', 'command-center-control']) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.text('rust-mini'),
+        ),
+        findsOneWidget,
+        reason: '$key 应显示打开的文件夹名',
+      );
+    }
+    expect(
+      tester.getRect(find.text('Cargo.toml')).bottom,
+      lessThan(tester.getRect(find.byKey(const ValueKey('open-editors-header'))).top),
+    );
     expect(find.text('Cargo.toml'), findsOneWidget,
         reason: '树根应列出 Cargo.toml');
     expect(find.text('src'), findsOneWidget, reason: '树根应列出 src 目录');

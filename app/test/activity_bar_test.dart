@@ -3,6 +3,7 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 import 'package:alula_app/workbench/activity_bar.dart';
 import 'package:alula_app/workbench/activity_bar_badges.dart';
 import 'package:alula_app/workbench/layout_model.dart';
+import 'package:alula_app/workbench/workbench_colors.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:material_ui/material_ui.dart';
@@ -368,7 +369,19 @@ void main() {
       of: find.byMaterialTooltip('资源管理器'),
       matching: find.byType(InkWell),
     );
-    expect(tester.getSize(item), const Size(48, 48));
+    expect(tester.getSize(item), const Size(48, 44));
+    final indicator = find.byKey(
+      const ValueKey('activity-bar-indicator-explorer-view-icon'),
+    );
+    expect(tester.getSize(indicator), const Size.square(32));
+    expect(tester.getCenter(indicator), tester.getCenter(item));
+    final bar = tester.getRect(find.byType(ActivityBar));
+    double center(String label) =>
+        tester.getCenter(find.byMaterialTooltip(label)).dy;
+    expect(center('资源管理器'), bar.top + 22);
+    expect(center('搜索'), bar.top + 66);
+    expect(center('Accounts'), bar.bottom - 66);
+    expect(center('Manage'), bar.bottom - 22);
     expect(
       tester
           .widget<Icon>(find.descendant(
@@ -382,6 +395,14 @@ void main() {
     await tester.pumpWidget(_activityBarApp(
       activeView: 'explorer',
       sidebarCollapsed: false,
+      layoutDensity: WorkbenchLayoutDensity.compact,
+    ));
+    expect(tester.getSize(item), const Size.square(40));
+    expect(center('搜索') - center('资源管理器'), 40);
+
+    await tester.pumpWidget(_activityBarApp(
+      activeView: 'explorer',
+      sidebarCollapsed: false,
       size: ActivityBarSize.compact,
     ));
     item = find.descendant(
@@ -389,6 +410,7 @@ void main() {
       matching: find.byType(InkWell),
     );
     expect(tester.getSize(item), const Size(36, 28));
+    expect(tester.getSize(indicator), const Size.square(24));
     expect(
       tester
           .widget<Icon>(find.descendant(
@@ -398,6 +420,49 @@ void main() {
           .size,
       16,
     );
+  });
+
+  testWidgets('selection and hover have inset fills and stable glyph centers',
+      (tester) async {
+    await tester.pumpWidget(_activityBarApp(
+      activeView: 'explorer',
+      sidebarCollapsed: false,
+      colors: WorkbenchColors.forTheme('Dark Modern'),
+    ));
+    Finder indicator(String id) =>
+        find.byKey(ValueKey('activity-bar-indicator-$id-view-icon'));
+    BoxDecoration decoration(String id) =>
+        tester.widget<DecoratedBox>(indicator(id)).decoration as BoxDecoration;
+    Finder glyph(String id) =>
+        find.descendant(of: indicator(id), matching: find.byType(Icon));
+
+    expect(decoration('explorer').color, const Color(0x22ffffff));
+    expect(
+        tester.widget<Icon>(glyph('explorer')).color, const Color(0xffcccccc));
+    expect(decoration('search').color, isNull);
+    expect(tester.widget<Icon>(glyph('search')).color, const Color(0xff868686));
+    final center = tester.getCenter(glyph('search'));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer();
+    await mouse.moveTo(center);
+    await tester.pump();
+    expect(decoration('search').color, const Color(0x11ffffff));
+    expect(tester.getCenter(glyph('search')), center);
+    expect(decoration('explorer').color, const Color(0x22ffffff));
+    await mouse.removePointer();
+    await tester.pump();
+    expect(decoration('search').color, isNull);
+
+    await tester.pumpWidget(_activityBarApp(
+      activeView: 'search',
+      sidebarCollapsed: false,
+      colors: WorkbenchColors.forTheme('Default High Contrast'),
+    ));
+    await tester.pumpAndSettle();
+    expect(decoration('search').color, isNull);
+    expect((decoration('search').border as Border).top.color,
+        const Color(0xfff38518));
+    expect(tester.getCenter(glyph('search')), center);
   });
 
   testWidgets('right-click opens a checked size submenu only on Side',
@@ -707,6 +772,12 @@ void main() {
         .map((label) => tester.getCenter(find.byMaterialTooltip(label)))
         .toList();
     expect(centers.map((point) => point.dy).toSet().length, 1);
+    final indicator = find.byKey(
+      const ValueKey('activity-bar-indicator-explorer-view-icon'),
+    );
+    expect(tester.getSize(indicator), const Size.square(24));
+    expect(tester.getCenter(indicator), centers.first);
+    expect(tester.getSize(find.byType(ActivityBar)).height, 44);
     for (var i = 1; i < centers.length; i++) {
       expect(centers[i].dx, greaterThan(centers[i - 1].dx));
     }
@@ -838,6 +909,8 @@ Widget _activityBarApp({
   required bool sidebarCollapsed,
   Axis axis = Axis.vertical,
   ActivityBarSize size = ActivityBarSize.defaultSize,
+  WorkbenchLayoutDensity layoutDensity = WorkbenchLayoutDensity.standard,
+  WorkbenchColors? colors,
   List<String> order = activityBarViewOrder,
   List<String> pinnedViews = activityBarViewOrder,
   Map<String, ActivityBarBadge> badges = const {},
@@ -852,15 +925,18 @@ Widget _activityBarApp({
   ValueChanged<String>? onManageCommand,
 }) {
   return MaterialApp(
+    theme: colors == null ? null : ThemeData(extensions: [colors]),
     home: Scaffold(
       body: SizedBox(
-        width: axis == Axis.horizontal ? 400 : size.sideExtent,
+        width:
+            axis == Axis.horizontal ? 400 : size.sideExtentFor(layoutDensity),
         height: axis == Axis.horizontal ? 44 : 320,
         child: ActivityBar(
           activeView: activeView,
           sidebarCollapsed: sidebarCollapsed,
           axis: axis,
           size: size,
+          layoutDensity: layoutDensity,
           order: order,
           pinnedViews: pinnedViews,
           badges: badges,

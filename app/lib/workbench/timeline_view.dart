@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'workbench_colors.dart';
+import 'explorer_section.dart';
 import 'package:flutter/services.dart';
 
 @immutable
@@ -391,32 +391,19 @@ class _TimelineViewState extends State<TimelineView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = WorkbenchColors.of(context);
-    final foreground =
-        colors['sideBarSectionHeader.foreground'] ?? colors.foreground;
-    final background = colors['sideBarSectionHeader.background'];
     return Material(
       type: MaterialType.transparency,
-      child: ExpansionTile(
+      child: ExplorerSection(
         key: const ValueKey('timeline-section'),
-        tilePadding: const EdgeInsetsDirectional.only(start: 13, end: 8),
-        backgroundColor: background,
-        collapsedBackgroundColor: background,
-        textColor: foreground,
-        collapsedTextColor: foreground,
-        iconColor: foreground,
-        collapsedIconColor: foreground,
-        title: const Text('时间线'),
+        title: '时间线',
         onExpansionChanged: (expanded) {
           setState(() => _expanded = expanded);
           if (expanded) unawaited(_controller.ensureLoaded());
         },
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 240),
-            child: _buildContent(),
-          ),
-        ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 240),
+          child: _buildContent(),
+        ),
       ),
     );
   }

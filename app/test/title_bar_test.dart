@@ -953,6 +953,71 @@ void main() {
     expect(commandCalls, 1);
   });
 
+  testWidgets('overflow handles consecutive Alt mnemonics before the next frame',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(520, 600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final editor = FocusNode();
+    addTearDown(editor.dispose);
+    commands.register(Command(
+      id: 'test.action',
+      category: 'Test',
+      title: 'Action',
+      run: () async {},
+    ));
+    await tester.pumpWidget(MaterialApp(
+      home: WindowChromeConfigurationScope(
+        configuration:
+            WindowChromeConfiguration.forPlatform(TargetPlatform.windows),
+        child: Scaffold(
+          body: Column(children: [
+            AlulaTitleBar(
+              commands: commands,
+              windowChromeDriver: window,
+              windowControls: true,
+              menus: const [
+                ('文件(&&F)', [TitleMenuItem('打开', commandId: 'test.action')]),
+                ('编辑(&&E)', [TitleMenuItem('复制', commandId: 'test.action')]),
+                ('查看(&&V)', [TitleMenuItem('外观', commandId: 'test.action')]),
+                ('帮助(&&H)', [TitleMenuItem('关于', commandId: 'test.action')]),
+              ],
+            ),
+            TextField(focusNode: editor),
+          ]),
+        ),
+      ),
+    ));
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    final overflow = find.byKey(const ValueKey('title-menu-overflow'));
+    expect(overflow, findsOneWidget);
+    expect(find.text('编辑(E)'), findsNothing);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyE);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('复制'), findsOneWidget);
+    expect(find.text('打开'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(editor.hasFocus, isTrue);
+    expect(find.text('复制'), findsNothing);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('打开'), findsOneWidget);
+    tester.view.physicalSize = const Size(1600, 600);
+    await tester.pumpAndSettle();
+    expect(overflow, findsNothing);
+    expect(find.text('打开'), findsNothing);
+    expect(editor.hasFocus, isTrue);
+    expect(find.text('编辑(E)'), findsOneWidget);
+  });
+
   testWidgets('Alt mnemonic opens nested menus and invokes the marked command',
       (tester) async {
     var commandCalls = 0;

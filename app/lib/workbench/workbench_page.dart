@@ -233,6 +233,7 @@ import 'editor_token_inspector.dart';
 import 'explorer_copy.dart';
 import 'explorer_drag.dart';
 import 'explorer_file_nesting.dart';
+import 'explorer_section.dart';
 import 'explorer_view_rules.dart';
 import 'explorer_import.dart';
 import 'path_actions.dart';
@@ -52148,7 +52149,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         : null;
   }
 
-  String _workbenchWindowTitle(BuildContext context) {
+  ({String caption, String label}) _workbenchWindowTitle(BuildContext context) {
     final layers = _currentExplorerSettings.configuration.forResource();
     final template = _windowTitleOverride(layers, 'window.title');
     final separator = _windowTitleOverride(layers, 'window.titleSeparator');
@@ -52170,7 +52171,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final appendEditorState =
         optimizeTitle && layers.getValue('accessibility.windowTitleOptimized') != false;
 
-    return WorkbenchWindowTitle.compose(
+    final caption = WorkbenchWindowTitle.compose(
       platform: defaultTargetPlatform,
       activeEditorName: displayName,
       dirty: active != null && active.isDirty && active._shared.pendingSave == null,
@@ -52191,6 +52192,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               includeEditorState: appendEditorState ||
                   template.contains(r'${activeEditorState}'),
             ),
+    );
+    // The command center presents the workspace unless the title was
+    // customized or there is no visible tab to identify the active file.
+    final label = template != null
+        ? caption
+        : _visibleEditorTabMode.value == EditorTabMode.none
+            ? displayName ?? workspaceName
+            : workspaceName;
+    return (
+      caption: caption,
+      label: label == null || label.isEmpty
+          ? '搜索'
+          : label.replaceAll(RegExp(r'\r\n|\r|\n'), '⏎'),
     );
   }
 
@@ -52459,7 +52473,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   commands: _commands,
                   keybindings: _keybindings,
                   matchesKeybindingContext: _matchesKeybindingContext,
-                  windowTitle: windowTitle,
+                  windowTitle: windowTitle.caption,
+                  commandCenterLabel: windowTitle.label,
                   notificationButton:
                       notificationInTitleBar ? notificationButton : null,
                   windowControls: widget.windowControls,
@@ -57745,6 +57760,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
     final timelineResource = _active?.path;
+    final workspaceTitle = _workspaceFile?.label ??
+        (_workspaceRoots.isUntitled ? '无标题工作区' : null);
     final colors = WorkbenchColors.of(context);
     return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57763,12 +57780,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 children: [
                   Expanded(
                     child: Text(
-                      _workspaceFile?.label ??
-                          (_workspaceRoots.isUntitled
-                              ? '无标题工作区'
-                              : treeRoot == null
-                                  ? '资源管理器'
-                                  : _nameOf(treeRoot)),
+                      treeRoot == null ? workspaceTitle ?? '资源管理器' : '资源管理器',
                       style: TextStyle(
                         color: colors['sideBarTitle.foreground'] ??
                             colors['sideBar.foreground'] ?? colors.foreground,
@@ -57836,20 +57848,41 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
             ),
           ),
-          _buildOpenEditorsSection(),
-          Divider(height: 1, color: colors['sideBarSectionHeader.border']),
+          if (treeRoot != null)
+            Container(
+              key: const ValueKey('explorer-folder-heading'),
+              color: colors['sideBarSectionHeader.background'],
+              constraints: const BoxConstraints(minHeight: 28),
+              padding: const EdgeInsetsDirectional.only(start: 10, end: 8),
+              child: Row(children: [
+                const ProductIcon('folder-opened', size: 16),
+                const SizedBox(width: 2),
+                Expanded(
+                  child: Text(
+                    workspaceTitle ?? _nameOf(treeRoot),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors['sideBarSectionHeader.foreground'],
+                      fontSize: WorkbenchFontSizes.viewTitle,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ]),
+            ),
           Expanded(
             child: _workspaceRoot == null
-                ? Center(
-                    child: _workspaceRoots.isUntitled
-                        ? TextButton(
-                            onPressed: () => _runCommand('workbench.action.addRootFolder'),
-                            child: const Text('将文件夹添加到工作区…'),
-                          )
-                        : Text('点击右上角图标打开文件夹',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                color: Colors.grey.shade500, fontSize: 12)))
+                ? _workspaceRoots.isUntitled
+                    ? Center(
+                        child: TextButton(
+                          onPressed: () => _runCommand('workbench.action.addRootFolder'),
+                          child: const Text('将文件夹添加到工作区…'),
+                        ),
+                      )
+                    : EmptyFolderView(
+                        onOpen: () => _runCommand('file.openFolder'),
+                      )
                 : Focus(
                     key: const ValueKey('explorer-tree-focus'),
                     focusNode: _treeFocusNode,
@@ -57889,6 +57922,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ]),
                   ),
           ),
+          _buildOpenEditorsSection(),
           if (_npmTree.visible && _npmTree.discovered) ...[
             _npmTreeHeader(),
             if (_npmTree.expanded) Expanded(child: _npmTreeBody()),
@@ -58531,15 +58565,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 color: colors['sideBarSectionHeader.background'],
                 border: Border(top: colors.borderSide('sideBarSectionHeader.border')),
               ),
-              padding: const EdgeInsets.fromLTRB(8, 4, 2, 4),
+              padding: const EdgeInsets.fromLTRB(10, 2, 8, 2),
               child: Row(
                 children: [
-                  Icon(
-                    _openEditorsCollapsed
-                        ? Icons.chevron_right
-                        : Icons.expand_more,
-                    size: 14,
-                    color: Colors.grey.shade500,
+                  ProductIcon(
+                    _openEditorsCollapsed ? 'chevron-right' : 'chevron-down',
+                    size: 16,
+                    color: foreground,
                   ),
                   const SizedBox(width: 2),
                   Expanded(
@@ -58549,8 +58581,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: colors['sideBarSectionHeader.foreground'],
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                        fontSize: WorkbenchFontSizes.viewTitle,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -58566,36 +58598,39 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ),
                     icon: const Icon(Icons.save_outlined, size: 14),
                   ),
-                  PopupMenuButton<OpenEditorsSortOrder>(
-                    key: const ValueKey('open-editors-sort'),
-                    tooltip: '打开的编辑器排序',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 24,
-                      minHeight: 24,
+                  SizedBox.square(
+                    dimension: 24,
+                    child: PopupMenuButton<OpenEditorsSortOrder>(
+                      key: const ValueKey('open-editors-sort'),
+                      tooltip: '打开的编辑器排序',
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 24,
+                        minHeight: 24,
+                      ),
+                      icon: Icon(
+                        Icons.sort,
+                        size: 14,
+                        color: Colors.grey.shade400,
+                      ),
+                      enabled: widget.readConfigurationPolicy(
+                        _openEditorsSortSetting,
+                      ) == null,
+                      onSelected: _writeOpenEditorsSortSetting,
+                      itemBuilder: (_) => [
+                        for (final order in OpenEditorsSortOrder.values)
+                          CheckedPopupMenuItem(
+                            key: ValueKey('open-editors-sort-${order.name}'),
+                            value: order,
+                            checked: _openEditorsSortOrder == order,
+                            child: Text(switch (order) {
+                              OpenEditorsSortOrder.editorOrder => '标签顺序',
+                              OpenEditorsSortOrder.alphabetical => '按名称排序',
+                              OpenEditorsSortOrder.fullPath => '完整路径',
+                            }),
+                          ),
+                      ],
                     ),
-                    icon: Icon(
-                      Icons.sort,
-                      size: 14,
-                      color: Colors.grey.shade400,
-                    ),
-                    enabled: widget.readConfigurationPolicy(
-                      _openEditorsSortSetting,
-                    ) == null,
-                    onSelected: _writeOpenEditorsSortSetting,
-                    itemBuilder: (_) => [
-                      for (final order in OpenEditorsSortOrder.values)
-                        CheckedPopupMenuItem(
-                          key: ValueKey('open-editors-sort-${order.name}'),
-                          value: order,
-                          checked: _openEditorsSortOrder == order,
-                          child: Text(switch (order) {
-                            OpenEditorsSortOrder.editorOrder => '标签顺序',
-                            OpenEditorsSortOrder.alphabetical => '按名称排序',
-                            OpenEditorsSortOrder.fullPath => '完整路径',
-                          }),
-                        ),
-                    ],
                   ),
                   if (dirtyCount > 0)
                     Tooltip(
@@ -58645,7 +58680,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     controller: _openEditorsScroll,
                     itemExtent: rowExtent,
                     shrinkWrap: true,
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: EdgeInsets.only(bottom: rows.isEmpty ? 0 : 4),
                     children: [for (final row in rows) row.child],
                   ),
                 ),
@@ -63963,6 +63998,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: EmptyEditorGroupWatermark(
             isCommandVisible: _commands.isVisible,
             hasRecent: !_recentHistory.isEmpty,
+            shortcutFor: (id) => _keybindings.shortcutFor(
+              id,
+              matchesWhen: _matchesKeybindingContext,
+            ),
             onRunCommand: (commandId) {
               _focusEditorGroupTarget(g, preserveKeyboardFocus: true);
               _runCommand(commandId);

@@ -3,10 +3,15 @@
 /// 欢迎标签页复用工作台命令、最近项目历史和内置引导。
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/workbench_typography.dart';
 import 'commands.dart';
+import 'product_icon_theme.dart';
 import 'recent_history_store.dart';
+import 'workbench_colors.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({
@@ -389,78 +394,249 @@ class EmptyEditorGroupWatermark extends StatelessWidget {
     super.key,
     required this.isCommandVisible,
     required this.hasRecent,
+    required this.shortcutFor,
     required this.onRunCommand,
     required this.onShowWelcome,
   });
 
   final bool Function(String commandId) isCommandVisible;
   final bool hasRecent;
+  final String? Function(String commandId) shortcutFor;
   final void Function(String commandId) onRunCommand;
   final VoidCallback onShowWelcome;
 
   @override
   Widget build(BuildContext context) {
+    final colors = WorkbenchColors.of(context);
+    final muted = colors['descriptionForeground'] ?? colors.foreground;
+    final background = colors['editorGroup.emptyBackground'] ??
+        colors['editor.background'] ??
+        colors.background;
+    final dark =
+        ThemeData.estimateBrightnessForColor(background) == Brightness.dark;
+    final recent = hasRecent && isCommandVisible('file.openRecent');
+    const quickOpen = (quickOpenCommandId, '转到文件', 'watermark-quick-open');
+    const newFile = 'workbench.action.files.newUntitledFile';
     final actions = [
-      (id: showCommandsCommandId, label: '显示所有命令'),
-      (id: quickOpenCommandId, label: '转到文件…'),
-      if (hasRecent) (id: 'file.openRecent', label: '打开最近项目…'),
-      (id: 'workbench.action.files.openFile', label: '打开文件…'),
-      (id: 'file.openFolder', label: '打开文件夹…'),
-      (id: 'workbench.action.files.newUntitledFile', label: '新建文件'),
-    ];
+      (showCommandsCommandId, '显示所有命令', 'watermark-commands'),
+      if (recent)
+        ('file.openRecent', '打开最近项目', 'watermark-open-recent')
+      else
+        quickOpen,
+      ('workbench.action.files.openFile', '打开文件', 'watermark-open-file'),
+      ('file.openFolder', '打开文件夹', 'watermark-open-folder'),
+    ].where((action) => isCommandVisible(action.$1)).toList();
     final actionStyle = TextButton.styleFrom(
-      alignment: AlignmentDirectional.centerStart,
-      minimumSize: const Size.fromHeight(28),
-      foregroundColor: const Color(0xFFCCCCCC),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      minimumSize: const Size(0, 28),
+      foregroundColor: colors.foreground,
+      visualDensity: VisualDensity.standard,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontSize: WorkbenchFontSizes.base,
+            fontWeight: FontWeight.normal,
+            letterSpacing: 0,
+          ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     );
+
+    Widget extra(Key key, String label, String icon, VoidCallback run) {
+      return SizedBox.square(
+        dimension: 28,
+        child: IconButton(
+          key: key,
+          tooltip: label,
+          padding: EdgeInsets.zero,
+          onPressed: run,
+          icon: ProductIcon(icon, size: 16, color: muted),
+        ),
+      );
+    }
+
     return LayoutBuilder(
-      builder: (context, bounds) => Center(
-        child: Semantics(
-          container: true,
-          label: '空编辑器组',
-          child: SingleChildScrollView(
-            primary: false,
-            child: SizedBox(
-              width: 310,
-              child: Column(
-                key: const ValueKey('empty-group-watermark'),
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Icon(
-                    Icons.description_outlined,
-                    size: (bounds.maxHeight * .33).clamp(32, 220).toDouble(),
-                    color: const Color(0xFF181818),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    '此编辑器组没有打开的文件',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: Color(0xFF9D9D9D)),
-                  ),
-                  const SizedBox(height: 8),
-                  for (final action in actions)
-                    if (isCommandVisible(action.id))
-                      TextButton(
-                        key: ValueKey('watermark-action-${action.id}'),
-                        style: actionStyle,
-                        onPressed: () => onRunCommand(action.id),
-                        child: Text(action.label),
+      builder: (context, bounds) {
+        final width = math.min(
+            bounds.maxWidth, (bounds.maxWidth - 48).clamp(200.0, 320.0));
+        // Reserve the commands, gap and footer first in a short split group.
+        final mark = math.min(math.min(256.0, width),
+            bounds.maxHeight - 28 * actions.length - 24 - 36);
+        return Center(
+          child: Semantics(
+            container: true,
+            label: '空编辑器组',
+            child: SingleChildScrollView(
+              primary: false,
+              child: SizedBox(
+                width: width,
+                child: Column(
+                  key: const ValueKey('empty-group-watermark'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (mark >= 32) ...[
+                      CustomPaint(
+                        key: const ValueKey('watermark-letterpress'),
+                        size: Size.square(mark),
+                        painter: _LetterpressPainter(Color.alphaBlend(
+                          Colors.black.withValues(alpha: dark ? .3 : .1),
+                          background,
+                        )),
                       ),
-                  TextButton(
-                    key: const ValueKey('watermark-show-welcome'),
-                    style: actionStyle,
-                    onPressed: onShowWelcome,
-                    child: const Text('显示欢迎页'),
-                  ),
-                ],
+                      const SizedBox(height: 24),
+                    ],
+                    for (final (id, label, icon) in actions)
+                      TextButton(
+                        key: ValueKey('watermark-action-$id'),
+                        style: actionStyle,
+                        onPressed: () => onRunCommand(id),
+                        child: Row(
+                          children: [
+                            if (width >= 64) ...[
+                              ProductIcon(icon, size: 16, color: muted),
+                              const SizedBox(width: 8),
+                            ],
+                            Expanded(
+                                child: Text(label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis)),
+                            if (shortcutFor(id) case final shortcut?)
+                              _WatermarkKeys(shortcut,
+                                  dark: dark, showKeys: width >= 256),
+                          ],
+                        ),
+                      ),
+                    // Keep Alula's extra actions available without moving the
+                    // primary shortcuts when a recent workspace is added.
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text('此编辑器组没有打开的文件',
+                            style: TextStyle(
+                              fontSize: WorkbenchFontSizes.statusBar,
+                              color: muted,
+                            )),
+                        if (recent && isCommandVisible(quickOpenCommandId))
+                          extra(
+                              const ValueKey(
+                                  'watermark-action-$quickOpenCommandId'),
+                              quickOpen.$2,
+                              quickOpen.$3,
+                              () => onRunCommand(quickOpenCommandId)),
+                        if (isCommandVisible(newFile))
+                          extra(
+                              const ValueKey('watermark-action-$newFile'),
+                              '新建无标题文件',
+                              'watermark-new-file',
+                              () => onRunCommand(newFile)),
+                        extra(const ValueKey('watermark-show-welcome'), '显示欢迎页',
+                            'home', onShowWelcome),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+class _WatermarkKeys extends StatelessWidget {
+  const _WatermarkKeys(this.shortcut,
+      {required this.dark, required this.showKeys});
+
+  final String shortcut;
+  final bool dark;
+  final bool showKeys;
+
+  @override
+  Widget build(BuildContext context) {
+    // Flutter labels Space with a literal blank. Preserve it separately from
+    // the space between strokes, including when keycaps are hidden.
+    final label = shortcut.replaceAllMapped(
+        RegExp(r'(^|[+ ]) (?= |$)'), (match) => '${match[1]}Space');
+    if (!showKeys) {
+      return Semantics(label: label, child: const SizedBox.shrink());
+    }
+    final colors = WorkbenchColors.of(context);
+    final decoration = BoxDecoration(
+      borderRadius: BorderRadius.circular(3),
+      color: dark ? const Color(0x2C808080) : const Color(0x66EEEEEE),
+      border: Border.all(
+          color: colors['contrastBorder'] ??
+              (dark ? const Color(0x99333333) : const Color(0x66CCCCCC))),
+    );
+    // Keep multi-word key labels together and distinguish chord boundaries.
+    final strokes = label.split(RegExp(r'(?<!Page)(?<!Arrow) '));
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 152),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (final (index, stroke) in strokes.indexed) ...[
+              if (index > 0) const SizedBox(width: 6),
+              for (final (position, key)
+                  in stroke.split(RegExp(r'(?<!\+)\+(?=.)')).indexed) ...[
+                if (position > 0)
+                  const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 2),
+                      child: Text('+')),
+                Container(
+                  constraints:
+                      const BoxConstraints(minWidth: 24, minHeight: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  alignment: Alignment.center,
+                  decoration: decoration,
+                  child: Text(key,
+                      style: const TextStyle(
+                          fontSize: WorkbenchFontSizes.keybinding, height: 1)),
+                ),
+              ],
+            ],
+          ]),
         ),
       ),
     );
   }
+}
+
+/// Editor outline measured on the pinned 256 px square watermark.
+class _LetterpressPainter extends CustomPainter {
+  const _LetterpressPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 256);
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 12
+      ..strokeCap = StrokeCap.round;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          const Rect.fromLTRB(6, 22, 250, 234), const Radius.circular(34)),
+      pen,
+    );
+    canvas.drawLine(const Offset(80, 22), const Offset(80, 234), pen);
+    for (final dy in const [57.0, 199.0]) {
+      canvas.drawLine(Offset(116, dy), Offset(184, dy), pen);
+    }
+    for (final dy in const [93.0, 128.0, 163.0]) {
+      canvas.drawLine(Offset(145, dy), Offset(213, dy), pen);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_LetterpressPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

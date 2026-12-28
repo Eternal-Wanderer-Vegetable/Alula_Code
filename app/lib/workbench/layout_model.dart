@@ -91,7 +91,7 @@ enum WorkbenchLayoutDensity {
 }
 
 enum ActivityBarSize {
-  defaultSize('default', 48, 48, 24),
+  defaultSize('default', 48, 44, 24),
   compact('compact', 36, 28, 16);
 
   const ActivityBarSize(
@@ -111,9 +111,11 @@ enum ActivityBarSize {
     return this == defaultSize ? 40 : 32;
   }
 
+  // The floating side rail has a 36 px action plus an 8 px gap (4 px in
+  // compact layouts). Compact actions have no gap in either layout.
   double itemExtentFor(WorkbenchLayoutDensity density) =>
       this == defaultSize && density == WorkbenchLayoutDensity.compact
-          ? 44
+          ? 40
           : itemExtent;
 
   static ActivityBarSize? fromJson(Object? raw) => switch (raw) {

@@ -3,7 +3,15 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-28 更新）
+## Current State（当前状态，2026-12-29 更新）
+
+### P05 / feat-027 · 固定版工作台视觉复核
+
+- 从 [PR #816](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/816) 合入的 65b90f3a 单独开分支。#709 已关闭，#710 保留独立审查。
+- 解决窄窗下标题菜单遮挡，按可用字宽折叠并恢复助记键与焦点。调整命令中心、布局按钮、活动栏和文件树位置。空窗增加打开文件夹入口和按实际绑定显示的快捷键。
+- [Craft Anything 对照与限制](docs/diagnostics/2026-12-28-p05/craft-workbench.md)记录 Windows 125% 下的三个场景。空窗、项目和窄窗的差异像素均减少，命令中心四边误差均在 0.8 逻辑像素内。
+- 本地通过 Rust 格式检查、Flutter 静态分析、Windows Release 构建及完整 `bash init.sh`。Flutter 4,103 项通过、14 项跳过。仓库状态校验 100/100。
+- 下一步优先复核桌面合成及同语言项目截图。其他平台、编辑器工具栏、选区和状态栏仍有待验证的差异，feat-027 保持 in-progress。
 
 ### P09 / feat-031 · 通过 GitHub 发布仓库并核实部分失败（#709）
 
