@@ -26,11 +26,14 @@ enum _GitCloneOpen { here, window, add }
   }
 }
 
+enum _GitCloneOrigin { github }
+
 extension _GitCloneWorkbench on _WorkbenchPageState {
-  Future<GitCloneSource?> _pickGitCloneSource(bool recursive) {
+  Future<GitCloneSource?> _pickGitCloneSource(
+      bool recursive, bool Function() live) async {
     var value = '';
     String? error;
-    return showDialog<GitCloneSource>(
+    final choice = await showDialog<Object>(
       context: context,
       builder: (context) => StatefulBuilder(builder: (context, update) {
         void accept(String raw) {
@@ -65,6 +68,10 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
               )),
           actions: [
             TextButton(
+                key: const ValueKey('git-clone-github'),
+                onPressed: () => Navigator.pop(context, _GitCloneOrigin.github),
+                child: const Text('从 GitHub 克隆')),
+            TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('取消')),
             FilledButton(
@@ -72,6 +79,28 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
           ],
         );
       }),
+    );
+    if (choice is GitCloneSource) return choice;
+    if (!mounted || choice != _GitCloneOrigin.github || !live()) return null;
+    bool current() =>
+        live() &&
+        _primaryGitEnabled &&
+        _currentExplorerSettings.workspaceTrusted;
+    if (!current()) {
+      _gitViewFailure('请在受信任且已启用 Git 的工作区中选择仓库。');
+      return null;
+    }
+    final login = await GitHubAccountDialog.pick(
+        context, _gitHubAccounts, '选择用于读取仓库列表和搜索 GitHub 的账户。克隆时 Git 将单独处理认证。');
+    if (!mounted || login == null || !current()) return null;
+    return showDialog<GitCloneSource>(
+      context: context,
+      builder: (_) => GitHubRepositoryPicker(
+        provider: _gitHubAccounts,
+        login: login,
+        settings: _gitHubGitSettings,
+        current: current,
+      ),
     );
   }
 
@@ -152,7 +181,7 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
     try {
       final source = argument is String
           ? GitCloneSource.parse(argument)
-          : await _pickGitCloneSource(recursive);
+          : await _pickGitCloneSource(recursive, live);
       if (source == null || !live()) return;
       final selected = await _pickWorkspaceFolderPath(
           title: recursive ? '选择递归克隆到的父目录' : '选择克隆到的父目录',

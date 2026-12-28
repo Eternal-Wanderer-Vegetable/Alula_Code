@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 从 GitHub 仓库选择器发起克隆（#707）
+
+- #706 的 [PR #813](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/813) 在 e978751b 的 19 项检查通过，已合入 f3f9f59d 并关闭对应 issue。
+- 普通和递归克隆接入 GitHub 仓库列表、搜索和选择确认。按窗口协议偏好生成地址，复查仓库 ID、全名和可见性。只读核对公开仓库并完成 HTTPS 克隆，同名私有仓与异常场景用夹具。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-19-picker.md)。
+
 ### P09 / feat-031 · 按账户授权启用 GitHub 的 Git 集成（#706）
 
 - #705 的 [PR #812](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/812) 在 a64eb072 的 19 项检查通过，已合入 42c163c9 并关闭对应 issue。

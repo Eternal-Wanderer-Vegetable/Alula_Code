@@ -361,6 +361,15 @@ void main() {
     expect(doc.isDirty, isTrue);
     expect(doc.resync().content, text('draft 🥝'));
     await finish(commands.execute('workbench.view.scm'), 'back to SCM');
+    // Showing SCM can finish before the repository context is restored.
+    // Wait for the original repository, then require a real refresh.
+    await until(
+        () =>
+            commands.isEnabled('git.refresh') &&
+            tester
+                .widgetList<GitChangesList>(find.byType(GitChangesList))
+                .any((changes) => p.equals(changes.repository, root)),
+        'SCM repository after Explorer rename');
     await finish(commands.execute('git.refresh'), 'refresh');
     await until(
         () =>
