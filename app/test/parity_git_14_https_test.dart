@@ -7,6 +7,7 @@ import 'package:alula_app/git/git_askpass.dart';
 import 'package:alula_app/git/git_cli.dart';
 import 'package:alula_app/git/git_installation.dart';
 import 'package:alula_app/git/git_output.dart';
+import 'package:alula_app/git/github_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -145,6 +146,7 @@ void main() {
       () async {
     expect(core.abiVersion, expectedAbiVersion);
     expect(() => AlulaCore.validateAbiVersion(125), throwsStateError);
+    expect(() => AlulaCore.validateAbiVersion(127), throwsStateError);
     final prompts = <String>[];
     final git = client('a', (r) async {
       prompts.add(r.kind);
@@ -168,7 +170,10 @@ void main() {
       'expired credential is erased once, a new explicit read obtains fresh credentials',
       () async {
     final prompts = <String>[];
+    final operations = <Object?>[];
     final git = client('a', (r) async {
+      expect(r.https, isTrue);
+      operations.add(r.operation);
       prompts.add(r.kind);
       return r.kind == 'username' ? 'fixture-user-a' : 'fixture-pass-a';
     });
@@ -182,6 +187,8 @@ void main() {
     expect(await git.readHttpsBranch(url('a'), 'main', interactive: true),
         sha('a'));
     expect(prompts, ['username', 'password']);
+    expect(operations.first, isNotNull);
+    expect(operations.last, same(operations.first));
     expect(events('a').skip(start + 4),
         containsAllInOrder(['challenge', 'get', 'accepted', 'store']));
     prompts.clear();
@@ -262,6 +269,61 @@ void main() {
     }
     expect(output.rows.map((r) => output.rootFor(r.repository)),
         [root('b'), root('a')]);
+  });
+
+  test(
+      'synthetic GitHub account, cancellation, rejection and expiry over a real local Git challenge',
+      () async {
+    var mode = 'allow';
+    final failures = <GitHubAuthFailure>[];
+    final auth = GitHubGitAuth(
+      provider: GitHubCliAccounts(
+        run: (_) async => mode == 'reject' ? 'wrong' : 'fixture-pass-a',
+        identity: (_) async {
+          if (mode == 'expired') throw GitHubAuthFailure.expired;
+          return {'login': 'fixture-user-a', 'id': 1};
+        },
+      ),
+      allowed: (_) => true,
+      choose: (_) async => mode == 'cancel' ? null : 'fixture-user-a',
+      manual: (_) async => fail('unexpected manual prompt'),
+      failure: failures.add,
+    );
+    // Only the synthetic provider sees the stand-in hostname. Network,
+    // certificate verification and Git remain bound to the local fixture.
+    final git = client('a', (r) {
+      expect(r.host, host('a'));
+      return auth.prompt(GitAskpassPrompt(
+          root: r.root,
+          pid: r.pid,
+          kind: r.kind,
+          closed: r.closed,
+          https: r.https,
+          operation: r.operation,
+          host: 'github.com'));
+    });
+    Future<String?> read() =>
+        git.readHttpsBranch(url('a'), 'main', interactive: true);
+    await configure('a', 'empty');
+    expect(await read(), sha('a'));
+    mode = 'reject';
+    await configure('a', 'empty');
+    await fails(read(), 'authentication');
+    for (final decision in ['expired', 'cancel']) {
+      mode = decision;
+      await configure('a', 'empty');
+      final start = events('a').length;
+      await expectLater(
+          read(),
+          throwsA(isA<GitRunFailure>()
+              .having((e) => e.status, 'status', 'cancelled')));
+      expect(events('a').skip(start), ['challenge', 'get']);
+    }
+    expect(failures, [GitHubAuthFailure.expired]);
+    expect(
+        Process.runSync('git', ['-C', root('a'), 'status', '--porcelain'])
+            .exitCode,
+        0);
   });
 
   test('a local URL rewrite must not send a read to the other host', () async {
