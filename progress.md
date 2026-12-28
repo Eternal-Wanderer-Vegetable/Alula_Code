@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 复制文件或选区链接并从历史打开 GitHub（#708）
+
+- #707 的 [PR #814](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/814) 在 f5ddbaa4 的 19 项检查通过，已合入 2c17cbb7 并关闭对应 issue。
+- 工作台接入分支、文件和选区链接，以及 Graph 与 Timeline 的 GitHub 提交入口。以本地多远端和固定版夹具核对编码、远端优先级、确认取消和外部打开失败。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-19-link.md)。
+
 ### P09 / feat-031 · 从 GitHub 仓库选择器发起克隆（#707）
 
 - #706 的 [PR #813](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/813) 在 e978751b 的 19 项检查通过，已合入 f3f9f59d 并关闭对应 issue。

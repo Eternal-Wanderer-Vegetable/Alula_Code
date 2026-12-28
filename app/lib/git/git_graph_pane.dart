@@ -34,6 +34,7 @@ class GitGraphPane extends StatefulWidget {
       this.onPush,
       this.onPublish,
       this.onViewCommit,
+      this.onOpenGitHub,
       this.onCreateBranch,
       this.onCheckout,
       this.onCherryPick,
@@ -65,6 +66,7 @@ class GitGraphPane extends StatefulWidget {
   final bool showReferenceDetails;
   final bool Function()? isWriting;
   final ValueChanged<GitCommitChanges>? onViewCommit;
+  final Future<void> Function(String id, bool Function() current)? onOpenGitHub;
   final ValueChanged<String>? onCreateBranch;
   final ValueChanged<GitGraphCheckout>? onCheckout;
   final ValueChanged<GitGraphPick>? onCherryPick;
@@ -638,6 +640,9 @@ class GitGraphPaneState extends State<GitGraphPane> {
                 value: 'git.graph.cherryPick',
                 enabled: canPick(),
                 child: const Text('拣选提交')),
+          if (widget.onOpenGitHub != null)
+            const PopupMenuItem(
+                value: 'github.graph.openOnGitHub', child: Text('在 GitHub 上打开')),
           const PopupMenuItem(
               value: 'git.copyCommitId', child: Text('复制提交 ID')),
           const PopupMenuItem(
@@ -802,6 +807,11 @@ class GitGraphPaneState extends State<GitGraphPane> {
       } else {
         final info = await owner.read(id);
         if (!mounted || _details != owner || _cursor != id) return;
+        if (action == 'github.graph.openOnGitHub') {
+          await widget.onOpenGitHub?.call(info.id,
+              () => mounted && _details == owner && _cursor == id);
+          return;
+        }
         await Clipboard.setData(ClipboardData(
             text: action == 'git.copyCommitId' ? info.id : info.message));
       }

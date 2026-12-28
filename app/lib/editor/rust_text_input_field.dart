@@ -469,6 +469,7 @@ class RustTextInputField extends StatefulWidget {
     this.foldingMaximumRegions = 5000,
     this.semanticsLabel,
     this.contextMenuBuilder,
+    this.onLineContext,
     this.onTap,
     this.onAltClick,
     this.onColumnSelectionDrag,
@@ -545,6 +546,7 @@ class RustTextInputField extends StatefulWidget {
   final int foldingMaximumRegions;
   final String? semanticsLabel;
   final EditableTextContextMenuBuilder? contextMenuBuilder;
+  final void Function(int line, Offset position)? onLineContext;
   final VoidCallback? onTap;
   final ValueChanged<int>? onAltClick;
   final ColumnSelectionDragChanged? onColumnSelectionDrag;
@@ -2301,6 +2303,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
   }
 
   void _handleFoldGutterTap({
+    bool secondary = false,
     required double gutterWidth,
     required TapUpDetails details,
     required EditorFoldLayout layout,
@@ -2314,7 +2317,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     final quick = QuickDiffScope.of(context);
     final markerTap = quick?.onTap != null &&
         details.localPosition.dx >= gutterWidth - 8;
-    if (!markerTap && (details.localPosition.dx > 14 || layout.foldableByLine.isEmpty)) return;
+    if (!secondary && !markerTap && (details.localPosition.dx > 14 || layout.foldableByLine.isEmpty)) return;
     final painter = TextPainter(
       text: textSpan,
       textDirection: textDirection,
@@ -2329,6 +2332,19 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     final scrollY = editorScrollOffset(widget.scrollController);
     final lineHeight = painter.preferredLineHeight;
     final lines = editorLogicalLines(_controller.text);
+    if (secondary) {
+      final y = details.localPosition.dy - padding.top + scrollY;
+      final offset = painter.getPositionForOffset(Offset(0, y)).offset;
+      final valid = y >= 0 && y < painter.height;
+      painter.dispose();
+      if (valid) {
+        final i = lines.lastIndexWhere((line) => line.startUtf16 <= offset);
+        if (i >= 0 && !layout.hiddenLineIndices.contains(i)) {
+          widget.onLineContext?.call(_firstLineNumber + i + 1, details.globalPosition);
+        }
+      }
+      return;
+    }
     if (markerTap) {
       final y = details.localPosition.dy;
       for (final entry in quick!.lines.entries) {
@@ -4236,6 +4252,20 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 key: const ValueKey<String>(
                                     'rust-editor-gutter'),
                                 behavior: HitTestBehavior.opaque,
+                                onSecondaryTapUp: !widget.showLineNumbers || widget.onLineContext == null
+                                    ? null
+                                    : (details) => _handleFoldGutterTap(
+                                          secondary: true,
+                                          gutterWidth: gutterWidth,
+                                          details: details,
+                                          layout: foldLayout,
+                                          textSpan: editorTextSpan,
+                                          strutStyle: gutterStrut,
+                                          textDirection: textDirection,
+                                          textScaler: textScaler,
+                                          padding: padding,
+                                          textWidth: contentWidth,
+                                        ),
                                 onTapUp: foldLayout.foldableByLine.isEmpty && quickDiff?.onTap == null
                                     ? null
                                     : (details) => _handleFoldGutterTap(

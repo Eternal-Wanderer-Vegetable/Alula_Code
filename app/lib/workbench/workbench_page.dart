@@ -356,6 +356,7 @@ part 'workbench_git_clone.dart';
 part 'workbench_git_delref.dart';
 part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
+part 'workbench_git_github_links.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -655,6 +656,7 @@ class WorkbenchPage extends StatefulWidget {
     this.onCommandServiceReady,
     this.gitPublishProviders = const [],
     this.gitHubAccounts = const GitHubCliAccounts(),
+    this.gitHubLinkOpener,
     this.onWorkbenchColorsChanged,
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
@@ -794,6 +796,7 @@ class WorkbenchPage extends StatefulWidget {
   /// Publishers supplied by the host for repositories without remotes.
   final List<GitPublishProvider> gitPublishProviders;
   final GitHubAccountProvider gitHubAccounts;
+  final Future<bool> Function(Uri)? gitHubLinkOpener;
 
   static final LayoutStore _defaultStore = LayoutStore();
   static final SessionStore _defaultSessionStore = SessionStore();
@@ -3258,6 +3261,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     reg('workbench.scm.action.graph.revealCurrentHistoryItem', '源代码管理', '定位当前提交',
         () async { _gitGraph.currentState?.revealCurrent(); },
         when: 'gitRepositoryAvailable', showInPalette: false);
+    for (final action in const {
+      'github.copyVscodeDevLink': '复制带行号的 vscode.dev 链接',
+      'github.copyVscodeDevLinkWithoutRange': '复制文件的 vscode.dev 链接',
+      'github.copyVscodeDevLinkFile': '复制分支的 vscode.dev 链接',
+      'github.openOnVscodeDev': '在 vscode.dev 上打开',
+    }.entries) {
+      reg(action.key, 'GitHub', action.value, () => _vscodeDevAction(action.key, null),
+          runWithArguments: (arg) => _vscodeDevAction(action.key, arg), showInPalette: false);
+    }
     for (final action in gitTimelineCommands.entries) {
       reg(action.key, 'Git', action.value, () async {},
           runWithArguments: (target) => _runGitTimelineAction(action.key, target),
@@ -3270,6 +3282,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'git.graph.compareWithRemote': '与上游比较',
       'git.graph.compareWithMergeBase': '与合并基准分支比较',
       'git.viewCommit': '查看提交',
+      'github.graph.openOnGitHub': '在 GitHub 上打开',
       'git.copyCommitId': '复制提交 ID',
       'git.copyCommitMessage': '复制提交消息',
     }.entries) {
@@ -7755,6 +7768,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             action('配置档案', 'workbench.profiles.actions.manageProfiles',
                 restoreFocus: false),
           ]),
+          if (_gitReady)
+            TitleMenuItem.submenu('共享', children: [
+              action('复制分支的 vscode.dev 链接', 'github.copyVscodeDevLinkFile'),
+              action('在 vscode.dev 上打开…', 'github.openOnVscodeDev', restoreFocus: false),
+            ]),
           TitleMenuItem.submenu('打开最近(&&T)', children: _recentMenuItems()),
           separator,
           action('保存(&&S)', saveFileCommandId, showWhenDisabled: true),
@@ -25116,6 +25134,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           value: _explorerPaste, enabled: _hasExplorerClipboard,
           child: const Text('粘贴资源'),
         ),
+        if (!node.isDir && _gitReady) _fileLinkItem,
         const PopupMenuItem(value: _explorerDuplicate, child: Text('创建副本')),
         const PopupMenuItem<String>(
           value: _explorerRename,
@@ -25151,6 +25170,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       ],
     );
     if (!mounted || action == null) return;
+    if (action == _fileLinkItem.value) {
+      if (generation == _quickOpenWorkspaceGeneration) {
+        _runCommand(action, arguments: Uri.file(node.path));
+      }
+      return;
+    }
     if (action == 'npm.runScriptFromFolder') {
       if (generation == _quickOpenWorkspaceGeneration) {
         await _commands.execute(action, arguments: Uri.file(node.path));
@@ -37168,6 +37193,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (commit) ...[
         action('git.timeline.copyCommitId'),
         action('git.timeline.copyCommitMessage'),
+        action('github.timeline.openOnGitHub'),
       ],
     ];
   }
@@ -37205,6 +37231,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           if (!_gitReady || _git?.root != root) throw GitError('仓库未打开。');
           _showGitMulti(GitMultiInput.history(changes, _multiShort(root)),
               reveal: item.version.path);
+        } else if (id == 'github.timeline.openOnGitHub') {
+          await _openGitHubCommit(git, info.id, () => !reader.closed && current());
         } else if (id == 'git.timeline.copyCommitId' ||
             id == 'git.timeline.copyCommitMessage') {
           await Clipboard.setData(ClipboardData(
@@ -56424,6 +56452,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final graphStatus = _gitSnapshot;
       content = GitGraphPane(
         key: _gitGraph,
+        onOpenGitHub: (id, valid) => _openGitHubCommit(owner, id,
+            () => valid() && current() && _git == owner),
         onPublish: graphStatus == null ? null : () {
           if (current() && _git == owner) _publishFromStatus(graphStatus);
         },
@@ -61001,6 +61031,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (doc.path != null)
           const PopupMenuItem(
               value: 'reopen-with-default', child: Text('用默认编辑器重新打开')),
+        if (doc.path != null && _gitReady) _fileLinkItem,
         if (identical(group.active, doc) && _hasBreadcrumbSymbols(group, doc))
           const PopupMenuItem(
               value: 'copy-breadcrumb-path', child: Text('复制面包屑路径')),
@@ -61022,6 +61053,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     if (!mounted) return;
     switch (action) {
+      case 'github.copyVscodeDevLinkWithoutRange':
+        if (group.docs.contains(doc) && doc.path != null) {
+          _runCommand('github.copyVscodeDevLinkWithoutRange', arguments: Uri.file(doc.path!));
+        }
+        return;
       case 'pin':
         _setEditorSticky(group, doc, true);
         break;
@@ -63442,6 +63478,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     EditableTextState editableText,
   ) {
     final buttons = [...editableText.contextMenuButtonItems];
+    if (identical(doc, _active) && doc.path != null && _gitReady) {
+      buttons.add(ContextMenuButtonItem(
+        label: '复制带行号的 vscode.dev 链接',
+        onPressed: () {
+          editableText.hideToolbar();
+          if (identical(doc, _active)) _runCommand('github.copyVscodeDevLink');
+        },
+      ));
+    }
     if (identical(_active, doc) && p.basename(doc.path ?? '') == 'package.json') {
       buttons.add(ContextMenuButtonItem(
         label: '运行所选脚本',
@@ -64171,6 +64216,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                   final String family when family.trim().isNotEmpty => family,
                                   _ => null,
                                 },
+                                onLineContext: active.path == null || !_gitReady ? null
+                                    : (line, point) => _lineLinkMenu(active, line, point),
                                 contextMenuBuilder: (_, state) =>
                                     _buildEditorHierarchyContextMenu(active, state),
                                 tabSize: active.tabSize,
