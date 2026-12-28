@@ -42,6 +42,7 @@ part 'git_clone.dart';
 part 'git_https.dart';
 part 'git_remote_read.dart';
 part 'git_remotes.dart';
+part 'git_publish_origin.dart';
 part 'git_github_links.dart';
 part 'git_remote_delete.dart';
 part 'git_fetch.dart';

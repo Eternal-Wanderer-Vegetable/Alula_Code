@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 通过 GitHub 发布仓库并核实部分失败（#709）
+
+- #708 的 [PR #815](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/815) 在 5e3ac321 的 19 项检查通过，已合入 177fa81a 并关闭对应 issue。
+- 接入账户所有者、名称、可见性、文件选择及初始化，核对 GitHub 仓库标识、首个提交文件清单、上游和返回链接。发布验证仅使用内存 HTTP 夹具与本地裸仓库，未授权真实测试发布。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-19-ghpublish.md)。
+
 ### P09 / feat-031 · 复制文件或选区链接并从历史打开 GitHub（#708）
 
 - #707 的 [PR #814](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/814) 在 f5ddbaa4 的 19 项检查通过，已合入 2c17cbb7 并关闭对应 issue。

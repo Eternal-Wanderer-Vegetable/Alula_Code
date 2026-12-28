@@ -110,7 +110,11 @@ extension _GitPublishWorkbench on _WorkbenchPageState {
 
   Future<String?> _publishToProvider(GitCli git, GitStatusData before,
       bool Function() current, bool Function() reserve) async {
-    final providers = widget.gitPublishProviders.toList();
+    final providers = widget.gitPublishProviders?.toList();
+    if (providers == null) {
+      if (!reserve()) return null;
+      return _showGitHubPublisher(git, current, expected: before);
+    }
     if (providers.isEmpty) {
       _notifications.notify(
           severity: WorkbenchNotificationSeverity.warning,
@@ -138,7 +142,7 @@ extension _GitPublishWorkbench on _WorkbenchPageState {
     if (provider == null) return null;
     bool available() =>
         current() &&
-        widget.gitPublishProviders.any((item) => identical(item, provider));
+        widget.gitPublishProviders?.any((item) => identical(item, provider)) == true;
     if (!available() || !reserve()) return null;
     final live = await git.readStatus(hideUntracked: true);
     _checkGitPublishBranch(live, (before.branch, before.head));

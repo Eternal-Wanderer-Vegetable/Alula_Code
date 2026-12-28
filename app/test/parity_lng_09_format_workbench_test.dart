@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
+import 'helpers/local_history.dart';
 import 'helpers/native_drag_drop.dart';
 
 void main() {
@@ -210,14 +211,15 @@ class _Fixture {
     List<LanguageFormatter> formatters = const [],
   }) async {
     final scratch = Directory.systemTemp.createTempSync('alula-lng-09-format');
+    final profile = Directory(p.join(scratch.path, 'profile'))..createSync();
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-      await tester.runAsync(() => deleteWatchedFixture(scratch));
+      await flushLocalHistory(tester, profile);
+      await deleteWatchedFixture(scratch, tester: tester);
     });
     final workspace = Directory(p.join(scratch.path, 'workspace'))
       ..createSync();
-    final profile = Directory(p.join(scratch.path, 'profile'))..createSync();
     final source = File(p.join(workspace.path, 'source.rs'))
       ..writeAsStringSync('\uFEFF${text.replaceAll('\n', '\r\n')}');
     final notes = File(p.join(workspace.path, 'notes.txt'));
