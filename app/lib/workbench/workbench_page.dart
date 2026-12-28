@@ -144,6 +144,7 @@ import '../git/git_status_limit.dart';
 import '../git/git_askpass.dart';
 import '../git/github_account_dialog.dart';
 import '../git/github_auth.dart';
+import '../git/github_picker.dart';
 import '../git/git_terminal.dart';
 import '../git/git_actions.dart';
 import '../git/git_post_commit.dart';
@@ -653,6 +654,7 @@ class WorkbenchPage extends StatefulWidget {
     this.mergeResultSessionFactory,
     this.onCommandServiceReady,
     this.gitPublishProviders = const [],
+    this.gitHubAccounts = const GitHubCliAccounts(),
     this.onWorkbenchColorsChanged,
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
@@ -791,6 +793,7 @@ class WorkbenchPage extends StatefulWidget {
 
   /// Publishers supplied by the host for repositories without remotes.
   final List<GitPublishProvider> gitPublishProviders;
+  final GitHubAccountProvider gitHubAccounts;
 
   static final LayoutStore _defaultStore = LayoutStore();
   static final SessionStore _defaultSessionStore = SessionStore();
@@ -1460,7 +1463,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _gitOutputFocus = FocusNode(debugLabel: 'git output');
   GitDiscovery? _gitDiscovery;
   final _gitAskpassPanel = GitAskpassController();
-  final _gitHubAccounts = const GitHubCliAccounts();
+  GitHubAccountProvider get _gitHubAccounts => widget.gitHubAccounts;
   GitHubGitSettings get _gitHubGitSettings => GitHubGitSettings(
       _currentExplorerSettings.configuration.forResource(null).getValue);
   late final _gitHubGitAuth = GitHubGitAuth(

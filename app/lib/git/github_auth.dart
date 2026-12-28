@@ -30,6 +30,8 @@ enum GitHubAuthFailure implements Exception {
   signedOut('没有可用账户。请在 GitHub CLI 中登录后重试。'),
   expired('所选 GitHub 会话已失效或已更改，请重新登录。'),
   denied('GitHub 拒绝访问，请检查账户权限。'),
+  rateLimited('GitHub 已限制请求频率，请稍后重试。'),
+  notFound('找不到仓库或没有访问权限。'),
   unavailable('无法验证 GitHub 会话，请检查网络和 GitHub CLI。');
 
   const GitHubAuthFailure(this.message);
@@ -51,12 +53,21 @@ class GitHubGitSession {
   final String login;
   String? _credential;
 
-  void close() => _credential = null;
+  final _requests = <HttpClient>{};
+  void close() {
+    _credential = null;
+    for (final client in _requests) {
+      client.close(force: true);
+    }
+    _requests.clear();
+  }
 
   Future<Object?> read(String path, {Map<String, String>? query}) async {
     final token = _credential;
     if (token == null) throw GitHubAuthFailure.expired;
+    if (_requests.length >= 3) throw GitHubAuthFailure.unavailable;
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+    _requests.add(client);
     Future<Object?> request() async {
       final uri = Uri.https('api.github.com', path, query);
       final req = await client.getUrl(uri);
@@ -67,6 +78,13 @@ class GitHubGitSession {
         ..headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       final response = await req.close();
       if (response.statusCode == 401) throw GitHubAuthFailure.expired;
+      if (response.statusCode == 429 ||
+          response.statusCode == 403 &&
+              (response.headers.value('x-ratelimit-remaining') == '0' ||
+                  response.headers.value('retry-after') != null)) {
+        throw GitHubAuthFailure.rateLimited;
+      }
+      if (response.statusCode == 404) throw GitHubAuthFailure.notFound;
       if (response.statusCode == 403) throw GitHubAuthFailure.denied;
       if (response.statusCode != 200) throw GitHubAuthFailure.unavailable;
       final body = BytesBuilder(copy: false);
@@ -87,6 +105,7 @@ class GitHubGitSession {
     } on Object {
       throw GitHubAuthFailure.unavailable;
     } finally {
+      _requests.remove(client);
       client.close(force: true);
     }
   }
