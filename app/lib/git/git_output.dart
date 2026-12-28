@@ -51,6 +51,8 @@ String gitDiagnostic(String? code) => switch (code) {
       'signingFailed' => '提交签名失败或已取消，请检查签名工具和密钥后重新提交。',
       'identityMissing' => '未配置提交身份，请检查 user.name 和 user.email。',
       'notRepository' => '当前目录不是 Git 仓库。',
+      'cloneDestination' => '克隆目标已存在或不可用，请选择其他父目录。',
+      'cloneFailed' => '无法克隆，请检查仓库地址、访问权限和可用空间。',
       'existingRepository' => '所选目录已是 Git 仓库或包含 .git，未重新初始化。',
       'parentRepository' => '所选目录位于已有 Git 仓库中，未创建嵌套仓库。',
       'unsafeRepository' => 'Git 拒绝访问该仓库，请检查目录所有者。',
@@ -205,7 +207,7 @@ class GitOutput extends ChangeNotifier {
             !const {
               'submodule status', 'submodule update', 'ls-remote', 'ls-files',
               'stash', 'worktree', 'config', 'config --get-regexp', 'remote',
-              'remote add', 'remote remove', 'fetch', 'pull', 'push', 'init',
+              'remote add', 'remote remove', 'fetch', 'pull', 'push', 'init', 'clone',
             }.contains(command),
         command == 'worktree' && args.length > 1 && args[1] == 'add',
         command == 'worktree' && args.length > 1 && args[1] == 'remove',

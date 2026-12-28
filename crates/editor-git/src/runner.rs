@@ -1,5 +1,6 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
+mod clone;
 mod delete_ref;
 mod https;
 mod init;
@@ -747,12 +748,15 @@ fn execute_inner(
         .or_else(|| push.as_ref().map(|p| p.catalog))
         .or_else(|| delete_ref.map(|p| p.catalog))
         .or(expected);
+    let cloning = clone::CloneTarget::parse(args);
     let remote = match action {
+        _ if cloning.is_some() => cloning.and_then(|plan| https::Remote::for_fetch(plan.source)),
         _ if inspect_remote || set_upstream => None,
         Some(Action::Fetch(_, url, _)) => https::Remote::for_fetch(url),
         _ => https::Remote::parse(args),
     };
     let write = match name.as_str() {
+        "clone" if !local_read && expected.is_none() && cloning.is_some() => !resolve,
         "init" if !local_read && expected.is_none() && init::valid(args) => true,
         "config" | "remote" | "fetch" | "pull" | "push" if action.is_some() && !local_read => {
             !resolve_fetch && !inspect_remote && !matches!(action, Some(Action::List))
@@ -874,7 +878,16 @@ fn execute_inner(
             mode,
         )
     };
-    if let Some(action) = action {
+    if cloning.is_some() && !resolve {
+        let checked = preflight(if remote.as_ref().is_some_and(|r| r.ssh) {
+            Mode::ResolveSsh
+        } else {
+            Mode::ResolveHttps
+        })?;
+        if checked.diagnostic.is_some() {
+            return Ok(checked);
+        }
+    } else if let Some(action) = action {
         if !resolve_fetch && !inspect_remote {
             action.check(&request, catalog, cancelled, delete_ref)?;
             if matches!(action, Action::Fetch(..) | Action::Remove(_)) {
@@ -990,7 +1003,10 @@ fn execute_inner(
                 .ok_or(Failure::WriteChanged)
         })
         .transpose()?;
-    let staging = if set_upstream {
+    let staging = if cloning.is_some() {
+        // The only destination Git sees is a fresh private checkout.
+        None
+    } else if set_upstream {
         push.as_ref()
             .ok_or(Failure::Invalid)?
             .set_upstream(&mut command)?;
@@ -1091,6 +1107,14 @@ fn execute_inner(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    let clone_dir = if let Some(plan) = cloning {
+        match plan.prepare(&request.root, &mut command, resolve)? {
+            init::Init::Ready(dir) => Some(dir),
+            init::Init::Rejected(result) => return Ok(result),
+        }
+    } else {
+        None
+    };
     let initializing = if name == "init" {
         match init::prepare(&request.root, &mut command)? {
             init::Init::Ready(dir) => Some(dir),
@@ -1239,7 +1263,7 @@ fn execute_inner(
     }
     let mut credentials = askpass
         .filter(|_| initializing.is_none())
-        .filter(|_| action.is_none() || remote.is_some())
+        .filter(|_| (action.is_none() && cloning.is_none()) || remote.is_some())
         .filter(|_| !(non_interactive && remote.is_some()))
         .map(|(session, helper)| crate::askpass::Endpoint::open(&mut command, session, helper))
         .transpose()?;
@@ -1304,7 +1328,7 @@ fn execute_inner(
         // A fetch can have updated some references before this signal.
         // Never retry it here. Its owner refreshes the repository on exit.
         // Init is private until its final exclusive directory move.
-        if (fetching || initializing.is_some())
+        if (fetching || initializing.is_some() || cloning.is_some())
             && status.is_none()
             && cancelled.load(Ordering::Acquire)
         {
@@ -1371,6 +1395,20 @@ fn execute_inner(
                 // on Windows instead of Unix's missing exit code.
                 if write && !(0..=255).contains(&result.exit_code) {
                     return Err(Failure::WriteUnknown);
+                }
+                if let (Some(plan), Some(dir)) = (cloning, clone_dir) {
+                    if resolve {
+                        return plan.verify_url(result);
+                    }
+                    if result.exit_code != 0 && credentials.as_ref().is_some_and(|e| e.declined()) {
+                        return Err(Failure::Cancelled);
+                    }
+                    result.stdout.clear();
+                    if let Some(remote) = &remote {
+                        let rejected = credentials.as_mut().and_then(|e| e.rejected());
+                        result = remote.complete(result, non_interactive, rejected)?;
+                    }
+                    return plan.publish(&request.root, dir, result, cancelled);
                 }
                 if let Some(dir) = initializing {
                     return init::publish(&request, dir, result, cancelled);

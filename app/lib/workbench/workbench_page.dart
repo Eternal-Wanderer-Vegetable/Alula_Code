@@ -349,6 +349,7 @@ part 'workbench_git_push.dart';
 part 'workbench_git_sync.dart';
 part 'workbench_git_interrupt.dart';
 part 'workbench_git_init.dart';
+part 'workbench_git_clone.dart';
 part 'workbench_git_delref.dart';
 part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
@@ -3334,6 +3335,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           step == 1 ? '聚焦下一个输入框' : '聚焦上一个输入框',
           () => _focusGitInput(step), when: 'scmVisibleRepositoryCount > 0');
     }
+    reg('git.clone', 'Git', '克隆', _cloneGitRepository,
+        runWithArguments: _cloneGitRepository,
+        when: 'gitOutputEnabled && !git.missing',
+        enablement: 'gitOutputEnabled && !git.missing && !git.cloneInProgress');
     reg('git.init', 'Git', '初始化仓库', _initializeGitRepository,
         runWithArguments: _initializeGitRepository,
         when: 'gitOutputEnabled && !git.missing',
@@ -47750,6 +47755,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _gitCloneBusy = false;
+
+  void _setGitCloneBusy(bool busy) {
+    if (!mounted || _disposing) return;
+    setState(() => _gitCloneBusy = busy);
+    _commands.context.setValues({'git.cloneInProgress': busy});
+  }
+
   bool _gitInitBusy = false;
 
   void _setGitInitBusy(bool busy) {
@@ -56597,6 +56610,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   }
                 },
                 child: Text(_gitInitBusy ? '正在初始化…' : '初始化仓库'),
+              ),
+            if (_primaryGitEnabled && _gitInstallation?.path != null &&
+                _gitRepositories.roots.isEmpty && _gitRepositories.parents.isEmpty &&
+                _gitRepositories.unsafe.isEmpty && _gitSelection.closed.isEmpty)
+              OutlinedButton(
+                key: const ValueKey('git-clone'),
+                onPressed: _gitCloneBusy ? null : () {
+                  if (_gitViewCurrent(revision)) _runCommand('git.clone');
+                },
+                child: Text(_gitCloneBusy ? '正在克隆…' : '克隆仓库'),
               ),
             if (_primaryGitEnabled && _gitSelection.closed.isNotEmpty)
               TextButton(

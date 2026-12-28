@@ -1,0 +1,8 @@
+{
+  "privilege": "CreateDirectories",
+  "denied": true,
+  "restored": true,
+  "entries": [
+    "原有文件.txt"
+  ]
+}
