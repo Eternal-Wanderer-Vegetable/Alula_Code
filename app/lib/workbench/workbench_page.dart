@@ -142,6 +142,8 @@ import '../git/git_working_sets.dart';
 import '../git/git_status_store.dart';
 import '../git/git_status_limit.dart';
 import '../git/git_askpass.dart';
+import '../git/github_account_dialog.dart';
+import '../git/github_auth.dart';
 import '../git/git_terminal.dart';
 import '../git/git_actions.dart';
 import '../git/git_post_commit.dart';
@@ -1458,9 +1460,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   final _gitOutputFocus = FocusNode(debugLabel: 'git output');
   GitDiscovery? _gitDiscovery;
   final _gitAskpassPanel = GitAskpassController();
+  final _gitHubAccounts = const GitHubCliAccounts();
+  GitHubGitSettings get _gitHubGitSettings => GitHubGitSettings(
+      _currentExplorerSettings.configuration.forResource(null).getValue);
+  late final _gitHubGitAuth = GitHubGitAuth(
+    provider: _gitHubAccounts,
+    allowed: (request) => _allowGitAskpass(request.root) &&
+        _gitHubGitSettings.authentication,
+    choose: (request) => GitHubAccountDialog.pick(
+      context,
+      _gitHubAccounts,
+      '仅为此次 github.com 的 HTTPS Git 操作选择账户。'
+      'Git 可使用已配置的凭据助手保存凭据。不会更改 GitHub CLI 的当前账户。',
+      closed: request.closed,
+      manual: true,
+    ),
+    manual: _gitAskpassPanel.prompt,
+    failure: (error) {
+      if (mounted && !_disposing) _gitViewFailure(error.message);
+    },
+  );
   late final _gitAskpass = GitAskpass(
     enabled: _allowGitAskpass,
-    prompt: _gitAskpassPanel.prompt,
+    prompt: _gitHubGitAuth.prompt,
   );
   late final _gitTerminals = GitTerminalSessions(
     settings: _terminalGitSettings,

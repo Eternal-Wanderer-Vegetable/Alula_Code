@@ -11,11 +11,16 @@ class GitAskpassPrompt {
     required this.closed,
     this.fingerprint = '',
     this.terminal = false,
+    this.https = false,
+    this.operation,
   });
 
   final String root;
   // The terminal owns its Git child. Only the helper PID is known there.
   final bool terminal;
+  final bool https;
+  // Opaque identity for a username/password pair, independent of PID reuse.
+  final Object? operation;
   final int pid;
   final String kind;
   final String host;
@@ -68,6 +73,7 @@ class _GitAskpassRequest {
       this.window, this.ffi, this.ticket, this.root, this.cancel);
 
   final GitAskpass window;
+  final _operation = Object();
   final AlulaFfi ffi;
   final int ticket;
   final String root;
@@ -111,6 +117,8 @@ class _GitAskpassRequest {
       host: data['host'] as String,
       fingerprint: data['fingerprint'] as String? ?? '',
       closed: done.future,
+      https: data['https'] == true,
+      operation: _operation,
     );
     final answer = await Future.any<String?>([
       window.prompt(request),

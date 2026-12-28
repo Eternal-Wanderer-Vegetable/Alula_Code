@@ -35,6 +35,9 @@ pub struct Prompt {
     pub pid: u32,
     pub kind: &'static str,
     pub host: String,
+    // Set only by the supervised HTTPS endpoint after matching the target.
+    // A local child or a terminal can supply convincing prompt text too.
+    pub https: bool,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub fingerprint: String,
 }
@@ -174,6 +177,7 @@ impl HttpsPrompts {
             _ => return false,
         }
         prompt.host.clone_from(&self.host);
+        prompt.https = true;
         true
     }
 }

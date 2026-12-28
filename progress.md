@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 按账户授权启用 GitHub 的 Git 集成（#706）
+
+- #705 的 [PR #812](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/812) 在 a64eb072 的 19 项检查通过，已合入 42c163c9 并关闭对应 issue。
+- GitHub HTTPS 提示按窗口设置和单次账户授权分派，ABI 128 区分经过核对的 HTTPS 请求。以当前 GitHub CLI 账户只读验证身份和仓库，撤销、过期及拒绝仅采用隔离夹具。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-19-github.md)。
+
 ### P09 / feat-031 · 克隆完成后在当前窗口、新窗口或工作区打开（#705）
 
 - #704 的 [PR #811](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/811) 在 f97b85d4 的 19 项检查通过，已合入 cc654169 并关闭对应 issue。

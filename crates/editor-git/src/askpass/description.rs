@@ -29,6 +29,7 @@ pub(super) fn describe(id: u64, pid: u32, text: &str, confirm: bool) -> Prompt {
         pid,
         kind,
         host: host.unwrap_or_default(),
+        https: false,
         fingerprint: if kind == "confirm" {
             fingerprint(original).unwrap_or_default().to_owned()
         } else {

@@ -250,6 +250,7 @@ fn noninteractive_and_interactive_https_requests() {
             while !job.is_finished() {
                 if let Some(prompt) = session.take_prompt() {
                     assert_eq!(prompt.host, "git.example.test:9443");
+                    assert!(prompt.https);
                     prompts.push(prompt.kind);
                     assert!(session.finish(prompt.id, Some("synthetic 🪶".to_owned())));
                 }
