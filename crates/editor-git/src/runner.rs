@@ -2,6 +2,7 @@
 //! whole request, including the time before a worker is dispatched.
 mod delete_ref;
 mod https;
+mod init;
 mod pull;
 mod push;
 mod remote;
@@ -752,6 +753,7 @@ fn execute_inner(
         _ => https::Remote::parse(args),
     };
     let write = match name.as_str() {
+        "init" if !local_read && expected.is_none() && init::valid(args) => true,
         "config" | "remote" | "fetch" | "pull" | "push" if action.is_some() && !local_read => {
             !resolve_fetch && !inspect_remote && !matches!(action, Some(Action::List))
         }
@@ -1089,6 +1091,14 @@ fn execute_inner(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    let initializing = if name == "init" {
+        match init::prepare(&request.root, &mut command)? {
+            init::Init::Ready(dir) => Some(dir),
+            init::Init::Rejected(result) => return Ok(result),
+        }
+    } else {
+        None
+    };
     if args.as_slice() == ["rev-parse", "--show-toplevel"] {
         // Keep the ownership diagnostic stable on localized installations.
         command.env("LC_ALL", "C").env("LANGUAGE", "C");
@@ -1228,6 +1238,7 @@ fn execute_inner(
         }
     }
     let mut credentials = askpass
+        .filter(|_| initializing.is_none())
         .filter(|_| action.is_none() || remote.is_some())
         .filter(|_| !(non_interactive && remote.is_some()))
         .map(|(session, helper)| crate::askpass::Endpoint::open(&mut command, session, helper))
@@ -1292,7 +1303,11 @@ fn execute_inner(
     loop {
         // A fetch can have updated some references before this signal.
         // Never retry it here. Its owner refreshes the repository on exit.
-        if fetching && status.is_none() && cancelled.load(Ordering::Acquire) {
+        // Init is private until its final exclusive directory move.
+        if (fetching || initializing.is_some())
+            && status.is_none()
+            && cancelled.load(Ordering::Acquire)
+        {
             child.kill_tree_and_wait().map_err(io_failed)?;
             return Err(Failure::Cancelled);
         }
@@ -1356,6 +1371,9 @@ fn execute_inner(
                 // on Windows instead of Unix's missing exit code.
                 if write && !(0..=255).contains(&result.exit_code) {
                     return Err(Failure::WriteUnknown);
+                }
+                if let Some(dir) = initializing {
+                    return init::publish(&request, dir, result, cancelled);
                 }
                 if inspect_remote {
                     if let Some(plan) = delete_ref {

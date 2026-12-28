@@ -37,6 +37,7 @@ part 'git_ref_compare.dart';
 part 'git_reference_catalog.dart';
 part 'git_graph_history.dart';
 part 'git_gitlink.dart';
+part 'git_init.dart';
 part 'git_https.dart';
 part 'git_remote_read.dart';
 part 'git_remotes.dart';

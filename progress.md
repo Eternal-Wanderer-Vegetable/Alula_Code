@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 在所选目录初始化仓库并立即发现（#702）
+
+- #701 的 [PR #808](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/808) 在 11ff34a0 的 19 项检查通过，已合入 f0dcba11 并关闭对应 issue。
+- 命令面板与 SCM 欢迎页支持在选定目录初始化仓库，按配置命名初始分支，随后读取未跟踪文件并激活仓库。已有仓库、父仓、无权限和非法名称均停止创建。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-16-init.md)。
+
 ### P09 / feat-031 · 断网或强杀 Git 后恢复仓库的真实状态（#701）
 
 - #700 的 [PR #807](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/807) 在 b557129e 的 19 项检查通过，已合入 7e08d430 并关闭对应 issue。

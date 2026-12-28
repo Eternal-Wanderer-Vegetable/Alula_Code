@@ -1,0 +1,10 @@
+{
+  "exists": false,
+  "nested": false,
+  "readonly": false,
+  "files": {
+    "中文 👋/sample.txt": "EFBBBFE5889DE5A78B20F09F918B0D0A",
+    "不可写/原有文件.txt": "EFBBBFE5889DE5A78B20F09F918B0D0A",
+    "中文 👋/原有文件.txt": "EFBBBFE5889DE5A78B20F09F918B0D0A"
+  }
+}

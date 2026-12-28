@@ -90,13 +90,7 @@ class GitBranchNames {
     return prefix;
   }
 
-  String normalize(String input) {
-    final name = input.trim().replaceFirst(RegExp(r'^-+'), '');
-    if (name.isEmpty) return '';
-    return name.replaceAll(
-        RegExp(r'^\.|/\.|\.\.|~|\^|:|/$|\.lock$|\.lock/|\\|\*|\s|\.$|\[|\]$'),
-        separator);
-  }
+  String normalize(String input) => normalizeGitBranchName(input, separator);
 
   String? conflict(String name) {
     if (name.isEmpty) return '请输入分支名称。';
