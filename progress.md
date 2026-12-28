@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 显示克隆进度并可取消递归克隆（#704）
+
+- #703 的 [PR #810](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/810) 在 3365d06e 的 19 项检查通过，已合入 23acdb1f 并关闭对应 issue。
+- 普通与递归克隆使用可取消的进度通知。主仓和子模块分阶段执行，受监督进程树共用时限和取消信号。子模块中断时说明主仓已检出且未移入目标，允许手动重试。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-16-cloneprogress.md)。
+
 ### P09 / feat-031 · 从本地路径或远端 URL 克隆仓库（#703）
 
 - #702 的 [PR #809](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/809) 在 fd5fbc43 的 19 项检查通过，已合入 095b4c44 并关闭对应 issue。

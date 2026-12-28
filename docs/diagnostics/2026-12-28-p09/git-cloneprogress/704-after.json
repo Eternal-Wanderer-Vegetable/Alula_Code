@@ -1,0 +1,209 @@
+{
+  "label": "704-after",
+  "exe": "E:\\alula-p09\\app\\build\\windows\\x64\\runner\\Release\\alula_app.exe",
+  "args": [],
+  "duration_s": 30.0,
+  "interval_s": 1.0,
+  "root_pid": 19684,
+  "platform": "windows",
+  "captured_at": "2026-12-28 04:19:53 UTC",
+  "samples": [
+    {
+      "t": 3.7e-6,
+      "total_private": 2707456,
+      "total_working_set": 7024640,
+      "n_processes": 1
+    },
+    {
+      "t": 1.0022093,
+      "total_private": 237064192,
+      "total_working_set": 155656192,
+      "n_processes": 1
+    },
+    {
+      "t": 2.0033078,
+      "total_private": 241422336,
+      "total_working_set": 161484800,
+      "n_processes": 1
+    },
+    {
+      "t": 3.0048653,
+      "total_private": 241422336,
+      "total_working_set": 161484800,
+      "n_processes": 1
+    },
+    {
+      "t": 4.0054626,
+      "total_private": 230797312,
+      "total_working_set": 161484800,
+      "n_processes": 1
+    },
+    {
+      "t": 5.006201,
+      "total_private": 230797312,
+      "total_working_set": 161484800,
+      "n_processes": 1
+    },
+    {
+      "t": 6.0072129,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 7.00853,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 8.0094922,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 9.0102504,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 10.0116108,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 11.0123832,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 12.0135633,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 13.0141002,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 14.0151589,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 15.0162874,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 16.0181281,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 17.01959,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 18.0203428,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 19.0210907,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 20.0227449,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 21.0231144,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 22.0258915,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 23.0266232,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 24.0275617,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 25.0289367,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 26.0298546,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 27.0304396,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 28.0328933,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    },
+    {
+      "t": 29.0332381,
+      "total_private": 227627008,
+      "total_working_set": 161452032,
+      "n_processes": 1
+    }
+  ],
+  "final_processes": [
+    {
+      "pid": 19684,
+      "ppid": 23596,
+      "name": "alula_app.exe",
+      "working_set": 161452032,
+      "private": 227627008,
+      "peak_private": 250703872,
+      "pss": 227627008
+    }
+  ],
+  "summary": {
+    "peak_private": 241422336,
+    "stable_private": 227627008,
+    "final_private": 227627008,
+    "final_working_set": 161452032
+  }
+}

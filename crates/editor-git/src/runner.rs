@@ -1,6 +1,8 @@
 //! Bounded Git invocations. The caller owns a cancellation token for the
 //! whole request, including the time before a worker is dispatched.
 mod clone;
+mod clone_progress;
+pub use clone_progress::CloneProgress;
 mod delete_ref;
 mod https;
 mod init;
@@ -649,13 +651,36 @@ pub fn execute_with_policy(
     askpass: Option<(&crate::Askpass, &std::path::Path)>,
     non_interactive: bool,
 ) -> Result<Execution, Failure> {
+    execute_with_progress(
+        request,
+        expected,
+        cancelled,
+        editor,
+        askpass,
+        non_interactive,
+        None,
+    )
+}
+
+pub fn execute_with_progress(
+    request: Invocation,
+    expected: Option<&str>,
+    cancelled: &AtomicBool,
+    editor: Option<&crate::CommitEditor>,
+    askpass: Option<(&crate::Askpass, &std::path::Path)>,
+    non_interactive: bool,
+    progress: Option<Arc<CloneProgress>>,
+) -> Result<Execution, Failure> {
     execute_inner(
         request,
         expected,
         cancelled,
         editor,
         askpass,
-        Mode::Command { non_interactive },
+        Mode::Command {
+            non_interactive,
+            progress,
+        },
     )
 }
 
@@ -668,7 +693,10 @@ pub(crate) fn execute_local(
 }
 
 enum Mode {
-    Command { non_interactive: bool },
+    Command {
+        non_interactive: bool,
+        progress: Option<Arc<CloneProgress>>,
+    },
     Local,
     ResolveHttps,
     ResolveSsh,
@@ -694,7 +722,8 @@ fn execute_inner(
     let non_interactive = !matches!(
         mode,
         Mode::Command {
-            non_interactive: false
+            non_interactive: false,
+            ..
         }
     );
     let args = &request.args;
@@ -1109,7 +1138,7 @@ fn execute_inner(
         .stderr(Stdio::piped());
     let clone_dir = if let Some(plan) = cloning {
         match plan.prepare(&request.root, &mut command, resolve)? {
-            init::Init::Ready(dir) => Some(dir),
+            init::Init::Ready(dir) => Some(clone::CloneStage::from(dir)),
             init::Init::Rejected(result) => return Ok(result),
         }
     } else {
@@ -1315,8 +1344,16 @@ fn execute_inner(
         })
         .map_err(io_failed)?;
     let flag = overflow.clone();
+    let progress = match &mode {
+        Mode::Command { progress, .. } if cloning.is_some() => progress.as_ref(),
+        _ => None,
+    };
+    let report = progress.cloned();
     let stderr = thread::Builder::new()
-        .spawn(move || drain(error, 256 * 1024, &flag))
+        .spawn(move || match report {
+            Some(p) => p.drain_clone(error, &flag),
+            None => drain(error, 256 * 1024, &flag),
+        })
         .map_err(io_failed)?;
     let mut status = None;
     let fetching = write
@@ -1408,6 +1445,15 @@ fn execute_inner(
                         let rejected = credentials.as_mut().and_then(|e| e.rejected());
                         result = remote.complete(result, non_interactive, rejected)?;
                     }
+                    clone_progress::clone_modules(
+                        plan,
+                        &request,
+                        &dir.0,
+                        deadline,
+                        cancelled,
+                        progress.map(Arc::as_ref),
+                        &mut result,
+                    );
                     return plan.publish(&request.root, dir, result, cancelled);
                 }
                 if let Some(dir) = initializing {

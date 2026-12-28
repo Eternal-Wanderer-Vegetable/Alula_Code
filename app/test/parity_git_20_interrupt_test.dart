@@ -29,6 +29,7 @@ class _InterruptedGitRunner extends AlulaGitRunner {
     bool nonInteractive = false,
     String? retryStamp,
     void Function(void Function())? onStarted,
+    GitCloneControl? cloneControl,
     Future<String?> Function(String)? edit,
     Duration timeout = const Duration(seconds: 30),
   }) async {
@@ -59,6 +60,7 @@ class _InterruptedGitRunner extends AlulaGitRunner {
         nonInteractive: nonInteractive,
         retryStamp: retryStamp,
         onStarted: onStarted,
+        cloneControl: cloneControl,
         edit: edit,
         timeout: timeout);
     if (push && dropAfterPush && result.exitCode == 0) {

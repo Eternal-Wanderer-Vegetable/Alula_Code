@@ -10,8 +10,71 @@ use std::{
 };
 use tempfile::TempDir;
 
+pub(super) struct CloneStage(pub TempDir, #[cfg(windows)] Option<std::time::SystemTime>);
+
+impl From<TempDir> for CloneStage {
+    fn from(dir: TempDir) -> Self {
+        #[cfg(windows)]
+        let created = dir.path().symlink_metadata().and_then(|m| m.created()).ok();
+        Self(
+            dir,
+            #[cfg(windows)]
+            created,
+        )
+    }
+}
+
+// Closing a Windows Job requests termination. Even after its root exits,
+// a descendant can briefly hold a directory handle in the private checkout.
+// Retry only on this worker, while this exact private path is still ours.
+#[cfg(windows)]
+impl Drop for CloneStage {
+    fn drop(&mut self) {
+        use std::{fs, thread, time::Duration};
+        let path = self.0.path();
+        if !path
+            .file_name()
+            .is_some_and(|s| s.to_string_lossy().starts_with(".alula-clone-"))
+        {
+            return;
+        }
+        let Some(created) = self.1 else { return };
+        for delay in [0, 10, 20, 40, 80, 160, 320, 640] {
+            if delay > 0 {
+                thread::sleep(Duration::from_millis(delay));
+            }
+            let meta = match path.symlink_metadata() {
+                Err(e) if matches!(e.raw_os_error(), Some(5 | 32 | 33)) => continue,
+                Ok(m) => m,
+                Err(_) => {
+                    self.0.disable_cleanup(true);
+                    return;
+                }
+            };
+            let Some(resolved) = physical(path) else {
+                continue;
+            };
+            if !meta.is_dir() || meta.created().ok() != Some(created) || resolved != path {
+                // Do not let TempDir retry an unverified replacement.
+                self.0.disable_cleanup(true);
+                return;
+            }
+            match fs::remove_dir_all(path) {
+                Ok(()) => {
+                    self.0.disable_cleanup(true);
+                    return;
+                }
+                Err(e) if matches!(e.raw_os_error(), Some(5 | 32 | 33 | 145)) => (),
+                Err(_) => return,
+            }
+        }
+        self.0.disable_cleanup(true);
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct CloneTarget<'a> {
+    pub recursive: bool,
     pub source: &'a str,
     leaf: &'a str,
 }
@@ -63,11 +126,19 @@ fn filesystem_error(kind: ErrorKind) -> Diagnostic {
 
 impl<'a> CloneTarget<'a> {
     pub fn parse(args: &'a [String]) -> Option<Self> {
-        let [op, separator, source, leaf] = args else {
+        let (args, recursive) = match args {
+            [op, flag, rest @ ..] if op == "clone" && flag == "--recursive" => (rest, true),
+            [op, rest @ ..] if op == "clone" => (rest, false),
+            _ => return None,
+        };
+        let [separator, source, leaf] = args else {
             return None;
         };
-        (op == "clone" && separator == "--" && clone_leaf(leaf) && remote::address(source, false))
-            .then_some(Self { source, leaf })
+        (separator == "--" && clone_leaf(leaf) && remote::address(source, false)).then_some(Self {
+            source,
+            leaf,
+            recursive,
+        })
     }
 
     pub fn prepare(
@@ -119,6 +190,7 @@ impl<'a> CloneTarget<'a> {
                     "--origin",
                     "origin",
                     "--no-hardlinks",
+                    "--no-recurse-submodules",
                     "--progress",
                     "--template=",
                     "--",
@@ -147,7 +219,7 @@ impl<'a> CloneTarget<'a> {
     pub fn publish(
         self,
         root: &Path,
-        dir: TempDir,
+        dir: CloneStage,
         mut out: Execution,
         cancelled: &AtomicBool,
     ) -> Result<Execution, Failure> {
@@ -161,7 +233,7 @@ impl<'a> CloneTarget<'a> {
         if out.exit_code != 0 {
             return Ok(out);
         }
-        let checkout = dir.path().join("checkout");
+        let checkout = dir.0.path().join("checkout");
         let git = checkout.join(".git");
         if physical(root).as_deref() != Some(root)
             || physical(&git).as_ref() != Some(&git)
@@ -194,6 +266,7 @@ fn no_replace_after_successful_checkout() {
     fs::write(git.join("config"), "").unwrap();
     fs::create_dir(root.join("target")).unwrap();
     let plan = CloneTarget {
+        recursive: false,
         source: "unused",
         leaf: "target",
     };
@@ -207,9 +280,43 @@ fn no_replace_after_successful_checkout() {
         retry_stamp: None,
     };
     let result = plan
-        .publish(&root, stage, old, &AtomicBool::new(false))
+        .publish(&root, CloneStage::from(stage), old, &AtomicBool::new(false))
         .unwrap();
     assert_ne!(result.exit_code, 0);
     assert_eq!(fs::read_dir(root.join("target")).unwrap().count(), 0);
     assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
+}
+
+#[cfg(windows)]
+#[test]
+fn clone_locked_checkout() {
+    use std::{fs, os::windows::fs::OpenOptionsExt, thread, time::Duration};
+    let temp = tempfile::tempdir().unwrap();
+    let parent = physical(temp.path()).unwrap();
+    let keep = parent.join("user");
+    fs::write(&keep, b"user").unwrap();
+    let stage = CloneStage::from(
+        tempfile::Builder::new()
+            .prefix(".alula-clone-")
+            .tempdir_in(&parent)
+            .unwrap(),
+    );
+    let root = stage.0.path().to_owned();
+    let file = root.join("locked");
+    fs::write(&file, b"data").unwrap();
+    let handle = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&file)
+        .unwrap();
+    assert!(fs::remove_file(&file).is_err());
+    thread::scope(|scope| {
+        scope.spawn(move || {
+            thread::sleep(Duration::from_millis(100));
+            drop(handle);
+        });
+        drop(stage);
+        assert!(!root.exists());
+    });
+    assert_eq!(fs::read(keep).unwrap(), b"user");
 }

@@ -45,8 +45,11 @@ extension GitClone on GitCli {
   Future<String> cloneRepository(
     GitCloneSource source, {
     required bool Function() current,
+    bool recursive = false,
+    GitCloneControl? control,
   }) async {
-    GitError cancelled() => GitError('已取消克隆。', diagnostic: 'cancelled');
+    GitError cancelled() =>
+        GitError('已取消主仓克隆。可重新选择目录后重试。', diagnostic: 'cancelled');
     if (!current()) throw cancelled();
     if (runner != null ||
         !p.isAbsolute(root) ||
@@ -73,7 +76,9 @@ extension GitClone on GitCli {
             FileSystemEntityType.notFound) {
           continue;
         }
-        await _git(['clone', '--', source.address, leaf], current: current);
+        await _git(
+            ['clone', if (recursive) '--recursive', '--', source.address, leaf],
+            current: current, cloneControl: control);
         return target;
       }
       throw GitError(gitDiagnostic('cloneDestination'),
@@ -81,7 +86,8 @@ extension GitClone on GitCli {
     } on FileSystemException {
       throw GitError(gitDiagnostic('permission'), diagnostic: 'permission');
     } on GitRunFailure catch (e) {
-      throw GitError(e.toString(), diagnostic: e.status);
+      if (e.status == 'cancelled') throw cancelled();
+      throw GitError('${e.toString()} 请检查目标目录后重试。', diagnostic: e.status);
     } on GitUnavailable catch (e) {
       throw GitError(e.message, diagnostic: 'unavailable');
     } on GitError catch (e) {
