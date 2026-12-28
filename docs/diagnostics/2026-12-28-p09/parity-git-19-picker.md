@@ -51,6 +51,8 @@ Flutter 定向回归 247 项通过，含单独启用的公开仓库克隆。首�
 
 Windows 本地 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub` 和 `bash init.sh` 通过。Rust 430 项通过、31 项忽略，Clippy 零警告，Flutter 4,085 项通过、14 项跳过，Harness 100/100。GitNexus 重建后全量变更分析显示 17 个文件、80 个符号、2 条流程，本次 detect_changes 返回未标记 partial 或 truncated，整体风险中等。建图时流程采样有上限，不能据此排除未收录的调用。单独评估共享工作台仍为极高风险。
 
+PR #814 在 838f77a1 的[首次检查](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52258620821/job/161607305172)与[分片重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52258620821/job/161612810060)均出现同一失败。资源管理器改名后切回 SCM 时，git.refresh 的命令状态仍为 hidden。[该测试](../../../app/test/parity_git_17_move_ui_test.dart)在现有超时内等待原仓库列表与刷新命令同时就绪，仍强制执行刷新并核对索引、暂存对比、草稿和保存路径。未改变产品行为。修正后定向 33 项通过，完整门禁重跑通过，计数同上。该次提交的 GitNexus 全量分析覆盖 2 个文件、2 个符号，未识别额外流程，无 partial 或 truncated 标记。
+
 ## 差异和未验证项
 
 - Alula 用克隆来源框和仓库对话框衔接，未提供 Git Base 第三方扩展注册 API 或最近来源分区。所有者限定词与名称以空格连接，交给 URI 统一编码。按账户和单次选择隔离缓存，不跨对话框保留。选择后到 Git 真正访问期间，远端仍可能变化。
