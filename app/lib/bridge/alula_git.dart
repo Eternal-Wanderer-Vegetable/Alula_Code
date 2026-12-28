@@ -55,6 +55,24 @@ typedef GitExecution = ({
   String? stdoutPreview,
 });
 
+/// One clone only. A cancellation request keeps the ticket alive until the
+/// worker reports whether publication won the race or the tree was reaped.
+final class GitCloneControl {
+  GitCloneControl({required this.onProgress, required this.current});
+  final void Function(bool submodules, int? percent) onProgress;
+  final bool Function() current;
+  void Function()? _sendCancel;
+  bool _cancelled = false;
+
+  bool get cancelled => _cancelled;
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    _sendCancel?.call();
+  }
+}
+
 /// Owned by one workbench or refresh. Closing an owner also prevents a
 /// request delayed by installation discovery from starting in a new root.
 class AlulaGitRunner {
@@ -142,10 +160,19 @@ class AlulaGitRunner {
     bool nonInteractive = false,
     String? retryStamp,
     void Function(void Function())? onStarted,
+    GitCloneControl? cloneControl,
     Future<String?> Function(String)? edit,
     Duration timeout = const Duration(seconds: 30),
   }) async {
     if (_closed) throw const GitRunFailure('cancelled');
+    if (cloneControl != null) {
+      if (args.firstOrNull != 'clone' || cloneControl._sendCancel != null) {
+        throw const GitRunFailure('invalid');
+      }
+      if (cloneControl.cancelled || !cloneControl.current()) {
+        throw const GitRunFailure('cancelled');
+      }
+    }
     final raw = _ffi.gitProbe('{"action":"beginCommand"}');
     _check(raw);
     final start = jsonDecode(raw) as Map;
@@ -153,6 +180,7 @@ class AlulaGitRunner {
     final ticket = start['ticket'] as int;
     _active.add(ticket);
     Timer? offer;
+    Timer? samples;
     try {
       void cancel() {
         if (_active.remove(ticket)) _retire(ticket);
@@ -174,6 +202,33 @@ class AlulaGitRunner {
           }));
         });
       }
+      if (cloneControl != null) {
+        cloneControl._sendCancel = () {
+          if (_active.contains(ticket)) _retire(ticket);
+        };
+        samples = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+          if (!_active.contains(ticket) || cloneControl.cancelled) {
+            timer.cancel();
+            return;
+          }
+          try {
+            if (!cloneControl.current()) {
+              cloneControl.cancel();
+              return;
+            }
+            final raw = _ffi.gitProbe(
+                jsonEncode({'action': 'readCloneProgress', 'ticket': ticket}));
+            _check(raw);
+            final sample = (jsonDecode(raw) as Map)['progress'];
+            if (sample is Map) {
+              cloneControl.onProgress(
+                  sample['phase'] == 'submodules', sample['percent'] as int?);
+            }
+          } catch (_) {
+            cloneControl.cancel();
+          }
+        });
+      }
       final result = await _executeGit(
           ticket,
           executable,
@@ -189,6 +244,8 @@ class AlulaGitRunner {
       if (!_active.contains(ticket)) throw const GitRunFailure('cancelled');
       return result;
     } finally {
+      samples?.cancel();
+      cloneControl?._sendCancel = null;
       offer?.cancel();
       if (_active.remove(ticket)) _retire(ticket);
     }

@@ -1,7 +1,7 @@
 part of 'workbench_page.dart';
 
 extension _GitCloneWorkbench on _WorkbenchPageState {
-  Future<GitCloneSource?> _pickGitCloneSource() {
+  Future<GitCloneSource?> _pickGitCloneSource(bool recursive) {
     var value = '';
     String? error;
     return showDialog<GitCloneSource>(
@@ -16,7 +16,7 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
         }
 
         return AlertDialog(
-          title: const Text('克隆 Git 仓库'),
+          title: Text(recursive ? '递归克隆 Git 仓库' : '克隆 Git 仓库'),
           content: SizedBox(
               width: 480,
               child: TextField(
@@ -26,6 +26,7 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
                 enableSuggestions: false,
                 decoration: InputDecoration(
                   labelText: '仓库地址或本地路径',
+                  helperText: recursive ? '将检出嵌套子模块。请只使用受信任的仓库。' : null,
                   hintText: 'https://example.org/team/project.git',
                   errorText: error,
                   errorMaxLines: 3,
@@ -63,7 +64,48 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
     return value;
   }
 
-  Future<void> _cloneGitRepository([Object? argument]) async {
+  Future<void> _cloneGitRepository([Object? argument]) =>
+      _runClone(argument, false);
+
+  Future<void> _cloneGitRecursive([Object? argument]) =>
+      _runClone(argument, true);
+
+  Future<String> _cloneWithProgress(GitCli git, GitCloneSource source,
+      bool recursive, bool Function() current) async {
+    late final GitCloneControl control;
+    WorkbenchNotification show(bool modules) => _notifications.notify(
+        severity: WorkbenchNotificationSeverity.info,
+        message: modules ? '主仓已检出，正在更新嵌套子模块…' : '正在克隆主仓库…',
+        source: 'Git',
+        sourceId: 'alula.git.clone',
+        sticky: true,
+        progress: NotificationProgress(
+            infinite: true, onCancel: () async => control.cancel()));
+    var notice = show(false);
+    var updating = false;
+    control = GitCloneControl(
+        current: current,
+        onProgress: (modules, percent) {
+          if (modules && !updating) {
+            updating = true;
+            notice.progress!.done();
+            _notifications.dismiss(notice.id);
+            notice = show(true);
+          } else if (!updating && percent != null) {
+            notice.progress!
+                .report(infinite: false, total: 100, worked: percent);
+          }
+        });
+    try {
+      return await git.cloneRepository(source,
+          recursive: recursive, current: current, control: control);
+    } finally {
+      notice.progress!.done();
+      if (mounted && !_disposing) _notifications.dismiss(notice.id);
+    }
+  }
+
+  Future<void> _runClone(Object? argument, bool recursive) async {
     if (_gitCloneBusy ||
         _disposing ||
         !mounted ||
@@ -84,10 +126,12 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
     try {
       final source = argument is String
           ? GitCloneSource.parse(argument)
-          : await _pickGitCloneSource();
+          : await _pickGitCloneSource(recursive);
       if (source == null || !live()) return;
       final selected = await _pickWorkspaceFolderPath(
-          title: '选择克隆到的父目录', confirm: '克隆', initialPath: _gitCloneDirectory);
+          title: recursive ? '选择递归克隆到的父目录' : '选择克隆到的父目录',
+          confirm: recursive ? '递归克隆' : '克隆',
+          initialPath: _gitCloneDirectory);
       if (selected == null || !live()) return;
       if (!p.isAbsolute(selected) || selected.contains('\x00')) {
         _gitViewFailure('请选择已存在的本地父目录并输入绝对路径。');
@@ -111,13 +155,23 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
       }
       final String target;
       try {
-        target = await git.cloneRepository(source, current: current);
+        target = await _cloneWithProgress(git, source, recursive, current);
       } finally {
         _gitWrites.remove(path);
       }
       if (current()) _showGitCloneResult(target);
     } on GitError catch (error) {
-      if (live() && error.diagnostic != 'cancelled') {
+      if (!live()) return;
+      if (error.diagnostic == 'cancelled' ||
+          error.diagnostic == 'cloneModulesCancelled') {
+        _notifications.notify(
+            severity: WorkbenchNotificationSeverity.info,
+            message: error.diagnostic == 'cancelled'
+                ? error.message
+                : gitDiagnostic(error.diagnostic),
+            source: 'Git',
+            sourceId: 'alula.git');
+      } else {
         _gitViewFailure(error.message);
       }
     } on Exception {

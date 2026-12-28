@@ -247,6 +247,7 @@ class GitCli {
     String? retryStamp,
     int? allowedExitCode,
     void Function(String?)? onReceipt,
+    GitCloneControl? cloneControl,
     Future<String?> Function(String)? edit,
     bool binaryOutput = false,
     bool nonInteractive = false,
@@ -284,6 +285,7 @@ class GitCli {
               binaryOutput: binaryOutput,
               nonInteractive: nonInteractive,
               operation: op,
+              cloneControl: cloneControl,
               allowedExitCode: allowedExitCode);
       final ok = result.exitCode == 0 || result.exitCode == allowedExitCode;
       if (customRunner != null) {
@@ -316,6 +318,7 @@ class GitCli {
     required bool nonInteractive,
     required String? retryStamp,
     required GitOperation? operation,
+    required GitCloneControl? cloneControl,
     required Future<String?> Function(String)? edit,
     required int? allowedExitCode,
   }) async {
@@ -339,6 +342,7 @@ class GitCli {
         retryStamp: retryStamp,
         logStdout: operation?.logStdout ?? false,
         onStarted: operation?.started,
+        cloneControl: cloneControl,
         timeout: Duration(seconds: longRunning ? 120 : 15));
     // A nonzero hook can be silent. Exit 1 alone does not prove which
     // program rejected the commit. Never copy arbitrary hook output.

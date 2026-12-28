@@ -13,6 +13,9 @@ use std::sync::{Arc, Mutex, OnceLock};
 enum Request {
     Begin,
     BeginCommand,
+    ReadCloneProgress {
+        ticket: u64,
+    },
     ReadEditor {
         ticket: u64,
     },
@@ -64,6 +67,7 @@ struct Ticket {
     editor: Arc<editor_git::CommitEditor>,
     askpass: Arc<editor_git::Askpass>,
     cancelled: Arc<AtomicBool>,
+    clone_progress: Option<Arc<editor_git::CloneProgress>>,
 }
 
 fn dispatch(request: Request) -> Result<Value, &'static str> {
@@ -89,6 +93,17 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                 },
             );
             Ok(json!({"ok":true,"ticket":ticket}))
+        }
+        Request::ReadCloneProgress { ticket } => {
+            let sample = active
+                .get(&ticket)
+                .filter(|t| t.running && !t.cancelled.load(Ordering::Acquire))
+                .and_then(|t| t.clone_progress.as_ref())
+                .map(|p| p.snapshot());
+            drop(active);
+            Ok(
+                json!({"ok":true,"progress":sample.map(|(phase,percent)| json!({"phase":phase,"percent":percent}))}),
+            )
         }
         Request::ReadEditor { ticket } => {
             let text = active
@@ -139,6 +154,11 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
             if probe.running {
                 return Err("GitProbeBusy");
             }
+            if matches!(&request,Request::Execute { invocation,.. } if invocation.args.first().is_some_and(|name|name=="clone"))
+            {
+                probe.clone_progress = Some(Arc::default());
+            }
+            let progress = probe.clone_progress.clone();
             probe.running = true;
             let editor = probe.editor.clone();
             let askpass = probe.askpass.clone();
@@ -162,16 +182,17 @@ fn dispatch(request: Request) -> Result<Value, &'static str> {
                     use base64::{engine::general_purpose::STANDARD, Engine as _};
                     let log_stdout = log_stdout
                         && !matches!(invocation.args.as_slice(),
-                        [op,..] if matches!(op.as_str(), "fetch" | "pull" | "push") || (op=="remote" && invocation.args.len()>1)
+                        [op,..] if matches!(op.as_str(), "clone" | "fetch" | "pull" | "push") || (op=="remote" && invocation.args.len()>1)
                             || (op=="config" && (invocation.args.get(1).is_some_and(|a|a=="--local")
                                 || invocation.args.last().is_some_and(|key|key=="remote.pushDefault" || key.ends_with(".pushRemote")))));
-                    match editor_git::execute_with_policy(
+                    match editor_git::execute_with_progress(
                         invocation,
                         retry_stamp.as_deref(),
                         &cancelled,
                         interactive.then_some(&editor),
                         askpass_path.as_deref().map(|path| (askpass.as_ref(), path)),
                         non_interactive,
+                        progress,
                     ) {
                         Ok(output) => json!({
                             "status":"done", "pid":output.pid, "exitCode":output.exit_code,
@@ -231,8 +252,11 @@ mod tests {
         for ticket in tickets {
             let call = |value| dispatch(serde_json::from_value(value).unwrap()).unwrap();
             let read = || call(json!({"action":"readAskpass","ticket":ticket}));
+            let sample = || call(json!({"action":"readCloneProgress","ticket":ticket}));
+            assert_eq!(sample(), json!({"ok":true,"progress":null}));
             assert_eq!(read(), json!({"ok":true,"prompt":null}));
             dispatch(Request::Cancel { ticket }).unwrap();
+            assert_eq!(sample(), json!({"ok":true,"progress":null}));
             assert_eq!(read(), json!({"ok":true,"prompt":null}));
             for answer in [None, Some("\u{feff}已过期😀\r\n")] {
                 let reply =

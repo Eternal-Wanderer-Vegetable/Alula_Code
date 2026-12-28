@@ -16,6 +16,8 @@ pub enum Diagnostic {
     NotRepository,
     CloneDestination,
     CloneFailed,
+    CloneModulesFailed,
+    CloneModulesCancelled,
     ExistingRepository,
     ParentRepository,
     UnsafeRepository,

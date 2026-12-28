@@ -195,3 +195,111 @@ fn readonly_clone_parent_is_preserved() {
     assert_eq!(reply.unwrap().diagnostic, Some(Diagnostic::Permission));
     assert_eq!(fs::read_dir(root).unwrap().count(), 0);
 }
+
+#[test]
+fn clone_recursive_result() {
+    use editor_git::{execute_with_progress, CloneProgress};
+    use std::sync::Arc;
+    let (_temp, root, source) = clone_fixture();
+    let child = root.with_file_name("child");
+    let leaf = root.with_file_name("leaf");
+    let commit = |cwd: &Path| {
+        clone_git(
+            cwd,
+            &[
+                "-c",
+                "user.name=test",
+                "-c",
+                "user.email=fixture@example.org",
+                "commit",
+                "--allow-empty",
+                "-m",
+                "test",
+            ],
+        );
+        clone_git(cwd, &["rev-parse", "HEAD"])
+    };
+    for dir in [&child, &leaf] {
+        fs::create_dir(dir).unwrap();
+        clone_git(dir, &["init", "-b", "main"]);
+    }
+    fs::write(leaf.join("data"), "fixture").unwrap();
+    clone_git(&leaf, &["add", "data"]);
+    let leaf_id = commit(&leaf);
+    let add = |parent: &Path, module: &Path| {
+        // Match checkout and isolated readback even with system autocrlf.
+        fs::write(parent.join(".gitattributes"), "* text=auto eol=lf\n").unwrap();
+        clone_git(parent, &["add", ".gitattributes"]);
+        clone_git(
+            parent,
+            &[
+                "-c",
+                "protocol.file.allow=always",
+                "submodule",
+                "add",
+                "--",
+                &module.to_str().unwrap().replace('\\', "/"),
+                "sub",
+            ],
+        );
+        commit(parent)
+    };
+    let child_id = add(&child, &leaf);
+    let main_id = add(&source, &child);
+    let url = source.to_str().unwrap();
+    assert_eq!(clone_call(&root, url, "plain", false).unwrap().exit_code, 0);
+    assert!(clone_git(&root.join("plain"), &["submodule", "status"])
+        .starts_with(&format!("-{child_id}")));
+    let run = |target: &str| {
+        let executable = env::split_paths(&env::var_os("PATH").unwrap())
+            .map(|d| d.join(if cfg!(windows) { "git.exe" } else { "git" }))
+            .find(|p| p.is_absolute() && p.is_file())
+            .unwrap();
+        let progress = Arc::new(CloneProgress::default());
+        let result = execute_with_progress(
+            Invocation {
+                root: root.clone(),
+                executable,
+                args: ["clone", "--recursive", "--", url, target]
+                    .into_iter()
+                    .map(String::from)
+                    .collect(),
+                timeout_ms: 30000,
+            },
+            None,
+            &AtomicBool::new(false),
+            None,
+            None,
+            false,
+            Some(progress.clone()),
+        )
+        .unwrap();
+        assert!(result.stdout.is_empty() && result.stderr.is_empty());
+        assert_eq!(progress.snapshot(), ("submodules", None));
+        result
+    };
+    let result = run("full");
+    assert_eq!(result.exit_code, 0, "{:?}", result.diagnostic);
+    for (dir, oid) in [
+        ("full", main_id),
+        ("full/sub", child_id),
+        ("full/sub/sub", leaf_id),
+    ] {
+        assert_eq!(clone_git(&root.join(dir), &["rev-parse", "HEAD"]), oid);
+        assert_eq!(
+            clone_git(&root.join(dir), &["status", "--porcelain"]),
+            "",
+            "{dir}"
+        );
+    }
+    assert_eq!(
+        fs::read(root.join("full/sub/sub/data")).unwrap(),
+        b"fixture"
+    );
+    fs::rename(&leaf, leaf.with_file_name("offline")).unwrap();
+    assert_eq!(
+        run("missing").diagnostic,
+        Some(Diagnostic::CloneModulesFailed)
+    );
+    assert_eq!(fs::read_dir(&root).unwrap().count(), 2);
+}

@@ -3335,6 +3335,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           step == 1 ? '聚焦下一个输入框' : '聚焦上一个输入框',
           () => _focusGitInput(step), when: 'scmVisibleRepositoryCount > 0');
     }
+    reg('git.cloneRecursive', 'Git', '克隆(递归)', _cloneGitRecursive,
+        runWithArguments: _cloneGitRecursive,
+        when: 'gitOutputEnabled && !git.missing',
+        enablement: 'gitOutputEnabled && !git.missing && !git.cloneInProgress');
     reg('git.clone', 'Git', '克隆', _cloneGitRepository,
         runWithArguments: _cloneGitRepository,
         when: 'gitOutputEnabled && !git.missing',
@@ -56620,6 +56624,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   if (_gitViewCurrent(revision)) _runCommand('git.clone');
                 },
                 child: Text(_gitCloneBusy ? '正在克隆…' : '克隆仓库'),
+              ),
+            if (_primaryGitEnabled && _gitInstallation?.path != null &&
+                _gitRepositories.roots.isEmpty && _gitRepositories.parents.isEmpty &&
+                _gitRepositories.unsafe.isEmpty && _gitSelection.closed.isEmpty)
+              TextButton(
+                key: const ValueKey('git-clone-recursive'),
+                onPressed: _gitCloneBusy ? null : () {
+                  if (_gitViewCurrent(revision)) _runCommand('git.cloneRecursive');
+                },
+                child: const Text('递归克隆仓库'),
               ),
             if (_primaryGitEnabled && _gitSelection.closed.isNotEmpty)
               TextButton(
