@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 克隆完成后在当前窗口、新窗口或工作区打开（#705）
+
+- #704 的 [PR #811](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/811) 在 f97b85d4 的 19 项检查通过，已合入 cc654169 并关闭对应 issue。
+- 按 git.openAfterClone 决定复用、另开或询问，可追加根或暂不打开。复用前复查目标及未保存编辑，追加后选择克隆仓库。固定版远程继续入口在本地隐藏。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-16-afterclone.md)。
+
 ### P09 / feat-031 · 显示克隆进度并可取消递归克隆（#704）
 
 - #703 的 [PR #810](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/810) 在 3365d06e 的 19 项检查通过，已合入 23acdb1f 并关闭对应 issue。

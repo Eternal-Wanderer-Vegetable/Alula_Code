@@ -177,6 +177,13 @@ void main() {
         await tester.tap(cancel);
         await tester.pump();
       }
+      if (stage.isEmpty) {
+        final later = find.byKey(const ValueKey('git-clone-later'));
+        await until(() => later.evaluate().isNotEmpty, 'post-clone choice');
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(later);
+        await tester.pump();
+      }
       await until(() => status != null, 'finish $stage');
       expect(await result, CommandExecutionStatus.executed);
       expect(notice(), isNull);

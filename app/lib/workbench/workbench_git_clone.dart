@@ -1,5 +1,31 @@
 part of 'workbench_page.dart';
 
+enum _GitCloneOpen { here, window, add }
+
+// A checkout may be moved or replaced while either modal is open. Keep
+// only metadata for this interaction, never a copy of .git/config.
+(int, DateTime, int, DateTime)? _cloneFolderStamp(String path) {
+  try {
+    final git = p.join(path, '.git');
+    final head = p.join(git, 'HEAD');
+    final config = p.join(git, 'config');
+    bool valid(String name, FileSystemEntityType type) =>
+        FileSystemEntity.typeSync(name, followLinks: false) == type;
+    if (!valid(path, FileSystemEntityType.directory) ||
+        !valid(git, FileSystemEntityType.directory) ||
+        !valid(head, FileSystemEntityType.file) ||
+        !valid(config, FileSystemEntityType.file) ||
+        !p.equals(Directory(path).resolveSymbolicLinksSync(), path)) {
+      return null;
+    }
+    final h = FileStat.statSync(head), c = FileStat.statSync(config);
+    if (h.size <= 0 || c.size <= 0) return null;
+    return (h.size, h.modified, c.size, c.modified);
+  } on FileSystemException {
+    return null;
+  }
+}
+
 extension _GitCloneWorkbench on _WorkbenchPageState {
   Future<GitCloneSource?> _pickGitCloneSource(bool recursive) {
     var value = '';
@@ -159,7 +185,7 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
       } finally {
         _gitWrites.remove(path);
       }
-      if (current()) _showGitCloneResult(target);
+      if (current()) await _showGitCloneResult(target, current);
     } on GitError catch (error) {
       if (!live()) return;
       if (error.diagnostic == 'cancelled' ||
@@ -181,11 +207,114 @@ extension _GitCloneWorkbench on _WorkbenchPageState {
     }
   }
 
-  void _showGitCloneResult(String path) {
-    _notifications.notify(
-        severity: WorkbenchNotificationSeverity.info,
-        message: '已克隆到 $path',
-        source: 'Git',
-        sourceId: 'alula.git');
+  Future<_GitCloneOpen?> _chooseAfterClone(String path) async {
+    final hasWorkspace =
+        _workspaceRoots.paths.isNotEmpty || _workspaceRoots.isUntitled;
+    final policy = _currentExplorerSettings.configuration
+        .forResource(null)
+        .getValue('git.openAfterClone');
+    switch (policy) {
+      case 'always':
+        return _GitCloneOpen.here;
+      case 'alwaysNewWindow':
+        return _GitCloneOpen.window;
+      case 'whenNoFolderOpen' when !hasWorkspace:
+        return _GitCloneOpen.here;
+    }
+    return showDialog<_GitCloneOpen>(
+        context: context,
+        builder: (context) => AlertDialog(
+              title: Text(
+                  hasWorkspace ? '要打开刚克隆的仓库，还是将它添加到当前工作区？' : '要打开刚克隆的仓库吗？'),
+              content: SelectableText(path),
+              actions: [
+                TextButton(
+                    key: const ValueKey('git-clone-later'),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('暂不打开')),
+                if (hasWorkspace)
+                  TextButton(
+                      key: const ValueKey('git-clone-add'),
+                      onPressed: () =>
+                          Navigator.pop(context, _GitCloneOpen.add),
+                      child: const Text('添加到工作区')),
+                TextButton(
+                    key: const ValueKey('git-clone-window'),
+                    onPressed: () =>
+                        Navigator.pop(context, _GitCloneOpen.window),
+                    child: const Text('在新窗口中打开')),
+                FilledButton(
+                    key: const ValueKey('git-clone-here'),
+                    onPressed: () => Navigator.pop(context, _GitCloneOpen.here),
+                    child: const Text('打开')),
+              ],
+            ));
+  }
+
+  Future<void> _showGitCloneResult(String path, bool Function() current) async {
+    final stamp = _cloneFolderStamp(path);
+    bool available() {
+      if (!current()) return false;
+      if (stamp != null && _cloneFolderStamp(path) == stamp) return true;
+      _gitViewFailure('克隆已完成，但目标目录已移动或仓库信息已变化，未打开。');
+      return false;
+    }
+
+    try {
+      if (!available()) return;
+      final action = await _chooseAfterClone(path);
+      if (!current()) return;
+      if (action == null) {
+        _notifications.notify(
+            severity: WorkbenchNotificationSeverity.info,
+            message: '已克隆到 $path',
+            source: 'Git',
+            sourceId: 'alula.git');
+        return;
+      }
+      if (!available()) return;
+      switch (action) {
+        case _GitCloneOpen.window:
+          await _launchWorkbenchWindow(
+              RecentHistoryEntry(path: path, kind: RecentHistoryKind.workspace),
+              expected: FileSystemEntityType.directory);
+          return;
+        case _GitCloneOpen.add:
+          _addExplorerWorkspaceRoots([path]);
+          break;
+        case _GitCloneOpen.here:
+          if (_workspaceRoots.paths.length != 1 ||
+              !p.equals(_workspaceRoots.paths.single, path) ||
+              _workspaceRoots.isUntitled) {
+            await _replaceFolderInWorkbench(path,
+                verifyTarget: () async => available());
+          }
+          break;
+      }
+      // A successful switch intentionally changes the workspace generation.
+      // A cancelled dirty-close prompt must leave the original SCM active.
+      if (!mounted || _disposing || _closingWorkbenchWindow) return;
+      final roots = _workspaceRoots;
+      if (!roots.paths.any((root) => p.equals(root, path)) ||
+          action == _GitCloneOpen.here &&
+              (roots.isUntitled || roots.paths.length != 1) ||
+          !_currentExplorerSettings.workspaceTrusted ||
+          !_gitEnabled(path)) {
+        return;
+      }
+      await _commands.execute('workbench.view.scm');
+      if (mounted &&
+          !_disposing &&
+          !_closingWorkbenchWindow &&
+          identical(roots, _workspaceRoots) &&
+          _cloneFolderStamp(path) == stamp &&
+          _currentExplorerSettings.workspaceTrusted) {
+        await _openGitTargets([path]);
+      }
+    } on Exception {
+      if (mounted && !_disposing && !_closingWorkbenchWindow) {
+        _gitViewFailure('仓库已克隆，但打开失败。请检查目录后手动打开。');
+      }
+    }
   }
 }

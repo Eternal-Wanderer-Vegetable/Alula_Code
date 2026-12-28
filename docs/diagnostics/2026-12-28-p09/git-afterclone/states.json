@@ -1,0 +1,21 @@
+{
+  "processes": [
+    {
+      "Id": 18028,
+      "MainWindowTitle": "sample.txt - 中文 👋 - Alula Code"
+    },
+    {
+      "Id": 22120,
+      "MainWindowTitle": "source repo-1 - Alula Code"
+    }
+  ],
+  "source": "E:\\alula-p09-tmp\\native705a-afterclone\\中文 👋",
+  "sourceActive": null,
+  "child": "E:\\alula-p09-tmp\\native705a-afterclone\\目标\\source repo-1",
+  "childActive": "E:\\alula-p09-tmp\\native705a-afterclone\\目标\\source repo-1",
+  "root": "E:/alula-p09-tmp/native705a-afterclone/目标/source repo-1",
+  "branch": "production",
+  "head": "bb67123e678a9906f65080db73e4de25aaa71bb6",
+  "bytes": "00EFBBBF0D0AFF",
+  "existing": "user"
+}

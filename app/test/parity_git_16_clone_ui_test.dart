@@ -105,6 +105,7 @@ void main() {
     await tap(find.text('选择父目录'));
     expect(tester.widget<TextFormField>(field).initialValue, parent);
     await tap(find.widgetWithText(FilledButton, '克隆'));
+    await tap(find.byKey(const ValueKey('git-clone-later')));
     await until(() => commands.isEnabled('git.clone'), 'clone complete');
     final target = p.join(parent, 'source repo');
     expect(File(p.join(target, '.git', 'HEAD')).existsSync(), isTrue,
