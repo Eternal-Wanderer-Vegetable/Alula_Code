@@ -189,6 +189,23 @@ void main() {
     await finish(picking);
   }
 
+  testWidgets('the built-in publisher can be cancelled before reading accounts',
+      (owner) async {
+    await open(owner);
+    final head = git(['rev-parse', 'HEAD']);
+    await tap(key('git-status-sync'));
+    await wait(() => find.text('读取 GitHub CLI 账户').evaluate().isNotEmpty,
+        'GitHub destination');
+    await tap(find.text('取消').last);
+    await wait(
+        () =>
+            find.text('选择 GitHub 账户').evaluate().isEmpty &&
+            commands.context['git.statusPending'] != true,
+        'publisher closed');
+    expect(git(['remote']), isEmpty);
+    expect(git(['rev-parse', 'HEAD']), head);
+  });
+
   testWidgets(
       'add fetches two bare remotes and remove refreshes references and the upstream',
       (owner) async {
@@ -198,7 +215,8 @@ void main() {
     GitActions actions() =>
         tester.widget<GitStatusItems>(find.byType(GitStatusItems)).actions;
     expect(actions().status.tracking.hasRemotes, isFalse);
-    expect(visible('git-status-sync'), isFalse);
+    expect(visible('git-status-sync'), isTrue);
+    expect(hint(), contains('发布到 GitHub'));
     final add = commands.execute('git.addRemote');
     await enterUrl('  $first  ');
     await type('git-remote-name', 'origin');

@@ -145,6 +145,8 @@ import '../git/git_askpass.dart';
 import '../git/github_account_dialog.dart';
 import '../git/github_auth.dart';
 import '../git/github_picker.dart';
+import '../git/github_publish.dart';
+import '../git/github_publish_dialog.dart';
 import '../git/git_terminal.dart';
 import '../git/git_actions.dart';
 import '../git/git_post_commit.dart';
@@ -357,6 +359,7 @@ part 'workbench_git_delref.dart';
 part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
 part 'workbench_git_github_links.dart';
+part 'workbench_git_github_publish.dart';
 part 'workbench_typescript_completion.dart';
 part 'workbench_diagnostic_actions.dart';
 part 'workbench_references_view.dart';
@@ -654,7 +657,7 @@ class WorkbenchPage extends StatefulWidget {
     this.searchProcessStarter = Process.start,
     this.mergeResultSessionFactory,
     this.onCommandServiceReady,
-    this.gitPublishProviders = const [],
+    this.gitPublishProviders,
     this.gitHubAccounts = const GitHubCliAccounts(),
     this.gitHubLinkOpener,
     this.onWorkbenchColorsChanged,
@@ -794,7 +797,8 @@ class WorkbenchPage extends StatefulWidget {
   final void Function(CommandService commands)? onCommandServiceReady;
 
   /// Publishers supplied by the host for repositories without remotes.
-  final List<GitPublishProvider> gitPublishProviders;
+  /// Null selects the built-in GitHub publisher. An explicit list replaces it.
+  final List<GitPublishProvider>? gitPublishProviders;
   final GitHubAccountProvider gitHubAccounts;
   final Future<bool> Function(Uri)? gitHubLinkOpener;
 
@@ -3381,6 +3385,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         runWithArguments: _cloneGitRepository,
         when: 'gitOutputEnabled && !git.missing',
         enablement: 'gitOutputEnabled && !git.missing && !git.cloneInProgress');
+    reg('github.publish', 'GitHub', '发布到 GitHub', _publishGitHubFolder,
+        when: 'workspaceOpen && gitOutputEnabled && !git.missing',
+        enablement: 'workspaceOpen && gitOutputEnabled && !git.missing && !git.initInProgress');
     reg('git.init', 'Git', '初始化仓库', _initializeGitRepository,
         runWithArguments: _initializeGitRepository,
         when: 'gitOutputEnabled && !git.missing',
@@ -52567,7 +52574,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     gitBlame: _blameStatus(),
                     gitStatus: _gitReady ? _gitActionView((actions) => GitStatusItems(
                       actions: actions,
-                      publishers: [for (final provider in widget.gitPublishProviders) provider.name],
+                      publishers: widget.gitPublishProviders?.map((p) => p.name).toList()
+                          ?? const ['GitHub'],
                       onPublish: () => _publishFromStatus(actions.status),
                       onSync: () => _syncFromStatus(actions.status),
                       checkout: () {
@@ -56669,6 +56677,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   }
                 },
                 child: Text(_gitInitBusy ? '正在初始化…' : '初始化仓库'),
+              ),
+            if (_primaryGitEnabled && _gitInstallation?.path != null &&
+                _workspaceRoots.paths.isNotEmpty && _gitRepositories.roots.isEmpty &&
+                _gitRepositories.parents.isEmpty && _gitRepositories.unsafe.isEmpty &&
+                _gitSelection.closed.isEmpty)
+              OutlinedButton(
+                key: const ValueKey('github-publish'),
+                onPressed: _gitInitBusy ? null : () {
+                  if (_gitViewCurrent(revision)) _runCommand('github.publish');
+                },
+                child: const Text('发布到 GitHub'),
               ),
             if (_primaryGitEnabled && _gitInstallation?.path != null &&
                 _gitRepositories.roots.isEmpty && _gitRepositories.parents.isEmpty &&

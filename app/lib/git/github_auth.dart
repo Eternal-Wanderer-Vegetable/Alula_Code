@@ -62,7 +62,11 @@ class GitHubGitSession {
     _requests.clear();
   }
 
-  Future<Object?> read(String path, {Map<String, String>? query}) async {
+  Future<Object?> read(String path, {Map<String, String>? query}) =>
+      _request(path, query: query);
+
+  Future<Object?> _request(String path,
+      {Map<String, String>? query, Map<String, Object>? creation}) async {
     final token = _credential;
     if (token == null) throw GitHubAuthFailure.expired;
     if (_requests.length >= 3) throw GitHubAuthFailure.unavailable;
@@ -70,12 +74,19 @@ class GitHubGitSession {
     _requests.add(client);
     Future<Object?> request() async {
       final uri = Uri.https('api.github.com', path, query);
-      final req = await client.getUrl(uri);
+      final req = creation == null
+          ? await client.getUrl(uri)
+          : await client.postUrl(uri);
+      if (_credential == null) throw GitHubAuthFailure.expired;
       req
         ..followRedirects = false
         ..headers.set(HttpHeaders.userAgentHeader, 'Alula Code')
         ..headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json')
         ..headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      if (creation != null) {
+        req.headers.contentType = ContentType.json;
+        req.add(utf8.encode(jsonEncode(creation)));
+      }
       final response = await req.close();
       if (response.statusCode == 401) throw GitHubAuthFailure.expired;
       if (response.statusCode == 429 ||
@@ -86,7 +97,12 @@ class GitHubGitSession {
       }
       if (response.statusCode == 404) throw GitHubAuthFailure.notFound;
       if (response.statusCode == 403) throw GitHubAuthFailure.denied;
-      if (response.statusCode != 200) throw GitHubAuthFailure.unavailable;
+      if (creation != null && response.statusCode == 422) {
+        throw const GitHubCreationRejected();
+      }
+      if (response.statusCode != (creation == null ? 200 : 201)) {
+        throw GitHubAuthFailure.unavailable;
+      }
       final body = BytesBuilder(copy: false);
       await for (final bytes in response) {
         if (body.length + bytes.length > 4 * 1024 * 1024) {
@@ -100,6 +116,8 @@ class GitHubGitSession {
 
     try {
       return await request().timeout(const Duration(seconds: 20));
+    } on GitHubCreationRejected {
+      rethrow;
     } on GitHubAuthFailure {
       rethrow;
     } on Object {
@@ -108,6 +126,22 @@ class GitHubGitSession {
       _requests.remove(client);
       client.close(force: true);
     }
+  }
+}
+
+class GitHubCreationRejected implements Exception {
+  const GitHubCreationRejected();
+}
+
+/// The session exposes no general-purpose authenticated write API.
+extension GitHubCreation on GitHubGitSession {
+  Future<Object?> createEmptyRepository(String name, {required bool private}) {
+    GitHubGitSettings((_) => null).remote('$login/$name');
+    return _request('/user/repos', creation: {
+      'name': name,
+      'private': private,
+      'auto_init': false,
+    });
   }
 }
 
