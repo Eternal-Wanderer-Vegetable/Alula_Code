@@ -5,6 +5,11 @@
 
 ## Current State（当前状态，2026-12-28 更新）
 
+### P09 / feat-031 · 从本地路径或远端 URL 克隆仓库（#703）
+
+- #702 的 [PR #809](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/809) 在 fd5fbc43 的 19 项检查通过，已合入 095b4c44 并关闭对应 issue。
+- 命令面板与 SCM 欢迎页支持从本地目录、文件 URL 或受控远端克隆，使用指定父目录和避让重名的子目录。受监督 Git 在独立临时目录检出，成功后独占移入，失败时隐藏原始地址与输出。[复测及未验证项](docs/diagnostics/2026-12-28-p09/parity-git-16-clone.md)。
+
 ### P09 / feat-031 · 在所选目录初始化仓库并立即发现（#702）
 
 - #701 的 [PR #808](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/808) 在 11ff34a0 的 19 项检查通过，已合入 f0dcba11 并关闭对应 issue。

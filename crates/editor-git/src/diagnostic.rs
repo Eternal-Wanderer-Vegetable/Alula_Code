@@ -14,6 +14,8 @@ pub enum Diagnostic {
     IdentityMissing,
     SigningFailed,
     NotRepository,
+    CloneDestination,
+    CloneFailed,
     ExistingRepository,
     ParentRepository,
     UnsafeRepository,

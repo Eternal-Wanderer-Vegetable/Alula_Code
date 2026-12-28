@@ -1,0 +1,21 @@
+{
+  "head": "9c9673d8ad3434f7aabd3750d1c267675658e9c8",
+  "clones": [
+    {
+      "root": "E:/alula-p09-tmp/native703a-clone/目标/source repo-1",
+      "origin": "E:/alula-p09-tmp/native703a-clone/source repo.git",
+      "branch": "production",
+      "head": "9c9673d8ad3434f7aabd3750d1c267675658e9c8",
+      "bytes": "00EFBBBF0D0AFF"
+    },
+    {
+      "root": "E:/alula-p09-tmp/native703a-clone/目标/source repo-2",
+      "origin": "file:///E:/alula-p09-tmp/native703a-clone/source%20repo.git",
+      "branch": "production",
+      "head": "9c9673d8ad3434f7aabd3750d1c267675658e9c8",
+      "bytes": "00EFBBBF0D0AFF"
+    }
+  ],
+  "existing": "user",
+  "readonly": "EFBBBFE5889DE5A78B20F09F918B0D0A"
+}

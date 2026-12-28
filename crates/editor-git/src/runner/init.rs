@@ -65,7 +65,7 @@ fn destination(root: &Path) -> io::Result<Option<Diagnostic>> {
     Ok(None)
 }
 
-pub(super) fn prepare(root: &Path, command: &mut Command) -> Result<Init, Failure> {
+pub(super) fn check_root(root: &Path) -> Result<(), Failure> {
     if !root.is_dir()
         || physical(root).as_deref() != Some(root)
         || [
@@ -85,6 +85,11 @@ pub(super) fn prepare(root: &Path, command: &mut Command) -> Result<Init, Failur
     {
         return Err(Failure::WriteChanged);
     }
+    Ok(())
+}
+
+pub(super) fn prepare(root: &Path, command: &mut Command) -> Result<Init, Failure> {
+    check_root(root)?;
     match destination(root) {
         Ok(Some(diagnostic)) => return Ok(Init::Rejected(reject(diagnostic))),
         Err(_) => return Ok(Init::Rejected(reject(Diagnostic::Permission))),
@@ -187,13 +192,13 @@ pub(super) fn publish(
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn rename(source: &Path, target: &Path) -> io::Result<()> {
+pub(super) fn rename(source: &Path, target: &Path) -> io::Result<()> {
     use rustix::fs::{renameat_with, RenameFlags, CWD};
     renameat_with(CWD, source, CWD, target, RenameFlags::NOREPLACE).map_err(Into::into)
 }
 
 #[cfg(windows)]
-fn rename(source: &Path, target: &Path) -> io::Result<()> {
+pub(super) fn rename(source: &Path, target: &Path) -> io::Result<()> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::MoveFileExW;
     let encode = |p: &Path| p.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
@@ -207,6 +212,6 @@ fn rename(source: &Path, target: &Path) -> io::Result<()> {
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
-fn rename(_source: &Path, _target: &Path) -> io::Result<()> {
+pub(super) fn rename(_source: &Path, _target: &Path) -> io::Result<()> {
     Err(ErrorKind::Unsupported.into())
 }
