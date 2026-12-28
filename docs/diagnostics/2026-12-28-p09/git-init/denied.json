@@ -1,0 +1,21 @@
+{
+  "exists": true,
+  "nested": false,
+  "readonly": false,
+  "files": {
+    "不可写/原有文件.txt": "EFBBBFE5889DE5A78B20F09F918B0D0A",
+    "中文 👋/sample.txt": "EFBBBFE5889DE5A78B20F09F918B0D0A",
+    "中文 👋/原有文件.txt": "EFBBBFE5889DE5A78B20F09F918B0D0A"
+  },
+  "root": "E:/alula-p09-tmp/native702a-init/中文 👋",
+  "branch": "refs/heads/topic/起点_one",
+  "head": null,
+  "headExit": 1,
+  "config": "05BECDB83BB897F6103C8D91439E2E9092144EDF5B3955A746FCE4975C12BFDC",
+  "status": [
+    "## No commits yet on topic/起点_one",
+    "?? sample.txt",
+    "?? 原有文件.txt"
+  ],
+  "index": []
+}

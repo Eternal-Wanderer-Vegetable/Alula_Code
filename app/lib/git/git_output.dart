@@ -51,6 +51,8 @@ String gitDiagnostic(String? code) => switch (code) {
       'signingFailed' => '提交签名失败或已取消，请检查签名工具和密钥后重新提交。',
       'identityMissing' => '未配置提交身份，请检查 user.name 和 user.email。',
       'notRepository' => '当前目录不是 Git 仓库。',
+      'existingRepository' => '所选目录已是 Git 仓库或包含 .git，未重新初始化。',
+      'parentRepository' => '所选目录位于已有 Git 仓库中，未创建嵌套仓库。',
       'unsafeRepository' => 'Git 拒绝访问该仓库，请检查目录所有者。',
       'authentication' => 'Git 认证失败，请检查凭据。',
       'interactionRequired' => 'Git 需要凭据，此次操作禁止交互。请手动重新发起操作。',
@@ -111,6 +113,7 @@ const _reads = {
 };
 const _commands = {
   ..._reads,
+  'init',
   'submodule update',
   'remote add',
   'remote remove',
@@ -202,7 +205,7 @@ class GitOutput extends ChangeNotifier {
             !const {
               'submodule status', 'submodule update', 'ls-remote', 'ls-files',
               'stash', 'worktree', 'config', 'config --get-regexp', 'remote',
-              'remote add', 'remote remove', 'fetch', 'pull', 'push',
+              'remote add', 'remote remove', 'fetch', 'pull', 'push', 'init',
             }.contains(command),
         command == 'worktree' && args.length > 1 && args[1] == 'add',
         command == 'worktree' && args.length > 1 && args[1] == 'remove',
@@ -222,6 +225,7 @@ class GitOutput extends ChangeNotifier {
     if (code == 0 &&
         onWrite != null &&
         (op.writesWorktree || const {
+          'init',
           'submodule update',
           'remote add',
           'remote remove',

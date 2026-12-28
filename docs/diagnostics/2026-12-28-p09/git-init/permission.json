@@ -1,0 +1,11 @@
+{
+  "privilege": "CreateDirectories",
+  "denied": true,
+  "entries": [
+    "原有文件.txt"
+  ],
+  "rawSddlIdentical": false,
+  "accessEntriesIdentical": true,
+  "remainingDifference": "Windows marked DACL auto-inherited (AI)",
+  "subdirectoryCreationRestored": true
+}

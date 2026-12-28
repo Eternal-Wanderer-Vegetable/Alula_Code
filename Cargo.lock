@@ -142,6 +142,7 @@ dependencies = [
  "editor-process",
  "getrandom",
  "libc",
+ "rustix",
  "serde",
  "serde_json",
  "sha2",

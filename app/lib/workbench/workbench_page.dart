@@ -348,6 +348,7 @@ part 'workbench_git_pull.dart';
 part 'workbench_git_push.dart';
 part 'workbench_git_sync.dart';
 part 'workbench_git_interrupt.dart';
+part 'workbench_git_init.dart';
 part 'workbench_git_delref.dart';
 part 'workbench_git_force.dart';
 part 'workbench_git_publish.dart';
@@ -3333,6 +3334,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           step == 1 ? '聚焦下一个输入框' : '聚焦上一个输入框',
           () => _focusGitInput(step), when: 'scmVisibleRepositoryCount > 0');
     }
+    reg('git.init', 'Git', '初始化仓库', _initializeGitRepository,
+        runWithArguments: _initializeGitRepository,
+        when: 'gitOutputEnabled && !git.missing',
+        enablement: 'gitOutputEnabled && !git.missing && !git.initInProgress');
     reg('git.openRepository', 'Git', '打开仓库…', _openGitRepository,
         runWithArguments: _openGitRepository, when: 'gitOutputEnabled');
     reg('git.reopenClosedRepositories', 'Git', '重新打开已关闭的仓库…',
@@ -47745,6 +47750,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  bool _gitInitBusy = false;
+
+  void _setGitInitBusy(bool busy) {
+    if (!mounted || _disposing) return;
+    setState(() => _gitInitBusy = busy);
+    _commands.context.setValues({'git.initInProgress': busy});
+  }
+
   Future<void> _openGitRepository([Object? argument]) async {
     final revision = _gitViewRevision;
     final picked = argument ?? await _pickWorkspaceFolderPath(
@@ -47847,6 +47860,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'scmRepositorySelectionMode': _gitSelection.single ? 'single' : 'multiple',
       'scmRepositorySortKey': _gitSelection.order,
       'gitOpenRepositoryCount': count,
+      'git.missing': _gitInstallation?.status == 'missing',
       'git.closedRepositoryCount': _gitSelection.closed.length,
       'git.parentRepositoryCount': repositories.parents.length,
       'git.unsafeRepositoryCount': repositories.unsafe.length,
@@ -56570,6 +56584,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _gitError ?? (_gitSelection.closed.isEmpty
                     ? '当前文件夹不是 Git 仓库' : '没有打开的仓库'),
                 style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+              ),
+            if (_primaryGitEnabled && _gitInstallation?.path != null &&
+                _workspaceRoots.paths.isNotEmpty && _gitRepositories.roots.isEmpty &&
+                _gitRepositories.parents.isEmpty && _gitRepositories.unsafe.isEmpty &&
+                _gitSelection.closed.isEmpty)
+              FilledButton(
+                key: const ValueKey('git-init'),
+                onPressed: _gitInitBusy ? null : () {
+                  if (_gitViewCurrent(revision)) {
+                    _runCommand('git.init', arguments: _workspaceRoots.paths.length == 1);
+                  }
+                },
+                child: Text(_gitInitBusy ? '正在初始化…' : '初始化仓库'),
               ),
             if (_primaryGitEnabled && _gitSelection.closed.isNotEmpty)
               TextButton(

@@ -14,6 +14,8 @@ pub enum Diagnostic {
     IdentityMissing,
     SigningFailed,
     NotRepository,
+    ExistingRepository,
+    ParentRepository,
     UnsafeRepository,
     Authentication,
     Certificate,

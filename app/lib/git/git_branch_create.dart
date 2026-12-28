@@ -1,5 +1,13 @@
 part of 'git_cli.dart';
 
+String normalizeGitBranchName(String input, String separator) {
+  final name = input.trim().replaceFirst(RegExp(r'^-+'), '');
+  if (name.isEmpty) return '';
+  return name.replaceAll(
+      RegExp(r'^\.|/\.|\.\.|~|\^|:|/$|\.lock$|\.lock/|\\|\*|\s|\.$|\[|\]$'),
+      separator);
+}
+
 String? gitBranchConflict(Iterable<String> branches, String name) {
   String key(String text) =>
       Platform.isWindows || Platform.isMacOS ? text.toLowerCase() : text;
