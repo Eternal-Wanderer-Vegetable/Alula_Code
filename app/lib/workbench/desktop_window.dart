@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart' as native;
 
 export 'package:window_manager/window_manager.dart' show TitleBarStyle;
@@ -257,6 +258,10 @@ class DesktopWindow {
   Future<String> getTitle() async => _target.title ?? '';
   Future<void> setTitle(String value) async => _target.title = value;
   Future<Rect> getBounds() async => _target.bounds.toRect();
+  // Both nativeapi calls use desktop logical coordinates from the primary
+  // display's top left, including on macOS with vertically stacked displays.
+  Future<Offset> getCursorScreenPoint() async =>
+      DisplayManager.instance.getCursorPosition().toOffset();
   Future<void> setBounds(Rect rect) async => _target.bounds = rect.toNative();
   Future<void> setSize(Size size, {bool animate = false}) async =>
       _target.setSize(size.toNative(), animate);

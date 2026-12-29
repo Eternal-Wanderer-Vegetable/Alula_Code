@@ -6,7 +6,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_multi_window
   irondash_engine_context
   media_kit_libs_linux
-  screen_retriever_linux
   super_native_extensions
   media_kit_video
 )
