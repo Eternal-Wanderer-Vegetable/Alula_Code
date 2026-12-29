@@ -911,7 +911,7 @@ jobs:
           codesign --force --deep --sign - "$app_bundle"
           codesign --verify --deep --strict "$app_bundle"
       - name: Grant accessibility permission to the macOS shortcut probe
-        uses: xa11y/setup-a11y@e2064beb86f6d1f8ae93eaf599962083de872f0d
+        uses: xa11y/setup-a11y@da3d2d81e124101870921527b2c631a6620980d7
         with:
           macos-tcc-client: ${{ runner.temp }}/alula-macos-system-wide
       - name: Verify macOS system-wide shortcuts
@@ -947,7 +947,7 @@ jobs:
         run: swiftc -O -framework AppKit -framework ApplicationServices tools/vscode-parity/macos-native-dnd-input.swift -o "$RUNNER_TEMP/alula-native-dnd-input"
       - name: Grant accessibility permission to the drag/drop input helper
         # The permission is limited to the ephemeral CI input helper, not Alula.
-        uses: xa11y/setup-a11y@e2064beb86f6d1f8ae93eaf599962083de872f0d
+        uses: xa11y/setup-a11y@da3d2d81e124101870921527b2c631a6620980d7
         with:
           macos-tcc-client: ${{ runner.temp }}/alula-native-dnd-input
       - name: Verify native macOS text drag/drop interaction
