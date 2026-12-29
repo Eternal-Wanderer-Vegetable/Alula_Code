@@ -41,7 +41,9 @@ you added or changed.
 
 ## Open a pull request
 
-Create a branch from `main` and keep the PR focused on one change. Link the
+Create a branch from `main` and keep the PR focused on one change. Write commit
+subjects and bodies in English. Keep [AGENTS.md](AGENTS.md) and
+[CLAUDE.md](CLAUDE.md) identical when updating project instructions. Link the
 related issue when there is one. Describe the user-visible result and record
 the commands you ran, their outcomes, and any platform coverage gaps. Include
 screenshots or a short capture when they help reviewers assess a UI change.
