@@ -320,7 +320,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "echo \"$PRODUCT_NAME.app\" > \"$PROJECT_DIR\"/Flutter/ephemeral/.app_filename && \"$FLUTTER_ROOT\"/packages/flutter_tools/bin/macos_assemble.sh embed && install -m 755 \"$PROJECT_DIR/../native/alula-askpass\" \"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/alula-askpass\"\n";
+			shellScript = "set -e\necho \"$PRODUCT_NAME.app\" > \"$PROJECT_DIR\"/Flutter/ephemeral/.app_filename\n\"$FLUTTER_ROOT\"/packages/flutter_tools/bin/macos_assemble.sh embed\nhelper=\"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/alula-askpass\"\ninstall -m 755 \"$PROJECT_DIR/../native/alula-askpass\" \"$helper\"\nif [ \"$CODE_SIGNING_ALLOWED\" != NO ]; then\n  /usr/bin/codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY:--}\" \"$helper\"\nfi\n";
 		};
 		33CC111E2044C6BF0003C045 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
