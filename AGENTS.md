@@ -9,11 +9,11 @@
 
 | 路径 | 内容 |
 |---|---|
-| `crates/` | Rust 工作区：editor-buffer（Ropey 缓冲）/ editor-core（FFI 入口）/ editor-lsp（LSP 客户端）/ editor-lang（tree-sitter 高亮）/ editor-workspace / editor-doc（原子保存） |
-| `app/` | Flutter 原型 B：`lib/bridge/`（FFI 绑定与协议）、`lib/editor/`（diff）、`lib/main.dart`（工作台） |
-| `scripts/build_core.{sh,ps1}` | 构建 Rust 动态库并拷贝到 `app/native/`；**跑 Flutter 前 / core_sync_test 前必须先执行** |
-| `tools/` | mem-probe（进程树内存采集）、bench（基准脚本）、对照诊断脚本 |
-| `docs/01–08` | 方案、架构、里程碑、内存预算、风险、评测、诊断报告 |
+| `crates/` | Rust 工作区。缓冲和保存见 editor-buffer、editor-doc，合并见 editor-merge，文件与进程见 editor-workspace、editor-process，Git 见 editor-git，语言服务见 editor-lang、editor-lsp、editor-tsserver，FFI 入口见 editor-core |
+| `app/lib/` | Flutter 桌面工作台。入口为 main.dart，工作台、编辑视图、Git 交互、FFI 分别在 workbench/、editor/、git/、bridge/ |
+| `scripts/build_core.{sh,ps1}` | 构建 Rust 动态库与 alula-askpass，拷贝到 `app/native/`。运行 Flutter 或 core_sync_test 前先执行 |
+| `tools/` | mem-probe 采集进程树内存，bench 运行基准，vscode-parity 提供对照夹具 |
+| `docs/01–12` | 01–08 架构和评测，03 里程碑与 DoD，09 历史计划，10 固定版范围，11 逐行矩阵，12 字体规范 |
 | `feature_list.json` / `progress.md` / `session-handoff.md` | agent 状态跟踪（harness） |
 
 ## Startup Workflow（会话启动）
@@ -37,9 +37,13 @@
    不允许放宽容忍度。
 5. **内存安全是设计约束**（docs/04）：避免无界缓存与常驻轮询；LSP/子进程按需启停、
    关闭工作区必须退出；新增常驻结构要有上限和观测。数值化占用优化按 docs/03 安排在整体复刻之后。
+6. **字体只走 token**（docs/12）：字体族/字号统一由 `app/lib/theme/workbench_typography.dart`
+   提供，按固定 Code-OSS 的简体中文（`:lang(zh-Hans)`）栈对齐；禁止在 widget 中写字面族名
+   （尤其 `'monospace'`），新字号先在 docs/12 登记参考实测值。
 
 ## 范围纪律（Scope）
 
+- **提交信息统一使用英文。** 提交标题和正文均使用英文。
 - **One feature at a time**：同一时刻只推进 `feature_list.json` 中的一项功能；
   做完（含证据登记）再开下一项，不并行开挖。
 - **Stay in scope**：发现相邻问题记录到 `progress.md`「下一步」，不顺手扩大改动范围；
@@ -52,9 +56,9 @@ cargo fmt --check                   # Rust 格式门
 bash scripts/build_core.sh          # 或 PowerShell: .\scripts\build_core.ps1
 cargo test --workspace              # Rust 全绿
 cargo clippy --workspace --all-targets -- -D warnings   # 零警告
-flutter analyze                     # Dart 静态检查零问题
-flutter test                        # 在 app/ 下；SDK 通常在 E:\flutter\bin
-bash init.sh                        # 一键跑完以上核心项（含 Flutter 自动探测）
+(cd app && flutter analyze)         # Dart 静态检查零问题
+(cd app && flutter test)            # Flutter 3.50.3，依赖准备见 app/README.md
+bash init.sh                        # Rust 测试、Clippy、核心构建、Flutter 测试。fmt 与 analyze 另跑
 ```
 
 - 改动影响内存/性能 → 用 `tools/mem-probe` 采集并对比 `docs/baselines/` 最新基线。
@@ -75,7 +79,7 @@ bash init.sh                        # 一键跑完以上核心项（含 Flutter 
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **Alula_Code** (796 symbols, 1681 relationships, 66 execution flows).
+This project is indexed by GitNexus as **Alula_Code**. Run `node .gitnexus/run.cjs status` in the active worktree to verify the indexed commit.
 
 > Index stale? Run `node .gitnexus/run.cjs analyze --index-only` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? Bootstrap with `npx`, `bunx`, or `pnpm dlx` — e.g. `bunx gitnexus@latest analyze` (npm 11 npx crash; #1939).
 

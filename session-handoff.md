@@ -4,7 +4,7 @@ Last Updated: 2026-12-29
 
 ## Current Objective
 
-P09 / feat-031 已完成 [#610 与 #710 阶段复核](docs/diagnostics/2026-12-29-p09/p09-stage-exit.md)。交付记录齐全，阶段仍为 in-progress。
+文档与两份工作守则已同步。#819 已合入 8fb5a72a，#610、#710 已关闭。P09 / feat-031 已完成 [#610 与 #710 阶段复核](docs/diagnostics/2026-12-29-p09/p09-stage-exit.md)。交付记录齐全，阶段仍为 in-progress。
 
 ## Blockers
 
