@@ -766,6 +766,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                                         style: TextStyle(
                                           fontSize:
                                               WorkbenchFontSizes.statusBar,
+                                          letterSpacing: 0,
                                           color: text,
                                         ),
                                       ),

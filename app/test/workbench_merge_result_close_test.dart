@@ -352,6 +352,7 @@ void main() {
     final layout = defaultLayout();
     expect(layout.splitLeaf('editor', 'editor-2', Axis.horizontal), isNotNull);
     layoutStore.save(layout);
+    sessionStore.save({'v': 1, 'openEditorsVisible': true});
     await mountAndOpen(tester);
     final session = openedSession!;
     final document = openedDocument!;

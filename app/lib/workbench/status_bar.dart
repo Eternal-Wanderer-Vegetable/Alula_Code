@@ -281,6 +281,12 @@ class AlulaStatusBar extends StatelessWidget {
         'ABI v$abiVersion · 同步 $syncCount 次';
     final focus = keyboardFocus;
     final colors = WorkbenchColors.of(context);
+    // The main window's floating panels already draw their own bottom edges.
+    // Keep contrast and explicit theme overrides separate from keyboard focus.
+    final borderId =
+        hasWorkspace ? 'statusBar.border' : 'statusBar.noFolderBorder';
+    final showBorder = colors['contrastBorder'] != null ||
+        colors.overrides.containsKey(borderId);
     final foreground = colors[hasWorkspace
             ? 'statusBar.foreground'
             : 'statusBar.noFolderForeground'] ??
@@ -295,12 +301,9 @@ class AlulaStatusBar extends StatelessWidget {
                 : 'statusBar.noFolderBackground'] ??
             colors.background,
       ),
-      foregroundDecoration: BoxDecoration(
-        border: Border(
-            top: colors.borderSide(
-          hasWorkspace ? 'statusBar.border' : 'statusBar.noFolderBorder',
-        )),
-      ),
+      foregroundDecoration: showBorder
+          ? BoxDecoration(border: Border(top: colors.borderSide(borderId)))
+          : null,
       child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle.merge(
@@ -364,7 +367,7 @@ class AlulaStatusBar extends StatelessWidget {
                 ),
                 if (notificationButton != null && !notificationAtStart)
                   notificationButton!,
-                const SizedBox(width: 2),
+                const SizedBox(width: 1),
                 _StatusBarItem(
                   itemKey: const ValueKey('status-panel'),
                   focusNode: focus?.entry(StatusBarEntry.panel),
@@ -551,7 +554,7 @@ class AlulaStatusBar extends StatelessWidget {
                   pressureAlert ? _resourceLabel : '资源',
                   style: TextStyle(color: pressureColor),
                 ),
-                ProductIcon('chip', size: 14, color: pressureColor),
+                ProductIcon('chip', size: 16, color: pressureColor),
               ],
             ),
           ),
@@ -564,7 +567,7 @@ class AlulaStatusBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 3,
       children: [
-        ProductIcon(icon, size: 14),
+        ProductIcon(icon, size: 16),
         Text(_packProblemCount(count)),
       ],
     );
@@ -608,13 +611,13 @@ class AlulaStatusBar extends StatelessWidget {
   }
 
   Widget _stateIcon() => switch (state) {
-        WbSyncState.idle => const ProductIcon('remote', size: 14),
+        WbSyncState.idle => const ProductIcon('remote', size: 16),
         WbSyncState.synced =>
-          const ProductIcon('pass', size: 14, color: Colors.greenAccent),
+          const ProductIcon('pass', size: 16, color: Colors.greenAccent),
         WbSyncState.mismatch =>
-          const ProductIcon('warning', size: 14, color: Colors.orangeAccent),
+          const ProductIcon('warning', size: 16, color: Colors.orangeAccent),
         WbSyncState.error =>
-          const ProductIcon('error', size: 14, color: Colors.redAccent),
+          const ProductIcon('error', size: 16, color: Colors.redAccent),
       };
 }
 

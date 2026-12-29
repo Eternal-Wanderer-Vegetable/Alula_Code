@@ -128,6 +128,9 @@ enum ActivityBarSize {
 /// Stable IDs for the built-in Activity Bar view actions.
 const activityBarViewOrder = ['explorer', 'search', 'outline', 'git'];
 
+/// The default launcher order is independent of sidebar registration order.
+const defaultActivityBarOrder = ['explorer', 'search', 'git', 'outline'];
+
 /// Root layout metadata values for built-in view locations.
 const primarySidebarViewLocation = 'primary';
 const secondarySidebarViewLocation = 'secondary';
@@ -168,8 +171,8 @@ Map<String, String> normalizeSidebarViewLocations(Object? raw) {
 }
 
 /// Canonicalize persisted or caller-supplied Activity Bar order metadata.
-/// Unknown IDs and duplicates are discarded; missing built-in views are
-/// appended in their default order.
+/// Keep the order of saved views, appending missing IDs in registration order.
+/// Only layouts with no valid order use the default launcher order.
 List<String> normalizeActivityBarViewOrder(Object? raw) {
   final order = <String>[];
   if (raw is List) {
@@ -181,6 +184,7 @@ List<String> normalizeActivityBarViewOrder(Object? raw) {
       }
     }
   }
+  if (order.isEmpty) return List.of(defaultActivityBarOrder);
   for (final id in activityBarViewOrder) {
     if (!order.contains(id)) order.add(id);
   }

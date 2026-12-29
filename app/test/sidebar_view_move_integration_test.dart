@@ -3256,7 +3256,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 700));
       final saved = layoutStore.tryLoad()!;
       expect(saved.activityBarOrder,
-          secondary ? isNull : ['search', 'outline', 'git', 'explorer']);
+          secondary ? isNull : ['search', 'git', 'outline', 'explorer']);
       expect(saved.sidebarViewPlacements, placements);
       expect(saved.sidebarGroupPaneWeights, weights);
       expect(saved.sidebarGroupCollapsedPanes, {'outline'});

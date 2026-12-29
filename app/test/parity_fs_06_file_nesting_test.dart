@@ -14,7 +14,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'helpers/material_tooltip.dart';
+import 'helpers/explorer_toolbar.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -137,7 +137,7 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         } else {
           settings.writeAsStringSync(contents);
-          await tester.tap(find.byMaterialTooltip('刷新资源管理器'));
+          await tapExplorerToolbarAction(tester, '刷新资源管理器');
         }
       } else if (step['folder'] case final String folder) {
         await tester.tap(row(folder));

@@ -910,7 +910,8 @@ void main() {
     expect(layout.moveSidebarView('search', secondarySidebarViewLocation,
         sidebarPlacement: placement), isTrue);
     expect(layout.secondarySidebarView, 'explorer');
-    expect(layout.primarySidebarView, 'outline');
+    expect(layout.primarySidebarView, 'git',
+        reason: 'Source Control is the first remaining launcher');
     expect(layout.groupedSidebarViews('explorer', before: false), ['search']);
     expect(layout.root.panelViewPlacements, isEmpty);
 

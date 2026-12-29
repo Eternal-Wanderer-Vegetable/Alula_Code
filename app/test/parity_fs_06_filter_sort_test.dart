@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'helpers/material_tooltip.dart';
+import 'helpers/explorer_toolbar.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
@@ -118,7 +118,7 @@ Future<void> _checkFilterSort(WidgetTester tester) async {
     if (step['settings'] case final Map<String, dynamic> change) {
       userSettings.addAll(change);
       settingsFile.writeAsStringSync(jsonEncode(userSettings));
-      await tester.tap(find.byMaterialTooltip('刷新资源管理器'));
+      await tapExplorerToolbarAction(tester, '刷新资源管理器');
     }
     if (step['write'] case final Map<String, dynamic> writes) {
       for (final MapEntry(:key, :value) in writes.entries) {

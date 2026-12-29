@@ -14,6 +14,7 @@ import 'commands.dart';
 import 'layout_model.dart';
 import 'product_icon_theme.dart';
 import 'product_icons.dart';
+import 'workbench_color_customizations.dart' show ModernActivityBarColors;
 import 'workbench_colors.dart';
 import '../theme/workbench_typography.dart';
 
@@ -42,8 +43,9 @@ class ActivityBar extends StatefulWidget {
     this.axis = Axis.vertical,
     this.size = ActivityBarSize.defaultSize,
     this.layoutDensity = WorkbenchLayoutDensity.standard,
-    this.order = activityBarViewOrder,
-    this.pinnedViews = activityBarViewOrder,
+    this.modernColors,
+    this.order = defaultActivityBarOrder,
+    this.pinnedViews = defaultActivityBarOrder,
     this.excludedViews = const [],
     this.badges = const {},
     this.badgeDisabledViews = const [],
@@ -63,6 +65,7 @@ class ActivityBar extends StatefulWidget {
   final Axis axis;
   final ActivityBarSize size;
   final WorkbenchLayoutDensity layoutDensity;
+  final ModernActivityBarColors? modernColors;
   final List<String> order;
   final List<String> pinnedViews;
 
@@ -186,6 +189,7 @@ class _ActivityBarState extends State<ActivityBar> {
         : '$label, ${badge.accessibleDescription}';
     final item = _Item(
       icon: icon,
+      modernColors: widget.modernColors,
       tooltip: itemLabel,
       active: !widget.sidebarCollapsed && widget.activeView == id,
       badge: badge,
@@ -562,6 +566,7 @@ class _ActivityBarState extends State<ActivityBar> {
       child: _Item(
         key: _accountsItemKey,
         icon: 'accounts-view-bar-icon',
+        modernColors: widget.modernColors,
         tooltip: 'Accounts',
         active: _accountsMenuController.isOpen,
         expanded: _accountsMenuController.isOpen,
@@ -665,6 +670,7 @@ class _ActivityBarState extends State<ActivityBar> {
       ],
       child: _Item(
         icon: 'settings-view-bar-icon',
+        modernColors: widget.modernColors,
         tooltip: 'Manage',
         active: _manageMenuController.isOpen,
         expanded: _manageMenuController.isOpen,
@@ -683,10 +689,20 @@ class _ActivityBarState extends State<ActivityBar> {
   Widget build(BuildContext context) {
     final horizontal = widget.axis == Axis.horizontal;
     final colors = WorkbenchColors.of(context);
+    final rail = horizontal ? null : widget.modernColors;
     final background = horizontal
         ? colors['activityBarTop.background'] ?? colors['sideBar.background']
-        : colors['activityBar.background'];
-    final border = colors['activityBar.border'] ?? colors['contrastBorder'];
+        : _colorOf(rail?.background) ?? colors['activityBar.background'];
+    // The floating rail owns its outer border, including the sidebar seam.
+    final border = rail == null
+        ? colors['activityBar.border'] ?? colors['contrastBorder']
+        : null;
+    // Snap the bottom icon inset up to a whole device pixel at fractional DPI.
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final iconInset = (widget.size.itemExtentFor(widget.layoutDensity) -
+            widget.size.iconSize) *
+        dpr / 2;
+    final bottomInset = (iconInset.ceilToDouble() - iconInset) / dpr;
     final viewOrder = _visibleViewOrder;
     final pinnedViews = _pinnedViewOrder.toSet();
     final viewItems = [
@@ -723,6 +739,8 @@ class _ActivityBarState extends State<ActivityBar> {
                 SizedBox(width: 40, child: _manageAction(horizontal: true))
               else
                 _manageAction(horizontal: false),
+              if (rail != null && bottomInset > 0)
+                SizedBox(height: bottomInset),
             ],
           ),
         ),
@@ -822,10 +840,13 @@ class _ActivityBarState extends State<ActivityBar> {
   }
 }
 
+Color? _colorOf(int? argb) => argb == null ? null : Color(argb);
+
 class _Item extends StatefulWidget {
   const _Item({
     super.key,
     required this.icon,
+    required this.modernColors,
     required this.tooltip,
     required this.active,
     this.badge,
@@ -840,6 +861,7 @@ class _Item extends StatefulWidget {
   });
 
   final String icon;
+  final ModernActivityBarColors? modernColors;
   final String tooltip;
   final bool active;
   final ActivityBarBadge? badge;
@@ -880,9 +902,7 @@ class _ItemState extends State<_Item> {
     final colors = WorkbenchColors.of(context);
     final prefix = horizontal ? 'activityBarTop' : 'activityBar';
     final foreground = colors['$prefix.foreground'] ?? colors.foreground;
-    // Modern activity items inherit their selection and hover styles from
-    // lists. Dark Modern supplies translucent fills in dark_modern.json.
-    final darkModern = colors.id == 'Dark Modern';
+    final rail = horizontal ? null : widget.modernColors;
     final contrast = colors['contrastActiveBorder'];
     Color? fill;
     Color? outline;
@@ -890,19 +910,21 @@ class _ItemState extends State<_Item> {
     if (active) {
       color = colors.overrides.containsKey('$prefix.foreground')
           ? foreground
-          : colors['list.inactiveSelectionForeground'] ?? colors.foreground;
+          : _colorOf(rail?.activeForeground) ??
+              colors['list.inactiveSelectionForeground'] ??
+              colors.foreground;
       fill = colors.overrides.containsKey('$prefix.activeBackground')
           ? colors['$prefix.activeBackground']
-          : darkModern
-              ? const Color(0x22ffffff)
-              : colors['list.inactiveSelectionBackground'];
+          : _colorOf(rail?.activeBackground) ??
+              colors['list.inactiveSelectionBackground'];
       outline = colors.overrides.containsKey('$prefix.activeBorder')
           ? colors['$prefix.activeBorder']
           : contrast;
     } else if (_hovered) {
-      color = colors['list.hoverForeground'] ?? colors.foreground;
-      fill =
-          darkModern ? const Color(0x11ffffff) : colors['list.hoverBackground'];
+      color = _colorOf(rail?.hoverForeground) ??
+          colors['list.hoverForeground'] ??
+          colors.foreground;
+      fill = _colorOf(rail?.hoverBackground) ?? colors['list.hoverBackground'];
       outline = contrast;
     } else {
       color = focused

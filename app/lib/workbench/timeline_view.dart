@@ -315,6 +315,7 @@ class TimelineView extends StatefulWidget {
     this.onOpen,
     this.inlineEdit,
     this.onFindHistory,
+    this.bodyHeight = 240,
   });
 
   final String? resource;
@@ -327,6 +328,7 @@ class TimelineView extends StatefulWidget {
   final ValueChanged<TimelineEntry>? onOpen;
   final TimelineInlineEdit? inlineEdit;
   final VoidCallback? onFindHistory;
+  final double bodyHeight;
 
   @override
   State<TimelineView> createState() => _TimelineViewState();
@@ -400,10 +402,7 @@ class _TimelineViewState extends State<TimelineView> {
           setState(() => _expanded = expanded);
           if (expanded) unawaited(_controller.ensureLoaded());
         },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 240),
-          child: _buildContent(),
-        ),
+        child: _buildContent(),
       ),
     );
   }
@@ -413,7 +412,7 @@ class _TimelineViewState extends State<TimelineView> {
     final enabledSources = sources.where((source) => source.enabled);
     final items = _controller.visibleItems;
     return SizedBox(
-      height: 240,
+      height: widget.bodyHeight,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

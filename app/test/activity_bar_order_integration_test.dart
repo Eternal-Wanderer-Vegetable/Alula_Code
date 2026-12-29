@@ -78,6 +78,8 @@ void main() {
 
     final semantics = tester.ensureSemantics();
     await mountApp();
+    expect(tester.widget<ActivityBar>(find.byType(ActivityBar)).order,
+        ['explorer', 'search', 'git', 'outline']);
     await tester.tap(_activityBarView('搜索'));
     await tester.pump();
 
@@ -91,7 +93,7 @@ void main() {
       kind: PointerDeviceKind.mouse,
     );
     await tester.pumpAndSettle();
-    var expected = ['search', 'explorer', 'outline', 'git'];
+    var expected = ['search', 'explorer', 'git', 'outline'];
     expect(
         tester.widget<ActivityBar>(find.byType(ActivityBar)).order, expected);
     expect(

@@ -4,7 +4,7 @@ Last Updated: 2026-12-29
 
 ## Current Objective
 
-P05 / feat-027。[PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 在 7261be95 上继续。先复现并修正 Windows 跳转框与菜单停顿，再对齐 Modern 边框、当前行、纯文本同词标记、窄窗缩略图和滚动条。见[复现与验证](docs/diagnostics/2026-12-28-p05/windows-popup.md)及[固定版对照](docs/diagnostics/2026-12-28-p05/craft-popup.json)。本地完整验证通过，Flutter 4,122 项通过、14 项跳过。
+P05 / feat-027。[PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 以 772657f5 为本轮基线。Windows 主侧栏分区与操作、活动栏顺序、状态栏和工作台文字已复测。新会话、旧会话与分组状态分别覆盖，尚未完成跨平台视觉验收。
 
 ## Blockers
 
@@ -12,8 +12,9 @@ P05 / feat-027。[PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_C
 
 ## Files and Next Session
 
-- 先确认 PR #817 最新提交及检查状态。用 tools/vscode-parity/windows-popup-ranges.cpp 和真实读屏软件复核 app/windows/runner/main.cpp。保留 MSAA，并在引擎修复后复测实验模式。
-- 界面继续对照同语言项目、侧栏命令与分区、底栏和字体。工作台接线在 workbench_page.dart 和 workbench_word_highlights.dart，绘制与滚动在 app/lib/editor 下的 editor_rendering.dart、rust_text_input_field.dart、editor_minimap.dart、editor_overview.dart 和 editor_scroll_controller.dart。回归从 editor_current_line_test.dart、editor_minimap_test.dart 和 workbench_find_resize_test.dart 开始。
+- 先核实 PR #817 最新提交及检查结果。按 [Windows 复测](docs/diagnostics/2026-12-28-p05/craft-chrome.md) 对齐显示语言和焦点，复核空窗标题、命令中心、字体边缘和内存峰值。截图差异见 [Craft Anything 计数](docs/diagnostics/2026-12-28-p05/craft-chrome.json)。无焦点样本不能与前台样本混算。
+- 工作台接线在 `app/lib/workbench/workbench_page.dart`。分区、图标与主题见同目录的 `explorer_section.dart`、`activity_bar.dart`、`status_bar.dart`、`notification_widgets.dart` 与 `workbench_color_customizations.dart`。优先回归 `app/test/explorer_pane_visibility_test.dart` 和 `connected_editor_header_test.dart`。
+- 使用 `tools/vscode-parity/windows-popup-ranges.cpp` 和真实读屏软件复核 [Windows 弹窗兼容性](docs/diagnostics/2026-12-28-p05/windows-popup.md)。保留 MSAA，引擎修复后再测实验模式。
 - 原始 P07 工作区保持不变。P09 截至 #709 已合入，#710 另行审查。保留真实发布未验证项，未获授权不得在外部服务测试发布或更改账户授权。
 
 ### 上一轮 P09 / feat-031

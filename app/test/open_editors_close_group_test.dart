@@ -79,6 +79,7 @@ void main() {
     layoutStore.save(layout);
     sessionStore.save({
       'v': 1,
+      'openEditorsVisible': true,
       'focused': split ? 'editor-2' : 'editor',
       'workspace': workspace.path,
       'groups': [

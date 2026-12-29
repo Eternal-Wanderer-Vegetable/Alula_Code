@@ -92,6 +92,7 @@ void main() {
     layoutStore.save(layout);
     File('${baseOf()}/session.json').writeAsStringSync(jsonEncode({
       'v': 1,
+      'openEditorsVisible': true,
       'editorTabMode': 'multiple',
       'focused': 'editor-2',
       'groups': [
@@ -125,6 +126,7 @@ void main() {
     layoutStore.save(layout);
     sessionStore.save({
       'v': 1,
+      'openEditorsVisible': true,
       'editorTabMode': 'multiple',
       'focused': 'editor-2',
       'groups': [
@@ -203,6 +205,7 @@ void main() {
       ..writeAsStringSync('fn alpha() {}\n');
     sessionStore.save({
       'v': 1,
+      'openEditorsVisible': true,
       'focused': 'editor',
       'groups': [
         {
@@ -733,6 +736,7 @@ void main() {
     }
     sessionStore.save({
       'v': 1,
+      'openEditorsVisible': true,
       'editorTabMode': 'multiple',
       'focused': 'editor',
       'groups': [
@@ -2991,6 +2995,7 @@ void main() {
       ..writeAsStringSync('alpha\n');
     sessionStore.save({
       'v': 1,
+      'openEditorsVisible': true,
       'editorTabMode': 'multiple',
       'focused': 'editor',
       'groups': [

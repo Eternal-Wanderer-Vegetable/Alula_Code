@@ -906,7 +906,10 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                   if (i > 0)
                     Text(' › ',
                         style: TextStyle(
-                            color: foreground, fontSize: WorkbenchFontSizes.base)),
+                          color: foreground,
+                          fontSize: WorkbenchFontSizes.base,
+                          letterSpacing: 0,
+                        )),
                   Semantics(
                     key: ValueKey('breadcrumbs-segment-${widget.region}-$i'),
                     selected: _index == i && (_focus.hasFocus || _opening),
@@ -945,6 +948,7 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                             Text(widget.segments[i],
                                 style: TextStyle(
                                   fontSize: WorkbenchFontSizes.base,
+                                  letterSpacing: 0,
                                   color: _index == i &&
                                           (_focus.hasFocus || _opening)
                                       ? colors[_opening

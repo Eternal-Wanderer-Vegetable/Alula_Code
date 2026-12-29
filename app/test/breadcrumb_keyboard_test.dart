@@ -61,6 +61,7 @@ void main() {
     final sessionStore = SessionStore(path: '${temp.path}/session.json')
       ..save({
         'v': 1,
+        'openEditorsVisible': true,
         'focused': 'editor',
         'workspace': workspace.path,
         'groups': [

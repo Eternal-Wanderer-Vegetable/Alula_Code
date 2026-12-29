@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-29 更新）
 
+### P05 / feat-027 · 侧栏、活动栏、状态栏与工作台字体
+
+- PR #817 在 `772657f5` 上继续。新会话默认隐藏「打开的编辑器」，兼容已有折叠设置，可通过更多操作或 Ctrl+K E 恢复。资源树标头按悬停或焦点显示可用操作。主侧栏可展开真实大纲，尊重移动与分组。短窗口为各区段分配可用高度。修正默认活动栏顺序、Modern 主题边框与图标、状态栏铃铛和诊断图标、文件树与连体标签文字。
+- 重建前后两版 Windows Release，120 DPI、Dark Modern、同一组失焦窗口。Craft Anything 零容差对照 `4bda7217`。空窗、项目、窄窗差异像素分别为 51,432 → 40,759、54,585 → 33,606、52,602 → 33,909。项目窗口资源管理器、活动栏、状态栏分别减少 70.84%、57.44%、49.36%。两版项目和窄窗的编辑区直接比较均为 0 像素差异。[报告](docs/diagnostics/2026-12-28-p05/craft-chrome.md) · [区域与哈希](docs/diagnostics/2026-12-28-p05/craft-chrome.json)。
+- [侧栏交互](app/test/explorer_pane_visibility_test.dart) 8 项通过，含旧会话、移动分组、隐藏动作、常显设置、键盘焦点和 125% 窄窗。并行构建时 Git 中断测试一度未在限时内启动钩子，降低 Rust 测试并发后 45 个远程操作用例全部通过，未改代码或超时阈值。
+- `cargo fmt --check`、`flutter analyze --no-pub`、Windows Release、`RUST_TEST_THREADS=4 bash init.sh`、`node scripts/validate_harness.mjs` 通过。全量 Flutter 4,135 项通过、14 项跳过。
+- 下一步核对同语言前台窗口、空窗焦点框、标题和命令中心文字、不同字体栅格化以及真实命令入口。三轮空窗 Private Bytes 峰值中位数 233.8 → 246.1 MiB，稳态 220.4 → 222.4 MiB，需在独占环境复核。保留 Windows 读屏、其他平台、独立辅助窗口及 N.2 待验收项。
+
 ### P05 / feat-027 · Windows 弹窗响应和编辑区对照
 
 - 在 [PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的 7261be95 上复现停顿。跳转和菜单各 16 个主线程样本都在 Flutter 的 UIA 文本范围端点调整路径。Windows 默认使用 IAccessible，保留 MSAA。显式开启 `ALULA_WINDOWS_IACCESSIBLEEX=1` 可恢复实验性 TextPattern，同时会再次引入长时间停顿风险。

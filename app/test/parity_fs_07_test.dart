@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'helpers/local_history.dart';
-import 'helpers/material_tooltip.dart';
+import 'helpers/explorer_toolbar.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -237,7 +237,7 @@ void main() {
           workingDirectory: root.path);
     });
     untracked.deleteSync();
-    await tester.tap(find.byMaterialTooltip('刷新资源管理器'));
+    await tapExplorerToolbarAction(tester, '刷新资源管理器');
     await tester.pumpAndSettle();
     expect(row('untracked.txt'), findsNothing);
     expect(scm('untracked.txt'), findsNothing);
@@ -249,7 +249,7 @@ void main() {
         await Process.run('chmod', ['644', readonlyFile.path]);
       }
     });
-    await tester.tap(find.byMaterialTooltip('刷新资源管理器'));
+    await tapExplorerToolbarAction(tester, '刷新资源管理器');
     await tester.pumpAndSettle();
     expect(readonly('readonly.txt'), findsNothing);
   },

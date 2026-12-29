@@ -359,6 +359,15 @@ bool _primarySidebarMeetsActivityRail(WorkbenchLayout layout) =>
     layout.leafOf('activity')?.collapsed == false &&
     layout.layoutDensity == WorkbenchLayoutDensity.standard;
 
+/// The rail supplies the shared straight edge of this pair of surfaces.
+BorderRadius? attachedSidebarRadius(WorkbenchLayout layout) {
+  if (!_primarySidebarMeetsActivityRail(layout)) return null;
+  const corner = Radius.circular(8);
+  return layout.root.sideBarPosition == SideBarPosition.right
+      ? const BorderRadius.horizontal(left: corner)
+      : const BorderRadius.horizontal(right: corner);
+}
+
 List<int> _gapSlots(
     WbSplit split, List<int> dividers, WorkbenchLayout layout) {
   if (layout.layoutDensity != WorkbenchLayoutDensity.compact) {
@@ -1014,31 +1023,13 @@ class _NodeView extends StatelessWidget {
       if (leaf.region == omitRegion) return const SizedBox.shrink();
       final build = builders[leaf.region];
       var contents = build?.call(context) ?? const SizedBox.shrink();
-      final attachedToSideRail = leaf.region == 'sidebar' &&
-          _primarySidebarMeetsActivityRail(layout);
-      if (attachedToSideRail) {
-        final right = layout.root.sideBarPosition == SideBarPosition.right;
-        const corner = Radius.circular(8);
-        final radius = right
-            ? const BorderRadius.horizontal(left: corner)
-            : const BorderRadius.horizontal(right: corner);
-        contents = ClipRRect(
-          borderRadius: radius,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFF252526)),
-              borderRadius: radius,
-            ),
-            child: contents,
-          ),
+      if (leaf.region == 'sidebar' &&
+          _primarySidebarMeetsActivityRail(layout) &&
+          layout.root.sideBarPosition == SideBarPosition.right) {
+        contents = Padding(
+          padding: const EdgeInsets.only(left: kDividerThickness),
+          child: contents,
         );
-        if (right) {
-          contents = Padding(
-            padding: const EdgeInsets.only(left: kDividerThickness),
-            child: contents,
-          );
-        }
       }
       return KeyedSubtree(
         key: regionKeys[leaf.region],

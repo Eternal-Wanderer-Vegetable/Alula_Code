@@ -321,7 +321,8 @@ import 'zen_mode_settings.dart';
 import 'semantic_token_theme.dart';
 import 'workbench_colors.dart';
 import 'workbench_color_customizations.dart'
-    show resolveConnectedTabsBackground, resolveCurrentLineColors,
+    show ModernFrameColors, resolveConnectedTabForeground,
+        resolveConnectedTabsBackground, resolveCurrentLineColors,
         resolveModernFrameColors, resolveWordHighlightColors;
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
@@ -1373,6 +1374,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   String? _focusedSidebarView = 'explorer';
   // Open Editors 区段折叠态（上游 openEditorsView 的可见性/展开持久化）。
   bool _openEditorsCollapsed = false;
+  bool _openEditorsVisible = false;
+  bool _explorerFoldersCollapsed = false;
+  bool _explorerOutlineExpanded = false;
   OpenEditorsSortOrder _openEditorsSortOrder = OpenEditorsSortOrder.editorOrder;
   OpenEditorsSortOrder? _legacyOpenEditorsSortOrder;
   static const _openEditorsSortSetting = 'explorer.openEditors.sortOrder';
@@ -11301,7 +11305,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             'configuration': prior.settings.serialize(''),
           },
         'focused': _focusedRegion,
+        'openEditorsVisible': _openEditorsVisible,
         'openEditorsCollapsed': _openEditorsCollapsed,
+        'explorerOutlineExpanded': _explorerOutlineExpanded,
         if (_legacyOpenEditorsSortOrder case final order?)
           'openEditorsSortOrder': order.name,
         if (_preferredProblemsTableMode case final table?)
@@ -11572,7 +11578,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         PinnedEditorCloseProtection.fromSessionValue(
       data['preventPinnedEditorClose'],
     );
+    // Older journals always showed the pane and saved only its expansion.
+    _openEditorsVisible = switch (data['openEditorsVisible']) {
+      final bool visible => visible,
+      _ => data['openEditorsCollapsed'] is bool,
+    };
     _openEditorsCollapsed = data['openEditorsCollapsed'] == true;
+    _explorerOutlineExpanded = data['explorerOutlineExpanded'] == true;
     _preferredProblemsTableMode = switch (data['problemsViewMode']) {
       'table' => true,
       'tree' => false,
@@ -22324,6 +22336,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     required bool directory,
     Object? target,
   }) async {
+    _expandExplorerFolders();
     final roots = _workspaceRoots;
     final firstRoot = roots.paths.firstOrNull;
     final core = _core;
@@ -24019,6 +24032,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   // ---------- Explorer 树 type navigation（LAY-16） ----------
 
   void _openTreeFind() {
+    _expandExplorerFolders();
     _treeFind.open(_workspaceRoot);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _treeFind.isOpen) _treeFind.inputFocus.requestFocus();
@@ -24413,6 +24427,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final request = _manualExplorerReveal = Object();
     final roots = _workspaceRoots;
+    _expandExplorerFolders();
     _selectSidebarView('explorer', toggleIfVisible: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _disposing || _manualExplorerReveal != request) return;
@@ -52602,79 +52617,84 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               Expanded(
                 child: ListenableBuilder(
                   listenable: _layout,
-                  builder: (context, _) => _padWorkbenchGrid(WorkbenchGrid(
-                    key: _workbenchGridKey,
-                    layout: _layout,
-                    centeredEditorArea: _centeredEditorLayout,
-                    onSashVisibilityChanged: _setSashRegionCollapsed,
-                    showCollapsedSashes: !_zenMode,
-                    builders: {
-                      'activity': (_) => _padActivityBar(_buildSidebarEntryDropTarget(
-                            primarySidebarViewLocation,
-                            ActivityBar(
-                              key: _activityBarKey,
-                              applicationMenu: compactMenuBar
-                                  ? AlulaCompactApplicationMenu(
-                                      commands: _commands,
-                                      menus: menus,
-                                      enableMenuBarMnemonics:
-                                          enableMenuBarMnemonics,
-                                      horizontal: _layout.activityBarLocation !=
-                                          ActivityBarLocation.side,
-                                    )
-                                  : null,
-                              activeView: _sidebarView ?? 'explorer',
-                              sidebarCollapsed: _layout.isCollapsed('sidebar'),
-                              axis: _layout.activityBarLocation ==
-                                      ActivityBarLocation.side
-                                  ? Axis.vertical
-                                  : Axis.horizontal,
-                              size: _layout.activityBarSize,
-                              layoutDensity: _layout.layoutDensity,
-                              order: _layout.activityBarOrder,
-                              pinnedViews: _layout.activityBarPinnedViews,
-                              excludedViews: [
-                                ..._layout.sidebarViews(panelSidebarViewLocation),
-                                ..._layout.sidebarViews(secondarySidebarViewLocation),
-                              ..._layout.root.sidebarViewPlacements.keys,
-                              ],
-                              badges: _gitActivityBadges(),
-                              badgeDisabledViews:
-                                  _layout.activityBarBadgesDisabledViews,
-                              accountsVisible: _layout.activityBarAccountsVisible,
-                              onOrderChanged: _layout.setActivityBarOrder,
-                              onContainerDrop: _moveContainerToActivityBar,
-                              onPinnedViewsChanged:
-                                  _layout.setActivityBarPinnedViews,
-                              onBadgeDisabledViewsChanged:
-                                  _layout.setActivityBarBadgesDisabledViews,
-                              onAccountsVisibilityChanged:
-                                  _layout.setActivityBarAccountsVisible,
-                              onManageCommand: (command) => _runCommand(command),
-                              onSizeChanged: _layout.activityBarLocation ==
-                                      ActivityBarLocation.side
-                                  ? _layout.setActivityBarSize
-                                  : null,
-                              onSelectView: _selectSidebarView,
-                            ),
-                          )),
-                      'sidebar': (_) => _buildSidebarSurface(
-                            primary: true,
-                            child: _buildSidebarBody(
+                  builder: (context, _) {
+                    final frame = _modernFrameColors(WorkbenchColors.of(context));
+                    return _padWorkbenchGrid(frame, WorkbenchGrid(
+                      key: _workbenchGridKey,
+                      layout: _layout,
+                      centeredEditorArea: _centeredEditorLayout,
+                      onSashVisibilityChanged: _setSashRegionCollapsed,
+                      showCollapsedSashes: !_zenMode,
+                      builders: {
+                        'activity': (_) => _padActivityBar(frame, _buildSidebarEntryDropTarget(
                               primarySidebarViewLocation,
-                              _sidebarView,
+                              ActivityBar(
+                                key: _activityBarKey,
+                                modernColors: frame?.activityBar,
+                                applicationMenu: compactMenuBar
+                                    ? AlulaCompactApplicationMenu(
+                                        commands: _commands,
+                                        menus: menus,
+                                        enableMenuBarMnemonics:
+                                            enableMenuBarMnemonics,
+                                        horizontal: _layout.activityBarLocation !=
+                                            ActivityBarLocation.side,
+                                      )
+                                    : null,
+                                activeView: _sidebarView ?? 'explorer',
+                                sidebarCollapsed: _layout.isCollapsed('sidebar'),
+                                axis: _layout.activityBarLocation ==
+                                        ActivityBarLocation.side
+                                    ? Axis.vertical
+                                    : Axis.horizontal,
+                                size: _layout.activityBarSize,
+                                layoutDensity: _layout.layoutDensity,
+                                order: _layout.activityBarOrder,
+                                pinnedViews: _layout.activityBarPinnedViews,
+                                excludedViews: [
+                                  ..._layout.sidebarViews(panelSidebarViewLocation),
+                                  ..._layout.sidebarViews(secondarySidebarViewLocation),
+                                  ..._layout.root.sidebarViewPlacements.keys,
+                                ],
+                                badges: _gitActivityBadges(),
+                                badgeDisabledViews:
+                                    _layout.activityBarBadgesDisabledViews,
+                                accountsVisible: _layout.activityBarAccountsVisible,
+                                onOrderChanged: _layout.setActivityBarOrder,
+                                onContainerDrop: _moveContainerToActivityBar,
+                                onPinnedViewsChanged:
+                                    _layout.setActivityBarPinnedViews,
+                                onBadgeDisabledViewsChanged:
+                                    _layout.setActivityBarBadgesDisabledViews,
+                                onAccountsVisibilityChanged:
+                                    _layout.setActivityBarAccountsVisible,
+                                onManageCommand: (command) => _runCommand(command),
+                                onSizeChanged: _layout.activityBarLocation ==
+                                        ActivityBarLocation.side
+                                    ? _layout.setActivityBarSize
+                                    : null,
+                                onSelectView: _selectSidebarView,
+                              ),
+                            )),
+                        'sidebar': (_) => _buildSidebarSurface(
+                              primary: true,
+                              frame: frame,
+                              child: _buildSidebarBody(
+                                primarySidebarViewLocation,
+                                _sidebarView,
+                              ),
                             ),
-                          ),
-                      secondarySidebarRegion: (_) => _buildSidebarSurface(
-                            primary: false,
-                            child: _buildSecondarySidebar(),
-                          ),
-                      'panel': (_) => _buildPanel(),
-                      // 编辑器组通配（W2-2）：'editor'、'editor-2'…各对应一个组
-                      for (final g in _groups.values)
-                        g.region: (_) => _buildEditorArea(g),
-                    },
-                  )),
+                        secondarySidebarRegion: (_) => _buildSidebarSurface(
+                              primary: false,
+                              child: _buildSecondarySidebar(),
+                            ),
+                        'panel': (_) => _buildPanel(),
+                        // 编辑器组通配（W2-2）：'editor'、'editor-2'…各对应一个组
+                        for (final g in _groups.values)
+                          g.region: (_) => _buildEditorArea(g),
+                      },
+                    ));
+                  },
                 ),
               ),
               if (_showStatusBar)
@@ -53929,7 +53949,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     return '未发现符号：${active.name}';
   }
 
-  Widget _buildOutlinePanel() {
+  Widget _buildOutlinePanel({bool inExplorer = false}) {
     const rowHeight = 22.0;
     const symbolLabelStyle = TextStyle(fontSize: 13);
     final colors = WorkbenchColors.of(context);
@@ -53965,73 +53985,80 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final revealIndex = reveal == null
         ? -1
         : rows.indexWhere((row) => identical(row.symbol, reveal.symbol));
+    final actions = [
+      TextFieldTapRegion(
+        child: IconButton(
+          key: const ValueKey('outline-tree-toggle'),
+          tooltip: allCollapsed ? '展开全部符号' : '折叠全部符号',
+          icon: ProductIcon(
+            allCollapsed ? 'expand-all' : 'collapse-all',
+            size: 16,
+          ),
+          visualDensity: VisualDensity.compact,
+          onPressed: () => _runCommand(allCollapsed
+              ? _outlineExpandAllCommandId
+              : _outlineCollapseAllCommandId),
+        ),
+      ),
+      TextFieldTapRegion(
+        child: IconButton(
+          key: const ValueKey('outline-follow-cursor'),
+          tooltip: '跟随光标',
+          iconSize: 16,
+          isSelected: _outlineFollowCursor,
+          onPressed: () => _runCommand(_outlineFollowCursorCommandId),
+          icon: const ProductIcon('target'),
+          selectedIcon: const ProductIcon('target', color: Colors.lightBlueAccent),
+        ),
+      ),
+      TextFieldTapRegion(
+        child: PopupMenuButton<Object>(
+          key: const ValueKey('outline-sort'),
+          tooltip: '大纲更多操作',
+          icon: const ProductIcon('toolbar-more', size: 16),
+          onSelected: (action) => _runCommand(
+              action is DocumentSymbolSort
+                  ? _outlineSortActions[action]!.id
+                  : _outlineFilterOnTypeCommandId),
+          itemBuilder: (_) => [
+            for (final MapEntry(key: sort, value: action)
+                in _outlineSortActions.entries)
+              CheckedPopupMenuItem<DocumentSymbolSort>(
+                value: sort,
+                checked: _outlineSort == sort,
+                child: Text(action.title),
+              ),
+            const PopupMenuDivider(),
+            CheckedPopupMenuItem<String>(
+              value: _outlineFilterOnTypeCommandId,
+              checked: _outlineFilterOnType,
+              child: const Text('键入时筛选'),
+            ),
+          ],
+        ),
+      ),
+    ];
     return Container(
       key: _outlinePaneKey,
       child: Column(
         key: const ValueKey('outline-view'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-            child: Row(children: [
-              Expanded(
+          if (inExplorer)
+            _explorerOutlineHeader(actions: actions)
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+              child: Row(children: [
+                Expanded(
                   child: Text(active == null ? '大纲' : '大纲 · ${active.name}',
                       style: const TextStyle(
                           fontSize: 11, fontWeight: FontWeight.bold),
-                      overflow: TextOverflow.ellipsis)),
-              TextFieldTapRegion(
-                child: IconButton(
-                  key: const ValueKey('outline-tree-toggle'),
-                  tooltip: allCollapsed ? '展开全部符号' : '折叠全部符号',
-                  icon: ProductIcon(
-                    allCollapsed ? 'expand-all' : 'collapse-all',
-                    size: 16,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => _runCommand(allCollapsed
-                      ? _outlineExpandAllCommandId
-                      : _outlineCollapseAllCommandId),
+                      overflow: TextOverflow.ellipsis),
                 ),
-              ),
-              TextFieldTapRegion(
-                child: IconButton(
-                  key: const ValueKey('outline-follow-cursor'),
-                  tooltip: '跟随光标',
-                  iconSize: 16,
-                  isSelected: _outlineFollowCursor,
-                  onPressed: () => _runCommand(_outlineFollowCursorCommandId),
-                  icon: const ProductIcon('target'),
-                  selectedIcon: const ProductIcon('target', color: Colors.lightBlueAccent),
-                ),
-              ),
-              TextFieldTapRegion(
-                child: PopupMenuButton<Object>(
-                  key: const ValueKey('outline-sort'),
-                  tooltip: '大纲更多操作',
-                  icon: const ProductIcon('toolbar-more', size: 16),
-                  onSelected: (action) => _runCommand(
-                      action is DocumentSymbolSort
-                          ? _outlineSortActions[action]!.id
-                          : _outlineFilterOnTypeCommandId),
-                  itemBuilder: (_) => [
-                    for (final MapEntry(key: sort, value: action)
-                        in _outlineSortActions.entries)
-                      CheckedPopupMenuItem<DocumentSymbolSort>(
-                        value: sort,
-                        checked: _outlineSort == sort,
-                        child: Text(action.title),
-                      ),
-                    const PopupMenuDivider(),
-                    CheckedPopupMenuItem<String>(
-                      value: _outlineFilterOnTypeCommandId,
-                      checked: _outlineFilterOnType,
-                      child: const Text('键入时筛选'),
-                    ),
-                  ],
-                ),
-              ),
-            ]),
-          ),
+                ...actions,
+              ]),
+            ),
           const Divider(height: 1),
           if (_outlineFindOpen) _buildOutlineFindBar(),
           Expanded(
@@ -57508,15 +57535,36 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       .sidebarViews(secondarySidebarViewLocation)
       .where((view) => !_layout.root.sidebarViewPlacements.containsKey(view));
 
-  Widget _buildSidebarSurface({required bool primary, required Widget child}) {
+  Widget _buildSidebarSurface({
+    required bool primary,
+    required Widget child,
+    ModernFrameColors? frame,
+  }) {
     final colors = WorkbenchColors.of(context);
-    final border = colors.borderSide('sideBar.border');
+    final radius = primary ? attachedSidebarRadius(_layout) : null;
     final insideOnRight = (_layout.sideBarPosition == SideBarPosition.left) == primary;
-    return DecoratedBox(
+    final border = colors.borderSide('sideBar.border');
+    final edge = BorderSide(
+      color: switch (frame?.surfaceBorder) {
+        final argb? when !colors.overrides.containsKey('sideBar.border') =>
+          Color(argb),
+        _ => colors['sideBar.border'] ?? const Color(0xff252526),
+      },
+      width: frame == null ? 1 : 1 / MediaQuery.devicePixelRatioOf(context),
+    );
+    final surface = DecoratedBox(
       key: ValueKey(primary ? 'primary-sidebar-surface' : 'secondary-sidebar-surface'),
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: insideOnRight ? Border(right: border) : Border(left: border),
+        borderRadius: radius,
+        border: radius == null
+            ? insideOnRight ? Border(right: border) : Border(left: border)
+            : Border(
+                top: edge,
+                bottom: edge,
+                left: insideOnRight ? BorderSide.none : edge,
+                right: insideOnRight ? edge : BorderSide.none,
+              ),
       ),
       child: _workbenchSurface(
         background: colors['sideBar.background'],
@@ -57524,6 +57572,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         child: child,
       ),
     );
+    return radius == null ? surface : ClipRRect(borderRadius: radius, child: surface);
   }
 
   Widget _workbenchSurface({
@@ -57860,237 +57909,287 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
+  void _expandExplorerFolders() {
+    if (_explorerFoldersCollapsed) {
+      setState(() => _explorerFoldersCollapsed = false);
+    }
+  }
+
+  Widget _explorerOutlineHeader({List<Widget> actions = const []}) =>
+      ExplorerPaneHeader(
+        actions: actions,
+        showActions: actions.isNotEmpty,
+        key: const ValueKey('explorer-outline-header'),
+        title: '大纲',
+        expanded: _explorerOutlineExpanded,
+        onToggle: () {
+          setState(() => _explorerOutlineExpanded = !_explorerOutlineExpanded);
+          _scheduleStateSave();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && !_disposing) _syncOutline();
+          });
+        },
+      );
+
   Widget _buildSidebar() {
     _scheduleExplorerAutoReveal();
     final rows = _visibleExplorerDisplayRows();
     final treeRoot = _workspaceRoot;
     final platform = defaultTargetPlatform;
     final timelineResource = _active?.path;
+    // A moved or grouped Outline owns the same symbol list and focus nodes.
+    final primary = _layout.sidebarEntries(primarySidebarViewLocation);
+    final inlineOutline = primary.contains('explorer') &&
+        primary.contains('outline') &&
+        !_hasSidebarGroup('outline') &&
+        !_hasSidebarGroup('explorer');
+    final showFolders = treeRoot == null || !_explorerFoldersCollapsed;
+    final showNpm = _npmTree.visible && _npmTree.discovered;
+    final expandNpm = showNpm && _npmTree.expanded;
+    final expandOutline = inlineOutline && _explorerOutlineExpanded;
+    final actions = [
+      if (treeRoot != null) ...[
+        (_explorerNewFile, '新建文件', 'new-file'),
+        (_explorerNewFolder, '新建文件夹', 'new-folder'),
+        (_explorerRefresh, '刷新资源管理器', 'refresh'),
+      ],
+      ('file.openFolder', '打开文件夹', 'folder-opened'),
+    ];
     final workspaceTitle = _workspaceFile?.label ??
         (_workspaceRoots.isUntitled ? '无标题工作区' : null);
     final colors = WorkbenchColors.of(context);
-    return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return ExplorerPanes(
+      openEditorsExpanded: _openEditorsVisible && !_openEditorsCollapsed,
+      flexibleViews: [showFolders, expandNpm, expandOutline].where((v) => v).length,
+      headerCount: 1 + // Timeline always has a header.
+          [treeRoot != null, _openEditorsVisible, showNpm, inlineOutline]
+              .where((v) => v).length,
+      builder: (openEditorsHeight, timelineHeight) => [
           DecoratedBox(
             decoration: BoxDecoration(
               color: colors['sideBarTitle.background'],
               border: Border(bottom: colors.borderSide('sideBarTitle.border')),
             ),
             child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(13, 1, 2, 0),
-            child: ConstrainedBox(
-              key: const ValueKey('explorer-header'),
-              constraints: const BoxConstraints(minHeight: 32),
-              child: LayoutBuilder(builder: (context, constraints) => Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      treeRoot == null ? workspaceTitle ?? '资源管理器' : '资源管理器',
-                      style: TextStyle(
-                        color: colors['sideBarTitle.foreground'] ??
-                            colors['sideBar.foreground'] ?? colors.foreground,
-                        fontFamily: WorkbenchFonts.uiFamily(platform),
-                        fontFamilyFallback: WorkbenchFonts.uiFallback(platform),
-                        fontSize: WorkbenchFontSizes.viewTitle,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (treeRoot != null)
-                    for (final (command, label, iconId) in const [
-                      (_explorerNewFile, '新建文件', 'new-file'),
-                      (_explorerNewFolder, '新建文件夹', 'new-folder'),
-                    ])
-                      SizedBox(
-                        width: 28,
-                        height: 32,
-                        child: IconButton(
-                          tooltip: label,
-                          padding: EdgeInsets.zero,
-                          onPressed: () => _runCommand(command),
-                          icon: ProductIcon(iconId, size: 15),
-                          visualDensity: VisualDensity.compact,
+              padding: const EdgeInsetsDirectional.fromSTEB(13, 1, 2, 0),
+              child: ConstrainedBox(
+                key: const ValueKey('explorer-header'),
+                constraints: const BoxConstraints(minHeight: 32),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        treeRoot == null ? workspaceTitle ?? '资源管理器' : '资源管理器',
+                        style: TextStyle(
+                          color: colors['sideBarTitle.foreground'] ??
+                              colors['sideBar.foreground'] ?? colors.foreground,
+                          fontFamily: WorkbenchFonts.uiFamily(platform),
+                          fontFamilyFallback: WorkbenchFonts.uiFallback(platform),
+                          fontSize: WorkbenchFontSizes.viewTitle,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                  if (treeRoot != null && constraints.maxWidth >= 160)
+                    ),
                     SizedBox(
                       width: 28,
                       height: 32,
-                      child: IconButton(
-                        tooltip: '刷新资源管理器',
+                      child: PopupMenuButton<String>(
+                        key: const ValueKey('explorer-more-actions'),
+                        tooltip: '资源管理器更多操作',
+                        icon: const ProductIcon('toolbar-more', size: 16),
                         padding: EdgeInsets.zero,
-                        onPressed: () => _runCommand(_explorerRefresh),
-                        icon: const ProductIcon('refresh', size: 15),
-                        visualDensity: VisualDensity.compact,
+                        itemBuilder: (_) => [
+                          for (final (command, label, _) in actions)
+                            PopupMenuItem(value: command, child: Text(label)),
+                          const PopupMenuDivider(),
+                          CheckedPopupMenuItem(
+                            key: const ValueKey('explorer-toggle-open-editors'),
+                            value: 'openEditors',
+                            checked: _openEditorsVisible,
+                            child: const Text('打开的编辑器'),
+                          ),
+                          if (_npmTree.discovered)
+                            CheckedPopupMenuItem(
+                              key: const ValueKey('explorer-npm-toggle'),
+                              value: 'npm',
+                              checked: _npmTree.visible,
+                              child: const Text('NPM 脚本'),
+                            ),
+                        ],
+                        onSelected: (action) {
+                          switch (action) {
+                            case 'openEditors':
+                              setState(() => _openEditorsVisible = !_openEditorsVisible);
+                              _scheduleStateSave();
+                            case 'npm':
+                              if (_npmTree.visible) {
+                                _hideNpmTree();
+                              } else {
+                                _runCommand('npm.focus');
+                              }
+                            default:
+                              _runCommand(action);
+                          }
+                        },
                       ),
                     ),
-                  if (_npmTree.discovered && constraints.maxWidth >= 190)
-                    SizedBox(
-                      width: 28,
-                      height: 32,
-                      child: IconButton(
-                        key: const ValueKey('explorer-npm-toggle'),
-                        tooltip: _npmTree.visible ? '隐藏 NPM 脚本' : '显示 NPM 脚本',
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(Icons.integration_instructions_outlined, size: 16),
-                        onPressed: _npmTree.visible ? _hideNpmTree : () => _runCommand('npm.focus'),
-                      ),
-                    ),
-                  SizedBox(
-                    height: 32,
-                    child: IconButton(
-                      tooltip: '打开文件夹',
-                      onPressed: () => _runCommand('file.openFolder'),
-                      icon: const ProductIcon('folder-opened', size: 15),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ],
-              )),
-            ),
+                  ],
+                ),
+              ),
             ),
           ),
           if (treeRoot != null)
-            Container(
+            ExplorerPaneHeader(
               key: const ValueKey('explorer-folder-heading'),
-              color: colors['sideBarSectionHeader.background'],
-              constraints: const BoxConstraints(minHeight: 28),
-              padding: const EdgeInsetsDirectional.only(start: 10, end: 8),
-              child: Row(children: [
-                const ProductIcon('folder-opened', size: 16),
-                const SizedBox(width: 2),
-                Expanded(
-                  child: Text(
-                    workspaceTitle ?? _nameOf(treeRoot),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors['sideBarSectionHeader.foreground'],
-                      fontSize: WorkbenchFontSizes.viewTitle,
-                      fontWeight: FontWeight.w600,
-                    ),
+              title: workspaceTitle ?? _nameOf(treeRoot),
+              expanded: !_explorerFoldersCollapsed,
+              onToggle: () => setState(() =>
+                  _explorerFoldersCollapsed = !_explorerFoldersCollapsed),
+              showActions: _treeFocusNode.hasFocus ||
+                  _currentExplorerSettings.configuration.forResource()
+                      .getValue('workbench.view.alwaysShowHeaderActions') == true,
+              actions: [
+                for (final (command, label, icon) in actions)
+                  IconButton(
+                    tooltip: label,
+                    padding: EdgeInsets.zero,
+                    onPressed: () => _runCommand(command),
+                    icon: ProductIcon(icon, size: 16),
+                    visualDensity: VisualDensity.compact,
                   ),
-                ),
-              ]),
+              ],
             ),
-          Expanded(
-            child: _workspaceRoot == null
-                ? _workspaceRoots.isUntitled
-                    ? Center(
-                        child: TextButton(
-                          onPressed: () => _runCommand('workbench.action.addRootFolder'),
-                          child: const Text('将文件夹添加到工作区…'),
-                        ),
-                      )
-                    : EmptyFolderView(
-                        onOpen: () => _runCommand('file.openFolder'),
-                      )
-                : Focus(
-                    key: const ValueKey('explorer-tree-focus'),
-                    focusNode: _treeFocusNode,
-                    onFocusChange: (_) {
-                      if (mounted && !_disposing) setState(() {});
-                      _syncCommandContext();
-                    },
-                    onKeyEvent: _onTreeTypeAheadKeyEvent,
-                    child: Column(children: [
-                      if (_treeFind.isOpen)
-                        TreeFindBar(
-                          controller: _treeFind,
-                          onClose: _closeTreeFind,
-                          onReturnToTree: _treeFocusNode.requestFocus,
-                        ),
-                      Expanded(child: CustomScrollView(
-                        controller: _treeScroll,
-                        slivers: [
-                          SliverFixedExtentList.builder(
-                            itemExtent: 22,
-                            itemCount: rows.length,
-                            itemBuilder: (context, i) => _buildNode(rows[i]),
+          if (showFolders)
+            Expanded(
+              child: treeRoot == null
+                  ? _workspaceRoots.isUntitled
+                      ? Center(
+                          child: TextButton(
+                            onPressed: () => _runCommand('workbench.action.addRootFolder'),
+                            child: const Text('将文件夹添加到工作区…'),
                           ),
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: _explorerNativeDropTarget(
-                              null,
-                              explorerDropTarget(
-                                canDrop: (drag) => _explorerDropParent(drag, null) != null,
-                                onDrop: (drag) => unawaited(_dropExplorerResources(drag, null)),
-                                child: const SizedBox.expand(key: ValueKey('explorer-drop-background')),
+                        )
+                      : EmptyFolderView(
+                          onOpen: () => _runCommand('file.openFolder'),
+                        )
+                  : Focus(
+                      key: const ValueKey('explorer-tree-focus'),
+                      focusNode: _treeFocusNode,
+                      onFocusChange: (_) {
+                        if (mounted && !_disposing) setState(() {});
+                        _syncCommandContext();
+                      },
+                      onKeyEvent: _onTreeTypeAheadKeyEvent,
+                      child: Column(children: [
+                        if (_treeFind.isOpen)
+                          TreeFindBar(
+                            controller: _treeFind,
+                            onClose: _closeTreeFind,
+                            onReturnToTree: _treeFocusNode.requestFocus,
+                          ),
+                        Expanded(child: CustomScrollView(
+                          controller: _treeScroll,
+                          slivers: [
+                            SliverFixedExtentList.builder(
+                              itemExtent: 22,
+                              itemCount: rows.length,
+                              itemBuilder: (context, i) => _buildNode(rows[i]),
+                            ),
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: _explorerNativeDropTarget(
+                                null,
+                                explorerDropTarget(
+                                  canDrop: (drag) => _explorerDropParent(drag, null) != null,
+                                  onDrop: (drag) => unawaited(_dropExplorerResources(drag, null)),
+                                  child: const SizedBox.expand(key: ValueKey('explorer-drop-background')),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      )),
-                    ]),
-                  ),
-          ),
-          _buildOpenEditorsSection(),
-          if (_npmTree.visible && _npmTree.discovered) ...[
-            _npmTreeHeader(),
-            if (_npmTree.expanded) Expanded(child: _npmTreeBody()),
-          ],
-          TimelineView(
-            resource: timelineResource,
-            onFindHistory: _localHistorySettings(_workspaceRoot).enabled
-                ? () => unawaited(_findLocalHistoryEntry())
-                : null,
-            onSourcesChanged: _gitTimelineActions.update,
-            inlineActionFor: (entry) => switch (entry.item) {
-              final GitTimelineItem item when item.pending == null => IconButton(
-                key: ValueKey('git-timeline-view-${item.id}'),
-                tooltip: '查看提交',
-                icon: const Icon(Icons.commit, size: 16),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(width: 24, height: 28),
-                onPressed: () => _runCommand('git.timeline.viewCommit', arguments: item),
-              ),
-              _ => null,
-            },
-            actionsFor: (entry) => switch (entry.item) {
-              final GitTimelineItem item => _gitTimelineMenu(item),
-              _ => _historyActions(timelineResource, entry),
-            },
-            onOpen: (entry) {
-              if (entry.item case final GitTimelineItem item) {
-                _runCommand('git.timeline.openDiff', arguments: item);
-                return;
-              }
-              final target = _historyTarget(timelineResource, entry);
-              if (target != null) {
-                unawaited(_runHistoryAction(target, _LocalHistoryAction.compareFile));
-              }
-            },
-            inlineEdit: switch (_historyRenameTarget) {
-              final target? when target.resource == timelineResource => (
-                  identity: '${LocalHistoryTimelineProvider.sourceId}\u0000${target.id}',
-                  finish: (value) => _renameHistoryTarget(target, value),
+                          ],
+                        )),
+                      ]),
+                    ),
+            ),
+          if (!showFolders && !expandNpm && !expandOutline) const Spacer(),
+          if (_openEditorsVisible) _buildOpenEditorsSection(openEditorsHeight),
+          if (showNpm) _npmTreeHeader(),
+          if (expandNpm) Expanded(child: _npmTreeBody()),
+          if (inlineOutline)
+            if (_explorerOutlineExpanded)
+              Expanded(
+                child: ExplorerDivider(
+                  child: _buildOutlinePanel(inExplorer: true),
                 ),
-              _ => null,
-            },
-            providers: _currentExplorerSettings.user[
-                        'workbench.localHistory.enabled'] ==
-                    false
-                ? _gitTimelineProviders
-                : _timelineProviders,
-            secondaryChange: timelineResource == null ? null : (
-              id: GitTimelineProvider.sourceId,
-              revision: (
-                _gitTimelineOptions(timelineResource),
-                switch (_gitRepositories.ownerOf(timelineResource)) {
-                  final root? => _gitStatuses[root],
-                  null => null,
-                },
+              )
+            else
+              ExplorerDivider(child: _explorerOutlineHeader()),
+          ExplorerDivider(
+            key: const ValueKey('explorer-timeline'),
+            child: TimelineView(
+              bodyHeight: timelineHeight,
+              resource: timelineResource,
+              onFindHistory: _localHistorySettings(_workspaceRoot).enabled
+                  ? () => unawaited(_findLocalHistoryEntry())
+                  : null,
+              onSourcesChanged: _gitTimelineActions.update,
+              inlineActionFor: (entry) => switch (entry.item) {
+                final GitTimelineItem item when item.pending == null => IconButton(
+                  key: ValueKey('git-timeline-view-${item.id}'),
+                  tooltip: '查看提交',
+                  icon: const Icon(Icons.commit, size: 16),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                  onPressed: () => _runCommand('git.timeline.viewCommit', arguments: item),
+                ),
+                _ => null,
+              },
+              actionsFor: (entry) => switch (entry.item) {
+                final GitTimelineItem item => _gitTimelineMenu(item),
+                _ => _historyActions(timelineResource, entry),
+              },
+              onOpen: (entry) {
+                if (entry.item case final GitTimelineItem item) {
+                  _runCommand('git.timeline.openDiff', arguments: item);
+                  return;
+                }
+                final target = _historyTarget(timelineResource, entry);
+                if (target != null) {
+                  unawaited(_runHistoryAction(target, _LocalHistoryAction.compareFile));
+                }
+              },
+              inlineEdit: switch (_historyRenameTarget) {
+                final target? when target.resource == timelineResource => (
+                    identity: '${LocalHistoryTimelineProvider.sourceId}\u0000${target.id}',
+                    finish: (value) => _renameHistoryTarget(target, value),
+                  ),
+                _ => null,
+              },
+              providers: _currentExplorerSettings.user[
+                          'workbench.localHistory.enabled'] ==
+                      false
+                  ? _gitTimelineProviders
+                  : _timelineProviders,
+              secondaryChange: timelineResource == null ? null : (
+                id: GitTimelineProvider.sourceId,
+                revision: (
+                  _gitTimelineOptions(timelineResource),
+                  switch (_gitRepositories.ownerOf(timelineResource)) {
+                    final root? => _gitStatuses[root],
+                    null => null,
+                  },
+                ),
+              ),
+              changedProvider: (
+                id: LocalHistoryTimelineProvider.sourceId,
+                revision: _localHistoryRevision,
               ),
             ),
-            changedProvider: (
-              id: LocalHistoryTimelineProvider.sourceId,
-              revision: _localHistoryRevision,
-            ),
           ),
+          if (_workbenchOuterGutter > 0) const SizedBox(height: 6),
         ],
     );
   }
@@ -58125,7 +58224,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _layout.leafOf('activity')?.collapsed == false;
   }
 
-  ({int? shell, int? border})? _modernFrameColors(WorkbenchColors colors) {
+  ModernFrameColors? _modernFrameColors(WorkbenchColors colors) {
     if (_workbenchOuterGutter == 0 ||
         (colors.id != 'Dark Modern' && colors.id != 'Light Modern')) {
       return null;
@@ -58143,12 +58242,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Widget _padWorkbenchGrid(WorkbenchGrid grid) {
+  Widget _padWorkbenchGrid(ModernFrameColors? frame, WorkbenchGrid grid) {
     final gutter = _workbenchOuterGutter;
     final sideActivity = _sideActivityBarOwnsOuterGutter;
     final right = _layout.sideBarPosition == SideBarPosition.right;
     final colors = WorkbenchColors.of(context);
-    final shell = _modernFrameColors(colors)?.shell;
+    final shell = frame?.shell;
     return ColoredBox(
       key: const ValueKey('workbench-shell'),
       color: shell == null
@@ -58165,7 +58264,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
   }
 
-  Widget _padActivityBar(Widget bar) {
+  Widget _padActivityBar(ModernFrameColors? frame, Widget bar) {
     // The side rail already reserves space for its outer edge in the grid.
     final gutter = _sideActivityBarOwnsOuterGutter ? _workbenchOuterGutter : 0.0;
     final right = _layout.sideBarPosition == SideBarPosition.right;
@@ -58182,7 +58281,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               child: DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFF252526)),
+                  border: Border.all(
+                    color: Color(frame?.activityBar.border ??
+                        frame?.surfaceBorder ?? 0xff252526),
+                    width: frame == null ? 1 : 1 / MediaQuery.devicePixelRatioOf(context),
+                  ),
                   borderRadius: radius,
                 ),
                 child: bar,
@@ -58194,8 +58297,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   /// Open Editors 侧栏区段（上游 openEditorsView.ts）：按编辑器组分组的
   void _focusOpenEditorsView() {
     _selectSidebarView('explorer', toggleIfVisible: false);
-    if (_openEditorsCollapsed) {
-      setState(() => _openEditorsCollapsed = false);
+    if (!_openEditorsVisible || _openEditorsCollapsed) {
+      setState(() {
+        _openEditorsVisible = true;
+        _openEditorsCollapsed = false;
+      });
       _scheduleStateSave();
     }
     final binding = WidgetsBinding.instance;
@@ -58217,7 +58323,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
   /// 打开文档树，支持点击/键盘激活、每行脏安全关闭、右键复制路径、脏计数
   /// 徽章与折叠态持久化。
-  Widget _buildOpenEditorsSection() {
+  Widget _buildOpenEditorsSection(double maxListHeight) {
     final colors = WorkbenchColors.of(context);
     final selection = _openEditorsListFocus.hasFocus
         ? 'activeSelection'
@@ -58800,7 +58906,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           ),
           if (!_openEditorsCollapsed)
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
+              constraints: BoxConstraints(maxHeight: maxListHeight),
               child: Focus(
                 key: const ValueKey('open-editors-list-focus'),
                 focusNode: _openEditorsListFocus,
@@ -59710,7 +59816,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     Widget label(String text, {bool active = false}) {
       final style = TextStyle(
-        fontSize: 12,
+        fontSize: WorkbenchFontSizes.base,
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0,
         color: foreground ?? scmColor,
         decoration: active ? TextDecoration.underline : null,
       );
@@ -59803,7 +59911,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       ),
                     ],
                   ]),
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: WorkbenchFontSizes.base, letterSpacing: 0),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 )
@@ -60144,7 +60252,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         child: Column(
           children: [
             _buildTabStrip(g, connectedBackground),
-            _buildBreadcrumb(g),
+            _buildBreadcrumb(
+              g,
+              framed: connectedBackground != null && _groups.length == 1,
+            ),
             if (activeDoc != null && _isSearchEditor(activeDoc))
               _buildSearchEditorControls(activeDoc),
             Expanded(
@@ -60451,7 +60562,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _breadcrumbs.focusLast(group.region, select: true);
   }
 
-  Widget _buildBreadcrumb(EditorGroup g) {
+  Widget _buildBreadcrumb(EditorGroup g, {required bool framed}) {
     final colors = WorkbenchColors.of(context);
     final active = g.active;
     final filePath = active?.path;
@@ -60560,11 +60671,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
       );
     }
+    // Align the trail within whole device pixels without moving the editor
+    // viewport, the current line frame or the scrollbar below it.
+    const height = 22.0;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final inset = framed && defaultTargetPlatform == TargetPlatform.windows
+        ? height - (height * dpr).floorToDouble() / dpr
+        : 0.0;
     return Container(
       key: ValueKey('breadcrumb-${g.region}'),
-      height: 22,
+      height: height,
       color: colors['breadcrumb.background'],
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: EdgeInsets.fromLTRB(18, 0, 18, inset),
       alignment: Alignment.centerLeft,
       child: showEditorType
           ? Row(
@@ -62232,6 +62350,19 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       selected: isSelected,
       focusedGroup: g.region == _focusedRegion,
     );
+    var foreground = tabColors.foreground;
+    if (connected && isActive) {
+      final rules = _currentExplorerSettings.configuration
+          .forResource()
+          .getValue(colorCustomizationsSettingKey);
+      final argb = resolveConnectedTabForeground(
+        colors.id,
+        _syntaxThemeFor(colors.id)?.colors ?? const {},
+        rules is Map<String, Object?> ? rules : const {},
+        focused: g.region == _focusedRegion,
+      );
+      if (argb != null) foreground = Color(argb);
+    }
     final scm = _gitTabDecoration(d);
     final label = Tooltip(
       message: isSticky ? '$displayLabel（已固定）' : displayLabel,
@@ -62244,7 +62375,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: workbenchEditorTabLabelStyle(defaultTargetPlatform).copyWith(
-            color: scm?.color ?? tabColors.foreground,
+            color: scm?.color ?? foreground,
             fontStyle:
                 g.previewDocId == d.id ? FontStyle.italic : FontStyle.normal,
           ),
@@ -62254,7 +62385,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final overlayOnLabel = !reserveActionSpace &&
         _editorTabCloseActionVisibility.value &&
         actionLocation == EditorTabActionLocation.right;
-    final closeAction = ValueListenableBuilder<({String region, int docId})?>(
+    final action = ValueListenableBuilder<({String region, int docId})?>(
       valueListenable: _editorTabHoveredTarget,
       builder: (context, hoveredTarget, _) => EditorTabCloseAction(
         key: ValueKey('editor-tab-close-action-${g.region}-${d.id}'),
@@ -62273,6 +62404,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         },
       ),
     );
+    final closeAction = connected
+        ? IconTheme.merge(data: IconThemeData(color: foreground), child: action)
+        : action;
+    // The Windows connected strip includes the separator in its 32 px
+    // height. Center content in the first 31 px and keep the total space
+    // measured by _tabContentWidth when shifting the label and close glyph.
+    final connectedFit = connected &&
+        defaultTargetPlatform == TargetPlatform.windows &&
+        _fitTab &&
+        !compact &&
+        !shrink &&
+        actionLocation == EditorTabActionLocation.right;
     final tab = InkWell(
       onSecondaryTapUp: doc == null
           ? null
@@ -62297,10 +62440,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     ? const EdgeInsets.only(right: 10)
                     : _editorTabSizing.value == EditorTabSizing.fixed
                         ? const EdgeInsets.symmetric(horizontal: 8)
-                        : EdgeInsets.only(
-                            left: _editorTabLeadingPadding,
-                            right: _editorTabTrailingPadding,
-                          ),
+                        : connectedFit
+                            ? EdgeInsets.fromLTRB(
+                                6, 0, reserveActionSpace ? 1 : 3, 1,
+                              )
+                            : EdgeInsets.only(
+                                left: _editorTabLeadingPadding,
+                                right: _editorTabTrailingPadding,
+                              ),
         decoration: BoxDecoration(
           color: connected && !isActive && !isSelected &&
                   !colors.overrides.containsKey('tab.inactiveBackground')
@@ -62395,7 +62542,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       ],
                       if (reserveActionSpace &&
                           actionLocation == EditorTabActionLocation.right) ...[
-                        const SizedBox(width: 6),
+                        SizedBox(width: connectedFit ? 8 : 6),
                         closeAction,
                       ],
                     ],

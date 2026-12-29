@@ -2,7 +2,9 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
 import 'package:alula_app/workbench/activity_bar.dart';
 import 'package:alula_app/workbench/activity_bar_badges.dart';
+import 'package:alula_app/workbench/bundled_color_themes.dart';
 import 'package:alula_app/workbench/layout_model.dart';
+import 'package:alula_app/workbench/workbench_color_customizations.dart';
 import 'package:alula_app/workbench/workbench_colors.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kSecondaryMouseButton;
@@ -380,6 +382,8 @@ void main() {
         tester.getCenter(find.byMaterialTooltip(label)).dy;
     expect(center('资源管理器'), bar.top + 22);
     expect(center('搜索'), bar.top + 66);
+    expect(center('源代码管理'), bar.top + 110);
+    expect(center('大纲'), bar.top + 154);
     expect(center('Accounts'), bar.bottom - 66);
     expect(center('Manage'), bar.bottom - 22);
     expect(
@@ -424,10 +428,20 @@ void main() {
 
   testWidgets('selection and hover have inset fills and stable glyph centers',
       (tester) async {
+    final theme = await tester.runAsync(() async =>
+        (await ColorThemeCatalog.read()).loadTheme('Dark Modern'));
+    final rail = resolveModernFrameColors(
+      'Dark Modern',
+      theme!.colors,
+      const {},
+      focused: true,
+    ).activityBar;
+    expect(rail.border, 0xff252526);
     await tester.pumpWidget(_activityBarApp(
       activeView: 'explorer',
       sidebarCollapsed: false,
       colors: WorkbenchColors.forTheme('Dark Modern'),
+      modernColors: rail,
     ));
     Finder indicator(String id) =>
         find.byKey(ValueKey('activity-bar-indicator-$id-view-icon'));
@@ -436,7 +450,7 @@ void main() {
     Finder glyph(String id) =>
         find.descendant(of: indicator(id), matching: find.byType(Icon));
 
-    expect(decoration('explorer').color, const Color(0x22ffffff));
+    expect(decoration('explorer').color, const Color(0xff363636));
     expect(
         tester.widget<Icon>(glyph('explorer')).color, const Color(0xffcccccc));
     expect(decoration('search').color, isNull);
@@ -446,9 +460,9 @@ void main() {
     await mouse.addPointer();
     await mouse.moveTo(center);
     await tester.pump();
-    expect(decoration('search').color, const Color(0x11ffffff));
+    expect(decoration('search').color, const Color(0xff272727));
     expect(tester.getCenter(glyph('search')), center);
-    expect(decoration('explorer').color, const Color(0x22ffffff));
+    expect(decoration('explorer').color, const Color(0xff363636));
     await mouse.removePointer();
     await tester.pump();
     expect(decoration('search').color, isNull);
@@ -463,6 +477,49 @@ void main() {
     expect((decoration('search').border as Border).top.color,
         const Color(0xfff38518));
     expect(tester.getCenter(glyph('search')), center);
+  });
+
+  testWidgets('floating rail applies scoped colors and aligns global icons',
+      (tester) async {
+    tester.view.devicePixelRatio = 1.25;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final rail = resolveModernFrameColors(
+      'Light Modern',
+      const {'modernActivityBarItem.activeBackground': '#abcdef'},
+      const {
+        '[Light Modern]': {
+          'modernActivityBarItem.activeBackground': '#345678',
+          'modernActivityBarItem.activeForeground': '#654321',
+          'modernActivityBar.inactiveBackground': '#987654',
+        },
+      },
+      focused: false,
+    ).activityBar;
+    await tester.pumpWidget(_activityBarApp(
+      activeView: 'explorer',
+      sidebarCollapsed: false,
+      colors: WorkbenchColors.forTheme('Light Modern'),
+      modernColors: rail,
+    ));
+    final surface = tester.widget<Container>(
+        find.byKey(const ValueKey('workbench-activity-surface')));
+    expect((surface.decoration as BoxDecoration).color, const Color(0xff987654));
+    expect((surface.foregroundDecoration as BoxDecoration).border, isNull);
+    final selected =
+        find.byKey(const ValueKey('activity-bar-indicator-explorer-view-icon'));
+    final fill = tester.widget<DecoratedBox>(selected).decoration as BoxDecoration;
+    expect(fill.color, const Color(0xff345678));
+    final glyph = find.descendant(of: selected, matching: find.byType(Icon));
+    expect(tester.widget<Icon>(glyph).color, const Color(0xff654321));
+    final bottom = tester.getBottomLeft(find.byType(ActivityBar)).dy;
+    for (final label in ['Accounts', 'Manage']) {
+      final icon = find.descendant(
+        of: find.byMaterialTooltip(label),
+        matching: find.byType(Icon),
+      );
+      final inset = (bottom - tester.getBottomLeft(icon).dy) * 1.25;
+      expect(inset, closeTo(label == 'Manage' ? 13 : 68, 0.001));
+    }
   });
 
   testWidgets('right-click opens a checked size submenu only on Side',
@@ -570,7 +627,7 @@ void main() {
     expect(find.text('Hide Search'), findsNothing,
         reason: 'the item context menu closes after its action');
     expect(pinChanges, [
-      ['explorer', 'outline', 'git'],
+      ['explorer', 'git', 'outline'],
     ]);
 
     await tester.pumpWidget(_activityBarApp(
@@ -630,7 +687,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(searchChecklist, findsNothing,
         reason: 'the Activity Bar checklist closes after its action');
-    expect(pinChanges.single, ['explorer', 'outline', 'git']);
+    expect(pinChanges.single, ['explorer', 'git', 'outline']);
 
     await tester.pumpWidget(_activityBarApp(
       activeView: 'explorer',
@@ -653,7 +710,7 @@ void main() {
     );
     await tester.tap(searchChecklist);
     await tester.pumpAndSettle();
-    expect(pinChanges.last, activityBarViewOrder);
+    expect(pinChanges.last, defaultActivityBarOrder);
 
     await tester.pumpWidget(_activityBarApp(
       activeView: 'git',
@@ -768,7 +825,7 @@ void main() {
       onSelectView: selected.add,
     ));
 
-    final centers = ['资源管理器', '搜索', '大纲', '源代码管理']
+    final centers = ['资源管理器', '搜索', '源代码管理', '大纲']
         .map((label) => tester.getCenter(find.byMaterialTooltip(label)))
         .toList();
     expect(centers.map((point) => point.dy).toSet().length, 1);
@@ -828,7 +885,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(orders, [
-      ['search', 'outline', 'explorer', 'git'],
+      ['search', 'git', 'outline', 'explorer'],
     ]);
 
     final sameItem = tester.getRect(find.byMaterialTooltip('大纲'));
@@ -892,7 +949,7 @@ void main() {
     final focusNodes = _viewFocusNodes(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
-    expect(focusNodes[3].hasFocus, isTrue,
+    expect(focusNodes[2].hasFocus, isTrue,
         reason: 'Git is the first view in the custom order');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump();
@@ -911,8 +968,9 @@ Widget _activityBarApp({
   ActivityBarSize size = ActivityBarSize.defaultSize,
   WorkbenchLayoutDensity layoutDensity = WorkbenchLayoutDensity.standard,
   WorkbenchColors? colors,
-  List<String> order = activityBarViewOrder,
-  List<String> pinnedViews = activityBarViewOrder,
+  ModernActivityBarColors? modernColors,
+  List<String> order = defaultActivityBarOrder,
+  List<String> pinnedViews = defaultActivityBarOrder,
   Map<String, ActivityBarBadge> badges = const {},
   List<String> badgeDisabledViews = const [],
   bool accountsVisible = true,
@@ -937,6 +995,7 @@ Widget _activityBarApp({
           axis: axis,
           size: size,
           layoutDensity: layoutDensity,
+          modernColors: modernColors,
           order: order,
           pinnedViews: pinnedViews,
           badges: badges,
@@ -967,8 +1026,8 @@ List<FocusNode> _viewFocusNodes(WidgetTester tester) {
   return [
     '资源管理器',
     '搜索',
-    '大纲',
     '源代码管理',
+    '大纲',
   ].map((label) {
     final tooltip = find.byMaterialTooltip(label);
     final item = find.descendant(of: tooltip, matching: find.byType(InkWell));

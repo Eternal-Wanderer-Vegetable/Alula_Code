@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'helpers/local_history.dart';
-import 'helpers/material_tooltip.dart';
+import 'helpers/explorer_toolbar.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/native_drag_drop.dart';
@@ -102,7 +102,6 @@ Future<void> _exerciseCompactFolders(
     of: find.byKey(const ValueKey('quick-input')),
     matching: find.byType(TextField),
   );
-  final refresh = find.byMaterialTooltip('刷新资源管理器');
 
   Future<void> waitUntil(bool Function() ready, String reason) async {
     for (var attempt = 0; attempt < 75; attempt++) {
@@ -143,7 +142,7 @@ Future<void> _exerciseCompactFolders(
         }''';
       if (compact) {
         settings.writeAsStringSync(jsonc);
-        await tester.tap(refresh);
+        await tapExplorerToolbarAction(tester, '刷新资源管理器');
       } else {
         unawaited(commands.execute('workbench.action.openSettingsJson'));
         await tester.pumpAndSettle();
@@ -171,7 +170,7 @@ Future<void> _exerciseCompactFolders(
       await waitUntil(() => segments(row('one')).evaluate().isNotEmpty,
           'Recombine the compact row after removing $directory');
     } else if (step['refresh'] == true) {
-      await tester.tap(refresh);
+      await tapExplorerToolbarAction(tester, '刷新资源管理器');
     }
     await tester.pumpAndSettle();
 

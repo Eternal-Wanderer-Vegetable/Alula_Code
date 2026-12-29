@@ -49,6 +49,7 @@ void main() {
 
     journal.save({
       'v': 1,
+      'openEditorsVisible': true,
       'focused': 'editor',
       'workbench.editor.useModal': 'off',
       'workbench.startupEditor': 'none',

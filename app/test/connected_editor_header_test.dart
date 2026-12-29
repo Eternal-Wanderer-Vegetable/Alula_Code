@@ -20,16 +20,24 @@ void main() {
       'modernUI.shellBackground': '#1c2834',
       'modernUI.inactiveShellBackground': '#445566',
       'editor.border': '#123456',
-      '[Dark Modern]': {'editor.border': '#abcdef'},
+      'surface.border': '#654321',
+      '[Dark Modern]': {
+        'editor.border': '#abcdef',
+        'modernActivityBar.border': '#fedcba',
+      },
     };
-    expect(
-      resolveModernFrameColors('Dark Modern', const {}, rules, focused: true),
-      (shell: 0xff1c2834, border: 0xffabcdef),
-    );
-    expect(
-      resolveModernFrameColors('Light Modern', const {}, rules, focused: false),
-      (shell: 0xff445566, border: 0xff123456),
-    );
+    final dark =
+        resolveModernFrameColors('Dark Modern', const {}, rules, focused: true);
+    expect(dark.shell, 0xff1c2834);
+    expect(dark.border, 0xffabcdef);
+    expect(dark.surfaceBorder, 0xff654321);
+    expect(dark.activityBar.border, 0xfffedcba);
+    final light =
+        resolveModernFrameColors('Light Modern', const {}, rules, focused: false);
+    expect(light.shell, 0xff445566);
+    expect(light.border, 0xff123456);
+    expect(light.surfaceBorder, 0xff654321);
+    expect(light.activityBar.border, light.surfaceBorder);
   });
 
   test('the connected strip honors the scoped theme override', () {
@@ -108,15 +116,30 @@ void main() {
     );
     final bounds = tester.getRect(tab);
     expect(bounds.height, 32);
-    expect(
-        tester
-            .getCenter(find.descendant(
-              of: tab,
-              matching: find.text('sample.txt'),
-            ))
-            .dy,
-        closeTo(bounds.center.dy, 0.1));
-    expect(bounds.bottom, tester.getTopLeft(key('breadcrumb-editor')).dy);
+    final windows =
+        Theme.of(tester.element(tab)).platform == TargetPlatform.windows;
+    final label = find.descendant(of: tab, matching: find.text('sample.txt'));
+    expect(tester.widget<Text>(label).style!.color, const Color(0xffcccccc));
+    expect(tester.getCenter(label).dy,
+        closeTo(bounds.top + (windows ? 15.5 : 16), 0.1));
+    if (windows) {
+      expect(tester.getTopLeft(label).dx - bounds.left, closeTo(28, 0.01));
+      final title = find.descendant(
+        of: key('command-center-control'),
+        matching: find.byType(Text),
+      );
+      expect(tester.widget<Text>(title).style!.letterSpacing, 0);
+    }
+    final breadcrumb = key('breadcrumb-editor');
+    expect(bounds.bottom, tester.getTopLeft(breadcrumb).dy);
+    expect(tester.getSize(breadcrumb).height, 22);
+    final padding = tester.widget<Container>(breadcrumb).padding! as EdgeInsets;
+    expect(padding.bottom, closeTo(windows ? 0.4 : 0, .01));
+    final segment = find.descendant(
+      of: breadcrumb,
+      matching: find.text('sample.txt'),
+    );
+    expect(tester.widget<Text>(segment).style!.letterSpacing, 0);
     final decoration =
         tester.widget<Container>(tab).decoration! as BoxDecoration;
     expect(decoration.border, isNull);
@@ -155,5 +178,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(key('quick-input'), findsOneWidget);
     expect(sample.readAsStringSync(), 'alpha\r\n😀beta\r\n\tlast');
+  }, variant: const TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.windows,
+  }));
+
+  test('active connected tab colors preserve modern and legacy overrides', () {
+    int? foreground(Map<String, Object?> rules, {bool focused = true}) =>
+        resolveConnectedTabForeground(
+          'Dark Modern',
+          const {'foreground': '#cccccc', 'tab.activeForeground': '#ffffff'},
+          rules,
+          focused: focused,
+        );
+    const legacy = {'tab.activeForeground': '#123456'};
+    expect(foreground(const {}, focused: false), 0xffcccccc);
+    expect(foreground(legacy), 0xff123456);
+    expect(foreground(legacy, focused: false), 0x80123456);
+    const modern = {...legacy, 'modernTab.activeForeground': '#654321'};
+    expect(foreground(modern), 0xff654321);
+    expect(foreground(const {
+      ...modern,
+      '[Dark Modern]': {'modernEditorTab.activeForeground': '#9abcde'},
+    }, focused: false), 0xff9abcde);
   });
 }

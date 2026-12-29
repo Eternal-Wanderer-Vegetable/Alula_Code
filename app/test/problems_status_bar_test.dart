@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:alula_app/workbench/product_icons.dart';
 import 'package:alula_app/workbench/status_bar.dart';
+import 'package:alula_app/workbench/workbench_colors.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,11 +13,18 @@ import 'helpers/material_tooltip.dart';
 void main() {
   final status = find.byKey(const ValueKey('status-problems'));
 
-  Widget bar(ProblemsStatusCounts counts, VoidCallback toggle,
-      {String detail = '就绪'}) {
+  Widget bar(
+    ProblemsStatusCounts counts,
+    VoidCallback toggle, {
+    String detail = '就绪',
+    WorkbenchColors? colors,
+    bool hasWorkspace = false,
+  }) {
     return MaterialApp(
+      theme: colors == null ? null : ThemeData(extensions: [colors]),
       home: Scaffold(
         bottomNavigationBar: AlulaStatusBar(
+          hasWorkspace: hasWorkspace,
           state: WbSyncState.synced,
           detail: detail,
           lspStatus: 'LSP 在线',
@@ -75,6 +83,37 @@ void main() {
     expect(toggles, 1);
   });
 
+  testWidgets('floating panels keep custom and high contrast borders only',
+      (tester) async {
+    Future<Color?> top(WorkbenchColors colors, {bool workspace = false}) async {
+      await tester.pumpWidget(bar(
+        const ProblemsStatusCounts(),
+        () {},
+        colors: colors,
+        hasWorkspace: workspace,
+      ));
+      await tester.pumpAndSettle();
+      final surface = tester.widget<Container>(
+        find.byKey(const ValueKey('workbench-status-surface')),
+      );
+      final decoration = surface.foregroundDecoration as BoxDecoration?;
+      return (decoration?.border as Border?)?.top.color;
+    }
+
+    final modern = WorkbenchColors.forTheme('Dark Modern');
+    expect(modern['statusBar.border'], isNotNull);
+    expect(await top(modern), isNull);
+    expect(await top(modern, workspace: true), isNull);
+    final custom = WorkbenchColors.forTheme('Dark Modern', customizations: {
+      'statusBar.border': '#346789',
+      'statusBar.noFolderBorder': '#123456',
+    });
+    expect(await top(custom), const Color(0xFF123456));
+    expect(await top(custom, workspace: true), const Color(0xFF346789));
+    final contrast = WorkbenchColors.forTheme('Default High Contrast');
+    expect(await top(contrast), contrast['contrastBorder']);
+  });
+
   testWidgets('diagnostics stay left while editor actions remain together',
       (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -111,7 +150,7 @@ void main() {
           languageLabel: 'Plain Text',
           onLanguageTap: () {},
           resourcePressure: 'normal',
-          notificationButton: const SizedBox(width: 14),
+          notificationButton: const SizedBox(width: 16),
         ),
       ),
     ));
@@ -120,6 +159,10 @@ void main() {
     expect(find.byMaterialTooltip('核心已连接\nLSP 未启动 · 标签 3 · ABI v46 · 同步 12 次'),
         findsOneWidget);
     expect(find.byMaterialTooltip('资源正常'), findsOneWidget);
+    for (final id in ['remote', 'error', 'warning', 'chip']) {
+      final icon = tester.widget<Icon>(find.byIcon(ProductIcons.resolve(id)));
+      expect(icon.size, 16, reason: id);
+    }
     for (final width in [1200.0, 680.0]) {
       tester.view.physicalSize = Size(width, 480);
       await tester.pumpAndSettle();
@@ -177,6 +220,9 @@ void main() {
     expect(find.text('保存失败'), findsOneWidget);
     expect(find.text('语言服务已退出'), findsOneWidget);
     expect(find.text('资源紧张'), findsOneWidget);
+    expect(find.byMaterialTooltip('资源紧张'), findsOneWidget);
+    final chip = tester.widget<Icon>(find.byIcon(ProductIcons.resolve('chip')));
+    expect(chip.color, Colors.redAccent);
   });
 
   testWidgets('ellipsizes a long status detail without losing its semantics',

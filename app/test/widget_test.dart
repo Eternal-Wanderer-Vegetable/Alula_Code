@@ -4090,7 +4090,7 @@ void main() {
     }
     expect(
       tester.getRect(find.text('Cargo.toml')).bottom,
-      lessThan(tester.getRect(find.byKey(const ValueKey('open-editors-header'))).top),
+      lessThan(tester.getRect(find.byKey(const ValueKey('explorer-outline-header'))).top),
     );
     expect(find.text('Cargo.toml'), findsOneWidget,
         reason: '树根应列出 Cargo.toml');
