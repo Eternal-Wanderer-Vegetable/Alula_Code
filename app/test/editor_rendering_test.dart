@@ -281,13 +281,24 @@ void main() {
           as EditorRangeDecorationPainter;
       expect(painter.style.fontFamilyFallback, fontFallback);
       expect(painter.windowStartUtf16, 7);
-      final resolved = resolveEditorRangeDecorations(
-        decorations: painter.decorations,
-        windowVersion: painter.windowVersion,
-        windowStartUtf16: painter.windowStartUtf16,
-        windowLengthUtf16: painter.text.length,
-      );
-      expect(resolved.map((item) => item.range), [
+      final foreground = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((widget) => widget.painter)
+          .whereType<EditorRangeDecorationPainter>()
+          .singleWhere((layer) => !layer.paintBackgrounds);
+      Iterable<TextSelection> resolved(EditorRangeDecorationPainter layer) =>
+          resolveEditorRangeDecorations(
+            decorations: layer.decorations,
+            windowVersion: layer.windowVersion,
+            windowStartUtf16: layer.windowStartUtf16,
+            windowLengthUtf16: layer.text.length,
+          ).map((item) => item.range);
+      expect(painter.decorations, [background]);
+      expect(resolved(painter), [
+        const TextSelection(baseOffset: 0, extentOffset: 3),
+      ]);
+      expect(foreground.decorations, [background, underline]);
+      expect(resolved(foreground), [
         const TextSelection(baseOffset: 0, extentOffset: 3),
         const TextSelection(baseOffset: 2, extentOffset: 6),
       ]);

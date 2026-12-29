@@ -55,6 +55,7 @@ import '../editor/bundled_language_editing.dart';
 import '../editor/configured_language_associations.dart';
 import '../editor/local_language_detection.dart';
 import '../editor/editor_minimap.dart';
+import '../editor/editor_overview.dart';
 import '../editor/snapshot_compare_preview.dart';
 import '../editor/diff_view_model.dart';
 import '../editor/diff_revert_plan.dart';
@@ -320,7 +321,8 @@ import 'zen_mode_settings.dart';
 import 'semantic_token_theme.dart';
 import 'workbench_colors.dart';
 import 'workbench_color_customizations.dart'
-    show resolveConnectedTabsBackground, resolveWordHighlightColors;
+    show resolveConnectedTabsBackground, resolveCurrentLineColors,
+        resolveModernFrameColors, resolveWordHighlightColors;
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
@@ -985,7 +987,7 @@ class _EditorViewportPadding extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.only(left: 8),
         child: child,
       );
 }
@@ -58123,17 +58125,43 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _layout.leafOf('activity')?.collapsed == false;
   }
 
+  ({int? shell, int? border})? _modernFrameColors(WorkbenchColors colors) {
+    if (_workbenchOuterGutter == 0 ||
+        (colors.id != 'Dark Modern' && colors.id != 'Light Modern')) {
+      return null;
+    }
+    final options = _currentExplorerSettings.configuration.forResource();
+    if (options.getValue('workbench.experimental.modernUI') == false) {
+      return null;
+    }
+    final rules = options.getValue(colorCustomizationsSettingKey);
+    return resolveModernFrameColors(
+      colors.id,
+      _syntaxThemeFor(colors.id)?.colors ?? const {},
+      rules is Map<String, Object?> ? rules : const {},
+      focused: _mainWindowFocused != false,
+    );
+  }
+
   Widget _padWorkbenchGrid(WorkbenchGrid grid) {
     final gutter = _workbenchOuterGutter;
     final sideActivity = _sideActivityBarOwnsOuterGutter;
     final right = _layout.sideBarPosition == SideBarPosition.right;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: sideActivity && !right ? 0 : gutter,
-        right: sideActivity && right ? 0 : gutter,
-        bottom: gutter,
+    final colors = WorkbenchColors.of(context);
+    final shell = _modernFrameColors(colors)?.shell;
+    return ColoredBox(
+      key: const ValueKey('workbench-shell'),
+      color: shell == null
+          ? Colors.transparent
+          : Color.alphaBlend(Color(shell), colors.background),
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: sideActivity && !right ? 0 : gutter,
+          right: sideActivity && right ? 0 : gutter,
+          bottom: gutter,
+        ),
+        child: grid,
       ),
-      child: grid,
     );
   }
 
@@ -60312,16 +60340,22 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     );
     if (connectedBackground != null && _groups.length == 1) {
       const radius = BorderRadius.all(Radius.circular(8));
+      final frame = _modernFrameColors(colors)?.border;
+      final stroke = 1 / MediaQuery.devicePixelRatioOf(context);
       return _auxiliaryTabDropTarget(g, DecoratedBox(
+        key: const ValueKey('connected-editor-frame'),
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: radius,
           border: Border.all(
-            color: colors['editorGroupHeader.tabsBorder'] ?? connectedBackground,
-            width: 1 / MediaQuery.devicePixelRatioOf(context),
+            color: frame == null ? connectedBackground : Color(frame),
+            width: stroke,
           ),
         ),
-        child: ClipRRect(borderRadius: radius, child: body),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Padding(padding: EdgeInsets.all(stroke), child: body),
+        ),
       ));
     }
     return _auxiliaryTabDropTarget(g, body);
@@ -64272,10 +64306,42 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? _semanticTokensByDoc[active.id] ?? const <Map<String, Object?>>[]
         : const <Map<String, Object?>>[];
     final semanticVersion = _semanticTokensVersionByDoc[active.id] ?? -1;
+    final loadedTheme = _syntaxThemeFor(colors.id);
     final syntaxTheme = localSyntaxTokens.isNotEmpty || semanticTokens.isNotEmpty
-        ? _syntaxThemeFor(colors.id)
+        ? loadedTheme
         : null;
     final settings = _currentExplorerSettings;
+    final rules = settings.configuration.forResource().getValue(colorCustomizationsSettingKey);
+    final lineColors = resolveCurrentLineColors(
+      colors.id,
+      loadedTheme?.colors ?? const {},
+      rules is Map<String, Object?> ? rules : const {},
+    );
+    Color? colorOf(int? argb) => argb == null ? null : Color(argb);
+    final lineMode = _languageEditingSetting(active, 'editor.renderLineHighlight');
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final borderWidth = lineColors.highContrast ? 1 : 2;
+    final EditorCurrentLineStyle currentLineStyle = (
+      mode: switch (lineMode) {
+        'none' => 'none',
+        'gutter' => 'gutter',
+        'all' => active.crossWindowSelection == null ? 'all' : 'gutter',
+        _ => active.crossWindowSelection == null ? 'line' : 'none',
+      },
+      onlyWhenFocused: _languageEditingSetting(
+          active, 'editor.renderLineHighlightOnlyWhenFocus') == true,
+      number: colorOf(lineColors.number),
+      background: colorOf(lineColors.background),
+      inactiveBackground: colorOf(lineColors.inactiveBackground),
+      border: colorOf(lineColors.border),
+      borderWidth: math.max(1, (borderWidth * pixelRatio).floor()) / pixelRatio,
+    );
+    final cursorWidth = _languageEditingSetting(active, 'editor.cursorStyle') == 'line-thin'
+        ? 1.0
+        : switch (_languageEditingSetting(active, 'editor.cursorWidth')) {
+            final int width when width > 0 => width.toDouble(),
+            _ => 2.0,
+          };
     final textMateTheme = syntaxTheme == null
         ? null
         : settings.colorThemes.textMateTokensFor(syntaxTheme);
@@ -64402,6 +64468,43 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _buildQuickDiffPeek(active) ??
         _ghostFor(active) ??
         _buildCodeActionLightBulb(active, diagnosticDecorations);
+    final platform = Theme.of(context).platform;
+    final editorStyle = workbenchEditorTextStyle(platform, colors);
+    final gutter = workbenchEditorGutterWidth(platform);
+    final scaler = MediaQuery.textScalerOf(context);
+    final lineHeight = scaler.scale(editorStyle.fontSize!) * editorStyle.height!;
+    final character = TextPainter(
+      text: TextSpan(text: '0', style: editorStyle),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+    final characterWidth = character.width;
+    character.dispose();
+    Object? option(String key) => _languageEditingSetting(active, key);
+    final scale = switch (option('editor.minimap.scale')) {
+      final num value => value.toInt().clamp(1, 3),
+      _ => 1,
+    };
+    final columnWidth = (pixelRatio >= 2 ? 2 : 1) * scale / pixelRatio;
+    final maxColumns = switch (option('editor.minimap.maxColumn')) {
+      final num value => value.toInt().clamp(1, 10000),
+      _ => 120,
+    };
+    final vertical = option('editor.scrollbar.vertical');
+    final scrollbarWidth = switch (option('editor.scrollbar.verticalScrollbarSize')) {
+      final num value => value.clamp(0, 1000).toDouble(),
+      _ => 14.0,
+    };
+    final showMinimap = option('editor.minimap.enabled') != false;
+    final scrollBeyond = option('editor.scrollBeyondLastLine') != false;
+    EditorOverviewLayout overview(double width) => EditorOverviewLayout.compute(
+      remainingWidth: width - gutter,
+      characterWidth: characterWidth,
+      columnWidth: columnWidth,
+      scrollbarWidth: vertical == 'hidden' ? 0 : scrollbarWidth,
+      maxColumns: maxColumns,
+      minimapEnabled: showMinimap,
+    );
     return _EditorViewportPadding(
       child: Column(
         children: [
@@ -64440,7 +64543,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                     onPointerUp: _onEditorPointerUp,
                     onPointerCancel: _onEditorPointerCancel,
                     child: LayoutBuilder(
-                      builder: (context, constraints) => Row(
+                      builder: (context, constraints) {
+                        final layout = overview(constraints.maxWidth);
+                        final window = active.inputWindow;
+                        final row = Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(
@@ -64810,14 +64916,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                     _syncCommandContext();
                                   }
                                 },
-                                style: workbenchEditorTextStyle(
-                                  Theme.of(context).platform,
-                                  colors,
-                                ),
+                                style: editorStyle,
                                 colors: workbenchEditorInputColors(colors),
-                                minimumGutterWidth: workbenchEditorGutterWidth(
-                                  Theme.of(context).platform,
-                                ),
+                                currentLineStyle: currentLineStyle,
+                                cursorWidth: cursorWidth,
+                                minimumGutterWidth: gutter,
+                                showOverviewRuler: false,
+                                scrollBeyondLastLine: scrollBeyond,
                                 fitTextViewport: true,
                                 decoration: workbenchEditorDecoration,
                               )),
@@ -64825,14 +64930,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                               ),
                             ),
                           ),
-                          if (constraints.maxWidth >= 720) ...[
-                            const SizedBox(width: 6),
+                          if (layout.minimapWidth > 0)
                             EditorMinimap(
+                              width: layout.minimapWidth,
+                              columnWidth: columnWidth,
+                              lineHeight: lineHeight,
+                              renderCharacters: option('editor.minimap.renderCharacters') != false,
+                              alwaysShowSlider: option('editor.minimap.showSlider') == 'always',
                               backgroundColor: colors['minimap.background'] ?? colors['editor.background']!,
                               foregroundColor: (colors['editor.foreground'] ?? colors.foreground)
                                   .withValues(alpha: colors['minimap.foregroundOpacity']?.a),
                               viewportColor: colors['minimapSlider.background'] ?? Colors.transparent,
                               inputWindow: active.inputWindow,
+                              isViewOpen: () =>
+                                  !active._viewDisposed && active.sharesDocument,
                               scrollController: active.editorScrollController,
                               syntaxDocumentId: active.id,
                               syntaxTokens: syntaxTokens,
@@ -64873,9 +64984,44 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                                 );
                               },
                             ),
-                          ],
+                          if (layout.scrollbarWidth > 0)
+                            SizedBox(
+                              key: const ValueKey('editor-overview-track'),
+                              width: layout.scrollbarWidth,
+                              child: CustomPaint(
+                                painter: EditorTrackPainter(
+                                  fullText: window.startUtf16 == 0 &&
+                                          window.endUtf16 == window.totalUtf16Length
+                                      ? window.text
+                                      : null,
+                                  totalUtf16Length: window.totalUtf16Length,
+                                  documentVersion: window.version,
+                                  lineHeight: lineHeight,
+                                  scrollBeyondLastLine: scrollBeyond,
+                                  decorations: rangeDecorations,
+                                  caret: active.selection.extentOffset,
+                                  cursorColor: option('editor.hideCursorInOverviewRuler') == true
+                                      ? null
+                                      : colors['editorCursor.foreground'],
+                                  borderColor: option('editor.overviewRulerBorder') == false
+                                      ? null
+                                      : colorOf(lineColors.overviewBorder),
+                                  pixelRatio: pixelRatio,
+                                ),
+                              ),
+                            ),
                         ],
-                      ),
+                        );
+                        if (layout.scrollbarWidth == 0) return row;
+                        return EditorScrollbar(
+                          controller: active.editorScrollController,
+                          viewport: constraints.biggest,
+                          thumbColor: colorOf(lineColors.scrollbarSlider),
+                          width: layout.scrollbarWidth,
+                          alwaysVisible: vertical == 'visible',
+                          child: row,
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -64883,9 +65029,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final minimapInset = constraints.maxWidth >= 720
-                            ? editorMinimapWidth + 6
-                            : 0.0;
+                        final minimapInset = overview(constraints.maxWidth).width;
                         final maxAvailableWidth =
                             (constraints.maxWidth - 24 - minimapInset)
                             .clamp(0.0, double.infinity)

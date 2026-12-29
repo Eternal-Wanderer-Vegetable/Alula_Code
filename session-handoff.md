@@ -4,16 +4,16 @@ Last Updated: 2026-12-29
 
 ## Current Objective
 
-P05 / feat-027。[PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的第二轮在 049c589c 上处理标签、编辑器操作、面包屑、文件树、行号和状态栏。保留父项 in-progress。见[Windows 原生复测](docs/diagnostics/2026-12-28-p05/craft-editor.md)及[首轮记录](docs/diagnostics/2026-12-28-p05/craft-workbench.md)。
+P05 / feat-027。[PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 在 7261be95 上继续。先复现并修正 Windows 跳转框与菜单停顿，再对齐 Modern 边框、当前行、纯文本同词标记、窄窗缩略图和滚动条。见[复现与验证](docs/diagnostics/2026-12-28-p05/windows-popup.md)及[固定版对照](docs/diagnostics/2026-12-28-p05/craft-popup.json)。本地完整验证通过，Flutter 4,122 项通过、14 项跳过。
 
 ## Blockers
 
-Windows 原生截图已取得。两版的跳转框和菜单都观察到长时间停顿。一次成功验证点击、Esc 还原及菜单内容，另一次在本地测试结束后点击行列未见跳转框，菜单连续应答等待 51 秒。原因未确认。窄窗右侧、同语言项目、Linux 与 macOS 原生视觉和 N.2 全量验收仍待复测。P06 前置仍未闭合，P07、G-P08 与 #564 保留原范围。
+默认 MSAA 在压力复测中无超时。实验性的 UIA TextPattern 需要在启动前设置 `ALULA_WINDOWS_IACCESSIBLEEX=1`，开启后持有大量文本范围仍会长时间停顿。未验收真实 Narrator 或 NVDA。项目和窄窗对照图为英文，Alula 为中文。其他平台、独立辅助窗口和 N.2 尚未完成。P06 前置仍未闭合，P07、G-P08 与 #564 保留原范围。
 
 ## Files and Next Session
 
-- 先确认 PR #817 最新提交及检查状态。原生停顿按 #377 方向在空闲桌面复测，保留分组测试和实际文件哈希。视觉复核优先窄窗缩略图与滚动条、当前行和纯文本光标词高亮。
-- 入口在 app/lib/workbench 下的 workbench_page.dart、breadcrumb_navigation.dart、editor_tab_close_action.dart、workbench_color_customizations.dart、status_bar.dart，以及 app/lib/editor/editor_rendering.dart。回归从 app/test/connected_editor_header_test.dart 开始。先构建核心、准备固定语言服务，使用 Flutter 3.50.3。Windows 临时目录避免含大写路径段。
+- 先确认 PR #817 最新提交及检查状态。用 tools/vscode-parity/windows-popup-ranges.cpp 和真实读屏软件复核 app/windows/runner/main.cpp。保留 MSAA，并在引擎修复后复测实验模式。
+- 界面继续对照同语言项目、侧栏命令与分区、底栏和字体。工作台接线在 workbench_page.dart 和 workbench_word_highlights.dart，绘制与滚动在 app/lib/editor 下的 editor_rendering.dart、rust_text_input_field.dart、editor_minimap.dart、editor_overview.dart 和 editor_scroll_controller.dart。回归从 editor_current_line_test.dart、editor_minimap_test.dart 和 workbench_find_resize_test.dart 开始。
 - 原始 P07 工作区保持不变。P09 截至 #709 已合入，#710 另行审查。保留真实发布未验证项，未获授权不得在外部服务测试发布或更改账户授权。
 
 ### 上一轮 P09 / feat-031

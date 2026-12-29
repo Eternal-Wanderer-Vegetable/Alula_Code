@@ -2,17 +2,18 @@ part of 'workbench_page.dart';
 
 typedef _HighlightQuery = ({
   OpenDoc view,
-  _WorkspaceLanguageSession session,
+  _WorkspaceLanguageSession? session,
+  (int, int)? textWindow,
   int workspace,
   String language,
-  String uri,
+  String? uri,
   int version,
   TextSelection selection,
   int delay,
 });
 
-/// The three bundled providers return ranges for one document, including
-/// when the editor also allows providers with multi-document support.
+/// Plain text uses the committed input window. Language providers return
+/// ranges for one document, including when multi-file highlighting is enabled.
 class _WorkbenchWordHighlights {
   _WorkbenchWordHighlights(this._workbench, this._repaint);
 
@@ -30,17 +31,26 @@ class _WorkbenchWordHighlights {
     if (doc == null || doc._shared.closed) return null;
     final root = doc._shared.lspRoot;
     final uri = doc.uri;
-    if (root == null ||
-        uri == null ||
-        !(root.html || root.stylesheet || root.markdown)) {
-      return null;
+    final language = _workbench._documentLanguage(doc);
+    final textual = language == 'plaintext';
+    _WorkspaceLanguageSession? session;
+    if (textual) {
+      if (_workbench._commands.context['activeEditorTextFocus'] != true ||
+          doc.inputWindow.text.isEmpty) {
+        return null;
+      }
+    } else {
+      if (root == null ||
+          uri == null ||
+          !(root.html || root.stylesheet || root.markdown)) {
+        return null;
+      }
+      session = _workbench._languageSessions[root];
+      if (session == null || !session.ready) return null;
     }
-    final session = _workbench._languageSessions[root];
     final window = doc.inputWindow;
     final selection = doc.selection;
-    if (session == null ||
-        !session.ready ||
-        !selection.isValid ||
+    if (!selection.isValid ||
         doc.additionalSelections.isNotEmpty ||
         doc.crossWindowSelection != null ||
         window.hasComposition ||
@@ -59,7 +69,8 @@ class _WorkbenchWordHighlights {
     }
     Object? setting(String key) => _workbench._languageEditingSetting(doc, key);
     if (setting('editor.occurrencesHighlight') == 'off' ||
-        (root.markdown &&
+        (!textual &&
+            root?.markdown == true &&
             setting('markdown.occurrencesHighlight.enabled') != true)) {
       return null;
     }
@@ -67,13 +78,45 @@ class _WorkbenchWordHighlights {
     return (
       view: doc,
       session: session,
+      textWindow: textual ? (window.startUtf16, window.endUtf16) : null,
       workspace: _workbench._quickOpenWorkspaceGeneration,
-      language: _workbench._documentLanguage(doc),
+      language: language,
       uri: uri,
       version: window.version,
       selection: selection,
       delay: delay is int ? delay.clamp(0, 2000) : 0,
     );
+  }
+
+  static List<DocumentHighlight> _textualHighlights(
+    RustTextInputWindow window,
+    TextSelection selection,
+  ) {
+    final text = window.text;
+    final start = window.startUtf16;
+    // At a clipped edge we cannot tell whether the word continues outside
+    // the input window. Never highlight a fragment or fetch the full document.
+    bool complete(TextMatch match) =>
+        (match.start > 0 || start == 0) &&
+        (match.end < text.length || window.endUtf16 == window.totalUtf16Length);
+    final word = defaultFindWordMatchAtPosition(text, selection.start - start);
+    if (word == null ||
+        word.length > maxFindWordContextUtf16 ||
+        selection.end > start + word.end ||
+        !complete(word)) {
+      return const [];
+    }
+    final matches = findMatches(
+      text,
+      text.substring(word.start, word.end),
+      caseSensitive: true,
+      wholeWord: true,
+    );
+    // Match the pinned TextModel.findMatches default limit.
+    return [
+      for (final match in matches.where(complete).take(999))
+        (start: start + match.start, end: start + match.end, kind: 1),
+    ];
   }
 
   void close() {
@@ -104,12 +147,19 @@ class _WorkbenchWordHighlights {
         doc.inputWindow.pendingText == null &&
         _workbench._documentLanguage(doc) == request.language &&
         _workbench._quickOpenWorkspaceGeneration == request.workspace &&
-        identical(
-            _workbench._languageSessions[doc._shared.lspRoot], request.session);
+        (request.textWindow != null ||
+            identical(_workbench._languageSessions[doc._shared.lspRoot],
+                request.session));
 
     _timer = Timer(Duration(milliseconds: request.delay), () async {
       _timer = null;
       if (!current()) return;
+      if (request.textWindow != null) {
+        if (_query(doc) != request) return;
+        _items = _textualHighlights(doc.inputWindow, request.selection);
+        if (_items.isNotEmpty) _repaint();
+        return;
+      }
       try {
         final result = await doc.doc.core.lsp.documentHighlights(
           doc.id,
@@ -175,6 +225,7 @@ class _WorkbenchWordHighlights {
             endUtf16: item.end,
             backgroundColor: color(item.kind, 'Background'),
             borderColor: color(item.kind, 'Border'),
+            overviewRulerColor: color(item.kind, 'Foreground'),
           ),
     ];
   }

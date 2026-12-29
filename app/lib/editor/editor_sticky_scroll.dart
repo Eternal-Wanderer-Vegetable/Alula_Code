@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../bridge/alula_core.dart';
 import 'editor_folding.dart';
 import 'editor_minimap.dart' show projectEditorMinimapViewport;
+import 'editor_scroll_controller.dart';
 import 'editor_rendering.dart'
     show
         editorLogicalLines,
@@ -254,6 +255,8 @@ class _EditorStickyScrollState extends State<EditorStickyScroll> {
       inputWindowLineCount: _windowLineCount,
       scrollOffset: position.pixels,
       maxScrollExtent: position.maxScrollExtent,
+      scrollBeyondLastLine:
+          position is EditorScrollPosition && position.scrollBeyondLastLine,
       viewportHeight: position.viewportDimension,
       foldedLineRanges: widget.foldedLineRanges,
       lineHeight: widget.lineHeight,

@@ -15,6 +15,23 @@ import 'helpers/native_drag_drop.dart';
 void main() {
   setUpAll(mockNativeDragDrop);
 
+  test('floating surfaces follow window focus and scoped frame colors', () {
+    const rules = {
+      'modernUI.shellBackground': '#1c2834',
+      'modernUI.inactiveShellBackground': '#445566',
+      'editor.border': '#123456',
+      '[Dark Modern]': {'editor.border': '#abcdef'},
+    };
+    expect(
+      resolveModernFrameColors('Dark Modern', const {}, rules, focused: true),
+      (shell: 0xff1c2834, border: 0xffabcdef),
+    );
+    expect(
+      resolveModernFrameColors('Light Modern', const {}, rules, focused: false),
+      (shell: 0xff445566, border: 0xff123456),
+    );
+  });
+
   test('the connected strip honors the scoped theme override', () {
     const key = 'editorGroupHeader.connectedTabsBackground';
     const rules = {
@@ -68,6 +85,18 @@ void main() {
           ));
     }
     expect(tester.widget<Container>(strip).color, const Color(0xff2b2b2b));
+    expect(tester.widget<ColoredBox>(key('workbench-shell')).color,
+        const Color(0xff181818));
+    final outer = tester.getRect(key('connected-editor-frame'));
+    final inner = tester.getRect(key('editor-group-surface-editor'));
+    for (final inset in [
+      inner.left - outer.left,
+      inner.top - outer.top,
+      outer.right - inner.right,
+      outer.bottom - inner.bottom,
+    ]) {
+      expect(inset * tester.view.devicePixelRatio, closeTo(1, 0.001));
+    }
     final tab = find.ancestor(
       of: find.descendant(of: strip, matching: find.text('sample.txt')),
       matching: find.byWidgetPredicate((w) {

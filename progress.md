@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-29 更新）
 
+### P05 / feat-027 · Windows 弹窗响应和编辑区对照
+
+- 在 [PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的 7261be95 上复现停顿。跳转和菜单各 16 个主线程样本都在 Flutter 的 UIA 文本范围端点调整路径。Windows 默认使用 IAccessible，保留 MSAA。显式开启 `ALULA_WINDOWS_IACCESSIBLEEX=1` 可恢复实验性 TextPattern，同时会再次引入长时间停顿风险。
+- [原生复测和兼容性](docs/diagnostics/2026-12-28-p05/windows-popup.md)记录 300 次文本模式请求、鼠标与 Ctrl+G、Esc 和焦点恢复。最终默认配置点击行列和菜单分别在 126 ms、122 ms 观察到画面变化，消息探测均无超时。新增 [Windows 原生回归客户端](tools/vscode-parity/windows-popup-ranges.cpp)。
+- 修正 Modern 背景和边框、当前行和光标、纯文本整词标记、窄窗缩略图和概览标尺。短文档按实际视口滚动，分段载入文档保留原边界行为。关闭视图后停止采样。对照 4bda7217 的[原始计数](docs/diagnostics/2026-12-28-p05/craft-popup.json)显示三场景差异像素减少 31.18%、32.92%、24.81%。空窗感知相似度略降。基线和文字层键修正前的候选版各测三次空窗，稳态 Private Bytes 中位数 218.8 → 221.0 MiB。
+- 修复代码片段切换选区时输入连接被释放的问题。保留片段镜像、保存和撤销断言，窄分组测试检查点击位置命中可见文字。通过 Windows Release 构建、Flutter 静态分析、Rust 格式检查和 79 项编辑器专项回归。完整 `bash init.sh` 通过，Rust 测试、Clippy 和核心构建均通过，Flutter 4,122 项通过、14 项跳过。仓库状态校验 100/100。
+- 下一步用真实读屏软件核对默认模式，待引擎修正后用同一客户端重新评估实验路径。补齐同语言项目、侧栏分区与命令、状态栏、其他平台和 N.2 验收。feat-027 保持 in-progress。
+
 ### P05 / feat-027 · 编辑器与状态栏复核
 
 - 在 [PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的 049c589c 上继续。对齐 Modern 主题的连接式标签、图标间距、面包屑、行号和文件树选中行。保留非焦点组操作和嵌套文件层级。

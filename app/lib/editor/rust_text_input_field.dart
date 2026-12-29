@@ -423,6 +423,20 @@ typedef EditorInputColors = ({
   Color whitespace,
 });
 
+/// A multiline EditableText enables scrollbars in its own copy of the
+/// inherited behavior. Only the workbench provides a separate draggable
+/// overview track, so leave embedded inputs on the platform default.
+class _WorkbenchTextScrollBehavior extends MaterialScrollBehavior {
+  const _WorkbenchTextScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 class RustTextInputField extends StatefulWidget {
   const RustTextInputField({
     super.key,
@@ -435,11 +449,15 @@ class RustTextInputField extends StatefulWidget {
     this.autofocus = false,
     this.style,
     this.colors,
+    this.currentLineStyle,
+    this.cursorWidth,
     this.fontFamilyFallback,
     this.decoration,
     this.fitTextViewport = false,
     this.showLineNumbers = true,
     this.minimumGutterWidth = 30,
+    this.showOverviewRuler = true,
+    this.scrollBeyondLastLine = false,
     this.showIndentGuides = true,
     this.wordWrap = false,
     this.horizontalScrollController,
@@ -495,6 +513,8 @@ class RustTextInputField extends StatefulWidget {
   final bool autofocus;
   final TextStyle? style;
   final EditorInputColors? colors;
+  final EditorCurrentLineStyle? currentLineStyle;
+  final double? cursorWidth;
   final List<String>? fontFamilyFallback;
   final InputDecoration? decoration;
 
@@ -503,6 +523,8 @@ class RustTextInputField extends StatefulWidget {
   static const double minimumViewportContentHeight = 16;
   final bool showLineNumbers;
   final double minimumGutterWidth;
+  final bool showOverviewRuler;
+  final bool scrollBeyondLastLine;
   final bool showIndentGuides;
   final bool wordWrap;
   final ScrollController? horizontalScrollController;
@@ -1656,6 +1678,13 @@ class RustTextInputFieldState extends State<RustTextInputField> {
     if (!_focusNode.hasFocus) {
       _stopMouseDrag();
       _stopColumnDrag();
+    }
+    // A closing group can reattach a painter after disposing its focus node.
+    // Keep focus ownership here and pass only the current state to paint.
+    final style = widget.currentLineStyle;
+    if (mounted && style != null &&
+        (style.onlyWhenFocused || style.background != style.inactiveBackground)) {
+      setState(() {});
     }
   }
 
@@ -3643,6 +3672,24 @@ class RustTextInputFieldState extends State<RustTextInputField> {
             ))
         .copyWith(visualDensity: VisualDensity.standard);
     final textStyle = inputBaseStyle.merge(editorStyle);
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    double caretWidth() {
+      final requested = widget.cursorWidth;
+      if (requested == null) return 2;
+      var width = requested > 0 ? requested : 2.0;
+      if (width > 2) {
+        final glyph = TextPainter(
+          text: TextSpan(text: 'n', style: textStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        width = math.min(width, glyph.width);
+        glyph.dispose();
+      }
+      // Code-OSS sizes the caret in whole physical pixels, even at 125%.
+      return math.max(1, (width * pixelRatio).floor()) / pixelRatio;
+    }
+    final cursorWidth = caretWidth();
     Widget buildField(
       StrutStyle? inlineStrut,
       bool linkHovered,
@@ -3653,6 +3700,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
       final textField = TextField(
         key: const ValueKey<String>('rust-bounded-text-input'),
         cursorColor: colors?.cursor,
+        cursorWidth: cursorWidth,
         controller: _controller,
         readOnly: widget.inputWindow.document.readOnly,
         focusNode: _focusNode,
@@ -3707,7 +3755,12 @@ class RustTextInputFieldState extends State<RustTextInputField> {
         child: widget.fitTextViewport
             ? Padding(
                 padding: fieldDecoration == null ? inputPadding : EdgeInsets.zero,
-                child: input,
+                child: widget.showOverviewRuler
+                    ? input
+                    : ScrollConfiguration(
+                        behavior: const _WorkbenchTextScrollBehavior(),
+                        child: input,
+                      ),
               )
             : input,
       );
@@ -3761,9 +3814,13 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           availableInsets / normalPadding.vertical,
                     )
                   : normalPadding;
+              // InputDecorator gives its child loose vertical constraints.
+              // Apply the same padding outside the field so the workbench
+              // scroll position measures the viewport, not the text height.
               final needsBareInput = widget.fitTextViewport &&
-                  constraints.maxHeight <
-                      RustTextInputField.minimumViewportContentHeight;
+                  (!widget.showOverviewRuler ||
+                      constraints.maxHeight <
+                          RustTextInputField.minimumViewportContentHeight);
               final editorWidth = (constraints.maxWidth - gutterWidth)
                   .clamp(1.0, double.infinity)
                   .toDouble();
@@ -3808,6 +3865,20 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           padding: padding,
                         ).clamp(editorWidth, double.infinity).toDouble();
                   final fontSize = textStyle.fontSize ?? 14;
+                  if (widget.scrollController case EditorScrollController scroll) {
+                    final window = widget.inputWindow;
+                    // A partial input window uses its actual range for edge
+                    // navigation and absolute caret hit testing, even at EOF.
+                    scroll.endScroll = widget.scrollBeyondLastLine &&
+                            window.startUtf16 == 0 &&
+                            window.endUtf16 == window.totalUtf16Length
+                        ? (
+                            lineHeight: textScaler.scale(fontSize) * (textStyle.height ?? 1),
+                            lines: math.max(1, _documentLineCount - _firstLineNumber -
+                                foldLayout.hiddenLineIndices.length),
+                          )
+                        : null;
+                  }
                   final gap = _inlineGapLayout(
                     editingValue,
                     folds: foldLayout,
@@ -3959,6 +4030,25 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           strut: inlineStrut,
                           scroll: widget.scrollController,
                         );
+                  final terminalGapHeight = terminalLayout?.beforeFinalBreak == true
+                      ? _inlineOverlayRect?.height ?? 0.0
+                      : 0.0;
+                  final currentLine = switch (widget.currentLineStyle) {
+                    final style? when !currentPreview => EditorCurrentLine(
+                        style: style,
+                        focused: _focusNode.hasFocus,
+                        selection: editingValue.selection,
+                        additional: widget.additionalSelections,
+                        wordWrap: widget.wordWrap,
+                        terminalGapHeight: terminalGapHeight,
+                      ),
+                    _ => null,
+                  };
+                  // A composite decoration belongs to both layers. A link
+                  // underline alone must never enter the line background.
+                  final backgrounds = rangeDecorations
+                      .where((item) => item.backgroundColor != null)
+                      .toList(growable: false);
                   final editorContent = Stack(
                     fit: StackFit.expand,
                     children: [
@@ -3984,8 +4074,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             ),
                           ),
                         ),
-                      if (rangeDecorations.any(
-                          (decoration) => decoration.backgroundColor != null))
+                      if (currentLine?.hasContent == true || backgrounds.isNotEmpty)
                         Positioned.fill(
                           child: IgnorePointer(
                             child: CustomPaint(
@@ -3995,7 +4084,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                                 strutStyle: inlineStrut,
                                 windowVersion: widget.inputWindow.version,
                                 windowStartUtf16: widget.inputWindow.startUtf16,
-                                decorations: rangeDecorations,
+                                decorations: backgrounds,
+                                currentLine: currentLine,
                                 style: textStyle,
                                 textDirection: textDirection,
                                 textScaler: textScaler,
@@ -4007,6 +4097,9 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           ),
                         ),
                       Semantics(
+                        // Background and selection layers can change together.
+                        // Preserve EditableText and its active IME connection.
+                        key: const ValueKey('editor-text-layer'),
                         label: widget.semanticsLabel,
                         value: editingValue.text,
                         textField: true,
@@ -4189,10 +4282,8 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                             collapsedLineIndices:
                                 foldLayout.collapsedLineIndices,
                             showLineNumbers: widget.showLineNumbers,
-                            terminalGapHeight:
-                                terminalLayout?.beforeFinalBreak == true
-                                    ? _inlineOverlayRect?.height ?? 0
-                                    : 0,
+                            currentLine: currentLine,
+                            terminalGapHeight: terminalGapHeight,
                           ),
                         ),
                         for (final control in controls)
@@ -4294,7 +4385,7 @@ class RustTextInputFieldState extends State<RustTextInputField> {
                           ],
                         ),
                       ),
-                      if (rangeDecorations.any(
+                      if (widget.showOverviewRuler && rangeDecorations.any(
                           (decoration) => decoration.overviewRulerColor != null))
                         Positioned(
                           right: 0,

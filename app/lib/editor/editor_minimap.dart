@@ -9,6 +9,7 @@ import 'editor_folding.dart';
 import 'editor_minimap_markers.dart';
 import 'editor_minimap_syntax.dart';
 import 'editor_rendering.dart';
+import 'editor_scroll_controller.dart';
 import 'rust_text_input_window.dart';
 
 const double editorMinimapWidth = 82;
@@ -30,6 +31,7 @@ EditorMinimapViewport projectEditorMinimapViewport({
   required double scrollOffset,
   required double maxScrollExtent,
   required double viewportHeight,
+  bool scrollBeyondLastLine = false,
   List<EditorDocumentLineRange> foldedLineRanges = const [],
   double lineHeight = editorMinimapLineHeight,
 }) {
@@ -51,7 +53,10 @@ EditorMinimapViewport projectEditorMinimapViewport({
           .ceil()
           .clamp(1, projectedWindowLineCount)
           .toInt();
-  final travel = math.max(0, projectedWindowLineCount - visible).toInt();
+  final travel = math.max(
+    0,
+    projectedWindowLineCount - (scrollBeyondLastLine ? 1 : visible),
+  );
   final fraction = maxScrollExtent <= 0
       ? 0.0
       : (scrollOffset / maxScrollExtent).clamp(0.0, 1.0).toDouble();
@@ -77,6 +82,7 @@ class EditorMinimap extends StatefulWidget {
     required this.inputWindow,
     required this.scrollController,
     required this.onNavigateToLine,
+    this.isViewOpen,
     this.syntaxDocumentId = -1,
     this.syntaxTokens = const [],
     this.syntaxVersion = -1,
@@ -87,15 +93,20 @@ class EditorMinimap extends StatefulWidget {
     this.overviewMarkers = const [],
     this.foldedLineRanges = const [],
     this.width = editorMinimapWidth,
+    this.columnWidth = 1,
+    this.renderCharacters = true,
+    this.alwaysShowSlider = false,
     this.lineHeight = editorMinimapLineHeight,
     this.backgroundColor = const Color(0xFF1F1F1F),
     this.foregroundColor = const Color(0xFF858B95),
     this.viewportColor = const Color(0x40646464),
-  });
+  }) : assert(columnWidth > 0);
 
   final RustTextInputWindow inputWindow;
   final ScrollController scrollController;
   final ValueChanged<int> onNavigateToLine;
+  // Closing the last view can release its Rust document before unmount.
+  final bool Function()? isViewOpen;
   final int syntaxDocumentId;
   final List<Map<String, Object?>> syntaxTokens;
   final int syntaxVersion;
@@ -106,6 +117,9 @@ class EditorMinimap extends StatefulWidget {
   final List<EditorMinimapMarker> overviewMarkers;
   final List<EditorDocumentLineRange> foldedLineRanges;
   final double width;
+  final double columnWidth;
+  final bool renderCharacters;
+  final bool alwaysShowSlider;
   final double lineHeight;
   final Color backgroundColor;
   final Color foregroundColor;
@@ -116,6 +130,7 @@ class EditorMinimap extends StatefulWidget {
 }
 
 class _EditorMinimapState extends State<EditorMinimap> {
+  bool _hovered = false;
   Timer? _timer;
   DocumentMinimapSample? _sample;
   DocumentMinimapSample? _syntaxSample;
@@ -159,6 +174,7 @@ class _EditorMinimapState extends State<EditorMinimap> {
   }
 
   void _updateWindowMetadata() {
+    if (widget.isViewOpen?.call() == false) return;
     final window = widget.inputWindow;
     final doc = window.document;
     final text = window.presentedText;
@@ -179,6 +195,7 @@ class _EditorMinimapState extends State<EditorMinimap> {
   }
 
   void _scheduleSample(Duration delay) {
+    if (widget.isViewOpen?.call() == false) return;
     final doc = widget.inputWindow.document;
     final version = doc.version;
     if ((_sampleDocId == doc.id && _sampleVersion == version) ||
@@ -194,7 +211,8 @@ class _EditorMinimapState extends State<EditorMinimap> {
     _timer = Timer(delay, () {
       _timer = null;
       if (!mounted ||
-          doc.id != widget.inputWindow.document.id ||
+          widget.isViewOpen?.call() == false ||
+          !identical(doc, widget.inputWindow.document) ||
           version != widget.inputWindow.version) {
         _pendingDocId = -1;
         _pendingVersion = -1;
@@ -275,6 +293,7 @@ class _EditorMinimapState extends State<EditorMinimap> {
   }
 
   void _navigateAt(Offset offset) {
+    if (widget.isViewOpen?.call() == false) return;
     final box = context.findRenderObject();
     final sample = _sample;
     if (box is! RenderBox ||
@@ -284,7 +303,9 @@ class _EditorMinimapState extends State<EditorMinimap> {
         box.size.height <= 0) {
       return;
     }
-    final fraction = (offset.dy / box.size.height).clamp(0.0, 1.0);
+    final height = math.min(box.size.height,
+        sample.lineCount * widget.columnWidth * (widget.renderCharacters ? 2 : 3));
+    final fraction = (offset.dy / height).clamp(0.0, 1.0);
     final line =
         (fraction * sample.lineCount).floor().clamp(0, sample.lineCount - 1);
     if (line == _lastNavigatedLine) return;
@@ -306,7 +327,10 @@ class _EditorMinimapState extends State<EditorMinimap> {
           onTapDown: (details) => _navigateAt(details.localPosition),
           onVerticalDragStart: (details) => _navigateAt(details.localPosition),
           onVerticalDragUpdate: (details) => _navigateAt(details.localPosition),
-          child: ClipRect(
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _hovered = true),
+            onExit: (_) => setState(() => _hovered = false),
+            child: ClipRect(
             child: CustomPaint(
               painter: _EditorMinimapPainter(
                 sample: sample,
@@ -319,11 +343,17 @@ class _EditorMinimapState extends State<EditorMinimap> {
                 overviewMarkers: widget.overviewMarkers,
                 syntaxSegments: _syntaxSegments,
                 lineHeight: widget.lineHeight,
+                pixelRatio: MediaQuery.devicePixelRatioOf(context),
+                columnWidth: widget.columnWidth,
+                renderCharacters: widget.renderCharacters,
                 backgroundColor: widget.backgroundColor,
                 foregroundColor: widget.foregroundColor,
-                viewportColor: widget.viewportColor,
+                viewportColor: widget.alwaysShowSlider || _hovered
+                    ? widget.viewportColor
+                    : Colors.transparent,
               ),
               child: const SizedBox.expand(),
+            ),
             ),
           ),
         ),
@@ -350,6 +380,9 @@ class _EditorMinimapPainter extends CustomPainter {
     required this.overviewMarkers,
     required this.syntaxSegments,
     required this.lineHeight,
+    required this.pixelRatio,
+    required this.columnWidth,
+    required this.renderCharacters,
     required this.backgroundColor,
     required this.foregroundColor,
     required this.viewportColor,
@@ -365,6 +398,9 @@ class _EditorMinimapPainter extends CustomPainter {
   final List<EditorMinimapMarker> overviewMarkers;
   final List<EditorMinimapSyntaxSegment> syntaxSegments;
   final double lineHeight;
+  final double pixelRatio;
+  final double columnWidth;
+  final bool renderCharacters;
   final Color backgroundColor;
   final Color foregroundColor;
   final Color viewportColor;
@@ -376,15 +412,18 @@ class _EditorMinimapPainter extends CustomPainter {
       Paint()..color = backgroundColor,
     );
     final current = sample;
-    if (current == null || current.lines.isEmpty || size.isEmpty) return;
-
-    const left = 7.0;
-    const right = 4.0;
-    final contentWidth = math.max(1.0, size.width - left - right).toDouble();
-    final unitWidth = contentWidth / maxDocMinimapLineSampleUtf16;
-    final rowHeight =
-        (size.height / current.lines.length).clamp(0.65, 1.5).toDouble();
-    final linePaint = Paint()..color = foregroundColor;
+    // The inner minimap canvas reserves eight device pixels for its gutter.
+    final left = 8 / pixelRatio;
+    if (current == null || current.lines.isEmpty || size.width <= left || size.isEmpty) return;
+    final unitWidth = columnWidth;
+    final rowStep = unitWidth * (renderCharacters ? 2 : 3);
+    final height = math.min(size.height, current.lineCount * rowStep);
+    final rowHeight = math.min(rowStep, height / current.lines.length);
+    // Approximate the coverage of minified glyphs. Keep word gaps visible
+    // without laying out hundreds of individual paragraphs on each scroll.
+    final coverage = renderCharacters ? 0.35 : 0.5;
+    final linePaint = Paint()
+      ..color = foregroundColor.withValues(alpha: foregroundColor.a * coverage);
     var syntaxIndex = 0;
     for (final line in current.lines) {
       while (syntaxIndex < syntaxSegments.length &&
@@ -392,47 +431,42 @@ class _EditorMinimapPainter extends CustomPainter {
         syntaxIndex++;
       }
       if (line.utf16Length == 0) continue;
-      var indent = 0;
-      for (final unit in line.text.codeUnits) {
-        if (unit == 0x20) {
-          indent++;
-        } else if (unit == 0x09) {
-          indent += 4 - indent % 4;
-        } else {
-          break;
+      final y = line.line / current.lineCount * height;
+      final rowTop = y.clamp(0.0, height - rowHeight).toDouble();
+      var column = 0;
+      var start = 0;
+      for (var index = 0; index <= line.text.length; index++) {
+        final code = index < line.text.length ? line.text.codeUnitAt(index) : 0;
+        if (code > 32) {
+          column++;
+          continue;
         }
+        if (start < column) {
+          final x = left + start * unitWidth;
+          if (x >= size.width) break;
+          final width = math.min(size.width - x, (column - start) * unitWidth);
+          canvas.drawRect(Rect.fromLTWH(x, rowTop, width, rowHeight), linePaint);
+        }
+        column += code == 9 ? 4 - column % 4 : 1;
+        start = column;
       }
-      final sampled = math.min(maxDocMinimapLineSampleUtf16, line.utf16Length);
-      final textWidth = math.max(1, sampled - indent);
-      final x = left + math.min(indent, sampled) * unitWidth;
-      final y = current.lineCount <= 1
-          ? 0.0
-          : line.line / (current.lineCount - 1) * size.height;
-      final drawX = x.clamp(left, size.width - right).toDouble();
-      final drawWidth = math
-          .min(textWidth * unitWidth, size.width - right - drawX)
-          .clamp(0.5, contentWidth)
-          .toDouble();
-      final rowTop =
-          (y - rowHeight / 2).clamp(0.0, size.height - rowHeight).toDouble();
-      canvas.drawRect(
-        Rect.fromLTWH(drawX, rowTop, drawWidth, rowHeight),
-        linePaint,
-      );
       while (syntaxIndex < syntaxSegments.length &&
           syntaxSegments[syntaxIndex].line == line.line) {
         final segment = syntaxSegments[syntaxIndex++];
         final segmentX = (left + segment.startUtf16 * unitWidth)
-            .clamp(left, size.width - right)
+            .clamp(left, size.width)
             .toDouble();
         final segmentWidth =
             (segment.endUtf16 - segment.startUtf16) * unitWidth;
         final clippedWidth =
-            math.min(segmentWidth, size.width - right - segmentX).toDouble();
+            math.min(segmentWidth, size.width - segmentX).toDouble();
         if (clippedWidth <= 0) continue;
         canvas.drawRect(
           Rect.fromLTWH(segmentX, rowTop, clippedWidth, rowHeight),
-          Paint()..color = segment.color,
+          Paint()..color = Color.alphaBlend(
+            segment.color.withValues(alpha: segment.color.a * coverage),
+            backgroundColor,
+          ),
         );
       }
     }
@@ -444,6 +478,8 @@ class _EditorMinimapPainter extends CustomPainter {
       inputWindowLineCount: windowLineCount,
       scrollOffset: position?.pixels ?? 0,
       maxScrollExtent: position?.maxScrollExtent ?? 0,
+      scrollBeyondLastLine:
+          position is EditorScrollPosition && position.scrollBeyondLastLine,
       viewportHeight: position?.viewportDimension ?? 0,
       foldedLineRanges: foldedLineRanges,
       lineHeight: lineHeight,
@@ -457,8 +493,8 @@ class _EditorMinimapPainter extends CustomPainter {
     final endDocumentLine = projection.visibleLineToDocumentBoundary(
       visibleFirst + viewport.lineCount,
     );
-    final top = viewport.firstLine / current.lineCount * size.height;
-    final bottom = endDocumentLine / current.lineCount * size.height;
+    final top = viewport.firstLine / current.lineCount * height;
+    final bottom = endDocumentLine / current.lineCount * height;
     final rect = Rect.fromLTRB(
       1,
       top.clamp(0.0, size.height).toDouble(),
@@ -470,8 +506,8 @@ class _EditorMinimapPainter extends CustomPainter {
     }
 
     final markerHeight = math.min(
-      size.height,
-      math.max(1.0, size.height / current.lineCount),
+      height,
+      math.max(1.0, height / current.lineCount),
     );
     for (final marker in overviewMarkers.take(maxEditorMinimapMarkers)) {
       if (marker.documentId != sampleDocId ||
@@ -480,11 +516,7 @@ class _EditorMinimapPainter extends CustomPainter {
           marker.line >= current.lineCount) {
         continue;
       }
-      final centerY = projectEditorMinimapMarkerY(
-        line: marker.line,
-        lineCount: current.lineCount,
-        height: size.height,
-      );
+      final centerY = (marker.line + 0.5) / current.lineCount * height;
       final top = (centerY - markerHeight / 2)
           .clamp(0.0, size.height - markerHeight)
           .toDouble();
@@ -507,6 +539,9 @@ class _EditorMinimapPainter extends CustomPainter {
       !listEquals(oldDelegate.overviewMarkers, overviewMarkers) ||
       !listEquals(oldDelegate.syntaxSegments, syntaxSegments) ||
       oldDelegate.lineHeight != lineHeight ||
+      oldDelegate.pixelRatio != pixelRatio ||
+      oldDelegate.columnWidth != columnWidth ||
+      oldDelegate.renderCharacters != renderCharacters ||
       oldDelegate.backgroundColor != backgroundColor ||
       oldDelegate.foregroundColor != foregroundColor ||
       oldDelegate.viewportColor != viewportColor;

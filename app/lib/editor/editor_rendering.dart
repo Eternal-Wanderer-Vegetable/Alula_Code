@@ -242,6 +242,95 @@ List<EditorResolvedRangeDecoration> resolveEditorRangeDecorations({
   return List.unmodifiable(visible);
 }
 
+typedef EditorCurrentLineStyle = ({
+  String mode,
+  bool onlyWhenFocused,
+  Color? number,
+  Color? background,
+  Color? inactiveBackground,
+  Color? border,
+  double borderWidth,
+});
+
+/// The selections are local to the bounded input, just like the text painters.
+/// Gutter and content share the same row calculation, including wrapped rows.
+class EditorCurrentLine {
+  const EditorCurrentLine({
+    required this.style,
+    required this.focused,
+    required this.selection,
+    required this.additional,
+    required this.wordWrap,
+    required this.terminalGapHeight,
+  });
+
+  final EditorCurrentLineStyle style;
+  final bool focused;
+  final TextSelection selection;
+  final List<TextSelection> additional;
+  final bool wordWrap;
+  final double terminalGapHeight;
+
+  bool get hasContent =>
+      (style.mode == 'line' || style.mode == 'all') &&
+      selection.isCollapsed &&
+      additional.every((item) => item.isCollapsed);
+
+  void paint(Canvas canvas, Size size, TextPainter painter, String text,
+      double originY, {required bool gutter}) {
+    if (style.onlyWhenFocused && !focused) return;
+    if (gutter
+        ? style.mode != 'gutter' && style.mode != 'all'
+        : !hasContent) {
+      return;
+    }
+    final fill = focused ? style.background : style.inactiveBackground;
+    final height = painter.preferredLineHeight;
+    final prototype = Rect.fromLTWH(0, 0, 1, height);
+    double y(TextPosition position) =>
+        originY + painter.getOffsetForCaret(position, prototype).dy +
+        (position.offset == text.length && text.endsWith('\n')
+            ? terminalGapHeight
+            : 0);
+    final rows = <double>{};
+    final filled = <double>{};
+    for (final item in [selection, ...additional]) {
+      if (!item.isValid || item.extentOffset > text.length) continue;
+      final top = y(item.extent);
+      if (!rows.add(top)) continue;
+      if (fill != null) {
+        var first = top;
+        var last = top;
+        if (wordWrap) {
+          final offset = item.extentOffset;
+          final start = offset == 0 ? 0 : text.lastIndexOf('\n', offset - 1) + 1;
+          final end = text.indexOf('\n', offset);
+          first = y(TextPosition(offset: start));
+          last = y(TextPosition(offset: end < 0 ? text.length : end));
+        }
+        if (filled.add(first)) {
+          canvas.drawRect(Rect.fromLTRB(0, first, size.width, last + height),
+              Paint()..color = fill);
+        }
+      }
+    }
+    if (style.border case final color?) {
+      final border = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = style.borderWidth
+        ..isAntiAlias = false;
+      // In 'all' mode the content supplies the shared vertical edge.
+      final width = size.width + (gutter && hasContent ? style.borderWidth : 0);
+      for (final top in rows) {
+        final rect = Rect.fromLTWH(0, top, width, height)
+            .deflate(style.borderWidth / 2);
+        if (!rect.isEmpty) canvas.drawRect(rect, border);
+      }
+    }
+  }
+}
+
 class EditorRangeDecorationPainter extends CustomPainter {
   EditorRangeDecorationPainter({
     required this.text,
@@ -257,6 +346,7 @@ class EditorRangeDecorationPainter extends CustomPainter {
     this.textSpan,
     this.strutStyle,
     this.fillBackgroundLines = false,
+    this.currentLine,
   }) : super(repaint: scrollController);
 
   final String text;
@@ -270,6 +360,7 @@ class EditorRangeDecorationPainter extends CustomPainter {
   final ScrollController? scrollController;
   final bool paintBackgrounds;
   final bool fillBackgroundLines;
+  final EditorCurrentLine? currentLine;
   final TextSpan? textSpan;
   final StrutStyle? strutStyle;
 
@@ -281,7 +372,7 @@ class EditorRangeDecorationPainter extends CustomPainter {
       windowStartUtf16: windowStartUtf16,
       windowLengthUtf16: text.length,
     );
-    if (ranges.isEmpty) return;
+    if (ranges.isEmpty && currentLine == null) return;
     final painter = TextPainter(
       text: textSpan ?? TextSpan(text: text, style: style),
       textDirection: textDirection,
@@ -297,6 +388,7 @@ class EditorRangeDecorationPainter extends CustomPainter {
     final origin = Offset(padding.left, padding.top - scrollY);
     canvas.save();
     canvas.clipRect(Offset.zero & size);
+    currentLine?.paint(canvas, size, painter, text, origin.dy, gutter: false);
     for (final resolved in ranges) {
       final decoration = resolved.decoration;
       if (paintBackgrounds && decoration.backgroundColor == null) continue;
@@ -439,6 +531,7 @@ class EditorRangeDecorationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant EditorRangeDecorationPainter oldDelegate) =>
+      oldDelegate.currentLine != currentLine ||
       oldDelegate.text != text ||
       oldDelegate.windowVersion != windowVersion ||
       oldDelegate.windowStartUtf16 != windowStartUtf16 ||
@@ -563,6 +656,7 @@ class EditorGutterPainter extends CustomPainter {
     this.collapsedLineIndices = const {},
     this.showLineNumbers = true,
     this.terminalGapHeight = 0,
+    this.currentLine,
   }) : super(repaint: scrollController);
 
   final String text;
@@ -584,6 +678,7 @@ class EditorGutterPainter extends CustomPainter {
   final EditorQuickDiff? quickDiff;
   final bool showLineNumbers;
   final double terminalGapHeight;
+  final EditorCurrentLine? currentLine;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -605,6 +700,9 @@ class EditorGutterPainter extends CustomPainter {
     final scrollY = editorScrollOffset(scrollController);
     final lineHeight = textPainter.preferredLineHeight;
     final numberStyle = style.copyWith(color: foregroundColor);
+    final activeOffset = currentLine?.selection.extentOffset ?? -1;
+    currentLine?.paint(canvas, size, textPainter, text, padding.top - scrollY,
+        gutter: true);
     final lines = editorLogicalLines(text);
     // Code-OSS leaves 10 px for decorations and 16 px for folding. Keep the
     // text origin fixed and let long numbers use part of that gap, leaving
@@ -652,7 +750,9 @@ class EditorGutterPainter extends CustomPainter {
           lineTop <= size.height) {
         numberPainter.text = TextSpan(
           text: '${firstLineNumber + index + 1}',
-          style: numberStyle,
+          style: activeOffset >= line.startUtf16 && activeOffset <= line.endUtf16
+              ? numberStyle.copyWith(color: currentLine?.style.number)
+              : numberStyle,
         );
         numberPainter.layout();
         final numberTop = lineTop + (lineHeight - numberPainter.height) / 2;
@@ -704,6 +804,7 @@ class EditorGutterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant EditorGutterPainter oldDelegate) =>
+      oldDelegate.currentLine != currentLine ||
       oldDelegate.quickDiff != quickDiff ||
       oldDelegate.text != text ||
       oldDelegate.firstLineNumber != firstLineNumber ||
