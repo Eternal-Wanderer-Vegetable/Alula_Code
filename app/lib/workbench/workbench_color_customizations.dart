@@ -54,6 +54,22 @@ Map<String,int?> resolveGitDecorationColors(String theme,Map<String,Object?> rul
   });
 }
 
+/// The connected strip has its own theme token, separate from the classic
+/// strip. Resolve it from the loaded theme, including scoped customizations.
+int? resolveConnectedTabsBackground(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules,
+) {
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    colors,
+    themeColorRecipes,
+    _colorOverrides(theme, rules, themeColorRecipes),
+  );
+  return resolver.color('editorGroupHeader.connectedTabsBackground')?.argb;
+}
+
 /// Resolve the six occurrence colors without exporting the entire theme.
 Map<String, int?> resolveWordHighlightColors(
   String theme,

@@ -120,7 +120,11 @@ void main() {
   });
 
   testWidgets('应用构建并显示工作台（W1 布局骨架）', (tester) async {
-    await tester.pumpWidget(AlulaApp(layoutStore: store));
+    await tester.pumpWidget(AlulaApp(
+      layoutStore: store,
+      sessionStore: session,
+      keybindingsStore: keybindings,
+    ));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(
@@ -138,8 +142,10 @@ void main() {
         reason: '工作台菜单应提供真实的 View > Appearance 子菜单');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(find.byIcon(ProductIcons.resolve('checklist')), findsOneWidget,
-        reason: '编辑器动作区应有「校验一致性」');
+    await tester.tap(find.byKey(const ValueKey('editor-group-more-actions-editor')));
+    await tester.pumpAndSettle();
+    expect(find.text('校验一致性'), findsOneWidget,
+        reason: '编辑器的更多操作菜单应提供「校验一致性」');
     expect(find.byIcon(ProductIcons.resolve('explorer-view-icon')), findsOneWidget,
         reason: '活动栏应有资源管理器');
   });

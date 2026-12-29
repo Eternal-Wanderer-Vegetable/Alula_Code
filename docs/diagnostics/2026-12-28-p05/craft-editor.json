@@ -1,0 +1,253 @@
+{
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "baseline": "049c589c59290a93f2e8364ec965d42c44d922c4",
+  "platform": "Windows 11 x64",
+  "dpi": 120,
+  "theme": "Dark Modern",
+  "capture": "Windows native client, standard Release (Alula), stored native client (Code-OSS)",
+  "tool": "craft-anything-cli 0.7.0 --clean-room web-pixels-compare",
+  "tolerance": 0,
+  "mask": null,
+  "fixtureSha256": {"notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b", "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"},
+  "scenes": {
+    "empty": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/windows/empty.zh-cn.code-oss.png",
+      "referenceSha256": "8163a018203d473c16e9e6a33aa0f6ba6f37d81636141153ba25bcc0c724c97f",
+      "size": [1500, 950],
+      "referenceLanguage": "zh-CN",
+      "regions": {
+        "tabs": {
+          "xywh": [440, 44, 1055, 41],
+          "before": {"differingPixels": 43221, "perceptualSimilarity": 0.8610737169189786},
+          "after": {"differingPixels": 1627, "perceptualSimilarity": 0.8954875631369018}
+        },
+        "status": {
+          "xywh": [0, 915, 1500, 35],
+          "before": {"differingPixels": 7018, "perceptualSimilarity": 0.7111703679207474},
+          "after": {"differingPixels": 5296, "perceptualSimilarity": 0.8612062853868828}
+        },
+        "activity": {
+          "xywh": [5, 44, 55, 866],
+          "before": {"differingPixels": 5624, "perceptualSimilarity": 0.9070684124583455},
+          "after": {"differingPixels": 5624, "perceptualSimilarity": 0.9070684124583455}
+        },
+        "explorer": {
+          "xywh": [60, 44, 375, 866],
+          "before": {"differingPixels": 12905, "perceptualSimilarity": 0.8948112548853032},
+          "after": {"differingPixels": 12905, "perceptualSimilarity": 0.8948112548853032}
+        },
+        "editor": {
+          "xywh": [440, 89, 1055, 821],
+          "before": {"differingPixels": 18599, "perceptualSimilarity": 0.9796833552291743},
+          "after": {"differingPixels": 17546, "perceptualSimilarity": 0.9809269975179981}
+        }
+      },
+      "before": {
+        "sha256": "0e8e5050ff9922391400b6c518e26d913f63930c4d9928099e256abb6c6d0d0b",
+        "differingPixels": 122267,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9907801418439717,
+        "perceptualSimilarity": 0.9280180665153779
+      },
+      "after": {
+        "sha256": "7a02172596672359d4b04a44744c8470801f310cb782748f03ac12f0d6140ea3",
+        "differingPixels": 74739,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9925531914893617,
+        "perceptualSimilarity": 0.9428081287115575
+      }
+    },
+    "project": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/project.code-oss.png",
+      "referenceSha256": "3cd6a9075ce2edcadd65e7aa847df5fe469bfa12f6e491fc4e9549b6713a1496",
+      "size": [1500, 950],
+      "referenceLanguage": "en",
+      "regions": {
+        "gutter": {
+          "xywh": [440, 112, 85, 798],
+          "before": {"differingPixels": 1126, "perceptualSimilarity": 0.9646596426015625},
+          "after": {"differingPixels": 1080, "perceptualSimilarity": 0.9881475135593033}
+        },
+        "lineNumbers": {
+          "xywh": [442, 112, 83, 75],
+          "before": {"differingPixels": 221, "perceptualSimilarity": 0.8046440779501725},
+          "after": {"differingPixels": 173, "perceptualSimilarity": 0.9169366947823576}
+        },
+        "content": {
+          "xywh": [525, 112, 855, 798],
+          "before": {"differingPixels": 6549, "perceptualSimilarity": 0.9921088867077037},
+          "after": {"differingPixels": 6549, "perceptualSimilarity": 0.9921616008291516}
+        },
+        "firstLines": {
+          "xywh": [525, 112, 855, 75],
+          "before": {"differingPixels": 5694, "perceptualSimilarity": 0.9249436834515323},
+          "after": {"differingPixels": 5694, "perceptualSimilarity": 0.9249436834515323}
+        },
+        "minimap": {
+          "xywh": [1380, 112, 115, 798],
+          "before": {"differingPixels": 3038, "perceptualSimilarity": 0.9538688280926051},
+          "after": {"differingPixels": 3038, "perceptualSimilarity": 0.9609773205337518}
+        },
+        "tabs": {
+          "xywh": [440, 44, 1055, 41],
+          "before": {"differingPixels": 40331, "perceptualSimilarity": 0.6428181343979074},
+          "after": {"differingPixels": 4200, "perceptualSimilarity": 0.8924287146837199}
+        },
+        "status": {
+          "xywh": [0, 915, 1500, 35],
+          "before": {"differingPixels": 8497, "perceptualSimilarity": 0.6016687448521213},
+          "after": {"differingPixels": 6418, "perceptualSimilarity": 0.8043355147908674}
+        },
+        "breadcrumbs": {
+          "xywh": [440, 85, 1055, 27],
+          "before": {"differingPixels": 790, "perceptualSimilarity": 0.9260163347865931},
+          "after": {"differingPixels": 716, "perceptualSimilarity": 0.9555595524106496}
+        },
+        "text": {
+          "xywh": [440, 112, 1055, 798],
+          "before": {"differingPixels": 10713, "perceptualSimilarity": 0.9883691574596627},
+          "after": {"differingPixels": 10667, "perceptualSimilarity": 0.9910505243037472}
+        },
+        "activity": {
+          "xywh": [5, 44, 55, 866],
+          "before": {"differingPixels": 5624, "perceptualSimilarity": 0.9070684124583455},
+          "after": {"differingPixels": 5624, "perceptualSimilarity": 0.9070684124583455}
+        },
+        "explorer": {
+          "xywh": [60, 44, 375, 866],
+          "before": {"differingPixels": 20611, "perceptualSimilarity": 0.9028179473086979},
+          "after": {"differingPixels": 20168, "perceptualSimilarity": 0.9107505061484316}
+        }
+      },
+      "before": {
+        "sha256": "6345aca2ed39ee45db0426bbf95601fef6c6837cee4611413c39c39cd6a860f5",
+        "differingPixels": 118988,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9822695035460993,
+        "perceptualSimilarity": 0.9023784705012309
+      },
+      "after": {
+        "sha256": "f90fd790c1f05d40554ed1f0297b684ed6095cbf34ffae9555482265f84f22aa",
+        "differingPixels": 80215,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9884751773049646,
+        "perceptualSimilarity": 0.9420331616218324
+      }
+    },
+    "narrow": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/narrow.code-oss.png",
+      "referenceSha256": "2afc28c2cfa5e5a4078f8e0bc801fe0278b2e46f1ee7a59290dd051a2e86d0ec",
+      "size": [850, 750],
+      "referenceLanguage": "en",
+      "regions": {
+        "gutter": {
+          "xywh": [440, 112, 85, 598],
+          "before": {"differingPixels": 924, "perceptualSimilarity": 0.9538210747285173},
+          "after": {"differingPixels": 876, "perceptualSimilarity": 0.9849122973784172}
+        },
+        "lineNumbers": {
+          "xywh": [442, 112, 83, 75],
+          "before": {"differingPixels": 221, "perceptualSimilarity": 0.8046440779501725},
+          "after": {"differingPixels": 173, "perceptualSimilarity": 0.9169366947823576}
+        },
+        "content": {
+          "xywh": [525, 112, 205, 598],
+          "before": {"differingPixels": 3283, "perceptualSimilarity": 0.9807076485968097},
+          "after": {"differingPixels": 3283, "perceptualSimilarity": 0.9808727657601108}
+        },
+        "firstLines": {
+          "xywh": [525, 112, 205, 75],
+          "before": {"differingPixels": 3078, "perceptualSimilarity": 0.818570995907703},
+          "after": {"differingPixels": 3078, "perceptualSimilarity": 0.818570995907703}
+        },
+        "minimap": {
+          "xywh": [730, 112, 115, 598],
+          "before": {"differingPixels": 11140, "perceptualSimilarity": 0.9491393384749016},
+          "after": {"differingPixels": 11142, "perceptualSimilarity": 0.8817733659491638}
+        },
+        "tabs": {
+          "xywh": [440, 44, 405, 41],
+          "before": {"differingPixels": 13681, "perceptualSimilarity": 0.6107778641003003},
+          "after": {"differingPixels": 2252, "perceptualSimilarity": 0.9032206606780239}
+        },
+        "status": {
+          "xywh": [0, 715, 850, 35],
+          "before": {"differingPixels": 6617, "perceptualSimilarity": 0.4786197835497597},
+          "after": {"differingPixels": 5115, "perceptualSimilarity": 0.6922409078743869}
+        },
+        "breadcrumbs": {
+          "xywh": [440, 85, 405, 27],
+          "before": {"differingPixels": 760, "perceptualSimilarity": 0.8499868274083331},
+          "after": {"differingPixels": 686, "perceptualSimilarity": 0.9004919860583293}
+        },
+        "text": {
+          "xywh": [440, 112, 405, 598],
+          "before": {"differingPixels": 15347, "perceptualSimilarity": 0.9584744719086234},
+          "after": {"differingPixels": 15301, "perceptualSimilarity": 0.9464711011501179}
+        },
+        "activity": {
+          "xywh": [5, 44, 55, 666],
+          "before": {"differingPixels": 5224, "perceptualSimilarity": 0.8756338991285872},
+          "after": {"differingPixels": 5224, "perceptualSimilarity": 0.8756338991285872}
+        },
+        "explorer": {
+          "xywh": [60, 44, 375, 666],
+          "before": {"differingPixels": 20011, "perceptualSimilarity": 0.8762197982320072},
+          "after": {"differingPixels": 19568, "perceptualSimilarity": 0.886607672903087}
+        }
+      },
+      "before": {
+        "sha256": "73b1e371535824f107a41da6c5baf3b15fd83d0afad6bdbd1624e1ed1e58fc72",
+        "differingPixels": 82526,
+        "totalPixels": 637500,
+        "layoutSimilarity": 0.9566587864460205,
+        "perceptualSimilarity": 0.8656714256681662
+      },
+      "after": {
+        "sha256": "5878f376e86e5875cc8b1861c7e0cc6de6e9ff8a382977eb5f733b25d119e135",
+        "differingPixels": 69032,
+        "totalPixels": 637500,
+        "layoutSimilarity": 0.9672970843183609,
+        "perceptualSimilarity": 0.9019509481561631
+      }
+    }
+  },
+  "binaries": {
+    "before": {"app.so": "2d05bcc5e148471f7d2b6faec1333c6a9f4d1865c5d18e6d6ea5467a97ea1e00", "dll": "c9640a1440dc579f1ff4d03ab9b7c39fca61c9c1aeeddb63cd2f952e51bcf65c"},
+    "after": {"app.so": "049e643217b9d9aa1e022922f6dda93cdd5e9c1c77459660918ce79828916725", "dll": "c9640a1440dc579f1ff4d03ab9b7c39fca61c9c1aeeddb63cd2f952e51bcf65c"}
+  },
+  "memory": {
+    "metric": "Windows process tree Private Bytes",
+    "durationSeconds": 45,
+    "intervalSeconds": 1,
+    "steadyState": "median of last 40 percent",
+    "before": [{"measured": "2026-12-29 00:02:48 UTC", "peak": 244781056, "steady": 231620608}, {"measured": "2026-12-29 00:23:22 UTC", "peak": 245334016, "steady": 235905024}, {"measured": "2026-12-29 00:24:09 UTC", "peak": 244891648, "steady": 230170624}],
+    "after": [{"measured": "2026-12-29 00:21:43 UTC", "peak": 252416000, "steady": 233234432}, {"measured": "2026-12-29 00:22:36 UTC", "peak": 245866496, "steady": 231026688}, {"measured": "2026-12-29 00:24:56 UTC", "peak": 245272576, "steady": 230408192}]
+  },
+  "interaction": {
+    "before": {
+      "gotoTrigger": "Ctrl+G",
+      "responseProbeSeconds": {"goto": 40.75, "back": 0.75, "caret": 0.75, "menu": 21.5, "returned": 0.76},
+      "captureSha256": {
+        "narrow": "368e568e2d662f0fa08a218ed15396c4f059a8561d8aac87cc717c0d89bb36ad",
+        "goto": "1192fa322265b54114592b91b183006284e19e8838c784a150b50a8792819c6b",
+        "back": "368e568e2d662f0fa08a218ed15396c4f059a8561d8aac87cc717c0d89bb36ad",
+        "caret": "253ed0e4036c7dd76789a9aa05c7c5e646d60dec9ceb898198fedb35dcba065e",
+        "menu": "fc5b40de08cbb175c60c1b153a3b04663ecac12bf9048bae52e8a676defb56bb",
+        "returned": "461125fb0d661f70914eb8007f31349f3a024bbb51d89fd6989e3270e6119414"
+      }
+    },
+    "after": {
+      "gotoTrigger": "status-position",
+      "responseProbeSeconds": {"goto": 22.52, "back": 0.75, "caret": 0.75, "menu": 4.02, "returned": 0.75},
+      "captureSha256": {
+        "narrow": "5878f376e86e5875cc8b1861c7e0cc6de6e9ff8a382977eb5f733b25d119e135",
+        "goto": "f14f68c04c7b4d6f096ed562988158d50aaeae607cc2f2c714865e977aeaf40a",
+        "back": "5878f376e86e5875cc8b1861c7e0cc6de6e9ff8a382977eb5f733b25d119e135",
+        "caret": "67e145b2e66e98b745fb603463cca22d7b1ea3caa3ead1e31b5259094b207fd1",
+        "menu": "6744c209463d7dfffb44c3c96cbc4896891820ed1e764bd2e819ff98fc7586f8",
+        "returned": "dd12044e1f3fb15921213d93393e62c025b7194b6fae341f35c83eb245029530"
+      }
+    }
+  }
+}

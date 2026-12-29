@@ -5,6 +5,14 @@
 
 ## Current State（当前状态，2026-12-29 更新）
 
+### P05 / feat-027 · 编辑器与状态栏复核
+
+- 在 [PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的 049c589c 上继续。对齐 Modern 主题的连接式标签、图标间距、面包屑、行号和文件树选中行。保留非焦点组操作和嵌套文件层级。
+- 状态栏显示可点击的行列、选区和诊断计数，资源告警仍可见。验证键盘焦点、关闭操作、跨组移动、Emoji、制表符和 CRLF，恢复编辑器时延后刷新光标标签。
+- [Windows 原生对照](docs/diagnostics/2026-12-28-p05/craft-editor.md)覆盖 120 DPI 下三个场景。Craft Anything 对比固定版，空窗、项目、窄窗的整图差异像素分别减少 38.87%、32.59%、16.35%。项目标签栏差异由 40,331 降到 4,200。
+- 本地通过 Rust 格式检查、Flutter 静态分析、完整 `bash init.sh` 和 Windows Release 构建。Flutter 4,108 项通过、14 项跳过，仓库状态校验 100/100。两版空窗各测三次，稳态 Private Bytes 中位数 220.9 → 220.3 MiB。
+- 下一步复核窄窗缩略图、滚动条、纯文本光标词高亮和同语言项目窗口。原生跳转框和菜单在两版均复现较长停顿，留作 #377 后续取证。其他平台与 N.2 全量验收待补，feat-027 保持 in-progress。
+
 ### P05 / feat-027 · 固定版工作台视觉复核
 
 - 从 [PR #816](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/816) 合入的 65b90f3a 单独开分支。#709 已关闭，#710 保留独立审查。

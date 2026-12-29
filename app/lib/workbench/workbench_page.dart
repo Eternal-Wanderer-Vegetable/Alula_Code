@@ -319,7 +319,8 @@ import 'window_chrome_configuration.dart';
 import 'zen_mode_settings.dart';
 import 'semantic_token_theme.dart';
 import 'workbench_colors.dart';
-import 'workbench_color_customizations.dart' show resolveWordHighlightColors;
+import 'workbench_color_customizations.dart'
+    show resolveConnectedTabsBackground, resolveWordHighlightColors;
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
@@ -882,6 +883,99 @@ enum _ToastFocusMovement {
 
   final String commandId;
   final String label;
+}
+
+/// The input controller is mounted by the editor pane, sometimes a frame
+/// after the status bar. Listen here so caret movement only rebuilds the label.
+class _CaretPosition extends StatefulWidget {
+  _CaretPosition(this.doc) : super(key: ObjectKey(doc));
+
+  final OpenDoc doc;
+
+  @override
+  State<_CaretPosition> createState() => _CaretPositionState();
+}
+
+class _CaretPositionState extends State<_CaretPosition> {
+  Listenable? _edits;
+  bool _refreshPending = false;
+
+  void _bind() {
+    if (!mounted) return;
+    final edits = widget.doc.inputFieldKey.currentState?.editingValues;
+    if (identical(edits, _edits)) return;
+    _edits?.removeListener(_refresh);
+    _edits = edits;
+    edits?.addListener(_refresh);
+    _refresh();
+  }
+
+  void _refresh() {
+    // The pane may restore its controller during didUpdateWidget. Coalesce
+    // those notifications and only invalidate the label after the build.
+    if (_refreshPending) return;
+    _refreshPending = true;
+    scheduleMicrotask(() {
+      _refreshPending = false;
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _edits?.removeListener(_refresh);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bind());
+    final doc = widget.doc;
+    final window = doc.inputWindow;
+    if (doc._shared.closed ||
+        doc._viewDisposed ||
+        window.pendingText != null ||
+        window.version != doc.doc.version) {
+      // Keep the keyboard target visible while an IME edit is pending.
+      return const Text('行 —，列 —');
+    }
+    final selections = doc.selectionSet;
+    var selected = 0;
+    for (final range in selections) {
+      if (range.start < window.startUtf16 || range.end > window.endUtf16) {
+        // Never materialize an unbounded selection for the status bar.
+        return Text('已选择 ${range.end - range.start} 个 UTF-16 单元');
+      }
+      if (!range.isCollapsed) {
+        final text = window.text.substring(
+            range.start - window.startUtf16, range.end - window.startUtf16);
+        // Rust normalizes CRLF to LF. The status counts the document's EOL.
+        final crlf = doc.fileOptions.lineEnding == TextLineEnding.crlf;
+        for (final rune in text.runes) {
+          selected += crlf && rune == 10 ? 2 : 1;
+        }
+      }
+    }
+    final suffix = selected == 0 ? '' : '（已选择 $selected 个字符）';
+    if (selections.length > 1) return Text('${selections.length} 个选区$suffix');
+
+    var offset = doc.selection.extentOffset;
+    if (splitsUtf16SurrogatePair(window.text, offset - window.startUtf16)) {
+      offset--;
+    }
+    final position = doc.doc.positionAt(offset);
+    final line = '行 ${position.line + 1}';
+    final end = offset - window.startUtf16;
+    final start = end - position.character;
+    if (start < 0) return Text('$line$suffix');
+    // CursorColumns.toStatusbarColumn counts code points and tab stops.
+    // The document position and window offsets remain UTF-16 code units.
+    var column = 0;
+    for (final rune in window.text.substring(start, end).runes) {
+      column += rune == 9 ? doc.tabSize - column % doc.tabSize : 1;
+    }
+    return Text('$line，列 ${column + 1}$suffix');
+  }
 }
 
 class _EditorViewportPadding extends StatelessWidget {
@@ -52614,7 +52708,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         _workspaceRoots.isUntitled || _workspaceFile != null,
                     state: _state,
                     detail: _commandChord.value ?? _statusDetail,
+                    detailIsDefault: _commandChord.value == null &&
+                        _statusDetail == '已连接 Rust 核心 v$_abiVersion',
                     lspStatus: _lspStatus,
+                    lspIsIdle: _lspStatus == 'LSP 未启动',
+                    positionLabel: switch (_active) {
+                      final doc? => _CaretPosition(doc),
+                      null => null,
+                    },
+                    onPositionTap: _active == null
+                        ? null
+                        : () => _runCommand('workbench.action.gotoLine'),
                     problems: _problemsStatusCounts,
                     onToggleProblems: () =>
                         _runCommand(_toggleProblemsCommandId),
@@ -59628,7 +59732,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ),
           )
         else
-          const SizedBox(width: 18),
+          // The file icon sits one indent past the parent disclosure arrow.
+          const SizedBox(width: 9),
         if (node.isDir)
           ExplorerFolderIcon(
             path: node.path,
@@ -59642,7 +59747,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             width: 16,
             foreground: foreground ?? colors.foreground,
           ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 4),
         Expanded(
           child: compact
               ? Text.rich(
@@ -59750,8 +59855,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       child: Container(
         height: 22,
         alignment: Alignment.centerLeft,
-        padding: EdgeInsets.only(left: 8.0 + depth * 14),
-        color: background,
+        margin: const EdgeInsets.symmetric(horizontal: 5),
+        padding: EdgeInsets.only(left: 1.0 + depth * 14),
+        decoration: background == null
+            ? null
+            : BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(4),
+              ),
         foregroundDecoration: isKeyboardFocused
             ? BoxDecoration(
                 border: Border.fromBorderSide(
@@ -59894,6 +60005,35 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
   }
 
+  Color? _connectedTabBackground(WorkbenchColors colors) {
+    if (_visibleEditorTabMode.value != EditorTabMode.multiple ||
+        _editorTabWrap.value ||
+        _layout.layoutDensity != WorkbenchLayoutDensity.standard ||
+        (colors.id != 'Dark Modern' && colors.id != 'Light Modern') ||
+        colors.overrides.keys.any((id) =>
+            id == 'editorGroupHeader.tabsBackground' ||
+            id == 'editorGroupHeader.tabsBorder' ||
+            id == 'tab.border' ||
+            id.startsWith('tab.') && id.contains('Border'))) {
+      return null;
+    }
+    final options = _currentExplorerSettings.configuration.forResource();
+    if (options.getValue('workbench.experimental.modernUI') == false ||
+        options.getValue('workbench.experimental.modernUIEditorTabStyle') ==
+            'pill') {
+      return null;
+    }
+    final theme = _syntaxThemeFor(colors.id);
+    if (theme == null) return colors['editorGroupHeader.tabsBorder'];
+    final rules = options.getValue(colorCustomizationsSettingKey);
+    final argb = resolveConnectedTabsBackground(
+      colors.id,
+      theme.colors,
+      rules is Map<String, Object?> ? rules : const {},
+    );
+    return argb == null ? colors['editorGroupHeader.tabsBorder'] : Color(argb);
+  }
+
   Widget _buildEditorArea(EditorGroup g) {
     if (_diffForGroup(g) case final session?) {
       return MergeConflictDiffView(
@@ -59909,6 +60049,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final colors = WorkbenchColors.of(context);
     final empty = g._activeInput == null;
+    final connectedBackground = _connectedTabBackground(colors);
     final groupBorder = colors.borderSide('editorGroup.border');
     final emptyFocusBorder = colors.borderSide('editorGroup.focusedEmptyBorder');
     final activeDoc = g.active;
@@ -59974,7 +60115,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
         child: Column(
           children: [
-            _buildTabStrip(g),
+            _buildTabStrip(g, connectedBackground),
             _buildBreadcrumb(g),
             if (activeDoc != null && _isSearchEditor(activeDoc))
               _buildSearchEditorControls(activeDoc),
@@ -60169,6 +60310,20 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
+    if (connectedBackground != null && _groups.length == 1) {
+      const radius = BorderRadius.all(Radius.circular(8));
+      return _auxiliaryTabDropTarget(g, DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(
+            color: colors['editorGroupHeader.tabsBorder'] ?? connectedBackground,
+            width: 1 / MediaQuery.devicePixelRatioOf(context),
+          ),
+        ),
+        child: ClipRRect(borderRadius: radius, child: body),
+      ));
+    }
     return _auxiliaryTabDropTarget(g, body);
   }
 
@@ -60375,7 +60530,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       key: ValueKey('breadcrumb-${g.region}'),
       height: 22,
       color: colors['breadcrumb.background'],
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.centerLeft,
       child: showEditorType
           ? Row(
@@ -60992,7 +61147,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final padding = leftAction ? 10.0 : 16.0;
       final action = _tabCloseActionReservesSpace(group, doc) ? 24.0 : 0.0;
       final diskState = doc.diskState == DiskDocumentState.current ? 0.0 : 17.0;
-      final stickyMark = group.stickyDocIds.contains(doc.id) ? 15.0 : 0.0;
+      final stickyMark = group.stickyDocIds.contains(doc.id) ? 16.0 : 0.0;
       final occupied = padding +
           EditorTabFileIcon.slotWidth +
           action +
@@ -61012,16 +61167,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) {
     final platform = defaultTargetPlatform;
     final labelStyle = workbenchEditorTabLabelStyle(platform);
-    final measuredStyle = switch (platform) {
-      TargetPlatform.windows ||
-      TargetPlatform.linux =>
-        DefaultTextStyle.of(context).style.merge(labelStyle.copyWith(
-              fontStyle: group.previewDocId == doc.id
-                  ? FontStyle.italic
-                  : FontStyle.normal,
-            )),
-      _ => labelStyle,
-    };
+    final measuredStyle = DefaultTextStyle.of(context).style.merge(
+      labelStyle.copyWith(
+        fontStyle: group.previewDocId == doc.id
+            ? FontStyle.italic
+            : FontStyle.normal,
+        fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null,
+      ),
+    );
     final label = TextPainter(
       text: TextSpan(
         text: '$displayLabel${doc.isDirty ? " •" : ""}',
@@ -61034,21 +61187,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _editorTabActionLocation.value == EditorTabActionLocation.left;
     // Keep the action and its gap in the measured width only when this tab
     // allocates it; the optional disk-state marker always retains its width.
-    return label.width +
+    final width = label.width;
+    label.dispose();
+    return width +
         EditorTabFileIcon.slotWidth +
-        (leftAction ? 10 : _editorTabLeadingPadding + 12) +
+        (leftAction ? 10 : _editorTabLeadingPadding + _editorTabTrailingPadding) +
         (reserveActionSpace ? 18 : 0) +
-        14 +
-        (group.stickyDocIds.contains(doc.id) ? 15 : 0) +
+        (leftAction || !_fitTab ? 14 : 0) +
+        (group.stickyDocIds.contains(doc.id) ? 16 : 0) +
         (_gitTabDecoration(doc)?.code.isNotEmpty == true ? 17 : 0) +
         (doc.diskState == DiskDocumentState.current ? 0 : 17);
   }
+
+  bool get _fitTab => _editorTabSizing.value == EditorTabSizing.fit &&
+      !_editorTabWrap.value &&
+      _visibleEditorTabMode.value == EditorTabMode.multiple;
+
+  double get _editorTabTrailingPadding => _fitTab ? 2 : 12;
 
   double get _editorTabLeadingPadding =>
       _editorTabSizing.value == EditorTabSizing.fit &&
               (defaultTargetPlatform == TargetPlatform.windows ||
                   defaultTargetPlatform == TargetPlatform.linux)
-          ? 6
+          ? 7
           : 12;
 
   Future<void> _showEditorTabContextMenu(
@@ -61394,7 +61555,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
   }
 
-  Widget _buildTabStrip(EditorGroup g) {
+  Widget _buildTabStrip(EditorGroup g, Color? connectedBackground) {
     final colors = WorkbenchColors.of(context);
     final inputs = g._tabInputs;
     final groupLabels = EditorTabLabelPolicy.labelsFor([
@@ -61424,6 +61585,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final ordinaryDocs = separatePinnedRows
         ? visibleDocs.where((doc) => !g.stickyDocIds.contains(doc.id)).toList()
         : const <_EditorTabInput>[];
+    final connected = connectedBackground != null && !separatePinnedRows;
 
     Widget buildTabRow(
       List<_EditorTabInput> rowDocs, {
@@ -61490,6 +61652,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           child: _buildTab(
             g,
             doc,
+            connected: connected,
             displayLabel: labelsById[doc.id] ?? doc.name,
           ),
         ));
@@ -61620,14 +61783,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           icon: ProductIcon(_lspReady ? 'pass' : 'run', size: 16),
           visualDensity: VisualDensity.compact,
         ),
-      IconButton(
-        tooltip: '补全    Ctrl+Space',
-        onPressed: _commands.isEnabled('editor.completion')
-            ? () => _runCommand('editor.completion')
-            : null,
-        icon: const ProductIcon('lightbulb', size: 16),
-        visualDensity: VisualDensity.compact,
-      ),
+      if (!showGroupMenu)
+        IconButton(
+          tooltip: '补全    Ctrl+Space',
+          onPressed: _commands.isEnabled('editor.completion')
+              ? () => _runCommand('editor.completion')
+              : null,
+          icon: const ProductIcon('lightbulb', size: 16),
+          visualDensity: VisualDensity.compact,
+        ),
       if (g.docs.length > 1)
         PopupMenuButton<int>(
           key: ValueKey('editor-tab-overflow-${g.region}'),
@@ -61723,7 +61887,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             ];
           },
         )
-      else
+      else if (!showGroupMenu)
         IconButton(
           tooltip: '校验一致性',
           onPressed: _commands.isEnabled('editor.verifyIntegrity')
@@ -61737,6 +61901,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           key: ValueKey('editor-group-more-actions-${g.region}'),
           tooltip: '更多操作',
           icon: const ProductIcon('toolbar-more', size: 16),
+          padding: EdgeInsets.zero,
           style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
           itemBuilder: (_) => [
             const PopupMenuItem(
@@ -61771,6 +61936,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               child: const Text('锁定编辑器组'),
             ),
             const PopupMenuDivider(),
+            if (g.region == _focusedRegion) ...[
+              PopupMenuItem(
+                value: 'editor.completion',
+                enabled: _commands.isEnabled('editor.completion'),
+                child: const Text('补全    Ctrl+Space'),
+              ),
+              PopupMenuItem(
+                value: 'editor.verifyIntegrity',
+                enabled: _commands.isEnabled('editor.verifyIntegrity'),
+                child: const Text('校验一致性'),
+              ),
+            ],
             PopupMenuItem(
               key: const ValueKey('editor-group-more-start-lsp'),
               value: 'start-lsp',
@@ -61804,29 +61981,38 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 _setEditorGroupLocked(g, !g.locked);
               case 'start-lsp':
                 _runCommand('lsp.start');
+              case 'editor.completion':
+              case 'editor.verifyIntegrity':
+                if (g.region == _focusedRegion && _commands.isEnabled(action)) {
+                  _runCommand(action);
+                }
             }
           },
         ),
-      const SizedBox(width: 6),
     ];
     final defaultSingleRow = defaultTabMode &&
         _layout.layoutDensity == WorkbenchLayoutDensity.standard &&
         visibleDocs.isNotEmpty &&
         !_editorTabWrap.value &&
         !separatePinnedRows;
-    // Linux's standard row uses the separator pixel so the header still leaves
-    // room for a full line of text in a minimum-height editor group.
-    final linuxStandardRow =
-        defaultSingleRow && defaultTargetPlatform == TargetPlatform.linux;
+    final empty = defaultTabMode && inputs.isEmpty;
+    // The connected style and the Linux row absorb the separator pixel.
+    // Both variants leave 54 logical pixels for the header with breadcrumbs.
+    final fullHeight = defaultSingleRow &&
+        (connected || defaultTargetPlatform == TargetPlatform.linux);
     final strip = Container(
       key: ValueKey('editor-tab-strip-${g.region}'),
       constraints: defaultSingleRow
-          ? BoxConstraints.tightFor(height: linuxStandardRow ? 32 : 31)
-          : const BoxConstraints(minHeight: 36),
-      color: colors[_visibleEditorTabMode.value == EditorTabMode.multiple
-          ? 'editorGroupHeader.tabsBackground'
-          : 'editorGroupHeader.noTabsBackground'],
-      foregroundDecoration: BoxDecoration(
+          ? BoxConstraints.tightFor(height: fullHeight ? 32 : 31)
+          : BoxConstraints(minHeight: empty ? 37 : 36),
+      color: empty
+          ? colors['editorGroup.emptyBackground'] ?? colors['editor.background']
+          : connected
+              ? connectedBackground
+              : colors[defaultTabMode
+                  ? 'editorGroupHeader.tabsBackground'
+                  : 'editorGroupHeader.noTabsBackground'],
+      foregroundDecoration: empty || connected ? null : BoxDecoration(
         border: Border(bottom: colors.borderSide('editorGroupHeader.tabsBorder')),
       ),
       child: LayoutBuilder(
@@ -61883,7 +62069,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: actions,
+                        children: [
+                          if (showGroupMenu)
+                            for (final action in actions)
+                              SizedBox(width: 26, height: 32, child: action)
+                          else
+                            ...actions,
+                          SizedBox(width: showGroupMenu ? 3 : 6),
+                        ],
                       ),
                     ),
                   ),
@@ -61898,7 +62091,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       mainAxisSize: MainAxisSize.min,
       children: [
         strip,
-        if (!linuxStandardRow)
+        if (!fullHeight && !empty)
           Divider(
             height: 1,
             color: colors['editorGroupHeader.tabsBorder'] ?? colors['tab.border'],
@@ -61974,6 +62167,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Widget _buildTab(
     EditorGroup g,
     _EditorTabInput d, {
+    required bool connected,
     required String displayLabel,
   }) {
     final actionLocation = _editorTabActionLocation.value;
@@ -62023,11 +62217,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
+    final overlayOnLabel = !reserveActionSpace &&
+        _editorTabCloseActionVisibility.value &&
+        actionLocation == EditorTabActionLocation.right;
     final closeAction = ValueListenableBuilder<({String region, int docId})?>(
       valueListenable: _editorTabHoveredTarget,
       builder: (context, hoveredTarget, _) => EditorTabCloseAction(
         key: ValueKey('editor-tab-close-action-${g.region}-${d.id}'),
         actionKey: ValueKey('close-tab-${g.region}-${d.id}'),
+        useProductIcon: connected,
         enabled: _editorTabCloseActionVisibility.value,
         emphasized: isActive ||
             d.isDirty ||
@@ -62056,6 +62254,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         key: doc == null
             ? ValueKey('welcome-editor-tab-${g.region}')
             : ValueKey('tab-${d.id}'),
+        height: connected ? 32 : null,
         padding: compact
             ? EdgeInsets.zero
             : shrink
@@ -62066,15 +62265,21 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         ? const EdgeInsets.symmetric(horizontal: 8)
                         : EdgeInsets.only(
                             left: _editorTabLeadingPadding,
-                            right: 12,
+                            right: _editorTabTrailingPadding,
                           ),
         decoration: BoxDecoration(
-          color: tabColors.background,
-          border: Border(
+          color: connected && !isActive && !isSelected &&
+                  !colors.overrides.containsKey('tab.inactiveBackground')
+              ? Colors.transparent
+              : tabColors.background,
+          borderRadius: connected
+              ? const BorderRadius.vertical(top: Radius.circular(6))
+              : null,
+          border: connected ? null : Border(
             top: BorderSide(color: tabColors.top ?? Colors.transparent, width: 2),
           ),
         ),
-        foregroundDecoration: BoxDecoration(
+        foregroundDecoration: connected ? null : BoxDecoration(
           border: Border(
             right: colors.borderSide('tab.border'),
             bottom: tabColors.bottom == null
@@ -62089,6 +62294,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 child: SizedBox(height: 24, child: Center(child: fileIcon)),
               )
             : Stack(
+                alignment: Alignment.centerLeft,
                 clipBehavior: Clip.none,
                 children: [
                   Row(
@@ -62110,12 +62316,23 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           color: Colors.blueGrey.shade200,
                         ),
                       ],
-                      if (shrink ||
-                          _editorTabWrap.value ||
-                          _editorTabSizing.value != EditorTabSizing.fit)
-                        Flexible(fit: FlexFit.tight, child: label)
-                      else
-                        label,
+                      Flexible(
+                        fit: !shrink && _fitTab ? FlexFit.loose : FlexFit.tight,
+                        child: overlayOnLabel
+                            ? ValueListenableBuilder<({String region, int docId})?>(
+                                valueListenable: _editorTabHoveredTarget,
+                                child: label,
+                                builder: (context, target, child) {
+                                  final shown = target == (region: g.region, docId: d.id) ||
+                                      (Focus.maybeOf(context)?.hasFocus ?? false);
+                                  return Padding(
+                                    padding: EdgeInsets.only(right: shown ? 16 : 0),
+                                    child: child,
+                                  );
+                                },
+                              )
+                            : label,
+                      ),
                       if (!shrink && scm != null && scm.code.isNotEmpty) ...[
                         const SizedBox(width: 4),
                         SizedBox(width: 13, child: Text(scm.code,
@@ -62155,7 +62372,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                           ? 0
                           : null,
                       right: actionLocation == EditorTabActionLocation.right
-                          ? (d.diskState == DiskDocumentState.current ? 0 : 17)
+                          ? (d.diskState == DiskDocumentState.current ? 0.0 : 17.0) +
+                              (!shrink && scm != null && scm.code.isNotEmpty ? 17.0 : 0.0)
                           : null,
                       top: 0,
                       bottom: 0,

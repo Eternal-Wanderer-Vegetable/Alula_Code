@@ -4,16 +4,16 @@ Last Updated: 2026-12-29
 
 ## Current Objective
 
-P05 / feat-027。本次只提交工作台视觉修正 PR，基线 main 65b90f3a。标题栏、活动栏、资源管理器和空编辑区的 [Windows 对照结果](docs/diagnostics/2026-12-28-p05/craft-workbench.md) 覆盖 3 个场景，父项保留 in-progress。
+P05 / feat-027。[PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的第二轮在 049c589c 上处理标签、编辑器操作、面包屑、文件树、行号和状态栏。保留父项 in-progress。见[Windows 原生复测](docs/diagnostics/2026-12-28-p05/craft-editor.md)及[首轮记录](docs/diagnostics/2026-12-28-p05/craft-workbench.md)。
 
 ## Blockers
 
-桌面截取曾复现空白，本轮以两版 Flutter 渲染层作比较。Linux、macOS 实机及 N.2 全量视觉与故障验收待补。P06 前置仍未闭合，P07、G-P08 与 #564 保留原范围。
+Windows 原生截图已取得。两版的跳转框和菜单都观察到长时间停顿。一次成功验证点击、Esc 还原及菜单内容，另一次在本地测试结束后点击行列未见跳转框，菜单连续应答等待 51 秒。原因未确认。窄窗右侧、同语言项目、Linux 与 macOS 原生视觉和 N.2 全量验收仍待复测。P06 前置仍未闭合，P07、G-P08 与 #564 保留原范围。
 
 ## Files and Next Session
 
-- 先核对本次 PR 的提交和检查状态。继续视觉复核时优先验证 Windows 桌面合成，再用同语言对照项目窗口的标签、工具栏、选区和状态栏。
-- 入口在 app/lib/workbench 下的 title_bar.dart、activity_bar.dart、layout_model.dart、workbench_page.dart、explorer_section.dart、timeline_view.dart 和 welcome_page.dart。先构建核心、准备固定语言服务，使用 Flutter 3.50.3。Windows 临时目录避免含大写路径段。
+- 先确认 PR #817 最新提交及检查状态。原生停顿按 #377 方向在空闲桌面复测，保留分组测试和实际文件哈希。视觉复核优先窄窗缩略图与滚动条、当前行和纯文本光标词高亮。
+- 入口在 app/lib/workbench 下的 workbench_page.dart、breadcrumb_navigation.dart、editor_tab_close_action.dart、workbench_color_customizations.dart、status_bar.dart，以及 app/lib/editor/editor_rendering.dart。回归从 app/test/connected_editor_header_test.dart 开始。先构建核心、准备固定语言服务，使用 Flutter 3.50.3。Windows 临时目录避免含大写路径段。
 - 原始 P07 工作区保持不变。P09 截至 #709 已合入，#710 另行审查。保留真实发布未验证项，未获授权不得在外部服务测试发布或更改账户授权。
 
 ### 上一轮 P09 / feat-031

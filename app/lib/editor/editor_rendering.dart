@@ -604,8 +604,27 @@ class EditorGutterPainter extends CustomPainter {
       );
     final scrollY = editorScrollOffset(scrollController);
     final lineHeight = textPainter.preferredLineHeight;
-    final numberStyle = style.copyWith(color: foregroundColor, fontSize: 11);
+    final numberStyle = style.copyWith(color: foregroundColor);
     final lines = editorLogicalLines(text);
+    // Code-OSS leaves 10 px for decorations and 16 px for folding. Keep the
+    // text origin fixed and let long numbers use part of that gap, leaving
+    // room for our fold glyph on the left and quick diff on the right.
+    final numberPainter = TextPainter(
+      text: TextSpan(
+        text: '${firstLineNumber + lines.length}',
+        style: numberStyle,
+      ),
+      textDirection: textDirection,
+      textScaler: textScaler,
+    )..layout();
+    final numberLeft = foldableLineIndices.isEmpty ? 2.0 : 12.0;
+    final numberRight = (numberLeft + numberPainter.width)
+        .clamp(size.width - 26, size.width - 8)
+        .toDouble();
+    final availableWidth = numberRight - numberLeft;
+    final numberScale = numberPainter.width > availableWidth
+        ? availableWidth / numberPainter.width
+        : 1.0;
     for (var index = 0; index < lines.length; index++) {
       if (hiddenLineIndices.contains(index)) continue;
       final line = lines[index];
@@ -613,15 +632,6 @@ class EditorGutterPainter extends CustomPainter {
         TextPosition(offset: line.startUtf16),
         Rect.fromLTWH(0, 0, 1.5, lineHeight),
       );
-      final numberPainter = TextPainter(
-        text: TextSpan(
-          text: '${firstLineNumber + index + 1}',
-          style: numberStyle,
-        ),
-        textDirection: textDirection,
-        textScaler: textScaler,
-        textWidthBasis: TextWidthBasis.parent,
-      )..layout(maxWidth: size.width);
       // The empty row after the last newline has no glyphs to move.
       final gap = line.startUtf16 == text.length ? terminalGapHeight : 0;
       final lineTop = padding.top + caret.dy - scrollY + gap;
@@ -636,16 +646,30 @@ class EditorGutterPainter extends CustomPainter {
           paintQuickDiff(canvas, marker, quickDiff!.style, size.width, lineTop, bottom);
         }
       }
-      final numberTop = lineTop + (lineHeight - numberPainter.height) / 2;
       if (showLineNumbers &&
-          numberTop + numberPainter.height >= 0 &&
-          numberTop <= size.height) {
-        numberPainter.paint(
-          canvas,
-          Offset(size.width - 8 - numberPainter.width, numberTop),
+          availableWidth > 0 &&
+          lineTop + lineHeight >= 0 &&
+          lineTop <= size.height) {
+        numberPainter.text = TextSpan(
+          text: '${firstLineNumber + index + 1}',
+          style: numberStyle,
         );
+        numberPainter.layout();
+        final numberTop = lineTop + (lineHeight - numberPainter.height) / 2;
+        if (numberScale < 1) {
+          // Keep the same digit width across rows even in a narrow gutter.
+          canvas.save();
+          canvas.translate(numberRight, numberTop);
+          canvas.scale(numberScale, 1);
+          numberPainter.paint(canvas, Offset(-numberPainter.width, 0));
+          canvas.restore();
+        } else {
+          numberPainter.paint(
+            canvas,
+            Offset(numberRight - numberPainter.width, numberTop),
+          );
+        }
       }
-      numberPainter.dispose();
       if (foldableLineIndices.contains(index) &&
           lineTop + lineHeight >= 0 &&
           lineTop <= size.height) {
@@ -674,6 +698,7 @@ class EditorGutterPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
     canvas.restore();
+    numberPainter.dispose();
     textPainter.dispose();
   }
 

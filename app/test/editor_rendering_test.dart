@@ -118,6 +118,49 @@ void main() {
     expect(pixel(57, 21), 0xFFC107FF);
   });
 
+  test('gutter numbers match the body font and fit narrow columns', () {
+    const style = TextStyle(fontFamily: 'Ahem', fontSize: 14, height: 1);
+    TestRecordingCanvas paint(double width, int firstLineNumber) {
+      final canvas = TestRecordingCanvas();
+      EditorGutterPainter(
+        text: 'a\nb',
+        firstLineNumber: firstLineNumber,
+        style: style,
+        textDirection: TextDirection.ltr,
+        textScaler: TextScaler.noScaling,
+        padding: EdgeInsets.zero,
+        textWidth: 200,
+        scrollController: null,
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        dividerColor: Colors.grey,
+      ).paint(canvas, Size(width, 40));
+      expect(canvas.getSaveCount(), 0);
+      return canvas;
+    }
+
+    Iterable<List<dynamic>> calls(TestRecordingCanvas canvas, Symbol method) =>
+        canvas.invocations
+            .where((entry) => entry.invocation.memberName == method)
+            .map((entry) => entry.invocation.positionalArguments);
+
+    // Ahem advances one em per digit. Lines 9 and 10 end at the same
+    // coordinate, 26 px before the body text.
+    final ordinary = paint(60, 8);
+    final numbers = calls(ordinary, #drawParagraph).toList();
+    expect(numbers, hasLength(2));
+    expect((numbers.first.last as Offset).dx, 60 - 26 - 14);
+    expect((numbers.last.last as Offset).dx, 60 - 26 - 28);
+    expect(calls(ordinary, #scale), isEmpty);
+
+    // Lines 999 and 1000 have only 20 px between the two reserved margins.
+    final narrow = paint(30, 998);
+    expect(calls(narrow, #drawParagraph), hasLength(2));
+    expect(calls(narrow, #translate).map((args) => args.first), [22, 22]);
+    expect(calls(narrow, #scale), hasLength(2));
+    expect(calls(narrow, #scale), everyElement([closeTo(20 / 56, 0.001), 1]));
+  });
+
   test('range decoration painter draws background and underline at text bounds',
       () async {
     const text = 'abcdef';
