@@ -166,7 +166,10 @@ fn snapshot(
     // parent index, HEAD, branch, operation state and executable. No add runs.
     let state = parent_stamp(req, cancelled)?;
     super::field(&mut hash, state.as_bytes());
-    Ok((format!("gitlink:{:x}", hash.finalize()), head.to_owned()))
+    Ok((
+        format!("gitlink:{}", super::digest_hex(hash.finalize())),
+        head.to_owned(),
+    ))
 }
 
 fn parent_stamp(req: &Invocation, cancelled: &AtomicBool) -> Result<String, Failure> {

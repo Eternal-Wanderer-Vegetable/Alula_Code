@@ -67,7 +67,7 @@ impl<'a> Delete<'a> {
             hash.update(meta.creation_time().to_le_bytes());
         }
         hash.update(format!("{:?}", meta.modified().ok()?).as_bytes());
-        super::file(&mut hash, &path, cancelled)?.then(|| format!("{:x}", hash.finalize()))
+        super::file(&mut hash, &path, cancelled)?.then(|| super::digest_hex(hash.finalize()))
     }
 
     pub(crate) fn receipt(&self, req: &Invocation, cancelled: &AtomicBool) -> Option<String> {

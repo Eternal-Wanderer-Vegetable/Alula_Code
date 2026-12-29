@@ -434,7 +434,10 @@ fn grant(binding: [u8; 32], presented: Option<&str>) -> Result<String, Failure> 
     }
     let mut bytes = [0; 32];
     getrandom::fill(&mut bytes).map_err(|_| Failure::Unavailable)?;
-    let token = format!("tags:{:x}", Sha256::digest(bytes));
+    let token = format!(
+        "tags:{}",
+        crate::write_guard::digest_hex(Sha256::digest(bytes))
+    );
     if grants.len() == 32 {
         grants.pop_front();
     }

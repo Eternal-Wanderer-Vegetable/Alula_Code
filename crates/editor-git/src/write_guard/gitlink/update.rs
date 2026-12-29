@@ -76,7 +76,10 @@ fn proof(
         return Err(Failure::WriteChanged);
     }
     Ok((
-        format!("gitlink-update:{target}:{head}:{:x}", hash.finalize()),
+        format!(
+            "gitlink-update:{target}:{head}:{}",
+            write_guard::digest_hex(hash.finalize())
+        ),
         head,
     ))
 }

@@ -236,7 +236,10 @@ pub(crate) fn receipt(
         }
     }
     let mode = if status.is_empty() { "clean" } else { "dirty" };
-    Some(format!("worktree-{mode}:{:x}", hash.finalize()))
+    Some(format!(
+        "worktree-{mode}:{}",
+        super::digest_hex(hash.finalize())
+    ))
 }
 
 #[cfg(test)]
