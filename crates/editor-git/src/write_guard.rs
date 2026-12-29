@@ -16,6 +16,17 @@ use std::{
 
 pub(crate) const STAGED: [&str; 4] = ["ls-files", "--stage", "-v", "-z"];
 
+// Keep the receipt format stable across sha2 versions, including leading zeros.
+pub(crate) fn digest_hex(digest: sha2::digest::Output<Sha256>) -> String {
+    use std::fmt::Write;
+
+    let mut hex = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        write!(hex, "{byte:02x}").expect("writing to a String cannot fail");
+    }
+    hex
+}
+
 fn field(hash: &mut Sha256, bytes: &[u8]) {
     hash.update((bytes.len() as u64).to_le_bytes());
     hash.update(bytes);
@@ -467,13 +478,22 @@ pub(crate) fn stamp(request: &Invocation, cancelled: &AtomicBool) -> Option<Stri
     } else if !matches!(head.len(), 40 | 64) || !head.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
-    Some(format!("{:x}", hash.finalize()))
+    Some(digest_hex(hash.finalize()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn receipt_digest_preserves_lowercase_hex_and_leading_zeros() {
+        let bytes: [u8; 32] = std::array::from_fn(|i| i as u8);
+        assert_eq!(
+            digest_hex(bytes.into()),
+            "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        );
+    }
 
     #[test]
     fn exact_path_rejects_directories_and_parent_repository_fallback() {

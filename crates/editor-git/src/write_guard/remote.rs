@@ -68,5 +68,6 @@ pub(crate) fn stamp(root: &Path, writing: bool, cancelled: &AtomicBool) -> Optio
     let mut hash = Sha256::new();
     field(&mut hash, root.to_str()?.as_bytes());
     field(&mut hash, path.to_str()?.as_bytes());
-    file(&mut hash, &path, cancelled)?.then(|| format!("remote:{:x}", hash.finalize()))
+    file(&mut hash, &path, cancelled)?
+        .then(|| format!("remote:{}", super::digest_hex(hash.finalize())))
 }
