@@ -51,7 +51,7 @@ void main() {
       final button =
           find.descendant(of: header, matching: find.byType(IconButton));
       final icon =
-          find.descendant(of: button, matching: find.byIcon(ProductIcons.resolve('folder-opened')));
+          find.descendant(of: button, matching: find.byIcon(ProductIcons.resolve('toolbar-more')));
       final wide = tester.getRect(header);
       tester.view.physicalSize = const Size(680, 600);
       await tester.pumpAndSettle();
@@ -72,6 +72,10 @@ void main() {
       await tester.pump();
       expect(actionFocus.hasPrimaryFocus, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final action = find.widgetWithText(PopupMenuItem<String>, '打开文件夹');
+      expect(action, findsOneWidget);
+      await tester.tap(action);
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AlertDialog, '打开文件夹'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, '取消'));

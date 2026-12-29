@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/workbench_typography.dart';
 import 'workbench_colors.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -904,7 +905,11 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                 for (var i = 0; i < widget.segments.length; i++) ...[
                   if (i > 0)
                     Text(' › ',
-                        style: TextStyle(color: foreground, fontSize: 11)),
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: WorkbenchFontSizes.base,
+                          letterSpacing: 0,
+                        )),
                   Semantics(
                     key: ValueKey('breadcrumbs-segment-${widget.region}-$i'),
                     selected: _index == i && (_focus.hasFocus || _opening),
@@ -936,11 +941,14 @@ class _BreadcrumbNavigationState extends State<BreadcrumbNavigation> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (widget.leadingIcon?.call(i)
-                                case final Widget icon)
+                                case final Widget icon) ...[
                               icon,
+                              const SizedBox(width: 4),
+                            ],
                             Text(widget.segments[i],
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: WorkbenchFontSizes.base,
+                                  letterSpacing: 0,
                                   color: _index == i &&
                                           (_focus.hasFocus || _opening)
                                       ? colors[_opening

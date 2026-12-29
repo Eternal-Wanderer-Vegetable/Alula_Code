@@ -6,6 +6,7 @@ import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/notification_widgets.dart';
 import 'package:alula_app/workbench/notifications.dart';
+import 'package:alula_app/workbench/product_icon_theme.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
 import 'package:flutter/foundation.dart';
@@ -275,6 +276,14 @@ void main() {
       final badge =
           find.byKey(const ValueKey('status-notifications-indicator'));
       final beak = find.byKey(const ValueKey('status-notifications-beak'));
+      final glyph = find.descendant(
+        of: find.byKey(const ValueKey('status-notifications')),
+        matching: find.byType(ProductIcon),
+      );
+      final surface = find.byKey(const ValueKey('workbench-status-surface'));
+      expect(tester.widget<ProductIcon>(glyph).id, 'bell');
+      expect(tester.widget<ProductIcon>(glyph).size, 16);
+      expect(tester.getRect(surface).right - tester.getCenter(glyph).dx, 26);
       expect(_notificationBellTooltip(tester), '没有通知');
       expect(badge, findsNothing);
 
@@ -286,6 +295,7 @@ void main() {
       await tester.pump();
       expect(_notificationBellTooltip(tester), '1 条新通知');
       expect(badge, findsOneWidget);
+      expect(tester.widget<ProductIcon>(glyph).id, 'bell-dot');
 
       await _showNotificationCenter(tester);
       expect(_notificationBellTooltip(tester), '隐藏通知');
@@ -308,6 +318,7 @@ void main() {
       await tester.pump();
       expect(_notificationBellTooltip(tester), '请勿打扰已启用');
       expect(badge, findsNothing);
+      expect(tester.widget<ProductIcon>(glyph).id, 'bell-slash');
       notifications.notify(
         severity: WorkbenchNotificationSeverity.info,
         message: 'Quiet notification for the bell',
@@ -315,6 +326,7 @@ void main() {
       await tester.pump();
       expect(_notificationBellTooltip(tester), '请勿打扰已启用');
       expect(badge, findsOneWidget);
+      expect(tester.widget<ProductIcon>(glyph).id, 'bell-slash-dot');
     } finally {
       await _unmountApp(tester);
     }

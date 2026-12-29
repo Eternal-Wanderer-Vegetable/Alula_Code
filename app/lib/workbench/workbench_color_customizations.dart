@@ -54,7 +54,139 @@ Map<String,int?> resolveGitDecorationColors(String theme,Map<String,Object?> rul
   });
 }
 
-/// Resolve the six occurrence colors without exporting the entire theme.
+typedef ModernActivityBarColors = ({
+  int? background,
+  int? border,
+  int? activeBackground,
+  int? activeForeground,
+  int? hoverBackground,
+  int? hoverForeground,
+});
+
+typedef ModernFrameColors = ({
+  int? shell,
+  int? border,
+  int? surfaceBorder,
+  ModernActivityBarColors activityBar,
+});
+
+/// Floating parts share a shell and have independent border tokens.
+ModernFrameColors resolveModernFrameColors(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules, {
+  required bool focused,
+}) {
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    colors.isEmpty ? workbenchExplicitColors[theme]! : colors,
+    themeColorRecipes,
+    _colorOverrides(theme, rules, themeColorRecipes),
+  );
+  final inactive =
+      focused ? null : resolver.color('modernUI.inactiveShellBackground');
+  final rail = resolver.color(focused
+      ? 'modernActivityBar.background'
+      : 'modernActivityBar.inactiveBackground');
+  // Use the registry's channel rounding for translucent fills on opaque rails.
+  int? itemFill(String id) => resolver.color(id)?.makeOpaque(rail).argb;
+  return (
+    shell: (inactive ?? resolver.color('modernUI.shellBackground'))?.argb,
+    border: resolver.color('editor.border')?.argb,
+    surfaceBorder: resolver.color('surface.border')?.argb,
+    activityBar: (
+      background: rail?.argb,
+      border: resolver.color('modernActivityBar.border')?.argb,
+      activeBackground: itemFill('modernActivityBarItem.activeBackground'),
+      activeForeground: resolver.color('modernActivityBarItem.activeForeground')?.argb,
+      hoverBackground: itemFill('modernActivityBarItem.hoverBackground'),
+      hoverForeground: resolver.color('modernActivityBarItem.hoverForeground')?.argb,
+    ),
+  );
+}
+
+/// The connected strip has its own theme token, separate from the classic
+/// strip. Resolve it from the loaded theme, including scoped customizations.
+int? resolveConnectedTabsBackground(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules,
+) {
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    colors,
+    themeColorRecipes,
+    _colorOverrides(theme, rules, themeColorRecipes),
+  );
+  return resolver.color('editorGroupHeader.connectedTabsBackground')?.argb;
+}
+
+/// Modern tabs share one active foreground across groups. A legacy user
+/// color takes precedence only when neither modern token was customized.
+int? resolveConnectedTabForeground(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules, {
+  required bool focused,
+}) {
+  final overrides = _colorOverrides(theme, rules, themeColorRecipes);
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    colors.isEmpty ? workbenchExplicitColors[theme]! : colors,
+    themeColorRecipes,
+    overrides,
+  );
+  bool customized(String id) => overrides[id]?.startsWith('#') ?? false;
+  const modern = 'modernEditorTab.activeForeground';
+  const active = 'tab.activeForeground';
+  const unfocused = 'tab.unfocusedActiveForeground';
+  if (!customized(modern) &&
+      !customized('modernTab.activeForeground') &&
+      (customized(active) || (!focused && customized(unfocused)))) {
+    return resolver.color(focused ? active : unfocused)?.argb;
+  }
+  return resolver.color(modern)?.argb;
+}
+
+/// A theme-provided fill suppresses the default outline, but not a border
+/// explicitly set in the theme or in a scoped color customization.
+({
+  int? number,
+  int? background,
+  int? inactiveBackground,
+  int? border,
+  int? overviewBorder,
+  int? scrollbarSlider,
+  bool highContrast,
+}) resolveCurrentLineColors(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules,
+) {
+  final scheme = workbenchThemeSchemes[theme]!;
+  final resolver = _ColorResolver(
+    scheme,
+    colors,
+    themeColorRecipes,
+    _colorOverrides(theme, rules, themeColorRecipes),
+  );
+  final background = resolver.color('editor.lineHighlightBackground');
+  const border = 'editor.lineHighlightBorder';
+  return (
+    number: resolver.color('editorLineNumber.activeForeground')?.argb,
+    overviewBorder: resolver.color('editorOverviewRuler.border')?.argb,
+    scrollbarSlider: resolver.color('scrollbarSlider.background')?.argb,
+    background: background?.argb,
+    inactiveBackground:
+        resolver.color('editor.inactiveLineHighlightBackground')?.argb,
+    border: background == null || background.alpha == 0 || resolver._defined(border)
+        ? resolver.color(border)?.argb
+        : null,
+    highContrast: scheme >= 2,
+  );
+}
+
+/// Resolve editor and overview ruler occurrences from the same theme.
 Map<String, int?> resolveWordHighlightColors(
   String theme,
   Map<String, String> colors,
@@ -67,9 +199,16 @@ Map<String, int?> resolveWordHighlightColors(
     _colorOverrides(theme, rules, themeColorRecipes),
   );
   return {
-    for (final prefix in const ['wordHighlightText', 'wordHighlight', 'wordHighlightStrong'])
+    for (final prefix in const [
+      'wordHighlightText',
+      'wordHighlight',
+      'wordHighlightStrong',
+    ]) ...{
       for (final suffix in const ['Background', 'Border'])
         '$prefix$suffix': resolver.color('editor.$prefix$suffix')?.argb,
+      '${prefix}Foreground':
+          resolver.color('editorOverviewRuler.${prefix}Foreground')?.argb,
+    },
   };
 }
 

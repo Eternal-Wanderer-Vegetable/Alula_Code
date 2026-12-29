@@ -65,7 +65,10 @@ void breadcrumbPresentationTests({bool native = false}) {
       });
     final keys =
         KeybindingsStore(path: p.join(profile.path, 'keybindings.json'));
-    tester.view.physicalSize = const Size(3000, 1000);
+    // The widget-test font uses a full em for each glyph. At 13 px the long
+    // fixture needs a wider viewport to exercise the no-scroll case.
+    const wide = Size(3600, 1000);
+    tester.view.physicalSize = wide;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -235,7 +238,7 @@ void breadcrumbPresentationTests({bool native = false}) {
     expect(find.byKey(const ValueKey('modal-editor-dialog')), findsNothing);
     expect(input(11), findsOneWidget);
 
-    tester.view.physicalSize = const Size(3000, 1000);
+    tester.view.physicalSize = wide;
     await tester.pumpAndSettle();
     expect(chooser, findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

@@ -118,6 +118,50 @@ void main() {
     expect(pixel(57, 21), 0xFFC107FF);
   });
 
+  test('gutter numbers match the body font and fit narrow columns', () {
+    const style = TextStyle(fontFamily: 'Ahem', fontSize: 14, height: 1);
+    TestRecordingCanvas paint(double width, int firstLineNumber) {
+      final canvas = TestRecordingCanvas();
+      EditorGutterPainter(
+        text: 'a\nb',
+        firstLineNumber: firstLineNumber,
+        style: style,
+        textDirection: TextDirection.ltr,
+        textScaler: TextScaler.noScaling,
+        padding: EdgeInsets.zero,
+        textWidth: 200,
+        scrollController: null,
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        dividerColor: Colors.grey,
+      ).paint(canvas, Size(width, 40));
+      expect(canvas.getSaveCount(), 0);
+      return canvas;
+    }
+
+    Iterable<List<dynamic>> calls(TestRecordingCanvas canvas, Symbol method) =>
+        canvas.invocations
+            .where((entry) => entry.invocation.memberName == method)
+            .map((entry) => entry.invocation.positionalArguments);
+
+    // Ahem advances one em per digit. Lines 9 and 10 end at the same
+    // coordinate, 26 px before the body text.
+    final ordinary = paint(60, 8);
+    final numbers = calls(ordinary, #drawParagraph).toList();
+    expect(numbers, hasLength(2));
+    // Ahem advances differ by a fraction of a pixel across text backends.
+    expect((numbers.first.last as Offset).dx, closeTo(60 - 26 - 14, 0.001));
+    expect((numbers.last.last as Offset).dx, closeTo(60 - 26 - 28, 0.001));
+    expect(calls(ordinary, #scale), isEmpty);
+
+    // Lines 999 and 1000 have only 20 px between the two reserved margins.
+    final narrow = paint(30, 998);
+    expect(calls(narrow, #drawParagraph), hasLength(2));
+    expect(calls(narrow, #translate).map((args) => args.first), [22, 22]);
+    expect(calls(narrow, #scale), hasLength(2));
+    expect(calls(narrow, #scale), everyElement([closeTo(20 / 56, 0.001), 1]));
+  });
+
   test('range decoration painter draws background and underline at text bounds',
       () async {
     const text = 'abcdef';
@@ -237,13 +281,24 @@ void main() {
           as EditorRangeDecorationPainter;
       expect(painter.style.fontFamilyFallback, fontFallback);
       expect(painter.windowStartUtf16, 7);
-      final resolved = resolveEditorRangeDecorations(
-        decorations: painter.decorations,
-        windowVersion: painter.windowVersion,
-        windowStartUtf16: painter.windowStartUtf16,
-        windowLengthUtf16: painter.text.length,
-      );
-      expect(resolved.map((item) => item.range), [
+      final foreground = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((widget) => widget.painter)
+          .whereType<EditorRangeDecorationPainter>()
+          .singleWhere((layer) => !layer.paintBackgrounds);
+      Iterable<TextSelection> resolved(EditorRangeDecorationPainter layer) =>
+          resolveEditorRangeDecorations(
+            decorations: layer.decorations,
+            windowVersion: layer.windowVersion,
+            windowStartUtf16: layer.windowStartUtf16,
+            windowLengthUtf16: layer.text.length,
+          ).map((item) => item.range);
+      expect(painter.decorations, [background]);
+      expect(resolved(painter), [
+        const TextSelection(baseOffset: 0, extentOffset: 3),
+      ]);
+      expect(foreground.decorations, [background, underline]);
+      expect(resolved(foreground), [
         const TextSelection(baseOffset: 0, extentOffset: 3),
         const TextSelection(baseOffset: 2, extentOffset: 6),
       ]);

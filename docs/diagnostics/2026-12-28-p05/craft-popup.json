@@ -1,0 +1,381 @@
+{
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "baseline": "7261be9507880569681d1c5127900dbe8d9a5d3d",
+  "comparison": {
+    "platform": "Windows x64 Release",
+    "theme": "Dark Modern",
+    "dpi": 120,
+    "language": "zh-CN",
+    "tool": "Craft Anything 0.7.0 --clean-room web-pixels-compare",
+    "tolerance": 0,
+    "mask": false
+  },
+  "builds": {
+    "before": {
+      "app.so": "049e643217b9d9aa1e022922f6dda93cdd5e9c1c77459660918ce79828916725",
+      "dll": "c9640a1440dc579f1ff4d03ab9b7c39fca61c9c1aeeddb63cd2f952e51bcf65c"
+    },
+    "after": {
+      "app.so": "8fee495e454af12645afc56fc9d2a2950102a82599484cf25dc5efe08c498629",
+      "dll": "c9640a1440dc579f1ff4d03ab9b7c39fca61c9c1aeeddb63cd2f952e51bcf65c",
+      "exe": "7cdf39edbda6010d326a421e0fc4f957723046996936f05b81a0a921f14ac24c"
+    }
+  },
+  "scenes": {
+    "empty": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/windows/empty.zh-cn.code-oss.png",
+      "referenceSha256": "8163a018203d473c16e9e6a33aa0f6ba6f37d81636141153ba25bcc0c724c97f",
+      "referenceLanguage": "zh-CN",
+      "size": [
+        1500,
+        950
+      ],
+      "before": {
+        "sha256": "7a02172596672359d4b04a44744c8470801f310cb782748f03ac12f0d6140ea3",
+        "diff": 74739,
+        "similarity": 0.942808
+      },
+      "after": {
+        "sha256": "500ac415c575e49cbe70a5a9a69c1dd73d7d9b0761cbbaa5f5e06dfab8e4ed10",
+        "diff": 51432,
+        "similarity": 0.942405
+      }
+    },
+    "project": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/project.code-oss.png",
+      "referenceSha256": "3cd6a9075ce2edcadd65e7aa847df5fe469bfa12f6e491fc4e9549b6713a1496",
+      "referenceLanguage": "en",
+      "size": [
+        1500,
+        950
+      ],
+      "before": {
+        "sha256": "f90fd790c1f05d40554ed1f0297b684ed6095cbf34ffae9555482265f84f22aa",
+        "diff": 80215,
+        "similarity": 0.942033
+      },
+      "regions": {
+        "lineNumbers": {
+          "boxXYWH": [
+            442,
+            112,
+            83,
+            75
+          ],
+          "before": {
+            "diff": 173,
+            "similarity": 0.916937
+          },
+          "after": {
+            "diff": 150,
+            "similarity": 0.944865
+          }
+        },
+        "firstLines": {
+          "boxXYWH": [
+            525,
+            112,
+            855,
+            75
+          ],
+          "before": {
+            "diff": 5694,
+            "similarity": 0.924944
+          },
+          "after": {
+            "diff": 3569,
+            "similarity": 0.985361
+          }
+        },
+        "minimap": {
+          "boxXYWH": [
+            1380,
+            112,
+            115,
+            798
+          ],
+          "before": {
+            "diff": 3038,
+            "similarity": 0.960977
+          },
+          "after": {
+            "diff": 2000,
+            "similarity": 0.996554
+          }
+        },
+        "text": {
+          "boxXYWH": [
+            440,
+            112,
+            1055,
+            798
+          ],
+          "before": {
+            "diff": 10667,
+            "similarity": 0.991051
+          },
+          "after": {
+            "diff": 5742,
+            "similarity": 0.998601
+          }
+        }
+      },
+      "after": {
+        "sha256": "1d215bdea473710d17cfa0a999ffc971656e2c2f557f03314ae9105fc015b690",
+        "diff": 53807,
+        "similarity": 0.948415
+      }
+    },
+    "narrow": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/narrow.code-oss.png",
+      "referenceSha256": "2afc28c2cfa5e5a4078f8e0bc801fe0278b2e46f1ee7a59290dd051a2e86d0ec",
+      "referenceLanguage": "en",
+      "size": [
+        850,
+        750
+      ],
+      "before": {
+        "sha256": "5878f376e86e5875cc8b1861c7e0cc6de6e9ff8a382977eb5f733b25d119e135",
+        "diff": 69032,
+        "similarity": 0.901951
+      },
+      "regions": {
+        "lineNumbers": {
+          "boxXYWH": [
+            442,
+            112,
+            83,
+            75
+          ],
+          "before": {
+            "diff": 173,
+            "similarity": 0.916937
+          },
+          "after": {
+            "diff": 150,
+            "similarity": 0.944865
+          }
+        },
+        "firstLines": {
+          "boxXYWH": [
+            525,
+            112,
+            205,
+            75
+          ],
+          "before": {
+            "diff": 3078,
+            "similarity": 0.818571
+          },
+          "after": {
+            "diff": 2165,
+            "similarity": 0.825237
+          }
+        },
+        "minimap": {
+          "boxXYWH": [
+            730,
+            112,
+            115,
+            598
+          ],
+          "before": {
+            "diff": 11142,
+            "similarity": 0.881773
+          },
+          "after": {
+            "diff": 10397,
+            "similarity": 0.994752
+          }
+        },
+        "text": {
+          "boxXYWH": [
+            440,
+            112,
+            405,
+            598
+          ],
+          "before": {
+            "diff": 15301,
+            "similarity": 0.946471
+          },
+          "after": {
+            "diff": 12729,
+            "similarity": 0.994198
+          }
+        }
+      },
+      "after": {
+        "sha256": "8900e988d7a8fc86ce408c44f7327fc7fcecbdf79f034be48d9e19cf9d24d41b",
+        "diff": 51906,
+        "similarity": 0.912029
+      }
+    }
+  },
+  "fixtures": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "popupProbes": {
+    "testSourceSha256": "d1c0f685e9108ee82f8cbd5acbfd64e7bcb02cb949468bfd318ad4338947bb15",
+    "requestsPerPopup": 300,
+    "clientTimeoutMs": 500,
+    "controlMSAA": {
+      "app.so": "a302a6faf925b5131a4801c6d7a5ea9488e81ad2423c582374f68bffbf92220e",
+      "rangePairsHeld": [
+        0,
+        0
+      ],
+      "clientExitCodes": [
+        0,
+        0
+      ],
+      "goto": {
+        "probes": 21,
+        "timeouts90ms": 0,
+        "sampleEndMs": 807,
+        "visibleMs": 129
+      },
+      "menu": {
+        "probes": 22,
+        "timeouts90ms": 0,
+        "sampleEndMs": 835,
+        "visibleMs": 124
+      },
+      "msaaNodes": {
+        "before": 58,
+        "goto": 6,
+        "back": 58,
+        "menu": 12,
+        "returned": 58
+      }
+    },
+    "controlExtended": {
+      "app.so": "a302a6faf925b5131a4801c6d7a5ea9488e81ad2423c582374f68bffbf92220e",
+      "rangePairsHeld": [
+        300,
+        300
+      ],
+      "clientExitCodes": [
+        6,
+        6
+      ],
+      "goto": {
+        "probes": 144,
+        "timeouts90ms": 138,
+        "sampleEndMs": 24703,
+        "visibleMs": 24221
+      },
+      "menu": {
+        "probes": 86,
+        "timeouts90ms": 80,
+        "sampleEndMs": 15203,
+        "visibleMs": 14720
+      }
+    },
+    "candidateMSAA": {
+      "app.so": "2a275686a52f3430fa7e431f4965dcee128c3f226779b4da96566ccbe5542824",
+      "rangePairsHeld": [
+        0,
+        0
+      ],
+      "clientExitCodes": [
+        0,
+        0
+      ],
+      "goto": {
+        "probes": 21,
+        "timeouts90ms": 0,
+        "sampleEndMs": 805,
+        "visibleMs": 129
+      },
+      "menu": {
+        "probes": 22,
+        "timeouts90ms": 0,
+        "sampleEndMs": 833,
+        "visibleMs": 122
+      },
+      "msaaNodes": {
+        "before": 58,
+        "goto": 6,
+        "back": 58,
+        "menu": 12,
+        "returned": 58
+      }
+    },
+    "candidateKeyboard": {
+      "app.so": "2a275686a52f3430fa7e431f4965dcee128c3f226779b4da96566ccbe5542824",
+      "rangePairsHeld": [
+        0,
+        0
+      ],
+      "clientExitCodes": [
+        0,
+        0
+      ],
+      "goto": {
+        "probes": 18,
+        "timeouts90ms": 0,
+        "sampleEndMs": 835,
+        "visibleMs": 231
+      },
+      "menu": {
+        "probes": 22,
+        "timeouts90ms": 0,
+        "sampleEndMs": 837,
+        "visibleMs": 125
+      }
+    },
+    "candidateExtended": {
+      "app.so": "2a275686a52f3430fa7e431f4965dcee128c3f226779b4da96566ccbe5542824",
+      "rangePairsHeld": [
+        300,
+        300
+      ],
+      "clientExitCodes": [
+        6,
+        6
+      ],
+      "goto": {
+        "probes": 172,
+        "timeouts90ms": 166,
+        "sampleEndMs": 22596
+      },
+      "menu": {
+        "probes": 121,
+        "timeouts90ms": 115,
+        "sampleEndMs": 16443
+      }
+    },
+    "finalMSAA": {
+      "app.so": "8fee495e454af12645afc56fc9d2a2950102a82599484cf25dc5efe08c498629",
+      "rangePairsHeld": [
+        0,
+        0
+      ],
+      "clientExitCodes": [
+        0,
+        0
+      ],
+      "goto": {
+        "probes": 21,
+        "timeouts90ms": 0,
+        "sampleEndMs": 801,
+        "visibleMs": 126
+      },
+      "menu": {
+        "probes": 22,
+        "timeouts90ms": 0,
+        "sampleEndMs": 835,
+        "visibleMs": 122
+      },
+      "msaaNodes": {
+        "before": 58,
+        "goto": 6,
+        "back": 58,
+        "menu": 12,
+        "returned": 58
+      }
+    }
+  }
+}

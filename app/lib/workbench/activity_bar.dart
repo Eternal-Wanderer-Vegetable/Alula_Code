@@ -14,6 +14,7 @@ import 'commands.dart';
 import 'layout_model.dart';
 import 'product_icon_theme.dart';
 import 'product_icons.dart';
+import 'workbench_color_customizations.dart' show ModernActivityBarColors;
 import 'workbench_colors.dart';
 import '../theme/workbench_typography.dart';
 
@@ -42,8 +43,9 @@ class ActivityBar extends StatefulWidget {
     this.axis = Axis.vertical,
     this.size = ActivityBarSize.defaultSize,
     this.layoutDensity = WorkbenchLayoutDensity.standard,
-    this.order = activityBarViewOrder,
-    this.pinnedViews = activityBarViewOrder,
+    this.modernColors,
+    this.order = defaultActivityBarOrder,
+    this.pinnedViews = defaultActivityBarOrder,
     this.excludedViews = const [],
     this.badges = const {},
     this.badgeDisabledViews = const [],
@@ -63,6 +65,7 @@ class ActivityBar extends StatefulWidget {
   final Axis axis;
   final ActivityBarSize size;
   final WorkbenchLayoutDensity layoutDensity;
+  final ModernActivityBarColors? modernColors;
   final List<String> order;
   final List<String> pinnedViews;
 
@@ -186,13 +189,14 @@ class _ActivityBarState extends State<ActivityBar> {
         : '$label, ${badge.accessibleDescription}';
     final item = _Item(
       icon: icon,
+      modernColors: widget.modernColors,
       tooltip: itemLabel,
       active: !widget.sidebarCollapsed && widget.activeView == id,
       badge: badge,
       focusNode: _viewFocusNodes[focusIndex],
       horizontal: widget.axis == Axis.horizontal,
       itemExtent: widget.size.itemExtentFor(widget.layoutDensity),
-      iconSize: widget.axis == Axis.vertical ? widget.size.iconSize : 20,
+      iconSize: widget.axis == Axis.vertical ? widget.size.iconSize : 16,
       onFocusChange: (_) => setState(() {}),
       onKeyEvent: (node, event) => _handleViewKey(id, event),
       onTap: () => widget.onSelectView(id),
@@ -248,7 +252,7 @@ class _ActivityBarState extends State<ActivityBar> {
             color: Colors.transparent,
             child: ProductIcon(
               icon,
-              size: widget.axis == Axis.vertical ? widget.size.iconSize : 20,
+              size: widget.axis == Axis.vertical ? widget.size.iconSize : 16,
               color: Colors.white,
             ),
           ),
@@ -562,13 +566,14 @@ class _ActivityBarState extends State<ActivityBar> {
       child: _Item(
         key: _accountsItemKey,
         icon: 'accounts-view-bar-icon',
+        modernColors: widget.modernColors,
         tooltip: 'Accounts',
         active: _accountsMenuController.isOpen,
         expanded: _accountsMenuController.isOpen,
         focusNode: focusNode,
         horizontal: horizontal,
         itemExtent: widget.size.itemExtentFor(widget.layoutDensity),
-        iconSize: horizontal ? 20 : widget.size.iconSize,
+        iconSize: horizontal ? 16 : widget.size.iconSize,
         onFocusChange: (_) => setState(() {}),
         onKeyEvent: (node, event) => _handleGlobalActionKey('accounts', event),
         onTap: () {
@@ -665,13 +670,14 @@ class _ActivityBarState extends State<ActivityBar> {
       ],
       child: _Item(
         icon: 'settings-view-bar-icon',
+        modernColors: widget.modernColors,
         tooltip: 'Manage',
         active: _manageMenuController.isOpen,
         expanded: _manageMenuController.isOpen,
         focusNode: focusNode,
         horizontal: horizontal,
         itemExtent: widget.size.itemExtentFor(widget.layoutDensity),
-        iconSize: horizontal ? 20 : widget.size.iconSize,
+        iconSize: horizontal ? 16 : widget.size.iconSize,
         onFocusChange: (_) => setState(() {}),
         onKeyEvent: (node, event) => _handleGlobalActionKey('manage', event),
         onTap: () => _manageMenuController.open(),
@@ -683,10 +689,20 @@ class _ActivityBarState extends State<ActivityBar> {
   Widget build(BuildContext context) {
     final horizontal = widget.axis == Axis.horizontal;
     final colors = WorkbenchColors.of(context);
+    final rail = horizontal ? null : widget.modernColors;
     final background = horizontal
         ? colors['activityBarTop.background'] ?? colors['sideBar.background']
-        : colors['activityBar.background'];
-    final border = colors['activityBar.border'] ?? colors['contrastBorder'];
+        : _colorOf(rail?.background) ?? colors['activityBar.background'];
+    // The floating rail owns its outer border, including the sidebar seam.
+    final border = rail == null
+        ? colors['activityBar.border'] ?? colors['contrastBorder']
+        : null;
+    // Snap the bottom icon inset up to a whole device pixel at fractional DPI.
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final iconInset = (widget.size.itemExtentFor(widget.layoutDensity) -
+            widget.size.iconSize) *
+        dpr / 2;
+    final bottomInset = (iconInset.ceilToDouble() - iconInset) / dpr;
     final viewOrder = _visibleViewOrder;
     final pinnedViews = _pinnedViewOrder.toSet();
     final viewItems = [
@@ -723,6 +739,8 @@ class _ActivityBarState extends State<ActivityBar> {
                 SizedBox(width: 40, child: _manageAction(horizontal: true))
               else
                 _manageAction(horizontal: false),
+              if (rail != null && bottomInset > 0)
+                SizedBox(height: bottomInset),
             ],
           ),
         ),
@@ -822,24 +840,28 @@ class _ActivityBarState extends State<ActivityBar> {
   }
 }
 
+Color? _colorOf(int? argb) => argb == null ? null : Color(argb);
+
 class _Item extends StatefulWidget {
   const _Item({
     super.key,
     required this.icon,
+    required this.modernColors,
     required this.tooltip,
     required this.active,
     this.badge,
     this.expanded,
     this.focusNode,
     this.horizontal = false,
-    this.itemExtent = 48,
-    this.iconSize = 20,
+    required this.itemExtent,
+    required this.iconSize,
     this.onFocusChange,
     this.onKeyEvent,
     this.onTap,
   });
 
   final String icon;
+  final ModernActivityBarColors? modernColors;
   final String tooltip;
   final bool active;
   final ActivityBarBadge? badge;
@@ -880,13 +902,41 @@ class _ItemState extends State<_Item> {
     final colors = WorkbenchColors.of(context);
     final prefix = horizontal ? 'activityBarTop' : 'activityBar';
     final foreground = colors['$prefix.foreground'] ?? colors.foreground;
-    final color = active || focused || _hovered
-        ? foreground
-        : colors['$prefix.inactiveForeground'] ?? foreground;
-    final focus = (active && !horizontal
-            ? colors['activityBar.activeFocusBorder']
-            : null) ??
-        colors.focusBorder;
+    final rail = horizontal ? null : widget.modernColors;
+    final contrast = colors['contrastActiveBorder'];
+    Color? fill;
+    Color? outline;
+    final Color color;
+    if (active) {
+      color = colors.overrides.containsKey('$prefix.foreground')
+          ? foreground
+          : _colorOf(rail?.activeForeground) ??
+              colors['list.inactiveSelectionForeground'] ??
+              colors.foreground;
+      fill = colors.overrides.containsKey('$prefix.activeBackground')
+          ? colors['$prefix.activeBackground']
+          : _colorOf(rail?.activeBackground) ??
+              colors['list.inactiveSelectionBackground'];
+      outline = colors.overrides.containsKey('$prefix.activeBorder')
+          ? colors['$prefix.activeBorder']
+          : contrast;
+    } else if (_hovered) {
+      color = _colorOf(rail?.hoverForeground) ??
+          colors['list.hoverForeground'] ??
+          colors.foreground;
+      fill = _colorOf(rail?.hoverBackground) ?? colors['list.hoverBackground'];
+      outline = contrast;
+    } else {
+      color = focused
+          ? foreground
+          : colors['$prefix.inactiveForeground'] ?? foreground;
+    }
+    if (focused) {
+      outline = (active && !horizontal
+              ? colors['activityBar.activeFocusBorder']
+              : null) ??
+          colors.focusBorder;
+    }
     return Focus(
       canRequestFocus: false,
       onKeyEvent: onKeyEvent,
@@ -911,53 +961,45 @@ class _ItemState extends State<_Item> {
               onHover: (hovered) => setState(() => _hovered = hovered),
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
               onTap: onTap,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: active ? colors['$prefix.activeBackground'] : null,
-                  border: focused && focus != null
-                      ? Border.all(color: focus)
-                      : null,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: SizedBox(
-                  width: horizontal ? null : itemExtent,
-                  height: horizontal ? null : itemExtent,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: horizontal ? 8 : 0),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      clipBehavior: Clip.none,
-                      children: [
-                        Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ProductIcon(icon, size: iconSize, color: color),
-                              if (active)
-                                Container(
-                                  margin: const EdgeInsets.only(top: 3),
-                                  width: 14,
-                                  height: 2,
-                                  decoration: BoxDecoration(
-                                    color: colors['$prefix.activeBorder'],
-                                    borderRadius: BorderRadius.circular(1),
-                                  ),
-                                ),
-                            ],
-                          ),
+              child: SizedBox(
+                width: horizontal ? null : itemExtent,
+                height: horizontal ? null : itemExtent,
+                child: Stack(
+                  fit: StackFit.expand,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Center(
+                      child: DecoratedBox(
+                        key: ValueKey('activity-bar-indicator-$icon'),
+                        decoration: BoxDecoration(
+                          color: contrast == null ? fill : null,
+                          border: outline == null
+                              ? null
+                              : Border.all(color: outline),
+                          borderRadius: BorderRadius.circular(4),
                         ),
-                        if (visibleBadge != null &&
-                            visibleBadge.hasVisibleContent)
-                          Positioned(
-                            top: 1,
-                            right: horizontal ? 6 : 3,
-                            child: ExcludeSemantics(
-                              child: _Badge(badge: visibleBadge),
+                        child: SizedBox.square(
+                          dimension: iconSize + 8,
+                          child: Center(
+                            child: ProductIcon(
+                              icon,
+                              size: iconSize,
+                              color: color,
                             ),
                           ),
-                      ],
+                        ),
+                      ),
                     ),
-                  ),
+                    if (visibleBadge != null && visibleBadge.hasVisibleContent)
+                      Positioned(
+                        top: horizontal
+                            ? 9
+                            : itemExtent / 2 + (iconSize == 16 ? 1 : 2),
+                        right: horizontal ? 6 : 3,
+                        child: ExcludeSemantics(
+                            child: _Badge(badge: visibleBadge)),
+                      ),
+                  ],
                 ),
               ),
             ),

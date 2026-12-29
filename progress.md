@@ -3,7 +3,39 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-28 更新）
+## Current State（当前状态，2026-12-29 更新）
+
+### P05 / feat-027 · 侧栏、活动栏、状态栏与工作台字体
+
+- PR #817 在 `772657f5` 上继续。新会话默认隐藏「打开的编辑器」，兼容已有折叠设置，可通过更多操作或 Ctrl+K E 恢复。资源树标头按悬停或焦点显示可用操作。主侧栏可展开真实大纲，尊重移动与分组。短窗口为各区段分配可用高度。修正默认活动栏顺序、Modern 主题边框与图标、状态栏铃铛和诊断图标、文件树与连体标签文字。
+- 重建前后两版 Windows Release，120 DPI、Dark Modern、同一组失焦窗口。Craft Anything 零容差对照 `4bda7217`。空窗、项目、窄窗差异像素分别为 51,432 → 40,759、54,585 → 33,606、52,602 → 33,909。项目窗口资源管理器、活动栏、状态栏分别减少 70.84%、57.44%、49.36%。两版项目和窄窗的编辑区直接比较均为 0 像素差异。[报告](docs/diagnostics/2026-12-28-p05/craft-chrome.md) · [区域与哈希](docs/diagnostics/2026-12-28-p05/craft-chrome.json)。
+- [侧栏交互](app/test/explorer_pane_visibility_test.dart) 8 项通过，含旧会话、移动分组、隐藏动作、常显设置、键盘焦点和 125% 窄窗。并行构建时 Git 中断测试一度未在限时内启动钩子，降低 Rust 测试并发后 45 个远程操作用例全部通过，未改代码或超时阈值。
+- `cargo fmt --check`、`flutter analyze --no-pub`、Windows Release、`RUST_TEST_THREADS=4 bash init.sh`、`node scripts/validate_harness.mjs` 通过。全量 Flutter 4,135 项通过、14 项跳过。
+- 下一步核对同语言前台窗口、空窗焦点框、标题和命令中心文字、不同字体栅格化以及真实命令入口。三轮空窗 Private Bytes 峰值中位数 233.8 → 246.1 MiB，稳态 220.4 → 222.4 MiB，需在独占环境复核。保留 Windows 读屏、其他平台、独立辅助窗口及 N.2 待验收项。
+
+### P05 / feat-027 · Windows 弹窗响应和编辑区对照
+
+- 在 [PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的 7261be95 上复现停顿。跳转和菜单各 16 个主线程样本都在 Flutter 的 UIA 文本范围端点调整路径。Windows 默认使用 IAccessible，保留 MSAA。显式开启 `ALULA_WINDOWS_IACCESSIBLEEX=1` 可恢复实验性 TextPattern，同时会再次引入长时间停顿风险。
+- [原生复测和兼容性](docs/diagnostics/2026-12-28-p05/windows-popup.md)记录 300 次文本模式请求、鼠标与 Ctrl+G、Esc 和焦点恢复。最终默认配置点击行列和菜单分别在 126 ms、122 ms 观察到画面变化，消息探测均无超时。新增 [Windows 原生回归客户端](tools/vscode-parity/windows-popup-ranges.cpp)。
+- 修正 Modern 背景和边框、当前行和光标、纯文本整词标记、窄窗缩略图和概览标尺。短文档按实际视口滚动，分段载入文档保留原边界行为。关闭视图后停止采样。对照 4bda7217 的[原始计数](docs/diagnostics/2026-12-28-p05/craft-popup.json)显示三场景差异像素减少 31.18%、32.92%、24.81%。空窗感知相似度略降。基线和文字层键修正前的候选版各测三次空窗，稳态 Private Bytes 中位数 218.8 → 221.0 MiB。
+- 修复代码片段切换选区时输入连接被释放的问题。保留片段镜像、保存和撤销断言，窄分组测试检查点击位置命中可见文字。通过 Windows Release 构建、Flutter 静态分析、Rust 格式检查和 79 项编辑器专项回归。完整 `bash init.sh` 通过，Rust 测试、Clippy 和核心构建均通过，Flutter 4,122 项通过、14 项跳过。仓库状态校验 100/100。
+- 下一步用真实读屏软件核对默认模式，待引擎修正后用同一客户端重新评估实验路径。补齐同语言项目、侧栏分区与命令、状态栏、其他平台和 N.2 验收。feat-027 保持 in-progress。
+
+### P05 / feat-027 · 编辑器与状态栏复核
+
+- 在 [PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 的 049c589c 上继续。对齐 Modern 主题的连接式标签、图标间距、面包屑、行号和文件树选中行。保留非焦点组操作和嵌套文件层级。
+- 状态栏显示可点击的行列、选区和诊断计数，资源告警仍可见。验证键盘焦点、关闭操作、跨组移动、Emoji、制表符和 CRLF，恢复编辑器时延后刷新光标标签。
+- [Windows 原生对照](docs/diagnostics/2026-12-28-p05/craft-editor.md)覆盖 120 DPI 下三个场景。Craft Anything 对比固定版，空窗、项目、窄窗的整图差异像素分别减少 38.87%、32.59%、16.35%。项目标签栏差异由 40,331 降到 4,200。
+- 本地通过 Rust 格式检查、Flutter 静态分析、完整 `bash init.sh` 和 Windows Release 构建。Flutter 4,108 项通过、14 项跳过，仓库状态校验 100/100。两版空窗各测三次，稳态 Private Bytes 中位数 220.9 → 220.3 MiB。
+- 下一步复核窄窗缩略图、滚动条、纯文本光标词高亮和同语言项目窗口。原生跳转框和菜单在两版均复现较长停顿，留作 #377 后续取证。其他平台与 N.2 全量验收待补，feat-027 保持 in-progress。
+
+### P05 / feat-027 · 固定版工作台视觉复核
+
+- 从 [PR #816](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/816) 合入的 65b90f3a 单独开分支。#709 已关闭，#710 保留独立审查。
+- 解决窄窗下标题菜单遮挡，按可用字宽折叠并恢复助记键与焦点。调整命令中心、布局按钮、活动栏和文件树位置。空窗增加打开文件夹入口和按实际绑定显示的快捷键。
+- [Craft Anything 对照与限制](docs/diagnostics/2026-12-28-p05/craft-workbench.md)记录 Windows 125% 下的三个场景。空窗、项目和窄窗的差异像素均减少，命令中心四边误差均在 0.8 逻辑像素内。
+- 本地通过 Rust 格式检查、Flutter 静态分析、Windows Release 构建及完整 `bash init.sh`。Flutter 4,103 项通过、14 项跳过。仓库状态校验 100/100。
+- 下一步优先复核桌面合成及同语言项目截图。其他平台、编辑器工具栏、选区和状态栏仍有待验证的差异，feat-027 保持 in-progress。
 
 ### P09 / feat-031 · 通过 GitHub 发布仓库并核实部分失败（#709）
 

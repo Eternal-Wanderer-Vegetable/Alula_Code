@@ -111,7 +111,33 @@ Future<void> _focusDocument(WidgetTester tester) async {
     of: _originalEditor,
     matching: find.byType(EditableText),
   );
-  await tester.tap(text);
+  // In a narrow split the unwrapped field's center can lie past its viewport.
+  final viewport = tester.getRect(
+    find.ancestor(
+      of: text,
+      matching: find.byWidgetPredicate(
+        (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+      ),
+    ).first,
+  );
+  final state = tester.state<EditableTextState>(text);
+  final editable = state.renderEditable;
+  final origin = editable.localToGlobal(Offset.zero);
+  final boxes = editable.getBoxesForSelection(
+    TextSelection(
+      baseOffset: 0,
+      extentOffset: state.widget.controller.text.length,
+    ),
+  );
+  final point = boxes
+      .map((box) => box.toRect().shift(origin).intersect(viewport))
+      .firstWhere((rect) => !rect.isEmpty)
+      .center;
+  expect(
+    tester.hitTestOnBinding(point).path.map((e) => e.target),
+    contains(editable),
+  );
+  await tester.tapAt(point);
   await tester.pumpAndSettle();
   final editor = tester.widget<RustTextInputField>(_originalEditor);
   expect(editor.focusNode!.hasPrimaryFocus, isTrue);

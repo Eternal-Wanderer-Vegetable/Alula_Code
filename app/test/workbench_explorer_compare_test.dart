@@ -11,7 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'helpers/material_tooltip.dart';
+import 'helpers/explorer_toolbar.dart';
 import 'package:irondash_message_channel/irondash_message_channel.dart';
 // Test fixtures need the package's native-channel override, which is test-only.
 // ignore: implementation_imports
@@ -831,7 +831,7 @@ void main() {
       expect(
           find.byKey(const ValueKey('explorer-compare-preview')), findsNothing);
 
-      await tester.tap(find.byMaterialTooltip('打开文件夹').first);
+      await tapExplorerToolbarAction(tester, '打开文件夹');
       await tester.pumpAndSettle();
       final folderPath = find.byWidgetPredicate(
         (widget) =>

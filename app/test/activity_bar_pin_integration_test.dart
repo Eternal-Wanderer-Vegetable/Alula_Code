@@ -96,7 +96,7 @@ void main() {
     Future<void> waitForLayoutSave() async {
       await tester.pump(const Duration(milliseconds: 600));
       expect(layoutStore.tryLoad()!.activityBarPinned,
-          ['explorer', 'outline', 'git']);
+          ['explorer', 'git', 'outline']);
     }
 
     Future<void> selectPosition(String label) async {
@@ -161,11 +161,11 @@ void main() {
     await tester.pump();
     await mountApp();
     final activityBar = tester.widget<ActivityBar>(find.byType(ActivityBar));
-    expect(activityBar.pinnedViews, ['explorer', 'outline', 'git']);
+    expect(activityBar.pinnedViews, ['explorer', 'git', 'outline']);
     expect(activityBar.size, ActivityBarSize.compact);
     expect(_activityBarView('搜索'), findsNothing);
     expect(layoutStore.tryLoad()!.activityBarPinned,
-        ['explorer', 'outline', 'git']);
+        ['explorer', 'git', 'outline']);
   });
 
   testWidgets(

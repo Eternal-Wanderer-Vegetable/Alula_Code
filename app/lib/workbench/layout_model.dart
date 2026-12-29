@@ -91,7 +91,7 @@ enum WorkbenchLayoutDensity {
 }
 
 enum ActivityBarSize {
-  defaultSize('default', 48, 48, 24),
+  defaultSize('default', 48, 44, 24),
   compact('compact', 36, 28, 16);
 
   const ActivityBarSize(
@@ -111,9 +111,11 @@ enum ActivityBarSize {
     return this == defaultSize ? 40 : 32;
   }
 
+  // The floating side rail has a 36 px action plus an 8 px gap (4 px in
+  // compact layouts). Compact actions have no gap in either layout.
   double itemExtentFor(WorkbenchLayoutDensity density) =>
       this == defaultSize && density == WorkbenchLayoutDensity.compact
-          ? 44
+          ? 40
           : itemExtent;
 
   static ActivityBarSize? fromJson(Object? raw) => switch (raw) {
@@ -125,6 +127,9 @@ enum ActivityBarSize {
 
 /// Stable IDs for the built-in Activity Bar view actions.
 const activityBarViewOrder = ['explorer', 'search', 'outline', 'git'];
+
+/// The default launcher order is independent of sidebar registration order.
+const defaultActivityBarOrder = ['explorer', 'search', 'git', 'outline'];
 
 /// Root layout metadata values for built-in view locations.
 const primarySidebarViewLocation = 'primary';
@@ -166,8 +171,8 @@ Map<String, String> normalizeSidebarViewLocations(Object? raw) {
 }
 
 /// Canonicalize persisted or caller-supplied Activity Bar order metadata.
-/// Unknown IDs and duplicates are discarded; missing built-in views are
-/// appended in their default order.
+/// Keep the order of saved views, appending missing IDs in registration order.
+/// Only layouts with no valid order use the default launcher order.
 List<String> normalizeActivityBarViewOrder(Object? raw) {
   final order = <String>[];
   if (raw is List) {
@@ -179,6 +184,7 @@ List<String> normalizeActivityBarViewOrder(Object? raw) {
       }
     }
   }
+  if (order.isEmpty) return List.of(defaultActivityBarOrder);
   for (final id in activityBarViewOrder) {
     if (!order.contains(id)) order.add(id);
   }

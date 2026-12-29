@@ -18,7 +18,16 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
   flutter::DartProject project(L"data");
-  project.set_accessibility_mode(flutter::AccessibilityMode::IAccessibleEx);
+  // Flutter 3.50 recalculates every outstanding UIA text range synchronously
+  // when a modal route removes the workbench semantics subtree. Keep MSAA
+  // active and allow clients that need TextPattern to opt into the Ex bridge.
+  wchar_t extended[2] = {};
+  const bool use_extended =
+      ::GetEnvironmentVariableW(L"ALULA_WINDOWS_IACCESSIBLEEX", extended, 2) == 1 &&
+      extended[0] == L'1';
+  project.set_accessibility_mode(use_extended
+                                     ? flutter::AccessibilityMode::IAccessibleEx
+                                     : flutter::AccessibilityMode::IAccessible);
 
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();

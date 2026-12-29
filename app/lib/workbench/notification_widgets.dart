@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'notifications.dart';
+import 'product_icon_theme.dart';
 import 'workbench_colors.dart';
 
 // The shared frame includes a one-pixel border on either side of the content.
@@ -107,32 +108,27 @@ class WorkbenchNotificationBell extends StatelessWidget {
           hoverColor: colors[inTitleBar ? 'toolbar.hoverBackground' : 'statusBarItem.hoverBackground'],
           focusColor: colors['focusBorder'],
           child: SizedBox(
-            width: 14,
+            width: inTitleBar ? 14 : 16,
             height: height,
             child: Stack(
               alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: [
-                Icon(
-                  quiet
-                      ? Icons.notifications_off_outlined
-                      : Icons.notifications_none,
-                  size: 14,
-                  color: foreground,
-                ),
-                if (hasIndicator)
-                  Positioned(
-                    right: 0,
-                    bottom: (height - 14) / 2 + 1,
-                    child: Container(
-                      key: const ValueKey('status-notifications-indicator'),
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: foreground,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
+                if (inTitleBar)
+                  Icon(Icons.notifications_none, size: 14, color: foreground)
+                else
+                  ProductIcon(
+                    switch ((quiet, hasIndicator)) {
+                      (false, false) => 'bell',
+                      (false, true) => 'bell-dot',
+                      (true, false) => 'bell-slash',
+                      (true, true) => 'bell-slash-dot',
+                    },
+                    key: hasIndicator
+                        ? const ValueKey('status-notifications-indicator')
+                        : null,
+                    size: 16,
+                    color: foreground,
                   ),
                 if (active)
                   const Positioned(

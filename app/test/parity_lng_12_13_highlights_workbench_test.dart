@@ -25,7 +25,10 @@ void main() {
               .existsSync();
   const read = Color(0x55123456);
   const write = Color(0x55654321);
+  const textual = Color(0x55336699);
   const sources = {
+    'txt':
+        'Sample workspace\nSecond line\nSample Sampled sample 🌟 Sample_sample Sample',
     'html': '🌟<section>section<section>section</section></section>',
     'css': '/*🌟*/.item {}\n.item { content: ".item"; } /* .item */',
     'md': '[text][b]\n\n[b]: ./notes.md\n',
@@ -49,6 +52,8 @@ void main() {
           'workbench.colorCustomizations': {
             'editor.wordHighlightBackground': '#12345655',
             'editor.wordHighlightStrongBackground': '#65432155',
+            'editor.wordHighlightTextBackground': '#33669955',
+            'editorOverviewRuler.wordHighlightTextForeground': '#446688cc',
           }
         }));
       }
@@ -110,8 +115,9 @@ void main() {
       await until(
           () =>
               edit.evaluate().isNotEmpty &&
-              commands.context['editorHasReferenceProvider'] == true,
-          'native $ext attached');
+              (ext == 'txt' ||
+                  commands.context['editorHasReferenceProvider'] == true),
+          '$ext editor attached');
       final doc = editor().inputWindow.document;
       expect(doc.resync().content, source);
       Future<void> place(int offset, {String? text}) async {
@@ -125,7 +131,8 @@ void main() {
 
       List<(int, int, Color?)> marks() => [
             for (final range in editor().rangeDecorations)
-              if (range.backgroundColor == read ||
+              if (range.backgroundColor == textual ||
+                  range.backgroundColor == read ||
                   range.backgroundColor == write)
                 (range.startUtf16, range.endUtf16, range.backgroundColor),
           ];
@@ -138,7 +145,41 @@ void main() {
         expect(marks(), expected);
       }
 
-      if (ext == 'html') {
+      if (ext == 'txt') {
+        final last = source.lastIndexOf('Sample');
+        final samples = [
+          (0, 6, textual),
+          (29, 35, textual),
+          (last, last + 6, textual)
+        ];
+        await place(0);
+        await verify(samples);
+        expect(
+          editor().rangeDecorations
+              .where((range) => range.backgroundColor == textual)
+              .map((range) => range.overviewRulerColor),
+          everyElement(const Color(0xcc446688)),
+        );
+        await place(7);
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(marks(), isEmpty);
+        await place(6);
+        await verify(samples);
+        final emoji = source.indexOf('🌟');
+        await place(emoji);
+        await verify([(emoji, emoji + 2, textual)]);
+        tester
+            .state<RustTextInputFieldState>(field)
+            .setSelection(const TextSelection(baseOffset: 0, extentOffset: 8));
+        await tester.pump(const Duration(milliseconds: 180));
+        expect(marks(), isEmpty);
+        await place(last);
+        await verify(samples);
+        settings('off');
+        await verify([]);
+        settings('singleFile');
+        await verify(samples);
+      } else if (ext == 'html') {
         await place(4);
         await verify([(3, 10, read), (46, 53, read)]);
         await place(21);
@@ -166,7 +207,11 @@ void main() {
         await verify([(6, 11, write), (15, 20, write)]);
         await commands.execute('workbench.action.editor.changeLanguageMode',
             arguments: 'plaintext');
-        await verify([]);
+        await place(8);
+        await verify([
+          for (final match in 'item'.allMatches(source))
+            (match.start, match.end, textual),
+        ]);
         await commands.execute('workbench.action.editor.changeLanguageMode',
             arguments: 'css');
         await verify([(6, 11, write), (15, 20, write)]);
@@ -182,6 +227,6 @@ void main() {
       expect(doc.resync().content, source);
       expect(doc.isDirty, isFalse);
       expect(file.readAsBytesSync(), bytes);
-    }, skip: !native);
+    }, skip: ext != 'txt' && !native);
   }
 }

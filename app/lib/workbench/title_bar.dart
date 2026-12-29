@@ -20,6 +20,8 @@ import 'commands.dart';
 import 'keybindings.dart';
 import 'layout_controller.dart';
 import 'layout_model.dart' show SideBarPosition;
+import 'product_icon_theme.dart';
+import 'product_icons.dart';
 import 'sidebar_position.dart';
 import 'window_caption_button.dart';
 import 'window_chrome_configuration.dart';
@@ -124,6 +126,7 @@ class AlulaTitleBar extends StatefulWidget {
     this.showMenuBar = true,
     this.hideMenuBarUntilAlt = false,
     this.windowTitle = 'Alula Code',
+    this.commandCenterLabel,
   });
 
   /// 菜单组（标题 → 菜单项列表）。
@@ -161,6 +164,9 @@ class AlulaTitleBar extends StatefulWidget {
   /// Current workbench title, including the active editor/workspace context.
   final String windowTitle;
 
+  /// Short visible label. The native caption, tooltip and semantics stay intact.
+  final String? commandCenterLabel;
+
   @override
   State<AlulaTitleBar> createState() => _AlulaTitleBarState();
 }
@@ -171,6 +177,12 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   late FocusNode _menuBarFocusNode;
   late FocusNode _commandCenterFocusNode;
   late List<MenuController> _menuControllers;
+  final _overflowController = MenuController();
+  MenuController? _pendingOverflowMenu;
+  // -1 while no menu anchors are mounted, including a hidden custom bar.
+  int _firstOverflow = -1;
+  bool get _menuOpen =>
+      _overflowController.isOpen || _menuControllers.any((menu) => menu.isOpen);
   final Map<String, MenuController> _submenuControllers = {};
   bool _maximized = false;
   bool _windowActive = true;
@@ -276,6 +288,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   }
 
   void _createMenuControls() {
+    _firstOverflow = -1;
     _menuControllers = List<MenuController>.generate(
         widget.menus.length, (_) => MenuController());
     _submenuControllers.clear();
@@ -294,8 +307,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
         event.logicalKey == LogicalKeyboardKey.escape) {
       final temporaryMenuBar = widget.hideMenuBarUntilAlt && _mnemonicsVisible;
       // Capture dismissal before a native key-up can precede MenuBar.onClose.
-      final rootMenu = _menuControllers.any((menu) => menu.isOpen) &&
-          !_submenuControllers.values.any((menu) => menu.isOpen);
+      final rootMenu =
+          _menuOpen && !_submenuControllers.values.any((menu) => menu.isOpen);
       if (temporaryMenuBar || rootMenu) {
         _restoreWorkbenchFocus();
         return KeyEventResult.handled;
@@ -322,8 +335,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
         _altKeyDown = true;
         _altChordHasKey = hasOtherModifier;
         _altPointerActivity = false;
-        if (!_mnemonicsVisible &&
-            !_menuControllers.any((controller) => controller.isOpen)) {
+        if (!_mnemonicsVisible && !_menuOpen) {
           _focusToReturn = FocusManager.instance.primaryFocus;
         }
       }
@@ -367,7 +379,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     if (widget.hideMenuBarUntilAlt &&
         _mnemonicsVisible &&
         !_menuBarFocusNode.hasFocus &&
-        !_menuControllers.any((controller) => controller.isOpen)) {
+        !_menuOpen) {
       _restoreWorkbenchFocus(false);
     }
   }
@@ -391,12 +403,12 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
 
     if (event.logicalKey == LogicalKeyboardKey.escape &&
         (_mnemonicsVisible || _focusToReturn != null) &&
-        !_menuControllers.any((controller) => controller.isOpen)) {
+        !_menuOpen) {
       _restoreWorkbenchFocus();
       return KeyEventResult.handled;
     }
 
-    if ((!_mnemonicsVisible && !_menuControllers.any((menu) => menu.isOpen)) ||
+    if ((!_mnemonicsVisible && !_menuOpen) ||
         !widget.enableMenuBarMnemonics ||
         _menuPlatform == TargetPlatform.macOS ||
         HardwareKeyboard.instance.isAltPressed ||
@@ -450,14 +462,37 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
         });
         return true;
       }
+      if (_firstOverflow < 0) return false;
       if (matchingTopMenu == openTopMenu) {
-        _menuControllers[matchingTopMenu].close();
+        _restoreWorkbenchFocus();
+        return true;
       } else {
         for (final menu in _menuControllers) {
           if (menu.isOpen) menu.close();
         }
         _menuBarFocusNode.requestFocus();
-        _menuControllers[matchingTopMenu].open();
+        final target = _menuControllers[matchingTopMenu];
+        if (matchingTopMenu < _firstOverflow) {
+          if (_overflowController.isOpen) _overflowController.close();
+          target.open();
+        } else {
+          // isOpen becomes true before the overflow's children are mounted.
+          // Only the latest Alt chord in this frame may open a submenu.
+          _pendingOverflowMenu = target;
+          if (!_overflowController.isOpen) _overflowController.open();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _pendingOverflowMenu != target) return;
+            _pendingOverflowMenu = null;
+            final index = _menuControllers.indexOf(target);
+            if (_overflowController.isOpen &&
+                _firstOverflow >= 0 &&
+                index >= _firstOverflow &&
+                _visibleTitleMenuItems(widget.menus[index].$2, widget.commands)
+                    .isNotEmpty) {
+              target.open();
+            }
+          });
+        }
       }
       if (mounted) setState(() => _mnemonicsVisible = true);
       return true;
@@ -479,6 +514,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   }
 
   void _onClassicMenuClosed() {
+    if (!_overflowController.isOpen) _pendingOverflowMenu = null;
     if (HardwareKeyboard.instance.logicalKeysPressed
         .contains(LogicalKeyboardKey.escape)) {
       _restoreWorkbenchFocus();
@@ -486,6 +522,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   }
 
   void _restoreWorkbenchFocus([bool restorePreviousFocus = true]) {
+    _pendingOverflowMenu = null;
     final focusToReturn = _focusToReturn;
     _focusToReturn = null;
     for (final controller in _submenuControllers.values) {
@@ -494,6 +531,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     for (final controller in _menuControllers) {
       if (controller.isOpen) controller.close();
     }
+    if (_overflowController.isOpen) _overflowController.close();
     if (mounted) setState(() => _mnemonicsVisible = false);
     if (restorePreviousFocus &&
         focusToReturn != null &&
@@ -612,6 +650,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     WindowChromeConfiguration chrome, {
     required bool showFlutterMenuBar,
   }) {
+    if (!showFlutterMenuBar) _firstOverflow = -1;
     if (!chrome.isCustom && (widget.menus.isEmpty || !showFlutterMenuBar)) {
       return const SizedBox.shrink();
     }
@@ -648,6 +687,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
             delegate: _TitleBarLayout(
               Directionality.of(context),
               showNavigationControls: showNavigationControls,
+              reserveCaption: showCustomControls,
             ),
             children: [
               if (chrome.isCustom)
@@ -697,13 +737,13 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                                 color: background ?? Colors.transparent,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: const BorderRadius.all(
-                                      Radius.circular(5)),
+                                      Radius.circular(6)),
                                   side: colors.borderSide(borderId),
                                 ),
                                 child: InkWell(
                                   key: const ValueKey('command-center-control'),
                                   borderRadius: const BorderRadius.all(
-                                      Radius.circular(5)),
+                                      Radius.circular(6)),
                                   focusNode: _commandCenterFocusNode,
                                   canRequestFocus: enabled,
                                   onHover: (hovered) => setState(
@@ -713,15 +753,20 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                                   onTap: enabled ? _openCommandCenter : null,
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 6),
+                                        horizontal: 9),
                                     child: Align(
-                                      alignment: Alignment.center,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
                                       child: Text(
-                                        widget.windowTitle,
+                                        widget.commandCenterLabel ??
+                                            widget.windowTitle,
+                                        semanticsLabel: '',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: WorkbenchFontSizes.statusBar,
+                                          fontSize:
+                                              WorkbenchFontSizes.statusBar,
+                                          letterSpacing: 0,
                                           color: text,
                                         ),
                                       ),
@@ -746,14 +791,14 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                                 command: back,
                                 availability: 'canNavigateBack',
                                 key: const ValueKey('command-center-back'),
-                                icon: Icons.arrow_back,
+                                icon: 'arrow-left',
                               ),
                               const SizedBox(width: _navigationControlGap),
                               _buildHistoryButton(
                                 command: forward,
                                 availability: 'canNavigateForward',
                                 key: const ValueKey('command-center-forward'),
-                                icon: Icons.arrow_forward,
+                                icon: 'arrow-right',
                               ),
                               const SizedBox(width: _navigationSearchGap),
                             ],
@@ -765,6 +810,15 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                         ),
                       );
                     },
+                  ),
+                ),
+              if (showCustomControls && !widget.hideMenuBarUntilAlt)
+                LayoutId(
+                  id: _TitleBarPart.appIcon,
+                  child: _dragArea(
+                    Center(
+                        child: ProductIcon('code',
+                            size: 16, color: colors.focusBorder ?? foreground)),
                   ),
                 ),
               LayoutId(
@@ -780,36 +834,18 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                             listenable: widget.commands,
                             builder: (context, _) => Listener(
                               onPointerDown: (_) {
-                                if (!_menuControllers
-                                    .any((menu) => menu.isOpen)) {
+                                if (!_menuOpen) {
                                   _focusToReturn =
                                       FocusManager.instance.primaryFocus;
                                 }
                               },
-                              child: MenuBar(
-                                style: _menuBarStyle,
-                                children: [
-                                  for (var index = 0;
-                                      index < widget.menus.length;
-                                      index++)
-                                    _MenuButton(
-                                      title: widget.menus[index].$1,
-                                      barForeground: foreground,
-                                      items: widget.menus[index].$2,
-                                      commands: widget.commands,
-                                      controller: _menuControllers[index],
-                                      submenuControllerForPath: (path) =>
-                                          _submenuControllers.putIfAbsent(
-                                        _menuControllerKey(index, path),
-                                        MenuController.new,
-                                      ),
-                                      enableMnemonics:
-                                          widget.enableMenuBarMnemonics,
-                                      persistentMnemonics: _mnemonicsVisible,
-                                      executeCommand: _executeMnemonic,
-                                      onClose: _onClassicMenuClosed,
-                                    ),
-                                ],
+                              child: LayoutBuilder(
+                                builder: (context, constraints) =>
+                                    _buildMenuBar(
+                                  context,
+                                  foreground,
+                                  constraints.maxWidth,
+                                ),
                               ),
                             ),
                           ),
@@ -849,6 +885,9 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                         widget.notificationButton!,
                         const SizedBox(width: 8),
                       ],
+                      if (showCustomControls &&
+                          widget.layoutControlsBuilder != null)
+                        const SizedBox(width: 4),
                       if (showCustomControls)
                         ..._buildWindowButtons(chrome.captionButtonWidth),
                     ],
@@ -859,6 +898,102 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildMenuBar(BuildContext context, Color foreground, double width) {
+    if (widget.menus.isEmpty || width <= 0) {
+      _firstOverflow = -1;
+      return const SizedBox.shrink();
+    }
+    const overflowWidth = 38.0;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    final style =
+        Theme.of(context).textTheme.bodyMedium!.merge(_MenuButton.barText);
+    final widths = <double>[];
+    var used = 0.0;
+    for (final (title, _) in widget.menus) {
+      final label = MenuAcceleratorLabel.stripAcceleratorMarkers(
+          _codeOssMenuLabelToFlutter(title));
+      painter.text = TextSpan(text: label, style: style);
+      painter.layout();
+      final extent = painter.width.ceilToDouble() + 16;
+      if (used + extent > width) break;
+      widths.add(extent);
+      used += extent;
+    }
+    painter.dispose();
+
+    // Code-OSS MenuBar.updateOverflowAction tests the prefix before making
+    // room for the overflow button. A very short prefix becomes a single menu.
+    if (widths.length < widget.menus.length) {
+      if (widths.length - 1 <= widget.menus.length / 4) {
+        widths.clear();
+      } else {
+        while (widths.isNotEmpty && used + overflowWidth > width) {
+          used -= widths.removeLast();
+        }
+      }
+    }
+    if (_firstOverflow >= 0 &&
+        _firstOverflow != widths.length &&
+        _mnemonicsVisible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _mnemonicsVisible) _restoreWorkbenchFocus();
+      });
+    }
+    _firstOverflow = widths.length;
+    Widget menu(int index, {bool nested = false}) => _MenuButton(
+          title: widget.menus[index].$1,
+          barForeground: nested ? null : foreground,
+          items: widget.menus[index].$2,
+          commands: widget.commands,
+          controller: _menuControllers[index],
+          submenuControllerForPath: (path) => _submenuControllers.putIfAbsent(
+            _menuControllerKey(index, path),
+            MenuController.new,
+          ),
+          enableMnemonics: widget.enableMenuBarMnemonics,
+          persistentMnemonics: _mnemonicsVisible,
+          executeCommand: _executeMnemonic,
+          onClose: nested ? null : _onClassicMenuClosed,
+        );
+
+    final colors = WorkbenchColors.of(context);
+    return MenuBar(
+      style: _menuBarStyle,
+      children: [
+        for (var i = 0; i < widths.length; i++)
+          SizedBox(width: widths[i], child: menu(i)),
+        if (widths.length < widget.menus.length)
+          SizedBox(
+            width: math.min(overflowWidth, width),
+            child: Tooltip(
+              message: widths.isEmpty ? '应用程序菜单' : '更多菜单',
+              child: SubmenuButton(
+                key: const ValueKey('title-menu-overflow'),
+                controller: _overflowController,
+                onClose: _onClassicMenuClosed,
+                style: colors.menubarItemStyle(
+                    _MenuButton._barButtonStyle, foreground),
+                menuStyle: colors.popupStyle(_MenuButton._popupMenuStyle),
+                menuChildren: [
+                  for (var i = widths.length; i < widget.menus.length; i++)
+                    if (_visibleTitleMenuItems(
+                            widget.menus[i].$2, widget.commands)
+                        .isNotEmpty)
+                      menu(i, nested: true),
+                ],
+                child: ProductIcon(widths.isEmpty ? 'menu' : 'menubar-more',
+                    size: 16),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -950,9 +1085,12 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (byId[primaryOnLeft ? primary : secondary] case final left?) ...[
+                _buildLayoutVisibilityToggle(context, left, Alignment.centerLeft),
+                const SizedBox(width: 4),
+              ],
               openLayout,
               for (final (id, alignment) in [
-                (primaryOnLeft ? primary : secondary, Alignment.centerLeft),
                 ('view.togglePanel', Alignment.bottomCenter),
                 (primaryOnLeft ? secondary : primary, Alignment.centerRight),
               ])
@@ -991,8 +1129,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
             onTap: onTap,
             child: SizedBox.square(
               dimension: 22,
-              child: Icon(
-                Icons.view_quilt_outlined,
+              child: ProductIcon(
+                'configure-layout-icon',
                 size: 16,
                 color: enabled
                     ? IconTheme.of(context).color
@@ -1021,8 +1159,11 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
             ? IconTheme.of(context).color
             : colors['disabledForeground']) ??
         colors.foreground;
-    final panel = alignment == Alignment.bottomCenter;
-    final edge = BorderSide(color: color);
+    final icon = switch (alignment) {
+      Alignment.centerLeft => 'layout-sidebar-left',
+      Alignment.centerRight => 'layout-sidebar-right',
+      _ => 'layout-panel',
+    };
     return Tooltip(
       message: shortcut == null ? label : '$label ($shortcut)',
       excludeFromSemantics: true,
@@ -1045,35 +1186,8 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
             child: SizedBox.square(
               dimension: 22,
               child: Center(
-                child: SizedBox(
-                  width: 16,
-                  height: 14,
-                  child: DecoratedBox(
-                    position: DecorationPosition.foreground,
-                    decoration: BoxDecoration(
-                      border: Border.fromBorderSide(edge),
-                      borderRadius: const BorderRadius.all(Radius.circular(2)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(1),
-                      child: FractionallySizedBox(
-                        alignment: alignment,
-                        widthFactor: panel ? 1 : 0.34,
-                        heightFactor: panel ? 0.34 : 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: active ? color : null,
-                            border: switch (alignment) {
-                              Alignment.centerLeft => Border(right: edge),
-                              Alignment.centerRight => Border(left: edge),
-                              _ => Border(top: edge),
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: ProductIcon(active ? icon : '$icon-off',
+                    size: 16, color: color),
               ),
             ),
           ),
@@ -1340,7 +1454,7 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     required Command command,
     required String availability,
     required Key key,
-    required IconData icon,
+    required String icon,
   }) {
     final enabled = widget.commands.isEnabled(command.id) &&
         widget.commands.context[availability] == true;
@@ -1364,10 +1478,12 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
                 : null,
             child: SizedBox.square(
               dimension: _navigationControlExtent,
-              child: Icon(
+              child: ProductIcon(
                 icon,
                 size: 16,
-                color: enabled ? null : Theme.of(context).disabledColor,
+                color: enabled
+                    ? null
+                    : WorkbenchColors.of(context)['disabledForeground'],
               ),
             ),
           ),
@@ -1380,19 +1496,20 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
     return [
       WindowCaptionButton(
         width: width,
-        icon: Icons.horizontal_rule,
+        icon: ProductIcons.resolve('chrome-minimize'),
         tooltip: '最小化',
         onPressed: _windowChrome.minimize,
       ),
       WindowCaptionButton(
         width: width,
-        icon: _maximized ? Icons.filter_none : Icons.crop_square_outlined,
+        icon: ProductIcons.resolve(
+            _maximized ? 'chrome-restore' : 'chrome-maximize'),
         tooltip: _maximized ? '向下还原' : '最大化',
         onPressed: _toggleMaximize,
       ),
       WindowCaptionButton(
         width: width,
-        icon: Icons.close,
+        icon: ProductIcons.resolve('chrome-close'),
         tooltip: '关闭',
         isClose: true,
         onPressed: _windowChrome.close,
@@ -1401,7 +1518,14 @@ class _AlulaTitleBarState extends State<AlulaTitleBar> with WindowListener {
   }
 }
 
-enum _TitleBarPart { commandCenter, menus, leadingDragArea, dragArea, trailing }
+enum _TitleBarPart {
+  commandCenter,
+  appIcon,
+  menus,
+  leadingDragArea,
+  dragArea,
+  trailing
+}
 
 const _navigationControlExtent = 22.0;
 const _navigationControlGap = 4.0;
@@ -1410,28 +1534,43 @@ const _navigationControlsWidth =
     2 * _navigationControlExtent + _navigationControlGap + _navigationSearchGap;
 
 class _TitleBarLayout extends MultiChildLayoutDelegate {
-  _TitleBarLayout(this.direction, {required this.showNavigationControls});
+  _TitleBarLayout(
+    this.direction, {
+    required this.showNavigationControls,
+    required this.reserveCaption,
+  });
 
   final TextDirection direction;
   final bool showNavigationControls;
+  final bool reserveCaption;
 
   @override
   void performLayout(Size size) {
     final trailing =
         layoutChild(_TitleBarPart.trailing, BoxConstraints.loose(size));
     final trailingStart = size.width - trailing.width;
-    final leadingInset = math.min(10.0, trailingStart);
-    final leadingAvailable = trailingStart - leadingInset;
+    final appIcon = hasChild(_TitleBarPart.appIcon);
+    final leadingInset = math.min(appIcon ? 35.0 : 10.0, trailingStart);
+    final leadingAvailable = math.max(0.0, trailingStart - leadingInset);
     final preferredCommandWidth = math.min(600.0, size.width * 0.38) +
         2 +
         (showNavigationControls ? _navigationControlsWidth : 0);
-    final commandReserve = hasChild(_TitleBarPart.commandCenter)
-        ? math.min(preferredCommandWidth, leadingAvailable * 0.45)
-        : 0.0;
+    // Titlebar left/center shrink in the reference's 20:60 proportions
+    // once the right-hand controls reach their minimum content width.
+    final endMargin = showNavigationControls ? 6.0 : 0.0;
+    final centerLimit = math.max(0.0, (trailingStart - 20) * .75 - endMargin);
+    final preferred = math.min(preferredCommandWidth, centerLimit);
+    final centeredStart = (size.width - preferred - endMargin) / 2;
+    final start =
+        math.min(centeredStart, trailingStart - 10 - endMargin - preferred);
+    final menuBudget = !hasChild(_TitleBarPart.commandCenter)
+        ? leadingAvailable
+        : reserveCaption
+            ? start - 10 - leadingInset
+            : leadingAvailable - math.min(185.0, leadingAvailable * .45);
     final menu = layoutChild(
       _TitleBarPart.menus,
-      BoxConstraints.loose(
-          Size(leadingAvailable - commandReserve, size.height)),
+      BoxConstraints.loose(Size(math.max(0, menuBudget), size.height)),
     );
 
     void place(_TitleBarPart part, Size child, double start) {
@@ -1441,6 +1580,11 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
       positionChild(part, Offset(left, (size.height - child.height) / 2));
     }
 
+    if (appIcon) {
+      final icon = layoutChild(_TitleBarPart.appIcon,
+          BoxConstraints.tight(Size(leadingInset, size.height)));
+      place(_TitleBarPart.appIcon, icon, 0);
+    }
     place(_TitleBarPart.menus, menu, leadingInset);
     final leadingEnd = leadingInset + menu.width;
     var dragStart = leadingEnd;
@@ -1448,14 +1592,11 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
       final remaining = math.max(0.0, trailingStart - leadingEnd);
       final spacing = math.min(10.0, remaining);
       final available = remaining - spacing;
-      final reservedDragWidth = math.min(
-        size.height,
-        math.max(0.0, available - size.height),
-      );
+      final reservedDragWidth = math.min(10 + endMargin, available);
       final command = layoutChild(
         _TitleBarPart.commandCenter,
         BoxConstraints.tightFor(
-          width: math.min(preferredCommandWidth, available - reservedDragWidth),
+          width: math.min(preferred, available - reservedDragWidth),
         ),
       );
       final minimumStart = leadingEnd + spacing;
@@ -1463,7 +1604,7 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
         minimumStart,
         trailingStart - reservedDragWidth - command.width,
       );
-      final commandStart = ((size.width - command.width) / 2)
+      final commandStart = ((size.width - command.width - endMargin) / 2)
           .clamp(minimumStart, maximumStart)
           .toDouble();
       final leadingDrag = layoutChild(
@@ -1493,6 +1634,7 @@ class _TitleBarLayout extends MultiChildLayoutDelegate {
   @override
   bool shouldRelayout(_TitleBarLayout oldDelegate) =>
       direction != oldDelegate.direction ||
+      reserveCaption != oldDelegate.reserveCaption ||
       showNavigationControls != oldDelegate.showNavigationControls;
 }
 
@@ -1685,12 +1827,17 @@ class _MenuButton extends StatelessWidget {
   final Future<void> Function(TitleMenuItem) executeCommand;
   final VoidCallback? onClose;
 
+  static const barText = TextStyle(
+    fontSize: WorkbenchFontSizes.base,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   static const ButtonStyle _barButtonStyle = ButtonStyle(
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
     minimumSize: WidgetStatePropertyAll(Size(0, 35)),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     visualDensity: VisualDensity.compact,
-    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: WorkbenchFontSizes.base)),
+    textStyle: WidgetStatePropertyAll(barText),
   );
 
   static const MenuStyle _popupMenuStyle = MenuStyle(

@@ -91,7 +91,8 @@ void fileIconPickerTests({bool native = false}) {
         autoFolder: project.path,
         recentHistoryPath: path('recent.json'),
         keybindingsStore: KeybindingsStore(path: path('keybindings.json')),
-        sessionStore: SessionStore(path: path('session-${window++}.json')),
+        sessionStore: SessionStore(path: path('session-${window++}.json'))
+          ..save({'v': 1, 'openEditorsVisible': true}),
         layoutStore: LayoutStore(path: path('layout.json')),
       ));
       await _wait(tester, () => _resource.evaluate().length == 4);

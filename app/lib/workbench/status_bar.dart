@@ -1,13 +1,13 @@
 /// 状态栏（docs/09 W1）：同步状态 / 详情 + 右侧语言服务信息 + 面板开关。
 library;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'workbench_colors.dart';
-import 'package:flutter/services.dart';
-
-import 'layout_model.dart';
 import '../theme/workbench_typography.dart';
+import 'layout_model.dart';
+import 'product_icon_theme.dart';
+import 'workbench_colors.dart';
 
 enum WbSyncState { idle, synced, mismatch, error }
 
@@ -61,6 +61,7 @@ enum StatusBarEntry {
   gitBlame,
   problems,
   lockedScrolling,
+  position,
   indentation,
   encoding,
   lineEnding,
@@ -144,6 +145,7 @@ class StatusBarKeyboardFocus {
       StatusBarEntry.gitBlame,
       StatusBarEntry.problems,
       StatusBarEntry.lockedScrolling,
+      StatusBarEntry.position,
       StatusBarEntry.indentation,
       StatusBarEntry.encoding,
       StatusBarEntry.lineEnding,
@@ -180,7 +182,9 @@ class AlulaStatusBar extends StatelessWidget {
     super.key,
     required this.state,
     required this.detail,
+    this.detailIsDefault = false,
     required this.lspStatus,
+    this.lspIsIdle = false,
     required this.problems,
     this.onToggleProblems,
     this.gitStatus,
@@ -196,6 +200,8 @@ class AlulaStatusBar extends StatelessWidget {
     required this.onTogglePanel,
     this.lockedScrolling = false,
     this.onToggleLockedScrolling,
+    this.positionLabel,
+    this.onPositionTap,
     this.indentationLabel,
     this.onIndentationTap,
     this.encodingLabel,
@@ -222,7 +228,9 @@ class AlulaStatusBar extends StatelessWidget {
 
   final WbSyncState state;
   final String detail;
+  final bool detailIsDefault;
   final String lspStatus;
+  final bool lspIsIdle;
   final ProblemsStatusCounts problems;
   final VoidCallback? onToggleProblems;
   final int tabCount;
@@ -236,6 +244,8 @@ class AlulaStatusBar extends StatelessWidget {
   final VoidCallback onTogglePanel;
   final bool lockedScrolling;
   final VoidCallback? onToggleLockedScrolling;
+  final Widget? positionLabel;
+  final VoidCallback? onPositionTap;
   final String? indentationLabel;
   final VoidCallback? onIndentationTap;
   final String? encodingLabel;
@@ -267,8 +277,16 @@ class AlulaStatusBar extends StatelessWidget {
     final compact = layoutDensity == WorkbenchLayoutDensity.compact;
     final combinedCount =
         onToggleProblems == null ? ' · 诊断 ${problems.total}' : '';
+    final connectionInfo = '$detail\n$lspStatus$combinedCount · 标签 $tabCount · '
+        'ABI v$abiVersion · 同步 $syncCount 次';
     final focus = keyboardFocus;
     final colors = WorkbenchColors.of(context);
+    // The main window's floating panels already draw their own bottom edges.
+    // Keep contrast and explicit theme overrides separate from keyboard focus.
+    final borderId =
+        hasWorkspace ? 'statusBar.border' : 'statusBar.noFolderBorder';
+    final showBorder = colors['contrastBorder'] != null ||
+        colors.overrides.containsKey(borderId);
     final foreground = colors[hasWorkspace
             ? 'statusBar.foreground'
             : 'statusBar.noFolderForeground'] ??
@@ -276,23 +294,23 @@ class AlulaStatusBar extends StatelessWidget {
     final bar = Container(
       key: const ValueKey('workbench-status-surface'),
       height: compact ? 22 : 28,
-      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10),
+      padding: EdgeInsets.only(left: compact ? 6 : 12, right: 1),
       decoration: BoxDecoration(
         color: colors[hasWorkspace
                 ? 'statusBar.background'
                 : 'statusBar.noFolderBackground'] ??
             colors.background,
       ),
-      foregroundDecoration: BoxDecoration(
-        border: Border(
-            top: colors.borderSide(
-          hasWorkspace ? 'statusBar.border' : 'statusBar.noFolderBorder',
-        )),
-      ),
+      foregroundDecoration: showBorder
+          ? BoxDecoration(border: Border(top: colors.borderSide(borderId)))
+          : null,
       child: Material(
         type: MaterialType.transparency,
         child: DefaultTextStyle.merge(
-          style: TextStyle(color: foreground),
+          style: TextStyle(
+            color: foreground,
+            fontSize: WorkbenchFontSizes.statusBar,
+          ),
           child: IconTheme.merge(
             data: IconThemeData(color: foreground),
             child: Row(
@@ -301,32 +319,15 @@ class AlulaStatusBar extends StatelessWidget {
                   notificationButton!,
                   const SizedBox(width: 8),
                 ],
-                if (gitStatus != null) Flexible(flex: 6, child: gitStatus!),
-                _stateIcon(),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 7,
-                  child: Text(
-                    detail,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
+                Tooltip(
+                  message: connectionInfo,
+                  child: SizedBox(
+                    width: 28,
+                    child: Center(child: _stateIcon()),
                   ),
                 ),
-                Expanded(
-                  flex: 7,
-                  child: Text(
-                    '$lspStatus$combinedCount · 标签 $tabCount · '
-                    'ABI v$abiVersion · 同步 $syncCount 次',
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
-                  ),
-                ),
-                if (gitBlame != null) Flexible(flex: 6, child: gitBlame!),
+                if (gitStatus != null) Expanded(flex: 2, child: gitStatus!),
+                if (gitBlame != null) Expanded(flex: 2, child: gitBlame!),
                 if (onToggleProblems case final toggleProblems?) ...[
                   const SizedBox(width: 8),
                   Semantics(
@@ -343,17 +344,12 @@ class AlulaStatusBar extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              _problemCount(
-                                  Icons.cancel_outlined, problems.errors),
-                              const SizedBox(width: 6),
-                              _problemCount(
-                                Icons.warning_amber_outlined,
-                                problems.warnings,
-                              ),
+                              _problemCount('error', problems.errors),
+                              const SizedBox(width: 4),
+                              _problemCount('warning', problems.warnings),
                               if (problems.infos > 0) ...[
-                                const SizedBox(width: 6),
-                                _problemCount(
-                                    Icons.info_outline, problems.infos),
+                                const SizedBox(width: 4),
+                                _problemCount('info', problems.infos),
                               ],
                             ],
                           ),
@@ -362,144 +358,16 @@ class AlulaStatusBar extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (lockedScrolling && onToggleLockedScrolling != null) ...[
-                  const SizedBox(width: 8),
-                  LockedScrollingStatusItem(
-                    onToggle: onToggleLockedScrolling!,
-                    focusNode: focus?.entry(StatusBarEntry.lockedScrolling),
+                Expanded(
+                  flex: 8,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
+                    child: _messagesAndActions(compact),
                   ),
-                ],
-                if (indentationLabel != null && onIndentationTap != null) ...[
-                  const SizedBox(width: 8),
-                  _StatusBarItem(
-                    itemKey: const ValueKey('status-indentation'),
-                    focusNode: focus?.entry(StatusBarEntry.indentation),
-                    onTap: onIndentationTap!,
-                    child: Tooltip(
-                      message: '选择缩进',
-                      child: Text(
-                        indentationLabel!,
-                        style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
-                      ),
-                    ),
-                  ),
-                ],
-                if (encodingLabel != null && onEncodingTap != null) ...[
-                  const SizedBox(width: 10),
-                  _StatusBarItem(
-                    itemKey: const ValueKey('status-encoding'),
-                    focusNode: focus?.entry(StatusBarEntry.encoding),
-                    onTap: onEncodingTap!,
-                    child: Tooltip(
-                      message: encodingTooltip ?? '文件编码',
-                      child: Text(
-                        encodingLabel!,
-                        style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
-                      ),
-                    ),
-                  ),
-                ],
-                if (lineEndingLabel != null && onLineEndingTap != null) ...[
-                  const SizedBox(width: 8),
-                  _StatusBarItem(
-                    itemKey: const ValueKey('status-line-ending'),
-                    focusNode: focus?.entry(StatusBarEntry.lineEnding),
-                    onTap: onLineEndingTap!,
-                    child: Tooltip(
-                      message: '行尾格式',
-                      child: Text(
-                        lineEndingLabel!,
-                        style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
-                      ),
-                    ),
-                  ),
-                ],
-                if (languageLabel != null && onLanguageTap != null)
-                  Expanded(
-                    flex: 2,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: _StatusBarItem(
-                          itemKey: const ValueKey('status-language'),
-                          focusNode: focus?.entry(StatusBarEntry.language),
-                          onTap: onLanguageTap!,
-                          child: Tooltip(
-                            message: '更改语言模式（$languageLabel）',
-                            child: Text(
-                              languageLabel!,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: WorkbenchFontSizes.statusBar,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (typeScriptVersion != null && onTypeScriptVersionTap != null)
-                  _StatusBarItem(
-                    itemKey: const ValueKey('status-typescript-version'),
-                    focusNode: focus?.entry(StatusBarEntry.typeScriptVersion),
-                    onTap: onTypeScriptVersionTap!,
-                    child: Tooltip(
-                      message: typeScriptServerPath ?? '选择 TypeScript 版本',
-                      child: Text('TS $typeScriptVersion',
-                          style: const TextStyle(
-                              fontSize: WorkbenchFontSizes.statusBar)),
-                    ),
-                  ),
-                if (detectedLanguageTooltip != null &&
-                    onDetectedLanguageTap != null)
-                  _StatusBarItem(
-                    itemKey: const ValueKey('status-detected-language'),
-                    focusNode: focus?.entry(StatusBarEntry.detectedLanguage),
-                    onTap: onDetectedLanguageTap!,
-                    child: Tooltip(
-                      message: detectedLanguageTooltip!,
-                      child: const Icon(Icons.lightbulb_outline, size: 14),
-                    ),
-                  ),
-                if (overtypeMode && onToggleOvertype != null) ...[
-                  const SizedBox(width: 8),
-                  _StatusBarItem(
-                    itemKey: const ValueKey('status-overtype'),
-                    focusNode: focus?.entry(StatusBarEntry.overtype),
-                    onTap: onToggleOvertype!,
-                    child: const Tooltip(
-                      message: '启用插入模式',
-                      child: Text(
-                        'OVR',
-                        style: TextStyle(fontSize: WorkbenchFontSizes.statusBar),
-                      ),
-                    ),
-                  ),
-                ],
-                if (resourcePressure != null) ...[
-                  const SizedBox(width: 10),
-                  Tooltip(
-                    message: _resourceDetails,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.memory, size: 13, color: _resourceColor),
-                        const SizedBox(width: 4),
-                        Text(_resourceLabel,
-                            style:
-                                TextStyle(color: _resourceColor, fontSize: WorkbenchFontSizes.statusBar)),
-                      ],
-                    ),
-                  ),
-                ],
-                if (notificationButton != null && !notificationAtStart) ...[
-                  const SizedBox(width: 8),
+                ),
+                if (notificationButton != null && !notificationAtStart)
                   notificationButton!,
-                ],
-                const SizedBox(width: 8),
+                const SizedBox(width: 1),
                 _StatusBarItem(
                   itemKey: const ValueKey('status-panel'),
                   focusNode: focus?.entry(StatusBarEntry.panel),
@@ -545,16 +413,162 @@ class AlulaStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _problemCount(IconData icon, int count) {
+  Widget _messagesAndActions(bool compact) {
+    final showDetail = !detailIsDefault ||
+        state == WbSyncState.error ||
+        state == WbSyncState.mismatch;
+    final actions = _editorActions(compact);
+    // Give the editor entries their natural widths as one right-aligned group.
+    // Reserve space for active messages, never for idle connection counters.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final actionWidth = showDetail || !lspIsIdle
+            ? constraints.maxWidth * 0.8
+            : constraints.maxWidth;
+        return Row(
+          children: [
+            if (showDetail) Expanded(child: _message(detail)),
+            if (!lspIsIdle) Expanded(child: _message(lspStatus)),
+            if (!showDetail && lspIsIdle) const Spacer(),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: actionWidth),
+              child: FittedBox(fit: BoxFit.scaleDown, child: actions),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _message(String text) => Tooltip(
+        message: text,
+        excludeFromSemantics: true,
+        child: Text(
+          text,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+
+  Widget _editorActions(bool compact) {
+    final focus = keyboardFocus;
+    final pressureAlert =
+        resourcePressure == 'warn' || resourcePressure == 'critical';
+    final pressureColor = pressureAlert ? _resourceColor : null;
+    Widget action(
+      StatusBarEntry entry,
+      String key,
+      VoidCallback onTap,
+      String tooltip,
+      Widget child,
+    ) =>
+        _StatusBarItem(
+          itemKey: ValueKey(key),
+          focusNode: focus?.entry(entry),
+          onTap: onTap,
+          child: Tooltip(message: tooltip, child: child),
+        );
+
     return Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: compact ? 8 : 16,
       children: [
-        Icon(icon, size: 12),
-        const SizedBox(width: 3),
-        Text(
-          _packProblemCount(count),
-          style: const TextStyle(fontSize: WorkbenchFontSizes.statusBar),
-        ),
+        if (lockedScrolling && onToggleLockedScrolling != null)
+          LockedScrollingStatusItem(
+            onToggle: onToggleLockedScrolling!,
+            focusNode: focus?.entry(StatusBarEntry.lockedScrolling),
+          ),
+        if (positionLabel != null && onPositionTap != null)
+          action(
+            StatusBarEntry.position,
+            'status-position',
+            onPositionTap!,
+            '转到行/列',
+            positionLabel!,
+          ),
+        if (indentationLabel != null && onIndentationTap != null)
+          action(
+            StatusBarEntry.indentation,
+            'status-indentation',
+            onIndentationTap!,
+            '选择缩进',
+            Text(indentationLabel!),
+          ),
+        if (encodingLabel != null && onEncodingTap != null)
+          action(
+            StatusBarEntry.encoding,
+            'status-encoding',
+            onEncodingTap!,
+            encodingTooltip ?? '文件编码',
+            Text(encodingLabel!),
+          ),
+        if (lineEndingLabel != null && onLineEndingTap != null)
+          action(
+            StatusBarEntry.lineEnding,
+            'status-line-ending',
+            onLineEndingTap!,
+            '行尾格式',
+            Text(lineEndingLabel!),
+          ),
+        if (languageLabel != null && onLanguageTap != null)
+          action(
+            StatusBarEntry.language,
+            'status-language',
+            onLanguageTap!,
+            '更改语言模式（$languageLabel）',
+            Text(languageLabel!),
+          ),
+        if (typeScriptVersion != null && onTypeScriptVersionTap != null)
+          action(
+            StatusBarEntry.typeScriptVersion,
+            'status-typescript-version',
+            onTypeScriptVersionTap!,
+            typeScriptServerPath ?? '选择 TypeScript 版本',
+            Text('TS $typeScriptVersion'),
+          ),
+        if (detectedLanguageTooltip != null && onDetectedLanguageTap != null)
+          action(
+            StatusBarEntry.detectedLanguage,
+            'status-detected-language',
+            onDetectedLanguageTap!,
+            detectedLanguageTooltip!,
+            const Icon(Icons.lightbulb_outline, size: 14),
+          ),
+        if (overtypeMode && onToggleOvertype != null)
+          action(
+            StatusBarEntry.overtype,
+            'status-overtype',
+            onToggleOvertype!,
+            '启用插入模式',
+            const Text('OVR'),
+          ),
+        if (resourcePressure != null)
+          Tooltip(
+            message: _resourceDetails,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Text(
+                  pressureAlert ? _resourceLabel : '资源',
+                  style: TextStyle(color: pressureColor),
+                ),
+                ProductIcon('chip', size: 16, color: pressureColor),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _problemCount(String icon, int count) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        ProductIcon(icon, size: 16),
+        Text(_packProblemCount(count)),
       ],
     );
   }
@@ -596,20 +610,15 @@ class AlulaStatusBar extends StatelessWidget {
     return '${value.toStringAsFixed(unit == 0 ? 0 : 1)} ${units[unit]}';
   }
 
-  Widget _stateIcon() {
-    switch (state) {
-      case WbSyncState.idle:
-        return const Icon(Icons.circle_outlined, size: 12, color: Colors.grey);
-      case WbSyncState.synced:
-        return const Icon(Icons.check_circle,
-            size: 12, color: Colors.greenAccent);
-      case WbSyncState.mismatch:
-        return const Icon(Icons.warning_amber_rounded,
-            size: 12, color: Colors.orangeAccent);
-      case WbSyncState.error:
-        return const Icon(Icons.error, size: 12, color: Colors.redAccent);
-    }
-  }
+  Widget _stateIcon() => switch (state) {
+        WbSyncState.idle => const ProductIcon('remote', size: 16),
+        WbSyncState.synced =>
+          const ProductIcon('pass', size: 16, color: Colors.greenAccent),
+        WbSyncState.mismatch =>
+          const ProductIcon('warning', size: 16, color: Colors.orangeAccent),
+        WbSyncState.error =>
+          const ProductIcon('error', size: 16, color: Colors.redAccent),
+      };
 }
 
 /// The state colors on status actions track the same hover, press, and focus

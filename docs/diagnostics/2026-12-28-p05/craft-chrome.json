@@ -1,0 +1,902 @@
+{
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "baseline": "772657f5909c7cb09be0f61d9247bcf5f2622890",
+  "comparison": {
+    "platform": "Windows x64 Release",
+    "theme": "Dark Modern",
+    "dpi": 120,
+    "language": "zh-CN",
+    "tool": "Craft Anything 0.7.0 --clean-room web-pixels-compare",
+    "tolerance": 0,
+    "mask": false,
+    "capture": "Windows.Graphics.Capture client area",
+    "focused": false
+  },
+  "builds": {
+    "before": {
+      "app.so": "3bd46e8daf28f44a73e6f43f9ac5a9141b98ffec902f373e4dfbf1e22e8a2f8f",
+      "dll": "c9640a1440dc579f1ff4d03ab9b7c39fca61c9c1aeeddb63cd2f952e51bcf65c",
+      "exe": "7b1f932b65f517192b2290b6b857cd6141386ca650b66915223b0f2cdc97344b"
+    },
+    "after": {
+      "app.so": "83c9409fd5c7072715e36cb5d3dd6303521eb95b1ded8d44ed495b5736777bbb",
+      "dll": "c9640a1440dc579f1ff4d03ab9b7c39fca61c9c1aeeddb63cd2f952e51bcf65c",
+      "exe": "0b964ea57dca6d56805c87267189015644d3144d950673cb337b084c7f3c197a"
+    }
+  },
+  "scenes": {
+    "empty": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/windows/empty.zh-cn.code-oss.png",
+      "referenceSha256": "8163a018203d473c16e9e6a33aa0f6ba6f37d81636141153ba25bcc0c724c97f",
+      "referenceLanguage": "zh-CN",
+      "size": [
+        1500,
+        950
+      ],
+      "before": {
+        "sha256": "cf4fa76f06149a4f966c7b94f12be52b36aa40226d5c5d13e68b47c7c50c8b9c",
+        "diff": 51432,
+        "similarity": 0.941598
+      },
+      "regions": {
+        "explorer": {
+          "boxXYWH": [
+            60,
+            44,
+            375,
+            866
+          ],
+          "before": {
+            "diff": 12871,
+            "similarity": 0.894829
+          },
+          "after": {
+            "diff": 8436,
+            "similarity": 0.91589
+          }
+        },
+        "sidebarTitle": {
+          "boxXYWH": [
+            60,
+            44,
+            375,
+            41
+          ],
+          "before": {
+            "diff": 805,
+            "similarity": 0.968457
+          },
+          "after": {
+            "diff": 933,
+            "similarity": 0.993973
+          }
+        },
+        "heading": {
+          "boxXYWH": [
+            60,
+            85,
+            375,
+            35
+          ],
+          "before": {
+            "diff": 1345,
+            "similarity": 0.811767
+          },
+          "after": {
+            "diff": 1218,
+            "similarity": 0.827557
+          }
+        },
+        "sections": {
+          "boxXYWH": [
+            60,
+            799,
+            375,
+            111
+          ],
+          "before": {
+            "diff": 4634,
+            "similarity": 0.742285
+          },
+          "after": {
+            "diff": 2340,
+            "similarity": 0.899907
+          }
+        },
+        "activity": {
+          "boxXYWH": [
+            5,
+            44,
+            55,
+            866
+          ],
+          "before": {
+            "diff": 5590,
+            "similarity": 0.907204
+          },
+          "after": {
+            "diff": 2379,
+            "similarity": 0.941862
+          }
+        },
+        "status": {
+          "boxXYWH": [
+            0,
+            915,
+            1500,
+            35
+          ],
+          "before": {
+            "diff": 5296,
+            "similarity": 0.843404
+          },
+          "after": {
+            "diff": 2259,
+            "similarity": 0.860047
+          }
+        },
+        "statusLeft": {
+          "boxXYWH": [
+            5,
+            915,
+            132,
+            35
+          ],
+          "before": {
+            "diff": 1074,
+            "similarity": 0.653546
+          },
+          "after": {
+            "diff": 849,
+            "similarity": 0.692987
+          }
+        },
+        "statusRight": {
+          "boxXYWH": [
+            1032,
+            915,
+            463,
+            35
+          ],
+          "before": {
+            "diff": 1615,
+            "similarity": 0.853722
+          },
+          "after": {
+            "diff": 613,
+            "similarity": 0.924269
+          }
+        },
+        "titleText": {
+          "boxXYWH": [
+            504,
+            7,
+            117,
+            30
+          ],
+          "before": {
+            "diff": 793,
+            "similarity": 0.832045
+          },
+          "after": {
+            "diff": 803,
+            "similarity": 0.83092
+          }
+        },
+        "editor": {
+          "boxXYWH": [
+            440,
+            89,
+            1055,
+            821
+          ],
+          "before": {
+            "diff": 14843,
+            "similarity": 0.982322
+          },
+          "after": {
+            "diff": 14843,
+            "similarity": 0.982322
+          }
+        }
+      },
+      "after": {
+        "sha256": "ba8e4aa35f3dae45cb902a694110840e810b49a475c1f61cce1ff3fd638d5007",
+        "diff": 40759,
+        "similarity": 0.94935
+      }
+    },
+    "project": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/project.code-oss.png",
+      "referenceSha256": "3cd6a9075ce2edcadd65e7aa847df5fe469bfa12f6e491fc4e9549b6713a1496",
+      "referenceLanguage": "en",
+      "size": [
+        1500,
+        950
+      ],
+      "before": {
+        "sha256": "9caf7602f4f9038aa43833376f0e82a6376d006269438f0262f14575cac12972",
+        "diff": 54585,
+        "similarity": 0.946661
+      },
+      "regions": {
+        "explorer": {
+          "boxXYWH": [
+            60,
+            44,
+            375,
+            866
+          ],
+          "before": {
+            "diff": 20134,
+            "similarity": 0.910768
+          },
+          "after": {
+            "diff": 5872,
+            "similarity": 0.979744
+          }
+        },
+        "sidebarTitle": {
+          "boxXYWH": [
+            60,
+            44,
+            375,
+            41
+          ],
+          "before": {
+            "diff": 1554,
+            "similarity": 0.785918
+          },
+          "after": {
+            "diff": 1227,
+            "similarity": 0.901215
+          }
+        },
+        "heading": {
+          "boxXYWH": [
+            60,
+            85,
+            375,
+            35
+          ],
+          "before": {
+            "diff": 1021,
+            "similarity": 0.869819
+          },
+          "after": {
+            "diff": 697,
+            "similarity": 0.9404
+          }
+        },
+        "sections": {
+          "boxXYWH": [
+            60,
+            799,
+            375,
+            111
+          ],
+          "before": {
+            "diff": 14008,
+            "similarity": 0.653185
+          },
+          "after": {
+            "diff": 2557,
+            "similarity": 0.921759
+          }
+        },
+        "activity": {
+          "boxXYWH": [
+            5,
+            44,
+            55,
+            866
+          ],
+          "before": {
+            "diff": 5590,
+            "similarity": 0.907204
+          },
+          "after": {
+            "diff": 2379,
+            "similarity": 0.941862
+          }
+        },
+        "status": {
+          "boxXYWH": [
+            0,
+            915,
+            1500,
+            35
+          ],
+          "before": {
+            "diff": 6418,
+            "similarity": 0.816489
+          },
+          "after": {
+            "diff": 3250,
+            "similarity": 0.882375
+          }
+        },
+        "statusLeft": {
+          "boxXYWH": [
+            5,
+            915,
+            132,
+            35
+          ],
+          "before": {
+            "diff": 1025,
+            "similarity": 0.614098
+          },
+          "after": {
+            "diff": 585,
+            "similarity": 0.935802
+          }
+        },
+        "statusRight": {
+          "boxXYWH": [
+            1032,
+            915,
+            463,
+            35
+          ],
+          "before": {
+            "diff": 3537,
+            "similarity": 0.562607
+          },
+          "after": {
+            "diff": 2619,
+            "similarity": 0.649972
+          }
+        },
+        "titleText": {
+          "boxXYWH": [
+            504,
+            7,
+            117,
+            30
+          ],
+          "before": {
+            "diff": 1150,
+            "similarity": 0.614083
+          },
+          "after": {
+            "diff": 1097,
+            "similarity": 0.716648
+          }
+        },
+        "fileRows": {
+          "boxXYWH": [
+            65,
+            120,
+            365,
+            56
+          ],
+          "before": {
+            "diff": 1514,
+            "similarity": 0.892762
+          },
+          "after": {
+            "diff": 1391,
+            "similarity": 0.94429
+          }
+        },
+        "label": {
+          "boxXYWH": [
+            99,
+            149,
+            86,
+            24
+          ],
+          "before": {
+            "diff": 455,
+            "similarity": 0.601447
+          },
+          "after": {
+            "diff": 358,
+            "similarity": 0.991236
+          }
+        },
+        "tabs": {
+          "boxXYWH": [
+            440,
+            44,
+            1055,
+            41
+          ],
+          "before": {
+            "diff": 3361,
+            "similarity": 0.946775
+          },
+          "after": {
+            "diff": 3189,
+            "similarity": 0.959674
+          }
+        },
+        "tabName": {
+          "boxXYWH": [
+            475,
+            50,
+            83,
+            31
+          ],
+          "before": {
+            "diff": 542,
+            "similarity": 0.614546
+          },
+          "after": {
+            "diff": 369,
+            "similarity": 0.989613
+          }
+        },
+        "breadcrumbs": {
+          "boxXYWH": [
+            440,
+            85,
+            1055,
+            27
+          ],
+          "before": {
+            "diff": 578,
+            "similarity": 0.982766
+          },
+          "after": {
+            "diff": 465,
+            "similarity": 0.997434
+          }
+        },
+        "breadcrumbName": {
+          "boxXYWH": [
+            485,
+            85,
+            83,
+            27
+          ],
+          "before": {
+            "diff": 478,
+            "similarity": 0.780796
+          },
+          "after": {
+            "diff": 358,
+            "similarity": 0.991149
+          }
+        },
+        "lineNumbers": {
+          "boxXYWH": [
+            442,
+            112,
+            83,
+            75
+          ],
+          "before": {
+            "diff": 150,
+            "similarity": 0.944865
+          },
+          "after": {
+            "diff": 150,
+            "similarity": 0.944865
+          }
+        },
+        "firstLines": {
+          "boxXYWH": [
+            525,
+            112,
+            855,
+            75
+          ],
+          "before": {
+            "diff": 4256,
+            "similarity": 0.982823
+          },
+          "after": {
+            "diff": 4256,
+            "similarity": 0.982823
+          }
+        },
+        "minimap": {
+          "boxXYWH": [
+            1380,
+            112,
+            115,
+            798
+          ],
+          "before": {
+            "diff": 2088,
+            "similarity": 0.992727
+          },
+          "after": {
+            "diff": 2088,
+            "similarity": 0.992727
+          }
+        },
+        "text": {
+          "boxXYWH": [
+            440,
+            112,
+            1055,
+            798
+          ],
+          "before": {
+            "diff": 6517,
+            "similarity": 0.997962
+          },
+          "after": {
+            "diff": 6517,
+            "similarity": 0.997962
+          },
+          "beforeVsAfter": {
+            "diff": 0,
+            "similarity": 1.0
+          }
+        }
+      },
+      "after": {
+        "sha256": "c3748a23c93370d8d1b39dfe2fd65b9c686100df221b59d7b43a4722677fd3c6",
+        "diff": 33606,
+        "similarity": 0.968405
+      }
+    },
+    "narrow": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/narrow.code-oss.png",
+      "referenceSha256": "2afc28c2cfa5e5a4078f8e0bc801fe0278b2e46f1ee7a59290dd051a2e86d0ec",
+      "referenceLanguage": "en",
+      "size": [
+        850,
+        750
+      ],
+      "before": {
+        "sha256": "65013748f10964a340ea53dc77240e3441d362eb08e6b47d0794467bc6af5eb9",
+        "diff": 52602,
+        "similarity": 0.901427
+      },
+      "regions": {
+        "explorer": {
+          "boxXYWH": [
+            60,
+            44,
+            375,
+            666
+          ],
+          "before": {
+            "diff": 19534,
+            "similarity": 0.886638
+          },
+          "after": {
+            "diff": 5872,
+            "similarity": 0.969628
+          }
+        },
+        "sidebarTitle": {
+          "boxXYWH": [
+            60,
+            44,
+            375,
+            41
+          ],
+          "before": {
+            "diff": 1554,
+            "similarity": 0.785934
+          },
+          "after": {
+            "diff": 1227,
+            "similarity": 0.901212
+          }
+        },
+        "heading": {
+          "boxXYWH": [
+            60,
+            85,
+            375,
+            35
+          ],
+          "before": {
+            "diff": 1021,
+            "similarity": 0.869819
+          },
+          "after": {
+            "diff": 697,
+            "similarity": 0.9404
+          }
+        },
+        "sections": {
+          "boxXYWH": [
+            60,
+            599,
+            375,
+            111
+          ],
+          "before": {
+            "diff": 14008,
+            "similarity": 0.653185
+          },
+          "after": {
+            "diff": 2557,
+            "similarity": 0.921759
+          }
+        },
+        "activity": {
+          "boxXYWH": [
+            5,
+            44,
+            55,
+            666
+          ],
+          "before": {
+            "diff": 5190,
+            "similarity": 0.875693
+          },
+          "after": {
+            "diff": 2379,
+            "similarity": 0.923908
+          }
+        },
+        "status": {
+          "boxXYWH": [
+            0,
+            715,
+            850,
+            35
+          ],
+          "before": {
+            "diff": 5115,
+            "similarity": 0.706903
+          },
+          "after": {
+            "diff": 3245,
+            "similarity": 0.755755
+          }
+        },
+        "statusLeft": {
+          "boxXYWH": [
+            5,
+            715,
+            132,
+            35
+          ],
+          "before": {
+            "diff": 1025,
+            "similarity": 0.614098
+          },
+          "after": {
+            "diff": 585,
+            "similarity": 0.935802
+          }
+        },
+        "statusRight": {
+          "boxXYWH": [
+            382,
+            715,
+            463,
+            35
+          ],
+          "before": {
+            "diff": 3534,
+            "similarity": 0.563623
+          },
+          "after": {
+            "diff": 2614,
+            "similarity": 0.651117
+          }
+        },
+        "titleText": {
+          "boxXYWH": [
+            224,
+            7,
+            117,
+            30
+          ],
+          "before": {
+            "diff": 1159,
+            "similarity": 0.601409
+          },
+          "after": {
+            "diff": 1094,
+            "similarity": 0.729494
+          }
+        },
+        "fileRows": {
+          "boxXYWH": [
+            65,
+            120,
+            365,
+            56
+          ],
+          "before": {
+            "diff": 1514,
+            "similarity": 0.892762
+          },
+          "after": {
+            "diff": 1391,
+            "similarity": 0.94429
+          }
+        },
+        "label": {
+          "boxXYWH": [
+            99,
+            149,
+            86,
+            24
+          ],
+          "before": {
+            "diff": 455,
+            "similarity": 0.601447
+          },
+          "after": {
+            "diff": 358,
+            "similarity": 0.991236
+          }
+        },
+        "tabs": {
+          "boxXYWH": [
+            440,
+            44,
+            405,
+            41
+          ],
+          "before": {
+            "diff": 2062,
+            "similarity": 0.874604
+          },
+          "after": {
+            "diff": 1890,
+            "similarity": 0.937793
+          }
+        },
+        "tabName": {
+          "boxXYWH": [
+            475,
+            50,
+            83,
+            31
+          ],
+          "before": {
+            "diff": 542,
+            "similarity": 0.618263
+          },
+          "after": {
+            "diff": 368,
+            "similarity": 0.98672
+          }
+        },
+        "breadcrumbs": {
+          "boxXYWH": [
+            440,
+            85,
+            405,
+            27
+          ],
+          "before": {
+            "diff": 578,
+            "similarity": 0.922887
+          },
+          "after": {
+            "diff": 465,
+            "similarity": 0.972343
+          }
+        },
+        "breadcrumbName": {
+          "boxXYWH": [
+            485,
+            85,
+            83,
+            27
+          ],
+          "before": {
+            "diff": 478,
+            "similarity": 0.780796
+          },
+          "after": {
+            "diff": 358,
+            "similarity": 0.991149
+          }
+        },
+        "lineNumbers": {
+          "boxXYWH": [
+            442,
+            112,
+            83,
+            75
+          ],
+          "before": {
+            "diff": 150,
+            "similarity": 0.944865
+          },
+          "after": {
+            "diff": 150,
+            "similarity": 0.944865
+          }
+        },
+        "firstLines": {
+          "boxXYWH": [
+            525,
+            112,
+            205,
+            75
+          ],
+          "before": {
+            "diff": 2892,
+            "similarity": 0.819956
+          },
+          "after": {
+            "diff": 2892,
+            "similarity": 0.819956
+          }
+        },
+        "minimap": {
+          "boxXYWH": [
+            730,
+            112,
+            115,
+            598
+          ],
+          "before": {
+            "diff": 10363,
+            "similarity": 0.933058
+          },
+          "after": {
+            "diff": 10363,
+            "similarity": 0.933058
+          }
+        },
+        "text": {
+          "boxXYWH": [
+            440,
+            112,
+            405,
+            598
+          ],
+          "before": {
+            "diff": 13422,
+            "similarity": 0.968926
+          },
+          "after": {
+            "diff": 13422,
+            "similarity": 0.968926
+          },
+          "beforeVsAfter": {
+            "diff": 0,
+            "similarity": 1.0
+          }
+        }
+      },
+      "after": {
+        "sha256": "18a6b8ba4385a2c88e6642229ff997a1955f10ebc4cf8ee9699af79e393c2935",
+        "diff": 33909,
+        "similarity": 0.94747
+      }
+    }
+  },
+  "fixtures": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "memory": {
+    "label": "mem-probe windows empty private MiB",
+    "durationSeconds": 45,
+    "intervalSeconds": 1,
+    "order": "before, after, repeated three times",
+    "before": {
+      "peak_private": [
+        233.2,
+        233.8,
+        234.5
+      ],
+      "stable_private": [
+        220.4,
+        219.6,
+        221.3
+      ]
+    },
+    "after": {
+      "peak_private": [
+        250.5,
+        246.1,
+        234.6
+      ],
+      "stable_private": [
+        224.5,
+        219.4,
+        222.4
+      ]
+    }
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "reference": "4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e",
+  "baseline": "65b90f3ac585975a35681b930b9fecdb7d046d1e",
+  "platform": "Windows 11 x64",
+  "dpi": 120,
+  "theme": "Dark Modern",
+  "capture": "Flutter release scene (Alula), stored native client (Code-OSS)",
+  "tool": "craft-anything-cli 0.7.0 --clean-room web-pixels-compare",
+  "tolerance": 0,
+  "mask": null,
+  "fixtureSha256": {
+    "notes.txt": "d10d7a825f45a64cb7f4a93813a238398bccd983e81b823b361f24dde3531c1b",
+    "sample.txt": "899492d2b66ed5e0d3b200d56c7f2c0232076c2920b08a01e283e9c90edd5670"
+  },
+  "scenes": {
+    "empty": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/typography/windows/empty.zh-cn.code-oss.png",
+      "referenceSha256": "8163a018203d473c16e9e6a33aa0f6ba6f37d81636141153ba25bcc0c724c97f",
+      "size": [
+        1500,
+        950
+      ],
+      "referenceLanguage": "zh-CN",
+      "regions": {
+        "title": {
+          "xywh": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "before": {
+            "differingPixels": 14644,
+            "perceptualSimilarity": 0.5140017212973291
+          },
+          "after": {
+            "differingPixels": 11259,
+            "perceptualSimilarity": 0.815188945804076
+          }
+        },
+        "activity": {
+          "xywh": [
+            5,
+            44,
+            55,
+            866
+          ],
+          "before": {
+            "differingPixels": 6287,
+            "perceptualSimilarity": 0.8165272318456187
+          },
+          "after": {
+            "differingPixels": 5624,
+            "perceptualSimilarity": 0.9070684124583455
+          }
+        },
+        "explorer": {
+          "xywh": [
+            60,
+            44,
+            375,
+            866
+          ],
+          "before": {
+            "differingPixels": 22245,
+            "perceptualSimilarity": 0.851419741037333
+          },
+          "after": {
+            "differingPixels": 12905,
+            "perceptualSimilarity": 0.8948112548853032
+          }
+        },
+        "editor": {
+          "xywh": [
+            440,
+            89,
+            1055,
+            821
+          ],
+          "before": {
+            "differingPixels": 64153,
+            "perceptualSimilarity": 0.9351996057927806
+          },
+          "after": {
+            "differingPixels": 18599,
+            "perceptualSimilarity": 0.9796833552291743
+          }
+        }
+      },
+      "before": {
+        "alulaSha256": "190cd70d35e2f6aab7243bffe9b2c14a511117f91d42ff2109f5378339e37e9a",
+        "comparison": "ev_b18a9778c11e27ddf551e45854b1ddf7aeddeaeef8406d06fbdca0fe8dae1845",
+        "differingPixels": 181225,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9659574468085106,
+        "perceptualSimilarity": 0.8530171360014441
+      },
+      "after": {
+        "alulaSha256": "734d9784a747ad433bc3bb406b4917c4fcf9ae29823e5b26080d99f9c1ee2a1a",
+        "comparison": "ev_d572e27cb4f711f1c22ef9f69cec3473f6f8c581c27a9a62330df17a3f9b74b1",
+        "differingPixels": 122283,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9906028368794326,
+        "perceptualSimilarity": 0.9246999530673201
+      }
+    },
+    "project": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/project.code-oss.png",
+      "referenceSha256": "3cd6a9075ce2edcadd65e7aa847df5fe469bfa12f6e491fc4e9549b6713a1496",
+      "size": [
+        1500,
+        950
+      ],
+      "referenceLanguage": "en",
+      "regions": {
+        "title": {
+          "xywh": [
+            0,
+            0,
+            1500,
+            44
+          ],
+          "before": {
+            "differingPixels": 15051,
+            "perceptualSimilarity": 0.44207831303997774
+          },
+          "after": {
+            "differingPixels": 11948,
+            "perceptualSimilarity": 0.6643981422273189
+          }
+        },
+        "activity": {
+          "xywh": [
+            5,
+            44,
+            55,
+            866
+          ],
+          "before": {
+            "differingPixels": 6287,
+            "perceptualSimilarity": 0.8165272318456187
+          },
+          "after": {
+            "differingPixels": 5624,
+            "perceptualSimilarity": 0.9070684124583455
+          }
+        },
+        "explorer": {
+          "xywh": [
+            60,
+            44,
+            375,
+            866
+          ],
+          "before": {
+            "differingPixels": 22927,
+            "perceptualSimilarity": 0.8996173682717439
+          },
+          "after": {
+            "differingPixels": 20611,
+            "perceptualSimilarity": 0.9028179473086979
+          }
+        }
+      },
+      "before": {
+        "alulaSha256": "4225b234dc6438e40e442b2f7a5e6b21e3b04da141b948acb2b000ba17ed76e5",
+        "comparison": "ev_1859575243449776f2680f35ead061f64b85f4c53976a30dc53422826241d5c0",
+        "differingPixels": 125086,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9710992907801419,
+        "perceptualSimilarity": 0.8790840051005689
+      },
+      "after": {
+        "alulaSha256": "68968a2ef40511d4a5f2a164477e182d5fe3849e90ea731541cf1b4cc06be8be",
+        "comparison": "ev_5dcac875bc20b8a578030f0b4a1d1acdc4c58448dcb76bc6f66b292fc39ba1ee",
+        "differingPixels": 119004,
+        "totalPixels": 1425000,
+        "layoutSimilarity": 0.9822695035460993,
+        "perceptualSimilarity": 0.899807790893621
+      }
+    },
+    "narrow": {
+      "referenceImage": "docs/diagnostics/2026-12-03-p05/issue-26-visual/windows/narrow.code-oss.png",
+      "referenceSha256": "2afc28c2cfa5e5a4078f8e0bc801fe0278b2e46f1ee7a59290dd051a2e86d0ec",
+      "size": [
+        850,
+        750
+      ],
+      "referenceLanguage": "en",
+      "regions": {
+        "title": {
+          "xywh": [
+            0,
+            0,
+            850,
+            44
+          ],
+          "before": {
+            "differingPixels": 12225,
+            "perceptualSimilarity": 0.4807875971363056
+          },
+          "after": {
+            "differingPixels": 6662,
+            "perceptualSimilarity": 0.7808322214887409
+          }
+        },
+        "activity": {
+          "xywh": [
+            5,
+            44,
+            55,
+            666
+          ],
+          "before": {
+            "differingPixels": 5887,
+            "perceptualSimilarity": 0.7569207425671399
+          },
+          "after": {
+            "differingPixels": 5224,
+            "perceptualSimilarity": 0.8756338991285872
+          }
+        },
+        "explorer": {
+          "xywh": [
+            60,
+            44,
+            375,
+            666
+          ],
+          "before": {
+            "differingPixels": 22327,
+            "perceptualSimilarity": 0.867064170196829
+          },
+          "after": {
+            "differingPixels": 20011,
+            "perceptualSimilarity": 0.8762197982320072
+          }
+        }
+      },
+      "before": {
+        "alulaSha256": "9d4e6331c17e2363623c6f1a5440000a3559e02233b9cf03a92caf5fce15a113",
+        "comparison": "ev_03e0fa002f6b8830d2b6e6ab5bbe835707678496dbac699dc50d11632440efe1",
+        "differingPixels": 91074,
+        "totalPixels": 637500,
+        "layoutSimilarity": 0.9472025216706068,
+        "perceptualSimilarity": 0.823979666643538
+      },
+      "after": {
+        "alulaSha256": "3f7daa90420f54d207af4bb962bccf230b11518fa31a37c4a901e59102872561",
+        "comparison": "ev_6b91fae733b78eed8e6075155cee75d17619578e03ac0b4d1f0d16776ae41e22",
+        "differingPixels": 82532,
+        "totalPixels": 637500,
+        "layoutSimilarity": 0.9566587864460205,
+        "perceptualSimilarity": 0.8592884868044707
+      }
+    }
+  }
+}

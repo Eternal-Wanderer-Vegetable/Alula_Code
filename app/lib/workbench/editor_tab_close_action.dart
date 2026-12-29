@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'product_icon_theme.dart';
+
 /// Close action for an ordinary, closeable editor tab.
 ///
 /// The action slot stays in the layout when the glyph is transparent, matching
@@ -13,6 +15,7 @@ class EditorTabCloseAction extends StatefulWidget {
     required this.emphasized,
     required this.onPressed,
     this.dirty = false,
+    this.useProductIcon = false,
     this.width = 12,
   });
 
@@ -21,6 +24,7 @@ class EditorTabCloseAction extends StatefulWidget {
   final bool emphasized;
   final VoidCallback onPressed;
   final bool dirty;
+  final bool useProductIcon;
   final double width;
 
   @override
@@ -78,7 +82,9 @@ class _EditorTabCloseActionState extends State<EditorTabCloseAction> {
                 onHover: (hovered) => setState(() => _hovered = hovered),
                 child: showDirty
                     ? const Icon(Icons.circle, size: 8, color: Colors.white)
-                    : const Icon(Icons.close, size: 12, color: Colors.grey),
+                    : widget.useProductIcon
+                        ? const ProductIcon('close', size: 12)
+                        : const Icon(Icons.close, size: 12, color: Colors.grey),
               ),
             ),
           ),

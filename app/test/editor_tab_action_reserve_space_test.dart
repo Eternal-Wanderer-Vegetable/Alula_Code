@@ -170,6 +170,7 @@ void main() {
           reason: 'the dirty close action keeps its visible slot');
 
       final idleAction = closeAction('editor', 12);
+      final idleLabel = find.byKey(const ValueKey('editor-tab-label-editor-12'));
       expect(opacityOf(idleAction), 0);
       final idleTabRect = tester.getRect(tab('editor', 12));
       final idleActionRect = tester.getRect(idleAction);
@@ -185,6 +186,8 @@ void main() {
       await tester.pump();
       expect(opacityOf(idleAction), 1,
           reason: 'the overlay close action appears on hover');
+      expect(tester.getRect(idleLabel).overlaps(tester.getRect(idleAction)),
+          isFalse, reason: 'hover leaves the close target clear of the label');
       expect(tabWidth('editor', 12), closeTo(compactIdleWidth, 0.1),
           reason: 'hover does not resize the unreserved tab');
 
@@ -195,6 +198,8 @@ void main() {
       await tester.pump();
       expect(opacityOf(idleAction), 1,
           reason: 'keyboard focus reveals the overlay action');
+      expect(tester.getRect(idleLabel).overlaps(tester.getRect(idleAction)),
+          isFalse, reason: 'keyboard focus also makes room for the button');
       expect(tabWidth('editor', 12), closeTo(compactIdleWidth, 0.1));
       idleInkWell.focusNode!.unfocus();
       await tester.pump();

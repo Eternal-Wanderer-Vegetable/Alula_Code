@@ -406,24 +406,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
 
-    Future<void> openSizingMenu() async {
+    Future<void> openTabModeMenu() async {
+      if (find.text('查看(V)').evaluate().isEmpty) {
+        await tester.tap(find.byKey(const ValueKey('title-menu-overflow')));
+        await settle('Overflow menu');
+      }
       await tester.tap(find.text('查看(V)'));
       await settle('View menu');
       await tester.tap(find.text('外观(A)'));
       await settle('Appearance menu');
       await tester.tap(find.text('编辑器标签'));
       await settle('Editor tabs submenu');
-      await tester.tap(find.text('标签尺寸'));
-      await settle('Tab sizing submenu');
     }
 
-    Future<void> openTabModeMenu() async {
-      await tester.tap(find.text('查看(V)'));
-      await settle('View menu');
-      await tester.tap(find.text('外观(A)'));
-      await settle('Appearance menu');
-      await tester.tap(find.text('编辑器标签'));
-      await settle('Editor tabs submenu');
+    Future<void> openSizingMenu() async {
+      await openTabModeMenu();
+      await tester.tap(find.text('标签尺寸'));
+      await settle('Tab sizing submenu');
     }
 
     Future<void> chooseSizing(String label, {required String current}) async {

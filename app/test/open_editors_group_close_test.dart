@@ -75,6 +75,7 @@ void main() {
     layoutStore.save(layout);
     sessionStore.save({
       'v': 1,
+      'openEditorsVisible': true,
       'focused': 'editor-2',
       'workspace': workspace.path,
       'openEditorsSortOrder': sortOrder,

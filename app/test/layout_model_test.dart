@@ -53,11 +53,11 @@ void main() {
       expect(restored.activityBarOrder, isNull,
           reason: 'default layouts omit optional ordering metadata');
       expect(normalizeActivityBarViewOrder(restored.activityBarOrder),
-          activityBarViewOrder);
+          ['explorer', 'search', 'git', 'outline']);
       expect(restored.activityBarPinned, isNull,
           reason: 'default layouts keep legacy all-pinned JSON compact');
       final restoredLayout = WorkbenchLayout(root: restored);
-      expect(restoredLayout.activityBarPinnedViews, activityBarViewOrder);
+      expect(restoredLayout.activityBarPinnedViews, defaultActivityBarOrder);
       restoredLayout.dispose();
       expect(restored.children.length, original.children.length);
       final inner = restored.children.first as WbSplit;
@@ -100,7 +100,7 @@ void main() {
       final migrated = WbNode.fromJson(oldLayout) as WbSplit;
       expect(migrated.activityBarOrder, isNull);
       expect(normalizeActivityBarViewOrder(migrated.activityBarOrder),
-          activityBarViewOrder);
+          defaultActivityBarOrder);
 
       final malformed = root.toJson()
         ..['activityBarOrder'] = ['git', 'git', 'unknown', 42];
@@ -109,6 +109,19 @@ void main() {
           canonical.activityBarOrder, ['git', 'explorer', 'search', 'outline']);
       expect(canonical.toJson()['activityBarOrder'],
           ['git', 'explorer', 'search', 'outline']);
+    });
+
+    test('explicit legacy launcher order and pins survive a layout round trip',
+        () {
+      const order = ['explorer', 'search', 'outline', 'git'];
+      final root = defaultLayout()
+        ..activityBarOrder = order
+        ..activityBarPinned = const ['outline', 'git'];
+      final layout = WorkbenchLayout(root: WbSplit.fromJson(root.toJson()));
+      addTearDown(layout.dispose);
+      expect(layout.activityBarOrder, order);
+      expect(layout.activityBarPinnedViews, ['outline', 'git']);
+      expect(layout.root.toJson()['activityBarOrder'], order);
     });
 
     test('Activity Bar pin round-trip, legacy defaults and malformed values',
@@ -145,8 +158,8 @@ void main() {
       var changes = 0;
       layout.addListener(() => changes++);
 
-      expect(layout.activityBarOrder, activityBarViewOrder);
-      expect(layout.setActivityBarOrder(activityBarViewOrder), isFalse);
+      expect(layout.activityBarOrder, defaultActivityBarOrder);
+      expect(layout.setActivityBarOrder(defaultActivityBarOrder), isFalse);
       expect(layout.setActivityBarOrder(['git', 'explorer']), isTrue);
       expect(layout.activityBarOrder, ['git', 'explorer', 'search', 'outline']);
       expect(changes, 1);
@@ -160,8 +173,8 @@ void main() {
       var changes = 0;
       layout.addListener(() => changes++);
 
-      expect(layout.activityBarPinnedViews, activityBarViewOrder);
-      expect(layout.setActivityBarPinnedViews(activityBarViewOrder), isFalse);
+      expect(layout.activityBarPinnedViews, defaultActivityBarOrder);
+      expect(layout.setActivityBarPinnedViews(defaultActivityBarOrder), isFalse);
       expect(layout.setActivityBarPinnedViews(['git']), isTrue);
       expect(layout.activityBarPinnedViews, ['git']);
       expect(layout.setActivityBarPinnedViews([]), isFalse);
