@@ -97,6 +97,14 @@ class _FixtureWindow extends DesktopWindow {
   Future<void> show({bool inactive = false}) =>
       _channel.invokeMethod('show', {'inactive': inactive});
   @override
+  Future<Offset> getCursorScreenPoint() async {
+    final point =
+        await _channel.invokeMapMethod<String, num>('getCursorScreenPoint');
+    if (point == null) throw MissingPluginException();
+    return Offset(point['dx']!.toDouble(), point['dy']!.toDouble());
+  }
+
+  @override
   Future<Rect> getBounds() async {
     final bounds = await _channel.invokeMapMethod<String, num>('getBounds');
     if (bounds == null) throw MissingPluginException();

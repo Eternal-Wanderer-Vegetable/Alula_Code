@@ -44,7 +44,6 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/services.dart';
 import 'package:intl4x/collation.dart';
 import 'package:path/path.dart' as p;
-import 'package:screen_retriever/screen_retriever.dart';
 import 'package:alula_app/workbench/desktop_window.dart';
 
 import '../bridge/alula_core.dart';
@@ -63425,20 +63424,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       // offset is view-local, while these APIs return matching desktop
       // logical screen coordinates, including native title-bar space.
       final bounds = await windowManager.getBounds();
-      final screenPointer = await screenRetriever.getCursorScreenPoint();
-      final pointer = defaultTargetPlatform == TargetPlatform.macOS
-          ? EditorTabTearOutPolicy.alignMacOSCursorWithWindowBounds(
-              pointerPosition: screenPointer,
-              displays: await screenRetriever.getAllDisplays(),
-            )
-          : screenPointer;
+      final pointer = await windowManager.getCursorScreenPoint();
       if (!EditorTabTearOutPolicy.shouldTearOut(
         windowBounds: bounds,
         pointerPosition: pointer,
       )) {
         return;
       }
-      if (pointer == null) return;
       final boundsReady = await _refreshAuxiliaryDropBounds();
       if (!mounted ||
           !group.docs.any((candidate) => identical(candidate, doc))) {

@@ -13,7 +13,6 @@ import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:screen_retriever/screen_retriever.dart' show Display;
 
 Future<Object?> dispatchPlatformMethod(
   WidgetTester tester,
@@ -166,44 +165,28 @@ void main() {
       }
     });
 
-    test('aligns a macOS cursor from a display below the primary screen', () {
-      final aligned = EditorTabTearOutPolicy.alignMacOSCursorWithWindowBounds(
-        pointerPosition: const Offset(80, 10),
-        displays: [
-          const Display(
-            id: 'primary',
-            size: Size(1920, 1080),
-            visiblePosition: Offset(0, 25),
-            visibleSize: Size(1920, 1055),
+    test('secondary displays use the primary screen origin', () {
+      for (final origin in const [
+        Offset(0, 1080),
+        Offset(0, -720),
+        Offset(-1280, 0),
+      ]) {
+        final bounds = origin & const Size(1280, 720);
+        expect(
+          EditorTabTearOutPolicy.shouldTearOut(
+            windowBounds: bounds,
+            pointerPosition: origin + const Offset(80, 10),
           ),
-          const Display(
-            id: 'lower',
-            size: Size(1280, 720),
-            visiblePosition: Offset(1920, 1100),
-            visibleSize: Size(1280, 700),
+          isFalse,
+        );
+        expect(
+          EditorTabTearOutPolicy.shouldTearOut(
+            windowBounds: bounds,
+            pointerPosition: origin - const Offset(0, 1),
           ),
-        ],
-      );
-
-      expect(aligned, const Offset(80, 1090));
-      expect(
-        EditorTabTearOutPolicy.shouldTearOut(
-          windowBounds: const Rect.fromLTWH(0, 1080, 300, 300),
-          pointerPosition: aligned,
-        ),
-        isFalse,
-        reason: 'a release on the lower display remains inside that window',
-      );
-    });
-
-    test('cannot normalize macOS coordinates without display geometry', () {
-      expect(
-        EditorTabTearOutPolicy.alignMacOSCursorWithWindowBounds(
-          pointerPosition: Offset.zero,
-          displays: const [],
-        ),
-        isNull,
-      );
+          isTrue,
+        );
+      }
     });
   });
 
@@ -365,34 +348,16 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('window_manager'),
         (call) async {
+          if (call.method == 'getCursorScreenPoint') {
+            if (failCursorPosition) return null;
+            return {'dx': cursorPosition.dx, 'dy': cursorPosition.dy};
+          }
           if (call.method == 'getBounds') {
             return {
               'x': windowBounds.left,
               'y': windowBounds.top,
               'width': windowBounds.width,
               'height': windowBounds.height,
-            };
-          }
-          return null;
-        },
-      );
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('dev.leanflutter.plugins/screen_retriever'),
-        (call) async {
-          if (call.method == 'getCursorScreenPoint') {
-            if (failCursorPosition) return null;
-            return {'dx': cursorPosition.dx, 'dy': cursorPosition.dy};
-          }
-          if (call.method == 'getAllDisplays') {
-            return {
-              'displays': [
-                {
-                  'id': 'primary',
-                  'size': {'width': 2400.0, 'height': 1000.0},
-                  'visiblePosition': {'dx': 0.0, 'dy': 25.0},
-                  'visibleSize': {'width': 2400.0, 'height': 975.0},
-                },
-              ],
             };
           }
           return null;
@@ -409,10 +374,6 @@ void main() {
         );
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           const MethodChannel('window_manager'),
-          null,
-        );
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          const MethodChannel('dev.leanflutter.plugins/screen_retriever'),
           null,
         );
       });
@@ -784,6 +745,20 @@ void main() {
       expect(find.byKey(const ValueKey('tab-10')), findsOneWidget,
           reason: 'a failed create does not remove the source document');
     });
+
+    testWidgets(
+      'macOS keeps a tab released inside a window below the primary display',
+      (tester) async {
+        windowBounds = const Rect.fromLTWH(0, 1080, 2400, 1000);
+        cursorPosition = const Offset(80, 1090);
+        await mountWorkbench(tester);
+        await dragTab(tester, const Offset(80, 10));
+
+        expect(createdPayloads, isEmpty);
+        expect(find.byKey(const ValueKey('tab-10')), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
 
     testWidgets('unknown pointer position keeps the source tab open',
         (tester) async {
