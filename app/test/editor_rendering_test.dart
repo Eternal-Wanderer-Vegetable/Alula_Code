@@ -149,8 +149,9 @@ void main() {
     final ordinary = paint(60, 8);
     final numbers = calls(ordinary, #drawParagraph).toList();
     expect(numbers, hasLength(2));
-    expect((numbers.first.last as Offset).dx, 60 - 26 - 14);
-    expect((numbers.last.last as Offset).dx, 60 - 26 - 28);
+    // Ahem advances differ by a fraction of a pixel across text backends.
+    expect((numbers.first.last as Offset).dx, closeTo(60 - 26 - 14, 0.001));
+    expect((numbers.last.last as Offset).dx, closeTo(60 - 26 - 28, 0.001));
     expect(calls(ordinary, #scale), isEmpty);
 
     // Lines 999 and 1000 have only 20 px between the two reserved margins.
