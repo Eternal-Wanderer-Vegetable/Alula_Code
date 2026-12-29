@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-29 更新）
 
+### 0.5.0 Preview 发布准备
+
+#819 合入 P09 复核并关闭 #610 和 #710，#820 合入项目文档和英文提交规则。本轮从 00647ae2 将应用版本升至 0.5.0，[发布说明](docs/releases/v0.5.0-preview.md)列出 Git 工作流、系统依赖与已知限制。本地发布候选通过 252 项离线资源核对、锁文件约束、格式、核心构建、Clippy、Dart 分析、Harness 100/100 和完整 bash init.sh。Rust 430 通过、31 忽略，Flutter 4,135 通过、14 跳过。发布以 main 上通过 CI 的合入提交为准，五个安装包及校验清单见 [v0.5.0-preview](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.5.0-preview)。核对标签和归档不改变 P09 的阶段结论，后续跟踪 #818。
+
 ### 项目文档与协作规则
 
 以 #819 合入的 8fb5a72a 为基线。更新中英文入口、工作台准备步骤及 docs/01–02，区分原型设计与当前实现。统一 AGENTS.md 与 CLAUDE.md，保留字体规范，提交标题和正文统一使用英文。根 LICENSE 为 Apache-2.0，Cargo.toml 仍声明 MIT，下一步单独核实 Rust 包元数据。本次只改文档。

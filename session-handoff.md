@@ -4,13 +4,15 @@ Last Updated: 2026-12-29
 
 ## Current Objective
 
-文档与两份工作守则已同步。#819 已合入 8fb5a72a，#610、#710 已关闭。P09 / feat-031 已完成 [#610 与 #710 阶段复核](docs/diagnostics/2026-12-29-p09/p09-stage-exit.md)。交付记录齐全，阶段仍为 in-progress。
+0.5.0 Preview 发布准备基于 #820 的 00647ae2。版本见 app/pubspec.yaml，发布说明见 [v0.5.0-preview](docs/releases/v0.5.0-preview.md)。文档与两份工作守则已同步。#819 已合入 8fb5a72a，#610、#710 已关闭。P09 / feat-031 已完成 [#610 与 #710 阶段复核](docs/diagnostics/2026-12-29-p09/p09-stage-exit.md)。交付记录齐全，阶段仍为 in-progress。
 
 ## Blockers
 
 P06 和 N.2 未闭合。[#818](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/issues/818) 跟踪光标等差异、三平台实机和故障恢复。P10 内置终端和 P13 账户联调未验。真实 GitHub 建仓和授权测试需要单独获准。
 
 ## Files and Next Session
+
+- 从 [Release](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/releases/tag/v0.5.0-preview) 核实标签指向的 main 合入提交、预发布标志、五个桌面归档与 SHA256SUMS.txt。对照 [发布指南](docs/releases/README.md) 和 .github/workflows/release.yml 区分 PR 试打包与标签发布。
 
 - 从 [逐票记录](docs/diagnostics/2026-12-29-p09/p09-delivery.md) 和 [本轮复跑](docs/diagnostics/2026-12-29-p09/p09-rerun.md) 定位用例。按 docs/03、feature_list.json 和 progress.md 恢复上下文。
 - P05 [PR #817](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/pull/817) 已合入 4fbdfbc8。保留 [Windows 复测](docs/diagnostics/2026-12-28-p05/craft-chrome.md) 和[弹窗兼容性](docs/diagnostics/2026-12-28-p05/windows-popup.md)后续工作。实验 UIA 长停顿、真实读屏、P07 和 #564 仍待验证。
