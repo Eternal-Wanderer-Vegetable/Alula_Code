@@ -1,0 +1,261 @@
+//! Win32 resource ownership. No static imports of the optional ConPTY exports.
+use super::Launch;
+use crate::GridSize;
+use std::ffi::{c_void, OsStr, OsString};
+use std::fs::File;
+use std::io;
+use std::mem::{size_of, transmute};
+use std::os::windows::ffi::OsStrExt;
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+use std::ptr::{null, null_mut};
+use std::sync::Arc;
+use windows_sys::Win32::Foundation::{HANDLE, WAIT_OBJECT_0, WAIT_TIMEOUT};
+use windows_sys::Win32::System::{
+    Console::{COORD, HPCON},
+    LibraryLoader::{GetModuleHandleW, GetProcAddress},
+    Pipes::CreatePipe,
+    Threading::*,
+};
+
+type Create = unsafe extern "system" fn(COORD, HANDLE, HANDLE, u32, *mut HPCON) -> i32;
+type Resize = unsafe extern "system" fn(HPCON, COORD) -> i32;
+type Close = unsafe extern "system" fn(HPCON);
+
+pub(super) struct Api {
+    create: Create,
+    resize: Resize,
+    close: Close,
+}
+
+impl Api {
+    pub fn load() -> io::Result<Self> {
+        // SAFETY: kernel32 stays loaded for the life of the process. Each
+        // signature matches its corresponding Win32 Console export.
+        unsafe {
+            let kernel = GetModuleHandleW(windows_sys::core::w!("kernel32.dll"));
+            if kernel.is_null() {
+                return Err(io::Error::last_os_error());
+            }
+            let get = |name| GetProcAddress(kernel, name).ok_or(io::ErrorKind::Unsupported);
+            Ok(Self {
+                create: transmute::<unsafe extern "system" fn() -> isize, Create>(get(
+                    c"CreatePseudoConsole".as_ptr().cast(),
+                )?),
+                resize: transmute::<unsafe extern "system" fn() -> isize, Resize>(get(
+                    c"ResizePseudoConsole".as_ptr().cast(),
+                )?),
+                close: transmute::<unsafe extern "system" fn() -> isize, Close>(get(
+                    c"ClosePseudoConsole".as_ptr().cast(),
+                )?),
+            })
+        }
+    }
+}
+
+fn coord(size: GridSize) -> io::Result<COORD> {
+    let signed = |n| i16::try_from(n).map_err(|_| io::ErrorKind::InvalidInput);
+    Ok(COORD {
+        X: signed(size.cols.get())?,
+        Y: signed(size.rows.get())?,
+    })
+}
+
+fn check(hr: i32) -> io::Result<()> {
+    if hr >= 0 {
+        Ok(())
+    } else if hr as u32 >> 16 == 0x8007 {
+        Err(io::Error::from_raw_os_error(hr & 0xffff))
+    } else {
+        Err(io::Error::other(format!("ConPTY HRESULT {hr:#x}")))
+    }
+}
+
+fn pipe() -> io::Result<(File, File)> {
+    let (mut read, mut write) = (null_mut(), null_mut());
+    // SAFETY: valid out pointers, synchronous, non-inheritable pipe. Transfer
+    // the two newly owned handles into separate File instances exactly once.
+    unsafe {
+        if CreatePipe(&mut read, &mut write, null(), 0) == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok((File::from_raw_handle(read), File::from_raw_handle(write)))
+    }
+}
+
+pub(super) struct Console {
+    api: Api,
+    handle: HPCON,
+}
+
+impl Console {
+    pub fn open(api: Api, size: GridSize) -> io::Result<(Self, File, File)> {
+        let size = coord(size)?;
+        let (input, writer) = pipe()?;
+        let (reader, output) = pipe()?;
+        let mut handle = 0;
+        // SAFETY: both PTY-side handles are valid for the duration of the
+        // call. The console takes its own references before we release ours.
+        check(unsafe {
+            (api.create)(
+                size,
+                input.as_raw_handle(),
+                output.as_raw_handle(),
+                0,
+                &mut handle,
+            )
+        })?;
+        Ok((Self { api, handle }, writer, reader))
+    }
+
+    pub fn resize(&mut self, size: GridSize) -> io::Result<()> {
+        // SAFETY: exclusive access serializes resize against console teardown.
+        check(unsafe { (self.api.resize)(self.handle, coord(size)?) })
+    }
+
+    pub fn start(&self, launch: &Launch<'_>) -> io::Result<Child> {
+        if !launch.executable.is_absolute() || !launch.cwd.is_absolute() {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        let app = wide(launch.executable.as_os_str())?;
+        let cwd = wide(launch.cwd.as_os_str())?;
+        let mut cmd = OsString::from("\"");
+        cmd.push(launch.executable);
+        cmd.push("\" ");
+        cmd.push(launch.command_tail);
+        let mut cmd = wide(&cmd)?;
+        let mut bytes = 0;
+        // SAFETY: probe the required size, then supply aligned backing memory
+        // that outlives the attribute list and the CreateProcessW call.
+        unsafe {
+            InitializeProcThreadAttributeList(null_mut(), 1, 0, &mut bytes);
+            if bytes == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            let mut storage = vec![0usize; bytes.div_ceil(size_of::<usize>())];
+            let ptr = storage.as_mut_ptr().cast();
+            if InitializeProcThreadAttributeList(ptr, 1, 0, &mut bytes) == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            let attrs = Attributes(ptr);
+            if UpdateProcThreadAttribute(
+                attrs.0,
+                0,
+                PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE as usize,
+                self.handle as *const c_void,
+                size_of::<HPCON>(),
+                null_mut(),
+                null(),
+            ) == 0
+            {
+                return Err(io::Error::last_os_error());
+            }
+            let info = STARTUPINFOEXW {
+                StartupInfo: STARTUPINFOW {
+                    cb: size_of::<STARTUPINFOEXW>() as u32,
+                    // Prevent Windows from duplicating redirected parent stdio
+                    // into the console client (microsoft/terminal#11276).
+                    dwFlags: STARTF_USESTDHANDLES,
+                    ..Default::default()
+                },
+                lpAttributeList: attrs.0,
+            };
+            let mut process = PROCESS_INFORMATION::default();
+            if CreateProcessW(
+                app.as_ptr(),
+                cmd.as_mut_ptr(),
+                null(),
+                null(),
+                0,
+                EXTENDED_STARTUPINFO_PRESENT,
+                null(),
+                cwd.as_ptr(),
+                &info.StartupInfo,
+                &mut process,
+            ) == 0
+            {
+                return Err(io::Error::last_os_error());
+            }
+            drop(OwnedHandle::from_raw_handle(process.hThread));
+            Ok(Child {
+                pid: process.dwProcessId,
+                handle: Arc::new(OwnedHandle::from_raw_handle(process.hProcess)),
+            })
+        }
+    }
+}
+
+fn wide(s: &OsStr) -> io::Result<Vec<u16>> {
+    let mut buf: Vec<_> = s.encode_wide().collect();
+    if buf.contains(&0) {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    buf.push(0);
+    Ok(buf)
+}
+
+struct Attributes(LPPROC_THREAD_ATTRIBUTE_LIST);
+impl Drop for Attributes {
+    fn drop(&mut self) {
+        // SAFETY: only constructed after successful initialization.
+        unsafe { DeleteProcThreadAttributeList(self.0) }
+    }
+}
+
+impl Drop for Console {
+    fn drop(&mut self) {
+        // SAFETY: unique owner of a successfully created HPCON.
+        unsafe { (self.api.close)(self.handle) }
+    }
+}
+
+pub(super) struct Child {
+    pub pid: u32,
+    pub handle: Arc<OwnedHandle>,
+}
+
+impl Child {
+    pub fn terminate(&self) -> io::Result<()> {
+        let handle = self.handle.as_raw_handle();
+        // SAFETY: the handle remains owned and points to our child process.
+        unsafe {
+            if WaitForSingleObject(handle, 0) == WAIT_TIMEOUT && TerminateProcess(handle, 1) == 0 {
+                let error = io::Error::last_os_error();
+                if WaitForSingleObject(handle, 0) != WAIT_OBJECT_0 {
+                    return Err(error);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Drop for Child {
+    fn drop(&mut self) {
+        let _ = self.terminate();
+    }
+}
+
+pub(super) fn wait(handle: &OwnedHandle) -> io::Result<u32> {
+    let mut code = 0;
+    // SAFETY: wait on a live process handle and only read its code once signaled.
+    unsafe {
+        if WaitForSingleObject(handle.as_raw_handle(), INFINITE) != WAIT_OBJECT_0
+            || GetExitCodeProcess(handle.as_raw_handle(), &mut code) == 0
+        {
+            return Err(io::Error::last_os_error());
+        }
+    }
+    Ok(code)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn invalid_handle_hresult_is_preserved() {
+        assert_eq!(
+            check(0x80070006u32 as i32).unwrap_err().raw_os_error(),
+            Some(6)
+        );
+    }
+}
