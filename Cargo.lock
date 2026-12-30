@@ -200,6 +200,7 @@ version = "0.1.0"
 dependencies = [
  "editor-process",
  "libc",
+ "serde_json",
  "tempfile",
  "windows-sys 0.101.0",
 ]
