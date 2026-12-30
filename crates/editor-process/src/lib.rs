@@ -5,6 +5,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 use sysinfo::{MemoryRefreshKind, ProcessRefreshKind, ProcessesToUpdate, System};
 
 mod process_scope;
+#[cfg(windows)]
+pub use process_scope::windows_kill_on_close_job;
 use process_scope::ProcessScope;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

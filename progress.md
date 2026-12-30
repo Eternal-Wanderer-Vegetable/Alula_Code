@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-30 更新）
 
+### P10 / feat-032 · TER-21 Windows 终端进程树监督（#828）
+
+[#828 Windows 终端进程树监督](docs/diagnostics/2026-12-30-p10/parity-ter-21-supervise.md)。`crates/editor-terminal/src/conpty/supervisor.rs` 分配窗口、工作区和宿主额度。复用 editor-process 的进程快照与 Windows Job Object。两个窗口同时运行三代交互夹具，单侧关闭后另一侧仍能应答，原额度可复用。父进程异常退出、拒退、启动中取消和超时均已核对，关闭后 30 秒复查无遗留。此前 #914 与 #915 合入后 main 的 CI 和常规 CodeQL 首轮通过。
+
 ### main CI · TS2304 筛选回归
 
 #914 合入 6631f805 后，Windows LSP 回归和六项常规 CodeQL 分析通过。Swift 改在发布时扫描。Flutter 分片 8 在 TS2304 筛选后读到暂时清空的状态栏。用项目重载复现后，先等待匹配行再核对总数与隐藏行，保留原快捷键和导入验证。[复测记录](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md)。

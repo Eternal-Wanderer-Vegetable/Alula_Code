@@ -4,7 +4,7 @@ Last Updated: 2026-12-30
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#827 Windows ConPTY](docs/diagnostics/2026-12-30-p10/parity-ter-01-conpty.md)。在 `crates/editor-terminal/src/conpty.rs` 与 `conpty/native.rs` 接通真实伪控制台。cmd 和 Windows PowerShell 的中文目录、TTY、回显、缩放、Ctrl+C 和退出码通过。按相同条件重复开关 12 次无句柄增长。#825 已经由 #912 合入 `5c3887b4`。
+P10 / feat-032 按 #824 逐项交付。[#828 Windows 终端进程树监督](docs/diagnostics/2026-12-30-p10/parity-ter-21-supervise.md)。`crates/editor-terminal/src/conpty/supervisor.rs` 分配窗口、工作区和宿主额度。复用 editor-process 的进程快照与 Windows Job Object。两个窗口同时运行三代交互夹具，单侧关闭后另一侧仍能应答，原额度可复用。父进程异常退出、拒退、启动中取消和超时均已核对，关闭后 30 秒复查无遗留。此前 #914 与 #915 合入后 main 的 CI 和常规 CodeQL 首轮通过。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-#827 经 #913 合入 857ae445。[Windows LSP 生命周期修复](docs/diagnostics/2026-12-12-p08/parity-lng-05-process.md) 与 Swift 发布时扫描经 #914 合入 6631f805。先核对 [TS2304 筛选回归](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md) 和 main 上的 CI，确认成功后再从最新 main 开始 #828 的 Windows 进程监督，Unix 侧依赖 #826。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #828 的关联 PR、CI、合并和关闭。从最新 main 按 #829 处理有界 I/O、背压、确认和暂停恢复。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
