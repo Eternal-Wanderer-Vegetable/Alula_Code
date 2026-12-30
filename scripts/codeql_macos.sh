@@ -2,11 +2,8 @@
 # Run from app/ in the CodeQL macOS job. Restore the project on exit.
 set -euo pipefail
 
-# Reuse native dependencies within this job only. Changing the Swift compiler
-# options forces Xcode to recompile Swift (including plugins) under CodeQL.
 case "$1" in
-  prepare) optimization=-Osize ;;
-  trace) optimization=-Onone ;;
+  prepare|trace) ;;
   *) echo "Expected prepare or trace" >&2; exit 2 ;;
 esac
 
@@ -32,24 +29,31 @@ PY
 
 # MainFlutterWindow has Intel-only code. Trace both architectures.
 derived="$RUNNER_TEMP/RunnerDerivedData"
-touch "$RUNNER_TEMP/swift-build-start"
+runner="$derived/Build/Intermediates.noindex/Runner.build"
 xcodebuild -quiet -showBuildTimingSummary -workspace macos/Runner.xcworkspace -scheme Runner \
   -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO \
-  COMPILER_INDEX_STORE_ENABLE=NO "SWIFT_OPTIMIZATION_LEVEL=$optimization" \
+  COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone \
   ONLY_ACTIVE_ARCH=NO 'ARCHS=arm64 x86_64' build
 
 if [[ "$1" == prepare ]]; then
+  # Keep dependencies in this job's DerivedData, but force Xcode to recompile
+  # the entire Runner project after CodeQL starts tracing.
+  mv "$runner" "$RUNNER_TEMP/Runner-before-CodeQL.build"
   exit 0
 fi
 
 for arch in arm64 x86_64; do
   echo "Runner Swift inputs ($arch)"
-  objects="$derived/Build/Intermediates.noindex/Runner.build/Release/Runner.build/Objects-normal/$arch"
-  # Reject an incremental no-op even if Xcode kept a file list from preparation.
-  if [[ -z "$(find "$objects" -name '*.o' -newer "$RUNNER_TEMP/swift-build-start" -print)" ]]; then
-    echo "No new Runner objects for $arch" >&2
+  objects="$runner/Release/Runner.build/Objects-normal/$arch"
+  grep -h '\.swift$' "$objects"/*.SwiftFileList
+done
+
+# Verify the extractor actually saw the app sources, beyond Xcode's input lists.
+for source in macos/Runner/*.swift macos/Flutter/GeneratedPluginRegistrant.swift; do
+  if [[ -z "$(find "$CODEQL_EXTRACTOR_SWIFT_SOURCE_ARCHIVE_DIR" -path "*/app/$source" -print)" ]]; then
+    echo "Missing from CodeQL source archive: $source" >&2
     exit 1
   fi
-  grep -h '\.swift$' "$objects"/*.SwiftFileList
+  echo "CodeQL extracted $source"
 done
