@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-30 更新）
 
+### P10 / feat-032 · TER-21 终端有界队列与背压（#829）
+
+[#829 终端有界队列与背压](docs/diagnostics/2026-12-30-p10/parity-ter-21-flow.md)。在 `crates/editor-terminal/src/flow.rs` 实现字节批次、累计确认和高低水位，ConPTY 独立读写。二进制对拍 700037 字节，Windows 连续 6 轮按序核对 12000 行，输入饱和时另一会话仍能应答。#828 经 #916 合入 6814d33e。
+
 ### P10 / feat-032 · TER-21 Windows 终端进程树监督（#828）
 
 [#828 Windows 终端进程树监督](docs/diagnostics/2026-12-30-p10/parity-ter-21-supervise.md)。`crates/editor-terminal/src/conpty/supervisor.rs` 分配窗口、工作区和宿主额度。复用 editor-process 的进程快照与 Windows Job Object。两个窗口同时运行三代交互夹具，单侧关闭后另一侧仍能应答，原额度可复用。父进程异常退出、拒退、启动中取消和超时均已核对，关闭后 30 秒复查无遗留。此前 #914 与 #915 合入后 main 的 CI 和常规 CodeQL 首轮通过。
