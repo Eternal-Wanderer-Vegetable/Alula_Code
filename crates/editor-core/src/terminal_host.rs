@@ -202,7 +202,13 @@ impl Host {
                 Ok(json!({"event":"scroll","frame":self.frame.update(false)}))
             }
             Command::Status => {
-                Ok(json!({"event":"status","flow":stats(pty.flow_status(key).map_err(error)?)}))
+                let mut flow = stats(pty.flow_status(key).map_err(error)?);
+                let has_children = pty.has_child_processes(key).ok();
+                flow["hasChildProcesses"] = json!(has_children);
+                if has_children == Some(true) {
+                    flow["childName"] = json!(pty.single_child_name(key));
+                }
+                Ok(json!({"event":"status","flow":flow}))
             }
             _ => Err("InvalidRequest"),
         }

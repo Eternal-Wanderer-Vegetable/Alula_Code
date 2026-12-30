@@ -117,6 +117,20 @@ class TerminalViewController extends ChangeNotifier {
   Future<void> get done => _worker;
   int get pendingBytes => _bytes;
 
+  /// Unknown status must not silently bypass a configured confirmation.
+  Future<bool> hasChildProcesses([Set<String> ignore = const {}]) async {
+    if (_stop) return false;
+    try {
+      final status = await _bridge.status();
+      final name = status['childName'];
+      return !_stop &&
+          status['hasChildProcesses'] != false &&
+          !(name is String && ignore.contains(name));
+    } on TerminalFailure {
+      return !_stop;
+    }
+  }
+
   bool send(String text) {
     if (_stop || text.isEmpty || text.length > 100000 || _input.length >= 256) {
       return false;

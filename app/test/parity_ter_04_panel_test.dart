@@ -10,6 +10,7 @@ import 'package:alula_app/workbench/commands.dart';
 import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/title_bar.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
+
+part 'parity_ter_04_lifecycle.dart';
 
 final _ps = Platform.environment['SystemRoot']! +
     r'\System32\WindowsPowerShell\v1.0\powershell.exe';
@@ -43,6 +46,9 @@ Map<String, Object?> _profile(String label, {String? cwd}) {
 [Console]::WriteLine("DIR="+[IO.Path]::GetFileName([Environment]::CurrentDirectory))
 while (($value=[Console]::ReadLine()) -ne $null) {
   if($value -eq 'q'){ exit 17 }
+  if($value -eq 'ok'){ exit 0 }
+  if($value -eq 'child'){ & "$env:SystemRoot\System32\cmd.exe" /d /q /k; continue }
+  if($value -eq 'size'){ [Console]::WriteLine("SIZE="+[Console]::WindowWidth+"x"+[Console]::WindowHeight); continue }
   [Console]::WriteLine("TAG="+$value)
 }
 '''
@@ -85,7 +91,8 @@ class _Host {
   late CommandService commands;
   TerminalPanelModel get model =>
       tester.widget<TerminalPanel>(find.byType(TerminalPanel)).model;
-  Future<void> mount({bool project = false}) async {
+  Future<void> mount(
+      {bool project = false, Map<String, Object?> settings = const {}}) async {
     tester.view.physicalSize = const Size(1420, 960);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -116,7 +123,8 @@ class _Host {
           'Bad': _profile('BAD', cwd: p.join(dir.path, 'absent'))
         },
         'terminal.integrated.defaultProfile.windows': 'Alpha',
-        'terminal.integrated.useWslProfiles': false
+        'terminal.integrated.useWslProfiles': false,
+        ...settings
       }));
     }
     await tester.pumpWidget(MaterialApp(
@@ -189,6 +197,7 @@ void main() {
   });
 
   if (!Platform.isWindows) return;
+  registerLifecycleTests();
   testWidgets('parity-ter-04-panel keyboard, switch, move, hide and dispose',
       (tester) async {
     final host = _Host(tester);
@@ -255,8 +264,7 @@ void main() {
         () => two.controller.done.timeout(const Duration(seconds: 10)));
     await tester.pumpAndSettle();
     expect(two.controller.exit?['code'], 17);
-    expect(find.textContaining('已退出 (17)'), findsOneWidget);
-    await host.invoke(closeTerminalCommand);
+    expect(find.textContaining('终端进程已退出，状态为 17'), findsWidgets);
     expect(model.active, same(one));
     expect(context['terminalCount'], 1);
     await host.unmount();

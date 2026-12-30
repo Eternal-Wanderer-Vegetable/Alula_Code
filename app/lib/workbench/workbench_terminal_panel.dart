@@ -23,6 +23,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       'terminalFocusInAny': focus,
       'terminalHasBeenCreated': _terminalPanel.created,
       'terminalStarting': _terminalPanel.starting,
+      'terminalLaunchFailed': _terminalPanel.failed != null,
     });
   }
 
@@ -49,12 +50,14 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     register(focusTerminalCommand, '聚焦终端', _showTerminal);
     register(newTerminalCommand, '新建终端', _createTerminal,
         enablement: 'terminalProcessSupported && !terminalStarting');
-    register(closeTerminalCommand, '终止活动终端', () async {
-      final session = _terminalPanel.active;
-      if (session == null) return;
-      await _terminalPanel.remove(session);
-      if (mounted && !_disposing && _terminalVisible) _focusVisiblePanel();
-    }, enablement: 'terminalIsOpen');
+    const canClose =
+        '(terminalIsOpen || terminalLaunchFailed) && !terminalStarting';
+    register(closeTerminalCommand, '终止活动终端', () => _killTerminals(all: false),
+        enablement: canClose);
+    register(killAllTerminalsCommand, '终止所有终端', () => _killTerminals(all: true),
+        enablement: canClose);
+    register(relaunchTerminalCommand, '重新启动活动终端', _relaunchTerminal,
+        enablement: canClose);
     for (final (id, label, step) in [
       (previousTerminalCommand, '聚焦上一个终端', -1),
       (nextTerminalCommand, '聚焦下一个终端', 1)
@@ -120,7 +123,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   }
 
   Future<void> _launchTerminal(
-      TerminalProfileLaunch item, WorkspaceConfiguration config) async {
+      TerminalProfileLaunch item, WorkspaceConfiguration config,
+      {PanelTerminal? replace, String? waitMessage}) async {
     if (item.location == 'editor') {
       _profileWarning('当前仅支持在面板中新建终端');
       return;
@@ -155,10 +159,130 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         item.name,
         () => launch.resolve(
             profileName: item.name, confirmedUnsafePath: item.shell.unsafePath),
-        current);
+        current,
+        replace: replace,
+        waitMessage: waitMessage);
     if (!current()) return;
     if (_terminalPanel.problem case final message?) _profileWarning(message);
     if (_terminalVisible) _focusVisiblePanel();
+  }
+
+  Object? _terminalSetting(String name) => _readExplorerSettings()
+      .configuration
+      .forResource()
+      .getValue('terminal.integrated.$name');
+
+  Future<bool> _confirmTerminalClose(List<PanelTerminal> sessions,
+      {required bool window}) async {
+    if (_terminalConfirmationPending) return false;
+    final live = sessions.where((s) => !s.controller.closed).toList();
+    if (live.isEmpty) return true;
+    final policy = _terminalSetting(window ? 'confirmOnExit' : 'confirmOnKill');
+    if (window
+        ? policy != 'always' && policy != 'hasChildProcesses'
+        : policy != 'panel' && policy != 'always') {
+      return true;
+    }
+    _terminalConfirmationPending = true;
+    try {
+      if (!window || policy != 'always') {
+        final names = _terminalSetting('ignoreProcessNames');
+        final ignored =
+            names is List ? names.whereType<String>().toSet() : <String>{};
+        final busy = await Future.wait(
+            live.map((s) => s.controller.hasChildProcesses(ignored)));
+        if (!busy.contains(true)) return true;
+      }
+      if (!mounted || _disposing) return false;
+      final remaining = live
+          .where(
+              (s) => _terminalPanel.items.contains(s) && !s.controller.closed)
+          .length;
+      if (remaining == 0) return true;
+      final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+                  key: const ValueKey('terminal-confirm'),
+                  title: Text(window ? '关闭窗口并终止终端？' : '终止终端？'),
+                  content: Text('将终止 $remaining 个终端及其运行的进程。'),
+                  actions: [
+                    TextButton(
+                        autofocus: true,
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: const Text('取消')),
+                    FilledButton(
+                        key: const ValueKey('terminal-confirm-accept'),
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: const Text('终止'))
+                  ]));
+      if (confirmed != true && mounted && !_disposing && _terminalVisible) {
+        _focusVisiblePanel();
+      }
+      return confirmed == true && mounted && !_disposing;
+    } finally {
+      _terminalConfirmationPending = false;
+    }
+  }
+
+  Future<void> _killTerminals({required bool all}) async {
+    if (_closingWorkbenchWindow || _terminalConfirmationPending) return;
+    final active = _terminalPanel.active;
+    final targets = all ? _terminalPanel.items : [if (active != null) active];
+    if (!await _confirmTerminalClose(targets, window: false) ||
+        !mounted ||
+        _disposing) {
+      return;
+    }
+    if (_terminalPanel.failed != null) _terminalPanel.dismissFailure();
+    await Future.wait(targets.map(_terminalPanel.remove));
+    _afterTerminalClose(focus: true);
+  }
+
+  void _afterTerminalClose({required bool focus}) {
+    if (!mounted ||
+        _disposing ||
+        !_terminalVisible ||
+        _closingWorkbenchWindow) {
+      return;
+    }
+    if (_terminalPanel.active == null &&
+        _terminalPanel.failed == null &&
+        !_terminalPanel.starting &&
+        _terminalSetting('hideOnLastClosed') != false) {
+      _togglePanel();
+    } else if (focus) {
+      _focusVisiblePanel();
+    }
+  }
+
+  void _terminalExited(PanelTerminal session) {
+    if (!mounted || _disposing) return;
+    final active = _terminalPanel.active == session;
+    final code = session.controller.exit?['code'];
+    final status = code ??
+        session.controller.exit?['signal'] ??
+        session.controller.error ??
+        '未知';
+    if (code != 0 && _terminalSetting('showExitAlert') != false) {
+      _profileWarning('终端进程已退出，状态为 $status');
+    }
+    unawaited(_terminalPanel.remove(session));
+    _afterTerminalClose(focus: active && _terminalPanel.focus.hasFocus);
+  }
+
+  Future<void> _relaunchTerminal() async {
+    final failed = _terminalPanel.failed;
+    final old = failed == null ? _terminalPanel.active : null;
+    final name = failed?.name ?? old?.name;
+    if (name == null ||
+        _terminalConfirmationPending ||
+        _closingWorkbenchWindow) {
+      return;
+    }
+    await _selectTerminalProfile(save: false, replace: old, arguments: {
+      'profileName': name,
+      'waitOnExit': failed?.waitMessage ?? old?.waitMessage,
+    });
   }
 
   Widget _buildTerminalPanel() => TerminalPanel(
@@ -166,6 +290,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       supported: Platform.isWindows,
       create: () => _runCommand(newTerminalCommand),
       choose: () => _runCommand(newTerminalWithProfile),
+      retry: () => _runCommand(relaunchTerminalCommand),
       kill: () => _runCommand(closeTerminalCommand),
       select: (id) => _runCommand(switchTerminalCommand, arguments: id));
 }

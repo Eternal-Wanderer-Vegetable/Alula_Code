@@ -1462,7 +1462,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Completer<void>? _auxiliaryWindowCreationDrain;
   bool _closingWorkbenchWindow = false;
   TerminalProfileDetector? _terminalProfileDetector;
-  late final _terminalPanel = TerminalPanelModel()..addListener(_syncTerminalContext);
+  late final _terminalPanel = TerminalPanelModel(onExit: _terminalExited)
+    ..addListener(_syncTerminalContext);
+  bool _terminalConfirmationPending = false;
   bool? _mainWindowFocused;
   bool _auxiliaryFocusHandlerReady = false;
   // LAY-15：会话只保存常驻开关，Hold 临时反转其有效状态。
@@ -52157,6 +52159,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var nativeCloseRequested = false;
     var gitRetired = false;
     try {
+      if (_terminalConfirmationPending ||
+          (_terminalPanel.items.isNotEmpty &&
+              !await _confirmTerminalClose(_terminalPanel.items, window: true))) {
+        return;
+      }
       if (_auxiliaryWindowCreationsInProgress > 0) {
         final drain = _auxiliaryWindowCreationDrain ??= Completer<void>();
         await drain.future.timeout(const Duration(seconds: 10));
