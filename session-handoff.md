@@ -4,7 +4,7 @@ Last Updated: 2026-12-30
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#831 SGR 样式与 OSC 调色板](docs/diagnostics/2026-12-30-p10/parity-ter-02-rendition.md)。实现单元格样式、终端标题、索引与真彩、查询及主题恢复。固定版浏览器 xterm 在 Edge 实测 10 组，Rust 按 477 种分块场景比较 3816 格。异常、超长、跨会话和响应上限通过。#830 由 #918 合入 06e44d34。
+P10 / feat-032 按 #824 逐项交付。[#832 主备屏与终端输入模式](docs/diagnostics/2026-12-30-p10/parity-ter-02-modes.md)。在 Windows ConPTY 录制 Vim 9.2 启动、改尺寸和退出。12 组固定版用例共 60 帧，四种切分均对齐。测试 1000 次切屏、异常退出恢复和模式隔离。#831 经 #919 合入 90be0a89。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #831 的关联 PR、CI、合并和关闭。接着处理 #832 的主备屏、滚动区域与输入模式。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #832 的关联 PR、CI、合并和关闭。从最新 main 开始 #833 的宽字符与 UTF-16 坐标映射。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
