@@ -85,6 +85,7 @@ impl Page {
             .map(|_| Line {
                 cells: vec![blank.clone(); cols].into_boxed_slice(),
                 wrapped: false,
+                marker: None,
             })
             .collect();
         Ok(Self {
@@ -100,7 +101,7 @@ impl Page {
 
     fn resized(&self, size: GridSize) -> Result<Self, ErrorKind> {
         let mut next = Self::new(size, Cell::default())?;
-        // Preserve the viewport around the cursor. History/reflow is a separate layer.
+        // Region and saved cursor adapt to the new viewport on either page.
         let skip = self.y.saturating_sub(next.bottom);
         let width = self.cols.min(next.cols);
         for (to, from) in next.lines.iter_mut().zip(self.lines.iter().skip(skip)) {
@@ -111,6 +112,7 @@ impl Page {
             };
             to.cells[..keep].clone_from_slice(&from.cells[..keep]);
             to.wrapped = from.wrapped;
+            to.marker = from.marker.clone();
         }
         next.x = self.x.min(next.cols - 1);
         next.y = self.y - skip;
@@ -164,15 +166,17 @@ impl Screen {
         {
             return Ok(());
         }
-        let page = self.page.resized(size)?;
-        let normal = self
-            .normal
-            .as_ref()
-            .map(|page| page.resized(size))
-            .transpose()?;
+        // Validate before moving any rows. The alt page only gets rectangular resizing.
+        let mut page = self.page.resized(size)?;
+        if let Some(normal) = &mut self.normal {
+            let mut next = normal.resized(size)?;
+            self.history.reflow(normal, &mut next);
+            *normal = next;
+        } else {
+            self.history.reflow(&mut self.page, &mut page);
+        }
         self.can_join = false;
         self.page = page;
-        self.normal = normal;
         Ok(())
     }
 

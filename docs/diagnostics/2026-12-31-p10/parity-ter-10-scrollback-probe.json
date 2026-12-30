@@ -1,0 +1,69 @@
+{
+  "label": "parity-ter-10-scrollback",
+  "exe": "E:\\alula-p10\\target\\debug\\deps\\parity_ter_10_scrollback-d3ee9e5d150ea523.exe",
+  "args": [
+    "--nocapture"
+  ],
+  "duration_s": 25.0,
+  "interval_s": 0.005,
+  "root_pid": 46088,
+  "platform": "windows",
+  "captured_at": "2026-12-30 16:00:24 UTC",
+  "samples": [
+    {
+      "t": 2.7e-6,
+      "total_private": 1613824,
+      "total_working_set": 7221248,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0104527,
+      "total_private": 13721600,
+      "total_working_set": 18337792,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0219754,
+      "total_private": 23912448,
+      "total_working_set": 28131328,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0319993,
+      "total_private": 24186880,
+      "total_working_set": 28393472,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0419877,
+      "total_private": 4268032,
+      "total_working_set": 9207808,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0518109,
+      "total_private": 7815168,
+      "total_working_set": 12500992,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0617034,
+      "total_private": 9150464,
+      "total_working_set": 13434880,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0719205,
+      "total_private": 24330240,
+      "total_working_set": 27787264,
+      "n_processes": 1
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 24330240,
+    "stable_private": 9150464,
+    "final_private": 24330240,
+    "final_working_set": 27787264
+  }
+}
