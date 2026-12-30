@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-07 平台 shell 探测与默认配置（#836）
+
+[#836 平台 shell 探测与默认配置](docs/diagnostics/2026-12-31-p10/parity-ter-07-detect.md)。按需探测、只读 P07 的有效配置，不安全路径返回警告。Windows 真实文件和来源探测、受信任配置覆盖、禁用、超时和重试等 11 项通过，与默认值和终端桥接共 21 项通过。Unix 和 WSL 分发版只用夹具，#835 由 #923 合入 5c89a950。
+
 ### P10 / feat-032 · TER-01 终端异步 FFI 桥接（#835）
 
 [#835 终端异步 FFI 桥接](docs/diagnostics/2026-12-31-p10/parity-ter-01-bridge.md)。Rust 与 Dart 同步到 ABI 129。每次启动独立后台 isolate 和原生句柄，按代次丢弃迟到事件，消费后确认。Windows PowerShell 真实动态库交互、局部更新、慢消费恢复、退出与工作区切换 4 轮通过。core_sync、text_diff 和 merge_ffi 共 49 项通过。#834 由 #922 合入 e87f31d4。
