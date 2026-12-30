@@ -40,3 +40,5 @@ cargo test -p editor-terminal --test parity-ter-02-vt --test parity-ter-02-rendi
 ## 本地门禁
 
 Windows 本地通过 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`（0 问题）、`bash init.sh`（Rust 458 通过、31 忽略，全目标 Clippy -D warnings 通过，Flutter 3.50.3 4135 通过、14 跳过）和 Harness 100/100。
+
+[PR #920 首次 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52770091867) 在 Windows 和 Ubuntu 的 Rust 1.101.0 Clippy 报告两处 needless_range_loop。本机原有 1.97 工具链未报告。用隔离的 Rust 1.101.0 在 Windows 复现后，将区域清行和列移动两处循环改为 VecDeque::range_mut，未放宽规则。同版本 cargo clippy -p editor-terminal --all-targets -- -D warnings 和三个 modes 集成测试通过。Cargo 1.101 另提醒根清单的 editor-terminal 工作区依赖尚未使用，留待桥接任务。上方内存采样取自循环调整前。

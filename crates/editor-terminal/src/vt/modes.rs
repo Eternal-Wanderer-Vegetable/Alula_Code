@@ -135,8 +135,8 @@ impl Page {
             }
         }
         let start = if up { end - n } else { top };
-        for row in start..start + n {
-            self.lines[row].clear(false, blank);
+        for line in self.lines.range_mut(start..start + n) {
+            line.clear(false, blank);
         }
     }
 }
@@ -330,8 +330,7 @@ impl Screen {
         let x = self.page.x.min(self.cols() - 1);
         let n = n.min(self.cols() - x);
         let blank = self.style.blank();
-        for row in top..=bottom {
-            let line = &mut self.page.lines[row];
+        for line in self.page.lines.range_mut(top..=bottom) {
             let cells = &mut line.cells[x..];
             let len = cells.len();
             if insert {
