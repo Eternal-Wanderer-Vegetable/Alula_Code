@@ -37,7 +37,10 @@ class TerminalProfileLaunch {
   String get name => shell.name;
   String get path => shell.path;
   String? get source => shell.settings['source'] as String?;
-  String get windowsArguments => rawArguments ?? args.map(_quote).join(' ');
+  String get windowsArguments => rawArguments ?? quoteWindowsArguments(args);
+
+  static String quoteWindowsArguments(Iterable<String> arguments) =>
+      arguments.map(_quote).join(' ');
 
   static String _quote(String arg) {
     if (arg.isNotEmpty && !arg.contains(RegExp(r'[\s"]'))) return arg;

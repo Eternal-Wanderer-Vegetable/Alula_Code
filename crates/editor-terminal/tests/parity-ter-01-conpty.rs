@@ -24,6 +24,7 @@ fn session() -> Session {
 fn launch<'a>(exe: &'a Path, args: &'a str, cwd: &'a Path) -> Launch<'a> {
     Launch {
         executable: exe,
+        environment: None,
         command_tail: OsStr::new(args),
         cwd,
     }

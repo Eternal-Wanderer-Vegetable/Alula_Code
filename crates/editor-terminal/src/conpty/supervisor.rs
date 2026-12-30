@@ -117,6 +117,7 @@ impl TerminalSupervisor {
         let exe = launch.executable.to_owned();
         let cwd = launch.cwd.to_owned();
         let tail = launch.command_tail.to_owned();
+        let environment = launch.environment.cloned();
         let worker = thread::Builder::new()
             .name(format!("pty-start-{}", key.terminal))
             .spawn(move || {
@@ -124,6 +125,7 @@ impl TerminalSupervisor {
                     executable: &exe,
                     cwd: &cwd,
                     command_tail: &tail,
+                    environment: environment.as_ref(),
                 };
                 let mut started = ConPty::spawn(session, &launch, || {
                     flag.load(Ordering::Acquire) || Instant::now() >= deadline

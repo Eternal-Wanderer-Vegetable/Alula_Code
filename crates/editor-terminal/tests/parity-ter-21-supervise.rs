@@ -110,6 +110,7 @@ fn windows_supervise() {
     let launch = Launch {
         executable: Path::new(env!("CARGO_BIN_EXE_parity-ter-21-supervise")),
         cwd: dir.path(),
+        environment: None,
         command_tail: OsStr::new(""),
     };
     let a = key(1, 1);

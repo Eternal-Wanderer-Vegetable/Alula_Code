@@ -21,6 +21,9 @@ pub struct Launch<'a> {
     /// the selected shell. The executable is always passed separately.
     pub command_tail: &'a OsStr,
     pub cwd: &'a Path,
+    /// A complete child environment. None inherits the host and Some(empty)
+    /// deliberately starts with no inherited entries.
+    pub environment: Option<&'a std::collections::BTreeMap<String, String>>,
 }
 
 #[derive(Debug)]
@@ -337,6 +340,7 @@ mod tests {
             executable: Path::new("missing"),
             command_tail: OsStr::new(""),
             cwd: Path::new("."),
+            environment: None,
         };
         let err = ConPty::start(
             session,
