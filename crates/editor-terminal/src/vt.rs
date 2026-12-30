@@ -3,9 +3,13 @@ use crate::GridSize;
 use std::collections::VecDeque;
 use std::io::ErrorKind;
 
+mod osc;
 mod parser;
+mod rendition;
+pub use osc::{Osc, Palette, MAX_OSC_BYTES, MAX_REPLY_BYTES};
 use parser::Parser;
 pub use parser::{Fault, Recovery, MAX_CSI_BYTES};
+pub use rendition::{Color, Rendition, Rgb};
 
 pub const MAX_CELLS: usize = 512 * 1024;
 pub const MAX_ROWS: usize = 4096;
@@ -14,6 +18,7 @@ pub const MAX_ROWS: usize = 4096;
 pub struct Cell {
     /// An erased cell differs from a printed space.
     pub character: Option<char>,
+    pub style: Rendition,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -31,8 +36,8 @@ impl Line {
         self.wrapped
     }
 
-    fn clear(&mut self, wrapped: bool) {
-        self.cells.fill(Cell::default());
+    fn clear(&mut self, wrapped: bool, blank: Cell) {
+        self.cells.fill(blank);
         self.wrapped = wrapped;
     }
 }
@@ -48,6 +53,20 @@ impl Terminal {
             parser: Parser::default(),
             screen: Screen::new(size)?,
         })
+    }
+    /// Reset operations restore this terminal's original theme.
+    pub fn with_palette(size: GridSize, palette: Palette) -> Result<Self, ErrorKind> {
+        let mut terminal = Self::new(size)?;
+        terminal.parser.osc.initial = palette.clone();
+        terminal.parser.osc.palette = palette;
+        Ok(terminal)
+    }
+    pub fn osc(&self) -> &Osc {
+        &self.parser.osc
+    }
+    /// Take complete encoded responses. Only the owning session should forward them.
+    pub fn take_replies(&mut self) -> String {
+        self.parser.osc.take_replies()
     }
     pub fn feed(&mut self, data: &[u8]) {
         self.parser.feed(&mut self.screen, data);
@@ -70,6 +89,7 @@ pub struct Screen {
     cols: usize,
     x: usize,
     y: usize,
+    style: Rendition,
 }
 
 impl Screen {
@@ -90,6 +110,7 @@ impl Screen {
             cols,
             x: 0,
             y: 0,
+            style: Rendition::default(),
         })
     }
     pub fn cols(&self) -> usize {
@@ -111,7 +132,10 @@ impl Screen {
             self.x = 0;
             self.down(true);
         }
-        self.lines[self.y].cells[self.x].character = Some(ch);
+        self.lines[self.y].cells[self.x] = Cell {
+            character: Some(ch),
+            style: self.style,
+        };
         self.x += 1;
     }
 
@@ -119,7 +143,7 @@ impl Screen {
         self.x = self.x.min(self.cols - 1);
         if self.y == self.rows() - 1 {
             self.lines.rotate_left(1);
-            self.lines[self.y].clear(wrap);
+            self.lines[self.y].clear(wrap, self.style.blank());
         } else {
             self.y += 1;
             if wrap {
@@ -144,10 +168,11 @@ impl Screen {
     fn escape(&mut self, byte: u8) {
         match byte {
             b'c' => {
+                self.style = Rendition::default();
                 self.x = 0;
                 self.y = 0;
                 for line in &mut self.lines {
-                    line.clear(false);
+                    line.clear(false, self.style.blank());
                 }
             }
             b'D' => self.down(false),
@@ -159,7 +184,7 @@ impl Screen {
                 self.x = self.x.min(self.cols - 1);
                 if self.y == 0 {
                     self.lines.rotate_right(1);
-                    self.lines[0].clear(false);
+                    self.lines[0].clear(false, self.style.blank());
                 } else {
                     self.y -= 1;
                 }
@@ -169,6 +194,10 @@ impl Screen {
     }
 
     fn csi(&mut self, raw: &[u8], command: u8) {
+        if command == b'm' {
+            self.style.apply(raw);
+            return;
+        }
         if !raw.iter().all(|b| b.is_ascii_digit() || *b == b';') {
             return;
         }
@@ -203,7 +232,7 @@ impl Screen {
             }
             b'X' => {
                 self.x = col;
-                self.lines[self.y].cells[col..(col + n).min(self.cols)].fill(Cell::default());
+                self.lines[self.y].cells[col..(col + n).min(self.cols)].fill(self.style.blank());
             }
             b'K' | b'J' if first <= 2 => self.erase(command == b'J', first),
             _ => {}
@@ -214,27 +243,27 @@ impl Screen {
         let col = self.x;
         let line = &mut self.lines[self.y];
         if mode == 0 {
-            line.cells[col..].fill(Cell::default());
+            line.cells[col..].fill(self.style.blank());
             if col == 0 {
                 line.wrapped = false;
             }
         } else if mode == 1 {
-            line.cells[..(col + 1).min(self.cols)].fill(Cell::default());
+            line.cells[..(col + 1).min(self.cols)].fill(self.style.blank());
             if display {
                 line.wrapped = false;
             }
         } else {
-            line.clear(false);
+            line.clear(false, self.style.blank());
         }
         if display {
             if mode != 0 {
                 for row in 0..self.y {
-                    self.lines[row].clear(false);
+                    self.lines[row].clear(false, self.style.blank());
                 }
             }
             if mode != 1 {
                 for row in self.y + 1..self.rows() {
-                    self.lines[row].clear(false);
+                    self.lines[row].clear(false, self.style.blank());
                 }
             } else if col >= self.cols - 1 && self.y + 1 < self.rows() {
                 self.lines[self.y + 1].wrapped = false;

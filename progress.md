@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-30 更新）
 
+### P10 / feat-032 · TER-02 SGR 样式与 OSC 调色板（#831）
+
+[#831 SGR 样式与 OSC 调色板](docs/diagnostics/2026-12-30-p10/parity-ter-02-rendition.md)。实现单元格样式、终端标题、索引与真彩、查询及主题恢复。固定版浏览器 xterm 在 Edge 实测 10 组，Rust 按 477 种分块场景比较 3816 格。异常、超长、跨会话和响应上限通过。#830 由 #918 合入 06e44d34。
+
 ### P10 / feat-032 · TER-02 VT 字节回放与主屏（#830）
 
 [#830 VT 字节回放与主屏](docs/diagnostics/2026-12-30-p10/parity-ter-02-vt.md)。新增无 GUI 的 `editor_terminal::vt::Terminal`。Windows 实录和固定版 headless 共 150 组参考流，每组整块、逐字节、64 种随机分片对齐单元格、行列、光标和换行。16 MiB 超长 CSI 限制与复位测试通过。#829 已由 #917 合入 970099ed。
