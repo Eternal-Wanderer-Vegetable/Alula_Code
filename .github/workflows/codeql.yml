@@ -27,7 +27,7 @@ jobs:
     #   - https://gh.io/supported-runners-and-hardware-resources
     #   - https://gh.io/using-larger-runners (GitHub.com only)
     # Consider using larger runners or machines with greater resources for possible analysis time improvements.
-    runs-on: ${{ (matrix.language == 'swift' && 'macos-15-intel') || 'ubuntu-latest' }}
+    runs-on: ${{ (matrix.language == 'swift' && 'macos-15') || 'ubuntu-latest' }}
     permissions:
       # required for all workflows
       security-events: write
@@ -71,11 +71,8 @@ jobs:
       with:
         persist-credentials: false
 
-    # The macOS runner embeds alula-askpass and imports Flutter plugins.
-    - uses: dtolnay/rust-toolchain@stable
-      if: matrix.language == 'swift'
-    - uses: Swatinem/rust-cache@v2
-      if: matrix.language == 'swift'
+    # Swift needs the real Runner workspace and plugins, but no packaged Dart
+    # application or embedded Rust binaries. Release packaging stays in release.yml.
     - uses: subosito/flutter-action@v2
       if: matrix.language == 'swift'
       with:
@@ -85,10 +82,11 @@ jobs:
     - name: Prepare macOS build dependencies
       if: matrix.language == 'swift'
       run: |
-        echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
-        bash scripts/build_core.sh
+        export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+        echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
         cd app
         flutter pub get --enforce-lockfile
+        flutter build macos --release --config-only --no-pub
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
@@ -103,10 +101,42 @@ jobs:
         # For more details on CodeQL's query packs, refer to: https://docs.github.com/en/code-security/code-scanning/automatically-scanning-your-code-for-vulnerabilities-and-errors/configuring-code-scanning#using-queries-in-ql-packs
         # queries: security-extended,security-and-quality
 
-    - name: Build the macOS app for Swift analysis
+    - name: Compile macOS Runner for Swift analysis
       if: matrix.language == 'swift'
       working-directory: app
-      run: flutter build macos --release --no-pub
+      shell: bash
+      run: |
+        # Keep the scheme's framework preparation and all native build phases.
+        # Omit only Flutter assembly and embedding in this temporary checkout.
+        project=macos/Runner.xcodeproj/project.pbxproj
+        cp "$project" "$RUNNER_TEMP/Runner.pbxproj"
+        trap 'cp "$RUNNER_TEMP/Runner.pbxproj" "$project"' EXIT
+        python3 - "$project" <<'PY'
+        from pathlib import Path
+        import sys
+
+        project = Path(sys.argv[1])
+        lines = project.read_text().splitlines(keepends=True)
+        for command in ("macos_assemble.sh && touch", "macos_assemble.sh embed"):
+            matches = [i for i, line in enumerate(lines)
+                       if line.strip().startswith("shellScript = ") and command in line]
+            if len(matches) != 1:
+                sys.exit(f"Expected one Flutter build phase for {command}")
+            lines[matches[0]] = '\t\t\tshellScript = "exit 0";\n'
+        project.write_text("".join(lines))
+        PY
+
+        # MainFlutterWindow has Intel-only code. Trace both architectures.
+        derived="$RUNNER_TEMP/RunnerDerivedData"
+        xcodebuild -quiet -workspace macos/Runner.xcworkspace -scheme Runner \
+          -configuration Release -destination 'generic/platform=macOS' \
+          -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO \
+          COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone \
+          ONLY_ACTIVE_ARCH=NO 'ARCHS=arm64 x86_64' build
+        for arch in arm64 x86_64; do
+          echo "Runner Swift inputs ($arch)"
+          grep -h '\.swift$' "$derived"/Build/Intermediates.noindex/Runner.build/Release/Runner.build/Objects-normal/"$arch"/*.SwiftFileList
+        done
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
