@@ -20,4 +20,4 @@ and SHA-256 of both input files are recorded in the catalog. See
 `emmet_utilities.mjs` adapts the Emmet extension's evaluateMathExpression,
 reflectCssValue and updateImageSize actions from the same Code-OSS commit
 ([MIT](LICENSE-Code-OSS.txt)). It uses @emmetio/math-expression 1.0.5 and
-image-size 1.0.2 (MIT), with queue 6.0.2 (MIT) and inherits 2.0.4 (ISC).
+image-size 2.0.3 (MIT).
