@@ -1,10 +1,10 @@
 # Session Handoff
 
-Last Updated: 2026-12-30
+Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#833 Unicode 列宽与 UTF-16 命中](docs/diagnostics/2026-12-30-p10/parity-ter-03-width.md)。固定版 Unicode 11 作为终端宽度依据，字素单独分段。17 组参考流的 19 帧按 5 种切分对拍通过，另跑 32000 次随机编辑、半格覆盖与缩放检查。#832 由 #920 合入 9a4f62bb。
+P10 / feat-032 按 #824 逐项交付。[#834 有界滚动历史与重排](docs/diagnostics/2026-12-31-p10/parity-ter-10-scrollback.md)。默认 1000 行，另限 100000 行和 524288 个历史格。固定版 9 组 38 帧、100 个带宽字符的编号长行及 10 万行压力测试通过。#833 经 #921 合入 f4cb4b98。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #833 的关联 PR、CI、合并和关闭。继续 #834 的有界历史、清屏和软换行重排。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #834 的关联 PR、CI、合并和关闭。继续 #835 的异步桥接。另有独立的 html-language-server Dependabot 更新任务 52785800019 失败，未改依赖。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

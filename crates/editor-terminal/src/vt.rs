@@ -7,6 +7,9 @@ mod unicode11;
 mod width;
 use width::Span;
 pub use width::{scalar_width, Hit, TextMap, MAX_SUFFIX_BYTES};
+mod history;
+use history::History;
+pub use history::{Marker, Scrollback, DEFAULT_SCROLLBACK, MAX_SCROLLBACK};
 mod modes;
 pub use modes::{Modes, MouseEncoding, MouseTracking};
 mod osc;
@@ -33,6 +36,7 @@ pub struct Cell {
 pub struct Line {
     cells: Box<[Cell]>,
     wrapped: bool,
+    marker: Option<std::sync::Arc<()>>,
 }
 
 impl Line {
@@ -45,6 +49,7 @@ impl Line {
     }
 
     fn clear(&mut self, wrapped: bool, blank: Cell) {
+        self.marker = None;
         self.cells.fill(blank);
         self.wrapped = wrapped;
     }
@@ -99,6 +104,7 @@ impl Terminal {
 pub struct Screen {
     page: Page,
     normal: Option<Page>,
+    history: History,
     style: Rendition,
     modes: Modes,
     can_join: bool,
@@ -109,6 +115,7 @@ impl Screen {
         Ok(Self {
             page: Page::new(size, Cell::default())?,
             normal: None,
+            history: History::default(),
             style: Rendition::default(),
             modes: Modes::default(),
             can_join: false,
@@ -186,7 +193,7 @@ impl Screen {
     fn down(&mut self, wrap: bool) {
         self.page.x = self.page.x.min(self.page.cols - 1);
         if self.page.y == self.page.bottom {
-            self.page.scroll(self.page.top, 1, true, self.style.blank());
+            self.advance_row();
         } else if self.page.y + 1 < self.rows() {
             self.page.y += 1;
         }
@@ -228,6 +235,7 @@ impl Screen {
             b'8' => self.restore(),
             b'c' => {
                 self.session_ended();
+                self.clear_history();
                 self.page.x = 0;
                 self.page.y = 0;
                 for line in &mut self.page.lines {
@@ -300,6 +308,7 @@ impl Screen {
                 self.page.lines[self.page.y]
                     .erase_cells(col..(col + n).min(self.page.cols), self.style.blank());
             }
+            b'J' if first == 3 => self.clear_history(),
             b'K' | b'J' if first <= 2 => self.erase(command == b'J', first),
             _ => {}
         }
