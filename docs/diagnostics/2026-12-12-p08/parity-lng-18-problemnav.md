@@ -35,3 +35,18 @@ bash init.sh
 首次全量回归在双根切树后折叠失败。跟踪显示执行命令时 TS 临时撤回了右根诊断，命令当时只有左根 JS 和右根 JSON 已发布，随后右根 JS 才重新发布。夹具现在先验证两个 JS 组与总数 133 都已就绪，再折叠并断言两侧消息都隐藏、焦点留在结果区。没有改变生产折叠逻辑。失败见 final.log 与 before-focus/remaining0.log，并发复测见 diag-both.log（3 项通过）。
 
 Windows x64 更新后 cargo fmt、build_core、cargo test --workspace、Clippy、flutter analyze 和 bash init.sh 均通过。496 个 Flutter 测试文件中，TS 修复 4 个变体独立跑，其余 495 个分四组，共 3224 通过、9 跳过。见 retry.log、analyze-final.log、remaining0.log 至 remaining3.log。harness.log 为 100/100，GitNexus 对 11 个文件执行 scope all，结果见 graph.json。
+
+## 2026-12-30 · main 分片 8 的 TS2304 筛选回归
+
+[6631f805 的失败日志](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52719733505/job/163162826010)中，点击关联位置后切回 entry.ts，输入 2304，状态栏应为 2，实际为 0。旧检查只要求 lib.ts 行消失，整个列表清空时也满足该条件。
+
+[TypeScript 诊断调度](../../../app/lib/workbench/workbench_typescript_diagnostics.dart)在打开文档集合变化时申请清空旧结果的票据，再经 150 ms 防抖和异步收集发布新结果。返回标签时读到的两条可能仍属旧快照。Flutter 的动画结束无法保证 tsserver 已重新发布。原日志没有记录票据，无法断定哪次刷新命中了这个时间窗口。
+
+Windows x64 下执行以下对照，先运行 bash scripts/build_core.sh，在 app 目录运行 flutter test --no-pub -r expanded test/parity_lng_18_problemnav_workbench_test.dart。
+
+- 在夹具副本中，输入 2304 后、下一次 pumpAndSettle 前加入一次 `await execute('typescript.reloadProjects');`。旧断言复现预期 2、实际 0。
+- 复用已有的有界等待，要求筛选结果出现 materialize，断言恰有一项、关联行隐藏、总数仍为 2。保持 Ctrl+↓、Ctrl+.、导入预览和版本变化检查。对照副本与正常夹具同跑，4 项通过。提交仅保留正常夹具，不增加等待上限或固定休眠。
+
+[同一提交重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52719733505/job/163169572255)分片 8 通过 342 项，跳过 1 项。此结果来自原夹具，修复效果另以修复分支的用例和全量门禁核对。
+
+Windows x64 修复后，cargo fmt --check、构建核心、cargo test --workspace（443 通过，31 忽略）、Clippy、flutter analyze、flutter test（4135 通过，14 跳过）、bash init.sh 与 harness（100/100）均通过。

@@ -435,6 +435,11 @@ void main() {
     final filter = find.byKey(const ValueKey('problems-text-filter'));
     await tester.enterText(filter, '2304');
     await tester.pumpAndSettle();
+    // Opening lib.ts can invalidate the previous snapshot while the filter
+    // settles. Wait for the matching diagnostic, not just an empty frame.
+    await until(() => row('materialize').evaluate().isNotEmpty,
+        'filtered TS2304 after returning to entry.ts');
+    expect(row('materialize'), findsOneWidget);
     expect(row('lib.ts (1,'), findsNothing);
     expect(total(), 2);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);

@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-#827 经 #913 合入 857ae445。先核对 [Windows LSP 生命周期修复](docs/diagnostics/2026-12-12-p08/parity-lng-05-process.md) 和 main 上的 CI，确认成功后再从最新 main 开始 #828 的 Windows 进程监督，Unix 侧依赖 #826。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+#827 经 #913 合入 857ae445。[Windows LSP 生命周期修复](docs/diagnostics/2026-12-12-p08/parity-lng-05-process.md) 与 Swift 发布时扫描经 #914 合入 6631f805。先核对 [TS2304 筛选回归](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md) 和 main 上的 CI，确认成功后再从最新 main 开始 #828 的 Windows 进程监督，Unix 侧依赖 #826。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
