@@ -83,7 +83,7 @@ impl Page {
         }
         let lines = (0..rows)
             .map(|_| Line {
-                cells: vec![blank; cols].into_boxed_slice(),
+                cells: vec![blank.clone(); cols].into_boxed_slice(),
                 wrapped: false,
             })
             .collect();
@@ -104,7 +104,12 @@ impl Page {
         let skip = self.y.saturating_sub(next.bottom);
         let width = self.cols.min(next.cols);
         for (to, from) in next.lines.iter_mut().zip(self.lines.iter().skip(skip)) {
-            to.cells[..width].copy_from_slice(&from.cells[..width]);
+            let keep = if from.cells[width - 1].width() == 2 {
+                width - 1
+            } else {
+                width
+            };
+            to.cells[..keep].clone_from_slice(&from.cells[..keep]);
             to.wrapped = from.wrapped;
         }
         next.x = self.x.min(next.cols - 1);
@@ -136,7 +141,7 @@ impl Page {
         }
         let start = if up { end - n } else { top };
         for line in self.lines.range_mut(start..start + n) {
-            line.clear(false, blank);
+            line.clear(false, blank.clone());
         }
     }
 }
@@ -165,6 +170,7 @@ impl Screen {
             .as_ref()
             .map(|page| page.resized(size))
             .transpose()?;
+        self.can_join = false;
         self.page = page;
         self.normal = normal;
         Ok(())
@@ -174,6 +180,7 @@ impl Screen {
         if let Some(normal) = self.normal.take() {
             self.page = normal;
         }
+        self.can_join = false;
         self.page.saved = None;
         self.page.top = 0;
         self.page.bottom = self.rows() - 1;
@@ -331,14 +338,16 @@ impl Screen {
         let n = n.min(self.cols() - x);
         let blank = self.style.blank();
         for line in self.page.lines.range_mut(top..=bottom) {
+            line.split_at(x, &blank);
+            line.split_at(if insert { line.cells.len() - n } else { x + n }, &blank);
             let cells = &mut line.cells[x..];
             let len = cells.len();
             if insert {
                 cells.rotate_right(n);
-                cells[..n].fill(blank);
+                cells[..n].fill(blank.clone());
             } else {
                 cells.rotate_left(n);
-                cells[len - n..].fill(blank);
+                cells[len - n..].fill(blank.clone());
             }
             if columns {
                 line.wrapped = false;

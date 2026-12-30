@@ -1,0 +1,117 @@
+{
+  "label": "parity-ter-03-width",
+  "exe": "E:\\alula-p10\\target\\debug\\deps\\parity_ter_03_width-0bc208a06f0e5329.exe",
+  "args": [
+    "--nocapture"
+  ],
+  "duration_s": 25.0,
+  "interval_s": 0.02,
+  "root_pid": 49436,
+  "platform": "windows",
+  "captured_at": "2026-12-30 15:14:24 UTC",
+  "samples": [
+    {
+      "t": 3e-6,
+      "total_private": 925696,
+      "total_working_set": 6340608,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0213688,
+      "total_private": 925696,
+      "total_working_set": 6344704,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0423839,
+      "total_private": 925696,
+      "total_working_set": 6344704,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0631618,
+      "total_private": 937984,
+      "total_working_set": 6352896,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0841775,
+      "total_private": 937984,
+      "total_working_set": 6352896,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1052919,
+      "total_private": 937984,
+      "total_working_set": 6352896,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1264053,
+      "total_private": 937984,
+      "total_working_set": 6356992,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1472011,
+      "total_private": 937984,
+      "total_working_set": 6356992,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1682907,
+      "total_private": 937984,
+      "total_working_set": 6356992,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1892758,
+      "total_private": 946176,
+      "total_working_set": 6365184,
+      "n_processes": 1
+    },
+    {
+      "t": 0.2103225,
+      "total_private": 966656,
+      "total_working_set": 6381568,
+      "n_processes": 1
+    },
+    {
+      "t": 0.2314513,
+      "total_private": 966656,
+      "total_working_set": 6381568,
+      "n_processes": 1
+    },
+    {
+      "t": 0.2520622,
+      "total_private": 966656,
+      "total_working_set": 6381568,
+      "n_processes": 1
+    },
+    {
+      "t": 0.2730998,
+      "total_private": 966656,
+      "total_working_set": 6381568,
+      "n_processes": 1
+    },
+    {
+      "t": 0.2941145,
+      "total_private": 966656,
+      "total_working_set": 6381568,
+      "n_processes": 1
+    },
+    {
+      "t": 0.3151684,
+      "total_private": 966656,
+      "total_working_set": 6381568,
+      "n_processes": 1
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 966656,
+    "stable_private": 966656,
+    "final_private": 966656,
+    "final_working_set": 6381568
+  }
+}
