@@ -1,6 +1,9 @@
 //! Windows PTY backend for a worker, never the UI thread. A dedicated reader
 //! continues draining during ClosePseudoConsole, including on pre-24H2 hosts.
 mod native;
+pub mod supervisor;
+
+use editor_process::{windows_kill_on_close_job, ProcessSupervisor};
 
 use crate::{Effect, Event, Exit, GridSize, Session};
 use native::{Api, Child, Console};
@@ -24,6 +27,15 @@ pub struct Launch<'a> {
 pub enum Output {
     Bytes(Vec<u8>),
     Exited(Exit),
+}
+
+// Also unregister if creating the waiting thread fails.
+struct Registration(u32);
+
+impl Drop for Registration {
+    fn drop(&mut self) {
+        let _ = ProcessSupervisor::global().unregister_external(self.0);
+    }
 }
 
 pub struct ConPty {
@@ -72,7 +84,8 @@ impl ConPty {
         }
         let (console, writer, mut pipe) = Console::open(api?, session.initial_size())?;
         checkpoint()?;
-        let child = console.start(launch)?;
+        let job = windows_kill_on_close_job()?;
+        let child = console.start(launch, &job)?;
         checkpoint()?;
         session.dispatch(key, Event::Ready(child.pid));
         let console = Arc::new(Mutex::new(Some(console)));
@@ -110,6 +123,8 @@ impl ConPty {
             reader: Some(reader),
             waiter: None,
         };
+        ProcessSupervisor::global().register_external(pty.pid(), pty.session.metadata().clone())?;
+        let registration = Registration(pty.pid());
         let process = Arc::clone(&pty.child.handle);
         let owner = Arc::clone(&pty.console);
         pty.waiter = Some(
@@ -117,6 +132,9 @@ impl ConPty {
                 .name(format!("pty-wait-{}", pty.child.pid))
                 .spawn(move || {
                     let status = native::wait(&process);
+                    // Orphaned descendants may still hold the PTY open.
+                    drop(job);
+                    drop(registration);
                     let con = owner.lock().unwrap_or_else(|p| p.into_inner()).take();
                     drop(con);
                     drop(completion);

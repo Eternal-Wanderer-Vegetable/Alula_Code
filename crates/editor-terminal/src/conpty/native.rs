@@ -112,7 +112,7 @@ impl Console {
         check(unsafe { (self.api.resize)(self.handle, coord(size)?) })
     }
 
-    pub fn start(&self, launch: &Launch<'_>) -> io::Result<Child> {
+    pub fn start(&self, launch: &Launch<'_>, job: &OwnedHandle) -> io::Result<Child> {
         if !launch.executable.is_absolute() || !launch.cwd.is_absolute() {
             return Err(io::ErrorKind::InvalidInput.into());
         }
@@ -124,16 +124,19 @@ impl Console {
         cmd.push(launch.command_tail);
         let mut cmd = wide(&cmd)?;
         let mut bytes = 0;
+        // Assign at creation so even an immediately forking shell cannot
+        // escape supervision. The list borrows this storage until attrs drops.
+        let jobs = [job.as_raw_handle()];
         // SAFETY: probe the required size, then supply aligned backing memory
         // that outlives the attribute list and the CreateProcessW call.
         unsafe {
-            InitializeProcThreadAttributeList(null_mut(), 1, 0, &mut bytes);
+            InitializeProcThreadAttributeList(null_mut(), 2, 0, &mut bytes);
             if bytes == 0 {
                 return Err(io::Error::last_os_error());
             }
             let mut storage = vec![0usize; bytes.div_ceil(size_of::<usize>())];
             let ptr = storage.as_mut_ptr().cast();
-            if InitializeProcThreadAttributeList(ptr, 1, 0, &mut bytes) == 0 {
+            if InitializeProcThreadAttributeList(ptr, 2, 0, &mut bytes) == 0 {
                 return Err(io::Error::last_os_error());
             }
             let attrs = Attributes(ptr);
@@ -143,6 +146,18 @@ impl Console {
                 PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE as usize,
                 self.handle as *const c_void,
                 size_of::<HPCON>(),
+                null_mut(),
+                null(),
+            ) == 0
+            {
+                return Err(io::Error::last_os_error());
+            }
+            if UpdateProcThreadAttribute(
+                attrs.0,
+                0,
+                PROC_THREAD_ATTRIBUTE_JOB_LIST as usize,
+                jobs.as_ptr().cast(),
+                size_of::<HANDLE>(),
                 null_mut(),
                 null(),
             ) == 0
