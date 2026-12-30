@@ -41,6 +41,7 @@ class QuickItem {
     required this.label,
     this.semanticsLabel,
     this.resourcePath,
+    this.leading,
     this.description,
     this.highlights,
     this.detail,
@@ -60,6 +61,7 @@ class QuickItem {
   final String label;
   final String? semanticsLabel;
   final String? resourcePath;
+  final Widget? leading;
 
   /// 与 label 同行、右侧暗色的补充列（上游 `QuickPickItem.description`）：
   /// 命令面板的快捷键、快速打开的路径都属于这一列。
@@ -1820,7 +1822,10 @@ class _QuickInputPanelState extends State<_QuickInputPanel> {
                   ),
                   const SizedBox(width: 8),
                 ],
-                if (item.resourcePath case final path?)
+                if (item.leading case final icon?) ...[
+                  icon,
+                  const SizedBox(width: 6),
+                ] else if (item.resourcePath case final path?)
                   EditorTabFileIcon(fileName: path)
                 else if (filePicker)
                   EditorTabFileIcon(fileName: item.label),
