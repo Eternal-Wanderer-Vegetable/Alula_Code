@@ -12,7 +12,8 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       id: newTerminalWithProfile,
       category: '终端',
       title: '新建终端（使用配置文件）',
-      showInPalette: widget.onTerminalProfileLaunch != null,
+      showInPalette:
+          Platform.isWindows || widget.onTerminalProfileLaunch != null,
       run: () => _selectTerminalProfile(save: false),
       runWithArguments: (arguments) =>
           _selectTerminalProfile(save: false, arguments: arguments),
@@ -28,7 +29,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
   }
 
   Future<void> _selectTerminalProfile(
-      {required bool save, Object? arguments}) async {
+      {required bool save, bool useDefault = false, Object? arguments}) async {
     if (!mounted ||
         _disposing ||
         _closingWorkbenchWindow ||
@@ -73,8 +74,9 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       _profileWarning(menu.problems.take(5).join('\n'));
     }
     TerminalProfileLaunch? selected;
-    if (requested != null) {
-      selected = menu.entries.where((row) => row.name == requested).firstOrNull;
+    if (useDefault || requested != null) {
+      final name = useDefault ? menu.defaultName : requested;
+      selected = menu.entries.where((row) => row.name == name).firstOrNull;
       if (selected == null) {
         _profileWarning('找不到指定的终端配置');
         return;
@@ -150,11 +152,13 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
     }
     if (!save) {
       final launch = widget.onTerminalProfileLaunch;
-      if (launch == null) {
-        _profileWarning('当前窗口尚未连接终端面板');
-        return;
+      if (launch != null) {
+        await launch(item);
+      } else if (Platform.isWindows) {
+        await _launchTerminal(item, fresh.configuration);
+      } else {
+        _profileWarning('当前平台尚不支持集成终端');
       }
-      await launch(item);
       return;
     }
     try {

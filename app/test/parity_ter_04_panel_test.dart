@@ -1,0 +1,304 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:alula_app/terminal/terminal_panel.dart';
+import 'package:alula_app/terminal/terminal_profile_menu.dart';
+import 'package:alula_app/terminal/terminal_profile_probe.dart';
+import 'package:alula_app/terminal/terminal_viewport.dart';
+import 'package:alula_app/workbench/commands.dart';
+import 'package:alula_app/workbench/keybindings.dart';
+import 'package:alula_app/workbench/layout_store.dart';
+import 'package:alula_app/workbench/session_store.dart';
+import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+import 'helpers/file_paths.dart';
+
+final _ps = Platform.environment['SystemRoot']! +
+    r'\System32\WindowsPowerShell\v1.0\powershell.exe';
+
+class _Probe implements TerminalProfileProbe {
+  _Probe(this.home);
+  final String home;
+  @override
+  Map<String, String> get environment =>
+      {...Platform.environment, 'USERPROFILE': home};
+  @override
+  Future<bool> executable(String path) async => path == _ps;
+  @override
+  Future<List<String>> children(String path) async => [];
+  @override
+  Future<List<String>> distributions(Future<void> cancelled) async => [];
+  @override
+  Future<List<String>> unixShells() async => [];
+}
+
+Map<String, Object?> _profile(String label, {String? cwd}) {
+  final script = r'''
+[Console]::WriteLine("START-TAG")
+[Console]::WriteLine("DIR="+[IO.Path]::GetFileName([Environment]::CurrentDirectory))
+while (($value=[Console]::ReadLine()) -ne $null) {
+  if($value -eq 'q'){ exit 17 }
+  [Console]::WriteLine("TAG="+$value)
+}
+'''
+      .replaceAll('TAG', label);
+  return {
+    'path': _ps,
+    if (cwd != null) 'cwd': cwd,
+    'args': [
+      '-NoProfile',
+      '-NonInteractive',
+      '-NoLogo',
+      '-EncodedCommand',
+      base64Encode(Uint16List.fromList(script.codeUnits).buffer.asUint8List())
+    ]
+  };
+}
+
+Future<void> until(bool Function() ready, String Function() description) async {
+  final clock = Stopwatch()..start();
+  while (!ready()) {
+    if (clock.elapsed > const Duration(seconds: 15)) fail(description());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
+
+Future<bool> alive(int pid) async {
+  final result = await Process.run(
+      p.join(Platform.environment['SystemRoot']!, 'System32', 'tasklist.exe'),
+      ['/FI', 'PID eq $pid', '/FO', 'CSV', '/NH'],
+      stdoutEncoding: latin1,
+      stderrEncoding: latin1);
+  expect(result.exitCode, 0);
+  return (result.stdout as String).contains(',"$pid",');
+}
+
+class _Host {
+  _Host(this.tester);
+  final WidgetTester tester;
+  final dir = Directory.systemTemp.createTempSync('alula-ter04-');
+  late CommandService commands;
+  TerminalPanelModel get model =>
+      tester.widget<TerminalPanel>(find.byType(TerminalPanel)).model;
+  Future<void> mount({bool project = false}) async {
+    tester.view.physicalSize = const Size(1420, 960);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(() async {
+      await unmount();
+      await tester.runAsync(() => deleteWatchedFixture(dir));
+    });
+    final root = Directory(p.join(dir.path, 'project'))..createSync();
+    final home = Directory(p.join(dir.path, 'home'))..createSync();
+    final session = SessionStore(path: p.join(dir.path, 'session.json'));
+    if (project) {
+      expect(
+          session.save({
+            'v': 1,
+            'workspace': root.path,
+            'groups': [
+              {'region': 'editor', 'docs': []}
+            ]
+          }),
+          isTrue);
+    }
+    if (Platform.isWindows) {
+      File(p.join(dir.path, 'settings.json')).writeAsStringSync(jsonEncode({
+        'terminal.integrated.profiles.windows': {
+          'Alpha': _profile('ONE'),
+          'Beta': _profile('TWO'),
+          'Bad': _profile('BAD', cwd: p.join(dir.path, 'absent'))
+        },
+        'terminal.integrated.defaultProfile.windows': 'Alpha',
+        'terminal.integrated.useWslProfiles': false
+      }));
+    }
+    await tester.pumpWidget(MaterialApp(
+        home: WorkbenchPage(
+            sessionStore: session,
+            layoutStore: LayoutStore(path: p.join(dir.path, 'layout.json')),
+            keybindingsStore:
+                KeybindingsStore(path: p.join(dir.path, 'keys.json')),
+            recentHistoryPath: p.join(dir.path, 'recent.json'),
+            terminalProfileProbe: _Probe(home.path),
+            onCommandServiceReady: (service) => commands = service)));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> unmount() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> invoke(String command, {Object? arguments}) async {
+    final status = await tester
+        .runAsync(() => commands.execute(command, arguments: arguments));
+    expect(status, CommandExecutionStatus.executed);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> shortcut({bool create = false}) async {
+    await tester.runAsync(() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      if (create) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.backquote);
+      if (create) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    });
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> see(PanelTerminal item, String value) async {
+    final owner = item.controller;
+    await tester.runAsync(() => until(
+        () => owner.screen.visibleText.contains(value),
+        () =>
+            '${item.label} missing $value ${owner.error} ${owner.screen.visibleText}'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> type(LogicalKeyboardKey key, String character) async {
+    await tester.sendKeyEvent(key, character: character);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+  }
+}
+
+void main() {
+  testWidgets('parity-ter-04-panel empty commands and unsupported platform',
+      (tester) async {
+    final host = _Host(tester);
+    await host.mount();
+    expect(host.commands.context['terminalCount'], 0);
+    expect(host.commands.isEnabled(closeTerminalCommand), isFalse);
+    expect(host.commands.isEnabled(newTerminalCommand), Platform.isWindows);
+    expect(host.commands.byId(toggleTerminalCommand)!.shortcut, isNotNull);
+    if (!Platform.isWindows) {
+      await host.invoke(toggleTerminalCommand);
+      expect(find.text('当前平台尚不支持集成终端'), findsOneWidget);
+      expect(host.commands.context['terminalViewShowing'], isTrue);
+      await host.invoke(toggleTerminalCommand);
+      expect(host.commands.context['terminalViewShowing'], isFalse);
+    }
+  });
+
+  if (!Platform.isWindows) return;
+  testWidgets('parity-ter-04-panel keyboard, switch, move, hide and dispose',
+      (tester) async {
+    final host = _Host(tester);
+    await host.mount();
+    final context = host.commands.context;
+    await host.shortcut(create: true);
+    await tester.runAsync(() => until(
+        () => context['terminalCount'] == 1,
+        () =>
+            '${context["terminalViewShowing"]} ${context["terminalStarting"]}'));
+    await tester.pumpAndSettle();
+    final model = host.model;
+    final one = model.active!;
+    await host.see(one, 'DIR=home');
+    expect(context['terminalFocus'], isTrue);
+    await host.type(LogicalKeyboardKey.keyA, 'a');
+    await host.see(one, 'ONE=a');
+    await tester.runAsync(
+        () => tester.tap(find.byKey(const ValueKey('terminal-profiles'))));
+    await tester.pumpAndSettle();
+    final beta = find.byKey(const ValueKey('qi-Beta'));
+    for (var i = 0; i < 100 && beta.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(beta);
+    await tester.pumpAndSettle();
+    await tester.runAsync(() =>
+        until(() => context['terminalCount'] == 2, () => 'Beta launch failed'));
+    await tester.pumpAndSettle();
+    final two = model.active!;
+    expect(two.pid, isNot(one.pid));
+    await host.see(two, 'START-TWO');
+    expect(context['terminalCount'], 2);
+    await host.type(LogicalKeyboardKey.keyB, 'b');
+    await host.see(two, 'TWO=b');
+    expect(one.controller.screen.visibleText, isNot(contains('ONE=b')));
+    await tester.tap(find.byKey(const ValueKey('terminal-switch')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1: Alpha').last);
+    await tester.pumpAndSettle();
+    expect(model.active, same(one));
+    await host.invoke(nextTerminalCommand);
+    await host.invoke(previousTerminalCommand);
+    expect(model.active, same(one));
+    await host.invoke('workbench.action.positionPanelRight');
+    expect(host.model, same(model));
+    expect(context['terminalFocus'], isTrue);
+    await host.shortcut();
+    expect(context['terminalViewShowing'], isFalse);
+    expect(context['terminalFocus'], isFalse);
+    expect(one.controller.closed, isFalse);
+    expect(two.controller.closed, isFalse);
+    expect(await tester.runAsync(() => alive(one.pid)), isTrue);
+    expect(await tester.runAsync(() => alive(two.pid)), isTrue);
+    await host.shortcut();
+    expect(context['terminalFocus'], isTrue);
+    await host.invoke(nextTerminalCommand);
+    expect(host.model.active, same(two));
+    await host.type(LogicalKeyboardKey.keyQ, 'q');
+    await tester.runAsync(
+        () => two.controller.done.timeout(const Duration(seconds: 10)));
+    await tester.pumpAndSettle();
+    expect(two.controller.exit?['code'], 17);
+    expect(find.textContaining('已退出 (17)'), findsOneWidget);
+    await host.invoke(closeTerminalCommand);
+    expect(model.active, same(one));
+    expect(context['terminalCount'], 1);
+    await host.unmount();
+    await tester.runAsync(
+        () => one.controller.done.timeout(const Duration(seconds: 10)));
+    expect(one.controller.closed, isTrue);
+    expect(await tester.runAsync(() => alive(one.pid)), isFalse);
+    expect(model.items, isEmpty);
+    expect(await tester.runAsync(() => alive(two.pid)), isFalse);
+  });
+
+  testWidgets(
+      'parity-ter-04-panel project cwd, failed launch, recovery and close',
+      (tester) async {
+    final host = _Host(tester);
+    await host.mount(project: true);
+    await host
+        .invoke(newTerminalWithProfile, arguments: {'profileName': 'Bad'});
+    expect(host.model.problem, contains('missingDirectory'));
+    expect(host.model.active, isNull);
+    expect(host.model.focus.hasFocus, isTrue);
+    await host.invoke(focusTerminalCommand);
+    final one = host.model.active!;
+    await host.see(one, 'DIR=project');
+    expect(host.model.problem, isNull);
+    expect(host.commands.context['terminalFocus'], isTrue);
+    await host.invoke('workbench.action.closePanel');
+    expect(one.controller.closed, isFalse);
+    await host.invoke(focusTerminalCommand);
+    expect(host.model.active, same(one));
+    await host.invoke(newTerminalWithProfile,
+        arguments: {'profileName': 'Beta', 'location': 'view'});
+    final two = host.model.active!;
+    await host.see(two, 'START-TWO');
+    await host.invoke(closeTerminalCommand);
+    expect(host.model.active, same(one));
+    expect(await tester.runAsync(() => alive(two.pid)), isFalse);
+    expect(await tester.runAsync(() => alive(one.pid)), isTrue);
+    await host.invoke(closeTerminalCommand);
+    expect(one.controller.closed, isTrue);
+    expect(await tester.runAsync(() => alive(one.pid)), isFalse);
+    expect(host.commands.context['terminalIsOpen'], isFalse);
+    expect(find.byType(TerminalViewport), findsNothing);
+  });
+}

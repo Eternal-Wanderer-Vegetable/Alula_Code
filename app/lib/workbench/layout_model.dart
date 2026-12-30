@@ -137,7 +137,7 @@ const secondarySidebarViewLocation = 'secondary';
 const panelSidebarViewLocation = 'panel';
 
 /// Durable IDs for the standard Panel tabs, in their displayed order.
-enum PanelViewTab { diagnostics, completions, syntax, gitDiff, output }
+enum PanelViewTab { diagnostics, completions, syntax, gitDiff, output, terminal }
 
 typedef PanelViewPlacement = ({PanelViewTab tab, bool before});
 
