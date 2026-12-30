@@ -1,4 +1,4 @@
-use super::Screen;
+use super::{Screen, MAX_OSC_BYTES};
 
 pub const MAX_CSI_BYTES: usize = 128;
 
@@ -7,6 +7,7 @@ pub enum Fault {
     InvalidUtf8,
     Interrupted,
     OverlongCsi,
+    OverlongOsc,
     Incomplete,
 }
 
@@ -27,6 +28,8 @@ enum State {
     Csi,
     IgnoreCsi,
     Osc,
+    OscEscape,
+    IgnoreOsc,
     String,
 }
 
@@ -35,6 +38,8 @@ pub(super) struct Parser {
     state: State,
     pub recovery: Recovery,
     csi: Vec<u8>,
+    pub osc: super::Osc,
+    body: Vec<u8>,
     utf8: [u8; 4],
     pending: usize,
 }
@@ -46,6 +51,7 @@ impl Parser {
         self.state = State::Ground;
         self.csi.clear();
         self.pending = 0;
+        self.body.clear();
     }
 
     pub fn finish(&mut self) {
@@ -65,11 +71,33 @@ impl Parser {
         }
     }
 
+    fn end_osc(&mut self) {
+        self.state = State::Ground;
+        match std::str::from_utf8(&self.body) {
+            Ok(text) => self.osc.dispatch(text),
+            Err(_) => self.fault(Fault::InvalidUtf8),
+        }
+        self.body.clear();
+    }
+
     fn byte(&mut self, screen: &mut Screen, b: u8) {
         use State::*;
+        if self.state == OscEscape {
+            if b == b'\\' {
+                self.end_osc();
+                return;
+            }
+            // An unrelated escape aborts this OSC. Dispatch its final byte once.
+            self.fault(Fault::Interrupted);
+            self.state = Escape;
+        }
         match b {
+            0x1b if self.state == Osc => {
+                self.state = OscEscape;
+                return;
+            }
             0x1b => {
-                if !matches!(self.state, Ground | Osc | String) {
+                if !matches!(self.state, Ground | String | IgnoreOsc) {
                     self.fault(Fault::Interrupted);
                 }
                 self.state = Escape;
@@ -82,10 +110,24 @@ impl Parser {
                 return;
             }
             7 if self.state == Osc => {
+                self.end_osc();
+                return;
+            }
+            _ if self.state == String => return,
+            _ if self.state == Osc => {
+                if self.body.len() == MAX_OSC_BYTES {
+                    self.fault(Fault::OverlongOsc);
+                    self.state = IgnoreOsc;
+                } else {
+                    self.body.push(b);
+                }
+                return;
+            }
+            7 if self.state == IgnoreOsc => {
                 self.state = Ground;
                 return;
             }
-            _ if matches!(self.state, Osc | String) => return,
+            _ if self.state == IgnoreOsc => return,
             0..=31 | 127 => {
                 screen.control(b);
                 return;
