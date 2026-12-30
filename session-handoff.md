@@ -4,15 +4,15 @@ Last Updated: 2026-12-30
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#825 会话契约与夹具](docs/diagnostics/2026-12-30-p10/parity-ter-01-contract.md)位于 `crates/editor-terminal/`，测试命令为 `cargo test -p editor-terminal`。工作台尚未接入。
+P10 / feat-032 按 #824 逐项交付。[#827 Windows ConPTY](docs/diagnostics/2026-12-30-p10/parity-ter-01-conpty.md)。在 `crates/editor-terminal/src/conpty.rs` 与 `conpty/native.rs` 接通真实伪控制台。cmd 和 Windows PowerShell 的中文目录、TTY、回显、缩放、Ctrl+C 和退出码通过。按相同条件重复开关 12 次无句柄增长。#825 已经由 #912 合入 `5c3887b4`。
 
 ## Blockers
 
-P05、P07 与 N.2 尚未验收。需要 Linux 或 macOS 才能交付的票保持开放，混合依赖继续 Windows 和平台无关部分，单列 Unix 未验项。阶段复核留给 #911。
+P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有 Linux 或 macOS 才能交付的票，混合依赖继续 Windows 和平台无关部分，单列 Unix 未验项。阶段复核留给 #911。
 
 ## Files and Next Session
 
-核对 #825 的关联 PR、CI、合并和关闭。跳过 Unix PTY #826，从最新 main 开始 #827。测试夹具退出后再执行 Cargo 构建，避免 Windows 占用同名可执行文件。
+核对 #827 的关联 PR、CI、合并和关闭。从最新 main 开始 #828 的 Windows 进程监督，Unix 侧依赖 #826。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

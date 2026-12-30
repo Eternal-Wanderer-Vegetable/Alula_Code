@@ -42,6 +42,15 @@ fn size(out: &mut impl Write) -> io::Result<()> {
 
 fn main() -> io::Result<ExitCode> {
     let mut input = io::stdin().lock();
+    // A launcher such as Git Bash can pass down an ignore-Ctrl+C flag.
+    // Only the interactive fixture opts back in, never the host process.
+    #[cfg(windows)]
+    if input.is_terminal() {
+        // SAFETY: NULL restores default handling without installing a callback.
+        if unsafe { windows_sys::Win32::System::Console::SetConsoleCtrlHandler(None, 0) } == 0 {
+            return Err(io::Error::last_os_error());
+        }
+    }
     let mut out = io::stdout().lock();
     writeln!(
         out,
