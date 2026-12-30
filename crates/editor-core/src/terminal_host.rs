@@ -58,6 +58,9 @@ enum Command {
     Acknowledge {
         end: u64,
     },
+    Scroll {
+        lines: i32,
+    },
     Status,
     Release,
 }
@@ -193,6 +196,10 @@ impl Host {
                 pty.resize(key, size).map_err(error)?;
                 self.frame.vt.resize(size).map_err(|_| "InvalidSize")?;
                 Ok(json!({"event":"resize","frame":self.frame.update(true)}))
+            }
+            Command::Scroll { lines } => {
+                self.frame.vt.scroll_lines(lines as isize);
+                Ok(json!({"event":"scroll","frame":self.frame.update(false)}))
             }
             Command::Status => {
                 Ok(json!({"event":"status","flow":stats(pty.flow_status(key).map_err(error)?)}))

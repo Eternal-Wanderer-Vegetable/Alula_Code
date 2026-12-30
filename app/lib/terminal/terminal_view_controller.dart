@@ -1,0 +1,227 @@
+import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+import '../bridge/alula_terminal.dart';
+
+typedef TerminalPosition = ({int x, int y});
+typedef TerminalDimensions = ({int cols, int rows});
+
+class TerminalRow {
+  TerminalRow(TerminalJson row)
+      : text = row['text'] as String,
+        wrapped = row['wrapped'] as bool,
+        spans = _runs(row['spans']),
+        styles = _runs(row['styles']);
+  final String text;
+  final bool wrapped;
+  // [first column, exclusive end, first UTF-16 unit, exclusive end].
+  final List<List<int>> spans;
+  // [exclusive column, style bits, foreground, background].
+  final List<List<int>> styles;
+
+  static List<List<int>> _runs(Object? raw) =>
+      (raw as List).map((r) => (r as List).cast<int>()).toList(growable: false);
+
+  List<int> hit(int column) =>
+      spans.firstWhere((span) => column < span[1], orElse: () => spans.last);
+}
+
+/// A single visible page. History, cursor modes and wrapping remain native.
+class TerminalScreen {
+  TerminalScreen(TerminalJson initial) {
+    apply(initial);
+  }
+
+  int revision = 0;
+  int cols = 0;
+  int height = 0;
+  int base = 0;
+  int viewport = 0;
+  int fullFrames = 0;
+  bool alternate = false;
+  String title = '';
+  late TerminalJson modes;
+  late TerminalJson palette;
+  late List<TerminalRow> rows;
+  late TerminalPosition cursor;
+
+  bool get cursorVisible =>
+      modes['visible'] == true && cursor.y >= 0 && cursor.y < height;
+
+  bool apply(TerminalJson frame) {
+    final next = frame['revision'] as int;
+    if (next <= revision) return false;
+    final full = frame['full'] == true;
+    if (!full &&
+        (next != revision + 1 ||
+            frame['height'] != height ||
+            frame['cols'] != cols)) {
+      throw const TerminalFailure('FrameGap');
+    }
+    final changes = (frame['rows'] as List).cast<TerminalJson>();
+    if (full) {
+      fullFrames++;
+      cols = frame['cols'] as int;
+      height = frame['height'] as int;
+      if (changes.length != height) {
+        throw const TerminalFailure('IncompleteFrame');
+      }
+      rows = changes.map(TerminalRow.new).toList(growable: false);
+    } else {
+      for (final row in changes) {
+        rows[row['row'] as int] = TerminalRow(row);
+      }
+    }
+    if (frame['palette'] case final TerminalJson colors) palette = colors;
+    revision = next;
+    base = frame['base'] as int;
+    viewport = frame['viewport'] as int;
+    title = frame['title'] as String;
+    alternate = frame['alternate'] as bool;
+    modes = frame['modes'] as TerminalJson;
+    final pos = (frame['cursor'] as List).cast<int>();
+    cursor = (x: pos[0].clamp(0, cols - 1), y: pos[1] + base - viewport);
+    return true;
+  }
+
+  String get visibleText => rows.map((r) => r.text.trimRight()).join('\n');
+}
+
+/// Exclusive consumer of one bridge. Keep this controller when moving or
+/// hiding the view. The session owner must close it on workspace teardown.
+class TerminalViewController extends ChangeNotifier {
+  TerminalViewController(TerminalBridge bridge)
+      : _bridge = bridge,
+        screen = TerminalScreen(bridge.ready.frame!) {
+    _worker = _run();
+  }
+
+  final TerminalBridge _bridge;
+  final TerminalScreen screen;
+  final _input = Queue<Uint8List>();
+  late final Future<void> _worker;
+  TerminalDimensions? _size;
+  int _scroll = 0;
+  int _bytes = 0;
+  bool _stop = false;
+  TerminalJson? _exit;
+  String? _error;
+  int resizeCount = 0;
+
+  TerminalJson? get exit => _exit;
+  String? get error => _error;
+  bool get closed => _stop;
+  Future<void> get done => _worker;
+  int get pendingBytes => _bytes;
+
+  bool send(String text) {
+    if (_stop || text.isEmpty || text.length > 100000 || _input.length >= 256) {
+      return false;
+    }
+    final bytes = utf8.encode(text);
+    if (_bytes + bytes.length > 100000) return false;
+    if (screen.viewport != screen.base) _scroll = 100000;
+    _bytes += bytes.length;
+    _input.add(bytes);
+    return true;
+  }
+
+  void resize(int cols, int rows) {
+    if (_stop) return;
+    cols = cols.clamp(1, 512);
+    rows = rows.clamp(1, (32768 ~/ cols).clamp(1, 256));
+    _size = (cols: cols, rows: rows);
+  }
+
+  void scroll(int lines) {
+    if (!_stop) _scroll = (_scroll + lines).clamp(-100000, 100000);
+  }
+
+  void _accept(TerminalEvent event) {
+    if (_stop) return;
+    if (event.kind == 'exit') {
+      _exit = event.data['exit'] as TerminalJson;
+      _stop = true;
+    }
+    if (screen.apply(event.frame!)) notifyListeners();
+  }
+
+  Future<void> _run() async {
+    try {
+      while (!_stop) {
+        final size = _size;
+        _size = null;
+        if (size != null &&
+            (size.cols != screen.cols || size.rows != screen.height)) {
+          resizeCount++;
+          _accept(await _bridge.resize(size.cols, size.rows));
+          if (_stop) break;
+        }
+        final delta = _scroll;
+        _scroll = 0;
+        if (delta != 0) {
+          _accept(await _bridge.scroll(delta));
+          if (_stop) break;
+        }
+        var blocked = false;
+        for (var count = 0;
+            count < 16 && _input.isNotEmpty && !_stop;
+            count++) {
+          try {
+            final data = _input.first;
+            await _bridge.write(data);
+            _input.removeFirst();
+            _bytes -= data.length;
+          } on TerminalFailure catch (e) {
+            if (e.code != 'WouldBlock') rethrow;
+            blocked = true;
+            break;
+          }
+        }
+        if (_stop) break;
+        // One outstanding blocking read on the bridge isolate. No screen
+        // snapshots, repaint callbacks or status requests when idle.
+        final event = await _bridge.read(
+            timeoutMs: blocked
+                ? 12
+                : _input.isEmpty
+                    ? 48
+                    : 0);
+        if (_stop || event == null && _bridge.closing) break;
+        if (event == null) continue;
+        _accept(event);
+        if (_stop) break;
+        await _bridge.acknowledge(event);
+        final reply = event.data['replies'] as String;
+        if (reply.isNotEmpty && !send(reply)) {
+          throw const TerminalFailure('ReplyOverflow');
+        }
+      }
+    } on TerminalFailure catch (error) {
+      if (!_stop) {
+        _error = error.code;
+        _stop = true;
+        notifyListeners();
+      }
+    } finally {
+      _stop = true;
+      _input.clear();
+      _bytes = 0;
+      await _bridge.release();
+    }
+  }
+
+  Future<void> close() {
+    _stop = true;
+    return _worker;
+  }
+
+  @override
+  void dispose() {
+    unawaited(close());
+    super.dispose();
+  }
+}

@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#838 可信工作区的启动目录与环境](docs/diagnostics/2026-12-31-p10/parity-ter-08-env.md)。Rust 和 Dart 同步为 ABI 130，传递完整子进程环境。复用 P07 信任与文件夹作用域，按启动重新计算，严格环境只接受显式值。Windows PowerShell 回读目录和 Unicode 数据，cmd 空环境及迟到释放通过。76 项 Dart 定向检查通过。#837 由 #925 合入 5151548b。
+P10 / feat-032 按 #824 逐项交付。[#839 独立终端视口](docs/diagnostics/2026-12-31-p10/parity-ter-09-viewport.md)。Windows ConPTY 与 Flutter 独立宿主已打通。验证增量帧、滚轮、选择、焦点和缩放，保留字体差异、完整工作台及 Unix 实测缺口。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #838 的关联 PR、CI、合并和关闭。下一项 #839 处理独立宿主中的可见行绘制、输入、滚动和尺寸变化。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #839 的关联 PR、CI、合并和关闭。接续 #840 面板集成。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

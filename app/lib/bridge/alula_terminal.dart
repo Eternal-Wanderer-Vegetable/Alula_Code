@@ -112,6 +112,7 @@ class TerminalBridge {
   int? _handle;
   int _nextId = 0;
   bool _closing = false;
+  bool get closing => _closing;
   bool _reading = false;
   Future<void>? _release;
 
@@ -247,6 +248,8 @@ class TerminalBridge {
 
   Future<TerminalEvent> resize(int cols, int rows) =>
       _send({'action': 'resize', 'cols': cols, 'rows': rows});
+  Future<TerminalEvent> scroll(int lines) =>
+      _send({'action': 'scroll', 'lines': lines.clamp(-100000, 100000)});
   Future<TerminalJson> status() async =>
       (await _send({'action': 'status'})).data['flow'] as TerminalJson;
   Future<void> workspaceChanged(String? active) async {

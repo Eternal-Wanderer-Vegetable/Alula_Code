@@ -1,0 +1,12 @@
+{
+  "input": "\u001b[?25lALULA  0123456789\r\n\u001b[44m        \u001b[42m        \u001b[41m        \u001b[0m\r\nbuild   \u001b[38;2;81;220;140mpassed\u001b[0m\r\n\u001b[4mstatus\u001b[0m  ready\r\n> ",
+  "width": 185,
+  "height": 85,
+  "text": [
+    "ALULA  0123456789",
+    "                        ",
+    "build   passed",
+    "status  ready",
+    "> "
+  ]
+}

@@ -1,6 +1,6 @@
 //! Only changed rows cross the ABI. Offsets in row text use UTF-16 code units.
 use editor_terminal::{
-    vt::{Cell, Color, Line, MouseEncoding, MouseTracking, Terminal},
+    vt::{Cell, Color, Line, MouseEncoding, MouseTracking, Palette, Terminal},
     GridSize,
 };
 use serde_json::{json, Value};
@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 pub(super) struct Frame {
     pub vt: Terminal,
     previous: Vec<(bool, Vec<Cell>)>,
+    palette: Option<Palette>,
     revision: u64,
 }
 
@@ -71,6 +72,7 @@ impl Frame {
         Ok(Self {
             vt: Terminal::new(size).map_err(|_| "InvalidSize")?,
             previous: Vec::new(),
+            palette: None,
             revision: 0,
         })
     }
@@ -113,7 +115,18 @@ impl Frame {
             MouseEncoding::Sgr => "sgr",
             MouseEncoding::SgrPixels => "pixels",
         };
-        json!({"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
+        let palette = self.vt.osc().palette();
+        let colors = if full || self.palette.as_ref() != Some(palette) {
+            self.palette = Some(palette.clone());
+            let rgb = |[r, g, b]: [u8; 3]| u32::from_be_bytes([255, r, g, b]);
+            Some(
+                json!({"fg":rgb(palette.foreground),"bg":rgb(palette.background),
+                "cursor":rgb(palette.cursor),"indexed":palette.indexed.map(rgb).as_slice()}),
+            )
+        } else {
+            None
+        };
+        json!({"palette":colors,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
             "cursor":screen.cursor(),"title":self.vt.osc().title(),"alternate":screen.alternate(),
             "base":screen.base(),"viewport":screen.viewport(),
             "modes":{"cursor":modes.application_cursor,"keypad":modes.application_keypad,
@@ -125,6 +138,29 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_09_viewport_deltas_follow_history_and_palette() {
+        let mut f = Frame::new(Frame::size(12, 3).unwrap()).unwrap();
+        let initial = f.update(true);
+        assert_eq!(initial["palette"]["indexed"].as_array().unwrap().len(), 256);
+        f.vt.feed("one\r\ntwo\r\nthree\r\nfour".as_bytes());
+        let live = f.update(false);
+        assert_eq!(live["base"], 1);
+        assert!(live["palette"].is_null());
+        f.vt.scroll_lines(-1);
+        let back = f.update(false);
+        assert_eq!(back["viewport"], 0);
+        assert_eq!(back["rows"][0]["text"], "one         ");
+        f.vt.scroll_lines(-100);
+        assert_eq!(f.update(false)["rows"], json!([]));
+        f.vt.feed(b"\x1b]4;1;#123456\x07");
+        let recolored = f.update(false);
+        assert_eq!(recolored["palette"]["indexed"][1], 0xff123456u32);
+        assert_eq!(recolored["rows"], json!([]));
+        f.vt.scroll_lines(100);
+        assert_eq!(f.update(false)["viewport"], 1);
+    }
+
     #[test]
     fn fragmented_and_coalesced_bytes_have_identical_rows() {
         let size = Frame::size(24, 3).unwrap();
