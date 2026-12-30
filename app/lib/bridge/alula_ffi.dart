@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 
 part 'alula_tsserver_ffi.dart';
+part 'alula_terminal_ffi.dart';
 
 /// 按平台返回动态库文件名。
 String alulaLibName() {

@@ -126,6 +126,7 @@ dependencies = [
  "editor-lsp",
  "editor-merge",
  "editor-process",
+ "editor-terminal",
  "editor-tsserver",
  "editor-workspace",
  "serde",

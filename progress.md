@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-01 终端异步 FFI 桥接（#835）
+
+[#835 终端异步 FFI 桥接](docs/diagnostics/2026-12-31-p10/parity-ter-01-bridge.md)。Rust 与 Dart 同步到 ABI 129。每次启动独立后台 isolate 和原生句柄，按代次丢弃迟到事件，消费后确认。Windows PowerShell 真实动态库交互、局部更新、慢消费恢复、退出与工作区切换 4 轮通过。core_sync、text_diff 和 merge_ffi 共 49 项通过。#834 由 #922 合入 e87f31d4。
+
 ### P10 / feat-032 · TER-10 有界滚动历史与重排（#834）
 
 [#834 有界滚动历史与重排](docs/diagnostics/2026-12-31-p10/parity-ter-10-scrollback.md)。默认 1000 行，另限 100000 行和 524288 个历史格。固定版 9 组 38 帧、100 个带宽字符的编号长行及 10 万行压力测试通过。#833 经 #921 合入 f4cb4b98。
