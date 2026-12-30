@@ -1,0 +1,147 @@
+//! Only changed rows cross the ABI. Offsets in row text use UTF-16 code units.
+use editor_terminal::{
+    vt::{Cell, Color, Line, MouseEncoding, MouseTracking, Terminal},
+    GridSize,
+};
+use serde_json::{json, Value};
+
+pub(super) struct Frame {
+    pub vt: Terminal,
+    previous: Vec<(bool, Vec<Cell>)>,
+    revision: u64,
+}
+
+fn color(color: Color) -> i32 {
+    match color {
+        Color::Default => -1,
+        Color::Indexed(i) => i32::from(i),
+        Color::Rgb([r, g, b]) => i32::from_be_bytes([1, r, g, b]),
+    }
+}
+
+fn row(y: usize, line: &Line) -> Value {
+    let map = line.text_map();
+    // Group adjacent cells of identical style. Color tags are -1 default,
+    // 0..255 palette or 0x01RRGGBB. The end column is exclusive.
+    let mut styles: Vec<[i32; 4]> = Vec::new();
+    for (x, c) in line.cells().iter().enumerate() {
+        let s = c.style;
+        let flags = [
+            s.bold,
+            s.dim,
+            s.italic,
+            s.underline,
+            s.blink,
+            s.inverse,
+            s.invisible,
+            s.strike,
+        ]
+        .into_iter()
+        .enumerate()
+        .fold(0, |acc, (i, b)| acc | (i32::from(b) << i));
+        let run = [
+            (x + 1) as i32,
+            flags,
+            color(s.foreground),
+            color(s.background),
+        ];
+        if let Some(last) = styles.last_mut().filter(|last| last[1..] == run[1..]) {
+            last[0] = run[0];
+        } else {
+            styles.push(run);
+        }
+    }
+    let spans: Vec<_> = map
+        .hits()
+        .iter()
+        .map(|h| [h.columns.start, h.columns.end, h.utf16.start, h.utf16.end])
+        .collect();
+    json!({"row":y,"wrapped":line.wrapped(),"text":map.text(),"styles":styles,"spans":spans})
+}
+
+impl Frame {
+    pub fn size(cols: u16, rows: u16) -> Result<GridSize, &'static str> {
+        if cols > 512 || rows > 256 || usize::from(cols) * usize::from(rows) > 32768 {
+            return Err("GridTooLarge");
+        }
+        GridSize::new(cols, rows).map_err(|_| "InvalidSize")
+    }
+
+    pub fn new(size: GridSize) -> Result<Self, &'static str> {
+        Ok(Self {
+            vt: Terminal::new(size).map_err(|_| "InvalidSize")?,
+            previous: Vec::new(),
+            revision: 0,
+        })
+    }
+
+    pub fn update(&mut self, full: bool) -> Value {
+        let screen = self.vt.screen();
+        let mut rows = Vec::new();
+        if full {
+            self.previous.clear();
+        }
+        for y in 0..screen.rows() {
+            let line = screen.visible_line(y).unwrap();
+            if self
+                .previous
+                .get(y)
+                .is_some_and(|(w, cells)| *w == line.wrapped() && cells == line.cells())
+            {
+                continue;
+            }
+            rows.push(row(y, line));
+            let saved = (line.wrapped(), line.cells().to_vec());
+            if y == self.previous.len() {
+                self.previous.push(saved);
+            } else {
+                self.previous[y] = saved;
+            }
+        }
+        self.previous.truncate(screen.rows());
+        self.revision += 1;
+        let modes = screen.modes();
+        let mouse = match modes.mouse {
+            MouseTracking::Off => "none",
+            MouseTracking::X10 => "x10",
+            MouseTracking::Vt200 => "vt200",
+            MouseTracking::Drag => "drag",
+            MouseTracking::Any => "any",
+        };
+        let encoding = match modes.mouse_encoding {
+            MouseEncoding::Default => "default",
+            MouseEncoding::Sgr => "sgr",
+            MouseEncoding::SgrPixels => "pixels",
+        };
+        json!({"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
+            "cursor":screen.cursor(),"title":self.vt.osc().title(),"alternate":screen.alternate(),
+            "base":screen.base(),"viewport":screen.viewport(),
+            "modes":{"cursor":modes.application_cursor,"keypad":modes.application_keypad,
+                "focus":modes.focus,"paste":modes.bracketed_paste,"visible":modes.cursor_visible,
+                "mouse":mouse,"encoding":encoding}})
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn fragmented_and_coalesced_bytes_have_identical_rows() {
+        let size = Frame::size(24, 3).unwrap();
+        let mut split = Frame::new(size).unwrap();
+        let mut whole = Frame::new(size).unwrap();
+        let bytes = "\u{feff}A👩🏾‍💻e\u{301}\r\n中\x1b[31mZ".as_bytes();
+        assert_eq!(split.update(true)["rows"].as_array().unwrap().len(), 3);
+        for b in bytes {
+            split.vt.feed(&[*b]);
+        }
+        whole.vt.feed(bytes);
+        let delta = split.update(false);
+        assert_eq!(delta["rows"].as_array().unwrap().len(), 2);
+        assert_eq!(delta["rows"][0]["spans"][1], json!([1, 7, 1, 8]));
+        assert_eq!(delta["rows"][1]["styles"][1][2], 1);
+        assert_eq!(split.update(false)["rows"], json!([]));
+        assert_eq!(split.update(true)["rows"], whole.update(true)["rows"]);
+        assert!(Frame::size(512, 256).is_err());
+    }
+}

@@ -1,0 +1,64 @@
+{
+  "label": "parity-ter-01-bridge",
+  "exe": "E:\\alula-p10\\target\\debug\\deps\\alula_core-110fc4a9defd0a8f.exe",
+  "args": [
+    "ffi::terminal::",
+    "--nocapture"
+  ],
+  "duration_s": 25.0,
+  "interval_s": 0.005,
+  "root_pid": 34188,
+  "platform": "windows",
+  "captured_at": "2026-12-30 16:56:25 UTC",
+  "samples": [
+    {
+      "t": 3.4e-6,
+      "total_private": 2007040,
+      "total_working_set": 12091392,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0145257,
+      "total_private": 4571136,
+      "total_working_set": 22282240,
+      "n_processes": 3
+    },
+    {
+      "t": 0.0288669,
+      "total_private": 5591040,
+      "total_working_set": 26214400,
+      "n_processes": 3
+    },
+    {
+      "t": 0.0428016,
+      "total_private": 2367488,
+      "total_working_set": 12738560,
+      "n_processes": 2
+    },
+    {
+      "t": 0.0569432,
+      "total_private": 5431296,
+      "total_working_set": 24023040,
+      "n_processes": 3
+    },
+    {
+      "t": 0.0714731,
+      "total_private": 8048640,
+      "total_working_set": 28356608,
+      "n_processes": 3
+    },
+    {
+      "t": 0.085296,
+      "total_private": 77824,
+      "total_working_set": 32768,
+      "n_processes": 1
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 8048640,
+    "stable_private": 5431296,
+    "final_private": 77824,
+    "final_working_set": 32768
+  }
+}

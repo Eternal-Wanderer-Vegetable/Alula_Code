@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#834 有界滚动历史与重排](docs/diagnostics/2026-12-31-p10/parity-ter-10-scrollback.md)。默认 1000 行，另限 100000 行和 524288 个历史格。固定版 9 组 38 帧、100 个带宽字符的编号长行及 10 万行压力测试通过。#833 经 #921 合入 f4cb4b98。
+P10 / feat-032 按 #824 逐项交付。[#835 终端异步 FFI 桥接](docs/diagnostics/2026-12-31-p10/parity-ter-01-bridge.md)。Rust 与 Dart 同步到 ABI 129。每次启动独立后台 isolate 和原生句柄，按代次丢弃迟到事件，消费后确认。Windows PowerShell 真实动态库交互、局部更新、慢消费恢复、退出与工作区切换 4 轮通过。core_sync、text_diff 和 merge_ffi 共 49 项通过。#834 由 #922 合入 e87f31d4。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #834 的关联 PR、CI、合并和关闭。继续 #835 的异步桥接。另有独立的 html-language-server Dependabot 更新任务 52785800019 失败，未改依赖。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #835 的关联 PR、CI、合并和关闭。下一项 #836，继续 Windows shell 发现与通用配置解析，明确未验证的 Unix 路径。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
