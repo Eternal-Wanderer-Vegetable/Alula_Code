@@ -1,0 +1,63 @@
+{
+  "label": "parity-ter-02-modes",
+  "exe": "E:\\alula-p10\\target\\debug\\deps\\parity_ter_02_modes-f88509d1d84bf9e9.exe",
+  "args": [
+    "--nocapture"
+  ],
+  "duration_s": 25.0,
+  "interval_s": 0.02,
+  "root_pid": 42520,
+  "platform": "windows",
+  "captured_at": "2026-12-30 14:03:33 UTC",
+  "samples": [
+    {
+      "t": 1.5e-6,
+      "total_private": 1773568,
+      "total_working_set": 7081984,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0212122,
+      "total_private": 1773568,
+      "total_working_set": 7282688,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0423019,
+      "total_private": 1773568,
+      "total_working_set": 7245824,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0633819,
+      "total_private": 1646592,
+      "total_working_set": 7155712,
+      "n_processes": 1
+    },
+    {
+      "t": 0.0844093,
+      "total_private": 1773568,
+      "total_working_set": 7151616,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1054945,
+      "total_private": 1773568,
+      "total_working_set": 7217152,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1260561,
+      "total_private": 1773568,
+      "total_working_set": 7282688,
+      "n_processes": 1
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 1773568,
+    "stable_private": 1773568,
+    "final_private": 1773568,
+    "final_working_set": 7282688
+  }
+}

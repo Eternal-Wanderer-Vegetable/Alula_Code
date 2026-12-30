@@ -1,8 +1,10 @@
 //! Incremental byte stream -> terminal cells. No I/O, OS handles or GUI.
 use crate::GridSize;
-use std::collections::VecDeque;
+use modes::Page;
 use std::io::ErrorKind;
 
+mod modes;
+pub use modes::{Modes, MouseEncoding, MouseTracking};
 mod osc;
 mod parser;
 mod rendition;
@@ -71,9 +73,13 @@ impl Terminal {
     pub fn feed(&mut self, data: &[u8]) {
         self.parser.feed(&mut self.screen, data);
     }
-    /// End of stream. Drop any partial sequence without clearing the display.
+    pub fn resize(&mut self, size: GridSize) -> Result<(), ErrorKind> {
+        self.screen.resize(size)
+    }
+    /// End of stream restores the primary display and neutral input modes.
     pub fn finish(&mut self) {
         self.parser.finish();
+        self.screen.session_ended();
     }
     pub fn screen(&self) -> &Screen {
         &self.screen
@@ -85,108 +91,117 @@ impl Terminal {
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Screen {
-    lines: VecDeque<Line>,
-    cols: usize,
-    x: usize,
-    y: usize,
+    page: Page,
+    normal: Option<Page>,
     style: Rendition,
+    modes: Modes,
 }
 
 impl Screen {
     fn new(size: GridSize) -> Result<Self, ErrorKind> {
-        let cols = usize::from(size.cols.get());
-        let rows = usize::from(size.rows.get());
-        if rows > MAX_ROWS || cols > MAX_CELLS / rows {
-            return Err(ErrorKind::InvalidInput);
-        }
-        let lines = (0..rows)
-            .map(|_| Line {
-                cells: vec![Cell::default(); cols].into_boxed_slice(),
-                wrapped: false,
-            })
-            .collect();
         Ok(Self {
-            lines,
-            cols,
-            x: 0,
-            y: 0,
+            page: Page::new(size, Cell::default())?,
+            normal: None,
             style: Rendition::default(),
+            modes: Modes::default(),
         })
     }
     pub fn cols(&self) -> usize {
-        self.cols
+        self.page.cols
     }
     pub fn rows(&self) -> usize {
-        self.lines.len()
+        self.page.lines.len()
     }
     pub fn line(&self, row: usize) -> Option<&Line> {
-        self.lines.get(row)
+        self.page.lines.get(row)
     }
     /// Zero-based. A column of cols() means pending wrap, not an addressable cell.
     pub fn cursor(&self) -> (usize, usize) {
-        (self.x, self.y)
+        (self.page.x, self.page.y)
     }
 
     fn print(&mut self, ch: char) {
-        if self.x == self.cols {
-            self.x = 0;
-            self.down(true);
+        if self.page.x == self.page.cols {
+            if self.modes.wrap {
+                self.page.x = 0;
+                self.down(true);
+            } else {
+                self.page.x -= 1;
+            }
         }
-        self.lines[self.y].cells[self.x] = Cell {
+        if self.modes.insert {
+            self.shift_cells(1, true, false);
+        }
+        self.page.lines[self.page.y].cells[self.page.x] = Cell {
             character: Some(ch),
             style: self.style,
         };
-        self.x += 1;
+        self.page.x += 1;
     }
 
     fn down(&mut self, wrap: bool) {
-        self.x = self.x.min(self.cols - 1);
-        if self.y == self.rows() - 1 {
-            self.lines.rotate_left(1);
-            self.lines[self.y].clear(wrap, self.style.blank());
-        } else {
-            self.y += 1;
-            if wrap {
-                self.lines[self.y].wrapped = true;
-            }
+        self.page.x = self.page.x.min(self.page.cols - 1);
+        if self.page.y == self.page.bottom {
+            self.page.scroll(self.page.top, 1, true, self.style.blank());
+        } else if self.page.y + 1 < self.rows() {
+            self.page.y += 1;
+        }
+        if wrap {
+            self.page.lines[self.page.y].wrapped = true;
         }
     }
 
     fn control(&mut self, byte: u8) {
         match byte {
-            8 => self.x = self.x.min(self.cols - 1).saturating_sub(1),
-            9 if self.x < self.cols => self.x = ((self.x / 8 + 1) * 8).min(self.cols - 1),
+            8 if self.modes.reverse_wrap
+                && self.page.x == 0
+                && self.page.y > self.page.top
+                && self.page.y <= self.page.bottom
+                && self.page.lines[self.page.y].wrapped =>
+            {
+                self.page.lines[self.page.y].wrapped = false;
+                self.page.y -= 1;
+                self.page.x = self.page.cols - 1;
+            }
+            8 => self.page.x = self.page.x.min(self.page.cols - 1).saturating_sub(1),
+            9 if self.page.x < self.page.cols => {
+                self.page.x = ((self.page.x / 8 + 1) * 8).min(self.page.cols - 1)
+            }
             10..=12 => {
                 self.down(false);
-                self.lines[self.y].wrapped = false;
+                self.page.lines[self.page.y].wrapped = false;
             }
-            13 => self.x = 0,
+            13 => self.page.x = 0,
             _ => {}
         }
     }
 
     fn escape(&mut self, byte: u8) {
         match byte {
+            b'=' => self.modes.application_keypad = true,
+            b'>' => self.modes.application_keypad = false,
+            b'7' => self.save(),
+            b'8' => self.restore(),
             b'c' => {
-                self.style = Rendition::default();
-                self.x = 0;
-                self.y = 0;
-                for line in &mut self.lines {
+                self.session_ended();
+                self.page.x = 0;
+                self.page.y = 0;
+                for line in &mut self.page.lines {
                     line.clear(false, self.style.blank());
                 }
             }
             b'D' => self.down(false),
             b'E' => {
-                self.x = 0;
+                self.page.x = 0;
                 self.down(false);
             }
             b'M' => {
-                self.x = self.x.min(self.cols - 1);
-                if self.y == 0 {
-                    self.lines.rotate_right(1);
-                    self.lines[0].clear(false, self.style.blank());
+                self.page.x = self.page.x.min(self.page.cols - 1);
+                if self.page.y == self.page.top {
+                    self.page
+                        .scroll(self.page.top, 1, false, self.style.blank());
                 } else {
-                    self.y -= 1;
+                    self.page.y = self.page.y.saturating_sub(1);
                 }
             }
             _ => {}
@@ -198,6 +213,13 @@ impl Screen {
             self.style.apply(raw);
             return;
         }
+        let private = raw.first() == Some(&b'?');
+        let raw = raw.strip_prefix(b"?").unwrap_or(raw);
+        let column = raw.ends_with(b"'");
+        let raw = raw.strip_suffix(b"'").unwrap_or(raw);
+        if private && !matches!(command, b'h' | b'l') || column && !matches!(command, b'}' | b'~') {
+            return;
+        }
         if !raw.iter().all(|b| b.is_ascii_digit() || *b == b';') {
             return;
         }
@@ -206,33 +228,33 @@ impl Screen {
                 n.saturating_mul(10).saturating_add((b - b'0') as u16)
             }))
         });
+        if matches!(command, b'h' | b'l') {
+            for param in params {
+                self.mode(private, param, command == b'h');
+            }
+            return;
+        }
         let first = params.next().unwrap_or(0);
         let n = first.max(1);
-        let col = self.x.min(self.cols - 1);
-        let last = self.rows() - 1;
+        let col = self.page.x.min(self.page.cols - 1);
         match command {
-            b'A' | b'F' => {
-                self.y = self.y.saturating_sub(n);
-                self.x = if command == b'F' { 0 } else { col };
-            }
-            b'B' | b'E' | b'e' => {
-                self.y = (self.y + n).min(last);
-                self.x = if command == b'E' { 0 } else { col };
-            }
-            b'C' | b'a' => self.x = (col + n).min(self.cols - 1),
-            b'D' => self.x = col.saturating_sub(n),
-            b'G' | 0x60 => self.x = n.min(self.cols) - 1,
-            b'd' => {
-                self.x = col;
-                self.y = n.min(self.rows()) - 1;
-            }
-            b'H' | b'f' => {
-                self.y = n.min(self.rows()) - 1;
-                self.x = params.next().unwrap_or(1).clamp(1, self.cols) - 1;
-            }
+            b's' => self.save(),
+            b'u' => self.restore(),
+            b'r' => self.region(n, params.next().unwrap_or(0)),
+            b'L' | b'M' | b'S' | b'T' => self.shift_rows(n, command),
+            b'@' | b'P' => self.shift_cells(n, command == b'@', false),
+            b'}' | b'~' if column => self.shift_cells(n, command == b'}', true),
+            b'A' | b'F' => self.vertical(n, false, command == b'F'),
+            b'B' | b'E' | b'e' => self.vertical(n, true, command == b'E'),
+            b'C' | b'a' => self.position(col + n, self.page.y),
+            b'D' => self.position(col.saturating_sub(n), self.page.y),
+            b'G' | 0x60 => self.position(n - 1, self.page.y),
+            b'd' => self.position(col, n - 1),
+            b'H' | b'f' => self.position(params.next().unwrap_or(1).max(1) - 1, n - 1),
             b'X' => {
-                self.x = col;
-                self.lines[self.y].cells[col..(col + n).min(self.cols)].fill(self.style.blank());
+                self.page.x = col;
+                self.page.lines[self.page.y].cells[col..(col + n).min(self.page.cols)]
+                    .fill(self.style.blank());
             }
             b'K' | b'J' if first <= 2 => self.erase(command == b'J', first),
             _ => {}
@@ -240,15 +262,15 @@ impl Screen {
     }
 
     fn erase(&mut self, display: bool, mode: usize) {
-        let col = self.x;
-        let line = &mut self.lines[self.y];
+        let col = self.page.x;
+        let line = &mut self.page.lines[self.page.y];
         if mode == 0 {
             line.cells[col..].fill(self.style.blank());
             if col == 0 {
                 line.wrapped = false;
             }
         } else if mode == 1 {
-            line.cells[..(col + 1).min(self.cols)].fill(self.style.blank());
+            line.cells[..(col + 1).min(self.page.cols)].fill(self.style.blank());
             if display {
                 line.wrapped = false;
             }
@@ -257,16 +279,16 @@ impl Screen {
         }
         if display {
             if mode != 0 {
-                for row in 0..self.y {
-                    self.lines[row].clear(false, self.style.blank());
+                for row in 0..self.page.y {
+                    self.page.lines[row].clear(false, self.style.blank());
                 }
             }
             if mode != 1 {
-                for row in self.y + 1..self.rows() {
-                    self.lines[row].clear(false, self.style.blank());
+                for row in self.page.y + 1..self.rows() {
+                    self.page.lines[row].clear(false, self.style.blank());
                 }
-            } else if col >= self.cols - 1 && self.y + 1 < self.rows() {
-                self.lines[self.y + 1].wrapped = false;
+            } else if col >= self.page.cols - 1 && self.page.y + 1 < self.rows() {
+                self.page.lines[self.page.y + 1].wrapped = false;
             }
         }
     }
