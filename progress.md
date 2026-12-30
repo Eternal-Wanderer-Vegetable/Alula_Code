@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-30 更新）
 
+### main CI · TS2304 筛选回归
+
+#914 合入 6631f805 后，Windows LSP 回归和六项常规 CodeQL 分析通过。Swift 改在发布时扫描。Flutter 分片 8 在 TS2304 筛选后读到暂时清空的状态栏。用项目重载复现后，先等待匹配行再核对总数与隐藏行，保留原快捷键和导入验证。[复测记录](docs/diagnostics/2026-12-12-p08/parity-lng-18-problemnav.md)。
+
 ### main CI · Windows LSP 生命周期夹具
 
 [失败与复跑](docs/diagnostics/2026-12-12-p08/parity-lng-05-process.md)。脱离父控制台时在两个夹具 PID 之外观察到直属 conhost.exe。改用夹具记录的 PID 和父子关系校验，关停后仍检查完整工作区树。三种启动模式及 5 轮并发回归通过。另在全量重跑中发现旧子进程的父 PID 指向新启动的 LSP。Windows 快照和后代回收共用启动时间校验，拒绝不可能的父子关系。CI 工作流不变。
