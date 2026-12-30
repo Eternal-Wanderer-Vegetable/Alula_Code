@@ -531,3 +531,14 @@ jobs:
           fi
           gh release create "$TAG" "${packages[@]}" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" "${flags[@]}"
+
+  swift-codeql:
+    # Only an actual publication scans Swift. PR builds and manual archive
+    # rebuilds skip publish, so they also skip its dependent job.
+    needs: publish
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+      security-events: write
+    uses: ./.github/workflows/codeql-swift.yml

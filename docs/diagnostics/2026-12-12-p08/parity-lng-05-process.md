@@ -38,3 +38,32 @@ bash scripts/build_core.sh
 - 第 4 条。统一监管器管理子树，FFI 双侧更新到 ABI 70。工作台初始化与正常关闭使用后台 isolate，挂接现有资源时无握手等待。
 - 第 5–7 条。记录了进程树、有界退避、跨根隔离、输出压力和重启证据。复用现有可见资源监控，空窗没有常驻语言服务。
 - 第 8 条。技术设计、里程碑、对照矩阵、功能证据、进度与交接已回填。
+
+## 2026-12-30 · Windows 无父控制台回归
+
+[main 的 Windows Rust 作业](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52655514748/job/162950865158)在第 175 行看到 3 个进程，原断言期望 2 个。此处统计了整棵进程树，夹具只声明服务根与派生子进程。普通并发运行 20 轮均未复现。Windows 使用 DETACHED_PROCESS 单独启动同一个测试时连续 3 次复现，临时跟踪显示多出一个由服务根直接启动的 conhost.exe。例如夹具记录服务 52264 和子进程 26308，快照另含 26268，父 PID 为 52264。原作业没有打印进程名，无法反查当时的第三个 PID。
+
+[生命周期测试](../../../crates/editor-core/tests/p08_lsp_process_lifecycle.rs)读取[服务夹具](../../../crates/editor-core/src/bin/workspace_lifecycle_fake_lsp/process.rs)在 initialize 应答前写出的两个 PID。要求服务根和直属子进程都出现，树归属一致。仅在 Windows 接受额外一个直属 conhost.exe。其他多余进程仍失败。工作区未启动、失败与关停检查直接读取未过滤的工作区快照。CI 工作流和测试并发度不变。
+
+在 Windows 运行以下命令。第一条只运行新增的回归入口，子进程以脱离父控制台的方式运行原失败用例，第二条覆盖整个测试程序。
+
+```powershell
+cargo test -p editor-core --test p08_lsp_process_lifecycle lifecycle_with_a_detached_windows_parent -- --exact
+cargo test -p editor-core --test p08_lsp_process_lifecycle -- --test-threads=3
+```
+
+新增入口在修改断言前复现 3 对 2。修复后，普通、CREATE_NO_WINDOW、DETACHED_PROCESS 三种启动模式各通过一次。三个测试并发重复 5 轮共 15 项通过。
+
+[另一作业](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52675193774/attempts/1)在 Tests 步骤发生托管 runner 通信中断。单项日志返回 404，首轮日志归档未包含 Windows 作业。缺少断言或进程信息，不将这次失联归因于上述计数错误。
+
+### Windows 父 PID 复用
+
+本地完整门禁又测得另一种三进程快照。旧服务于 12 月 28 日启动，父 PID 为 24844。两天后新启动的 LSP 复用了 24844，被错误认作旧服务的父进程。这个额外进程触发了新增的严格检查。
+
+[进程监督器](../../../crates/editor-process/src/lib.rs)现在对快照、压力回收与普通子树清理使用同一份父子关系判定。Windows 上排除缺失、启动时间不可读或晚于子进程的父进程。sysinfo 时间精度为秒，同秒启动的父子仍有效，因此同秒 PID 复用仍无法仅凭此判断。Windows Job Object 与 Unix 进程组保持原有逻辑。
+
+- `cargo test -p editor-process` 通过 10 项。新增回归覆盖旧进程、缺失或未知启动时间、正常和同秒出生的子进程。旧逻辑在 100 秒出生的子进程与 200 秒才启动的父进程用例上失败。
+- 两处修复后重复 5 轮并发 LSP 生命周期验证，15 项均通过。用 mem-probe 每 0.5 秒采集该 Debug 测试进程树，Private Bytes 峰值 13.1 MiB、结束时 0 个存活进程。样本见[原始数据](windows-lsp-lifecycle-probe.json)。[空工作台基线](../../baselines/2026-10-26/alula-w2-empty.md)为 204.7 MiB 峰值，采样对象不同，不据此计算性能增益。
+- [失联作业在相同提交上的重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52675193774/job/163058881634)成功。无法确定原托管 runner 失联与 PID 复用是否相关。
+
+Windows 全量复跑通过 cargo fmt --check、核心构建、Flutter analyze（0 问题）、bash init.sh（Rust 443 通过、31 忽略，Clippy -D warnings 通过，Flutter 4135 通过、14 跳过）和 Harness 100/100。

@@ -199,22 +199,14 @@ impl ProcessSupervisor {
             ProcessRefreshKind::nothing().with_memory().without_tasks(),
         );
 
-        let mut parents = HashMap::new();
-        for (pid, process) in system.processes() {
-            if let (Some(pid), Some(parent)) =
-                (pid_as_u32(*pid), process.parent().and_then(pid_as_u32))
-            {
-                parents.insert(pid, parent);
-            }
-        }
-
+        let parents: HashMap<_, _> = parent_edges(&system).collect();
         let mut result = Vec::new();
         for (root_pid, metadata) in roots {
             for (pid, process) in system.processes() {
                 let Some(pid) = pid_as_u32(*pid) else {
                     continue;
                 };
-                let mut parent = process.parent().and_then(pid_as_u32);
+                let mut parent = parents.get(&pid).copied();
                 let mut cursor = pid;
                 let mut depth = 0;
                 while cursor != root_pid && depth < 128 {
@@ -263,14 +255,7 @@ impl ProcessSupervisor {
             true,
             ProcessRefreshKind::nothing().without_tasks(),
         );
-        let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
-        for (pid, process) in system.processes() {
-            if let Some(parent) = process.parent().and_then(pid_as_u32) {
-                if let Some(pid) = pid_as_u32(*pid) {
-                    children.entry(parent).or_default().push(pid);
-                }
-            }
-        }
+        let children = children_by_parent(&system);
 
         let mut stopped = 0;
         for root_pid in roots {
@@ -303,27 +288,46 @@ impl ProcessSupervisor {
             true,
             ProcessRefreshKind::nothing().without_tasks(),
         );
-        let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
-        let mut processes = HashMap::new();
-        for (pid, process) in system.processes() {
-            let Some(pid) = pid_as_u32(*pid) else {
-                continue;
-            };
-            processes.insert(pid, process);
-            if let Some(parent) = process.parent().and_then(pid_as_u32) {
-                children.entry(parent).or_default().push(pid);
-            }
-        }
-
+        let children = children_by_parent(&system);
         let mut descendants = Vec::new();
         collect_descendants(root_pid, &children, &mut descendants, 0);
         for pid in descendants {
-            if let Some(process) = processes.get(&pid) {
+            if let Some(process) = system.process(sysinfo::Pid::from_u32(pid)) {
                 let _ = process.kill();
             }
         }
         Ok(())
     }
+}
+
+fn parent_edges(system: &System) -> impl Iterator<Item = (u32, u32)> + '_ {
+    system.processes().iter().filter_map(|(pid, process)| {
+        let parent = process.parent()?;
+        #[cfg(windows)]
+        if !valid_windows_parent(
+            process.start_time(),
+            system.process(parent).map(|p| p.start_time()),
+        ) {
+            return None;
+        }
+        Some((pid_as_u32(*pid)?, pid_as_u32(parent)?))
+    })
+}
+
+#[cfg(any(windows, test))]
+fn valid_windows_parent(child_start: u64, parent_start: Option<u64>) -> bool {
+    // Windows can retain a creator PID long after it has been reused. Reject
+    // impossible or unreadable ancestry before both reporting and reaping.
+    // sysinfo timestamps are in seconds, so a genuine pair can be equal.
+    matches!(parent_start, Some(start) if start != 0 && start <= child_start)
+}
+
+fn children_by_parent(system: &System) -> HashMap<u32, Vec<u32>> {
+    let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
+    for (pid, parent) in parent_edges(system) {
+        children.entry(parent).or_default().push(pid);
+    }
+    children
 }
 
 fn pid_as_u32(pid: sysinfo::Pid) -> Option<u32> {
@@ -540,6 +544,18 @@ pub fn classify_memory_pressure(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_parent_pid_reuse_does_not_adopt_an_older_process() {
+        // The old child retains its creator's numeric PID even after a
+        // newly launched service has been assigned that PID.
+        assert!(!valid_windows_parent(100, Some(200)));
+        assert!(!valid_windows_parent(100, None));
+        assert!(!valid_windows_parent(0, Some(200)));
+        assert!(!valid_windows_parent(200, Some(0)));
+        assert!(valid_windows_parent(201, Some(200)));
+        assert!(valid_windows_parent(200, Some(200)));
+    }
 
     #[test]
     fn registry_failure_does_not_abort_a_started_write() {

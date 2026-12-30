@@ -1,0 +1,105 @@
+{
+  "label": "ci-lsp-lifecycle",
+  "exe": "E:\\alula-p10-tmp\\ci-lifecycle.exe",
+  "args": [
+    "--test-threads=3"
+  ],
+  "duration_s": 15.0,
+  "interval_s": 0.5,
+  "root_pid": 50780,
+  "platform": "windows",
+  "captured_at": "2026-12-30 05:45:25 UTC",
+  "samples": [
+    {
+      "t": 5.7e-6,
+      "total_private": 1912832,
+      "total_working_set": 11022336,
+      "n_processes": 1
+    },
+    {
+      "t": 0.5010512,
+      "total_private": 13729792,
+      "total_working_set": 86179840,
+      "n_processes": 11
+    },
+    {
+      "t": 1.0024538,
+      "total_private": 13729792,
+      "total_working_set": 86179840,
+      "n_processes": 11
+    },
+    {
+      "t": 1.5031973,
+      "total_private": 9502720,
+      "total_working_set": 53596160,
+      "n_processes": 6
+    },
+    {
+      "t": 2.0045613,
+      "total_private": 10784768,
+      "total_working_set": 62472192,
+      "n_processes": 7
+    },
+    {
+      "t": 2.5055177,
+      "total_private": 8921088,
+      "total_working_set": 50151424,
+      "n_processes": 5
+    },
+    {
+      "t": 3.0060603,
+      "total_private": 6537216,
+      "total_working_set": 38043648,
+      "n_processes": 4
+    },
+    {
+      "t": 3.507311,
+      "total_private": 10375168,
+      "total_working_set": 62038016,
+      "n_processes": 7
+    },
+    {
+      "t": 4.008169,
+      "total_private": 10366976,
+      "total_working_set": 62107648,
+      "n_processes": 7
+    },
+    {
+      "t": 4.5092438999999995,
+      "total_private": 9555968,
+      "total_working_set": 55963648,
+      "n_processes": 6
+    },
+    {
+      "t": 5.0104673,
+      "total_private": 10375168,
+      "total_working_set": 62115840,
+      "n_processes": 7
+    },
+    {
+      "t": 5.5114221,
+      "total_private": 10375168,
+      "total_working_set": 62115840,
+      "n_processes": 7
+    },
+    {
+      "t": 6.012567,
+      "total_private": 8228864,
+      "total_working_set": 49664000,
+      "n_processes": 5
+    },
+    {
+      "t": 6.5130533,
+      "total_private": 8228864,
+      "total_working_set": 49664000,
+      "n_processes": 5
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 13729792,
+    "stable_private": 10366976,
+    "final_private": 8228864,
+    "final_working_set": 49664000
+  }
+}
