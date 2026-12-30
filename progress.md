@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-09 独立终端视口（#839）
+
+[#839 独立终端视口](docs/diagnostics/2026-12-31-p10/parity-ter-09-viewport.md)。Windows ConPTY 与 Flutter 独立宿主已打通。验证增量帧、滚轮、选择、焦点和缩放，保留字体差异、完整工作台及 Unix 实测缺口。
+
 ### P10 / feat-032 · TER-08 可信工作区的启动目录与环境（#838）
 
 [#838 可信工作区的启动目录与环境](docs/diagnostics/2026-12-31-p10/parity-ter-08-env.md)。Rust 和 Dart 同步为 ABI 130，传递完整子进程环境。复用 P07 信任与文件夹作用域，按启动重新计算，严格环境只接受显式值。Windows PowerShell 回读目录和 Unicode 数据，cmd 空环境及迟到释放通过。76 项 Dart 定向检查通过。#837 由 #925 合入 5151548b。
