@@ -123,6 +123,7 @@ impl Console {
         cmd.push("\" ");
         cmd.push(launch.command_tail);
         let mut cmd = wide(&cmd)?;
+        let environment = launch.environment.map(environment_block).transpose()?;
         let mut bytes = 0;
         // Assign at creation so even an immediately forking shell cannot
         // escape supervision. The list borrows this storage until attrs drops.
@@ -181,8 +182,12 @@ impl Console {
                 null(),
                 null(),
                 0,
-                EXTENDED_STARTUPINFO_PRESENT,
-                null(),
+                EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT,
+                // Owned, double-NUL-terminated UTF-16 storage lives through
+                // CreateProcessW. A null pointer alone requests inheritance.
+                environment
+                    .as_ref()
+                    .map_or(null(), |block| block.as_ptr().cast()),
                 cwd.as_ptr(),
                 &info.StartupInfo,
                 &mut process,
@@ -197,6 +202,33 @@ impl Console {
             })
         }
     }
+}
+
+fn environment_block(entries: &std::collections::BTreeMap<String, String>) -> io::Result<Vec<u16>> {
+    let invalid = io::ErrorKind::InvalidInput;
+    let mut sorted = std::collections::BTreeMap::new();
+    let mut size = 1usize;
+    for (key, value) in entries {
+        if key.is_empty() || key.contains(['=', '\0']) || value.contains('\0') {
+            return Err(invalid.into());
+        }
+        size += key.encode_utf16().count() + value.encode_utf16().count() + 2;
+        if size > 96 * 1024 || sorted.insert(key.to_uppercase(), (key, value)).is_some() {
+            return Err(invalid.into());
+        }
+    }
+    let mut block = Vec::with_capacity(size.max(2));
+    for (key, value) in sorted.into_values() {
+        block.extend(key.encode_utf16());
+        block.push(b'=' as u16);
+        block.extend(value.encode_utf16());
+        block.push(0);
+    }
+    if block.is_empty() {
+        block.push(0);
+    }
+    block.push(0);
+    Ok(block)
 }
 
 fn wide(s: &OsStr) -> io::Result<Vec<u16>> {
@@ -272,5 +304,44 @@ mod tests {
             check(0x80070006u32 as i32).unwrap_err().raw_os_error(),
             Some(6)
         );
+    }
+}
+
+#[cfg(test)]
+mod environment_tests {
+    use super::environment_block;
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn parity_ter_08_env_block_preserves_utf16_and_explicit_empty() {
+        assert_eq!(environment_block(&BTreeMap::new()).unwrap(), [0, 0]);
+        let entries = BTreeMap::from([
+            ("Z".into(), "x=y".into()),
+            ("apple".into(), "\u{feff}👩🏾‍💻e\u{301}\r\n".into()),
+            ("EMPTY".into(), String::new()),
+        ]);
+        let block = environment_block(&entries).unwrap();
+        assert_eq!(
+            String::from_utf16(&block).unwrap(),
+            "apple=\u{feff}👩🏾‍💻e\u{301}\r\n\0EMPTY=\0Z=x=y\0\0"
+        );
+    }
+
+    #[test]
+    fn parity_ter_08_env_invalid_or_ambiguous_never_falls_back() {
+        for (key, value) in [
+            ("", "v"),
+            ("a=b", "v"),
+            ("p\0q", "v"),
+            ("k", "v\0x"),
+            ("PATH", "x"),
+        ] {
+            let input = BTreeMap::from([
+                ("Path".into(), "ok".into()),
+                (key.to_owned(), value.to_owned()),
+            ]);
+            assert!(environment_block(&input).is_err());
+        }
+        assert!(environment_block(&BTreeMap::from([("k".into(), "a".repeat(96 * 1024))])).is_err());
     }
 }

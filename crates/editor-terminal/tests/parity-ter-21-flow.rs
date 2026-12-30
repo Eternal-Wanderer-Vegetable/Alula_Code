@@ -31,6 +31,7 @@ fn launch(owner: &mut TerminalSupervisor, key: SessionKey, cwd: &Path, exe: &Pat
             session,
             &Launch {
                 executable: exe,
+                environment: None,
                 command_tail: OsStr::new(cmd),
                 cwd,
             },

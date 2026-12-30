@@ -40,6 +40,7 @@ enum Command {
         executable: PathBuf,
         arguments: String,
         cwd: PathBuf,
+        environment: Option<std::collections::BTreeMap<String, String>>,
         cols: u16,
         rows: u16,
         scrollback: usize,
@@ -224,6 +225,7 @@ pub(super) fn dispatch(req: Value) -> Result<Value, &'static str> {
         executable,
         arguments,
         cwd,
+        environment,
         cols,
         rows,
         scrollback,
@@ -249,6 +251,7 @@ pub(super) fn dispatch(req: Value) -> Result<Value, &'static str> {
         let launch = Launch {
             executable: &executable,
             command_tail: arguments.as_ref(),
+            environment: environment.as_ref(),
             cwd: &cwd,
         };
         let pid = match supervisor

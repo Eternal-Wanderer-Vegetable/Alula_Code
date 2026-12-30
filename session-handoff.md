@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#837 默认终端选择与启动描述](docs/diagnostics/2026-12-31-p10/parity-ter-07-profiles.md)。接入工作台默认配置选择器，提供新建菜单数据和临时启动描述。P07 JSONC 写回经 Windows 工作台验证，取消、重开、外部修改、风险路径和参数用例通过，相关回归共 67 项。#836 由 #924 合入 6cedf42f。面板尚未启动真实 shell。
+P10 / feat-032 按 #824 逐项交付。[#838 可信工作区的启动目录与环境](docs/diagnostics/2026-12-31-p10/parity-ter-08-env.md)。Rust 和 Dart 同步为 ABI 130，传递完整子进程环境。复用 P07 信任与文件夹作用域，按启动重新计算，严格环境只接受显式值。Windows PowerShell 回读目录和 Unicode 数据，cmd 空环境及迟到释放通过。76 项 Dart 定向检查通过。#837 由 #925 合入 5151548b。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #837 的关联 PR、CI、合并和关闭。下一项 #838 在 P07 信任过滤基础上处理启动目录与环境。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #838 的关联 PR、CI、合并和关闭。下一项 #839 处理独立宿主中的可见行绘制、输入、滚动和尺寸变化。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
