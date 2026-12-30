@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-30 更新）
 
+### P10 / feat-032 · TER-02 VT 字节回放与主屏（#830）
+
+[#830 VT 字节回放与主屏](docs/diagnostics/2026-12-30-p10/parity-ter-02-vt.md)。新增无 GUI 的 `editor_terminal::vt::Terminal`。Windows 实录和固定版 headless 共 150 组参考流，每组整块、逐字节、64 种随机分片对齐单元格、行列、光标和换行。16 MiB 超长 CSI 限制与复位测试通过。#829 已由 #917 合入 970099ed。
+
 ### P10 / feat-032 · TER-21 终端有界队列与背压（#829）
 
 [#829 终端有界队列与背压](docs/diagnostics/2026-12-30-p10/parity-ter-21-flow.md)。在 `crates/editor-terminal/src/flow.rs` 实现字节批次、累计确认和高低水位，ConPTY 独立读写。二进制对拍 700037 字节，Windows 连续 6 轮按序核对 12000 行，输入饱和时另一会话仍能应答。#828 经 #916 合入 6814d33e。
