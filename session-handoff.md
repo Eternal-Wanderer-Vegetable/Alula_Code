@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#840 工作台终端面板](docs/diagnostics/2026-12-31-p10/parity-ter-04-panel.md)。已把真实 ConPTY 接入标准面板，覆盖默认及指定配置、输入隔离、移动、隐藏、启动失败恢复和按 PID 观察释放。Unix 与完整视觉验收仍开放。
+P10 / feat-032 按 #824 逐项交付。[#841 终端退出与重启](docs/diagnostics/2026-12-31-p10/parity-ter-04-lifecycle.md)。Windows 作业查询接入终止与关窗确认，验证取消、等待按键、错误提示开关、失败重试、新进程尺寸与代次隔离。保留 Unix 及原生桌面验收缺口。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #840 的关联 PR、CI、合并和关闭。接续 #841 处理终止、退出确认和重新启动。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #841 的关联 PR、CI、合并和关闭。接续 #842 标题、重命名、图标和颜色。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

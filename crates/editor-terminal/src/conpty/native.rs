@@ -17,6 +17,86 @@ use windows_sys::Win32::System::{
     Threading::*,
 };
 
+pub(super) fn active_processes(job: &OwnedHandle) -> io::Result<u32> {
+    use windows_sys::Win32::System::JobObjects::{
+        JobObjectBasicAccountingInformation, QueryInformationJobObject,
+        JOBOBJECT_BASIC_ACCOUNTING_INFORMATION,
+    };
+    let mut info = JOBOBJECT_BASIC_ACCOUNTING_INFORMATION::default();
+    // SAFETY: the borrowed handle stays live and the output matches the
+    // requested class in both type and byte length. ReturnLength is optional.
+    if unsafe {
+        QueryInformationJobObject(
+            job.as_raw_handle(),
+            JobObjectBasicAccountingInformation,
+            (&raw mut info).cast(),
+            size_of::<JOBOBJECT_BASIC_ACCOUNTING_INFORMATION>() as u32,
+            null_mut(),
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(info.ActiveProcesses)
+}
+
+/// Resolve just the basename of a single companion for ignoreProcessNames.
+/// Any uncertainty (including a changing job) keeps confirmation enabled.
+pub(super) fn single_child_name(job: &OwnedHandle, shell: u32) -> Option<String> {
+    use windows_sys::Win32::System::JobObjects::{
+        IsProcessInJob, JobObjectBasicProcessIdList, QueryInformationJobObject,
+    };
+    // JOBOBJECT_BASIC_PROCESS_ID_LIST with two ULONG_PTR entries.
+    #[repr(C)]
+    #[derive(Default)]
+    struct Pair {
+        assigned: u32,
+        written: u32,
+        ids: [usize; 2],
+    }
+    let mut pair = Pair::default();
+    // SAFETY: Pair has the Win32 layout and is writable for the supplied length.
+    if unsafe {
+        QueryInformationJobObject(
+            job.as_raw_handle(),
+            JobObjectBasicProcessIdList,
+            (&raw mut pair).cast(),
+            size_of::<Pair>() as u32,
+            null_mut(),
+        )
+    } == 0
+        || pair.assigned != 2
+        || pair.written != 2
+        || !pair.ids.contains(&(shell as usize))
+    {
+        return None;
+    }
+    let id = pair.ids.into_iter().find(|id| *id != shell as usize)?;
+    // SAFETY: the returned non-null process handle is owned exactly once.
+    let raw = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, id.try_into().ok()?) };
+    if raw.is_null() {
+        return None;
+    }
+    let process = unsafe { OwnedHandle::from_raw_handle(raw) };
+    let mut member = 0;
+    let mut name = [0u16; 1024];
+    let mut size = name.len() as u32;
+    // SAFETY: handles remain live, both outputs have the requested capacities.
+    if unsafe { IsProcessInJob(process.as_raw_handle(), job.as_raw_handle(), &mut member) } == 0
+        || member == 0
+        || unsafe {
+            QueryFullProcessImageNameW(process.as_raw_handle(), 0, name.as_mut_ptr(), &mut size)
+        } == 0
+    {
+        return None;
+    }
+    let path = String::from_utf16(&name[..size as usize]).ok()?;
+    std::path::Path::new(&path)
+        .file_stem()?
+        .to_str()
+        .map(str::to_owned)
+}
+
 type Create = unsafe extern "system" fn(COORD, HANDLE, HANDLE, u32, *mut HPCON) -> i32;
 type Resize = unsafe extern "system" fn(HPCON, COORD) -> i32;
 type Close = unsafe extern "system" fn(HPCON);

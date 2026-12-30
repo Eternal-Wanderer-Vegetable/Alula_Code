@@ -29,7 +29,10 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
   }
 
   Future<void> _selectTerminalProfile(
-      {required bool save, bool useDefault = false, Object? arguments}) async {
+      {required bool save,
+      bool useDefault = false,
+      Object? arguments,
+      PanelTerminal? replace}) async {
     if (!mounted ||
         _disposing ||
         _closingWorkbenchWindow ||
@@ -53,6 +56,13 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
         trust == _workspaceTrustGeneration;
     final location = arguments is Map ? arguments['location'] : null;
     final requested = arguments is Map ? arguments['profileName'] : null;
+    final wait = arguments is Map ? arguments['waitOnExit'] : null;
+    if (wait != null &&
+        wait is! bool &&
+        (wait is! String || wait.length > 1024)) {
+      _profileWarning('终端退出提示无效');
+      return;
+    }
     if (arguments != null &&
         (requested is! String ||
             !const [null, 'view', 'editor'].contains(location))) {
@@ -155,7 +165,13 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       if (launch != null) {
         await launch(item);
       } else if (Platform.isWindows) {
-        await _launchTerminal(item, fresh.configuration);
+        await _launchTerminal(item, fresh.configuration,
+            replace: replace,
+            waitMessage: wait == true
+                ? '按任意键关闭终端'
+                : wait is String && wait.isNotEmpty
+                    ? wait
+                    : null);
       } else {
         _profileWarning('当前平台尚不支持集成终端');
       }

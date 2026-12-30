@@ -195,6 +195,14 @@ impl TerminalSupervisor {
     pub fn resize(&mut self, key: SessionKey, size: GridSize) -> io::Result<()> {
         self.running(key)?.resize(size)
     }
+    pub fn has_child_processes(&mut self, key: SessionKey) -> io::Result<bool> {
+        self.running(key)?.has_child_processes()
+    }
+
+    pub fn single_child_name(&mut self, key: SessionKey) -> Option<String> {
+        self.running(key).ok()?.single_child_name()
+    }
+
     pub fn flow_status(&mut self, key: SessionKey) -> io::Result<FlowStatus> {
         Ok(self.running(key)?.flow_status())
     }

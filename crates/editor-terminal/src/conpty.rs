@@ -64,6 +64,8 @@ impl Drop for Registration {
 pub struct ConPty {
     session: Session,
     child: Child,
+    // The waiter must still close the job as soon as the shell exits.
+    job: std::sync::Weak<std::os::windows::io::OwnedHandle>,
     console: Arc<Mutex<Option<Console>>>,
     input: Arc<ByteQueue>,
     output: Arc<ByteQueue>,
@@ -105,7 +107,7 @@ impl ConPty {
         }
         let (console, mut writer, mut pipe) = Console::open(api?, session.initial_size())?;
         checkpoint()?;
-        let job = windows_kill_on_close_job()?;
+        let job = Arc::new(windows_kill_on_close_job()?);
         let child = console.start(launch, &job)?;
         checkpoint()?;
         session.dispatch(key, Event::Ready(child.pid));
@@ -139,6 +141,7 @@ impl ConPty {
         let mut pty = Self {
             session,
             child,
+            job: Arc::downgrade(&job),
             console,
             input: input.clone(),
             writer: None,
@@ -181,6 +184,18 @@ impl ConPty {
         );
         checkpoint()?;
         Ok(pty)
+    }
+
+    /// Only queried at a lifecycle decision. The shell itself is one member.
+    pub fn has_child_processes(&self) -> io::Result<bool> {
+        match self.job.upgrade() {
+            Some(job) => Ok(native::active_processes(&job)? > 1),
+            None => Ok(false),
+        }
+    }
+
+    pub fn single_child_name(&self) -> Option<String> {
+        native::single_child_name(self.job.upgrade()?.as_ref(), self.pid())
     }
 
     pub fn pid(&self) -> u32 {
