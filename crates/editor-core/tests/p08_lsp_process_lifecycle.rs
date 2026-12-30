@@ -61,19 +61,46 @@ fn close(root: &Path) -> Value {
     take(unsafe { ffi::alula_lsp_shutdown_workspace(root.as_ptr()) })
 }
 
-fn pids(root: &Path) -> Vec<u32> {
-    let mut pids: Vec<_> = ProcessSupervisor::global()
+fn workspace_tree(root: &Path) -> Vec<editor_process::ProcessInfo> {
+    ProcessSupervisor::global()
         .snapshot()
         .unwrap()
-        .iter()
+        .into_iter()
         .filter(|process| {
             process.kind == ProcessKind::LanguageServer
                 && process.workspace.as_deref() == root.to_str()
         })
-        .map(|process| process.pid)
-        .collect();
-    pids.sort_unstable();
-    pids
+        .collect()
+}
+
+// The fixture writes both identities before acknowledging initialize. A
+// detached Windows host can also start conhost.exe directly under the server.
+// Do not count it as the fixture child, or skip any entries during teardown.
+fn pids(root: &Path) -> [u32; 2] {
+    let record = std::fs::read_to_string(root.join("pids")).unwrap();
+    let (server, child) = record.split_once(' ').unwrap();
+    let server = server.parse::<u32>().unwrap();
+    let child = child.parse::<u32>().unwrap();
+    assert_ne!(server, child);
+    let tree = workspace_tree(root);
+    assert!(tree.iter().all(|p| p.root_pid == server), "{tree:?}");
+    assert!(tree.iter().any(|p| p.pid == server), "{tree:?}");
+    assert!(
+        tree.iter()
+            .any(|p| p.pid == child && p.parent_pid == Some(server)),
+        "{tree:?}"
+    );
+    let mut extra = tree.iter().filter(|p| p.pid != server && p.pid != child);
+    if let Some(p) = extra.next() {
+        assert!(
+            cfg!(windows)
+                && p.parent_pid == Some(server)
+                && p.name.eq_ignore_ascii_case("conhost.exe")
+                && extra.next().is_none(),
+            "unexpected descendant: {tree:?}"
+        );
+    }
+    [server, child]
 }
 
 #[test]
@@ -93,7 +120,7 @@ fn isolates_workspace_processes_and_cancels_a_starting_root() {
         take(unsafe { ffi::alula_lsp_attach_running(document, root.as_ptr()) })["attached"],
         false
     );
-    assert!(pids(ready.path()).is_empty());
+    assert!(workspace_tree(ready.path()).is_empty());
 
     let held_root = held.path().to_path_buf();
     let launching = thread::spawn(move || {
@@ -103,9 +130,12 @@ fn isolates_workspace_processes_and_cancels_a_starting_root() {
             &command(&held_root, "hang-start"),
         )
     });
-    until(|| held.path().join("pids").exists());
+    until(|| {
+        std::fs::read_to_string(held.path().join("pids"))
+            .is_ok_and(|record| record.split_whitespace().count() == 2)
+    });
     assert_eq!(status(held.path())["state"], "starting");
-    until(|| pids(held.path()).len() == 2);
+    let held_pids = pids(held.path());
 
     let started = Instant::now();
     let ready_command = command(ready.path(), "normal");
@@ -115,9 +145,8 @@ fn isolates_workspace_processes_and_cancels_a_starting_root() {
     );
     assert!(started.elapsed() < Duration::from_secs(4));
     assert_eq!(status(ready.path())["state"], "ready");
-    until(|| pids(ready.path()).len() == 2);
     let ready_pids = pids(ready.path());
-    let held_pids = pids(held.path());
+    assert_eq!(pids(held.path()), held_pids);
     assert!(ready_pids.iter().all(|pid| !held_pids.contains(pid)));
     assert_eq!(
         take(unsafe { ffi::alula_lsp_attach_running(second_view, root.as_ptr()) })["attached"],
@@ -128,14 +157,14 @@ fn isolates_workspace_processes_and_cancels_a_starting_root() {
     assert_eq!(close(held.path())["stopped"], true);
     assert_eq!(launching.join().unwrap()["error"]["code"], "SpawnFailed");
     assert_eq!(status(held.path())["state"], "idle");
-    assert!(pids(held.path()).is_empty());
+    assert!(workspace_tree(held.path()).is_empty());
     assert_eq!(status(ready.path())["state"], "ready");
 
     for id in [document, second_view, held_document] {
         assert_eq!(take(ffi::alula_doc_close(id))["removed"], true);
     }
     assert_eq!(close(ready.path())["stopped"], true);
-    assert!(pids(ready.path()).is_empty());
+    assert!(workspace_tree(ready.path()).is_empty());
 }
 
 #[test]
@@ -157,7 +186,7 @@ fn reports_failures_drains_output_and_reaps_refusing_or_crashed_services() {
     assert_eq!(failed["error"]["code"], "SpawnFailed");
     assert!(failed["error"]["detail"]["retryAfterMs"].as_u64().unwrap() > 0);
     assert_eq!(status(failure_root.path())["state"], "backoff");
-    assert!(pids(failure_root.path()).is_empty());
+    assert!(workspace_tree(failure_root.path()).is_empty());
     assert_eq!(close(failure_root.path())["stopped"], true);
 
     let oversized = start(
@@ -166,13 +195,12 @@ fn reports_failures_drains_output_and_reaps_refusing_or_crashed_services() {
         &command(oversized_root.path(), "oversized"),
     );
     assert_eq!(oversized["error"]["code"], "SpawnFailed");
-    assert!(pids(oversized_root.path()).is_empty());
+    assert!(workspace_tree(oversized_root.path()).is_empty());
     assert_eq!(close(oversized_root.path())["stopped"], true);
 
     let regular = command(root, "normal");
     assert_eq!(start(document, root, &regular)["attached"], true);
     let first_pids = pids(root);
-    assert_eq!(first_pids.len(), 2);
     let server = lsp_start_for_workspace(&root.to_string_lossy(), &regular).unwrap();
     let burst = server.request("test/flood", Value::Null, 4000).unwrap();
     assert_eq!(burst, 768);
@@ -212,7 +240,33 @@ fn reports_failures_drains_output_and_reaps_refusing_or_crashed_services() {
     );
     assert!(started.elapsed() < Duration::from_secs(4));
     assert_eq!(status(refused_root.path())["state"], "idle");
-    assert!(pids(refused_root.path()).is_empty());
+    assert!(workspace_tree(refused_root.path()).is_empty());
     assert_eq!(take(ffi::alula_doc_close(document))["removed"], true);
     println!("768 stdout frames drained; crash backoff and forced refusal cleanup verified");
+}
+
+// Reproduce the Windows runner topology without relying on its console setup.
+// Only the existing lifecycle case is selected in the child, so this cannot recurse.
+#[cfg(windows)]
+#[test]
+fn lifecycle_with_a_detached_windows_parent() {
+    use std::os::windows::process::CommandExt;
+    use std::process::Command;
+
+    const DETACHED_PROCESS: u32 = 0x0000_0008;
+    let result = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "reports_failures_drains_output_and_reaps_refusing_or_crashed_services",
+            "--format=terse",
+        ])
+        .creation_flags(DETACHED_PROCESS)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&result.stdout);
+    assert!(
+        result.status.success() && stdout.contains("1 passed"),
+        "detached lifecycle failed: {stdout} {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
 }
