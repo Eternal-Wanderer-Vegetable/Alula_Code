@@ -1,6 +1,6 @@
 //! Owned by the terminal worker, not a UI thread. Starts run independently.
 //! Only a matching launch key can claim output, cancel or release a session.
-use super::{ConPty, Launch, Output};
+use super::{BatchOutput, ConPty, FlowStatus, Launch, Output};
 use crate::{GridSize, Session, SessionKey};
 use std::collections::HashMap;
 use std::io::{self, ErrorKind};
@@ -193,10 +193,30 @@ impl TerminalSupervisor {
     pub fn resize(&mut self, key: SessionKey, size: GridSize) -> io::Result<()> {
         self.running(key)?.resize(size)
     }
+    pub fn flow_status(&mut self, key: SessionKey) -> io::Result<FlowStatus> {
+        Ok(self.running(key)?.flow_status())
+    }
+    pub fn acknowledge(&mut self, key: SessionKey, end: u64) -> io::Result<()> {
+        self.running(key)?.acknowledge(end)
+    }
+    pub fn recv_batch(
+        &mut self,
+        key: SessionKey,
+        timeout: Duration,
+    ) -> io::Result<Option<BatchOutput>> {
+        let event = self.running(key)?.recv_batch(timeout);
+        if matches!(event, Ok(Some(BatchOutput::Exited(..))) | Err(_)) {
+            self.slots.remove(&key);
+        }
+        event
+    }
+
     /// Drain on exit before returning the budget, including abnormal exits.
     pub fn recv(&mut self, key: SessionKey, timeout: Duration) -> io::Result<Option<Output>> {
         let output = self.running(key)?.recv(timeout);
-        if matches!(output, Ok(Some(Output::Exited(_))) | Err(_)) {
+        if matches!(output, Ok(Some(Output::Exited(_))))
+            || matches!(&output,Err(e) if e.kind()!=ErrorKind::InvalidInput)
+        {
             self.slots.remove(&key);
         }
         output
@@ -237,7 +257,7 @@ impl TerminalSupervisor {
             match &mut slot.state {
                 State::Starting(start) => start.cancel.store(true, Ordering::Release),
                 State::Running(pty) => {
-                    pty.writer.take();
+                    pty.input.finish(None);
                     running.push(*key);
                 }
                 State::Cancelling(_) => {}

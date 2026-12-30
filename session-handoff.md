@@ -4,7 +4,7 @@ Last Updated: 2026-12-30
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#828 Windows 终端进程树监督](docs/diagnostics/2026-12-30-p10/parity-ter-21-supervise.md)。`crates/editor-terminal/src/conpty/supervisor.rs` 分配窗口、工作区和宿主额度。复用 editor-process 的进程快照与 Windows Job Object。两个窗口同时运行三代交互夹具，单侧关闭后另一侧仍能应答，原额度可复用。父进程异常退出、拒退、启动中取消和超时均已核对，关闭后 30 秒复查无遗留。此前 #914 与 #915 合入后 main 的 CI 和常规 CodeQL 首轮通过。
+P10 / feat-032 按 #824 逐项交付。[#829 终端有界队列与背压](docs/diagnostics/2026-12-30-p10/parity-ter-21-flow.md)。在 `crates/editor-terminal/src/flow.rs` 实现字节批次、累计确认和高低水位，ConPTY 独立读写。二进制对拍 700037 字节，Windows 连续 6 轮按序核对 12000 行，输入饱和时另一会话仍能应答。#828 经 #916 合入 6814d33e。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #828 的关联 PR、CI、合并和关闭。从最新 main 按 #829 处理有界 I/O、背压、确认和暂停恢复。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #829 的关联 PR、CI、合并和关闭。从最新 main 开始 #830 的录制字节流、VT 解析和屏幕模型。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

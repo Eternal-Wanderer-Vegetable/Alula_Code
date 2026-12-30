@@ -1,0 +1,101 @@
+{
+  "label": "parity-ter-21-flow",
+  "exe": "E:\\alula-p10\\target\\debug\\deps\\parity_ter_21_flow-1b1bebd1076b52a4.exe",
+  "args": [
+    "--nocapture"
+  ],
+  "duration_s": 25.0,
+  "interval_s": 0.1,
+  "root_pid": 47704,
+  "platform": "windows",
+  "captured_at": "2026-12-30 11:44:43 UTC",
+  "samples": [
+    {
+      "t": 5.3e-06,
+      "total_private": 1437696,
+      "total_working_set": 10698752,
+      "n_processes": 2
+    },
+    {
+      "t": 0.1013702,
+      "total_private": 12849152,
+      "total_working_set": 42209280,
+      "n_processes": 5
+    },
+    {
+      "t": 0.202457,
+      "total_private": 12992512,
+      "total_working_set": 42393600,
+      "n_processes": 5
+    },
+    {
+      "t": 0.3032652,
+      "total_private": 13393920,
+      "total_working_set": 42704896,
+      "n_processes": 5
+    },
+    {
+      "t": 0.4044764,
+      "total_private": 13393920,
+      "total_working_set": 42770432,
+      "n_processes": 5
+    },
+    {
+      "t": 0.5053813,
+      "total_private": 13926400,
+      "total_working_set": 43122688,
+      "n_processes": 5
+    },
+    {
+      "t": 0.6067499,
+      "total_private": 13926400,
+      "total_working_set": 43253760,
+      "n_processes": 5
+    },
+    {
+      "t": 0.7071059,
+      "total_private": 13918208,
+      "total_working_set": 42635264,
+      "n_processes": 5
+    },
+    {
+      "t": 0.8084983,
+      "total_private": 13918208,
+      "total_working_set": 42721280,
+      "n_processes": 5
+    },
+    {
+      "t": 0.9093009,
+      "total_private": 13922304,
+      "total_working_set": 42651648,
+      "n_processes": 5
+    },
+    {
+      "t": 1.0100687,
+      "total_private": 13922304,
+      "total_working_set": 42729472,
+      "n_processes": 5
+    },
+    {
+      "t": 1.1114657000000001,
+      "total_private": 22896640,
+      "total_working_set": 51380224,
+      "n_processes": 5
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 22896640,
+    "stable_private": 13922304,
+    "final_private": 22896640,
+    "final_working_set": 51380224
+  },
+  "fixture_observations": [
+    "output=Stats { accepted: 444980, delivered: 444980, acknowledged: 444980, peak: 100000, paused: false, pauses: 1, resumes: 1, closed: true, error: None }",
+    "saturated input=Stats { accepted: 106496, delivered: 16384, acknowledged: 8192, peak: 98304, paused: false, pauses: 0, resumes: 0, closed: false, error: None }",
+    "control 2 elapsed 31.1855ms",
+    "saturated input=Stats { accepted: 106496, delivered: 16384, acknowledged: 8192, peak: 98304, paused: false, pauses: 0, resumes: 0, closed: false, error: None }",
+    "control 3 elapsed 129.8954ms",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s"
+  ]
+}

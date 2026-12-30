@@ -5,13 +5,13 @@ pub mod supervisor;
 
 use editor_process::{windows_kill_on_close_job, ProcessSupervisor};
 
+use crate::flow::{Batch, ByteQueue, Stats, BATCH_BYTES};
 use crate::{Effect, Event, Exit, GridSize, Session};
 use native::{Api, Child, Console};
 use std::ffi::OsStr;
-use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::Path;
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -29,6 +29,26 @@ pub enum Output {
     Exited(Exit),
 }
 
+#[derive(Debug)]
+pub enum BatchOutput {
+    Bytes(Batch),
+    Exited(Exit, FlowStatus),
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct FlowStatus {
+    pub input: Stats,
+    pub output: Stats,
+}
+
+// Publish EOF only after the reader and the process waiter have both exited.
+struct Completion(Arc<ByteQueue>);
+impl Drop for Completion {
+    fn drop(&mut self) {
+        self.0.finish(None);
+    }
+}
+
 // Also unregister if creating the waiting thread fails.
 struct Registration(u32);
 
@@ -42,14 +62,12 @@ pub struct ConPty {
     session: Session,
     child: Child,
     console: Arc<Mutex<Option<Console>>>,
-    writer: Option<File>,
-    output: Option<mpsc::Receiver<io::Result<Vec<u8>>>>,
+    input: Arc<ByteQueue>,
+    output: Arc<ByteQueue>,
+    writer: Option<JoinHandle<()>>,
     reader: Option<JoinHandle<()>>,
     waiter: Option<JoinHandle<io::Result<u32>>>,
 }
-
-const CHUNK: usize = 8192;
-const SLOTS: usize = 16;
 
 impl ConPty {
     pub fn supported() -> bool {
@@ -82,32 +100,33 @@ impl ConPty {
         if !matches!(session.state, crate::State::Starting) {
             return Err(io::ErrorKind::InvalidInput.into());
         }
-        let (console, writer, mut pipe) = Console::open(api?, session.initial_size())?;
+        let (console, mut writer, mut pipe) = Console::open(api?, session.initial_size())?;
         checkpoint()?;
         let job = windows_kill_on_close_job()?;
         let child = console.start(launch, &job)?;
         checkpoint()?;
         session.dispatch(key, Event::Ready(child.pid));
         let console = Arc::new(Mutex::new(Some(console)));
-        let (send, output) = mpsc::sync_channel(SLOTS);
-        // Hold the channel open until both the reader and the waiter finish.
-        let completion = send.clone();
+        let input = Arc::new(ByteQueue::default());
+        let output = Arc::new(ByteQueue::default());
+        let completion = Arc::new(Completion(output.clone()));
+        let reading = completion.clone();
         let reader = thread::Builder::new()
             .name(format!("pty-read-{}", child.pid))
             .spawn(move || {
-                let mut buf = [0; CHUNK];
+                let mut buf = [0; BATCH_BYTES];
                 loop {
                     match pipe.read(&mut buf) {
                         Ok(0) => break,
                         Ok(n) => {
-                            if send.send(Ok(buf[..n].to_vec())).is_err() {
+                            if reading.0.push(&buf[..n]).is_err() {
                                 break;
                             }
                         }
                         Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                         Err(e) => {
                             if e.kind() != io::ErrorKind::BrokenPipe {
-                                let _ = send.send(Err(e));
+                                reading.0.finish(Some(e.kind()));
                             }
                             break;
                         }
@@ -118,11 +137,27 @@ impl ConPty {
             session,
             child,
             console,
-            writer: Some(writer),
-            output: Some(output),
+            input: input.clone(),
+            writer: None,
+            output,
             reader: Some(reader),
             waiter: None,
         };
+        pty.writer = Some(
+            thread::Builder::new()
+                .name(format!("pty-write-{}", pty.pid()))
+                .spawn(move || {
+                    while let Ok(crate::flow::Read::Batch(batch)) = input.read(None) {
+                        if let Err(error) = writer.write_all(&batch.bytes) {
+                            input.finish(Some(error.kind()));
+                            break;
+                        }
+                        input
+                            .acknowledge(batch.end)
+                            .expect("single PTY input writer");
+                    }
+                })?,
+        );
         ProcessSupervisor::global().register_external(pty.pid(), pty.session.metadata().clone())?;
         let registration = Registration(pty.pid());
         let process = Arc::clone(&pty.child.handle);
@@ -152,6 +187,8 @@ impl ConPty {
         &self.session
     }
 
+    /// Nonblocking input admission. WouldBlock consumes no bytes. Observe
+    /// written bytes, asynchronous errors and remaining input via flow_status.
     pub fn write(&mut self, bytes: &[u8]) -> io::Result<()> {
         if bytes.is_empty() {
             return Ok(());
@@ -162,10 +199,7 @@ impl ConPty {
         else {
             return Err(io::ErrorKind::BrokenPipe.into());
         };
-        self.writer
-            .as_mut()
-            .ok_or(io::ErrorKind::BrokenPipe)?
-            .write_all(data)
+        self.input.try_write(data)
     }
 
     pub fn resize(&mut self, size: GridSize) -> io::Result<()> {
@@ -184,30 +218,60 @@ impl ConPty {
             .resize(size)
     }
 
-    /// Return None on timeout. Exit is delivered exactly once after all bytes.
+    pub fn flow_status(&self) -> FlowStatus {
+        FlowStatus {
+            input: self.input.stats(),
+            output: self.output.stats(),
+        }
+    }
+
+    pub fn acknowledge(&self, end: u64) -> io::Result<()> {
+        self.output.acknowledge(end)
+    }
+
+    /// Convenience for synchronous consumers. Do not mix with outstanding
+    /// unacknowledged batches from recv_batch.
     pub fn recv(&mut self, timeout: Duration) -> io::Result<Option<Output>> {
-        let key = self.session.key();
-        match self
-            .output
-            .as_ref()
-            .ok_or(io::ErrorKind::BrokenPipe)?
-            .recv_timeout(timeout)
-        {
-            Ok(chunk) => {
-                let bytes = chunk?;
-                self.session.dispatch(key, Event::Output(&bytes));
-                Ok(Some(Output::Bytes(bytes)))
+        let stats = self.output.stats();
+        if stats.delivered != stats.acknowledged {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        Ok(match self.recv_batch(timeout)? {
+            Some(BatchOutput::Bytes(batch)) => {
+                self.acknowledge(batch.end)?;
+                Some(Output::Bytes(batch.bytes))
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => Ok(None),
-            Err(mpsc::RecvTimeoutError::Disconnected) => {
-                self.output.take();
-                self.writer.take();
+            Some(BatchOutput::Exited(exit, _)) => Some(Output::Exited(exit)),
+            None => None,
+        })
+    }
+
+    /// Exit follows the acknowledgement of the last byte, including the tail
+    /// buffered while the process was exiting. None denotes a timeout.
+    pub fn recv_batch(&mut self, timeout: Duration) -> io::Result<Option<BatchOutput>> {
+        let key = self.session.key();
+        if self.session.is_closed() {
+            return Err(io::ErrorKind::BrokenPipe.into());
+        }
+        match self.output.read(Some(timeout))? {
+            crate::flow::Read::Batch(batch) => {
+                self.session.dispatch(key, Event::Output(&batch.bytes));
+                Ok(Some(BatchOutput::Bytes(batch)))
+            }
+            crate::flow::Read::Timeout => Ok(None),
+            crate::flow::Read::End => {
+                self.input.finish(None);
                 self.session.dispatch(key, Event::OutputClosed);
                 self.reader
                     .take()
                     .unwrap()
                     .join()
                     .map_err(|_| io::Error::other("PTY reader panicked"))?;
+                self.writer
+                    .take()
+                    .unwrap()
+                    .join()
+                    .map_err(|_| io::Error::other("PTY writer panicked"))?;
                 let code = self
                     .waiter
                     .take()
@@ -216,7 +280,7 @@ impl ConPty {
                     .map_err(|_| io::Error::other("PTY waiter panicked"))??;
                 let exit = Exit::Code(code);
                 self.session.dispatch(key, Event::Exited(exit));
-                Ok(Some(Output::Exited(exit)))
+                Ok(Some(BatchOutput::Exited(exit, self.flow_status())))
             }
         }
     }
@@ -225,15 +289,16 @@ impl ConPty {
     pub fn shutdown(&mut self) -> io::Result<()> {
         self.session.dispatch(self.session.key(), Event::Close);
         self.child.terminate()?;
-        self.writer.take();
+        self.input.finish(None);
         Ok(())
     }
 }
 
 impl Drop for ConPty {
     fn drop(&mut self) {
-        // Disconnect a full channel before waiting for the reader to finish.
-        self.output.take();
+        // Wake both queue workers even when the consumer withheld credit.
+        self.output.finish(None);
+        self.input.finish(None);
         let _ = self.shutdown();
         if let Some(waiter) = self.waiter.take() {
             let _ = waiter.join();
@@ -242,6 +307,9 @@ impl Drop for ConPty {
                 .lock()
                 .unwrap_or_else(|p| p.into_inner())
                 .take();
+        }
+        if let Some(writer) = self.writer.take() {
+            let _ = writer.join();
         }
         if let Some(reader) = self.reader.take() {
             let _ = reader.join();
