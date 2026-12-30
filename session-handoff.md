@@ -1,8 +1,20 @@
 # Session Handoff
 
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 
 ## Current Objective
+
+P10 / feat-032 按 #824 逐项交付。[#825 会话契约与夹具](docs/diagnostics/2026-12-30-p10/parity-ter-01-contract.md)位于 `crates/editor-terminal/`，测试命令为 `cargo test -p editor-terminal`。工作台尚未接入。
+
+## Blockers
+
+P05、P07 与 N.2 尚未验收。需要 Linux 或 macOS 才能交付的票保持开放，混合依赖继续 Windows 和平台无关部分，单列 Unix 未验项。阶段复核留给 #911。
+
+## Files and Next Session
+
+核对 #825 的关联 PR、CI、合并和关闭。跳过 Unix PTY #826，从最新 main 开始 #827。测试夹具退出后再执行 Cargo 构建，避免 Windows 占用同名可执行文件。
+
+### 上一轮 0.5.0 Preview
 
 0.5.0 Preview 发布准备基于 #820 的 00647ae2。版本见 app/pubspec.yaml，发布说明见 [v0.5.0-preview](docs/releases/v0.5.0-preview.md)。文档与两份工作守则已同步。#819 已合入 8fb5a72a，#610、#710 已关闭。P09 / feat-031 已完成 [#610 与 #710 阶段复核](docs/diagnostics/2026-12-29-p09/p09-stage-exit.md)。交付记录齐全，阶段仍为 in-progress。
 

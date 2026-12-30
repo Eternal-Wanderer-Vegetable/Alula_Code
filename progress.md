@@ -3,7 +3,11 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-29 更新）
+## Current State（当前状态，2026-12-30 更新）
+
+### P10 / feat-032 · TER-01 会话契约（#825）
+
+[#825 会话契约与夹具](docs/diagnostics/2026-12-30-p10/parity-ter-01-contract.md)。Rust 会话核对窗口、终端、代次和启动请求，复用进程归属，分别处理读端结束与进程退出。7 项专项通过，Windows 真实终端读取到 80×24、Unicode 路径和回显、退出码 37。Unix PTY #826 留待实机。下一步核实 #825 合并和关闭，再做 #827 Windows ConPTY。P05、P07 和 N.2 的未验项保留。
 
 ### 0.5.0 Preview 发布准备
 
