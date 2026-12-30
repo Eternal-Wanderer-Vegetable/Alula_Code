@@ -148,6 +148,9 @@ import '../git/github_picker.dart';
 import '../git/github_publish.dart';
 import '../git/github_publish_dialog.dart';
 import '../git/git_terminal.dart';
+import '../terminal/terminal_profile_detector.dart';
+import '../terminal/terminal_profile_menu.dart';
+import '../terminal/terminal_profile_probe.dart';
 import '../git/git_actions.dart';
 import '../git/git_post_commit.dart';
 import '../git/git_commit_editor.dart';
@@ -322,7 +325,7 @@ import 'workbench_colors.dart';
 import 'workbench_color_customizations.dart'
     show ModernFrameColors, resolveConnectedTabForeground,
         resolveConnectedTabsBackground, resolveCurrentLineColors,
-        resolveModernFrameColors, resolveWordHighlightColors;
+        resolveModernFrameColors, resolveWordHighlightColors, resolveTerminalProfileColors;
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
@@ -343,6 +346,7 @@ part 'workbench_smart_select.dart';
 part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
 part 'workbench_npm.dart';
+part 'workbench_terminal_profiles.dart';
 part 'workbench_configuration_editing.dart';
 part 'workbench_inline_suggestions.dart';
 part 'workbench_reference_actions.dart';
@@ -668,6 +672,8 @@ class WorkbenchPage extends StatefulWidget {
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
     this.openIntegratedTerminal,
+    this.terminalProfileProbe = const DesktopProfileProbe(),
+    this.onTerminalProfileLaunch,
     this.readConfigurationPolicy = readDesktopConfigurationPolicy,
     this.workspaceTrustStore,
   })  : layoutStore = layoutStore ?? _defaultStore,
@@ -793,6 +799,9 @@ class WorkbenchPage extends StatefulWidget {
     required String cwd,
     required Future<GitTerminalSession?> Function({bool strictEnv}) openGitSession,
   })? openIntegratedTerminal;
+
+  final TerminalProfileProbe terminalProfileProbe;
+  final Future<void> Function(TerminalProfileLaunch launch)? onTerminalProfileLaunch;
 
   final ValueChanged<WorkbenchColors>? onWorkbenchColorsChanged;
 
@@ -1449,6 +1458,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   int _auxiliaryWindowCreationsInProgress = 0;
   Completer<void>? _auxiliaryWindowCreationDrain;
   bool _closingWorkbenchWindow = false;
+  TerminalProfileDetector? _terminalProfileDetector;
   bool? _mainWindowFocused;
   bool _auxiliaryFocusHandlerReady = false;
   // LAY-15：会话只保存常驻开关，Hold 临时反转其有效状态。
@@ -2228,6 +2238,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _registerReferenceCommands();
     _registerHierarchyViewCommands();
     _registerNpmCommands();
+    _registerTerminalProfileCommands();
     reg('workbench.action.undoWorkspaceResourceEdit', '文件', '撤销工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: false));
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
@@ -51933,6 +51944,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void dispose() {
     _disposing = true;
+    _terminalProfileDetector?.cancel();
     _gitOutput.dispose();
     _markerDiffFocus.dispose();
     _markerDiff = null;

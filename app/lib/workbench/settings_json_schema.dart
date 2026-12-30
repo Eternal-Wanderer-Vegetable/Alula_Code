@@ -185,8 +185,16 @@ class SettingsJsonSchema {
     };
   }
 
-  _Schema _nativeSetting(String key) {
+  // The capture-time list is useful for completions. Profile names can be
+  // defined in another layer or discovered on this machine after capture.
+  _Schema _validationSchema(String key) {
     final metadata = _schemaFor(key);
+    if (key != 'terminal.integrated.defaultProfile.windows') return metadata;
+    return {...metadata}..remove('enum');
+  }
+
+  _Schema _nativeSetting(String key) {
+    final metadata = _validationSchema(key);
     final entry = _lookup(key)!;
     return {
       ...metadata,
@@ -272,7 +280,7 @@ class SettingsJsonSchema {
           report('scope', scopeError, 4, property.key.start, value.end);
           continue;
         }
-        final schema = _schemaFor(key);
+        final schema = _validationSchema(key);
         if (schema['deprecationMessage'] case final String message) {
           report('deprecated', message, 2, property.key.start, value.end);
         }
