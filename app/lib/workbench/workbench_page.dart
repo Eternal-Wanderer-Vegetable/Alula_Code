@@ -148,6 +148,8 @@ import '../git/github_picker.dart';
 import '../git/github_publish.dart';
 import '../git/github_publish_dialog.dart';
 import '../git/git_terminal.dart';
+import '../terminal/terminal_environment.dart';
+import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_profile_detector.dart';
 import '../terminal/terminal_profile_menu.dart';
 import '../terminal/terminal_profile_probe.dart';
@@ -347,6 +349,7 @@ part 'workbench_stylesheet.dart';
 part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
+part 'workbench_terminal_panel.dart';
 part 'workbench_configuration_editing.dart';
 part 'workbench_inline_suggestions.dart';
 part 'workbench_reference_actions.dart';
@@ -1459,6 +1462,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Completer<void>? _auxiliaryWindowCreationDrain;
   bool _closingWorkbenchWindow = false;
   TerminalProfileDetector? _terminalProfileDetector;
+  late final _terminalPanel = TerminalPanelModel()..addListener(_syncTerminalContext);
   bool? _mainWindowFocused;
   bool _auxiliaryFocusHandlerReady = false;
   // LAY-15：会话只保存常驻开关，Hold 临时反转其有效状态。
@@ -1980,6 +1984,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _onPanelTabChanged() {
+    _syncTerminalContext();
     if (_activePanelHostedView != _pendingPanelSearchFocus) {
       _pendingPanelSearchFocus = null;
     }
@@ -2239,6 +2244,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _registerHierarchyViewCommands();
     _registerNpmCommands();
     _registerTerminalProfileCommands();
+    _registerTerminalPanelCommands();
     reg('workbench.action.undoWorkspaceResourceEdit', '文件', '撤销工作区文件编辑',
         () async => _replayWorkspaceResourceEdit(redo: false));
     reg('workbench.action.redoWorkspaceResourceEdit', '文件', '重做工作区文件编辑',
@@ -7616,6 +7622,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncPanelMaximizationCommandContext() {
+    _syncTerminalContext();
     _commands.context.setValues({
       'panelMaximizationSupported': _layout.canMaximizePanel,
       'editorAreaVisibilitySupported':
@@ -8318,6 +8325,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             'workbench.actions.view.problems',
             restoreFocus: false,
           ),
+          action('终端(&&T)', toggleTerminalCommand, restoreFocus: false),
         ],
       ),
       (
@@ -21602,6 +21610,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pollTimer?.cancel();
     _pollTimer = null;
     _quickOpenWorkspaceGeneration++;
+    _terminalProfileDetector?.cancel();
+    unawaited(_terminalPanel.shutdown());
     _gitStashDraft = null;
     _references.reset();
     _discardCallHierarchy();
@@ -51945,6 +51955,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void dispose() {
     _disposing = true;
     _terminalProfileDetector?.cancel();
+    _terminalPanel.dispose();
     _gitOutput.dispose();
     _markerDiffFocus.dispose();
     _markerDiff = null;
@@ -52186,6 +52197,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         _retireGitCommands();
         _gitDiscovery?.invalidate();
         gitRetired = true;
+        _terminalProfileDetector?.cancel();
+        await _terminalPanel.shutdown();
         await nativeClose();
         nativeCloseRequested = true;
       }
@@ -65655,6 +65668,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         PanelViewTab.syntax => '语法 (Tree-sitter)',
         PanelViewTab.gitDiff => 'Git Diff',
         PanelViewTab.output => '输出',
+        PanelViewTab.terminal => '终端',
       };
 
   Widget _buildStandardPanelBody(PanelViewTab tab) {
@@ -65674,6 +65688,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       PanelViewTab.completions => _buildCompletionPanel(),
       PanelViewTab.syntax => _buildSyntaxPanel(),
       PanelViewTab.gitDiff => _buildGitDiffPanel(),
+      PanelViewTab.terminal => _terminalVisible ? _buildTerminalPanel() : const SizedBox.shrink(),
       PanelViewTab.output => GitOutputPanel(
           output: _gitOutput,
           focus: _gitOutputFocus,
@@ -65702,6 +65717,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               PanelViewTab.syntax => Icons.data_object,
               PanelViewTab.gitDiff => Icons.compare_arrows,
               PanelViewTab.output => Icons.subject,
+              PanelViewTab.terminal => Icons.terminal,
             }
           : switch (view) {
               'search' => Icons.search,
@@ -66070,6 +66086,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       : Colors.transparent,
             ),
             controller: _panelTab,
+            // Leave room for moved views beside the standard panel tabs.
+            labelPadding: _panelHostedViews.isEmpty
+                ? null
+                : const EdgeInsets.symmetric(horizontal: 8),
             onTap: (index) {
               if (!focus.hasFocus) focus.requestFocus();
               const commandIds = [
@@ -66077,7 +66097,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 'view.panelCompletions',
                 'view.panelSyntax',
               ];
-              if (index < commandIds.length) {
+              if (index == PanelViewTab.terminal.index) {
+                _runCommand(focusTerminalCommand);
+              } else if (index < commandIds.length) {
                 _runCommand(commandIds[index]);
               }
             },
@@ -67069,6 +67091,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!mounted || _disposing || _layout.isCollapsed('panel')) return;
       final focus = switch (_activePanelHostedView) {
         'search' when _searchViewFocus.context != null => _searchViewFocus,
+        _ when _terminalVisible && _terminalPanel.focus.context != null =>
+          _terminalPanel.focus,
         _ when _panelTab.index == PanelViewTab.output.index &&
             _gitOutputFocus.context != null => _gitOutputFocus,
         _ when _problemsViewActive && _problemsResultsFocus.context != null =>
@@ -67091,7 +67115,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _disposing || _layout.isCollapsed('panel')) return;
-      final focus = _problemsViewActive ? _problemsPanelFocus : _panelTabFocus;
+      final focus = _terminalVisible ? _terminalPanel.focus :
+          _problemsViewActive ? _problemsPanelFocus : _panelTabFocus;
       if (focus.context != null) focus.requestFocus();
     });
   }

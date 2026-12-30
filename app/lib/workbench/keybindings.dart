@@ -277,6 +277,8 @@ final Map<String, LogicalKeyboardKey> _keyNames = () {
   for (var i = 0; i < fn.length; i++) {
     m['f${i + 1}'] = fn[i];
   }
+  m['`'] = LogicalKeyboardKey.backquote;
+  m['backquote'] = LogicalKeyboardKey.backquote;
   m['space'] = LogicalKeyboardKey.space;
   m['enter'] = LogicalKeyboardKey.enter;
   m['tab'] = LogicalKeyboardKey.tab;
@@ -663,6 +665,8 @@ class KeybindingSet {
     'editor.action.refactor': 'ctrl+shift+r',
     'editor.action.organizeImports': 'shift+alt+o',
     'view.panelSyntax': 'f3',
+    'workbench.action.terminal.toggleTerminal': 'ctrl+`',
+    'workbench.action.terminal.new': 'ctrl+shift+`',
   };
 
   static const notificationPrimaryActionWhen =

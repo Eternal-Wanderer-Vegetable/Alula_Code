@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-04 工作台终端面板（#840）
+
+[#840 工作台终端面板](docs/diagnostics/2026-12-31-p10/parity-ter-04-panel.md)。已把真实 ConPTY 接入标准面板，覆盖默认及指定配置、输入隔离、移动、隐藏、启动失败恢复和按 PID 观察释放。Unix 与完整视觉验收仍开放。
+
 ### P10 / feat-032 · TER-09 独立终端视口（#839）
 
 [#839 独立终端视口](docs/diagnostics/2026-12-31-p10/parity-ter-09-viewport.md)。Windows ConPTY 与 Flutter 独立宿主已打通。验证增量帧、滚轮、选择、焦点和缩放，保留字体差异、完整工作台及 Unix 实测缺口。
