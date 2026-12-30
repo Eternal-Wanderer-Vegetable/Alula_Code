@@ -195,6 +195,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "editor-terminal"
+version = "0.1.0"
+dependencies = [
+ "editor-process",
+ "libc",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
 name = "editor-tsserver"
 version = "0.1.0"
 dependencies = [

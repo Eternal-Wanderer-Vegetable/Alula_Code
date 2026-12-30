@@ -11,6 +11,7 @@ members = [
     "crates/editor-workspace",
     "crates/editor-doc",
     "crates/editor-process",
+    "crates/editor-terminal",
     "tools/mem-probe",
 ]
 
@@ -31,6 +32,7 @@ editor-lang = { path = "crates/editor-lang" }
 editor-workspace = { path = "crates/editor-workspace" }
 editor-doc = { path = "crates/editor-doc" }
 editor-process = { path = "crates/editor-process" }
+editor-terminal = { path = "crates/editor-terminal" }
 editor-git = { path = "crates/editor-git" }
 editor-merge = { path = "crates/editor-merge" }
 tree-sitter = "0.27"

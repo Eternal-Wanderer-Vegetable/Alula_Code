@@ -430,8 +430,8 @@
         "feat-027",
         "feat-029"
       ],
-      "status": "not-started",
-      "evidence": "",
+      "status": "in-progress",
+      "evidence": "#825 PTY 会话契约与夹具，Windows 交互与事件流验证，Unix 待验。docs/diagnostics/2026-12-30-p10/parity-ter-01-contract.md",
       "track": "vscode-builtin-parity",
       "phase": "P10"
     },
