@@ -2,10 +2,49 @@
 # Run from app/ in the CodeQL macOS job. Restore the project on exit.
 set -euo pipefail
 
-case "$1" in
-  prepare|trace) ;;
-  *) echo "Expected prepare or trace" >&2; exit 2 ;;
-esac
+derived="$RUNNER_TEMP/RunnerDerivedData"
+if [[ "$1" == trace ]]; then
+  # Import the real plugins built by Xcode. Compile only Runner under the
+  # tracer, without running the entire Pods and SwiftPM build graph again.
+  products="$derived/Build/Products/Release"
+  intermediates="$derived/Build/Intermediates.noindex"
+  search=(-I "$products" -F "$products")
+  for framework in "$products"/*/*.framework; do
+    search+=(-F "$(dirname "$framework")")
+  done
+  for map in "$intermediates"/GeneratedModuleMaps*/*.modulemap; do
+    if [[ -f "$map" ]]; then
+      search+=(-Xcc "-fmodule-map-file=$map")
+    fi
+  done
+
+  # MainFlutterWindow has Intel-only code. Use both real Runner input lists,
+  # including generated sources, with the project's Swift 5 / macOS 12 settings.
+  for arch in arm64 x86_64; do
+    echo "Runner Swift inputs ($arch)"
+    objects="$intermediates/Runner.build/Release/Runner.build/Objects-normal/$arch"
+    lists=("$objects"/*.SwiftFileList)
+    [[ ${#lists[@]} == 1 ]]
+    cat "${lists[0]}"
+    xcrun --sdk macosx swiftc -parse-as-library -module-name alula_app \
+      -target "$arch-apple-macosx12.0" -swift-version 5 -Onone \
+      "${search[@]}" -whole-module-optimization -emit-object \
+      "@${lists[0]}" -o "$RUNNER_TEMP/Runner-$arch.o"
+    test -s "$RUNNER_TEMP/Runner-$arch.o"
+  done
+
+  # Verify the extractor actually saw the app sources, beyond Xcode's input lists.
+  for source in macos/Runner/*.swift macos/Flutter/GeneratedPluginRegistrant.swift; do
+    if [[ -z "$(find "$CODEQL_EXTRACTOR_SWIFT_SOURCE_ARCHIVE_DIR" -path "*/app/$source" -print)" ]]; then
+      echo "Missing from CodeQL source archive: $source" >&2
+      exit 1
+    fi
+    echo "CodeQL extracted $source"
+  done
+  exit 0
+fi
+
+[[ "$1" == prepare ]] || { echo "Expected prepare or trace" >&2; exit 2; }
 
 # Keep the scheme's framework preparation and all native build phases.
 # Omit only Flutter assembly and embedding in this temporary checkout.
@@ -27,33 +66,8 @@ for command in ("macos_assemble.sh && touch", "macos_assemble.sh embed"):
 project.write_text("".join(lines))
 PY
 
-# MainFlutterWindow has Intel-only code. Trace both architectures.
-derived="$RUNNER_TEMP/RunnerDerivedData"
-runner="$derived/Build/Intermediates.noindex/Runner.build"
 xcodebuild -quiet -showBuildTimingSummary -workspace macos/Runner.xcworkspace -scheme Runner \
   -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO \
   COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone \
   ONLY_ACTIVE_ARCH=NO 'ARCHS=arm64 x86_64' build
-
-if [[ "$1" == prepare ]]; then
-  # Keep dependencies in this job's DerivedData, but force Xcode to recompile
-  # the entire Runner project after CodeQL starts tracing.
-  mv "$runner" "$RUNNER_TEMP/Runner-before-CodeQL.build"
-  exit 0
-fi
-
-for arch in arm64 x86_64; do
-  echo "Runner Swift inputs ($arch)"
-  objects="$runner/Release/Runner.build/Objects-normal/$arch"
-  grep -h '\.swift$' "$objects"/*.SwiftFileList
-done
-
-# Verify the extractor actually saw the app sources, beyond Xcode's input lists.
-for source in macos/Runner/*.swift macos/Flutter/GeneratedPluginRegistrant.swift; do
-  if [[ -z "$(find "$CODEQL_EXTRACTOR_SWIFT_SOURCE_ARCHIVE_DIR" -path "*/app/$source" -print)" ]]; then
-    echo "Missing from CodeQL source archive: $source" >&2
-    exit 1
-  fi
-  echo "CodeQL extracted $source"
-done
