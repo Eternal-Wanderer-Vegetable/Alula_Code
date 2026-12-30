@@ -4,7 +4,7 @@ Last Updated: 2026-12-30
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#832 主备屏与终端输入模式](docs/diagnostics/2026-12-30-p10/parity-ter-02-modes.md)。在 Windows ConPTY 录制 Vim 9.2 启动、改尺寸和退出。12 组固定版用例共 60 帧，四种切分均对齐。测试 1000 次切屏、异常退出恢复和模式隔离。#831 经 #919 合入 90be0a89。
+P10 / feat-032 按 #824 逐项交付。[#833 Unicode 列宽与 UTF-16 命中](docs/diagnostics/2026-12-30-p10/parity-ter-03-width.md)。固定版 Unicode 11 作为终端宽度依据，字素单独分段。17 组参考流的 19 帧按 5 种切分对拍通过，另跑 32000 次随机编辑、半格覆盖与缩放检查。#832 由 #920 合入 9a4f62bb。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #832 的关联 PR、CI、合并和关闭。从最新 main 开始 #833 的宽字符与 UTF-16 坐标映射。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #833 的关联 PR、CI、合并和关闭。继续 #834 的有界历史、清屏和软换行重排。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

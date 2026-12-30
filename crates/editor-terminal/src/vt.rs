@@ -3,6 +3,10 @@ use crate::GridSize;
 use modes::Page;
 use std::io::ErrorKind;
 
+mod unicode11;
+mod width;
+use width::Span;
+pub use width::{scalar_width, Hit, TextMap, MAX_SUFFIX_BYTES};
 mod modes;
 pub use modes::{Modes, MouseEncoding, MouseTracking};
 mod osc;
@@ -16,11 +20,13 @@ pub use rendition::{Color, Rendition, Rgb};
 pub const MAX_CELLS: usize = 512 * 1024;
 pub const MAX_ROWS: usize = 4096;
 
-#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Default, Clone, Debug, PartialEq, Eq)]
 pub struct Cell {
     /// An erased cell differs from a printed space.
     pub character: Option<char>,
     pub style: Rendition,
+    span: Span,
+    suffix: Option<Box<str>>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -95,6 +101,7 @@ pub struct Screen {
     normal: Option<Page>,
     style: Rendition,
     modes: Modes,
+    can_join: bool,
 }
 
 impl Screen {
@@ -104,6 +111,7 @@ impl Screen {
             normal: None,
             style: Rendition::default(),
             modes: Modes::default(),
+            can_join: false,
         })
     }
     pub fn cols(&self) -> usize {
@@ -120,23 +128,59 @@ impl Screen {
         (self.page.x, self.page.y)
     }
 
-    fn print(&mut self, ch: char) {
-        if self.page.x == self.page.cols {
+    fn print(&mut self, ch: char) -> bool {
+        let width = scalar_width(ch);
+        if width == 0 && self.can_join && self.page.x > 0 {
+            let line = &mut self.page.lines[self.page.y];
+            let mut head = self.page.x - 1;
+            if line.cells[head].span == Span::Tail {
+                head -= 1;
+            }
+            return line.cells[head].combine(ch);
+        }
+        // An unattached combining mark needs its own addressable cell.
+        let width = width.max(1);
+        if width > self.page.cols {
+            return true;
+        }
+        let blank = self.style.blank();
+        if self.page.x + width > self.page.cols {
             if self.modes.wrap {
+                if self.page.x < self.page.cols {
+                    self.page.lines[self.page.y]
+                        .erase_cells(self.page.x..self.page.cols, blank.clone());
+                }
                 self.page.x = 0;
                 self.down(true);
+            } else if width == 2 {
+                return true;
             } else {
-                self.page.x -= 1;
+                self.page.x = self.page.cols - 1;
             }
         }
         if self.modes.insert {
-            self.shift_cells(1, true, false);
+            self.shift_cells(width, true, false);
         }
-        self.page.lines[self.page.y].cells[self.page.x] = Cell {
+        let x = self.page.x;
+        let line = &mut self.page.lines[self.page.y];
+        line.split_at(x, &blank);
+        line.split_at(x + width, &blank);
+        line.cells[x] = Cell {
             character: Some(ch),
             style: self.style,
+            span: if width == 2 { Span::Wide } else { Span::Single },
+            suffix: None,
         };
-        self.page.x += 1;
+        if width == 2 {
+            line.cells[x + 1] = Cell {
+                span: Span::Tail,
+                style: self.style,
+                ..Cell::default()
+            };
+        }
+        self.page.x += width;
+        self.can_join = true;
+        true
     }
 
     fn down(&mut self, wrap: bool) {
@@ -253,8 +297,8 @@ impl Screen {
             b'H' | b'f' => self.position(params.next().unwrap_or(1).max(1) - 1, n - 1),
             b'X' => {
                 self.page.x = col;
-                self.page.lines[self.page.y].cells[col..(col + n).min(self.page.cols)]
-                    .fill(self.style.blank());
+                self.page.lines[self.page.y]
+                    .erase_cells(col..(col + n).min(self.page.cols), self.style.blank());
             }
             b'K' | b'J' if first <= 2 => self.erase(command == b'J', first),
             _ => {}
@@ -265,12 +309,12 @@ impl Screen {
         let col = self.page.x;
         let line = &mut self.page.lines[self.page.y];
         if mode == 0 {
-            line.cells[col..].fill(self.style.blank());
+            line.erase_cells(col..self.page.cols, self.style.blank());
             if col == 0 {
                 line.wrapped = false;
             }
         } else if mode == 1 {
-            line.cells[..(col + 1).min(self.page.cols)].fill(self.style.blank());
+            line.erase_cells(0..(col + 1).min(self.page.cols), self.style.blank());
             if display {
                 line.wrapped = false;
             }

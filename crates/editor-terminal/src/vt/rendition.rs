@@ -28,11 +28,11 @@ pub struct Rendition {
 impl Rendition {
     pub(super) fn blank(self) -> Cell {
         Cell {
-            character: None,
             style: Self {
                 background: self.background,
                 ..Self::default()
             },
+            ..Cell::default()
         }
     }
 

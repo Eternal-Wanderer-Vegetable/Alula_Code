@@ -5,6 +5,7 @@ pub const MAX_CSI_BYTES: usize = 128;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fault {
     InvalidUtf8,
+    OverlongCell,
     Interrupted,
     OverlongCsi,
     OverlongOsc,
@@ -82,6 +83,9 @@ impl Parser {
 
     fn byte(&mut self, screen: &mut Screen, b: u8) {
         use State::*;
+        if b < 32 || b == 127 {
+            screen.can_join = false;
+        }
         if self.state == OscEscape {
             if b == b'\\' {
                 self.end_osc();
@@ -135,7 +139,9 @@ impl Parser {
             _ => {}
         }
         match self.state {
-            Ground if b < 128 => screen.print(char::from(b)),
+            Ground if b < 128 => {
+                screen.print(char::from(b));
+            }
             Ground => self.decode(screen, b),
             Escape => {
                 self.state = match b {
@@ -176,8 +182,8 @@ impl Parser {
             Ok(s) => {
                 let ch = s.chars().next().unwrap();
                 self.pending = 0;
-                if !ch.is_control() && ch != '\u{feff}' {
-                    screen.print(ch);
+                if !ch.is_control() && ch != '\u{feff}' && !screen.print(ch) {
+                    self.fault(Fault::OverlongCell);
                 }
             }
             Err(e) if e.error_len().is_none() => {}
