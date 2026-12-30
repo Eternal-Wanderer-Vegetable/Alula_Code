@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#835 终端异步 FFI 桥接](docs/diagnostics/2026-12-31-p10/parity-ter-01-bridge.md)。Rust 与 Dart 同步到 ABI 129。每次启动独立后台 isolate 和原生句柄，按代次丢弃迟到事件，消费后确认。Windows PowerShell 真实动态库交互、局部更新、慢消费恢复、退出与工作区切换 4 轮通过。core_sync、text_diff 和 merge_ffi 共 49 项通过。#834 由 #922 合入 e87f31d4。
+P10 / feat-032 按 #824 逐项交付。[#836 平台 shell 探测与默认配置](docs/diagnostics/2026-12-31-p10/parity-ter-07-detect.md)。按需探测、只读 P07 的有效配置，不安全路径返回警告。Windows 真实文件和来源探测、受信任配置覆盖、禁用、超时和重试等 11 项通过，与默认值和终端桥接共 21 项通过。Unix 和 WSL 分发版只用夹具，#835 由 #923 合入 5c89a950。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #835 的关联 PR、CI、合并和关闭。下一项 #836，继续 Windows shell 发现与通用配置解析，明确未验证的 Unix 路径。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #836 的关联 PR、CI、合并和关闭。下一项 #837 处理选择器、下拉数据、参数规范化和配置写回。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
