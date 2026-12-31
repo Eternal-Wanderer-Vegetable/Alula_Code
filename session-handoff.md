@@ -4,15 +4,15 @@ Last Updated: 2026-12-30
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#827 Windows ConPTY](docs/diagnostics/2026-12-30-p10/parity-ter-01-conpty.md)。在 `crates/editor-terminal/src/conpty.rs` 与 `conpty/native.rs` 接通真实伪控制台。cmd 和 Windows PowerShell 的中文目录、TTY、回显、缩放、Ctrl+C 和退出码通过。按相同条件重复开关 12 次无句柄增长。#825 已经由 #912 合入 `5c3887b4`。
+P10 / feat-032 按 #824 逐项交付。[#826 Unix PTY](docs/diagnostics/2026-12-30-p10/parity-ter-01-unix.md) 在 `codex/issue-826-unix-pty`（基于 `857ae445`）实现 `crates/editor-terminal/src/unix.rs` 与 `unix/native.rs`：真实主从 PTY、完整环境/参数/cwd/初始尺寸、缩放、规范/原始模式、中文分片、Ctrl+C 后 shell 继续交互、SIGHUP shutdown、尾部排空，以及异常断开时回收 fd 与前后台子进程；修复 busy 输出缓冲满时 Drop 在 `waitpid` 挂起。macOS 27.0 arm64 上 `editor-terminal` 15 项通过（8 Unix + 7 契约），`cargo fmt --check`、全目标 Clippy、`scripts/build_core.sh` 通过。
 
 ## Blockers
 
-P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有 Linux 或 macOS 才能交付的票，混合依赖继续 Windows 和平台无关部分，单列 Unix 未验项。阶段复核留给 #911。
+P05、P07 与 N.2 尚未验收。Linux 实机/容器在本机不可用，Linux Unix PTY 用例与 Flutter 3.50.3 门禁（`flutter analyze/test`、`bash init.sh`）未运行，需在托管 Linux CI 或带 Flutter 的机器回填。全仓 `cargo test --workspace` 在未修改的 `editor-git` `remote` 有 4 项本机既有失败（`delete_ref::deletion_denied`、`push::force::force_atomic`、`push::force::force_denied`、`push::publish_rejected`），串行复跑同样失败。GitNexus 图分析调用被拒绝，未执行。阶段复核留给 #911。
 
 ## Files and Next Session
 
-核对 #827 的关联 PR、CI、合并和关闭。从最新 main 开始 #828 的 Windows 进程监督，Unix 侧依赖 #826。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #826 的关联 PR、CI、合并和关闭，重点看托管 Linux 上的 `parity-ter-01-unix` 与 Flutter 门禁；随后按 #824 顺序推进 #828（把 Unix/Windows PTY 会话纳入进程监督与限额）。详见 `docs/diagnostics/2026-12-30-p10/parity-ter-01-unix.md` 与 `progress.md`。使用真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

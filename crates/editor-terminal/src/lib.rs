@@ -170,5 +170,8 @@ impl Session {
     }
 }
 
+#[cfg(unix)]
+pub mod unix;
+
 #[cfg(windows)]
 pub mod conpty;

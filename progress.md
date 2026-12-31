@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-30 更新）
 
+### P10 / feat-032 · TER-01 Unix PTY（#826）
+
+[#826 Unix PTY](docs/diagnostics/2026-12-30-p10/parity-ter-01-unix.md)。在 `crates/editor-terminal/src/unix.rs` 与 `unix/native.rs` 接通真实 Unix 主从 PTY：传递绝对程序、参数、完整环境、cwd 和初始尺寸，支持 `TIOCSWINSZ` 缩放、规范/原始模式、中文分片、前台中断后 shell 继续交互、信号/退出码区分以及退出尾部排空。`shutdown` 向根和前台进程组发送 SIGHUP；`Drop` 在接收方断开后持续排空并 SIGKILL，回收 fd 与根/前台子进程，修复了输出缓冲满时 `waitpid` 挂起。macOS 27.0 arm64 上 `editor-terminal` 15 项通过（8 项 `parity-ter-01-unix`、7 项契约），fd 对照无增长；`cargo fmt --check`、全目标 Clippy、`scripts/build_core.sh` 通过。Linux 实机、Flutter 门禁和全仓 `editor-git` 的 4 项既有失败（`delete_ref::deletion_denied`、`push::force::force_atomic`、`push::force::force_denied`、`push::publish_rejected`，串行复跑同样失败）如实保留。
+
 ### P10 / feat-032 · TER-01 Windows ConPTY（#827）
 
 [#827 Windows ConPTY](docs/diagnostics/2026-12-30-p10/parity-ter-01-conpty.md)。在 `crates/editor-terminal/src/conpty.rs` 与 `conpty/native.rs` 接通真实伪控制台。cmd 和 Windows PowerShell 的中文目录、TTY、回显、缩放、Ctrl+C 和退出码通过。按相同条件重复开关 12 次无句柄增长。#825 已经由 #912 合入 `5c3887b4`。
