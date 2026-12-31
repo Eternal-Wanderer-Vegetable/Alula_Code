@@ -53,14 +53,18 @@ extension _WorkbenchTerminalIdentity on _WorkbenchPageState {
         }));
   }
 
-  Future<void> _editTerminalIdentity(String command) async {
-    final session = _terminalPanel.active;
+  Future<void> _editTerminalIdentity(String command,
+      {PanelTerminal? targetSession}) async {
+    final session = targetSession ?? _terminalPanel.active;
     if (session == null) return;
     bool current() =>
         mounted &&
         !_disposing &&
         !_closingWorkbenchWindow &&
-        _terminalPanel.active == session;
+        (targetSession == null
+            ? _terminalPanel.active == session
+            : _terminalPanel.items.contains(session));
+    if (!current()) return;
     final identity = session.identity;
     if (command == renameTerminalCommand) {
       final input = await QuickInput.input(context,

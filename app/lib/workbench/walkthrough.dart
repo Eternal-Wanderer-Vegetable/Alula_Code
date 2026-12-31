@@ -82,6 +82,13 @@ const WalkthroughDefinition alulaGettingStartedWalkthrough =
       commandLabel: '快速打开文件…',
     ),
     WalkthroughStep(
+      id: 'terminal',
+      title: '内置终端',
+      description: '在编辑器旁运行 shell 命令，查看构建输出。',
+      commandId: 'workbench.action.terminal.toggleTerminal',
+      commandLabel: '打开终端',
+    ),
+    WalkthroughStep(
       id: 'welcome-recent',
       title: '查看最近项目',
       description: '欢迎页会保留最近打开的文件和工作区，方便下次继续。',

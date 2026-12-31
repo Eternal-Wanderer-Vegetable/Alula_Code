@@ -10,6 +10,9 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
     ));
     _commands.register(Command(
       id: newTerminalWithProfile,
+      enablement: widget.onTerminalProfileLaunch != null
+          ? '!terminalStarting'
+          : 'terminalProcessSupported && !terminalStarting',
       category: '终端',
       title: '新建终端（使用配置文件）',
       showInPalette:

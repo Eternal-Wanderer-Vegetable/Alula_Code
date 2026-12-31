@@ -352,6 +352,7 @@ part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
+part 'workbench_terminal_entry.dart';
 part 'workbench_terminal_identity.dart';
 part 'workbench_configuration_editing.dart';
 part 'workbench_inline_suggestions.dart';
@@ -1468,6 +1469,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final _terminalPanel = TerminalPanelModel(onExit: _terminalExited)
     ..addListener(_syncTerminalContext);
   bool _terminalConfirmationPending = false;
+  Object? _terminalPicker;
   bool? _mainWindowFocused;
   bool _auxiliaryFocusHandlerReady = false;
   // LAY-15：会话只保存常驻开关，Hold 临时反转其有效状态。
@@ -7545,6 +7547,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _mainNativeFocusGeneration++;
     final changed = _mainWindowFocused != focused;
     _mainWindowFocused = focused;
+    _syncTerminalContext();
     _gitAutoFetch.setFocused(focused);
     if (changed) _triggerFocusCodeActions();
     _systemWideKeybindings?.setWindowFocused(null, focused);
@@ -8508,6 +8511,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           separator,
           action('下一处修改(&&C)', 'editor.action.dirtydiff.next', restoreFocus: false),
           action('上一处修改(&&H)', 'editor.action.dirtydiff.previous', restoreFocus: false),
+        ],
+      ),
+      (
+        '终端(&&T)',
+        [
+          for (final (index, group) in _terminalMenuGroups.indexed) ...[
+            if (index != 0) separator,
+            for (final (id, label) in group)
+              action(label, id, restoreFocus: false, showWhenDisabled: true),
+          ],
         ],
       ),
       (
@@ -10065,6 +10078,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           run: (value, redirect) => _showViewQuickAccess(value, restoreFocus,
               prefixRedirect: redirect),
         ),
+        (
+          prefix: _terminalPrefix,
+          title: '显示所有打开的终端',
+          command: quickOpenTerminalCommand,
+          run: (value, redirect) =>
+              _showTerminalQuickAccess(value, restoreFocus, redirect),
+        ),
         for (final mode in _EditorQuickAccess.values)
           (
             prefix: mode.prefix,
@@ -10264,6 +10284,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           label: '问题',
           commandId: 'workbench.action.problems.focus',
         ));
+        if (_commands.isEnabled(quickOpenTerminalCommand)) {
+          targets.add((group: group, label: '终端', commandId: focusTerminalCommand));
+        }
       }
     }
     final explorer = _sidebarViewLabel('explorer');
@@ -10303,6 +10326,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           initiallyActive: items.length == 1,
         ));
       }
+      const group = '终端';
+      for (final (index, session) in _terminalPanel.items.indexed) {
+        final label = '${index + 1}.1: ${session.identity.title}';
+        if (fuzzyScore(query, label) == null && fuzzyScore(query, group) == null) {
+          continue;
+        }
+        if (lastGroup != group) {
+          items.add(const QuickItem(label: group, kind: QuickItemKind.separator));
+          lastGroup = group;
+        }
+        items.add(QuickItem(
+          label: label,
+          semanticsLabel: session.details,
+          description: session.identity.description,
+          commandId: switchTerminalCommand,
+          arguments: session.id,
+        ));
+      }
       return items;
     }
 
@@ -10320,6 +10361,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       redirectOnInput: prefixRedirect,
       items: navigation == null ? const [] : itemsFor(initialValue),
       itemsProvider: navigation == null ? itemsFor : null,
+      itemsRefresh: navigation == null ? _terminalPanel : null,
       commands: _commands,
     ));
   }
@@ -28305,6 +28347,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     String? stepId,
     EditorGroup? group,
   }) {
+    walkthrough = _visibleWalkthrough(walkthrough);
     final requested = walkthrough.steps.where((step) => step.id == stepId);
     final remaining = walkthrough.steps.where(
       (step) => !_completedWalkthroughSteps.contains(step.id),
@@ -64022,6 +64065,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _runCommand(commandId);
     }
 
+    final guide = _visibleWalkthrough(alulaGettingStartedWalkthrough);
     final step = input.stepId;
     final page = step == null
         ? WelcomePage(
@@ -64039,15 +64083,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               focusGroup();
               unawaited(_openRecentEntry(entry));
             },
-            walkthroughCompletedSteps: alulaGettingStartedWalkthrough
+            walkthroughCompletedSteps: guide
                 .completedCount(_completedWalkthroughSteps),
-            walkthroughStepCount: alulaGettingStartedWalkthrough.steps.length,
+            walkthroughStepCount: guide.steps.length,
             onOpenWalkthrough: () =>
-                _showWalkthrough(alulaGettingStartedWalkthrough, group: group),
+                _showWalkthrough(guide, group: group),
             onClose: () => _closeWelcomeTab(group),
           )
         : WalkthroughPage(
-            walkthrough: alulaGettingStartedWalkthrough,
+            walkthrough: guide,
             completedStepIds: _completedWalkthroughSteps,
             selectedStepId: step,
             isCommandVisible: _commands.isVisible,

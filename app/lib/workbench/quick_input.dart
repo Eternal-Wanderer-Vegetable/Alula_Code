@@ -178,6 +178,20 @@ class QuickInput {
     return node;
   }
 
+  /// Route navigation commands only to the owning window's focused picker.
+  static void navigate(CommandService commands, String prefix, int step) {
+    final panel = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<_QuickInputPanelState>();
+    if (panel == null ||
+        panel.widget.commands != commands ||
+        panel.widget.queryPrefix != prefix ||
+        panel._accepted ||
+        ModalRoute.of(panel.context)?.isCurrent != true) {
+      return;
+    }
+    panel._moveSelection(step, wrap: true);
+  }
+
   static Future<String?> input(
     BuildContext context, {
     required String prompt,
