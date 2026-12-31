@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:alula_app/terminal/terminal_panel.dart';
+import 'package:alula_app/terminal/external_terminal.dart';
+import 'package:alula_app/configuration/configuration_layers.dart';
 import 'package:alula_app/terminal/terminal_identity.dart';
 import 'package:alula_app/terminal/terminal_changes.dart';
 import 'package:alula_app/workbench/product_icon_theme.dart';
@@ -35,6 +37,7 @@ part 'parity_ter_04_identity.dart';
 part 'parity_ter_04_entry.dart';
 part 'parity_ter_08_explorer.dart';
 part 'parity_ter_08_changes.dart';
+part 'parity_ter_22_external.dart';
 
 final _ps = Platform.environment['SystemRoot']! +
     r'\System32\WindowsPowerShell\v1.0\powershell.exe';
@@ -113,7 +116,9 @@ class _Host {
   Future<void> mount(
       {bool project = false,
       bool nativeMenu = false,
+      Future<void> Function(ExternalTerminalLaunch)? external,
       String? autoFolder,
+      String? startupFile,
       Map<String, Object?> settings = const {}}) async {
     tester.view.physicalSize = const Size(1420, 960);
     tester.view.devicePixelRatio = 1;
@@ -159,6 +164,7 @@ class _Host {
             child: WorkbenchPage(
                 sessionStore: session,
                 autoFolder: autoFolder,
+                startupFile: startupFile,
                 workspaceTrustStore:
                     WorkspaceTrustStore(applicationDataDirectory: dir.path),
                 layoutStore: LayoutStore(path: p.join(dir.path, 'layout.json')),
@@ -166,6 +172,7 @@ class _Host {
                     KeybindingsStore(path: p.join(dir.path, 'keys.json')),
                 recentHistoryPath: p.join(dir.path, 'recent.json'),
                 terminalProfileProbe: _Probe(home.path),
+                externalTerminalLauncher: external,
                 onCommandServiceReady: (service) => commands = service))));
     await tester.pumpAndSettle();
   }
@@ -230,6 +237,7 @@ void main() {
 
   registerIdentityTests();
   registerEntryTests();
+  registerExternalTests();
   if (!Platform.isWindows) return;
   registerChangeTests();
   registerExplorerTests();
