@@ -9,7 +9,11 @@ class _ExplorerFixture {
   Finder row(String path) => multi
       ? find.byKey(ValueKey((p.isWithin(left, path) ? left : right, path)))
       : find.byKey(ValueKey('explorer-node:$path'));
-  Future<void> mount({bool restricted = false, bool allow = false}) async {
+  Future<void> mount(
+      {bool restricted = false,
+      bool allow = false,
+      Future<void> Function(ExternalTerminalLaunch)? external,
+      Map<String, Object?> settings = const {}}) async {
     final spec = jsonDecode(
         File('../tools/vscode-parity/fixtures/fs-08/path-actions.json')
             .readAsStringSync()) as Map;
@@ -38,7 +42,8 @@ class _ExplorerFixture {
       await tester
           .runAsync(() => trust.setTrustForPaths([left, right], trusted: true));
     }
-    await host.mount(autoFolder: left, settings: {
+    await host.mount(autoFolder: left, external: external, settings: {
+      ...settings,
       if (allow) 'terminal.integrated.allowInUntrustedWorkspace': true,
       'terminal.integrated.cwd': p.join(host.dir.path, 'wrong'),
     });

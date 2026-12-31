@@ -1,7 +1,8 @@
 part of 'workbench_page.dart';
 
 extension _WorkbenchExternalTerminal on _WorkbenchPageState {
-  Future<void> _openExternalTerminal({String? directory}) async {
+  Future<void> _openExternalTerminal(
+      {String? directory, bool Function()? targetCurrent}) async {
     if (_openingExternalTerminal ||
         _disposing ||
         _closingWorkbenchWindow ||
@@ -18,7 +19,8 @@ extension _WorkbenchExternalTerminal on _WorkbenchPageState {
         !_profileSwitchPending &&
         _activeProfileId == profile &&
         _quickOpenWorkspaceGeneration == generation &&
-        identical(roots, _workspaceRoots);
+        identical(roots, _workspaceRoots) &&
+        (targetCurrent?.call() ?? true);
     _openingExternalTerminal = true;
     try {
       var cwd = directory;

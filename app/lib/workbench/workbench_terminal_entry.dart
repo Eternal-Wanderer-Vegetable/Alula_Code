@@ -42,6 +42,15 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
   }
 
   void _registerTerminalEntryCommands() {
+    for (final route in TerminalRoute.values) {
+      _commands.register(Command(
+          id: route.id,
+          category: '终端',
+          title: route.title,
+          showInPalette: false,
+          run: () => _routeTerminal(route, const []),
+          runWithPositionalArguments: (args) => _routeTerminal(route, args)));
+    }
     _commands.register(Command(
         id: openNativeConsoleCommand,
         category: '终端',

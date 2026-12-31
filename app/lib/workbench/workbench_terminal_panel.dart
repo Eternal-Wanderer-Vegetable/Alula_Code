@@ -121,6 +121,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       {PanelTerminal? replace,
       String? waitMessage,
       String? explorerCwd,
+      bool Function()? targetCurrent,
       bool activate = true}) async {
     if (item.location == 'editor') {
       _profileWarning('当前仅支持在面板中新建终端');
@@ -139,7 +140,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         profile == _activeProfileId &&
         generation == _quickOpenWorkspaceGeneration &&
         trust == _workspaceTrustGeneration &&
-        roots == _workspaceRoots;
+        roots == _workspaceRoots &&
+        (targetCurrent?.call() ?? true);
     _revealTerminal(focus: activate);
     final probe = widget.terminalProfileProbe;
     final launch = TerminalLaunchContext(
