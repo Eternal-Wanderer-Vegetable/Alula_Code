@@ -117,7 +117,10 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   Future<void> _launchTerminal(
       TerminalProfileLaunch item, WorkspaceConfiguration config,
-      {PanelTerminal? replace, String? waitMessage}) async {
+      {PanelTerminal? replace,
+      String? waitMessage,
+      String? explorerCwd,
+      bool activate = true}) async {
     if (item.location == 'editor') {
       _profileWarning('当前仅支持在面板中新建终端');
       return;
@@ -126,7 +129,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     final generation = _quickOpenWorkspaceGeneration;
     final trust = _workspaceTrustGeneration;
     final roots = _workspaceRoots;
-    final resource = _active?.path;
+    final resource = explorerCwd ?? _active?.path;
     bool current() =>
         mounted &&
         !_disposing &&
@@ -136,7 +139,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         generation == _quickOpenWorkspaceGeneration &&
         trust == _workspaceTrustGeneration &&
         roots == _workspaceRoots;
-    _revealTerminal();
+    _revealTerminal(focus: activate);
     final probe = widget.terminalProfileProbe;
     final launch = TerminalLaunchContext(
         window: _terminalPanel.window,
@@ -155,7 +158,9 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     await _terminalPanel.launch(
         item.name,
         () => launch.resolve(
-            profileName: item.name, confirmedUnsafePath: item.shell.unsafePath),
+            literalDirectory: explorerCwd,
+            profileName: item.name,
+            confirmedUnsafePath: item.shell.unsafePath),
         current,
         identify: (plan) => TerminalIdentity(
             profile: item.name,
@@ -170,10 +175,12 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
             setting: (key) =>
                 preferences.getValue('terminal.integrated.tabs.$key')),
         replace: replace,
+        explorerCwd: explorerCwd,
+        activate: activate,
         waitMessage: waitMessage);
     if (!current()) return;
     if (_terminalPanel.problem case final message?) _profileWarning(message);
-    if (_terminalVisible) _focusVisiblePanel();
+    if (activate && _terminalVisible) _focusVisiblePanel();
   }
 
   Object? _terminalSetting(String name) => _readExplorerSettings()
@@ -296,10 +303,14 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         _closingWorkbenchWindow) {
       return;
     }
-    await _selectTerminalProfile(save: false, replace: old, arguments: {
-      'profileName': name,
-      'waitOnExit': failed?.waitMessage ?? old?.waitMessage,
-    });
+    await _selectTerminalProfile(
+        save: false,
+        replace: old,
+        explorerCwd: failed?.explorerCwd ?? old?.explorerCwd,
+        arguments: {
+          'profileName': name,
+          'waitOnExit': failed?.waitMessage ?? old?.waitMessage,
+        });
   }
 
   Widget _buildTerminalPanel() => TerminalPanel(

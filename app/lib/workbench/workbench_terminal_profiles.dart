@@ -35,7 +35,9 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       {required bool save,
       bool useDefault = false,
       Object? arguments,
-      PanelTerminal? replace}) async {
+      PanelTerminal? replace,
+      String? explorerCwd,
+      bool activate = true}) async {
     if (!mounted ||
         _disposing ||
         _closingWorkbenchWindow ||
@@ -72,7 +74,16 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       _profileWarning('终端配置名称或位置无效');
       return;
     }
-    final layers = _readExplorerSettings().configuration.forResource();
+    if (explorerCwd != null && _initialWorkspaceTrust != null) {
+      await _initialWorkspaceTrust;
+      if (!current()) return;
+    }
+    final uri = explorerCwd == null ? null : localFileUri(explorerCwd);
+    final config = _readExplorerSettings().configuration;
+    if (explorerCwd != null && !_canOpenExplorerTerminal(config, explorerCwd)) {
+      return;
+    }
+    final layers = config.forResource(uri);
     final discovery = await detector.detect(layers);
     if (!mounted || !current() || discovery.state == DetectionState.cancelled) {
       return;
@@ -151,7 +162,11 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
     // Resolve again after the modal interaction. Do not apply an old choice
     // to another profile, changed policy, or newly untrusted workspace.
     final fresh = _readExplorerSettings();
-    final updated = fresh.configuration.forResource();
+    if (explorerCwd != null &&
+        !_canOpenExplorerTerminal(fresh.configuration, explorerCwd)) {
+      return;
+    }
+    final updated = fresh.configuration.forResource(uri);
     if (layers.workspaceTrusted != updated.workspaceTrusted ||
         [
           menu.profilesKey,
@@ -165,11 +180,13 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
     }
     if (!save) {
       final launch = widget.onTerminalProfileLaunch;
-      if (launch != null) {
+      if (launch != null && explorerCwd == null) {
         await launch(item);
       } else if (Platform.isWindows) {
         await _launchTerminal(item, fresh.configuration,
             replace: replace,
+            explorerCwd: explorerCwd,
+            activate: activate,
             waitMessage: wait == true
                 ? '按任意键关闭终端'
                 : wait is String && wait.isNotEmpty

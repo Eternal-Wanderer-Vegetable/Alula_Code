@@ -23,7 +23,8 @@ const killAllTerminalsCommand = 'workbench.action.terminal.killAll';
 
 class PanelTerminal {
   PanelTerminal(this.id, this.name, this.waitMessage, this.identity,
-      TerminalBridge bridge, VoidCallback changed)
+      TerminalBridge bridge, VoidCallback changed,
+      {this.explorerCwd})
       : pid = bridge.ready.data['pid'] as int,
         controller = TerminalViewController(bridge) {
     var last = controller.screen.title;
@@ -49,6 +50,7 @@ class PanelTerminal {
   final String name;
   final int pid;
   final String? waitMessage;
+  final String? explorerCwd;
   bool get waiting => waitMessage != null && controller.closed;
   final TerminalViewController controller;
   String get label {
@@ -66,7 +68,7 @@ class TerminalPanelModel extends ChangeNotifier {
   final void Function(PanelTerminal session) onExit;
   static int _nextWindow = 0;
   int _generation = 0;
-  ({String name, String? waitMessage})? failed;
+  ({String name, String? waitMessage, String? explorerCwd})? failed;
   void dismissFailure() {
     _problem = null;
     failed = null;
@@ -105,6 +107,8 @@ class TerminalPanelModel extends ChangeNotifier {
       Future<TerminalLaunchPlan> Function() resolve, bool Function() isCurrent,
       {required TerminalIdentity Function(TerminalLaunchPlan) identify,
       PanelTerminal? replace,
+      String? explorerCwd,
+      bool activate = true,
       String? waitMessage}) async {
     if (_disposed || starting || replace != null && !_items.contains(replace)) {
       return;
@@ -143,11 +147,12 @@ class TerminalPanelModel extends ChangeNotifier {
         await bridge.release();
         return;
       }
-      final session =
-          PanelTerminal(id, name, waitMessage, identity, bridge, _changed);
+      final session = PanelTerminal(
+          id, name, waitMessage, identity, bridge, _changed,
+          explorerCwd: explorerCwd);
       if (replace == null) _sequence = id;
       _items.insert(index.clamp(0, _items.length), session);
-      _active = session;
+      if (activate || _active == null) _active = session;
       unawaited(session.controller.done.then((_) {
         if (_disposed || !_items.contains(session)) return;
         if (session.waiting) {
@@ -164,7 +169,8 @@ class TerminalPanelModel extends ChangeNotifier {
       if (valid()) _problem = '终端启动失败，请检查配置和工作目录';
     } finally {
       if (_problem != null && valid()) {
-        failed = (name: name, waitMessage: waitMessage);
+        failed =
+            (name: name, waitMessage: waitMessage, explorerCwd: explorerCwd);
       }
       _starting = null;
       completer.complete();

@@ -19,6 +19,8 @@ import 'package:alula_app/workbench/desktop_window.dart' show WindowListener;
 import 'package:alula_app/workbench/window_chrome_configuration.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:alula_app/workbench/workspace_trust.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +32,7 @@ import 'helpers/native_drag_drop.dart';
 part 'parity_ter_04_lifecycle.dart';
 part 'parity_ter_04_identity.dart';
 part 'parity_ter_04_entry.dart';
+part 'parity_ter_08_explorer.dart';
 
 final _ps = Platform.environment['SystemRoot']! +
     r'\System32\WindowsPowerShell\v1.0\powershell.exe';
@@ -55,6 +58,7 @@ Map<String, Object?> _profile(String label, {String? cwd}) {
 [Console]::WriteLine("START-TAG")
 [Console]::WriteLine("DIR="+[IO.Path]::GetFileName([Environment]::CurrentDirectory))
 while (($value=[Console]::ReadLine()) -ne $null) {
+  if($value -eq 'pwd'){ [Console]::WriteLine('CWD64='+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([Environment]::CurrentDirectory))); continue }
   if($value -eq 'q'){ exit 17 }
   if($value -eq 'ok'){ exit 0 }
   if($value.StartsWith('title=')){ [Console]::Title=$value.Substring(6); [Console]::WriteLine('OSC_SENT'); continue }
@@ -105,6 +109,7 @@ class _Host {
   Future<void> mount(
       {bool project = false,
       bool nativeMenu = false,
+      String? autoFolder,
       Map<String, Object?> settings = const {}}) async {
     tester.view.physicalSize = const Size(1420, 960);
     tester.view.devicePixelRatio = 1;
@@ -112,7 +117,7 @@ class _Host {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(() async {
       await unmount();
-      await tester.runAsync(() => deleteWatchedFixture(dir));
+      await deleteWatchedFixture(dir, tester: tester);
     });
     final root = Directory(p.join(dir.path, 'project'))..createSync();
     final home = Directory(p.join(dir.path, 'home'))..createSync();
@@ -149,6 +154,9 @@ class _Host {
                 nativeMenu ? TargetPlatform.macOS : defaultTargetPlatform),
             child: WorkbenchPage(
                 sessionStore: session,
+                autoFolder: autoFolder,
+                workspaceTrustStore:
+                    WorkspaceTrustStore(applicationDataDirectory: dir.path),
                 layoutStore: LayoutStore(path: p.join(dir.path, 'layout.json')),
                 keybindingsStore:
                     KeybindingsStore(path: p.join(dir.path, 'keys.json')),
@@ -219,6 +227,7 @@ void main() {
   registerIdentityTests();
   registerEntryTests();
   if (!Platform.isWindows) return;
+  registerExplorerTests();
   registerLifecycleTests();
   testWidgets('parity-ter-04-panel keyboard, switch, move, hide and dispose',
       (tester) async {

@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#843 终端菜单、引导与快速访问](docs/diagnostics/2026-12-31-p10/parity-ter-04-entry.md)。经典、紧凑与平台菜单模型共用命令条件。Welcome、Open View 和 `term ` 连接真实面板实例，已测同名过滤、后台操作、取消与窗口焦点回调。未做 macOS 实机和跨窗口原生焦点对拍。
+P10 / feat-032 按 #824 逐项交付。[#844 资源管理器终端工作目录](docs/diagnostics/2026-12-31-p10/parity-ter-08-explorer.md)。沿 #96 路径操作创建真实 Windows 终端，已测同名双根、首个重复目录结束批次、活动项、重启、特殊字符、目录移除和受限模式。保留宿主回调，Git 环境租约集成留给 #893，Unix 未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #843 的关联 PR、CI、合并和关闭。再按 #844 从资源管理器选定路径启动终端。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #844 的关联 PR、CI、合并和关闭。再按 #845 处理环境贡献变化和重启规则。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
