@@ -539,6 +539,7 @@ class KeybindingSet {
 
   /// 默认键位表（命令 id → 键位串，逗号分隔可给一条命令多个键位）。
   static const Map<String, String> defaults = {
+    'workbench.action.terminal.openNativeConsole': 'ctrl+shift+c',
     'view.search': 'ctrl+shift+f',
     findInExplorerFolderCommandId: 'shift+alt+f',
     focusOpenEditorsViewCommandId: 'ctrl+k e',
@@ -677,6 +678,8 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    'workbench.action.terminal.openNativeConsole':
+        '!terminalFocus && !isSessionsWindow',
     'editor.action.inlineSuggest.commit':
         'inlineSuggestionHasIndentationLessThanTabSize && inlineSuggestionVisible && '
         '!editor.hasSelection && !editorHoverFocused && !editorTabMovesFocus && !suggestWidgetVisible',
@@ -902,6 +905,7 @@ class KeybindingSet {
     }
     switch (platform) {
       case TargetPlatform.macOS:
+        result['workbench.action.terminal.openNativeConsole'] = 'cmd+shift+c';
         result[saveAllEditorsCommandId] = 'cmd+alt+s';
         result['editor.action.clipboardCutAction'] = 'cmd+x';
         result['editor.action.clipboardCopyAction'] = 'cmd+c';

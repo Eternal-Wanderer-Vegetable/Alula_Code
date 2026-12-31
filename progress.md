@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-22 打开新的外部终端（#846）
+
+[#846 打开新的外部终端](docs/diagnostics/2026-12-31-p10/parity-ter-22-external.md)。接入命令面板、平台键位、工作目录选择、应用级设置和外部启动错误提示。Windows 真实 cmd.exe、PowerShell 回读目录与哨兵，工作台未创建内置实例。Linux/macOS 仅验证参数结构，原生启动、远程和视觉未验证。
+
 ### P10 / feat-032 · TER-08 运行中终端的环境变更（#845）
 
 [#845 运行中终端的环境变更](docs/diagnostics/2026-12-31-p10/parity-ter-08-changes.md)。按工作区记录环境贡献及每个会话的脱敏摘要，支持差异提示、保留任务、确认重启和空闲自动更新。Windows 真实 ConPTY 覆盖快速变更、撤销、拒绝重启和移除根。扩展宿主、远程、视觉与 Unix 未验证。

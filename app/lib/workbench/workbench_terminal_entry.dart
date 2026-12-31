@@ -43,6 +43,12 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
 
   void _registerTerminalEntryCommands() {
     _commands.register(Command(
+        id: openNativeConsoleCommand,
+        category: '终端',
+        title: '打开新的外部终端',
+        shortcut: _keybindings.shortcutFor(openNativeConsoleCommand),
+        run: _openExternalTerminal));
+    _commands.register(Command(
         id: quickOpenTerminalCommand,
         category: '终端',
         title: '显示所有打开的终端',

@@ -149,6 +149,7 @@ import '../git/github_publish.dart';
 import '../git/github_publish_dialog.dart';
 import '../git/git_terminal.dart';
 import '../terminal/terminal_environment.dart';
+import '../terminal/external_terminal.dart';
 import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_identity.dart';
@@ -354,6 +355,7 @@ part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
 part 'workbench_terminal_entry.dart';
+part 'workbench_external_terminal.dart';
 part 'workbench_terminal_changes.dart';
 part 'workbench_terminal_explorer.dart';
 part 'workbench_terminal_identity.dart';
@@ -682,6 +684,7 @@ class WorkbenchPage extends StatefulWidget {
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
     this.openIntegratedTerminal,
+    this.externalTerminalLauncher,
     this.terminalProfileProbe = const DesktopProfileProbe(),
     this.onTerminalProfileLaunch,
     this.readConfigurationPolicy = readDesktopConfigurationPolicy,
@@ -809,6 +812,9 @@ class WorkbenchPage extends StatefulWidget {
     required String cwd,
     required Future<GitTerminalSession?> Function({bool strictEnv}) openGitSession,
   })? openIntegratedTerminal;
+
+  @visibleForTesting
+  final Future<void> Function(ExternalTerminalLaunch)? externalTerminalLauncher;
 
   final TerminalProfileProbe terminalProfileProbe;
   final Future<void> Function(TerminalProfileLaunch launch)? onTerminalProfileLaunch;
@@ -1479,6 +1485,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _terminalConfirmationPending = false;
   Object? _terminalPicker;
   bool _openingExplorerTerminals = false;
+  bool _openingExternalTerminal = false;
   bool? _mainWindowFocused;
   bool _auxiliaryFocusHandlerReady = false;
   // LAY-15：会话只保存常驻开关，Hold 临时反转其有效状态。
