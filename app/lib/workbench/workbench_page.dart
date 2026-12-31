@@ -149,6 +149,7 @@ import '../git/github_publish.dart';
 import '../git/github_publish_dialog.dart';
 import '../git/git_terminal.dart';
 import '../terminal/terminal_environment.dart';
+import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_identity.dart';
 import '../terminal/terminal_profile_detector.dart';
@@ -353,6 +354,7 @@ part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
 part 'workbench_terminal_entry.dart';
+part 'workbench_terminal_changes.dart';
 part 'workbench_terminal_explorer.dart';
 part 'workbench_terminal_identity.dart';
 part 'workbench_configuration_editing.dart';
@@ -1467,7 +1469,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Completer<void>? _auxiliaryWindowCreationDrain;
   bool _closingWorkbenchWindow = false;
   TerminalProfileDetector? _terminalProfileDetector;
-  late final _terminalPanel = TerminalPanelModel(onExit: _terminalExited)
+  Timer? _terminalEnvironmentTimer;
+  int _terminalEnvironmentEpoch = 0;
+  bool _checkingTerminalEnvironment = false;
+  late final _terminalPanel = TerminalPanelModel(
+    onExit: _terminalExited, onEnvironmentChanged: _scheduleTerminalChanges,
+  )
     ..addListener(_syncTerminalContext);
   bool _terminalConfirmationPending = false;
   Object? _terminalPicker;
@@ -21577,6 +21584,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (restartPrimary) {
       _resetPrimaryWorkspaceServices(stopLanguageServices: refreshPrimary);
     } else if (rootsChanged || roots.isUntitled != _workspaceRoots.isUntitled) {
+      _terminalPanel.retainRoots(roots.paths);
+      _scheduleTerminalChanges();
       _resetWorkspaceSearch();
     }
     setState(() {
@@ -21660,6 +21669,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _pollTimer = null;
     _quickOpenWorkspaceGeneration++;
     _terminalProfileDetector?.cancel();
+    _cancelTerminalChanges();
     unawaited(_terminalPanel.shutdown());
     _gitStashDraft = null;
     _references.reset();
@@ -24790,6 +24800,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     });
     if (previous != null) {
       _refreshFileAssociations(previous.configuration, settings.configuration);
+      _scheduleTerminalChanges();
     }
     _updateGitSettings(previous: previous?.configuration);
     _invalidateNpmTree();
@@ -51989,6 +52000,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void dispose() {
     _disposing = true;
     _terminalProfileDetector?.cancel();
+    _cancelTerminalChanges();
     _terminalPanel.dispose();
     _gitOutput.dispose();
     _markerDiffFocus.dispose();

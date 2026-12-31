@@ -116,6 +116,8 @@ class TerminalViewController extends ChangeNotifier {
   bool get closed => _stop;
   Future<void> get done => _worker;
   int get pendingBytes => _bytes;
+  bool _hasWrittenData = false;
+  bool get hasWrittenData => _hasWrittenData;
 
   /// Unknown status must not silently bypass a configured confirmation.
   Future<bool> hasChildProcesses([Set<String> ignore = const {}]) async {
@@ -138,6 +140,7 @@ class TerminalViewController extends ChangeNotifier {
     final bytes = utf8.encode(text);
     if (_bytes + bytes.length > 100000) return false;
     if (screen.viewport != screen.base) _scroll = 100000;
+    _hasWrittenData = true;
     _bytes += bytes.length;
     _input.add(bytes);
     return true;

@@ -78,7 +78,9 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       await _initialWorkspaceTrust;
       if (!current()) return;
     }
-    final uri = explorerCwd == null ? null : localFileUri(explorerCwd);
+    final uri = explorerCwd == null
+        ? replace?.snapshot?.resourceUri
+        : localFileUri(explorerCwd);
     final config = _readExplorerSettings().configuration;
     if (explorerCwd != null && !_canOpenExplorerTerminal(config, explorerCwd)) {
       return;

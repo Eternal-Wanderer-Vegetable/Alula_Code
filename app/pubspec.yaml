@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   characters: ^1.4.1
+  crypto: ^3.0.8
   path: ^1.9.1
   glob: ^2.2.0
   super_clipboard: ^0.9.1

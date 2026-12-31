@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../bridge/alula_terminal.dart';
 import '../workbench/product_icon_theme.dart';
 import 'terminal_environment.dart';
+import 'terminal_changes.dart';
 import 'terminal_identity.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
@@ -24,7 +25,7 @@ const killAllTerminalsCommand = 'workbench.action.terminal.killAll';
 class PanelTerminal {
   PanelTerminal(this.id, this.name, this.waitMessage, this.identity,
       TerminalBridge bridge, VoidCallback changed,
-      {this.explorerCwd})
+      {this.explorerCwd, required this.snapshot})
       : pid = bridge.ready.data['pid'] as int,
         controller = TerminalViewController(bridge) {
     var last = controller.screen.title;
@@ -37,6 +38,11 @@ class PanelTerminal {
     });
   }
   final TerminalIdentity identity;
+  TerminalEnvironmentSnapshot? snapshot;
+  String? environmentChanges;
+  String get environmentStatus => environmentChanges == null
+      ? '环境贡献已生效'
+      : '环境已变化，重新启动后生效。$environmentChanges';
   String get details => [
         label,
         if (identity.description.isNotEmpty) identity.description,
@@ -44,6 +50,9 @@ class PanelTerminal {
         '进程：${identity.process} (PID $pid)',
         if (identity.sequence.isNotEmpty && identity.sequence != identity.title)
           'OSC：${identity.sequence}',
+        if (!controller.closed &&
+            (environmentChanges != null || (snapshot?.count ?? 0) != 0))
+          environmentStatus,
         if (!controller.closed) '运行中'
       ].join('\n');
   final int id;
@@ -62,10 +71,16 @@ class PanelTerminal {
 /// Per-window ownership is independent of the panel's mount location.
 /// Retain the last frame of an exited session until the user dismisses it.
 class TerminalPanelModel extends ChangeNotifier {
-  TerminalPanelModel({required this.onExit}) {
+  TerminalPanelModel(
+      {required this.onExit, required this.onEnvironmentChanged}) {
+    _contributions = TerminalContributions(onEnvironmentChanged);
     focus.addListener(_changed);
   }
   final void Function(PanelTerminal session) onExit;
+  final VoidCallback onEnvironmentChanged;
+  late TerminalContributions _contributions;
+  TerminalContributions get contributions => _contributions;
+  Future<void>? get pendingLaunch => _starting;
   static int _nextWindow = 0;
   int _generation = 0;
   ({String name, String? waitMessage, String? explorerCwd})? failed;
@@ -149,18 +164,11 @@ class TerminalPanelModel extends ChangeNotifier {
       }
       final session = PanelTerminal(
           id, name, waitMessage, identity, bridge, _changed,
-          explorerCwd: explorerCwd);
+          explorerCwd: explorerCwd, snapshot: plan.snapshot);
       if (replace == null) _sequence = id;
       _items.insert(index.clamp(0, _items.length), session);
       if (activate || _active == null) _active = session;
-      unawaited(session.controller.done.then((_) {
-        if (_disposed || !_items.contains(session)) return;
-        if (session.waiting) {
-          _changed();
-        } else {
-          onExit(session);
-        }
-      }));
+      _watchExit(session);
     } on TerminalLaunchException catch (e) {
       if (valid()) _problem = '终端启动失败（${e.issue.name}）';
     } on TerminalFailure catch (e) {
@@ -175,6 +183,87 @@ class TerminalPanelModel extends ChangeNotifier {
       _starting = null;
       completer.complete();
       _changed();
+    }
+  }
+
+  void _watchExit(PanelTerminal session) {
+    unawaited(session.controller.done.then((_) {
+      if (_disposed || !_items.contains(session)) return;
+      if (session.waiting) {
+        session.snapshot = null;
+        session.environmentChanges = null;
+        _changed();
+      } else {
+        onExit(session);
+      }
+    }));
+  }
+
+  void reportEnvironment(PanelTerminal item, String? changes) {
+    if (!_items.contains(item) || item.environmentChanges == changes) return;
+    item.environmentChanges = changes;
+    _changed();
+  }
+
+  void retainRoots(List<String> roots) {
+    _contributions.retainRoots(roots);
+    for (final item in items) {
+      final root = item.snapshot?.root;
+      if (root != null && !roots.contains(root)) unawaited(remove(item));
+    }
+  }
+
+  /// Keep the live session until its replacement is ready. An intervening
+  /// keystroke, foreground job or newer revision cancels the swap.
+  Future<void> refreshEnvironment(PanelTerminal old, TerminalLaunchPlan plan,
+      bool Function() isCurrent) async {
+    bool valid() =>
+        !_disposed &&
+        _items.contains(old) &&
+        isCurrent() &&
+        !old.controller.closed &&
+        !old.controller.hasWrittenData;
+    if (starting || !valid()) return;
+    final pending = Completer<void>();
+    _starting = pending.future;
+    _changed();
+    TerminalBridge? replacement;
+    try {
+      if (await old.controller.hasChildProcesses() || !valid()) return;
+      final generation = ++_generation;
+      final screen = old.controller.screen;
+      // The native host reserves (window,terminal) until release. Use a
+      // disjoint internal id for the overlapping lifetime, keeping the UI id.
+      replacement = await plan.open(
+          terminal: (1 << 32) + generation,
+          generation: generation,
+          isCurrent: valid,
+          cols: screen.cols,
+          rows: screen.height);
+      if (!valid() || await old.controller.hasChildProcesses() || !valid()) {
+        return;
+      }
+      final session = PanelTerminal(old.id, old.name, old.waitMessage,
+          old.identity, replacement, _changed,
+          explorerCwd: old.explorerCwd, snapshot: plan.snapshot);
+      replacement = null;
+      _items[_items.indexOf(old)] = session;
+      if (_active == old) _active = session;
+      _watchExit(session);
+      _changed();
+      await _release(old);
+    } on TerminalFailure {
+      // Quota or launch failure leaves the change warning and manual action.
+    } on TerminalLaunchException {
+      // A newer revision owns the next update.
+    } finally {
+      try {
+        await replacement?.release();
+      } finally {
+        _starting = null;
+        pending.complete();
+        _changed();
+      }
     }
   }
 
@@ -193,6 +282,8 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   Future<void> _release(PanelTerminal session) {
+    session.snapshot = null;
+    session.environmentChanges = null;
     final done = session.controller.close();
     session.controller.dispose();
     _closing.add(done);
@@ -213,6 +304,10 @@ class TerminalPanelModel extends ChangeNotifier {
 
   Future<void> shutdown() async {
     _epoch++;
+    _contributions.close();
+    if (!_disposed) {
+      _contributions = TerminalContributions(onEnvironmentChanged);
+    }
     final pending = _starting;
     final sessions = _items.toList();
     _items.clear();
@@ -263,7 +358,7 @@ class TerminalPanel extends StatelessWidget {
         final enabled = supported && !model.starting;
         final label = model.starting ? '正在启动终端…' : active?.label ?? '终端';
         return LayoutBuilder(builder: (context, box) {
-          final compact = box.maxWidth < 320;
+          final compact = box.maxWidth < 360;
           Widget action(String key, String title, IconData icon,
                   VoidCallback? onPressed) =>
               IconButton(
@@ -301,6 +396,17 @@ class TerminalPanel extends StatelessWidget {
           }
 
           final actions = <Widget>[
+            if (active != null &&
+                !active.controller.closed &&
+                (active.environmentChanges != null ||
+                    (active.snapshot?.count ?? 0) > 0))
+              action(
+                  'environment',
+                  '${active.environmentStatus}，显示环境贡献',
+                  active.environmentChanges == null
+                      ? Icons.info_outline
+                      : Icons.warning_amber,
+                  enabled ? () => edit(showTerminalEnvironment) : null),
             if (active != null)
               PopupMenuButton<String>(
                   key: const ValueKey('terminal-appearance'),

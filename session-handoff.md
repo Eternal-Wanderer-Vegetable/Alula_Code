@@ -4,7 +4,9 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#844 资源管理器终端工作目录](docs/diagnostics/2026-12-31-p10/parity-ter-08-explorer.md)。沿 #96 路径操作创建真实 Windows 终端，已测同名双根、首个重复目录结束批次、活动项、重启、特殊字符、目录移除和受限模式。保留宿主回调，Git 环境租约集成留给 #893，Unix 未验。
+P10 / feat-032 按 #824 逐项交付。[#845 运行中终端的环境变更](docs/diagnostics/2026-12-31-p10/parity-ter-08-changes.md)。按工作区记录环境贡献及每个会话的脱敏摘要，支持差异提示、保留任务、确认重启和空闲自动更新。Windows 真实 ConPTY 覆盖快速变更、撤销、拒绝重启和移除根。扩展宿主、远程、视觉与 Unix 未验证。
+
+下一步：#844 的 PR #932 在[首次 CI](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52885798413/attempts/1) Flutter 分片 3 的 parity_lng_14_remote_workbench_test.dart:192 预期 2 个缓存文件，实际 1。同一提交重跑通过，Windows 独立 3 次通过。用 scripts/html-language-server/json_schema_cache.mjs 的真实缓存，100 个本地地址组合中有 1 组只生成一个槽文件。原日志缺端口，未确认当次原因。后续让远程 JSON 夹具适配有限槽位。
 
 ## Blockers
 
@@ -12,7 +14,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #844 的关联 PR、CI、合并和关闭。再按 #845 处理环境贡献变化和重启规则。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #845 的关联 PR、CI、合并和关闭。继续核对 #846 外部终端的 Windows 范围。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

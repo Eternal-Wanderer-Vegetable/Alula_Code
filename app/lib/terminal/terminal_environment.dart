@@ -9,6 +9,7 @@ import '../configuration/configuration_layers.dart';
 import '../workbench/workspace_configuration.dart';
 import '../workspace/local_file_uri.dart';
 import 'terminal_profile_detector.dart';
+import 'terminal_changes.dart';
 import 'terminal_profile_menu.dart';
 import 'terminal_profile_probe.dart';
 
@@ -45,6 +46,7 @@ class TerminalLaunchPlan {
       this.argv,
       this.arguments,
       this.environment,
+      this.snapshot,
       this.issues);
   final int window;
   final String profileId;
@@ -54,6 +56,7 @@ class TerminalLaunchPlan {
   final List<String> argv;
   final String arguments;
   final Map<String, String> environment;
+  final TerminalEnvironmentSnapshot? snapshot;
   final Set<TerminalLaunchIssue> issues;
 
   /// Recheck the caller's window/workspace/profile generation on both sides
@@ -148,6 +151,7 @@ class TerminalLaunchContext {
       {String? profileName,
       String? cwd,
       String? literalDirectory,
+      TerminalContributions? contributions,
       Map<String, String?> environment = const {},
       bool strictEnv = false,
       bool ignoreConfigurationCwd = false,
@@ -242,6 +246,18 @@ class TerminalLaunchContext {
     final env = strictEnv
         ? mergeTerminalEnvironment([environment], windows: windows)
         : _normalEnvironment(settings, base, item.env, environment, variables);
+    final raw = settings.getValue(
+        'terminal.integrated.env.${TerminalProfileMenu.keyFor(settings)}');
+    final snapshot = strictEnv
+        ? null
+        : contributions?.apply(
+            environment: env,
+            configured: raw is Map ? raw.keys.cast<String>() : const <String>[],
+            profile: item.env.keys,
+            windows: windows,
+            resourceUri: resourceUri,
+            root: root,
+            command: [profileId, item.path, directory, arguments]);
     final length = env.entries
         .fold<int>(1, (n, e) => n + e.key.length + e.value.length + 2);
     if (length > 96 * 1024) {
@@ -256,6 +272,7 @@ class TerminalLaunchContext {
         List.unmodifiable(argv),
         arguments,
         Map.unmodifiable(env),
+        snapshot,
         Set.unmodifiable(issues));
   }
 
