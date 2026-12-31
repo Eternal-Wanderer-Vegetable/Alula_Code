@@ -7,13 +7,14 @@ extension _WorkbenchTerminalChanges on _WorkbenchPageState {
       title: '显示环境贡献',
       category: '终端',
       enablement: 'terminalIsOpen && !terminalStarting',
-      run: () async {
-        final item = _terminalPanel.active;
-        if (item != null && await _confirmEnvironmentRelaunch(item)) {
-          await _relaunchTerminal(approved: true);
-        }
-      },
+      run: () => _showTerminalEnvironment(_commandTerminal),
     ));
+  }
+
+  Future<void> _showTerminalEnvironment(PanelTerminal? item) async {
+    if (item != null && await _confirmEnvironmentRelaunch(item)) {
+      await _relaunchTerminal(approved: true, target: item);
+    }
   }
 
   Future<bool> _confirmEnvironmentRelaunch(PanelTerminal item) async {
@@ -47,10 +48,14 @@ extension _WorkbenchTerminalChanges on _WorkbenchPageState {
     if (!mounted ||
         _disposing ||
         _closingWorkbenchWindow ||
-        item != _terminalPanel.active) {
+        (item != _terminalPanel.active && item != _editorTerminal)) {
       return false;
     }
-    if (_terminalVisible) _focusVisiblePanel();
+    if (_terminalPanel.inEditor(item)) {
+      _focusTerminalInput(item);
+    } else if (_terminalVisible) {
+      _focusVisiblePanel();
+    }
     return result == true &&
         revision == _terminalEnvironmentEpoch &&
         item.environmentChanges == changes &&
@@ -68,7 +73,7 @@ extension _WorkbenchTerminalChanges on _WorkbenchPageState {
     if (!mounted ||
         _disposing ||
         _closingWorkbenchWindow ||
-        (_terminalPanel.items.isEmpty && !_terminalPanel.starting)) {
+        (_terminalPanel.allSessions.isEmpty && !_terminalPanel.starting)) {
       return;
     }
     final revision = _terminalEnvironmentEpoch;
@@ -99,7 +104,7 @@ extension _WorkbenchTerminalChanges on _WorkbenchPageState {
       if (!current()) return;
       final config = _currentExplorerSettings.configuration;
       final probe = widget.terminalProfileProbe;
-      for (final item in _terminalPanel.items) {
+      for (final item in _terminalPanel.allSessions) {
         if (!current()) return;
         final previous = item.snapshot;
         if (previous == null || item.controller.closed) continue;

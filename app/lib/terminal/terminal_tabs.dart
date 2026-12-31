@@ -156,6 +156,9 @@ class _TerminalTabsState extends State<_TerminalTabs> {
         items: [
           const PopupMenuItem(
               value: splitTerminalTabsCommand, child: Text('拆分终端')),
+          const PopupMenuItem(
+              value: 'workbench.action.terminal.moveToEditorActiveTab',
+              child: Text('移入编辑器区域')),
           if (targets.length == 1 &&
               model._groupOf(item)!.panes.length > 1) ...const [
             PopupMenuItem(value: unsplitTerminalCommand, child: Text('取消拆分')),
@@ -184,10 +187,14 @@ class _TerminalTabsState extends State<_TerminalTabs> {
     if (command == killTerminalTabsCommand) {
       widget.close(targets);
     } else if (model.items.contains(item)) {
-      if (command != splitTerminalTabsCommand &&
-              command != terminalTabContentWidthCommand ||
-          !model._selectedIds.contains(item.id)) {
+      final multi = command == splitTerminalTabsCommand ||
+          command == terminalTabContentWidthCommand ||
+          command == 'workbench.action.terminal.moveToEditorActiveTab';
+      if (!multi || !model._selectedIds.contains(item.id)) {
         model.pickTab(item);
+      } else if (command == 'workbench.action.terminal.moveToEditorActiveTab' &&
+          model.tabCursor != item) {
+        model.pickTab(item, cursorOnly: true);
       }
       widget.edit(command);
     }

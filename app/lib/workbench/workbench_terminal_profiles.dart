@@ -34,6 +34,9 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
   Future<void> _selectTerminalProfile(
       {required bool save,
       bool useDefault = false,
+      EditorGroup? editorGroup,
+      bool editorSide = false,
+      bool forcePanel = false,
       Object? arguments,
       PanelTerminal? replace,
       PanelTerminal? parent,
@@ -63,7 +66,11 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
         profile == _activeProfileId &&
         workspace == _quickOpenWorkspaceGeneration &&
         trust == _workspaceTrustGeneration;
-    final location = arguments is Map ? arguments['location'] : null;
+    final location = forcePanel
+        ? 'view'
+        : arguments is Map
+            ? arguments['location']
+            : null;
     final requested = arguments is Map ? arguments['profileName'] : null;
     final wait = arguments is Map ? arguments['waitOnExit'] : null;
     if (wait != null &&
@@ -73,7 +80,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       return;
     }
     if (arguments != null &&
-        (requested is! String ||
+        ((!useDefault && requested is! String) ||
             !const [null, 'view', 'editor'].contains(location))) {
       _profileWarning('终端配置名称或位置无效');
       return;
@@ -190,6 +197,8 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
         await launch(item);
       } else if (Platform.isWindows) {
         await _launchTerminal(item, fresh.configuration,
+            editorGroup: editorGroup,
+            editorSide: editorSide,
             replace: replace,
             parent: parent,
             splitDirectory: splitDirectory,

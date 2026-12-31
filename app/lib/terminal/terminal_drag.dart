@@ -5,6 +5,275 @@ enum _DropKind { row, pane, tail, out }
 typedef _DropSite = ({_DropKind kind, PanelTerminal? item});
 typedef _DropHit = ({_DropSite site, bool after, Rect bounds});
 
+HitTestResult _dragPath(BuildContext context, Offset global) {
+  final path = HitTestResult();
+  WidgetsBinding.instance.hitTestInView(path, global, View.of(context).viewId);
+  return path;
+}
+
+_DropHit _terminalHit(RenderMetaData box, _DropSite site, Offset global,
+    bool vertical, RenderBox? root) {
+  var origin = box.localToGlobal(Offset.zero, ancestor: root);
+  var size = box.size;
+  var after = false;
+  if (site.kind == _DropKind.pane) {
+    final local = box.globalToLocal(global);
+    if (vertical) {
+      size = Size(size.width, size.height / 2);
+      after = local.dy >= size.height;
+      if (after) origin = origin.translate(0, size.height);
+    } else {
+      size = Size(size.width / 2, size.height);
+      after = local.dx >= size.width;
+      if (after) origin = origin.translate(size.width, 0);
+    }
+  }
+  return (site: site, after: after, bounds: origin & size);
+}
+
+/// Only a hit in this window's live widget tree can receive a session.
+class TerminalEditorDropZone extends StatelessWidget {
+  const TerminalEditorDropZone({
+    super.key,
+    required this.model,
+    required this.region,
+    required this.onDrop,
+    required this.child,
+  });
+  final TerminalPanelModel model;
+  final String region;
+  final ValueChanged<List<PanelTerminal>> onDrop;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      MetaData(metaData: this, behavior: HitTestBehavior.opaque, child: child);
+}
+
+class TerminalPanelDropZone extends StatelessWidget {
+  const TerminalPanelDropZone({
+    super.key,
+    required this.model,
+    required this.vertical,
+    required this.child,
+  });
+  final TerminalPanelModel model;
+  final bool vertical;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      MetaData(metaData: this, behavior: HitTestBehavior.opaque, child: child);
+}
+
+// A region identifies an editor group. A null region means the panel, where a
+// null target creates a new group instead of adding to a particular split.
+typedef _TransferHit = ({
+  RenderMetaData zone,
+  String? region,
+  PanelTerminal? target,
+  bool after,
+  Rect bounds,
+});
+
+_TransferHit? _transferHit(
+    HitTestResult path, Offset global, TerminalPanelModel model, String? from) {
+  RenderMetaData? pane;
+  for (final entry in path.path) {
+    final box = entry.target;
+    if (box is! RenderMetaData) continue;
+    final data = box.metaData;
+    if (data is TerminalEditorDropZone) {
+      if (data.model != model || data.region == from) return null;
+      return (
+        zone: box,
+        region: data.region,
+        target: null,
+        after: false,
+        bounds: box.localToGlobal(Offset.zero) & box.size,
+      );
+    }
+    if (data is _DropSite && data.kind == _DropKind.pane) pane = box;
+    if (data is TerminalPanelDropZone) {
+      if (data.model != model || from == null) return null;
+      final hit = pane == null
+          ? null
+          : _terminalHit(
+              pane, pane.metaData as _DropSite, global, data.vertical, null);
+      final target = hit?.site.item;
+      if (target != null &&
+          (target.controller.closed || !model.items.contains(target))) {
+        return null;
+      }
+      return (
+        zone: box,
+        region: null,
+        target: target,
+        after: hit?.after ?? false,
+        bounds: hit?.bounds ?? (box.localToGlobal(Offset.zero) & box.size),
+      );
+    }
+  }
+  return null;
+}
+
+/// The destination may be outside the source's clipped list or editor group.
+/// Keep a single passive overlay only while crossing between hosts.
+class _TransferHint {
+  _TransferHit? hit;
+  OverlayEntry? _entry;
+
+  void show(BuildContext context, _TransferHit? next) {
+    if (hit == next) return;
+    clear();
+    if (next == null) return;
+    hit = next;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final root = overlay.context.findRenderObject()! as RenderBox;
+    final bounds = root.globalToLocal(next.bounds.topLeft) & next.bounds.size;
+    final color = Theme.of(context).colorScheme.primary;
+    final entry = OverlayEntry(
+        builder: (_) => Positioned.fromRect(
+            rect: bounds,
+            child: IgnorePointer(
+                child: DecoratedBox(
+                    key: const ValueKey('terminal-editor-drop-hint'),
+                    decoration: BoxDecoration(
+                        color: color.withValues(alpha: .17),
+                        border: Border.all(color: color, width: 2))))));
+    _entry = entry;
+    overlay.insert(entry);
+  }
+
+  void clear() {
+    hit = null;
+    _entry?.remove();
+    _entry?.dispose();
+    _entry = null;
+  }
+}
+
+class TerminalEditorTabDrag extends StatefulWidget {
+  const TerminalEditorTabDrag({
+    super.key,
+    required this.model,
+    required this.item,
+    required this.region,
+    required this.onPanel,
+    required this.child,
+  });
+  final TerminalPanelModel model;
+  final PanelTerminal item;
+  final String region;
+  final void Function(PanelTerminal? target, bool after) onPanel;
+  final Widget child;
+
+  @override
+  State<TerminalEditorTabDrag> createState() => _TerminalEditorTabDragState();
+}
+
+class _TerminalEditorTabDragState extends State<TerminalEditorTabDrag> {
+  final _hint = _TransferHint();
+  int? _pointer;
+  TerminalPanelModel? _owner;
+
+  bool get _valid {
+    final model = widget.model;
+    final target = _hint.hit?.target;
+    return !model._disposed &&
+        !model.starting &&
+        !widget.item.controller.closed &&
+        model.inEditor(widget.item) &&
+        (target == null ||
+            !target.controller.closed && model.items.contains(target));
+  }
+
+  void _start(DragStartDetails details) {
+    if (_pointer == null || _owner != null || !_valid) return;
+    _owner = widget.model..addListener(_check);
+    FocusManager.instance.addEarlyKeyEventHandler(_key);
+    _update(details.globalPosition);
+  }
+
+  void _check() {
+    if (!_valid) _cancel();
+  }
+
+  KeyEventResult _key(KeyEvent event) {
+    if (event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) _cancel();
+    return KeyEventResult.handled;
+  }
+
+  void _update(Offset global) {
+    if (_owner == null) return;
+    if (!_valid) return _cancel();
+    final path = _dragPath(context, global);
+    _hint.show(
+        context, _transferHit(path, global, widget.model, widget.region));
+  }
+
+  void _finish(int pointer, Offset global) {
+    if (pointer != _pointer) return;
+    final hit = _hint.hit;
+    if (_owner == null || !_valid || hit == null) return _cancel();
+    final path = _dragPath(context, global);
+    if (_transferHit(path, global, widget.model, widget.region) != hit) {
+      return _cancel();
+    }
+    _cancel();
+    if (hit.region != null) {
+      (hit.zone.metaData as TerminalEditorDropZone).onDrop([widget.item]);
+    } else {
+      widget.onPanel(hit.target, hit.after);
+    }
+  }
+
+  void _cancel() {
+    _pointer = null;
+    if (_owner == null) return;
+    FocusManager.instance.removeEarlyKeyEventHandler(_key);
+    _owner!.removeListener(_check);
+    _owner = null;
+    _hint.clear();
+  }
+
+  @override
+  void didUpdateWidget(TerminalEditorTabDrag oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item != widget.item ||
+        oldWidget.model != widget.model ||
+        oldWidget.region != widget.region) {
+      _cancel();
+    }
+  }
+
+  @override
+  void dispose() {
+    _cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+      onPointerDown: (event) {
+        if (event.buttons == kPrimaryButton) _pointer ??= event.pointer;
+      },
+      onPointerCancel: (event) {
+        if (event.pointer == _pointer) _cancel();
+      },
+      onPointerUp: (event) => _finish(event.pointer, event.position),
+      child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onPanStart: _start,
+          onPanUpdate: (event) => _update(event.globalPosition),
+          onPanEnd: (_) => _cancel(),
+          onPanCancel: _cancel,
+          child: widget.child));
+}
+
 extension _MoveTerminalTabs on TerminalPanelModel {
   bool _accepts(List<PanelTerminal> sources, _DropSite site) {
     final target = site.item;
@@ -100,37 +369,21 @@ class _TerminalDragSurfaceState extends State<_TerminalDragSurface> {
   Alignment _feedback = Alignment.center;
   Widget? _body;
   _DropHit? _hit;
+  final _editorHint = _TransferHint();
   Timer? _hover;
   _TerminalGroup? _preview;
   bool _restoreFocus = false;
   bool get dragging => _sources.isNotEmpty;
 
-  _DropHit? _locate(Offset global) {
+  _DropHit? _locate(Offset global, [HitTestResult? tested]) {
     final root = context.findRenderObject()! as RenderBox;
-    final path = HitTestResult();
-    WidgetsBinding.instance
-        .hitTestInView(path, global, View.of(context).viewId);
+    final path = tested ?? _dragPath(context, global);
     if (!path.path.any((entry) => entry.target == root)) return null;
     for (final entry in path.path) {
       final box = entry.target;
       if (box is! RenderMetaData || box.metaData is! _DropSite) continue;
-      final site = box.metaData as _DropSite;
-      var origin = box.localToGlobal(Offset.zero, ancestor: root);
-      var size = box.size;
-      var after = false;
-      if (site.kind == _DropKind.pane) {
-        final local = box.globalToLocal(global);
-        if (widget.vertical) {
-          size = Size(size.width, size.height / 2);
-          after = local.dy >= size.height;
-          if (after) origin = origin.translate(0, size.height);
-        } else {
-          size = Size(size.width / 2, size.height);
-          after = local.dx >= size.width;
-          if (after) origin = origin.translate(size.width, 0);
-        }
-      }
-      return (site: site, after: after, bounds: origin & size);
+      return _terminalHit(
+          box, box.metaData as _DropSite, global, widget.vertical, root);
     }
     return null;
   }
@@ -188,7 +441,10 @@ class _TerminalDragSurfaceState extends State<_TerminalDragSurface> {
     if (!_valid) return cancel();
     final root = context.findRenderObject()! as RenderBox;
     final local = root.globalToLocal(global);
-    final hit = _locate(global);
+    final path = _dragPath(context, global);
+    final hit = _locate(global, path);
+    _editorHint.show(
+        context, hit == null ? _transferHit(path, global, model, null) : null);
     final next = hit != null && model._accepts(_sources, hit.site) ? hit : null;
     if (_hit?.site != next?.site) {
       _hover?.cancel();
@@ -213,10 +469,20 @@ class _TerminalDragSurfaceState extends State<_TerminalDragSurface> {
   // position. Only the original pointer's actual up event can commit.
   void finish(int pointer, Offset global) {
     if (pointer != _pointer) return;
+    if (!_valid) return cancel();
+    final path = _dragPath(context, global);
+    final editor = _editorHint.hit;
+    if (editor != null) {
+      if (_transferHit(path, global, model, null) != editor) return cancel();
+      final moved = _sources;
+      setState(_clear);
+      (editor.zone.metaData as TerminalEditorDropZone).onDrop(moved);
+      return;
+    }
     final hit = _hit;
-    if (!_valid || hit == null) return cancel();
+    if (hit == null) return cancel();
     // A disappearing row or a scroll under the pointer cannot retarget a drop.
-    final live = _locate(global);
+    final live = _locate(global, path);
     if (live?.site != hit.site ||
         live?.after != hit.after ||
         !model._accepts(_sources, hit.site)) {
@@ -240,6 +506,7 @@ class _TerminalDragSurfaceState extends State<_TerminalDragSurface> {
   }
 
   void _clear() {
+    _editorHint.clear();
     if (dragging) {
       FocusManager.instance.removeEarlyKeyEventHandler(_key);
       model.removeListener(_check);
@@ -268,7 +535,10 @@ class _TerminalDragSurfaceState extends State<_TerminalDragSurface> {
   void didUpdateWidget(_TerminalDragSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
     _body = null;
-    if (dragging && (!_valid || oldWidget.vertical != widget.vertical)) {
+    if (dragging && oldWidget.model != model) {
+      oldWidget.model.removeListener(_check);
+      _clear();
+    } else if (dragging && (!_valid || oldWidget.vertical != widget.vertical)) {
       _clear();
     }
   }

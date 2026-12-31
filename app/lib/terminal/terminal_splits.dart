@@ -123,48 +123,90 @@ class _TerminalPanes extends StatelessWidget {
       key: ValueKey('terminal-drop-pane-${item.id}'),
       metaData: (kind: _DropKind.pane, item: item),
       behavior: HitTestBehavior.opaque,
-      child: Focus(
-        canRequestFocus: false,
-        onKeyEvent: (_, event) {
-          if (model.active != item ||
-              !item.waiting ||
-              event is! KeyDownEvent ||
-              const [
-                LogicalKeyboardKey.shiftLeft,
-                LogicalKeyboardKey.shiftRight,
-                LogicalKeyboardKey.altLeft,
-                LogicalKeyboardKey.altRight,
-                LogicalKeyboardKey.controlLeft,
-                LogicalKeyboardKey.controlRight,
-                LogicalKeyboardKey.metaLeft,
-                LogicalKeyboardKey.metaRight
-              ].contains(event.logicalKey)) {
-            return KeyEventResult.ignored;
-          }
-          kill();
-          return KeyEventResult.handled;
-        },
-        child: Stack(fit: StackFit.expand, children: [
-          _DimensionedViewport(
-              key: ObjectKey(item),
-              item: item,
-              showDimensions: showDimensions,
-              colors: colors),
-          if (item.waiting)
-            Align(
-                alignment: Alignment.bottomLeft,
-                child: ColoredBox(
-                    color: const Color(0xff252526),
-                    child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Text('${item.label} · ${item.waitMessage}',
-                            key: ValueKey(item == model.active
-                                ? 'terminal-wait'
-                                : 'terminal-wait-${item.id}'),
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 12),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis)))),
-        ]),
+      child: _sessionViewport(
+        item: item,
+        colors: colors,
+        showDimensions: showDimensions,
+        kill: kill,
+        panel: model,
       ));
 }
+
+/// An editor view borrows a session from the window, just like a panel pane.
+class TerminalEditorViewport extends StatelessWidget {
+  const TerminalEditorViewport({
+    super.key,
+    required this.item,
+    required this.colors,
+    required this.showDimensions,
+    required this.kill,
+  });
+  final PanelTerminal item;
+  final Map<String, int?> colors;
+  final bool showDimensions;
+  final VoidCallback kill;
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(
+      key: ValueKey('terminal-editor-viewport-${item.id}'),
+      child: _sessionViewport(
+        item: item,
+        colors: colors,
+        showDimensions: showDimensions,
+        kill: kill,
+      ));
+}
+
+Widget _sessionViewport({
+  required PanelTerminal item,
+  required Map<String, int?> colors,
+  required bool showDimensions,
+  required VoidCallback kill,
+  TerminalPanelModel? panel,
+}) =>
+    Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) {
+        if (panel != null && panel.active != item ||
+            !item.waiting ||
+            event is! KeyDownEvent ||
+            const [
+              LogicalKeyboardKey.shiftLeft,
+              LogicalKeyboardKey.shiftRight,
+              LogicalKeyboardKey.altLeft,
+              LogicalKeyboardKey.altRight,
+              LogicalKeyboardKey.controlLeft,
+              LogicalKeyboardKey.controlRight,
+              LogicalKeyboardKey.metaLeft,
+              LogicalKeyboardKey.metaRight
+            ].contains(event.logicalKey)) {
+          return KeyEventResult.ignored;
+        }
+        kill();
+        return KeyEventResult.handled;
+      },
+      child: Stack(fit: StackFit.expand, children: [
+        _DimensionedViewport(
+            key: ObjectKey(item),
+            item: item,
+            showDimensions: showDimensions,
+            colors: colors),
+        if (item.waiting)
+          Align(
+              alignment: Alignment.bottomLeft,
+              child: ColoredBox(
+                  color: const Color(0xff252526),
+                  child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Text('${item.label} · ${item.waitMessage}',
+                          key: ValueKey(panel == null
+                              ? 'terminal-editor-wait-${item.id}'
+                              : item == panel.active
+                                  ? 'terminal-wait'
+                                  : 'terminal-wait-${item.id}'),
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 12),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis)))),
+      ]),
+    );
