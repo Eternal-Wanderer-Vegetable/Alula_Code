@@ -44,6 +44,33 @@ pub struct Scrollback {
 }
 
 impl Terminal {
+    /// Longest logical line in columns, from the viewport top through the live
+    /// bottom. A soft-wrapped line can start above the viewport in scrollback.
+    pub fn longest_viewport_line(&self) -> usize {
+        let screen = &self.screen;
+        let top = screen.viewport();
+        let mut row = screen.base() + screen.rows();
+        let mut longest = 0;
+        while row > top {
+            row -= 1;
+            let mut line = screen.buffer_line(row).unwrap();
+            // Trim erased cells only. A printed space counts, as does the
+            // second column of a double-width glyph at the end of the line.
+            let mut width = line
+                .cells
+                .iter()
+                .rposition(|cell| cell.character.is_some())
+                .map_or(0, |x| x + line.cells[x].width());
+            while row > 0 && line.wrapped {
+                row -= 1;
+                line = screen.buffer_line(row).unwrap();
+                width += screen.cols();
+            }
+            longest = longest.max(width);
+        }
+        longest
+    }
+
     pub fn set_scrollback(&mut self, lines: usize) {
         self.screen.history.limit = lines;
         self.screen.history.trim(self.screen.cols());

@@ -67,7 +67,8 @@ Map<String, int?> resolveTerminalProfileColors(
   );
   return {
     for (final id in themeColorRecipes.keys)
-      if (id.startsWith('terminal.ansi')) id: resolver.color(id)?.argb,
+      if (id.startsWith('terminal.ansi') || id.startsWith('editorWidget.'))
+        id: resolver.color(id)?.argb,
   };
 }
 

@@ -105,6 +105,10 @@ class _TerminalViewportState extends State<TerminalViewport> {
 
   void _scroll(PointerSignalEvent event) {
     if (event is! PointerScrollEvent || event.scrollDelta.dy == 0) return;
+    if (HardwareKeyboard.instance.isShiftPressed &&
+        Scrollable.maybeOf(context, axis: Axis.horizontal) != null) {
+      return;
+    }
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
       if (!mounted || !widget.visible) return;
       final dy = event.scrollDelta.dy;

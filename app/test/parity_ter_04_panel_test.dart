@@ -35,6 +35,8 @@ import 'helpers/native_drag_drop.dart';
 part 'parity_ter_04_lifecycle.dart';
 part 'parity_ter_05_tabs.dart';
 part 'parity_ter_05_split.dart';
+part 'parity_ter_05_dimensions.dart';
+part 'parity_ter_05_content.dart';
 part 'parity_ter_05_split_cwd.dart';
 part 'parity_ter_04_identity.dart';
 part 'parity_ter_04_entry.dart';
@@ -69,6 +71,8 @@ Map<String, Object?> _profile(String label, {String? cwd}) {
 [Console]::WriteLine("ENV="+$env:ALULA_CHANGE_TEST+";")
 [Console]::WriteLine("DIR="+[IO.Path]::GetFileName([Environment]::CurrentDirectory))
 while (($value=[Console]::ReadLine()) -ne $null) {
+  if($value -eq 'wide'){ [Console]::WriteLine(('W' * 310) + 'WIDE'); continue }
+  if($value -eq 'huge'){ [Console]::WriteLine(('H' * 2700) + 'HUGE'); continue }
   if($value -eq 'pwd'){ [Console]::WriteLine('CWD64='+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([Environment]::CurrentDirectory))); continue }
   if($value -eq 'env'){ [Console]::WriteLine('STILL='+$env:ALULA_CHANGE_TEST+';'); continue }
   if($value -eq 'q'){ exit 17 }
@@ -242,6 +246,8 @@ void main() {
 
   registerTabTests();
   _splitTests();
+  _dimensionTests();
+  _contentTests();
   _splitCwdTests();
   registerIdentityTests();
   registerEntryTests();

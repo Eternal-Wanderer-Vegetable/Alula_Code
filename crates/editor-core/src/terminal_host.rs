@@ -62,6 +62,7 @@ enum Command {
         lines: i32,
     },
     Status,
+    ContentWidth,
     Release,
 }
 
@@ -201,6 +202,10 @@ impl Host {
                 self.frame.vt.scroll_lines(lines as isize);
                 Ok(json!({"event":"scroll","frame":self.frame.update(false)}))
             }
+            Command::ContentWidth => Ok(json!({
+                "event": "contentWidth",
+                "cols": self.frame.vt.longest_viewport_line(),
+            })),
             Command::Status => {
                 let mut flow = stats(pty.flow_status(key).map_err(error)?);
                 let has_children = pty.has_child_processes(key).ok();
@@ -358,6 +363,11 @@ mod tests {
         release["handle"] = second["data"]["handle"].clone();
         assert_eq!(invoke(release.clone())["error"]["code"], "StaleSession");
         release["generation"] = json!(8);
+        let mut width = release.clone();
+        width["action"] = json!("contentWidth");
+        assert_eq!(invoke(width.clone())["data"]["result"]["cols"], 0);
+        width["generation"] = json!(7);
+        assert_eq!(invoke(width)["error"]["code"], "StaleSession");
         let mut status = release.clone();
         status["action"] = json!("status");
         assert_eq!(invoke(status.clone())["data"]["result"]["event"], "status");
