@@ -28,6 +28,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   }
 
   void _registerTerminalPanelCommands() {
+    _registerTerminalIdentityCommands();
     void register(String id, String title, Future<void> Function() run,
         {String? enablement, Future<void> Function(Object?)? arguments}) {
       _commands.register(Command(
@@ -79,6 +80,9 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
                 for (final item in items)
                   QuickItem(
                       label: item.label,
+                      semanticsLabel: item.details,
+                      description: item.identity.description,
+                      leading: ProductIcon(item.identity.icon, size: 16),
                       initiallyActive: item == _terminalPanel.active,
                       onRun: () async => _switchTerminal(item.id))
               ]);
@@ -155,11 +159,27 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         userHome:
             probe.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'] ??
                 Directory.current.path);
+    final root =
+        config.rootForResource(launch.resourceUri) ?? config.roots.primary;
+    final preferences =
+        config.forResource(root == null ? null : localFileUri(root));
     await _terminalPanel.launch(
         item.name,
         () => launch.resolve(
             profileName: item.name, confirmedUnsafePath: item.shell.unsafePath),
         current,
+        identify: (plan) => TerminalIdentity(
+            profile: item.name,
+            executable: plan.executable,
+            cwd: plan.cwd,
+            home: launch.userHome,
+            root: root,
+            windows: Platform.isWindows,
+            overrideName: item.shell.settings['overrideName'] == true,
+            icon: item.shell.settings['icon'] == null ? null : item.icon,
+            color: item.color,
+            setting: (key) =>
+                preferences.getValue('terminal.integrated.tabs.$key')),
         replace: replace,
         waitMessage: waitMessage);
     if (!current()) return;
@@ -287,6 +307,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   Widget _buildTerminalPanel() => TerminalPanel(
       model: _terminalPanel,
+      colors: _terminalIconColors(),
+      edit: (id) => _runCommand(id),
       supported: Platform.isWindows,
       create: () => _runCommand(newTerminalCommand),
       choose: () => _runCommand(newTerminalWithProfile),

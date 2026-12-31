@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#841 终端退出与重启](docs/diagnostics/2026-12-31-p10/parity-ter-04-lifecycle.md)。Windows 作业查询接入终止与关窗确认，验证取消、等待按键、错误提示开关、失败重试、新进程尺寸与代次隔离。保留 Unix 及原生桌面验收缺口。
+P10 / feat-032 按 #824 逐项交付。[#842 终端标题与外观](docs/diagnostics/2026-12-31-p10/parity-ter-04-identity.md)。面板和切换列表按会话展示标题、详情、产品图标与状态。两个同名 Windows PowerShell 通过 ConPTY 分别更新标题，已核对重命名、取消、恢复、窄面板与退出码 17。模板取启动设置，未验证 Unix、完整视觉和动态 shell 集成。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #841 的关联 PR、CI、合并和关闭。接续 #842 标题、重命名、图标和颜色。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #842 的关联 PR、CI、合并和关闭。再按 #843 补齐 Terminal 菜单、Welcome 和快速访问入口。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

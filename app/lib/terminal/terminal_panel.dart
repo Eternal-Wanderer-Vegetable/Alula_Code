@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bridge/alula_terminal.dart';
+import '../workbench/product_icon_theme.dart';
 import 'terminal_environment.dart';
+import 'terminal_identity.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
 
@@ -19,9 +21,29 @@ const relaunchTerminalCommand = 'workbench.action.terminal.relaunch';
 const killAllTerminalsCommand = 'workbench.action.terminal.killAll';
 
 class PanelTerminal {
-  PanelTerminal(this.id, this.name, this.waitMessage, TerminalBridge bridge)
+  PanelTerminal(this.id, this.name, this.waitMessage, this.identity,
+      TerminalBridge bridge, VoidCallback changed)
       : pid = bridge.ready.data['pid'] as int,
-        controller = TerminalViewController(bridge);
+        controller = TerminalViewController(bridge) {
+    var last = controller.screen.title;
+    identity.updateSequence(last);
+    controller.addListener(() {
+      final next = controller.screen.title;
+      if (next == last) return;
+      last = next;
+      if (identity.updateSequence(next)) changed();
+    });
+  }
+  final TerminalIdentity identity;
+  String get details => [
+        label,
+        if (identity.description.isNotEmpty) identity.description,
+        '配置：${identity.profile}',
+        '进程：${identity.process} (PID $pid)',
+        if (identity.sequence.isNotEmpty && identity.sequence != identity.title)
+          'OSC：${identity.sequence}',
+        if (!controller.closed) '运行中'
+      ].join('\n');
   final int id;
   final String name;
   final int pid;
@@ -30,7 +52,7 @@ class PanelTerminal {
   final TerminalViewController controller;
   String get label {
     final status = controller.exit?['code'] ?? controller.error;
-    return '$id: $name${status == null ? '' : ' · 已退出 ($status)'}';
+    return '$id: ${identity.title}${status == null ? '' : ' · 已退出 ($status)'}';
   }
 }
 
@@ -71,9 +93,18 @@ class TerminalPanelModel extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  void updateIdentity(
+      PanelTerminal session, void Function(TerminalIdentity) edit) {
+    if (!_items.contains(session)) return;
+    edit(session.identity);
+    _changed();
+  }
+
   Future<void> launch(String name,
       Future<TerminalLaunchPlan> Function() resolve, bool Function() isCurrent,
-      {PanelTerminal? replace, String? waitMessage}) async {
+      {required TerminalIdentity Function(TerminalLaunchPlan) identify,
+      PanelTerminal? replace,
+      String? waitMessage}) async {
     if (_disposed || starting || replace != null && !_items.contains(replace)) {
       return;
     }
@@ -91,6 +122,8 @@ class TerminalPanelModel extends ChangeNotifier {
       final plan = await resolve();
       if (!valid()) return;
       final id = replace?.id ?? (_sequence + 1);
+      final identity = identify(plan);
+      if (replace != null) identity.copyOverrides(replace.identity);
       final size = replace?.controller.screen;
       final index = replace == null ? _items.length : _items.indexOf(replace);
       if (index < 0) return;
@@ -109,7 +142,8 @@ class TerminalPanelModel extends ChangeNotifier {
         await bridge.release();
         return;
       }
-      final session = PanelTerminal(id, name, waitMessage, bridge);
+      final session =
+          PanelTerminal(id, name, waitMessage, identity, bridge, _changed);
       if (replace == null) _sequence = id;
       _items.insert(index.clamp(0, _items.length), session);
       _active = session;
@@ -199,6 +233,8 @@ class TerminalPanel extends StatelessWidget {
   const TerminalPanel(
       {super.key,
       required this.model,
+      required this.colors,
+      required this.edit,
       required this.supported,
       required this.create,
       required this.choose,
@@ -206,6 +242,8 @@ class TerminalPanel extends StatelessWidget {
       required this.retry,
       required this.kill});
   final TerminalPanelModel model;
+  final Map<String, int?> colors;
+  final ValueChanged<String> edit;
   final bool supported;
   final VoidCallback create, choose, retry, kill;
   final ValueChanged<int> select;
@@ -218,7 +256,7 @@ class TerminalPanel extends StatelessWidget {
         final enabled = supported && !model.starting;
         final label = model.starting ? '正在启动终端…' : active?.label ?? '终端';
         return LayoutBuilder(builder: (context, box) {
-          final compact = box.maxWidth < 280;
+          final compact = box.maxWidth < 320;
           Widget action(String key, String title, IconData icon,
                   VoidCallback? onPressed) =>
               IconButton(
@@ -227,7 +265,56 @@ class TerminalPanel extends StatelessWidget {
                   onPressed: onPressed,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(icon, size: 16));
+          Widget caption(PanelTerminal item, {bool selected = false}) {
+            final color = colors[item.identity.color];
+            return Semantics(
+                label: item.details,
+                selected: selected,
+                excludeSemantics: true,
+                child: Row(children: [
+                  ProductIcon(item.identity.icon,
+                      key: ValueKey('terminal-icon-${item.id}'),
+                      color: color == null ? null : Color(color),
+                      size: 16),
+                  const SizedBox(width: 6),
+                  Flexible(
+                      child: Text(item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12))),
+                  if (item.identity.description.isNotEmpty)
+                    Flexible(
+                        child: Text('  ${item.identity.description}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: Theme.of(context).hintColor))),
+                ]));
+          }
+
           final actions = <Widget>[
+            if (active != null)
+              PopupMenuButton<String>(
+                  key: const ValueKey('terminal-appearance'),
+                  tooltip: '终端外观',
+                  enabled: enabled,
+                  onSelected: (id) {
+                    if (model.active == active) edit(id);
+                  },
+                  icon: const Icon(Icons.more_horiz, size: 16),
+                  padding: EdgeInsets.zero,
+                  itemBuilder: (_) => const [
+                        PopupMenuItem(
+                            value: renameTerminalCommand, child: Text('重命名')),
+                        PopupMenuItem(
+                            value: changeTerminalIcon, child: Text('更改图标')),
+                        PopupMenuItem(
+                            value: changeTerminalColor, child: Text('更改颜色')),
+                        PopupMenuItem(
+                            value: resetTerminalIdentity,
+                            child: Text('恢复默认外观')),
+                      ]),
             action('new', '新建终端', Icons.add, enabled ? create : null),
             action('profiles', '使用配置文件新建终端', Icons.expand_more,
                 enabled ? choose : null),
@@ -248,23 +335,24 @@ class TerminalPanel extends StatelessWidget {
           final selector = PopupMenuButton<int>(
               key: const ValueKey('terminal-switch'),
               enabled: active != null,
-              tooltip: '切换终端',
+              tooltip: active == null ? '切换终端' : '切换终端\n${active.details}',
               initialValue: active?.id,
               onSelected: select,
               itemBuilder: (_) => [
                     for (final entry in model.items)
                       PopupMenuItem(
                           value: entry.id,
-                          child: Text(entry.label,
-                              maxLines: 1, overflow: TextOverflow.ellipsis)),
+                          child: caption(entry, selected: active == entry)),
                   ],
               child: Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Text(label,
-                      style: const TextStyle(fontSize: 12),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1)));
+                  child: active == null || model.starting
+                      ? Text(label,
+                          style: const TextStyle(fontSize: 12),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1)
+                      : caption(active, selected: true)));
           return Column(children: [
             if (box.maxHeight >= 56)
               SizedBox(
@@ -274,8 +362,8 @@ class TerminalPanel extends StatelessWidget {
                           primary: false,
                           scrollDirection: Axis.horizontal,
                           child: Row(children: [
-                            ...actions,
-                            SizedBox(width: 130, child: selector)
+                            SizedBox(width: 130, child: selector),
+                            ...actions
                           ]))
                       : Row(children: [Expanded(child: selector), ...actions])),
             Expanded(
