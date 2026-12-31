@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-22 资源管理器和 SCM 的终端分派（#847）
+
+[#847 资源管理器和 SCM 的终端分派](docs/diagnostics/2026-12-31-p10/parity-ter-22-routes.md)。两个窗口设置独立控制四个命令和菜单顺序，复用 #844 的内置与 #846 的外部启动。Windows 覆盖同名仓库、真实进程目录、选择、重置和失效目标。Linux/macOS 原生、远程与像素未验证。
+
+下一步：#846 合并后的 [main CI 首次运行](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52914910821/attempts/1) 分片 6 在 parity_lng_18_problems_workbench_test.dart:299 删除未打开文件后筛选行已空，诊断总数仍为 4，预期 3。[同提交重跑](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52914910821/attempts/2) 通过，尚未确认根因，后续跟踪重载后的诊断更新。
+
 ### P10 / feat-032 · TER-22 打开新的外部终端（#846）
 
 [#846 打开新的外部终端](docs/diagnostics/2026-12-31-p10/parity-ter-22-external.md)。接入命令面板、平台键位、工作目录选择、应用级设置和外部启动错误提示。Windows 真实 cmd.exe、PowerShell 回读目录与哨兵，工作台未创建内置实例。Linux/macOS 仅验证参数结构，原生启动、远程和视觉未验证。

@@ -38,6 +38,8 @@ part 'parity_ter_04_entry.dart';
 part 'parity_ter_08_explorer.dart';
 part 'parity_ter_08_changes.dart';
 part 'parity_ter_22_external.dart';
+part 'parity_ter_22_routes.dart';
+part 'parity_ter_22_scm_routes.dart';
 
 final _ps = Platform.environment['SystemRoot']! +
     r'\System32\WindowsPowerShell\v1.0\powershell.exe';
@@ -239,6 +241,8 @@ void main() {
   registerEntryTests();
   registerExternalTests();
   if (!Platform.isWindows) return;
+  registerRouteTests();
+  registerScmRouteTests();
   registerChangeTests();
   registerExplorerTests();
   registerLifecycleTests();

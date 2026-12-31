@@ -1,6 +1,88 @@
 part of 'workbench_page.dart';
 
+typedef _TerminalTargets = ({
+  TreeNode node,
+  List<String> paths,
+  bool Function() current,
+});
+
 extension _WorkbenchTerminalExplorer on _WorkbenchPageState {
+  String? _terminalTargetPath(Object? value) {
+    if (value is Map) value = value['rootUri'];
+    if (value is TreeNode) value = value.path;
+    if (value is Uri || value is String && value.startsWith('file:')) {
+      try {
+        value = localPathFromFileUri(value.toString());
+      } on FormatException {
+        return null;
+      }
+    }
+    return value is String && p.isAbsolute(value) && !value.contains('\x00')
+        ? value
+        : null;
+  }
+
+  Future<void> _routeTerminal(TerminalRoute route, List<Object?> args) async {
+    if (!mounted || _disposing || _closingWorkbenchWindow) return;
+    final roots = _workspaceRoots;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        generation == _quickOpenWorkspaceGeneration &&
+        identical(roots, _workspaceRoots);
+    final target = args.firstOrNull;
+    if (route.scm) {
+      // A context menu identifies one provider. For a multi-provider
+      // invocation, only the integrated command consults the focused row.
+      var root = _terminalTargetPath(target);
+      if (!route.external && args.length > 1) {
+        root = _gitRepositoryFocus.hasFocus ? _gitSelection.focused : null;
+        if (root == null || !args.map(_terminalTargetPath).contains(root)) {
+          return;
+        }
+      }
+      if (root == null) return;
+      final path = root;
+      bool open() =>
+          current() &&
+          _gitSelection.open.contains(path) &&
+          _gitRepositories.roots.contains(path);
+      if (!open()) return;
+      final request = (
+        node: TreeNode(name: p.basename(path), path: path, isDir: true),
+        paths: [path],
+        current: open,
+      );
+      await _commands.execute(
+          (route.external
+                  ? TerminalRoute.externalApp
+                  : TerminalRoute.integrated)
+              .id,
+          arguments: request);
+      return;
+    }
+    if (target is _TerminalTargets) {
+      if (target.current()) {
+        await _openExplorerTerminals(target.node, target.paths, target.current,
+            external: route.external);
+      }
+      return;
+    }
+    final path = _terminalTargetPath(
+        target ?? _explorerMultiSelection.firstOrNull ?? _active?.path);
+    if (path == null) return;
+    final selected = _explorerMultiSelection.contains(path)
+        ? List<String>.of(_explorerMultiSelection)
+        : [path];
+    final node = target is TreeNode
+        ? target
+        : TreeNode(name: p.basename(path), path: path, isDir: false);
+    await _openExplorerTerminals(node, selected, current,
+        external: route.external, resolveTarget: target is! TreeNode);
+  }
+
   bool _canOpenExplorerTerminal(WorkspaceConfiguration config, String cwd) {
     if (!p.isAbsolute(cwd) ||
         config.rootForResource(localFileUri(cwd)) == null) {
@@ -19,13 +101,15 @@ extension _WorkbenchTerminalExplorer on _WorkbenchPageState {
   }
 
   Future<void> _openExplorerTerminals(
-      TreeNode node, List<String> paths, bool Function() isCurrent) async {
-    final override = widget.openIntegratedTerminal;
-    if (override == null && !Platform.isWindows) {
+      TreeNode node, List<String> paths, bool Function() isCurrent,
+      {required bool external, bool resolveTarget = false}) async {
+    final override = external ? null : widget.openIntegratedTerminal;
+    if (!external && override == null && !Platform.isWindows) {
       _profileWarning('当前平台尚不支持集成终端');
       return;
     }
-    if (_openingExplorerTerminals || _terminalPanel.starting) {
+    if (_openingExplorerTerminals ||
+        (external ? _openingExternalTerminal : _terminalPanel.starting)) {
       _profileWarning('正在启动终端，请稍后再试');
       return;
     }
@@ -46,7 +130,7 @@ extension _WorkbenchTerminalExplorer on _WorkbenchPageState {
         // Keep the original single-target embedding hook synchronous up to
         // dispatch. The built-in host rechecks every selected resource.
         var directory = node.isDir;
-        if (override == null || paths.length > 1) {
+        if (override == null || resolveTarget || paths.length > 1) {
           FileSystemEntityType type;
           try {
             type = await FileSystemEntity.type(path)
@@ -59,15 +143,24 @@ extension _WorkbenchTerminalExplorer on _WorkbenchPageState {
           if (!current()) return;
           directory = type == FileSystemEntityType.directory;
           if (!directory && type != FileSystemEntityType.file ||
-              _pathsEqual(path, node.path) && directory != node.isDir) {
+              !resolveTarget &&
+                  _pathsEqual(path, node.path) &&
+                  directory != node.isDir) {
             _profileWarning('无法打开终端，所选文件或目录已变化或不可访问：$path');
             continue;
           }
         }
         final cwd = WorkbenchPathActions.terminalWorkingDirectory(path,
             isDirectory: directory);
-        // The pinned externalTerminal handler returns on the first repeated cwd.
-        if (!opened.add(cwd)) return;
+        // The two pinned handlers differ on A, A, B. External still opens B.
+        if (!opened.add(cwd)) {
+          if (external) continue;
+          return;
+        }
+        if (external) {
+          await _openExternalTerminal(directory: cwd, targetCurrent: current);
+          continue;
+        }
         if (override != null) {
           await override(
             cwd: cwd,
@@ -88,6 +181,7 @@ extension _WorkbenchTerminalExplorer on _WorkbenchPageState {
             save: false,
             useDefault: true,
             explorerCwd: cwd,
+            targetCurrent: current,
             activate: paths.length == 1 ||
                 _pathsEqual(cwd, node.path) ||
                 _pathsEqual(cwd, p.dirname(node.path)));

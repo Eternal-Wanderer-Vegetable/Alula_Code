@@ -150,6 +150,7 @@ import '../git/github_publish_dialog.dart';
 import '../git/git_terminal.dart';
 import '../terminal/terminal_environment.dart';
 import '../terminal/external_terminal.dart';
+import '../terminal/terminal_routes.dart';
 import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_identity.dart';
@@ -1065,7 +1066,6 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   static const _compareFilesCommandId = 'compareFiles';
   static const _explorerPathActions = 'explorer.pathActions';
   static const _explorerRevealInFileManager = 'explorer.revealInFileManager';
-  static const _explorerOpenInTerminal = 'openInIntegratedTerminal';
   static const _explorerNewFile = 'explorer.newFile';
   static const _explorerOpenWith = 'workbench.action.files.openWith';
   static const _explorerOpenToSide = 'workbench.action.files.openFileInSide';
@@ -25464,24 +25464,28 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         identical(roots, _workspaceRoots);
     if (!isCurrent()) return;
 
+    final settings = _readExplorerSettings().configuration.forResource();
+    final routes = TerminalRoute.menu(settings, scm: false);
     final action = await showMenu<String>(
       context: context,
       useRootNavigator: true,
       position: position,
-      items: const [
-        PopupMenuItem(
+      items: [
+        const PopupMenuItem(
           value: _explorerRevealInFileManager,
           child: Text('在系统文件管理器中显示'),
         ),
-        PopupMenuItem(value: copyFilePathCommandId, child: Text('复制路径')),
-        PopupMenuItem(
+        const PopupMenuItem(value: copyFilePathCommandId, child: Text('复制路径')),
+        const PopupMenuItem(
           value: copyRelativeFilePathCommandId,
           child: Text('复制相对路径'),
         ),
-        PopupMenuItem(
-          value: _explorerOpenInTerminal,
-          child: Text('在集成终端中打开'),
-        ),
+        for (final route in routes)
+          PopupMenuItem(
+            key: ValueKey(route.id),
+            value: route.id,
+            child: Text(route.menuTitle(settings)),
+          ),
       ],
     );
     if (!isCurrent()) return;
@@ -25498,8 +25502,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         if (!revealed && isCurrent()) {
           setState(() => _statusDetail = '无法在系统文件管理器中显示 ${node.name}');
         }
-      case _explorerOpenInTerminal:
-        await _openExplorerTerminals(node, paths, isCurrent);
+      case final String id when routes.any((route) => route.id == id):
+        if (!TerminalRoute.menu(_readExplorerSettings().configuration.forResource(), scm: false)
+            .any((route) => route.id == id)) {
+          return;
+        }
+        await _commands.execute(id, arguments: (node: node, paths: paths, current: isCurrent));
     }
   }
 
@@ -56782,6 +56790,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             linked: {for (final root in state.open) if (_gitStatuses[root]?.workspace != null) root},
             submoduleParents: _gitRepositories.submoduleParents,
             focus: _gitRepositoryFocus,
+            terminalActions: TerminalRoute.menu(
+              _currentExplorerSettings.configuration.forResource(), scm: true,
+            ),
+            onTerminal: (path, route) {
+              if (!current() || !state.open.contains(path) ||
+                  !TerminalRoute.menu(_readExplorerSettings().configuration.forResource(),
+                      scm: true).contains(route)) {
+                return;
+              }
+              unawaited(_commands.execute(route.id, arguments: path));
+            },
             roots: state.open,
             visible: state.visible.toSet(),
             active: state.active,

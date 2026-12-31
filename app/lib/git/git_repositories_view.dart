@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
+import '../terminal/terminal_routes.dart';
+
 String gitRepositoryParent(String path, Iterable<String> roots) {
   final parents = p.split(p.dirname(path));
   final peers = roots
@@ -90,6 +92,8 @@ class GitRepositoriesView extends StatefulWidget {
     required this.onExpand,
     required this.onSelect,
     required this.onAction,
+    required this.terminalActions,
+    required this.onTerminal,
     required this.onOpen,
     required this.onReopen,
     required this.label,
@@ -119,6 +123,8 @@ class GitRepositoriesView extends StatefulWidget {
   final VoidCallback? onReopen;
   final void Function(String path, bool toggle, bool range) onSelect;
   final void Function(String path, GitRepositoryAction action) onAction;
+  final List<TerminalRoute> terminalActions;
+  final void Function(String path, TerminalRoute route) onTerminal;
 
   @override
   State<GitRepositoriesView> createState() => _GitRepositoriesViewState();
@@ -208,7 +214,8 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
         Overlay.of(context).context.findRenderObject()! as RenderBox;
     final point = offset ?? box.localToGlobal(Offset(16, box.size.height));
     final action = widget.onAction;
-    final result = await showMenu<GitRepositoryAction>(
+    final terminal = widget.onTerminal;
+    final result = await showMenu<Object>(
       context: context,
       position:
           RelativeRect.fromRect(point & Size.zero, Offset.zero & overlay.size),
@@ -274,9 +281,20 @@ class _GitRepositoriesViewState extends State<GitRepositoriesView> {
         else
           const PopupMenuItem(
               value: GitRepositoryAction.pin, child: Text('固定活动仓库')),
+        if (widget.terminalActions.isNotEmpty) const PopupMenuDivider(),
+        for (final route in widget.terminalActions)
+          PopupMenuItem<Object>(
+              key: ValueKey(route.id),
+              value: route,
+              child: Text(route.title)),
       ],
     );
-    if (mounted && result != null) action(path, result);
+    if (!mounted || result == null) return;
+    if (result is TerminalRoute) {
+      terminal(path, result);
+    } else if (result is GitRepositoryAction) {
+      action(path, result);
+    }
   }
 
   Widget _row(String path) {

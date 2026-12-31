@@ -37,6 +37,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       Object? arguments,
       PanelTerminal? replace,
       String? explorerCwd,
+      bool Function()? targetCurrent,
       bool activate = true}) async {
     if (!mounted ||
         _disposing ||
@@ -55,6 +56,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
         !_disposing &&
         !_closingWorkbenchWindow &&
         !_profileSwitchPending &&
+        (targetCurrent?.call() ?? true) &&
         identical(detector, _terminalProfileDetector) &&
         profile == _activeProfileId &&
         workspace == _quickOpenWorkspaceGeneration &&
@@ -188,6 +190,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
         await _launchTerminal(item, fresh.configuration,
             replace: replace,
             explorerCwd: explorerCwd,
+            targetCurrent: targetCurrent,
             activate: activate,
             waitMessage: wait == true
                 ? '按任意键关闭终端'
