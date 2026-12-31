@@ -326,6 +326,17 @@ void main() {
       (owner) async {
     await open(owner);
     final doc = view().inputWindow.document;
+    final output =
+        tester.widget<GitProgress>(find.byType(GitProgress).first).output;
+    // The fixture uses Process.runSync as an independent Git oracle. On Unix
+    // Dart can reap a concurrent native Git child. Repository discovery starts
+    // before git.statusPending is set, and previews can outlive a refresh.
+    Future<void> idle(String step) => until(
+        () =>
+            output.running.isEmpty &&
+            commands.context['git.statusPending'] != true,
+        'Git reads before $step');
+    await idle('initial snapshot');
     final before = index();
     final oldStatus = status();
     for (final side in ['s', 'w']) {
@@ -342,6 +353,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await finish(cancel, 'cancel rename');
     await tester.pump(const Duration(milliseconds: 250));
+    await idle('cancelled rename snapshot');
     expect(index(), before);
     expect(status(), oldStatus);
     expect(deck.items, hasLength(2));
@@ -351,9 +363,6 @@ void main() {
     await finish(rename, 'Explorer rename');
     expect(file(from).existsSync(), isFalse);
     expect(file(next).readAsBytesSync(), bytes('disk'));
-    expect(index(), before);
-    expect(status(), contains('MD $from\x00'));
-    expect(status(), contains('?? $next\x00'));
     expect(deck.items.single.source.staged, isTrue);
     expect(deck.items.single.path, from);
     expect(deck.items.single.right.text, disk('index'));
@@ -376,10 +385,16 @@ void main() {
             list().entries.any((e) => e.path == next && e.code == '??') &&
             list().entries.any((e) => e.path == from && e.code == 'MD'),
         'disk-only move');
+    await idle('renamed snapshot');
+    expect(index(), before);
+    final renamed = status();
+    expect(renamed, contains('MD $from\x00'));
+    expect(renamed, contains('?? $next\x00'));
     await finish(
         commands.execute('workbench.action.files.save'), 'save new name');
     expect(file(next).readAsBytesSync(), bytes('draft 🥝'));
     expect(file(from).existsSync(), isFalse);
+    await idle('saved snapshot');
     expect(index(), before);
   });
 
