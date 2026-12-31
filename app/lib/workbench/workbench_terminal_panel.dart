@@ -32,6 +32,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   void _registerTerminalPanelCommands() {
     _registerTerminalIdentityCommands();
     _registerTerminalEntryCommands();
+    _registerTerminalChangeCommands();
     void register(String id, String title, Future<void> Function() run,
         {String? enablement, Future<void> Function(Object?)? arguments}) {
       _commands.register(Command(
@@ -147,7 +148,9 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         workspace: _workspaceRoot ?? 'empty-${_terminalPanel.window}',
         configuration: config,
         probe: probe,
-        resourceUri: resource == null ? null : _pathToUri(resource),
+        resourceUri: replace == null
+            ? (resource == null ? null : _pathToUri(resource))
+            : replace.snapshot?.resourceUri,
         userHome:
             probe.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'] ??
                 Directory.current.path);
@@ -159,6 +162,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         item.name,
         () => launch.resolve(
             literalDirectory: explorerCwd,
+            contributions: _terminalPanel.contributions,
             profileName: item.name,
             confirmedUnsafePath: item.shell.unsafePath),
         current,
@@ -294,13 +298,19 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     _afterTerminalClose(focus: active && _terminalPanel.focus.hasFocus);
   }
 
-  Future<void> _relaunchTerminal() async {
+  Future<void> _relaunchTerminal({bool approved = false}) async {
     final failed = _terminalPanel.failed;
     final old = failed == null ? _terminalPanel.active : null;
     final name = failed?.name ?? old?.name;
     if (name == null ||
         _terminalConfirmationPending ||
         _closingWorkbenchWindow) {
+      return;
+    }
+    if (!approved &&
+        old != null &&
+        old.environmentChanges != null &&
+        !await _confirmEnvironmentRelaunch(old)) {
       return;
     }
     await _selectTerminalProfile(

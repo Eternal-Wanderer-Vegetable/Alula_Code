@@ -21,6 +21,7 @@ const _terminalMenuGroups = [
     (resetTerminalIdentity, '恢复默认外观'),
   ],
   [
+    (showTerminalEnvironment, '显示环境贡献…'),
     (relaunchTerminalCommand, '重新启动活动终端'),
     (closeTerminalCommand, '终止活动终端(&&K)'),
     (killAllTerminalsCommand, '终止所有终端'),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:alula_app/terminal/terminal_panel.dart';
 import 'package:alula_app/terminal/terminal_identity.dart';
+import 'package:alula_app/terminal/terminal_changes.dart';
 import 'package:alula_app/workbench/product_icon_theme.dart';
 import 'package:alula_app/workbench/workbench_colors.dart';
 import 'package:alula_app/workbench/workbench_color_customizations.dart';
@@ -33,6 +34,7 @@ part 'parity_ter_04_lifecycle.dart';
 part 'parity_ter_04_identity.dart';
 part 'parity_ter_04_entry.dart';
 part 'parity_ter_08_explorer.dart';
+part 'parity_ter_08_changes.dart';
 
 final _ps = Platform.environment['SystemRoot']! +
     r'\System32\WindowsPowerShell\v1.0\powershell.exe';
@@ -56,9 +58,11 @@ class _Probe implements TerminalProfileProbe {
 Map<String, Object?> _profile(String label, {String? cwd}) {
   final script = r'''
 [Console]::WriteLine("START-TAG")
+[Console]::WriteLine("ENV="+$env:ALULA_CHANGE_TEST+";")
 [Console]::WriteLine("DIR="+[IO.Path]::GetFileName([Environment]::CurrentDirectory))
 while (($value=[Console]::ReadLine()) -ne $null) {
   if($value -eq 'pwd'){ [Console]::WriteLine('CWD64='+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([Environment]::CurrentDirectory))); continue }
+  if($value -eq 'env'){ [Console]::WriteLine('STILL='+$env:ALULA_CHANGE_TEST+';'); continue }
   if($value -eq 'q'){ exit 17 }
   if($value -eq 'ok'){ exit 0 }
   if($value.StartsWith('title=')){ [Console]::Title=$value.Substring(6); [Console]::WriteLine('OSC_SENT'); continue }
@@ -227,6 +231,7 @@ void main() {
   registerIdentityTests();
   registerEntryTests();
   if (!Platform.isWindows) return;
+  registerChangeTests();
   registerExplorerTests();
   registerLifecycleTests();
   testWidgets('parity-ter-04-panel keyboard, switch, move, hide and dispose',
