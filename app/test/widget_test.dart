@@ -280,7 +280,7 @@ void main() {
     final field = tester.widget<EditableText>(input());
     final title = tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar));
     expect(title.menus.map((menu) => menu.$1), [
-      '文件(&&F)', '编辑(&&E)', '选择(&&S)', '查看(&&V)', '转到(&&G)', '帮助(&&H)',
+      '文件(&&F)', '编辑(&&E)', '选择(&&S)', '查看(&&V)', '转到(&&G)', '终端(&&T)', '帮助(&&H)',
     ]);
 
     await pressChord(tester, LogicalKeyboardKey.keyS, alt: true);

@@ -32,6 +32,7 @@ void main() {
   testWidgets(
       'welcome opens walkthrough, completion persists, and reset clears it',
       (tester) async {
+    final count = Platform.isWindows ? 6 : 5;
     CommandService? commands;
     await _mount(
       tester,
@@ -45,7 +46,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('welcome-section-Walkthroughs')),
           findsOneWidget);
-      expect(find.text('0 / 5 个步骤已完成'), findsOneWidget);
+      expect(find.text('0 / $count 个步骤已完成'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('welcome-walkthrough-open')));
       await tester.pumpAndSettle();
@@ -73,7 +74,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('walkthrough-back-welcome')));
       await tester.pumpAndSettle();
-      expect(find.text('1 / 5 个步骤已完成'), findsOneWidget);
+      expect(find.text('1 / $count 个步骤已完成'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 700));
     } finally {
       await _unmount(tester);
@@ -89,7 +90,7 @@ void main() {
     try {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('welcome-page')), findsOneWidget);
-      expect(find.text('1 / 5 个步骤已完成'), findsOneWidget);
+      expect(find.text('1 / $count 个步骤已完成'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('welcome-walkthrough-open')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('walkthrough-current-open-folder')),
@@ -99,7 +100,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('walkthrough-back-welcome')));
       await tester.pumpAndSettle();
-      expect(find.text('0 / 5 个步骤已完成'), findsOneWidget);
+      expect(find.text('0 / $count 个步骤已完成'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('walkthrough-current-create-edit-file')),
@@ -149,6 +150,10 @@ void main() {
       expect(welcome, findsOneWidget);
 
       final help = find.text('帮助(H)');
+      if (help.evaluate().isEmpty) {
+        await tester.tap(find.byKey(const ValueKey('title-menu-overflow')));
+        await tester.pumpAndSettle();
+      }
       await tester.ensureVisible(help);
       await tester.pumpAndSettle();
       await tester.tap(help);

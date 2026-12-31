@@ -11,8 +11,10 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   void _syncTerminalContext() {
     if (!mounted || _disposing) return;
     final count = _terminalPanel.items.length;
-    final focus =
-        _terminalVisible && _terminalPanel.focus.hasFocus && count != 0;
+    final focus = _mainWindowFocused != false &&
+        _terminalVisible &&
+        _terminalPanel.focus.hasFocus &&
+        count != 0;
     _commands.context.setValues({
       'terminalProcessSupported': Platform.isWindows,
       'terminalIsOpen': count > 0,
@@ -29,6 +31,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   void _registerTerminalPanelCommands() {
     _registerTerminalIdentityCommands();
+    _registerTerminalEntryCommands();
     void register(String id, String title, Future<void> Function() run,
         {String? enablement, Future<void> Function(Object?)? arguments}) {
       _commands.register(Command(
@@ -68,29 +71,15 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         _revealTerminal();
       }, enablement: 'terminalIsOpen');
     }
-    register(
-        switchTerminalCommand,
-        '切换活动终端',
-        () async {
-          final items = _terminalPanel.items;
-          await QuickInput.show(context,
-              position: _quickInputPosition,
-              hint: '选择终端',
-              items: [
-                for (final item in items)
-                  QuickItem(
-                      label: item.label,
-                      semanticsLabel: item.details,
-                      description: item.identity.description,
-                      leading: ProductIcon(item.identity.icon, size: 16),
-                      initiallyActive: item == _terminalPanel.active,
-                      onRun: () async => _switchTerminal(item.id))
-              ]);
-        },
-        enablement: 'terminalIsOpen',
-        arguments: (value) async {
-          if (value is int) _switchTerminal(value);
-        });
+    register(switchTerminalCommand, '切换活动终端',
+        () => _runQuickOpenAction(_terminalPrefix),
+        enablement: 'terminalIsOpen', arguments: (value) async {
+      if (value == null) {
+        await _runQuickOpenAction(_terminalPrefix);
+      } else if (value is int) {
+        _switchTerminal(value);
+      }
+    });
   }
 
   void _switchTerminal(int id) {
@@ -103,12 +92,12 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     _revealTerminal();
   }
 
-  void _revealTerminal() {
+  void _revealTerminal({bool focus = true}) {
     const tab = PanelViewTab.terminal;
     _layout.showRegion('panel');
     _panelTab.index = tab.index;
     _layout.setPanelGroupPaneCollapsed(tab, panelGroupOriginalPane, false);
-    _focusVisiblePanel();
+    if (focus) _focusVisiblePanel();
   }
 
   Future<void> _showTerminal() async {
@@ -235,7 +224,11 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
                         onPressed: () => Navigator.pop(ctx, true),
                         child: const Text('终止'))
                   ]));
-      if (confirmed != true && mounted && !_disposing && _terminalVisible) {
+      if (confirmed != true &&
+          mounted &&
+          !_disposing &&
+          _terminalVisible &&
+          _terminalPicker == null) {
         _focusVisiblePanel();
       }
       return confirmed == true && mounted && !_disposing;
@@ -244,18 +237,22 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     }
   }
 
-  Future<void> _killTerminals({required bool all}) async {
+  Future<void> _killTerminals(
+      {required bool all, PanelTerminal? target}) async {
     if (_closingWorkbenchWindow || _terminalConfirmationPending) return;
-    final active = _terminalPanel.active;
+    if (target != null && !_terminalPanel.items.contains(target)) return;
+    final active = target ?? _terminalPanel.active;
     final targets = all ? _terminalPanel.items : [if (active != null) active];
     if (!await _confirmTerminalClose(targets, window: false) ||
         !mounted ||
         _disposing) {
       return;
     }
-    if (_terminalPanel.failed != null) _terminalPanel.dismissFailure();
+    if (target == null && _terminalPanel.failed != null) {
+      _terminalPanel.dismissFailure();
+    }
     await Future.wait(targets.map(_terminalPanel.remove));
-    _afterTerminalClose(focus: true);
+    _afterTerminalClose(focus: target == null);
   }
 
   void _afterTerminalClose({required bool focus}) {

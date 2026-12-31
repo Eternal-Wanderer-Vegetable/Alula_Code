@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-04 终端菜单、引导与快速访问（#843）
+
+[#843 终端菜单、引导与快速访问](docs/diagnostics/2026-12-31-p10/parity-ter-04-entry.md)。经典、紧凑与平台菜单模型共用命令条件。Welcome、Open View 和 `term ` 连接真实面板实例，已测同名过滤、后台操作、取消与窗口焦点回调。未做 macOS 实机和跨窗口原生焦点对拍。
+
 ### P10 / feat-032 · TER-04 终端标题与外观（#842）
 
 [#842 终端标题与外观](docs/diagnostics/2026-12-31-p10/parity-ter-04-identity.md)。面板和切换列表按会话展示标题、详情、产品图标与状态。两个同名 Windows PowerShell 通过 ConPTY 分别更新标题，已核对重命名、取消、恢复、窄面板与退出码 17。模板取启动设置，未验证 Unix、完整视觉和动态 shell 集成。

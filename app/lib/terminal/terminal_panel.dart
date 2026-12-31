@@ -9,6 +9,7 @@ import 'terminal_identity.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
 
+const quickOpenTerminalCommand = 'workbench.action.quickOpenTerm';
 const toggleTerminalCommand = 'workbench.action.terminal.toggleTerminal';
 const newTerminalCommand = 'workbench.action.terminal.new';
 const focusTerminalCommand = 'workbench.action.terminal.focus';

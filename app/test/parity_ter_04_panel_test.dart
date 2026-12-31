@@ -15,7 +15,10 @@ import 'package:alula_app/workbench/keybindings.dart';
 import 'package:alula_app/workbench/layout_store.dart';
 import 'package:alula_app/workbench/session_store.dart';
 import 'package:alula_app/workbench/title_bar.dart';
+import 'package:alula_app/workbench/desktop_window.dart' show WindowListener;
+import 'package:alula_app/workbench/window_chrome_configuration.dart';
 import 'package:alula_app/workbench/workbench_page.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +29,7 @@ import 'helpers/native_drag_drop.dart';
 
 part 'parity_ter_04_lifecycle.dart';
 part 'parity_ter_04_identity.dart';
+part 'parity_ter_04_entry.dart';
 
 final _ps = Platform.environment['SystemRoot']! +
     r'\System32\WindowsPowerShell\v1.0\powershell.exe';
@@ -99,7 +103,9 @@ class _Host {
   TerminalPanelModel get model =>
       tester.widget<TerminalPanel>(find.byType(TerminalPanel)).model;
   Future<void> mount(
-      {bool project = false, Map<String, Object?> settings = const {}}) async {
+      {bool project = false,
+      bool nativeMenu = false,
+      Map<String, Object?> settings = const {}}) async {
     tester.view.physicalSize = const Size(1420, 960);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -138,14 +144,17 @@ class _Host {
         theme: ThemeData(extensions: [
           WorkbenchColors.forTheme(settings['workbench.colorTheme'] as String?)
         ]),
-        home: WorkbenchPage(
-            sessionStore: session,
-            layoutStore: LayoutStore(path: p.join(dir.path, 'layout.json')),
-            keybindingsStore:
-                KeybindingsStore(path: p.join(dir.path, 'keys.json')),
-            recentHistoryPath: p.join(dir.path, 'recent.json'),
-            terminalProfileProbe: _Probe(home.path),
-            onCommandServiceReady: (service) => commands = service)));
+        home: WindowChromeConfigurationScope(
+            configuration: WindowChromeConfiguration.forPlatform(
+                nativeMenu ? TargetPlatform.macOS : defaultTargetPlatform),
+            child: WorkbenchPage(
+                sessionStore: session,
+                layoutStore: LayoutStore(path: p.join(dir.path, 'layout.json')),
+                keybindingsStore:
+                    KeybindingsStore(path: p.join(dir.path, 'keys.json')),
+                recentHistoryPath: p.join(dir.path, 'recent.json'),
+                terminalProfileProbe: _Probe(home.path),
+                onCommandServiceReady: (service) => commands = service))));
     await tester.pumpAndSettle();
   }
 
@@ -208,6 +217,7 @@ void main() {
   });
 
   registerIdentityTests();
+  registerEntryTests();
   if (!Platform.isWindows) return;
   registerLifecycleTests();
   testWidgets('parity-ter-04-panel keyboard, switch, move, hide and dispose',

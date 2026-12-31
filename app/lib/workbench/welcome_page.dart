@@ -66,6 +66,11 @@ class WelcomePage extends StatelessWidget {
       label: '快速打开文件…',
     ),
     (
+      id: 'workbench.action.quickOpenTerm',
+      icon: Icons.terminal_outlined,
+      label: '切换或新建终端…',
+    ),
+    (
       id: 'view.commandPalette',
       icon: Icons.terminal_outlined,
       label: '命令面板',
