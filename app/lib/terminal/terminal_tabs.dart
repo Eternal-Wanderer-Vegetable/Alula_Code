@@ -151,6 +151,14 @@ class _TerminalTabsState extends State<_TerminalTabs> {
         position: RelativeRect.fromRect(
             position & Size.zero, Offset.zero & overlay.size),
         items: [
+          const PopupMenuItem(
+              value: splitTerminalTabsCommand, child: Text('拆分终端')),
+          if (targets.length == 1 &&
+              model._groupOf(item)!.panes.length > 1) ...const [
+            PopupMenuItem(value: unsplitTerminalCommand, child: Text('取消拆分')),
+            PopupMenuItem(
+                value: killTerminalGroupCommand, child: Text('终止终端组')),
+          ],
           if (targets.length == 1) ...const [
             PopupMenuItem(value: renameTerminalCommand, child: Text('重命名')),
             PopupMenuItem(value: changeTerminalIcon, child: Text('更改图标')),
@@ -166,7 +174,10 @@ class _TerminalTabsState extends State<_TerminalTabs> {
     if (command == killTerminalTabsCommand) {
       widget.close(targets);
     } else if (model.items.contains(item)) {
-      model.pickTab(item);
+      if (command != splitTerminalTabsCommand ||
+          !model._selectedIds.contains(item.id)) {
+        model.pickTab(item);
+      }
       widget.edit(command);
     }
   }
@@ -193,6 +204,14 @@ class _TerminalTabsState extends State<_TerminalTabs> {
                 status == Icons.error_outline ? colors.error : colors.primary);
     final icon = ProductIcon(item.identity.icon,
         size: 16, color: tint == null ? null : Color(tint));
+    final panes = model._groupOf(item)!.panes;
+    final branch = panes.length == 1
+        ? ''
+        : item == panes.first
+            ? '┌'
+            : item == panes.last
+                ? '└'
+                : '├';
     final actions = widget.width > 105;
     return Semantics(
       label: item.details,
@@ -229,8 +248,17 @@ class _TerminalTabsState extends State<_TerminalTabs> {
                                     : Colors.transparent,
                                 width: 2))),
                 child: narrow
-                    ? statusIcon ?? icon
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                            if (branch.isNotEmpty)
+                              Text(branch,
+                                  style: const TextStyle(fontSize: 10)),
+                            statusIcon ?? icon,
+                          ])
                     : Row(children: [
+                        if (branch.isNotEmpty)
+                          Text(branch, style: const TextStyle(fontSize: 11)),
                         icon,
                         const SizedBox(width: 4),
                         Expanded(
@@ -253,6 +281,29 @@ class _TerminalTabsState extends State<_TerminalTabs> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis)),
                         if (statusIcon != null) statusIcon,
+                        if (actions)
+                          Tooltip(
+                              message: '拆分终端',
+                              child: InkWell(
+                                  key:
+                                      ValueKey('terminal-tab-split-${item.id}'),
+                                  canRequestFocus: false,
+                                  onTap: model.starting
+                                      ? null
+                                      : () {
+                                          if (!model._selectedIds
+                                              .contains(item.id)) {
+                                            model.pickTab(item);
+                                          }
+                                          widget.edit(splitTerminalTabsCommand);
+                                        },
+                                  child: SizedBox.square(
+                                      dimension: 20,
+                                      child: Icon(
+                                          widget.vertical
+                                              ? Icons.horizontal_split
+                                              : Icons.vertical_split,
+                                          size: 15)))),
                         if (actions)
                           Tooltip(
                               message: '终止终端',

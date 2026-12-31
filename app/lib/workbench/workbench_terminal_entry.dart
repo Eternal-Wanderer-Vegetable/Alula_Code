@@ -155,6 +155,8 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
         initialValue: value,
         queryPrefix: 'term',
         restoreFocus: restoreFocus,
+        resolveRestoreFocus: _terminalPanel
+            .pickerReturn(restoreFocus ?? QuickInput.externalFocus()),
         dismissForKeyEvent: _quickInputFocusTransfer,
         redirectOnInput: redirect,
         itemsProvider: entries,

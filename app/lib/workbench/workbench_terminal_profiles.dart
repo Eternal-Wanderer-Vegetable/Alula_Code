@@ -36,6 +36,8 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       bool useDefault = false,
       Object? arguments,
       PanelTerminal? replace,
+      PanelTerminal? parent,
+      SplitDirectory? splitDirectory,
       String? explorerCwd,
       bool Function()? targetCurrent,
       bool activate = true}) async {
@@ -81,7 +83,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       if (!current()) return;
     }
     final uri = explorerCwd == null
-        ? replace?.snapshot?.resourceUri
+        ? splitDirectory?.resourceUri ?? replace?.resourceUri
         : localFileUri(explorerCwd);
     final config = _readExplorerSettings().configuration;
     if (explorerCwd != null && !_canOpenExplorerTerminal(config, explorerCwd)) {
@@ -189,6 +191,8 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       } else if (Platform.isWindows) {
         await _launchTerminal(item, fresh.configuration,
             replace: replace,
+            parent: parent,
+            splitDirectory: splitDirectory,
             explorerCwd: explorerCwd,
             targetCurrent: targetCurrent,
             activate: activate,

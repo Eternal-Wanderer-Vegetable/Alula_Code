@@ -10343,8 +10343,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ));
       }
       const group = '终端';
-      for (final (index, session) in _terminalPanel.items.indexed) {
-        final label = '${index + 1}.1: ${session.identity.title}';
+      for (final session in _terminalPanel.items) {
+        final label = _terminalPanel.viewLabel(session);
         if (fuzzyScore(query, label) == null && fuzzyScore(query, group) == null) {
           continue;
         }
@@ -10372,6 +10372,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       initialValue: initialValue,
       queryPrefix: 'view',
       restoreFocus: restoreFocus,
+      resolveRestoreFocus: _terminalPanel.pickerReturn(restoreFocus ?? QuickInput.externalFocus()),
       navigation: navigation,
       dismissForKeyEvent: _quickInputFocusTransfer,
       redirectOnInput: prefixRedirect,

@@ -19,7 +19,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       'terminalProcessSupported': Platform.isWindows,
       'terminalIsOpen': count > 0,
       'terminalCount': count,
-      'terminalGroupCount': count,
+      'terminalGroupCount': _terminalPanel.groupCount,
+      'terminalSplitPaneActive': _terminalPanel.activePanes.length > 1,
       'terminalViewShowing': _terminalVisible,
       'terminalFocus': focus,
       'terminalFocusInAny': focus,
@@ -38,12 +39,15 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     _registerTerminalEntryCommands();
     _registerTerminalChangeCommands();
     void register(String id, String title, Future<void> Function() run,
-        {String? enablement, Future<void> Function(Object?)? arguments}) {
+        {String? when,
+        String? enablement,
+        Future<void> Function(Object?)? arguments}) {
       _commands.register(Command(
           id: id,
           title: title,
           category: '终端',
           run: run,
+          when: when,
           shortcut: _keybindings.shortcutFor(id),
           enablement: enablement,
           runWithArguments: arguments));
@@ -71,6 +75,53 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         run: () => _killTerminalTabs(_terminalPanel.tabTargets())));
     register(newTerminalCommand, '新建终端', _createTerminal,
         enablement: 'terminalProcessSupported && !terminalStarting');
+    const canSplit =
+        'terminalProcessSupported && terminalIsOpen && !terminalStarting';
+    const grouped = 'terminalSplitPaneActive && !terminalStarting';
+    register(splitTerminalCommand, '拆分终端', _splitTerminal,
+        when: 'terminalIsOpen',
+        enablement: canSplit,
+        arguments: (args) => _splitTerminal(arguments: args));
+    register('workbench.action.terminal.splitInActiveWorkspace',
+        '拆分终端（在活动工作区中）', _splitTerminal,
+        when: 'terminalIsOpen', enablement: canSplit);
+    _commands.register(Command(
+        id: splitTerminalTabsCommand,
+        title: '拆分所选终端',
+        category: '终端',
+        shortcut: _keybindings.shortcutFor(splitTerminalTabsCommand),
+        showInPalette: false,
+        enablement: canSplit,
+        run: () => _splitTerminal(tabs: true)));
+    register(unsplitTerminalCommand, '取消拆分终端', () async {
+      _terminalPanel.unsplit();
+      _revealTerminal();
+    }, when: 'terminalSplitPaneActive', enablement: grouped);
+    register(equalizeTerminalCommand, '均分终端窗格', () async {
+      _terminalPanel.equalizePanes();
+    }, enablement: grouped);
+    register(killTerminalGroupCommand, '终止终端组',
+        () => _killTerminals(all: false, group: true),
+        enablement: 'terminalIsOpen && !terminalStarting');
+    for (final (direction, title) in [
+      ('Left', '左'),
+      ('Right', '右'),
+      ('Up', '上'),
+      ('Down', '下')
+    ]) {
+      register('workbench.action.terminal.resizePane$direction',
+          '向$title调整终端大小', () async => _resizeTerminal(direction),
+          enablement: 'terminalIsOpen');
+    }
+    for (final (id, label, step) in [
+      ('workbench.action.terminal.focusPreviousPane', '聚焦组内上一个终端', -1),
+      ('workbench.action.terminal.focusNextPane', '聚焦组内下一个终端', 1)
+    ]) {
+      register(id, label, () async {
+        _terminalPanel.cyclePane(step);
+        _revealTerminal();
+      }, enablement: 'terminalSplitPaneActive');
+    }
     const canClose =
         '(terminalIsOpen || terminalLaunchFailed) && !terminalStarting';
     register(closeTerminalCommand, '终止活动终端', () => _killTerminals(all: false),
@@ -80,8 +131,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     register(relaunchTerminalCommand, '重新启动活动终端', _relaunchTerminal,
         enablement: canClose);
     for (final (id, label, step) in [
-      (previousTerminalCommand, '聚焦上一个终端', -1),
-      (nextTerminalCommand, '聚焦下一个终端', 1)
+      (previousTerminalCommand, '聚焦上一个终端组', -1),
+      (nextTerminalCommand, '聚焦下一个终端组', 1)
     ]) {
       register(id, label, () async {
         _terminalPanel.cycle(step);
@@ -132,9 +183,93 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     await _selectTerminalProfile(save: false, useDefault: true);
   }
 
+  void _resizeTerminal(String direction) {
+    final horizontal = direction == 'Left' || direction == 'Right';
+    final position = _layout.panelPosition;
+    final dockedSide =
+        position == PanelPosition.left || position == PanelPosition.right;
+    final delta = TerminalPanelModel.resizeStep(horizontal);
+    if (horizontal == dockedSide) {
+      final shrink = position == PanelPosition.left && direction == 'Left' ||
+          position == PanelPosition.right && direction == 'Right' ||
+          position == PanelPosition.top && direction == 'Up' ||
+          position == PanelPosition.bottom && direction == 'Down';
+      WorkbenchGrid.resizeDockedView(
+          _workbenchGridKey, 'panel', shrink ? -delta : delta);
+    } else {
+      _terminalPanel.resizePane(
+          direction == 'Left' || direction == 'Up' ? -delta : delta);
+    }
+  }
+
+  Future<void> _splitTerminal({bool tabs = false, Object? arguments}) async {
+    final model = _terminalPanel;
+    final targets = tabs
+        ? model.tabTargets()
+        : [if (model.active case final session?) session];
+    final roots = _workspaceRoots;
+    final profile = _activeProfileId;
+    final trust = _workspaceTrustGeneration;
+    final generation = _quickOpenWorkspaceGeneration;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        !_terminalConfirmationPending &&
+        profile == _activeProfileId &&
+        trust == _workspaceTrustGeneration &&
+        generation == _quickOpenWorkspaceGeneration &&
+        identical(roots, _workspaceRoots);
+    final policy = _terminalSetting('splitCwd');
+    String? root;
+    if (policy == 'workspaceRoot') {
+      if (roots.paths.length > 1) {
+        await QuickInput.show(context,
+            position: _quickInputPosition,
+            hint: '选择拆分终端的工作区文件夹',
+            items: [
+              for (final path in roots.paths)
+                QuickItem(
+                    label: p.basename(path),
+                    description: path,
+                    onRun: () async {
+                      root = path;
+                    }),
+            ]);
+        if (root == null || !current()) return;
+      } else {
+        root = roots.paths.firstOrNull ??
+            widget.terminalProfileProbe
+                .environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'] ??
+            Directory.current.path;
+      }
+    }
+    for (final parent in targets) {
+      bool valid() => current() && model.items.contains(parent);
+      if (!valid() || model.starting) return;
+      // Without shell cwd detection Windows inherited falls back to initial.
+      final directory = (
+        path: root ?? parent.initialCwd,
+        resourceUri: root == null ? parent.resourceUri : localFileUri(root!)
+      );
+      final explorer = root == null ? parent.explorerCwd : null;
+      await _selectTerminalProfile(
+          save: false,
+          useDefault: arguments == null,
+          arguments: arguments,
+          parent: parent,
+          targetCurrent: valid,
+          explorerCwd: explorer,
+          splitDirectory: directory);
+      if (!current() || model.failed != null) return;
+    }
+  }
+
   Future<void> _launchTerminal(
       TerminalProfileLaunch item, WorkspaceConfiguration config,
       {PanelTerminal? replace,
+      PanelTerminal? parent,
+      SplitDirectory? splitDirectory,
       String? waitMessage,
       String? explorerCwd,
       bool Function()? targetCurrent,
@@ -166,9 +301,11 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         workspace: _workspaceRoot ?? 'empty-${_terminalPanel.window}',
         configuration: config,
         probe: probe,
-        resourceUri: replace == null
-            ? (resource == null ? null : _pathToUri(resource))
-            : replace.snapshot?.resourceUri,
+        resourceUri: splitDirectory != null
+            ? splitDirectory.resourceUri
+            : replace == null
+                ? (resource == null ? null : _pathToUri(resource))
+                : replace.resourceUri,
         userHome:
             probe.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'] ??
                 Directory.current.path);
@@ -179,7 +316,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     await _terminalPanel.launch(
         item.name,
         () => launch.resolve(
-            literalDirectory: explorerCwd,
+            literalDirectory: explorerCwd ?? splitDirectory?.path,
             contributions: _terminalPanel.contributions,
             profileName: item.name,
             confirmedUnsafePath: item.shell.unsafePath),
@@ -197,6 +334,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
             setting: (key) =>
                 preferences.getValue('terminal.integrated.tabs.$key')),
         replace: replace,
+        splitDirectory: splitDirectory,
+        parent: parent,
         explorerCwd: explorerCwd,
         activate: activate,
         waitMessage: waitMessage);
@@ -270,11 +409,15 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   }
 
   Future<void> _killTerminals(
-      {required bool all, PanelTerminal? target}) async {
+      {required bool all, bool group = false, PanelTerminal? target}) async {
     if (_closingWorkbenchWindow || _terminalConfirmationPending) return;
     if (target != null && !_terminalPanel.items.contains(target)) return;
     final active = target ?? _terminalPanel.active;
-    final targets = all ? _terminalPanel.items : [if (active != null) active];
+    final targets = all
+        ? _terminalPanel.items
+        : group
+            ? _terminalPanel.activePanes
+            : [if (active != null) active];
     if (!await _confirmTerminalClose(targets, window: false) ||
         !mounted ||
         _disposing) {
@@ -315,13 +458,14 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     if (code != 0 && _terminalSetting('showExitAlert') != false) {
       _profileWarning('终端进程已退出，状态为 $status');
     }
+    final restore = active && session.focus.hasFocus;
     unawaited(_terminalPanel.remove(session));
-    _afterTerminalClose(focus: active && _terminalPanel.focus.hasFocus);
+    _afterTerminalClose(focus: restore);
   }
 
   Future<void> _relaunchTerminal({bool approved = false}) async {
     final failed = _terminalPanel.failed;
-    final old = failed == null ? _terminalPanel.active : null;
+    final old = failed == null ? _terminalPanel.active : failed.replace;
     final name = failed?.name ?? old?.name;
     if (name == null ||
         _terminalConfirmationPending ||
@@ -337,6 +481,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     await _selectTerminalProfile(
         save: false,
         replace: old,
+        parent: failed?.parent,
+        splitDirectory: failed?.splitDirectory ?? old?.splitDirectory,
         explorerCwd: failed?.explorerCwd ?? old?.explorerCwd,
         arguments: {
           'profileName': name,
