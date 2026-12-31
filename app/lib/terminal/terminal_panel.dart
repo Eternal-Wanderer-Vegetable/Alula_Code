@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/gestures.dart' show kMiddleMouseButton;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,11 @@ import 'terminal_changes.dart';
 import 'terminal_identity.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
+
+part 'terminal_tabs.dart';
+
+const focusTerminalTabsCommand = 'workbench.action.terminal.focusTabs';
+const killTerminalTabsCommand = 'workbench.action.terminal.killActiveTab';
 
 const quickOpenTerminalCommand = 'workbench.action.quickOpenTerm';
 const toggleTerminalCommand = 'workbench.action.terminal.toggleTerminal';
@@ -75,6 +81,7 @@ class TerminalPanelModel extends ChangeNotifier {
       {required this.onExit, required this.onEnvironmentChanged}) {
     _contributions = TerminalContributions(onEnvironmentChanged);
     focus.addListener(_changed);
+    tabFocus.addListener(_changed);
   }
   final void Function(PanelTerminal session) onExit;
   final VoidCallback onEnvironmentChanged;
@@ -93,6 +100,83 @@ class TerminalPanelModel extends ChangeNotifier {
   final window = ++_nextWindow;
   final focus = FocusNode(debugLabel: 'terminal input');
   final _items = <PanelTerminal>[];
+  final tabFocus = FocusNode(debugLabel: 'terminal tabs');
+  final _selectedIds = <int>{};
+  int? _anchorId;
+  int? _cursorId;
+  double _horizontalWidth = 120, _verticalWidth = 46;
+  bool tabsNarrow = false;
+  bool tabsMouse = false;
+  bool closingTabs = false;
+  List<PanelTerminal> get selectedTabs =>
+      _items.where((item) => _selectedIds.contains(item.id)).toList();
+  PanelTerminal? get tabCursor =>
+      _items.where((item) => item.id == _cursorId).firstOrNull ?? _active;
+
+  void _singleTab(PanelTerminal item) {
+    _active = item;
+    _cursorId = _anchorId = item.id;
+    _selectedIds
+      ..clear()
+      ..add(item.id);
+  }
+
+  void pickTab(PanelTerminal item,
+      {bool extend = false, bool toggle = false, bool cursorOnly = false}) {
+    final end = _items.indexOf(item);
+    if (end < 0) return;
+    _cursorId = item.id;
+    if (!cursorOnly) {
+      failed = null;
+      _problem = null;
+      final start = _items.indexWhere((value) => value.id == _anchorId);
+      if (extend && start >= 0) {
+        final range = start < end
+            ? _items.getRange(start, end + 1)
+            : _items.getRange(end, start + 1);
+        _selectedIds
+          ..clear()
+          ..addAll(range.map((s) => s.id));
+        _active = item;
+      } else if (toggle) {
+        if (_selectedIds.contains(item.id) && _selectedIds.length > 1) {
+          _selectedIds.remove(item.id);
+          if (_active == item) _active = selectedTabs.last;
+          _cursorId = _anchorId = _active!.id;
+        } else {
+          _selectedIds.add(item.id);
+          _anchorId = item.id;
+          _active = item;
+        }
+      } else {
+        _singleTab(item);
+      }
+    }
+    _changed();
+  }
+
+  void selectAllTabs() {
+    if (_items.isEmpty) return;
+    _selectedIds.addAll(_items.map((item) => item.id));
+    _changed();
+  }
+
+  List<PanelTerminal> tabTargets([PanelTerminal? row]) {
+    final target = row ?? tabCursor;
+    if (target == null || !_items.contains(target)) return [];
+    return _selectedIds.contains(target.id) ? selectedTabs : [target];
+  }
+
+  void resizeTabs(bool vertical, double width) {
+    final next = width < 63 ? 46.0 : width.clamp(80.0, 500.0).toDouble();
+    if (vertical) {
+      _verticalWidth = next;
+    } else {
+      _horizontalWidth = next;
+    }
+    _changed();
+  }
+
   final _closing = <Future<void>>{};
   Future<void>? _starting;
   int _sequence = 0;
@@ -167,7 +251,7 @@ class TerminalPanelModel extends ChangeNotifier {
           explorerCwd: explorerCwd, snapshot: plan.snapshot);
       if (replace == null) _sequence = id;
       _items.insert(index.clamp(0, _items.length), session);
-      if (activate || _active == null) _active = session;
+      if (activate || _active == null) _singleTab(session);
       _watchExit(session);
     } on TerminalLaunchException catch (e) {
       if (valid()) _problem = '终端启动失败（${e.issue.name}）';
@@ -270,7 +354,7 @@ class TerminalPanelModel extends ChangeNotifier {
   void select(int id) {
     final session = _items.where((item) => item.id == id).firstOrNull;
     if (session == null) return;
-    _active = session;
+    _singleTab(session);
     failed = null;
     _problem = null;
     _changed();
@@ -294,10 +378,17 @@ class TerminalPanelModel extends ChangeNotifier {
     final index = _items.indexOf(session);
     if (index < 0) return;
     _items.removeAt(index);
+    _selectedIds.remove(session.id);
     if (session == _active) {
       _active =
           _items.isEmpty ? null : _items[index.clamp(0, _items.length - 1)];
+      if (_selectedIds.isNotEmpty && !_selectedIds.contains(_active?.id)) {
+        _active = selectedTabs.last;
+      }
     }
+    if (_selectedIds.isEmpty && _active != null) _singleTab(_active!);
+    if (_anchorId == session.id) _anchorId = _active?.id;
+    if (_cursorId == session.id) _cursorId = _active?.id;
     _changed();
     await _release(session);
   }
@@ -311,6 +402,10 @@ class TerminalPanelModel extends ChangeNotifier {
     final pending = _starting;
     final sessions = _items.toList();
     _items.clear();
+    _selectedIds.clear();
+    _anchorId = _cursorId = null;
+    _horizontalWidth = 120;
+    _verticalWidth = 46;
     failed = null;
     _active = null;
     _problem = null;
@@ -325,6 +420,7 @@ class TerminalPanelModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    tabFocus.dispose();
     focus.dispose();
     unawaited(shutdown());
     super.dispose();
@@ -336,6 +432,9 @@ class TerminalPanel extends StatelessWidget {
       {super.key,
       required this.model,
       required this.colors,
+      required this.vertical,
+      required this.option,
+      required this.closeTabs,
       required this.edit,
       required this.supported,
       required this.create,
@@ -345,6 +444,9 @@ class TerminalPanel extends StatelessWidget {
       required this.kill});
   final TerminalPanelModel model;
   final Map<String, int?> colors;
+  final bool vertical;
+  final Object? Function(String) option;
+  final ValueChanged<List<PanelTerminal>> closeTabs;
   final ValueChanged<String> edit;
   final bool supported;
   final VoidCallback create, choose, retry, kill;
@@ -359,6 +461,44 @@ class TerminalPanel extends StatelessWidget {
         final label = model.starting ? '正在启动终端…' : active?.label ?? '终端';
         return LayoutBuilder(builder: (context, box) {
           final compact = box.maxWidth < 360;
+          final count = model.items.length;
+          final tabsEnabled = option('enabled') != false;
+          final hide = option('hideCondition');
+          final showTabs = tabsEnabled &&
+              count > 0 &&
+              (hide == 'never' || count > 1) &&
+              box.maxWidth >= 166 &&
+              box.maxHeight >= 22;
+          final left = option('location') == 'left';
+          final available = (box.maxWidth - 120).clamp(46.0, 500.0).toDouble();
+          final preferred =
+              vertical ? model._verticalWidth : model._horizontalWidth;
+          final width = available < 80
+              ? 46.0
+              : preferred.clamp(46.0, available).toDouble();
+          final narrow = width < 63;
+          bool show(String setting) => switch (option(setting)) {
+                'always' => true,
+                'never' => false,
+                'singleTerminal' => count == 1,
+                _ => count == 1 || narrow,
+              };
+          final showLabel = !tabsEnabled || show('showActiveTerminal');
+          final showKill = !tabsEnabled ||
+              model.failed != null ||
+              hide != 'never' && show('showActions');
+          final tabs = showTabs
+              ? _TerminalTabs(
+                  model: model,
+                  width: width,
+                  vertical: vertical,
+                  left: left,
+                  colors: colors,
+                  singleClick: option('focusMode') == 'singleClick',
+                  create: create,
+                  close: closeTabs,
+                  edit: edit)
+              : const SizedBox.shrink();
           Widget action(String key, String title, IconData icon,
                   VoidCallback? onPressed) =>
               IconButton(
@@ -437,13 +577,14 @@ class TerminalPanel extends StatelessWidget {
             if (active != null && model.failed != null)
               action(
                   'dismiss-error', '关闭启动错误', Icons.close, model.dismissFailure),
-            action(
-                'kill',
-                '终止活动终端',
-                Icons.delete_outline,
-                (active == null && model.failed == null) || model.starting
-                    ? null
-                    : kill),
+            if (showKill)
+              action(
+                  'kill',
+                  '终止活动终端',
+                  Icons.delete_outline,
+                  (active == null && model.failed == null) || model.starting
+                      ? null
+                      : kill),
           ];
           final selector = PopupMenuButton<int>(
               key: const ValueKey('terminal-switch'),
@@ -465,7 +606,16 @@ class TerminalPanel extends StatelessWidget {
                           style: const TextStyle(fontSize: 12),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1)
-                      : caption(active, selected: true)));
+                      : showLabel
+                          ? caption(active, selected: true)
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: ProductIcon(active.identity.icon,
+                                  key: ValueKey('terminal-icon-${active.id}'),
+                                  color: colors[active.identity.color] == null
+                                      ? null
+                                      : Color(colors[active.identity.color]!),
+                                  size: 16))));
           return Column(children: [
             if (box.maxHeight >= 56)
               SizedBox(
@@ -480,63 +630,72 @@ class TerminalPanel extends StatelessWidget {
                           ]))
                       : Row(children: [Expanded(child: selector), ...actions])),
             Expanded(
-                child: active == null
-                    ? Focus(
-                        focusNode: model.focus,
-                        child: Center(
-                            child: SingleChildScrollView(
-                                primary: false,
-                                child: enabled
-                                    ? TextButton(
-                                        onPressed: model.failed == null
-                                            ? create
-                                            : retry,
-                                        child: Text(model.problem == null
-                                            ? '新建终端'
-                                            : '${model.problem} · 重试'))
-                                    : Text(
-                                        supported ? label : '当前平台尚不支持集成终端'))))
-                    : Focus(
-                        canRequestFocus: false,
-                        onKeyEvent: (_, event) {
-                          if (!active.waiting ||
-                              event is! KeyDownEvent ||
-                              const [
-                                LogicalKeyboardKey.shiftLeft,
-                                LogicalKeyboardKey.shiftRight,
-                                LogicalKeyboardKey.altLeft,
-                                LogicalKeyboardKey.altRight,
-                                LogicalKeyboardKey.controlLeft,
-                                LogicalKeyboardKey.controlRight,
-                                LogicalKeyboardKey.metaLeft,
-                                LogicalKeyboardKey.metaRight
-                              ].contains(event.logicalKey)) {
-                            return KeyEventResult.ignored;
-                          }
-                          if (model.active == active) kill();
-                          return KeyEventResult.handled;
-                        },
-                        child: Stack(fit: StackFit.expand, children: [
-                          TerminalViewport(
-                              controller: active.controller,
-                              focusNode: model.focus),
-                          if (active.waiting)
-                            Align(
-                                alignment: Alignment.bottomLeft,
-                                child: ColoredBox(
-                                    color: const Color(0xff252526),
-                                    child: Padding(
-                                        padding: const EdgeInsets.all(4),
-                                        child: Text(
-                                            '${active.label} · ${active.waitMessage}',
-                                            key:
-                                                const ValueKey('terminal-wait'),
-                                            style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis))))
-                        ]))),
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                  if (left) tabs else const SizedBox.shrink(),
+                  Expanded(
+                      child: active == null
+                          ? Focus(
+                              focusNode: model.focus,
+                              child: Center(
+                                  child: SingleChildScrollView(
+                                      primary: false,
+                                      child: enabled
+                                          ? TextButton(
+                                              onPressed: model.failed == null
+                                                  ? create
+                                                  : retry,
+                                              child: Text(model.problem == null
+                                                  ? '新建终端'
+                                                  : '${model.problem} · 重试'))
+                                          : Text(supported
+                                              ? label
+                                              : '当前平台尚不支持集成终端'))))
+                          : Focus(
+                              canRequestFocus: false,
+                              onKeyEvent: (_, event) {
+                                if (!active.waiting ||
+                                    event is! KeyDownEvent ||
+                                    const [
+                                      LogicalKeyboardKey.shiftLeft,
+                                      LogicalKeyboardKey.shiftRight,
+                                      LogicalKeyboardKey.altLeft,
+                                      LogicalKeyboardKey.altRight,
+                                      LogicalKeyboardKey.controlLeft,
+                                      LogicalKeyboardKey.controlRight,
+                                      LogicalKeyboardKey.metaLeft,
+                                      LogicalKeyboardKey.metaRight
+                                    ].contains(event.logicalKey)) {
+                                  return KeyEventResult.ignored;
+                                }
+                                if (model.active == active) kill();
+                                return KeyEventResult.handled;
+                              },
+                              child: Stack(fit: StackFit.expand, children: [
+                                TerminalViewport(
+                                    controller: active.controller,
+                                    focusNode: model.focus),
+                                if (active.waiting)
+                                  Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: ColoredBox(
+                                          color: const Color(0xff252526),
+                                          child: Padding(
+                                              padding: const EdgeInsets.all(4),
+                                              child: Text(
+                                                  '${active.label} · ${active.waitMessage}',
+                                                  key: const ValueKey(
+                                                      'terminal-wait'),
+                                                  style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 12),
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis))))
+                              ]))),
+                  if (!left) tabs,
+                ])),
           ]);
         });
       });
