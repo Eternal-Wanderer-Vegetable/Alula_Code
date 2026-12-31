@@ -29,8 +29,8 @@ class _DimensionedViewport extends StatefulWidget {
 }
 
 class _DimensionedViewportState extends State<_DimensionedViewport> {
-  final _horizontal = ScrollController(keepScrollOffset: false);
-  final _vertical = ScrollController(keepScrollOffset: false);
+  final _horizontal = ScrollController();
+  final _vertical = ScrollController();
   PanelTerminal get item => widget.item;
   TerminalDimensions get size =>
       (cols: item.controller.screen.cols, rows: item.controller.screen.height);
@@ -59,6 +59,7 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
 
   Widget _scroll(Widget child, Axis axis, ScrollController controller) =>
       Scrollbar(
+        key: PageStorageKey(axis),
         controller: controller,
         thumbVisibility: true,
         interactive: true,
@@ -94,9 +95,12 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
     if (width > box.maxWidth) {
       child = _scroll(child, Axis.horizontal, _horizontal);
     }
-    return ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-        child: Align(alignment: Alignment.topLeft, child: child));
+    return PageStorage(
+        bucket: item._gridScroll,
+        child: ScrollConfiguration(
+            behavior:
+                ScrollConfiguration.of(context).copyWith(scrollbars: false),
+            child: Align(alignment: Alignment.topLeft, child: child)));
   }
 
   @override

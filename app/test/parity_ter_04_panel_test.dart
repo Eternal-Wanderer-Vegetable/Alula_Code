@@ -34,6 +34,7 @@ import 'helpers/native_drag_drop.dart';
 
 part 'parity_ter_04_lifecycle.dart';
 part 'parity_ter_05_tabs.dart';
+part 'parity_ter_05_drag.dart';
 part 'parity_ter_05_split.dart';
 part 'parity_ter_05_dimensions.dart';
 part 'parity_ter_05_content.dart';
@@ -245,6 +246,7 @@ void main() {
   });
 
   registerTabTests();
+  _dragTests();
   _splitTests();
   _dimensionTests();
   _contentTests();
