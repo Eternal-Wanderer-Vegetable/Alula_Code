@@ -33,6 +33,7 @@ import 'helpers/file_paths.dart';
 import 'helpers/native_drag_drop.dart';
 
 part 'parity_ter_04_lifecycle.dart';
+part 'parity_ter_05_tabs.dart';
 part 'parity_ter_04_identity.dart';
 part 'parity_ter_04_entry.dart';
 part 'parity_ter_08_explorer.dart';
@@ -237,6 +238,7 @@ void main() {
     }
   });
 
+  registerTabTests();
   registerIdentityTests();
   registerEntryTests();
   registerExternalTests();

@@ -29,7 +29,8 @@ extension _WorkbenchTerminalIdentity on _WorkbenchPageState {
             category: '终端',
             enablement: 'terminalIsOpen && !terminalStarting',
             showInPalette: key == id,
-            run: () => _editTerminalIdentity(id)));
+            run: () => _editTerminalIdentity(id,
+                targetSession: key == id ? null : _terminalPanel.tabCursor)));
       }
     }
     _commands.register(Command(

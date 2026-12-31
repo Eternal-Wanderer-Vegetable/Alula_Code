@@ -23,6 +23,10 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       'terminalViewShowing': _terminalVisible,
       'terminalFocus': focus,
       'terminalFocusInAny': focus,
+      'terminalTabsFocus': _terminalVisible && _terminalPanel.tabFocus.hasFocus,
+      'terminalTabsSingularSelection': _terminalPanel.selectedTabs.length == 1,
+      'isTerminalTabsNarrow': _terminalPanel.tabsNarrow,
+      'terminalTabsMouse': _terminalPanel.tabsMouse,
       'terminalHasBeenCreated': _terminalPanel.created,
       'terminalStarting': _terminalPanel.starting,
       'terminalLaunchFailed': _terminalPanel.failed != null,
@@ -53,6 +57,18 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       }
     });
     register(focusTerminalCommand, '聚焦终端', _showTerminal);
+    register(focusTerminalTabsCommand, '聚焦终端标签', () async {
+      if (_terminalVisible && _terminalPanel.tabFocus.context != null) {
+        _terminalPanel.tabFocus.requestFocus();
+      }
+    }, enablement: 'terminalIsOpen');
+    _commands.register(Command(
+        id: killTerminalTabsCommand,
+        title: '终止选中的终端',
+        category: '终端',
+        showInPalette: false,
+        enablement: 'terminalIsOpen && !terminalStarting',
+        run: () => _killTerminalTabs(_terminalPanel.tabTargets())));
     register(newTerminalCommand, '新建终端', _createTerminal,
         enablement: 'terminalProcessSupported && !terminalStarting');
     const canClose =
@@ -226,7 +242,10 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
           builder: (ctx) => AlertDialog(
                   key: const ValueKey('terminal-confirm'),
                   title: Text(window ? '关闭窗口并终止终端？' : '终止终端？'),
-                  content: Text('将终止 $remaining 个终端及其运行的进程。'),
+                  content: Text([
+                    if (!window && live.length == 1) live.single.label,
+                    '将终止 $remaining 个终端及其运行的进程。',
+                  ].join('\n')),
                   actions: [
                     TextButton(
                         autofocus: true,
@@ -325,7 +344,44 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         });
   }
 
+  Future<void> _killTerminalTabs(List<PanelTerminal> targets) async {
+    // Keep the actual instances across prompts. A relaunched terminal may
+    // reuse a UI id and an unrelated terminal may move into the same row.
+    if (_terminalConfirmationPending ||
+        _terminalPanel.starting ||
+        _terminalPanel.closingTabs ||
+        targets.isEmpty) {
+      return;
+    }
+    _terminalPanel.closingTabs = true;
+    try {
+      for (final target in targets) {
+        if (!mounted || _disposing || _closingWorkbenchWindow) return;
+        if (_terminalPanel.items.contains(target)) {
+          await _killTerminals(all: false, target: target);
+        }
+      }
+    } finally {
+      _terminalPanel.closingTabs = false;
+    }
+    if (!mounted || _disposing || !_terminalVisible) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposing || !_terminalVisible) return;
+      if (_terminalPanel.tabFocus.context != null) {
+        _terminalPanel.tabFocus.requestFocus();
+      } else if (_terminalPanel.active != null) {
+        _focusVisiblePanel();
+      }
+    });
+  }
+
   Widget _buildTerminalPanel() => TerminalPanel(
+      vertical: _layout.panelPosition == PanelPosition.left ||
+          _layout.panelPosition == PanelPosition.right,
+      option: (key) => _currentExplorerSettings.configuration
+          .forResource()
+          .getValue('terminal.integrated.tabs.$key'),
+      closeTabs: (targets) => unawaited(_killTerminalTabs(targets)),
       model: _terminalPanel,
       colors: _terminalIconColors(),
       edit: (id) => _runCommand(id),

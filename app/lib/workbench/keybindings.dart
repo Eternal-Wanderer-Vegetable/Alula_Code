@@ -678,6 +678,10 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    'workbench.action.terminal.focusTabs': 'terminalTabsFocus || terminalFocus',
+    'workbench.action.terminal.killActiveTab': 'terminalTabsFocus',
+    'workbench.action.terminal.renameActiveTab':
+        'terminalTabsFocus && terminalTabsSingularSelection',
     'workbench.action.terminal.openNativeConsole':
         '!terminalFocus && !isSessionsWindow',
     'editor.action.inlineSuggest.commit':
@@ -810,6 +814,12 @@ class KeybindingSet {
 
   /// Platform-specific defaults with an explicit Merge Editor context.
   static Map<String, String> contextualDefaultsFor(TargetPlatform platform) => {
+        'workbench.action.terminal.focusTabs':
+            platform == TargetPlatform.macOS ? r'cmd+shift+\' : r'ctrl+shift+\',
+        'workbench.action.terminal.killActiveTab':
+            platform == TargetPlatform.macOS ? 'cmd+backspace,delete' : 'delete',
+        'workbench.action.terminal.renameActiveTab':
+            platform == TargetPlatform.macOS ? 'enter' : 'f2',
         'editor.action.inlineSuggest.commit': 'tab',
         'editor.action.inlineSuggest.acceptNextWord':
             platform == TargetPlatform.macOS ? 'cmd+arrowright' : 'ctrl+arrowright',
