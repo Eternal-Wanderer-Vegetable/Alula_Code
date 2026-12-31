@@ -4,7 +4,7 @@ Last Updated: 2026-12-31
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#849 终端拆分与组内布局](docs/diagnostics/2026-12-31-p10/parity-ter-05-split.md)。Windows 实测三窗格独立输入与 ConPTY 行列、四边面板、目录策略、组内及跨组焦点、取消拆分和整组终止。回归重启原位替换、确认取消和选择器返回焦点。无 shell 目录探测时 inherited 回退到初始目录。原生像素及 Unix 实机未验证。
+P10 / feat-032 按 #824 逐项交付。[#850 固定行列、按内容调宽与尺寸提示](docs/diagnostics/2026-12-31-p10/parity-ter-05-dimensions.md)。Windows 实测 ConPTY 固定尺寸、菜单和 Alt+Z 调宽、拆分隔离、水平滚动、拖动提示更新、非法值和取消、重启及恢复自动布局。ABI 133 增加只读逻辑行宽度查询。组合回归 500 项通过，面板采样 60 项结束后进程列表为空。未验证 Unix 原生、像素和辅助技术。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #849 的关联 PR、CI、合并和关闭。继续核对 #850 的固定行列、按内容调宽与尺寸反馈。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #850 的关联 PR、CI、合并和关闭。继续核对 #851 的拖放排序、合组和移出。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

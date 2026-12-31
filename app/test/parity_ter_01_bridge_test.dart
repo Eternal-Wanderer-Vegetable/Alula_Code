@@ -13,6 +13,7 @@ const fixture = r'''
 [Console]::WriteLine("ALULA_READY")
 while (($value=[Console]::ReadLine()) -ne $null) {
   switch ($value) {
+    'measure' { [Console]::WriteLine(('W' * 150) + 'END123') }
     'finish' { [Console]::WriteLine('FINAL_LINE');exit 37 }
     'size' { [Console]::WriteLine("SIZE="+[Console]::WindowWidth+"x"+[Console]::WindowHeight) }
     'flood' { [Console]::Write(('1234567890' * 22000)); [Console]::WriteLine('TAIL_SENTINEL') }
@@ -122,6 +123,22 @@ void main() {
     }
     await t.release();
     await t.release();
+  });
+
+  test(
+      'parity-ter-05-dimensions width query keeps the outstanding frame and ACK',
+      () async {
+    final t = await launch(850);
+    addTearDown(t.release);
+    await until(t, 'ALULA_READY');
+    await send(t, 'measure');
+    final tail = await until(t, 'END123', ack: false);
+    expect(await t.contentWidth(), 156);
+    expect(await t.contentWidth(), 156);
+    await expectLater(t.read(), throwsA(failure('AckRequired')));
+    await t.acknowledge(tail);
+    await send(t, 'size');
+    await until(t, 'SIZE=80x12');
   });
 
   test('slow consumer holds real high water until ACK', () async {

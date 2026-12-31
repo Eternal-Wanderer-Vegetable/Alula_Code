@@ -98,6 +98,13 @@ class TerminalIdentity {
 
   String get description => _format(_description);
 
+  void setDimensions(int? cols, int? rows) {
+    _values['fixedDimensions'] = [
+      if (cols != null) '↔$cols',
+      if (rows != null) '↕$rows',
+    ].join(' ');
+  }
+
   static final _controls =
       RegExp(r'[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]');
   static String clean(String text) {

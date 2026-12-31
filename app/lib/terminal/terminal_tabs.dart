@@ -159,6 +159,13 @@ class _TerminalTabsState extends State<_TerminalTabs> {
             PopupMenuItem(
                 value: killTerminalGroupCommand, child: Text('终止终端组')),
           ],
+          if (targets.length == 1 && !item.controller.closed)
+            const PopupMenuItem(
+                value: fixedTerminalDimensionsCommand, child: Text('设置固定尺寸')),
+          if (targets.any((t) => !t.controller.closed))
+            PopupMenuItem(
+                value: terminalTabContentWidthCommand,
+                child: Text(item.fixedCols == null ? '按内容调整宽度' : '恢复自动尺寸')),
           if (targets.length == 1) ...const [
             PopupMenuItem(value: renameTerminalCommand, child: Text('重命名')),
             PopupMenuItem(value: changeTerminalIcon, child: Text('更改图标')),
@@ -174,7 +181,8 @@ class _TerminalTabsState extends State<_TerminalTabs> {
     if (command == killTerminalTabsCommand) {
       widget.close(targets);
     } else if (model.items.contains(item)) {
-      if (command != splitTerminalTabsCommand ||
+      if (command != splitTerminalTabsCommand &&
+              command != terminalTabContentWidthCommand ||
           !model._selectedIds.contains(item.id)) {
         model.pickTab(item);
       }

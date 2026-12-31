@@ -5,6 +5,12 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-05 固定行列、按内容调宽与尺寸提示（#850）
+
+[#850 固定行列、按内容调宽与尺寸提示](docs/diagnostics/2026-12-31-p10/parity-ter-05-dimensions.md)。Windows 实测 ConPTY 固定尺寸、菜单和 Alt+Z 调宽、拆分隔离、水平滚动、拖动提示更新、非法值和取消、重启及恢复自动布局。ABI 133 增加只读逻辑行宽度查询。组合回归 500 项通过，面板采样 60 项结束后进程列表为空。未验证 Unix 原生、像素和辅助技术。
+
+下一步如再现，保留 Git 原始命令错误。[上一项 #938 的 Linux CI 首轮](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52947984167/job/163930916206) 在 parity_git_17_move_ui_test.dart:366 等待 SCM 刷新时 git rev-parse 失败，未记录底层错误。同提交[失败分片重试](https://github.com/Eternal-Wanderer-Vegetable/Alula_Code/actions/runs/52947984167/attempts/2)和合并后 main 均通过。
+
 ### P10 / feat-032 · TER-05 终端拆分与组内布局（#849）
 
 [#849 终端拆分与组内布局](docs/diagnostics/2026-12-31-p10/parity-ter-05-split.md)。Windows 实测三窗格独立输入与 ConPTY 行列、四边面板、目录策略、组内及跨组焦点、取消拆分和整组终止。回归重启原位替换、确认取消和选择器返回焦点。无 shell 目录探测时 inherited 回退到初始目录。原生像素及 Unix 实机未验证。

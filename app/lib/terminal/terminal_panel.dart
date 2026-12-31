@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bridge/alula_terminal.dart';
 import '../workbench/layout_model.dart';
+import '../workbench/workbench_colors.dart';
 import '../workbench/product_icon_theme.dart';
 import 'terminal_grid_painter.dart';
 import 'terminal_environment.dart';
@@ -15,6 +16,7 @@ import 'terminal_viewport.dart';
 
 part 'terminal_tabs.dart';
 part 'terminal_splits.dart';
+part 'terminal_dimensions.dart';
 
 const focusTerminalTabsCommand = 'workbench.action.terminal.focusTabs';
 const killTerminalTabsCommand = 'workbench.action.terminal.killActiveTab';
@@ -79,6 +81,16 @@ class PanelTerminal {
   final String? resourceUri, root;
   final SplitDirectory? splitDirectory;
   final FocusNode focus;
+  int? _cols, _rows;
+  int? get fixedCols => _cols;
+  int? get fixedRows => _rows;
+
+  void _setDimensions(int? cols, int? rows) {
+    _cols = cols;
+    _rows = rows;
+    identity.setDimensions(cols, rows);
+  }
+
   bool get waiting => waitMessage != null && controller.closed;
   final TerminalViewController controller;
   String get label {
@@ -255,6 +267,45 @@ class TerminalPanelModel extends ChangeNotifier {
 
   void _changed() {
     if (!_disposed) notifyListeners();
+  }
+
+  void setDimensions(PanelTerminal item, int? cols, int? rows) {
+    if (!_items.contains(item) ||
+        item.controller.closed ||
+        !validTerminalDimensions(cols, rows)) {
+      return;
+    }
+    item._setDimensions(cols, rows);
+    _changed();
+  }
+
+  Future<bool> toggleContentWidth(PanelTerminal item) async {
+    if (!_items.contains(item) || item.controller.closed) return false;
+    if (item.fixedCols != null) {
+      setDimensions(item, null, null);
+      return true;
+    }
+    final rows = item.fixedRows;
+    final int width;
+    try {
+      width = await item.controller.contentWidth();
+    } on TerminalFailure {
+      return false;
+    }
+    if (!_items.contains(item) ||
+        item.controller.closed ||
+        item.fixedCols != null ||
+        item.fixedRows != rows) {
+      return false;
+    }
+    final max = (4096 / const TerminalMetrics().width)
+        .floor()
+        .clamp(1, 32768 ~/ (rows ?? 1));
+    final proposed = width.clamp(1, max);
+    if (proposed > item.controller.screen.cols) {
+      setDimensions(item, proposed, rows);
+    }
+    return true;
   }
 
   void updateIdentity(
@@ -455,6 +506,7 @@ class TerminalPanelModel extends ChangeNotifier {
     final group = _groupOf(old)!;
     group.panes[group.panes.indexOf(old)] = session;
     if (group.active == old) group.active = session;
+    session._setDimensions(old.fixedCols, old.fixedRows);
     // The replacement inherits the pane's mounted node and its listener.
     _watchExit(session);
   }
@@ -605,6 +657,7 @@ class TerminalPanel extends StatelessWidget {
       required this.model,
       required this.colors,
       required this.vertical,
+      required this.showDimensions,
       required this.option,
       required this.closeTabs,
       required this.edit,
@@ -617,6 +670,7 @@ class TerminalPanel extends StatelessWidget {
   final TerminalPanelModel model;
   final Map<String, int?> colors;
   final bool vertical;
+  final bool showDimensions;
   final Object? Function(String) option;
   final ValueChanged<List<PanelTerminal>> closeTabs;
   final ValueChanged<String> edit;
@@ -744,6 +798,16 @@ class TerminalPanel extends StatelessWidget {
                               value: killTerminalGroupCommand,
                               child: Text('终止终端组')),
                         ],
+                        if (!active.controller.closed) ...[
+                          const PopupMenuItem(
+                              value: fixedTerminalDimensionsCommand,
+                              child: Text('设置固定尺寸')),
+                          PopupMenuItem(
+                              value: terminalContentWidthCommand,
+                              child: Text(active.fixedCols == null
+                                  ? '按内容调整宽度'
+                                  : '恢复自动尺寸')),
+                        ],
                         ...const [
                           PopupMenuItem(
                               value: renameTerminalCommand, child: Text('重命名')),
@@ -849,6 +913,8 @@ class TerminalPanel extends StatelessWidget {
                           : _TerminalPanes(
                               model: model,
                               group: model._current!,
+                              showDimensions: showDimensions,
+                              colors: colors,
                               vertical: vertical,
                               kill: kill)),
                   if (!left) tabs,

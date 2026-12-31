@@ -119,6 +119,9 @@ class TerminalViewController extends ChangeNotifier {
   bool _hasWrittenData = false;
   bool get hasWrittenData => _hasWrittenData;
 
+  /// Inspect the native buffer on demand, without changing the current page.
+  Future<int> contentWidth() => _bridge.contentWidth();
+
   /// Unknown status must not silently bypass a configured confirmation.
   Future<bool> hasChildProcesses([Set<String> ignore = const {}]) async {
     if (_stop) return false;

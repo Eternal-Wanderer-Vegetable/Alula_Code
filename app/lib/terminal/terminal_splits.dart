@@ -44,11 +44,14 @@ class _TerminalPanes extends StatelessWidget {
   const _TerminalPanes(
       {required this.model,
       required this.group,
+      required this.showDimensions,
+      required this.colors,
       required this.vertical,
       required this.kill});
   final TerminalPanelModel model;
   final _TerminalGroup group;
-  final bool vertical;
+  final bool vertical, showDimensions;
+  final Map<String, int?> colors;
   final VoidCallback kill;
 
   @override
@@ -138,7 +141,11 @@ class _TerminalPanes extends StatelessWidget {
           return KeyEventResult.handled;
         },
         child: Stack(fit: StackFit.expand, children: [
-          TerminalViewport(controller: item.controller, focusNode: item.focus),
+          _DimensionedViewport(
+              key: ObjectKey(item),
+              item: item,
+              showDimensions: showDimensions,
+              colors: colors),
           if (item.waiting)
             Align(
                 alignment: Alignment.bottomLeft,

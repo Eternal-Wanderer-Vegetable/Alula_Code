@@ -250,6 +250,8 @@ class TerminalBridge {
       _send({'action': 'resize', 'cols': cols, 'rows': rows});
   Future<TerminalEvent> scroll(int lines) =>
       _send({'action': 'scroll', 'lines': lines.clamp(-100000, 100000)});
+  Future<int> contentWidth() async =>
+      (await _send({'action': 'contentWidth'})).data['cols'] as int;
   Future<TerminalJson> status() async =>
       (await _send({'action': 'status'})).data['flow'] as TerminalJson;
   Future<void> workspaceChanged(String? active) async {

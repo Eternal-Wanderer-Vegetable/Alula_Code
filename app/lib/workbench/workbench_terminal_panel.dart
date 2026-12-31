@@ -21,6 +21,9 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       'terminalCount': count,
       'terminalGroupCount': _terminalPanel.groupCount,
       'terminalSplitPaneActive': _terminalPanel.activePanes.length > 1,
+      'terminalHasFixedWidth': _terminalPanel.active?.fixedCols != null,
+      'terminalDimensionsEditable':
+          _terminalPanel.active?.controller.closed == false,
       'terminalViewShowing': _terminalVisible,
       'terminalFocus': focus,
       'terminalFocusInAny': focus,
@@ -75,6 +78,20 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         run: () => _killTerminalTabs(_terminalPanel.tabTargets())));
     register(newTerminalCommand, '新建终端', _createTerminal,
         enablement: 'terminalProcessSupported && !terminalStarting');
+    const canResize = 'terminalDimensionsEditable && !terminalStarting';
+    register(fixedTerminalDimensionsCommand, '设置固定尺寸', _setTerminalDimensions,
+        when: 'terminalIsOpen',
+        enablement: canResize,
+        arguments: _setTerminalDimensions);
+    register(terminalContentWidthCommand, '按内容调整宽度', _toggleTerminalWidth,
+        when: 'terminalIsOpen', enablement: canResize);
+    _commands.register(Command(
+        id: terminalTabContentWidthCommand,
+        title: '按内容调整所选终端宽度',
+        category: '终端',
+        showInPalette: false,
+        enablement: 'terminalIsOpen && !terminalStarting',
+        run: () => _toggleTerminalWidth(tabs: true)));
     const canSplit =
         'terminalProcessSupported && terminalIsOpen && !terminalStarting';
     const grouped = 'terminalSplitPaneActive && !terminalStarting';
@@ -181,6 +198,86 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   Future<void> _createTerminal() async {
     _revealTerminal();
     await _selectTerminalProfile(save: false, useDefault: true);
+  }
+
+  Future<void> _toggleTerminalWidth({bool tabs = false}) async {
+    final targets = tabs
+        ? _terminalPanel.tabTargets()
+        : [if (_terminalPanel.active case final item?) item];
+    for (final item in targets) {
+      if (!await _terminalPanel.toggleContentWidth(item) &&
+          mounted &&
+          !_disposing &&
+          !item.controller.closed &&
+          _terminalPanel.items.contains(item)) {
+        _profileWarning('无法读取终端内容宽度');
+      }
+    }
+    if (mounted &&
+        !_disposing &&
+        _terminalVisible &&
+        _terminalPanel.active != null &&
+        targets.contains(_terminalPanel.active)) {
+      _focusVisiblePanel();
+    }
+  }
+
+  Future<void> _setTerminalDimensions([Object? arguments]) async {
+    final item = _terminalPanel.active;
+    if (item == null) return;
+    bool current() =>
+        mounted &&
+        !_disposing &&
+        !_closingWorkbenchWindow &&
+        item == _terminalPanel.active &&
+        !item.controller.closed;
+    int? cols, rows;
+    if (arguments != null) {
+      if (arguments is! Map ||
+          (!arguments.containsKey('cols') && !arguments.containsKey('rows')) ||
+          arguments['cols'] is! int? ||
+          arguments['rows'] is! int?) {
+        _profileWarning('终端尺寸必须是整数或留空');
+        return;
+      }
+      cols = arguments['cols'] as int?;
+      rows = arguments['rows'] as int?;
+    } else {
+      String? validate(String value, bool width) {
+        if (value.isEmpty) return null;
+        final n = int.tryParse(value, radix: 10);
+        final limit = width ? 512 : 256;
+        if (!RegExp(r'^[0-9]+$').hasMatch(value) ||
+            n == null ||
+            n < 1 ||
+            n > limit) {
+          return '请输入 1 至 $limit 的整数，或留空';
+        }
+        if (!width && !validTerminalDimensions(cols, n)) return '总格数不能超过 32768';
+        return null;
+      }
+
+      final x = await QuickInput.input(context,
+          prompt: '设置固定尺寸：列数，留空自动调整宽度',
+          position: _quickInputPosition,
+          validateInput: (value) => validate(value, true));
+      if (!current() || x == null) return;
+      cols = int.tryParse(x);
+      if (!mounted) return;
+      final y = await QuickInput.input(context,
+          prompt: '设置固定尺寸：行数，留空自动调整高度',
+          position: _quickInputPosition,
+          validateInput: (value) => validate(value, false));
+      if (!current() || y == null) return;
+      rows = int.tryParse(y);
+    }
+    if (!validTerminalDimensions(cols, rows)) {
+      _profileWarning('终端尺寸范围为 1–512 列、1–256 行，最多 32768 格');
+      return;
+    }
+    if (!current()) return;
+    _terminalPanel.setDimensions(item, cols, rows);
+    if (_terminalVisible) _focusVisiblePanel();
   }
 
   void _resizeTerminal(String direction) {
@@ -524,6 +621,11 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   Widget _buildTerminalPanel() => TerminalPanel(
       vertical: _layout.panelPosition == PanelPosition.left ||
           _layout.panelPosition == PanelPosition.right,
+      showDimensions: _currentExplorerSettings.configuration
+              .forResource()
+              .getValue(
+                  'terminal.integrated.resizeDimensionsOverlay.enabled') !=
+          false,
       option: (key) => _currentExplorerSettings.configuration
           .forResource()
           .getValue('terminal.integrated.tabs.$key'),
