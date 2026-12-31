@@ -353,6 +353,7 @@ part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
 part 'workbench_terminal_entry.dart';
+part 'workbench_terminal_explorer.dart';
 part 'workbench_terminal_identity.dart';
 part 'workbench_configuration_editing.dart';
 part 'workbench_inline_suggestions.dart';
@@ -1470,6 +1471,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ..addListener(_syncTerminalContext);
   bool _terminalConfirmationPending = false;
   Object? _terminalPicker;
+  bool _openingExplorerTerminals = false;
   bool? _mainWindowFocused;
   bool _auxiliaryFocusHandlerReady = false;
   // LAY-15：会话只保存常驻开关，Hold 临时反转其有效状态。
@@ -25479,23 +25481,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           setState(() => _statusDetail = '无法在系统文件管理器中显示 ${node.name}');
         }
       case _explorerOpenInTerminal:
-        final openTerminal = widget.openIntegratedTerminal;
-        if (openTerminal == null) {
-          setState(() => _statusDetail = '当前窗口没有可用的集成终端');
-          return;
-        }
-        final cwd = WorkbenchPathActions.terminalWorkingDirectory(
-          node.path,
-          isDirectory: node.isDir,
-        );
-        await openTerminal(
-          cwd: cwd,
-          openGitSession: ({bool strictEnv = false}) async {
-            if (strictEnv || !isCurrent()) return null;
-            final root = _gitRepositories.ownerOf(cwd);
-            return root == null ? null : _gitTerminals.open(root);
-          },
-        );
+        await _openExplorerTerminals(node, paths, isCurrent);
     }
   }
 

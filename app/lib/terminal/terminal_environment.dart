@@ -147,6 +147,7 @@ class TerminalLaunchContext {
   Future<TerminalLaunchPlan> resolve(
       {String? profileName,
       String? cwd,
+      String? literalDirectory,
       Map<String, String?> environment = const {},
       bool strictEnv = false,
       bool ignoreConfigurationCwd = false,
@@ -187,13 +188,19 @@ class TerminalLaunchContext {
     final configuredCwd =
         !ignoreConfigurationCwd && configured is String ? configured : '';
     final candidate = explicit ?? configuredCwd;
-    var directory = variables.expand(candidate);
-    if (directory.length >= 2 &&
+    // Explorer provides a filesystem path, never a configuration template.
+    if (literalDirectory != null && !p.isAbsolute(literalDirectory)) {
+      throw const TerminalLaunchException(TerminalLaunchIssue.missingDirectory);
+    }
+    var directory = literalDirectory ?? variables.expand(candidate);
+    if (literalDirectory == null &&
+        directory.length >= 2 &&
         (directory.startsWith('"') && directory.endsWith('"') ||
             directory.startsWith("'") && directory.endsWith("'"))) {
       directory = directory.substring(1, directory.length - 1);
     }
-    if (directory.contains('\x00') || directory.contains(r'${')) {
+    if (directory.contains('\x00') ||
+        (literalDirectory == null && directory.contains(r'${'))) {
       throw const TerminalLaunchException(TerminalLaunchIssue.missingDirectory);
     }
     if (directory.isEmpty) {
