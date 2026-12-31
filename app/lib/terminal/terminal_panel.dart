@@ -1,5 +1,7 @@
 import 'dart:async';
-import 'package:flutter/gestures.dart' show kMiddleMouseButton;
+import 'package:flutter/gestures.dart'
+    show HitTestResult, kMiddleMouseButton, kPrimaryButton;
+import 'package:flutter/rendering.dart' show RenderMetaData;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +19,7 @@ import 'terminal_viewport.dart';
 part 'terminal_tabs.dart';
 part 'terminal_splits.dart';
 part 'terminal_dimensions.dart';
+part 'terminal_drag.dart';
 
 const focusTerminalTabsCommand = 'workbench.action.terminal.focusTabs';
 const killTerminalTabsCommand = 'workbench.action.terminal.killActiveTab';
@@ -81,11 +84,15 @@ class PanelTerminal {
   final String? resourceUri, root;
   final SplitDirectory? splitDirectory;
   final FocusNode focus;
+  // The two fixed-grid scroll positions belong to the session even when
+  // moving it between different split trees destroys its old viewport.
+  PageStorageBucket _gridScroll = PageStorageBucket();
   int? _cols, _rows;
   int? get fixedCols => _cols;
   int? get fixedRows => _rows;
 
   void _setDimensions(int? cols, int? rows) {
+    if (_cols != cols || _rows != rows) _gridScroll = PageStorageBucket();
     _cols = cols;
     _rows = rows;
     identity.setDimensions(cols, rows);
@@ -888,37 +895,45 @@ class TerminalPanel extends StatelessWidget {
                           ]))
                       : Row(children: [Expanded(child: selector), ...actions])),
             Expanded(
-                child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                  if (left) tabs else const SizedBox.shrink(),
-                  Expanded(
-                      child: active == null
-                          ? Focus(
-                              focusNode: model.focus,
-                              child: Center(
-                                  child: SingleChildScrollView(
-                                      primary: false,
-                                      child: enabled
-                                          ? TextButton(
-                                              onPressed: model.failed == null
-                                                  ? create
-                                                  : retry,
-                                              child: Text(model.problem == null
-                                                  ? '新建终端'
-                                                  : '${model.problem} · 重试'))
-                                          : Text(supported
-                                              ? label
-                                              : '当前平台尚不支持集成终端'))))
-                          : _TerminalPanes(
-                              model: model,
-                              group: model._current!,
-                              showDimensions: showDimensions,
-                              colors: colors,
-                              vertical: vertical,
-                              kill: kill)),
-                  if (!left) tabs,
-                ])),
+                child: _TerminalDragSurface(
+                    model: model,
+                    vertical: vertical,
+                    enabled: showTabs,
+                    builder: (preview) => Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (left) tabs else const SizedBox.shrink(),
+                              Expanded(
+                                  child: active == null
+                                      ? Focus(
+                                          focusNode: model.focus,
+                                          child: Center(
+                                              child: SingleChildScrollView(
+                                                  primary: false,
+                                                  child: enabled
+                                                      ? TextButton(
+                                                          onPressed:
+                                                              model.failed ==
+                                                                      null
+                                                                  ? create
+                                                                  : retry,
+                                                          child: Text(model
+                                                                      .problem ==
+                                                                  null
+                                                              ? '新建终端'
+                                                              : '${model.problem} · 重试'))
+                                                      : Text(supported
+                                                          ? label
+                                                          : '当前平台尚不支持集成终端'))))
+                                      : _TerminalPanes(
+                                          model: model,
+                                          group: preview ?? model._current!,
+                                          showDimensions: showDimensions,
+                                          colors: colors,
+                                          vertical: vertical,
+                                          kill: kill)),
+                              if (!left) tabs,
+                            ]))),
           ]);
         });
       });

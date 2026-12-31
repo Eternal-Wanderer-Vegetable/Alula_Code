@@ -50,6 +50,9 @@ class _TerminalTabsState extends State<_TerminalTabs> {
         model.tabsNarrow = narrow;
         model._changed();
       }
+      final surface =
+          context.findAncestorStateOfType<_TerminalDragSurfaceState>();
+      if (surface?.dragging == true) return;
       final cursor = model.tabCursor;
       if (!_scroll.hasClients || cursor == null) return;
       final index = model.items.indexOf(cursor);
@@ -221,7 +224,7 @@ class _TerminalTabsState extends State<_TerminalTabs> {
                 ? '└'
                 : '├';
     final actions = widget.width > 105;
-    return Semantics(
+    final row = Semantics(
       label: item.details,
       selected: selected,
       focused: focused,
@@ -332,6 +335,7 @@ class _TerminalTabsState extends State<_TerminalTabs> {
             )),
       ),
     );
+    return MetaData(metaData: (kind: _DropKind.row, item: item), child: row);
   }
 
   void _hover(bool inside) {
@@ -343,6 +347,7 @@ class _TerminalTabsState extends State<_TerminalTabs> {
   @override
   Widget build(BuildContext context) {
     final rows = model.items;
+    final drag = context.findAncestorStateOfType<_TerminalDragSurfaceState>()!;
     final divider = GestureDetector(
       key: const ValueKey('terminal-tabs-divider'),
       behavior: HitTestBehavior.opaque,
@@ -370,23 +375,50 @@ class _TerminalTabsState extends State<_TerminalTabs> {
                   child: Focus(
                 focusNode: model.tabFocus,
                 onKeyEvent: _key,
-                child: LayoutBuilder(
-                    builder: (context, box) => Column(children: [
-                          Flexible(
-                              child: ListView(
-                            controller: _scroll,
-                            primary: false,
-                            shrinkWrap: true,
-                            itemExtent: _height,
-                            children: [for (final item in rows) _row(item)],
-                          )),
-                          if (box.maxHeight > rows.length * _height)
-                            SizedBox(
-                                height: box.maxHeight - rows.length * _height,
-                                child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onDoubleTap: widget.create)),
-                        ])),
+                child: Listener(
+                    onPointerDown: (event) {
+                      if (event.buttons == kPrimaryButton) {
+                        drag.prepare(event.pointer, event.position);
+                      }
+                    },
+                    onPointerCancel: (_) => drag.cancel(),
+                    onPointerUp: (event) =>
+                        drag.finish(event.pointer, event.position),
+                    child: GestureDetector(
+                        onPanStart: (event) => drag.start(event.globalPosition),
+                        onPanUpdate: (event) =>
+                            drag.update(event.globalPosition),
+                        onPanEnd: (_) => drag.cancel(),
+                        onPanCancel: drag.cancel,
+                        child: LayoutBuilder(
+                            builder: (context, box) => Column(children: [
+                                  Flexible(
+                                      child: ListView(
+                                    controller: _scroll,
+                                    primary: false,
+                                    shrinkWrap: true,
+                                    itemExtent: _height,
+                                    children: [
+                                      for (final item in rows) _row(item)
+                                    ],
+                                  )),
+                                  if (box.maxHeight > rows.length * _height)
+                                    MetaData(
+                                        key: const ValueKey(
+                                            'terminal-drop-tail'),
+                                        metaData: const (
+                                          kind: _DropKind.tail,
+                                          item: null
+                                        ),
+                                        child: SizedBox(
+                                            width: double.infinity,
+                                            height: box.maxHeight -
+                                                rows.length * _height,
+                                            child: GestureDetector(
+                                                behavior:
+                                                    HitTestBehavior.opaque,
+                                                onDoubleTap: widget.create))),
+                                ])))),
               )),
               if (widget.left) divider,
             ])));

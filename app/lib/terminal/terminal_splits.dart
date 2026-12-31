@@ -119,7 +119,11 @@ class _TerminalPanes extends StatelessWidget {
     );
   }
 
-  Widget _pane(PanelTerminal item) => Focus(
+  Widget _pane(PanelTerminal item) => MetaData(
+      key: ValueKey('terminal-drop-pane-${item.id}'),
+      metaData: (kind: _DropKind.pane, item: item),
+      behavior: HitTestBehavior.opaque,
+      child: Focus(
         canRequestFocus: false,
         onKeyEvent: (_, event) {
           if (model.active != item ||
@@ -162,5 +166,5 @@ class _TerminalPanes extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis)))),
         ]),
-      );
+      ));
 }
