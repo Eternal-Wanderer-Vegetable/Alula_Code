@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bridge/alula_terminal.dart';
+import '../workbench/layout_model.dart';
 import '../workbench/product_icon_theme.dart';
+import 'terminal_grid_painter.dart';
 import 'terminal_environment.dart';
 import 'terminal_changes.dart';
 import 'terminal_identity.dart';
@@ -12,6 +14,7 @@ import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
 
 part 'terminal_tabs.dart';
+part 'terminal_splits.dart';
 
 const focusTerminalTabsCommand = 'workbench.action.terminal.focusTabs';
 const killTerminalTabsCommand = 'workbench.action.terminal.killActiveTab';
@@ -31,8 +34,14 @@ const killAllTerminalsCommand = 'workbench.action.terminal.killAll';
 class PanelTerminal {
   PanelTerminal(this.id, this.name, this.waitMessage, this.identity,
       TerminalBridge bridge, VoidCallback changed,
-      {this.explorerCwd, required this.snapshot})
-      : pid = bridge.ready.data['pid'] as int,
+      {this.explorerCwd,
+      this.splitDirectory,
+      required this.focus,
+      required this.initialCwd,
+      required this.snapshot})
+      : resourceUri = snapshot?.resourceUri,
+        root = snapshot?.root,
+        pid = bridge.ready.data['pid'] as int,
         controller = TerminalViewController(bridge) {
     var last = controller.screen.title;
     identity.updateSequence(last);
@@ -66,6 +75,10 @@ class PanelTerminal {
   final int pid;
   final String? waitMessage;
   final String? explorerCwd;
+  final String initialCwd;
+  final String? resourceUri, root;
+  final SplitDirectory? splitDirectory;
+  final FocusNode focus;
   bool get waiting => waitMessage != null && controller.closed;
   final TerminalViewController controller;
   String get label {
@@ -80,7 +93,7 @@ class TerminalPanelModel extends ChangeNotifier {
   TerminalPanelModel(
       {required this.onExit, required this.onEnvironmentChanged}) {
     _contributions = TerminalContributions(onEnvironmentChanged);
-    focus.addListener(_changed);
+    _emptyFocus.addListener(_changed);
     tabFocus.addListener(_changed);
   }
   final void Function(PanelTerminal session) onExit;
@@ -90,7 +103,15 @@ class TerminalPanelModel extends ChangeNotifier {
   Future<void>? get pendingLaunch => _starting;
   static int _nextWindow = 0;
   int _generation = 0;
-  ({String name, String? waitMessage, String? explorerCwd})? failed;
+  ({
+    String name,
+    String? waitMessage,
+    String? explorerCwd,
+    SplitDirectory? splitDirectory,
+    PanelTerminal? parent,
+    PanelTerminal? replace
+  })? failed;
+  PanelTerminal? _restarting;
   void dismissFailure() {
     _problem = null;
     failed = null;
@@ -98,8 +119,50 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   final window = ++_nextWindow;
-  final focus = FocusNode(debugLabel: 'terminal input');
-  final _items = <PanelTerminal>[];
+  final _emptyFocus = FocusNode(debugLabel: 'empty terminal');
+  FocusNode get focus => active?.focus ?? _emptyFocus;
+
+  final _groups = <_TerminalGroup>[];
+  _TerminalGroup? _current;
+  int get groupCount => _groups.length;
+
+  String viewLabel(PanelTerminal item) {
+    final group = _groupOf(item)!;
+    return '${_groups.indexOf(group) + 1}.${group.panes.indexOf(item) + 1}: ${item.identity.title}';
+  }
+
+  // A picker can switch or remove the original pane while it stays open.
+  FocusNode? Function()? pickerReturn(FocusNode? original) =>
+      original == focus ? () => _disposed ? null : focus : null;
+
+  List<PanelTerminal> get activePanes =>
+      List.unmodifiable(_current?.panes ?? const []);
+  List<PanelTerminal> get _items =>
+      [for (final group in _groups) ...group.panes];
+  _TerminalGroup? _groupOf(PanelTerminal item) =>
+      _groups.where((group) => group.panes.contains(item)).firstOrNull;
+  PanelTerminal? get _active => _current?.active;
+  set _active(PanelTerminal? item) {
+    if (item == null) {
+      _current = null;
+      return;
+    }
+    _current = _groupOf(item)!;
+    _current!.active = item;
+  }
+
+  void _watchFocus(FocusNode node) {
+    node.addListener(() {
+      final item = _items.where((s) => s.focus == node).firstOrNull;
+      if (_disposed || item == null) return;
+      if (node.hasFocus && _active != item && _current!.panes.contains(item)) {
+        select(item.id);
+      } else {
+        _changed();
+      }
+    });
+  }
+
   final tabFocus = FocusNode(debugLabel: 'terminal tabs');
   final _selectedIds = <int>{};
   int? _anchorId;
@@ -182,7 +245,6 @@ class TerminalPanelModel extends ChangeNotifier {
   int _sequence = 0;
   int _epoch = 0;
   bool _disposed = false;
-  PanelTerminal? _active;
   String? _problem;
 
   PanelTerminal? get active => _active;
@@ -206,6 +268,8 @@ class TerminalPanelModel extends ChangeNotifier {
       Future<TerminalLaunchPlan> Function() resolve, bool Function() isCurrent,
       {required TerminalIdentity Function(TerminalLaunchPlan) identify,
       PanelTerminal? replace,
+      PanelTerminal? parent,
+      SplitDirectory? splitDirectory,
       String? explorerCwd,
       bool activate = true,
       String? waitMessage}) async {
@@ -213,7 +277,12 @@ class TerminalPanelModel extends ChangeNotifier {
       return;
     }
     final epoch = _epoch;
-    bool valid() => !_disposed && epoch == _epoch && isCurrent();
+    bool valid() =>
+        !_disposed &&
+        epoch == _epoch &&
+        isCurrent() &&
+        (parent == null || _items.contains(parent)) &&
+        (replace == null || _items.contains(replace));
     _problem = null;
     failed = null;
     final completer = Completer<void>();
@@ -229,11 +298,11 @@ class TerminalPanelModel extends ChangeNotifier {
       final identity = identify(plan);
       if (replace != null) identity.copyOverrides(replace.identity);
       final size = replace?.controller.screen;
-      final index = replace == null ? _items.length : _items.indexOf(replace);
-      if (index < 0) return;
       if (replace != null) {
-        // Unlink first so late EOF from the old generation cannot remove its successor.
-        await remove(replace);
+        // Leave the pane in the group until the process has released its
+        // native id. Neighbors can exit without invalidating a saved index.
+        _restarting = replace;
+        await replace.controller.close();
         if (!valid()) return;
       }
       final bridge = await plan.open(
@@ -248,9 +317,25 @@ class TerminalPanelModel extends ChangeNotifier {
       }
       final session = PanelTerminal(
           id, name, waitMessage, identity, bridge, _changed,
-          explorerCwd: explorerCwd, snapshot: plan.snapshot);
-      if (replace == null) _sequence = id;
-      _items.insert(index.clamp(0, _items.length), session);
+          focus: replace?.focus ?? FocusNode(debugLabel: 'terminal input'),
+          explorerCwd: explorerCwd,
+          initialCwd: plan.cwd,
+          splitDirectory: splitDirectory,
+          snapshot: plan.snapshot);
+      if (replace != null) {
+        _swapPane(replace, session);
+        await _release(replace);
+        return;
+      }
+      _sequence = id;
+      if (parent == null) {
+        _groups.add(_TerminalGroup(session));
+      } else {
+        final group = _groupOf(parent)!;
+        group.panes.insert(group.panes.indexOf(parent) + 1, session);
+        group.distribute();
+      }
+      _watchFocus(session.focus);
       if (activate || _active == null) _singleTab(session);
       _watchExit(session);
     } on TerminalLaunchException catch (e) {
@@ -261,8 +346,19 @@ class TerminalPanelModel extends ChangeNotifier {
       if (valid()) _problem = '终端启动失败，请检查配置和工作目录';
     } finally {
       if (_problem != null && valid()) {
-        failed =
-            (name: name, waitMessage: waitMessage, explorerCwd: explorerCwd);
+        failed = (
+          name: name,
+          waitMessage: waitMessage,
+          explorerCwd: explorerCwd,
+          splitDirectory: splitDirectory,
+          parent: parent,
+          replace: replace
+        );
+      }
+      final closed = _restarting;
+      _restarting = null;
+      if (closed != null && !valid() && _items.contains(closed)) {
+        await remove(closed);
       }
       _starting = null;
       completer.complete();
@@ -272,7 +368,9 @@ class TerminalPanelModel extends ChangeNotifier {
 
   void _watchExit(PanelTerminal session) {
     unawaited(session.controller.done.then((_) {
-      if (_disposed || !_items.contains(session)) return;
+      if (_disposed || _restarting == session || !_items.contains(session)) {
+        return;
+      }
       if (session.waiting) {
         session.snapshot = null;
         session.environmentChanges = null;
@@ -292,7 +390,7 @@ class TerminalPanelModel extends ChangeNotifier {
   void retainRoots(List<String> roots) {
     _contributions.retainRoots(roots);
     for (final item in items) {
-      final root = item.snapshot?.root;
+      final root = item.root;
       if (root != null && !roots.contains(root)) unawaited(remove(item));
     }
   }
@@ -329,11 +427,13 @@ class TerminalPanelModel extends ChangeNotifier {
       }
       final session = PanelTerminal(old.id, old.name, old.waitMessage,
           old.identity, replacement, _changed,
-          explorerCwd: old.explorerCwd, snapshot: plan.snapshot);
+          focus: old.focus,
+          explorerCwd: old.explorerCwd,
+          initialCwd: plan.cwd,
+          splitDirectory: old.splitDirectory,
+          snapshot: plan.snapshot);
       replacement = null;
-      _items[_items.indexOf(old)] = session;
-      if (_active == old) _active = session;
-      _watchExit(session);
+      _swapPane(old, session);
       _changed();
       await _release(old);
     } on TerminalFailure {
@@ -351,6 +451,14 @@ class TerminalPanelModel extends ChangeNotifier {
     }
   }
 
+  void _swapPane(PanelTerminal old, PanelTerminal session) {
+    final group = _groupOf(old)!;
+    group.panes[group.panes.indexOf(old)] = session;
+    if (group.active == old) group.active = session;
+    // The replacement inherits the pane's mounted node and its listener.
+    _watchExit(session);
+  }
+
   void select(int id) {
     final session = _items.where((item) => item.id == id).firstOrNull;
     if (session == null) return;
@@ -361,11 +469,57 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   void cycle(int step) {
-    if (_items.isEmpty) return;
-    select(_items[(_items.indexOf(_active!) + step) % _items.length].id);
+    final group = _current;
+    if (group == null) return;
+    select(_groups[(_groups.indexOf(group) + step) % _groups.length].active.id);
+  }
+
+  void cyclePane(int step) {
+    final group = _current;
+    if (group == null) return;
+    final panes = group.panes;
+    select(panes[(panes.indexOf(group.active) + step) % panes.length].id);
+  }
+
+  void unsplit() {
+    final group = _current;
+    if (group == null || group.panes.length < 2 || starting) return;
+    final moved = group.active;
+    group.detach(moved);
+    _groups.add(_TerminalGroup(moved));
+    select(group.active.id);
+  }
+
+  void equalizePanes() {
+    _current?.distribute();
+    _changed();
+  }
+
+  static double resizeStep(bool horizontal) {
+    const metrics = TerminalMetrics();
+    return 4 * (horizontal ? metrics.width : metrics.height);
+  }
+
+  void resizePane(double delta) {
+    final group = _current;
+    if (group == null || group.panes.length < 2) return;
+    final boundary =
+        group.panes.indexOf(group.active).clamp(0, group.panes.length - 2);
+    _dragPane(group, boundary, delta);
+  }
+
+  void _dragPane(_TerminalGroup group, int index, double delta) {
+    if (_current != group || index < 0 || index >= group.panes.length - 1) {
+      return;
+    }
+    group.layout.applyDrag(index, delta, group.inside);
+    _changed();
   }
 
   Future<void> _release(PanelTerminal session) {
+    if (!_items.any((item) => item.focus == session.focus)) {
+      session.focus.dispose();
+    }
     session.snapshot = null;
     session.environmentChanges = null;
     final done = session.controller.close();
@@ -375,22 +529,40 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   Future<void> remove(PanelTerminal session) async {
-    final index = _items.indexOf(session);
-    if (index < 0) return;
-    _items.removeAt(index);
+    final group = _groupOf(session);
+    if (group == null) return;
+    final wasActive = _active == session;
+    final restoreFocus = wasActive && session.focus.hasFocus;
+    if (failed?.parent == session || failed?.replace == session) {
+      failed = null;
+      _problem = null;
+    }
     _selectedIds.remove(session.id);
-    if (session == _active) {
-      _active =
-          _items.isEmpty ? null : _items[index.clamp(0, _items.length - 1)];
-      if (_selectedIds.isNotEmpty && !_selectedIds.contains(_active?.id)) {
-        _active = selectedTabs.last;
+    if (group.panes.length == 1) {
+      final index = _groups.indexOf(group);
+      _groups.removeAt(index);
+      if (wasActive) {
+        _current = _groups.isEmpty
+            ? null
+            : _groups[index.clamp(0, _groups.length - 1)];
       }
+    } else {
+      group.detach(session);
+    }
+    if (wasActive &&
+        _selectedIds.isNotEmpty &&
+        !_selectedIds.contains(_active?.id)) {
+      _active = selectedTabs.last;
     }
     if (_selectedIds.isEmpty && _active != null) _singleTab(_active!);
     if (_anchorId == session.id) _anchorId = _active?.id;
     if (_cursorId == session.id) _cursorId = _active?.id;
     _changed();
-    await _release(session);
+    final done = _release(session);
+    // Detaching the old node asks Flutter to focus the most recently used
+    // sibling. Override that choice with the group's adjacent pane.
+    if (restoreFocus) _active?.focus.requestFocus();
+    await done;
   }
 
   Future<void> shutdown() async {
@@ -401,7 +573,7 @@ class TerminalPanelModel extends ChangeNotifier {
     }
     final pending = _starting;
     final sessions = _items.toList();
-    _items.clear();
+    _groups.clear();
     _selectedIds.clear();
     _anchorId = _cursorId = null;
     _horizontalWidth = 120;
@@ -421,7 +593,7 @@ class TerminalPanelModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     tabFocus.dispose();
-    focus.dispose();
+    _emptyFocus.dispose();
     unawaited(shutdown());
     super.dispose();
   }
@@ -466,7 +638,8 @@ class TerminalPanel extends StatelessWidget {
           final hide = option('hideCondition');
           final showTabs = tabsEnabled &&
               count > 0 &&
-              (hide == 'never' || count > 1) &&
+              (hide == 'never' ||
+                  (hide == 'singleGroup' ? model.groupCount : count) > 1) &&
               box.maxWidth >= 166 &&
               box.maxHeight >= 22;
           final left = option('location') == 'left';
@@ -483,8 +656,8 @@ class TerminalPanel extends StatelessWidget {
                 'singleTerminal' => count == 1,
                 _ => count == 1 || narrow,
               };
-          final showLabel = !tabsEnabled || show('showActiveTerminal');
-          final showKill = !tabsEnabled ||
+          final showLabel = !showTabs || show('showActiveTerminal');
+          final showKill = !showTabs ||
               model.failed != null ||
               hide != 'never' && show('showActions');
           final tabs = showTabs
@@ -557,20 +730,41 @@ class TerminalPanel extends StatelessWidget {
                   },
                   icon: const Icon(Icons.more_horiz, size: 16),
                   padding: EdgeInsets.zero,
-                  itemBuilder: (_) => const [
-                        PopupMenuItem(
-                            value: renameTerminalCommand, child: Text('重命名')),
-                        PopupMenuItem(
-                            value: changeTerminalIcon, child: Text('更改图标')),
-                        PopupMenuItem(
-                            value: changeTerminalColor, child: Text('更改颜色')),
-                        PopupMenuItem(
-                            value: resetTerminalIdentity,
-                            child: Text('恢复默认外观')),
+                  itemBuilder: (_) => [
+                        const PopupMenuItem(
+                            value: splitTerminalCommand, child: Text('拆分终端')),
+                        if (model.activePanes.length > 1) ...const [
+                          PopupMenuItem(
+                              value: unsplitTerminalCommand,
+                              child: Text('取消拆分')),
+                          PopupMenuItem(
+                              value: equalizeTerminalCommand,
+                              child: Text('均分终端')),
+                          PopupMenuItem(
+                              value: killTerminalGroupCommand,
+                              child: Text('终止终端组')),
+                        ],
+                        ...const [
+                          PopupMenuItem(
+                              value: renameTerminalCommand, child: Text('重命名')),
+                          PopupMenuItem(
+                              value: changeTerminalIcon, child: Text('更改图标')),
+                          PopupMenuItem(
+                              value: changeTerminalColor, child: Text('更改颜色')),
+                          PopupMenuItem(
+                              value: resetTerminalIdentity,
+                              child: Text('恢复默认外观'))
+                        ],
                       ]),
             action('new', '新建终端', Icons.add, enabled ? create : null),
             action('profiles', '使用配置文件新建终端', Icons.expand_more,
                 enabled ? choose : null),
+            if (active != null && showKill)
+              action(
+                  'split',
+                  '拆分终端',
+                  vertical ? Icons.horizontal_split : Icons.vertical_split,
+                  enabled ? () => edit(splitTerminalCommand) : null),
             if (active != null || model.failed != null)
               action('relaunch', model.failed == null ? '重新启动活动终端' : '重试启动',
                   Icons.refresh, enabled ? retry : null),
@@ -652,48 +846,11 @@ class TerminalPanel extends StatelessWidget {
                                           : Text(supported
                                               ? label
                                               : '当前平台尚不支持集成终端'))))
-                          : Focus(
-                              canRequestFocus: false,
-                              onKeyEvent: (_, event) {
-                                if (!active.waiting ||
-                                    event is! KeyDownEvent ||
-                                    const [
-                                      LogicalKeyboardKey.shiftLeft,
-                                      LogicalKeyboardKey.shiftRight,
-                                      LogicalKeyboardKey.altLeft,
-                                      LogicalKeyboardKey.altRight,
-                                      LogicalKeyboardKey.controlLeft,
-                                      LogicalKeyboardKey.controlRight,
-                                      LogicalKeyboardKey.metaLeft,
-                                      LogicalKeyboardKey.metaRight
-                                    ].contains(event.logicalKey)) {
-                                  return KeyEventResult.ignored;
-                                }
-                                if (model.active == active) kill();
-                                return KeyEventResult.handled;
-                              },
-                              child: Stack(fit: StackFit.expand, children: [
-                                TerminalViewport(
-                                    controller: active.controller,
-                                    focusNode: model.focus),
-                                if (active.waiting)
-                                  Align(
-                                      alignment: Alignment.bottomLeft,
-                                      child: ColoredBox(
-                                          color: const Color(0xff252526),
-                                          child: Padding(
-                                              padding: const EdgeInsets.all(4),
-                                              child: Text(
-                                                  '${active.label} · ${active.waitMessage}',
-                                                  key: const ValueKey(
-                                                      'terminal-wait'),
-                                                  style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 12),
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis))))
-                              ]))),
+                          : _TerminalPanes(
+                              model: model,
+                              group: model._current!,
+                              vertical: vertical,
+                              kill: kill)),
                   if (!left) tabs,
                 ])),
           ]);

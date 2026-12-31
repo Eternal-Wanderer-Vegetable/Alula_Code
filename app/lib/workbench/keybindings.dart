@@ -678,6 +678,12 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    'workbench.action.terminal.split': 'terminalFocus && terminalProcessSupported',
+    'workbench.action.terminal.splitActiveTab': 'terminalTabsFocus && terminalProcessSupported',
+    'workbench.action.terminal.focusPreviousPane': 'terminalFocus && terminalSplitPaneActive',
+    'workbench.action.terminal.focusNextPane': 'terminalFocus && terminalSplitPaneActive',
+    'workbench.action.terminal.focusPrevious': 'terminalFocus && !terminalEditorFocus',
+    'workbench.action.terminal.focusNext': 'terminalFocus && !terminalEditorFocus',
     'workbench.action.terminal.focusTabs': 'terminalTabsFocus || terminalFocus',
     'workbench.action.terminal.killActiveTab': 'terminalTabsFocus',
     'workbench.action.terminal.renameActiveTab':
@@ -814,6 +820,18 @@ class KeybindingSet {
 
   /// Platform-specific defaults with an explicit Merge Editor context.
   static Map<String, String> contextualDefaultsFor(TargetPlatform platform) => {
+        'workbench.action.terminal.split':
+            platform == TargetPlatform.macOS ? r'cmd+\,ctrl+shift+5' : 'ctrl+shift+5',
+        'workbench.action.terminal.splitActiveTab':
+            platform == TargetPlatform.macOS ? r'cmd+\,ctrl+shift+5' : 'ctrl+shift+5',
+        'workbench.action.terminal.focusPreviousPane': platform == TargetPlatform.macOS
+            ? 'cmd+alt+arrowleft,cmd+alt+arrowup' : 'alt+arrowleft,alt+arrowup',
+        'workbench.action.terminal.focusNextPane': platform == TargetPlatform.macOS
+            ? 'cmd+alt+arrowright,cmd+alt+arrowdown' : 'alt+arrowright,alt+arrowdown',
+        'workbench.action.terminal.focusPrevious':
+            platform == TargetPlatform.macOS ? 'cmd+shift+bracketleft' : 'ctrl+pageup',
+        'workbench.action.terminal.focusNext':
+            platform == TargetPlatform.macOS ? 'cmd+shift+bracketright' : 'ctrl+pagedown',
         'workbench.action.terminal.focusTabs':
             platform == TargetPlatform.macOS ? r'cmd+shift+\' : r'ctrl+shift+\',
         'workbench.action.terminal.killActiveTab':

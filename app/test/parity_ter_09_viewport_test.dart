@@ -135,6 +135,11 @@ while (($value=[Console]::ReadLine()) -ne $null) {
     'alt' { [Console]::Write("$e[?1049h$e[2J$e[HALT_READY") }
     'restore' { [Console]::Write("$e[?1049l"); [Console]::WriteLine("RESTORED") }
     'flood' { [Console]::WriteLine(("0123456789" * 24000)); [Console]::WriteLine('TAIL') }
+    'end' {
+      [Console]::Write('ECHO=end')
+      Start-Sleep -Milliseconds 250
+      [Console]::WriteLine()
+    }
     'done' { exit 37 }
     default { [Console]::WriteLine("ECHO="+$value) }
   }
@@ -170,6 +175,18 @@ Future<void> waitFor(TerminalViewController owner, String label,
   fail(
       '$label failed ${owner.error} ${owner.exit} ${s.cols}x${s.height} ${s.cursor} alt=${s.alternate} ${s.viewport}/${s.base}\n${s.visibleText}');
 }
+
+// ConPTY can deliver the text and final line feed in separate frames.
+// A trailing line feed after scrolling adds one more line to the offset.
+Future<void> waitForCompletedLine(TerminalViewController owner, String line) =>
+    waitFor(
+        owner,
+        line,
+        (screen) =>
+            screen.viewport == screen.base &&
+            screen.rows.length >= 2 &&
+            screen.rows[screen.rows.length - 2].text.trimRight() == line &&
+            screen.rows.last.text.trimRight().isEmpty);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -309,7 +326,7 @@ void main() {
     final file = File('${dir.path}/doc.txt');
     doc.saveVerbatimUtf8File(file.path);
     expect(await file.readAsBytes(), utf8.encode(text.replaceRange(1, 1, 'x')));
-    await waitFor(owner, 'ECHO=later');
+    await waitForCompletedLine(owner, 'ECHO=later');
     final screen = owner.screen;
     expect(screen.visibleText, contains('TAIL'));
     expect(screen.base, greaterThan(10));
@@ -318,7 +335,7 @@ void main() {
     expect(screen.cursorVisible, isFalse);
     expect(screen.visibleText, isNot(contains('TAIL')));
     owner.send('bottom\r');
-    await waitFor(owner, 'ECHO=bottom');
+    await waitForCompletedLine(owner, 'ECHO=bottom');
     expect(screen.viewport, screen.base);
     expect(screen.fullFrames, 1);
     await Future<void>.delayed(const Duration(milliseconds: 150));
@@ -379,7 +396,7 @@ void main() {
       expect(painter.revision, owner.screen.revision);
       expect(painter.screen.visibleText, contains('ECHO=hidden'));
       owner.send('wheel\r' * 10 + 'end\r');
-      await tester.runAsync(() => waitFor(owner, 'ECHO=end'));
+      await tester.runAsync(() => waitForCompletedLine(owner, 'ECHO=end'));
       await tester.pump();
       await tester.sendEventToBinding(PointerScrollEvent(
           position: point, scrollDelta: const Offset(0, -54)));

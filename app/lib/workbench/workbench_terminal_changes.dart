@@ -119,7 +119,7 @@ extension _WorkbenchTerminalChanges on _WorkbenchPageState {
         try {
           final plan = await launch.resolve(
               profileName: item.name,
-              literalDirectory: item.explorerCwd,
+              literalDirectory: item.explorerCwd ?? item.splitDirectory?.path,
               contributions: _terminalPanel.contributions);
           if (!live()) continue;
           final next = plan.snapshot!;

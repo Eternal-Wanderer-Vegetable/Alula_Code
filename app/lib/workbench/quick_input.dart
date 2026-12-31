@@ -257,6 +257,7 @@ class QuickInput {
     CommandService? commands,
     VoidCallback? onBack,
     FocusNode? restoreFocus,
+    FocusNode? Function()? resolveRestoreFocus,
     VoidCallback? Function(KeyEvent event)? dismissForKeyEvent,
     bool canSelectMany = false,
     String? validationMessage,
@@ -313,7 +314,7 @@ class QuickInput {
       barrierColor: filePicker ? Colors.transparent : Colors.black54,
       transitionDuration: const Duration(milliseconds: 80),
       pageBuilder: (context, _, __) {
-        final panel = Align(
+        Widget panel = Align(
           alignment: Alignment.topCenter,
           child: Material(
             type: MaterialType.transparency,
@@ -356,6 +357,22 @@ class QuickInput {
             ),
           ),
         );
+        // Live previews may unmount the original focus node before the route
+        // pops. Resolve its successor on cancellation, before focus traversal
+        // can select a different pane. Explicit actions own their own focus.
+        if (resolveRestoreFocus != null) {
+          panel = PopScope<VoidCallback>(
+            onPopInvokedWithResult: (popped, result) {
+              if (!popped || result != null || handled) return;
+              handled = true;
+              final target = resolveRestoreFocus();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (target?.context != null) target!.requestFocus();
+              });
+            },
+            child: panel,
+          );
+        }
         // Intercept outside clicks without disabling the route's Escape action.
         final content = ignoreFocusOut
             ? TextFieldTapRegion(
