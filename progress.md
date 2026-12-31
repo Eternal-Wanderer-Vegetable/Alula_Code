@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2026-12-31 更新）
 
+### P10 / feat-032 · TER-04 终端标题与外观（#842）
+
+[#842 终端标题与外观](docs/diagnostics/2026-12-31-p10/parity-ter-04-identity.md)。面板和切换列表按会话展示标题、详情、产品图标与状态。两个同名 Windows PowerShell 通过 ConPTY 分别更新标题，已核对重命名、取消、恢复、窄面板与退出码 17。模板取启动设置，未验证 Unix、完整视觉和动态 shell 集成。
+
 ### P10 / feat-032 · TER-04 终端退出与重启（#841）
 
 [#841 终端退出与重启](docs/diagnostics/2026-12-31-p10/parity-ter-04-lifecycle.md)。Windows 作业查询接入终止与关窗确认，验证取消、等待按键、错误提示开关、失败重试、新进程尺寸与代次隔离。保留 Unix 及原生桌面验收缺口。

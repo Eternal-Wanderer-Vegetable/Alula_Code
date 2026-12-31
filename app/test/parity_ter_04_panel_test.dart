@@ -3,6 +3,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:alula_app/terminal/terminal_panel.dart';
+import 'package:alula_app/terminal/terminal_identity.dart';
+import 'package:alula_app/workbench/product_icon_theme.dart';
+import 'package:alula_app/workbench/workbench_colors.dart';
+import 'package:alula_app/workbench/workbench_color_customizations.dart';
 import 'package:alula_app/terminal/terminal_profile_menu.dart';
 import 'package:alula_app/terminal/terminal_profile_probe.dart';
 import 'package:alula_app/terminal/terminal_viewport.dart';
@@ -18,8 +22,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import 'helpers/file_paths.dart';
+import 'helpers/native_drag_drop.dart';
 
 part 'parity_ter_04_lifecycle.dart';
+part 'parity_ter_04_identity.dart';
 
 final _ps = Platform.environment['SystemRoot']! +
     r'\System32\WindowsPowerShell\v1.0\powershell.exe';
@@ -47,6 +53,7 @@ Map<String, Object?> _profile(String label, {String? cwd}) {
 while (($value=[Console]::ReadLine()) -ne $null) {
   if($value -eq 'q'){ exit 17 }
   if($value -eq 'ok'){ exit 0 }
+  if($value.StartsWith('title=')){ [Console]::Title=$value.Substring(6); [Console]::WriteLine('OSC_SENT'); continue }
   if($value -eq 'child'){ & "$env:SystemRoot\System32\cmd.exe" /d /q /k; continue }
   if($value -eq 'size'){ [Console]::WriteLine("SIZE="+[Console]::WindowWidth+"x"+[Console]::WindowHeight); continue }
   [Console]::WriteLine("TAG="+$value)
@@ -118,7 +125,7 @@ class _Host {
     if (Platform.isWindows) {
       File(p.join(dir.path, 'settings.json')).writeAsStringSync(jsonEncode({
         'terminal.integrated.profiles.windows': {
-          'Alpha': _profile('ONE'),
+          'Alpha': {..._profile('ONE'), 'overrideName': true},
           'Beta': _profile('TWO'),
           'Bad': _profile('BAD', cwd: p.join(dir.path, 'absent'))
         },
@@ -128,6 +135,9 @@ class _Host {
       }));
     }
     await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(extensions: [
+          WorkbenchColors.forTheme(settings['workbench.colorTheme'] as String?)
+        ]),
         home: WorkbenchPage(
             sessionStore: session,
             layoutStore: LayoutStore(path: p.join(dir.path, 'layout.json')),
@@ -179,6 +189,7 @@ class _Host {
 }
 
 void main() {
+  setUp(mockNativeDragDrop);
   testWidgets('parity-ter-04-panel empty commands and unsupported platform',
       (tester) async {
     final host = _Host(tester);
@@ -196,6 +207,7 @@ void main() {
     }
   });
 
+  registerIdentityTests();
   if (!Platform.isWindows) return;
   registerLifecycleTests();
   testWidgets('parity-ter-04-panel keyboard, switch, move, hide and dispose',
