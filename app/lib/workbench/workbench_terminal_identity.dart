@@ -46,7 +46,7 @@ extension _WorkbenchTerminalIdentity on _WorkbenchPageState {
             _profileWarning('请指定终端名称');
             return;
           }
-          final session = _terminalPanel.active;
+          final session = _commandTerminal;
           if (session != null) {
             _terminalPanel.updateIdentity(
                 session, (identity) => identity.rename(name));
@@ -56,15 +56,15 @@ extension _WorkbenchTerminalIdentity on _WorkbenchPageState {
 
   Future<void> _editTerminalIdentity(String command,
       {PanelTerminal? targetSession}) async {
-    final session = targetSession ?? _terminalPanel.active;
+    final session = targetSession ?? _commandTerminal;
     if (session == null) return;
     bool current() =>
         mounted &&
         !_disposing &&
         !_closingWorkbenchWindow &&
         (targetSession == null
-            ? _terminalPanel.active == session
-            : _terminalPanel.items.contains(session));
+            ? _commandTerminal == session
+            : _terminalPanel.allSessions.contains(session));
     if (!current()) return;
     final identity = session.identity;
     if (command == renameTerminalCommand) {
@@ -115,6 +115,11 @@ extension _WorkbenchTerminalIdentity on _WorkbenchPageState {
                   onRun: () => apply(id)),
           ]);
     }
-    if (current() && _terminalVisible) _focusVisiblePanel();
+    if (!current()) return;
+    if (_terminalPanel.inEditor(session)) {
+      _focusTerminalInput(session);
+    } else if (_terminalVisible) {
+      _focusVisiblePanel();
+    }
   }
 }

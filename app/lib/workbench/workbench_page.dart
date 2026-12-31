@@ -355,6 +355,7 @@ part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
+part 'workbench_terminal_editor.dart';
 part 'workbench_terminal_entry.dart';
 part 'workbench_external_terminal.dart';
 part 'workbench_terminal_changes.dart';
@@ -1481,7 +1482,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final _terminalPanel = TerminalPanelModel(
     onExit: _terminalExited, onEnvironmentChanged: _scheduleTerminalChanges,
   )
-    ..addListener(_syncTerminalContext);
+    ..addListener(_syncTerminalContext)
+    ..addListener(_terminalEditorsChanged);
+  bool _terminalEditorFramePending = false;
+  void _updateTerminalEditors(VoidCallback mutate) => setState(mutate);
   bool _terminalConfirmationPending = false;
   Object? _terminalPicker;
   bool _openingExplorerTerminals = false;
@@ -2947,7 +2951,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       'workbench.action.closeActiveEditor',
       '编辑器',
       '关闭活动编辑器',
-      () async => _closeActiveEditorFromKeyboard(),
+      () async {
+        if (_editorTerminal case final item?) {
+          await _closeEditorTerminals([item]);
+        } else {
+          _closeActiveEditorFromKeyboard();
+        }
+      },
       shortcut: _keybindings.shortcutFor(
         'workbench.action.closeActiveEditor',
       ),
@@ -3064,8 +3074,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(
         'workbench.action.closeAllEditors',
       ),
-      when: 'editorActive',
-      enablement: 'editorActive',
+      when: 'editorActive || terminalEditorActive',
+      enablement: 'editorActive || terminalEditorActive',
     );
     reg(
       'workbench.action.closeAllGroups',
@@ -3075,8 +3085,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       shortcut: _keybindings.shortcutFor(
         'workbench.action.closeAllGroups',
       ),
-      when: 'editorActive',
-      enablement: 'editorActive',
+      when: 'editorActive || terminalEditorActive',
+      enablement: 'editorActive || terminalEditorActive',
     );
     reg(
       saveFileAsCommandId,
@@ -7305,6 +7315,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _syncCommandContext() {
+    _syncTerminalContext();
     if (_markerDiff case final session?) {
       if (!identical(_groups[session.host.region], session.host) ||
           _diffForGroup(session.host) == null) {
@@ -10343,7 +10354,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ));
       }
       const group = '终端';
-      for (final session in _terminalPanel.items) {
+      for (final session in _terminalPanel.allSessions) {
         final label = _terminalPanel.viewLabel(session);
         if (fuzzyScore(query, label) == null && fuzzyScore(query, group) == null) {
           continue;
@@ -26072,6 +26083,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (group._welcomeInput case final welcome? when welcome.id == documentId) {
       welcome.lastActivationOrder = _editorActivationClock;
     }
+    for (final input in group._terminals) {
+      if (input.id == documentId) input.lastActivationOrder = _editorActivationClock;
+    }
     final tab = group.docs.where((doc) => doc.id == documentId).firstOrNull;
     if (tab != null) {
       for (final view in tab._tabViews) {
@@ -28571,12 +28585,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _editorTabLastWidths[group.region]?.remove(input.id);
     _editorTabHeldWidths[group.region]?.remove(input.id);
     if (wasActive) {
-      final next = _mostRecentDocument(group)?.id;
-      group.activeDocId = next;
-      _noteActiveDocument(group, next);
+      if (group._terminals.isNotEmpty) {
+        group._restoreInput();
+      } else {
+        group.activeDocId = _mostRecentDocument(group)?.id;
+      }
+      _noteActiveDocument(group, group._activeInputId);
     }
     if (!keepEmptyGroup &&
-        group.docs.isEmpty &&
+        group._tabInputs.isEmpty &&
         _groups.length > 1 &&
         _layout.removeRegion(group.region)) {
       _groups.remove(group.region);
@@ -30676,13 +30693,29 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Future<void> _closeNonStickyGroupEditors(
     EditorGroup group, {
     bool Function()? isCurrent,
-  }) =>
-      _requestCloseEditorViews([
-        for (final doc in group.docs)
-          if (!group.stickyDocIds.contains(doc.id)) (group: group, doc: doc),
-      ], isCurrent: isCurrent);
+  }) async {
+    if (isCurrent?.call() == false) return;
+    if (group._terminals.isNotEmpty) {
+      await _closeOpenEditorsRows([
+        for (final input in group._tabInputs)
+          if (!group.stickyDocIds.contains(input.id)) (group: group, input: input),
+      ], _quickOpenWorkspaceGeneration);
+      return;
+    }
+    await _requestCloseEditorViews([
+      for (final doc in group.docs)
+        if (!group.stickyDocIds.contains(doc.id)) (group: group, doc: doc),
+    ], isCurrent: isCurrent);
+  }
 
   Future<void> _closeAllEditorGroups() async {
+    if (_terminalPanel.editorSessions.isNotEmpty) {
+      await _closeOpenEditorsRows([
+        for (final group in _groups.values)
+          for (final input in group._tabInputs) (group: group, input: input),
+      ], _quickOpenWorkspaceGeneration);
+      return;
+    }
     await _requestCloseEditorViews([
       for (final group in _groups.values.toList(growable: false))
         for (final doc in group.docs.toList(growable: false))
@@ -31120,7 +31153,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ? welcome
         : null;
     final nextActiveId = wasActive ? _mostRecentDocument(owner)?.id : null;
-    if (owner.docs.isEmpty && welcome == null) {
+    if (owner._tabInputs.isEmpty) {
       _editorTabLastWidths.remove(owner.region);
       _editorTabHeldWidths.remove(owner.region);
     }
@@ -31132,7 +31165,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     setState(() {
       _semanticTokensByDoc = nextSemanticTokens;
       _semanticTokensVersionByDoc = nextSemanticTokensVersion;
-      if (nextWelcome != null) {
+      if (wasActive && owner._terminals.isNotEmpty) {
+        owner._restoreInput();
+        _noteActiveDocument(owner, owner._activeInputId,
+            activateGroup: owner.region == _focusedRegion);
+      } else if (nextWelcome != null) {
         owner._activateWelcomeInput();
         _noteActiveDocument(
           owner,
@@ -31148,8 +31185,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         );
       }
       // 组空且不是唯一的组 → 摘除该组（布局树自动折叠）
-      if (owner.docs.isEmpty &&
-          welcome == null &&
+      if (owner._tabInputs.isEmpty &&
           _groups.length > 1 &&
           !keepEmptyGroup) {
         _layout.removeRegion(owner.region);
@@ -31165,7 +31201,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _updateLanguageServicePolling();
     _syncCommandContext();
     if (isLastView) _scheduleSuggestWordRefresh();
-    if (nextWelcome != null && _focusedRegion == owner.region) {
+    if (wasActive && _focusedRegion == owner.region && owner._activeTerminal != null) {
+      _focusTerminalInput(owner._activeTerminal!.item);
+    } else if (nextWelcome != null && _focusedRegion == owner.region) {
       _focusEmptyEditorGroup(owner);
     }
   }
@@ -31545,8 +31583,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _moveFocusedEditorToGroup(_EditorGroupMoveDirection direction) {
     final source = _focused;
     final active = source.active;
-    if (active == null) return;
-    _flushInput(active, commitComposition: true);
+    final terminal = source._activeTerminal;
+    if (active == null && terminal == null) return;
+    if (active != null) _flushInput(active, commitComposition: true);
 
     var targetRegion = _adjacentEditorRegion(source.region, direction);
     if (targetRegion == null) {
@@ -31569,6 +31608,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
 
     final target = _groups[targetRegion];
     if (target == null || identical(target, source)) return;
+    if (terminal != null) {
+      _putTerminalsInEditor([terminal.item], group: target);
+      return;
+    }
+    if (active == null) return;
     final movingPreview =
         source.previewDocId == active.id && !active.isDirty;
     final movingSticky = source.stickyDocIds.contains(active.id);
@@ -31597,7 +31641,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
-    final removeSourceRegion = source.docs.length == 1 && _groups.length > 1;
+    final removeSourceRegion = source._tabInputs.length == 1 && _groups.length > 1;
     if (removeSourceRegion && !_layout.removeRegion(source.region)) {
       setState(() => _statusDetail = '移动失败：无法移除空编辑器组 ${source.region}');
       return;
@@ -31609,9 +31653,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       source.stickyDocIds.remove(active.id);
       source.recentDocIds.remove(active.id);
       if (source.previewDocId == active.id) source.previewDocId = null;
-      if (source.docs.isNotEmpty && source.activeDocId == active.id) {
-        source.activeDocId = _mostRecentDocument(source)?.id;
-        _noteActiveDocument(source, source.activeDocId);
+      if (source.activeDocId == active.id && source._tabInputs.isNotEmpty) {
+        source._restoreInput();
+        _noteActiveDocument(source, source._activeInputId);
       }
       target.docs.add(active);
       if (movingSticky) target.stickyDocIds.add(active.id);
@@ -31642,6 +31686,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }) {
     final active = _active;
     final welcome = _focused._activeWelcomeInput;
+    if (_editorTerminal != null) {
+      unawaited(_newEditorTerminal(side: true));
+      return;
+    }
     if (active == null && welcome == null) return;
     if (active != null) _flushInput(active, commitComposition: true);
     final region = _focusedRegion;
@@ -51781,6 +51829,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (!preserveKeyboardFocus) _focusActiveEditorGroup();
       return;
     }
+    if (destination._activeTerminal case final input?) {
+      _activateTerminalInput(destination, input, focus: !preserveKeyboardFocus);
+      return;
+    }
     final view = destination.active;
     if (view != null && !preserveKeyboardFocus) {
       _activateEditorFromOverflow(destination, view.id);
@@ -51808,6 +51860,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
     final group = _focused;
+    if (group._activeTerminal case final input?) {
+      _focusTerminalInput(input.item);
+      return;
+    }
     if (group.active != null) {
       _focusWorkbenchEditor();
       return;
@@ -51832,6 +51888,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _focusWorkbenchEditor() {
+    if (_editorTerminal case final item?) {
+      _focusTerminalInput(item);
+      return;
+    }
     final editor = _active;
     final group = editor == null ? null : _ownerOfView(editor);
     if (editor != null && group != null) {
@@ -52220,8 +52280,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     var gitRetired = false;
     try {
       if (_terminalConfirmationPending ||
-          (_terminalPanel.items.isNotEmpty &&
-              !await _confirmTerminalClose(_terminalPanel.items, window: true))) {
+          (_terminalPanel.allSessions.isNotEmpty &&
+              !await _confirmTerminalClose(_terminalPanel.allSessions, window: true))) {
         return;
       }
       if (_auxiliaryWindowCreationsInProgress > 0) {
@@ -52356,7 +52416,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final template = _windowTitleOverride(layers, 'window.title');
     final separator = _windowTitleOverride(layers, 'window.titleSeparator');
     final active = _focused._activeWelcomeInput == null ? _active : null;
-    final displayName = _focused._activeWelcomeInput?.name ?? active?.name;
+    final displayName = _focused._activeInput?.name;
     final profile = widget.windowProfiles?.current;
     final workspace = _workspaceFile;
     final roots = _workspaceRoots;
@@ -52782,7 +52842,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         'panel': (_) => _buildPanel(),
                         // 编辑器组通配（W2-2）：'editor'、'editor-2'…各对应一个组
                         for (final g in _groups.values)
-                          g.region: (_) => _buildEditorArea(g),
+                          g.region: (_) => TerminalEditorDropZone(
+                            model: _terminalPanel,
+                            region: g.region,
+                            onDrop: (items) => _putTerminalsInEditor(items, group: g),
+                            child: _buildEditorArea(g),
+                          ),
                       },
                     ));
                   },
@@ -58736,10 +58801,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final input in _sortedOpenEditorInputs(group)) {
         final doc = input is OpenDoc ? input : null;
         final welcome = input is _WelcomeEditorInput ? input : null;
+        final terminal = input is _TerminalEditorInput ? input : null;
         final focusId = '${group.region}:${input.id}';
 
         void activate() {
-          if (doc != null) {
+          if (terminal != null) {
+            _activateTerminalInput(group, terminal, focus: false);
+            rememberListActivation(focusId);
+          } else if (doc != null) {
             _activateOpenEditorsRow(group, doc);
             rememberListActivation(focusId);
           } else if (welcome != null &&
@@ -58750,7 +58819,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         }
 
         void close({bool middleClick = false}) {
-          if (doc != null) {
+          if (terminal != null) {
+            unawaited(_closeEditorTerminals([terminal.item]));
+          } else if (doc != null) {
             _closeDoc(doc.id, group: group);
           } else if (welcome != null &&
               identical(group._welcomeInput, welcome)) {
@@ -58808,7 +58879,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                         child: Row(
                           children: [
                             const SizedBox(width: 12),
-                            if (welcome != null)
+                            if (terminal != null)
+                              _terminalEditorIcon(terminal.item)
+                            else if (welcome != null)
                               Icon(
                                 Icons.rocket_launch_outlined,
                                 size: 12,
@@ -59089,6 +59162,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final root = _workspaceRoot;
     final workspaceGeneration = _quickOpenWorkspaceGeneration;
     if (!identical(_groups[group.region], group)) return;
+    if (group._terminals.isNotEmpty &&
+        !await _closeOpenEditorsRows([
+          for (final input in group._tabInputs) (group: group, input: input),
+        ], workspaceGeneration)) {
+      return;
+    }
+    if (!mounted || !identical(_groups[group.region], group)) return;
     await _requestCloseEditorViews([
       for (final doc in group.docs.toList(growable: false)) (group: group, doc: doc),
     ], keepEmptyGroups: true,
@@ -59642,6 +59722,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       for (final (group: owner, input: target) in targets)
         if (target is OpenDoc) (group: owner, doc: target),
     ];
+    final terminals = {
+      for (final target in targets)
+        if (target.input case final _TerminalEditorInput t) t.item: target.group,
+    };
     final welcomeTargets = [
       for (final target in targets)
         if (target.input is _WelcomeEditorInput) target,
@@ -59649,6 +59733,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     bool isCurrent() =>
         mounted &&
         generation == _quickOpenWorkspaceGeneration &&
+        terminals.entries.every((e) => _terminalOwner(e.key) == e.value) &&
         welcomeTargets.every(
           (target) => _openEditorsRowIsLive(target.group, target.input),
         );
@@ -59669,9 +59754,18 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       (target) =>
           identical(target.group, activeGroup) && target.input.id == activeId,
     );
+    if (terminals.isNotEmpty &&
+        (!await _confirmTerminalClose(terminals.keys.toList(), window: false) ||
+            !isCurrent())) {
+      return false;
+    }
     await _requestCloseEditorViews(textTargets, isCurrent: isCurrent);
     if (!isCurrent() ||
         textTargets.any((target) => target.group.docs.contains(target.doc))) {
+      return false;
+    }
+    if (terminals.isNotEmpty &&
+        !await _closeEditorTerminals(terminals.keys.toList(), confirmed: true)) {
       return false;
     }
     for (final target in welcomeTargets) {
@@ -59689,7 +59783,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       identical(_groups[group.region], group) &&
       (input is OpenDoc
           ? group.docs.contains(input)
-          : identical(group._welcomeInput, input));
+          : group._tabInputs.contains(input));
 
   Future<void> _copyWorkbenchFilePath({
     required bool relative,
@@ -60414,7 +60508,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                       child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (g._activeWelcomeInput case final welcome?)
+                  if (g._activeTerminal case final terminal?)
+                    _terminalEditorBody(g, terminal)
+                  else if (g._activeWelcomeInput case final welcome?)
                     _buildWelcomeEditor(g, welcome)
                   else if (activeDoc != null && activeDoc.uri == settingsEditorUri)
                     _buildSettingsGui(g, activeDoc)
@@ -61669,7 +61765,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         <({EditorGroup group, _EditorTabInput input, int index})>[];
     final labels = <_EditorTabInput, String>{};
     for (final group in groups) {
-      final inputs = quickAccess == null ? group.docs : group._tabInputs;
+      final inputs = quickAccess == null && group._terminals.isEmpty
+          ? group.docs : group._tabInputs;
       final groupLabels = EditorTabLabelPolicy.labelsFor([
         for (final input in inputs)
           EditorTabLabelInput(name: input.name, path: input.path),
@@ -61697,6 +61794,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     int lastActivation(_EditorTabInput input) => switch (input) {
           OpenDoc() => input._lastTabActivationOrder,
           _WelcomeEditorInput() => input.lastActivationOrder,
+          _TerminalEditorInput() => input.lastActivationOrder,
           _ => 0,
         };
     if (allGroups && !byAppearance) {
@@ -61777,6 +61875,12 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   void _activateEditorFromOverflow(EditorGroup group, int documentId) {
+    for (final input in group._terminals) {
+      if (input.id == documentId) {
+        _activateTerminalInput(group, input);
+        return;
+      }
+    }
     final target = group.docs
         .where((document) => document.id == documentId)
         .firstOrNull;
@@ -62017,6 +62121,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           icon: const ProductIcon('screen-normal', size: 16),
           visualDensity: VisualDensity.compact,
         ),
+      if (g._activeTerminal != null)
+        IconButton(
+          key: ValueKey('terminal-editor-new-${g.region}'),
+          tooltip: '在当前组新建终端',
+          onPressed: () => _newEditorTerminal(
+            group: g, side: HardwareKeyboard.instance.isAltPressed,
+          ),
+          icon: const ProductIcon('add', size: 16),
+          visualDensity: VisualDensity.compact,
+        ),
       if (!defaultTabMode || g.region == _focusedRegion)
         IconButton(
           tooltip: '拆分编辑器',
@@ -62163,6 +62277,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
               value: 'show-opened',
               child: Text('显示已打开的编辑器'),
             ),
+            if (Platform.isWindows)
+              const PopupMenuItem(
+                value: _createTerminalSame, child: Text('在当前组新建终端'),
+              ),
             const PopupMenuDivider(),
             const PopupMenuItem(
               key: ValueKey('editor-group-more-close-all'),
@@ -62212,6 +62330,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           onSelected: (action) {
             if (!isCurrentGroup()) return;
             switch (action) {
+              case _createTerminalSame:
+                unawaited(_newEditorTerminal(group: g));
               case 'show-opened':
                 _showRecentEditorPicker(allGroups: false, targetGroup: g);
               case 'close-all':
@@ -62427,7 +62547,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     final actionLocation = _editorTabActionLocation.value;
     final reserveActionSpace = _tabCloseActionReservesSpace(g, d);
     final doc = d is OpenDoc ? d : null;
-    final fileIcon = doc == null
+    final terminal = d is _TerminalEditorInput ? d : null;
+    final fileIcon = terminal != null
+        ? _terminalEditorIcon(terminal.item)
+        : doc == null
         ? const SizedBox(
             width: EditorTabFileIcon.slotWidth,
             child: Icon(Icons.rocket_launch_outlined, size: 16),
@@ -62467,7 +62590,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final scm = _gitTabDecoration(d);
     final label = Tooltip(
-      message: isSticky ? '$displayLabel（已固定）' : displayLabel,
+      message: terminal?.item.details ??
+          (isSticky ? '$displayLabel（已固定）' : displayLabel),
       child: Semantics(
         label: displayLabel,
         excludeSemantics: true,
@@ -62498,7 +62622,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             d.isDirty ||
             hoveredTarget == (region: g.region, docId: d.id),
         onPressed: () {
-          if (doc == null) {
+          if (terminal != null) {
+            unawaited(_closeEditorTerminals([terminal.item]));
+          } else if (doc == null) {
             _closeWelcomeTab(g);
           } else {
             unawaited(_closeEditorTabSelection(g, doc));
@@ -62519,18 +62645,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         !shrink &&
         actionLocation == EditorTabActionLocation.right;
     final tab = InkWell(
-      onSecondaryTapUp: doc == null
-          ? null
-          : (details) => _showEditorTabContextMenu(details, g, doc),
+      onSecondaryTapUp: terminal != null
+          ? (details) => _terminalEditorMenu(g, terminal, details.globalPosition)
+          : doc == null
+              ? null
+              : (details) => _showEditorTabContextMenu(details, g, doc),
       onTap: () {
-        if (doc == null) {
+        if (terminal != null) {
+          _activateTerminalInput(g, terminal);
+        } else if (doc == null) {
           _activateWelcomeTab(g);
         } else {
           _selectEditorTab(g, doc);
         }
       },
       child: Container(
-        key: doc == null
+        key: terminal != null
+            ? ValueKey('terminal-editor-tab-${terminal.item.id}')
+            : doc == null
             ? ValueKey('welcome-editor-tab-${g.region}')
             : ValueKey('tab-${d.id}'),
         height: connected ? 32 : null,
@@ -62787,6 +62919,24 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         ),
       ),
     );
+    if (terminal != null) {
+      final item = terminal.item;
+      return TerminalEditorTabDrag(
+        model: _terminalPanel,
+        region: g.region,
+        item: item,
+        onPanel: (pane, after) =>
+            _returnTerminalToPanel(item, target: pane, after: after),
+        child: Listener(
+          onPointerDown: (event) {
+            if (event.buttons == kMiddleMouseButton) {
+              unawaited(_closeEditorTerminals([item]));
+            }
+          },
+          child: target,
+        ),
+      );
+    }
     return doc == null
         ? target
         : _auxiliaryTabDropTarget(g, target, anchor: doc);
@@ -62994,7 +63144,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       return;
     }
 
-    final removeSourceRegion = source.docs.length == 1 && _groups.length > 1;
+    final removeSourceRegion = source._tabInputs.length == 1 && _groups.length > 1;
     if (removeSourceRegion && !_layout.removeRegion(source.region)) {
       setState(() => _statusDetail = '移动失败：无法移除空编辑器组 ${source.region}');
       return;
@@ -63005,9 +63155,9 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       source.stickyDocIds.remove(moving.id);
       source.recentDocIds.remove(moving.id);
       if (source.previewDocId == moving.id) source.previewDocId = null;
-      if (source.docs.isNotEmpty && source.activeDocId == moving.id) {
-        source.activeDocId = _mostRecentDocument(source)?.id;
-        _noteActiveDocument(source, source.activeDocId);
+      if (source.activeDocId == moving.id && source._tabInputs.isNotEmpty) {
+        source._restoreInput();
+        _noteActiveDocument(source, source._activeInputId);
       }
 
       // 干净的预览标签跨组移动后转为普通标签（不再作为目标组的预览）。
@@ -63127,7 +63277,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     }
     final removeSourceRegion = !keepSource &&
-        source.docs.length == movingIds.length &&
+        source._tabInputs.length == movingIds.length &&
         _groups.length > 1;
     if (removeSourceRegion && !_layout.removeRegion(source.region)) {
       setState(() => _statusDetail = '移动失败：无法移除空编辑器组 ${source.region}');
@@ -63198,8 +63348,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
           _editorTabHeldWidths.remove(source.region);
           _groups.remove(source.region);
         } else if (movingIds.contains(source.activeDocId)) {
-          source.activeDocId = _mostRecentDocument(source)?.id;
-          _noteActiveDocument(source, source.activeDocId);
+          source._restoreInput();
+          _noteActiveDocument(source, source._activeInputId);
         }
       }
 
@@ -70828,6 +70978,8 @@ class EditorGroup {
   int lastActivationOrder = 0;
   bool locked = false;
   int? _activeDocId;
+  final _terminals = <_TerminalEditorInput>[];
+  _TerminalEditorInput? _activeTerminal;
   _WelcomeEditorInput? _welcomeInput;
   bool _welcomeInputActive = false;
   final Set<int> _inactiveSelectedTabIds = <int>{};
@@ -70837,9 +70989,11 @@ class EditorGroup {
   String breadcrumbSymbolDocumentKey = '';
   bool breadcrumbSymbolRefreshPending = false;
 
-  int? get activeDocId => _welcomeInputActive ? null : _activeDocId;
+  int? get activeDocId =>
+      _welcomeInputActive || _activeTerminal != null ? null : _activeDocId;
 
   set activeDocId(int? value) {
+    _activeTerminal = null;
     _welcomeInputActive = false;
     _activeDocId = value;
     _inactiveSelectedTabIds.clear();
@@ -70849,11 +71003,33 @@ class EditorGroup {
   _WelcomeEditorInput? get _activeWelcomeInput =>
       _welcomeInputActive ? _welcomeInput : null;
 
-  _EditorTabInput? get _activeInput => _activeWelcomeInput ?? active;
+  _EditorTabInput? get _activeInput => _activeTerminal ?? _activeWelcomeInput ?? active;
 
-  int? get _activeInputId => _activeWelcomeInput?.id ?? activeDocId;
+  int? get _activeInputId => _activeTerminal?.id ?? _activeWelcomeInput?.id ?? activeDocId;
+
+  void _activateTerminal(_TerminalEditorInput input) {
+    _welcomeInputActive = false;
+    _activeTerminal = input;
+    _inactiveSelectedTabIds.clear();
+    _tabSelectionAnchorId = null;
+  }
+
+  void _restoreInput() {
+    final inputs = _tabInputs;
+    final byId = {for (final input in inputs) input.id: input};
+    final next = recentDocIds.map((id) => byId[id]).nonNulls.firstOrNull ??
+        inputs.lastOrNull;
+    if (next is _TerminalEditorInput) {
+      _activateTerminal(next);
+    } else if (next is _WelcomeEditorInput) {
+      _activateWelcomeInput();
+    } else {
+      activeDocId = next?.id;
+    }
+  }
 
   void _activateWelcomeInput() {
+    _activeTerminal = null;
     _welcomeInputActive = true;
     _inactiveSelectedTabIds.clear();
     _tabSelectionAnchorId = null;
@@ -70861,11 +71037,13 @@ class EditorGroup {
 
   List<_EditorTabInput> get _tabInputs {
     final welcome = _welcomeInput;
-    if (welcome == null) return docs;
+    if (welcome == null && _terminals.isEmpty) return docs;
+    final tabs = <_EditorTabInput>[...docs, ..._terminals];
+    if (welcome == null) return tabs;
     final pinnedCount =
         docs.takeWhile((doc) => stickyDocIds.contains(doc.id)).length;
     final index = welcome.index.clamp(pinnedCount, docs.length);
-    return <_EditorTabInput>[...docs]..insert(index, welcome);
+    return tabs..insert(index, welcome);
   }
 
   bool _isTabSelected(int id) =>

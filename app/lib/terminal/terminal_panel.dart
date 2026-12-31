@@ -128,7 +128,8 @@ class TerminalPanelModel extends ChangeNotifier {
     String? explorerCwd,
     SplitDirectory? splitDirectory,
     PanelTerminal? parent,
-    PanelTerminal? replace
+    PanelTerminal? replace,
+    bool editor
   })? failed;
   PanelTerminal? _restarting;
   void dismissFailure() {
@@ -142,10 +143,21 @@ class TerminalPanelModel extends ChangeNotifier {
   FocusNode get focus => active?.focus ?? _emptyFocus;
 
   final _groups = <_TerminalGroup>[];
+  final _editors = <PanelTerminal>[];
+
+  // A single window owns each process. Only panel sessions participate in
+  // group selection, tab navigation and panel drag operations.
+  List<PanelTerminal> get allSessions =>
+      List.unmodifiable([..._items, ..._editors]);
+  List<PanelTerminal> get editorSessions => List.unmodifiable(_editors);
+  bool inEditor(PanelTerminal item) => _editors.contains(item);
+  bool _owns(PanelTerminal item) => inEditor(item) || _groupOf(item) != null;
+
   _TerminalGroup? _current;
   int get groupCount => _groups.length;
 
   String viewLabel(PanelTerminal item) {
+    if (inEditor(item)) return item.label;
     final group = _groupOf(item)!;
     return '${_groups.indexOf(group) + 1}.${group.panes.indexOf(item) + 1}: ${item.identity.title}';
   }
@@ -172,9 +184,11 @@ class TerminalPanelModel extends ChangeNotifier {
 
   void _watchFocus(FocusNode node) {
     node.addListener(() {
-      final item = _items.where((s) => s.focus == node).firstOrNull;
+      final item = allSessions.where((s) => s.focus == node).firstOrNull;
       if (_disposed || item == null) return;
-      if (node.hasFocus && _active != item && _current!.panes.contains(item)) {
+      if (node.hasFocus &&
+          _active != item &&
+          _current?.panes.contains(item) == true) {
         select(item.id);
       } else {
         _changed();
@@ -277,7 +291,7 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   void setDimensions(PanelTerminal item, int? cols, int? rows) {
-    if (!_items.contains(item) ||
+    if (!_owns(item) ||
         item.controller.closed ||
         !validTerminalDimensions(cols, rows)) {
       return;
@@ -287,7 +301,7 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   Future<bool> toggleContentWidth(PanelTerminal item) async {
-    if (!_items.contains(item) || item.controller.closed) return false;
+    if (!_owns(item) || item.controller.closed) return false;
     if (item.fixedCols != null) {
       setDimensions(item, null, null);
       return true;
@@ -299,7 +313,7 @@ class TerminalPanelModel extends ChangeNotifier {
     } on TerminalFailure {
       return false;
     }
-    if (!_items.contains(item) ||
+    if (!_owns(item) ||
         item.controller.closed ||
         item.fixedCols != null ||
         item.fixedRows != rows) {
@@ -317,7 +331,7 @@ class TerminalPanelModel extends ChangeNotifier {
 
   void updateIdentity(
       PanelTerminal session, void Function(TerminalIdentity) edit) {
-    if (!_items.contains(session)) return;
+    if (!_owns(session)) return;
     edit(session.identity);
     _changed();
   }
@@ -330,8 +344,9 @@ class TerminalPanelModel extends ChangeNotifier {
       SplitDirectory? splitDirectory,
       String? explorerCwd,
       bool activate = true,
+      bool editor = false,
       String? waitMessage}) async {
-    if (_disposed || starting || replace != null && !_items.contains(replace)) {
+    if (_disposed || starting || replace != null && !_owns(replace)) {
       return;
     }
     final epoch = _epoch;
@@ -340,14 +355,14 @@ class TerminalPanelModel extends ChangeNotifier {
         epoch == _epoch &&
         isCurrent() &&
         (parent == null || _items.contains(parent)) &&
-        (replace == null || _items.contains(replace));
+        (replace == null || _owns(replace));
     _problem = null;
     failed = null;
     final completer = Completer<void>();
     _starting = completer.future;
     _changed();
     try {
-      if (replace == null && _items.length >= 16) {
+      if (replace == null && _items.length + _editors.length >= 16) {
         throw const TerminalFailure('SessionLimit');
       }
       final plan = await resolve();
@@ -386,7 +401,9 @@ class TerminalPanelModel extends ChangeNotifier {
         return;
       }
       _sequence = id;
-      if (parent == null) {
+      if (editor) {
+        _editors.add(session);
+      } else if (parent == null) {
         _groups.add(_TerminalGroup(session));
       } else {
         final group = _groupOf(parent)!;
@@ -394,7 +411,7 @@ class TerminalPanelModel extends ChangeNotifier {
         group.distribute();
       }
       _watchFocus(session.focus);
-      if (activate || _active == null) _singleTab(session);
+      if (!editor && (activate || _active == null)) _singleTab(session);
       _watchExit(session);
     } on TerminalLaunchException catch (e) {
       if (valid()) _problem = '终端启动失败（${e.issue.name}）';
@@ -410,12 +427,13 @@ class TerminalPanelModel extends ChangeNotifier {
           explorerCwd: explorerCwd,
           splitDirectory: splitDirectory,
           parent: parent,
-          replace: replace
+          replace: replace,
+          editor: replace == null ? editor : inEditor(replace)
         );
       }
       final closed = _restarting;
       _restarting = null;
-      if (closed != null && !valid() && _items.contains(closed)) {
+      if (closed != null && !valid() && _owns(closed)) {
         await remove(closed);
       }
       _starting = null;
@@ -426,7 +444,7 @@ class TerminalPanelModel extends ChangeNotifier {
 
   void _watchExit(PanelTerminal session) {
     unawaited(session.controller.done.then((_) {
-      if (_disposed || _restarting == session || !_items.contains(session)) {
+      if (_disposed || _restarting == session || !_owns(session)) {
         return;
       }
       if (session.waiting) {
@@ -440,14 +458,14 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   void reportEnvironment(PanelTerminal item, String? changes) {
-    if (!_items.contains(item) || item.environmentChanges == changes) return;
+    if (!_owns(item) || item.environmentChanges == changes) return;
     item.environmentChanges = changes;
     _changed();
   }
 
   void retainRoots(List<String> roots) {
     _contributions.retainRoots(roots);
-    for (final item in items) {
+    for (final item in allSessions) {
       final root = item.root;
       if (root != null && !roots.contains(root)) unawaited(remove(item));
     }
@@ -459,7 +477,7 @@ class TerminalPanelModel extends ChangeNotifier {
       bool Function() isCurrent) async {
     bool valid() =>
         !_disposed &&
-        _items.contains(old) &&
+        _owns(old) &&
         isCurrent() &&
         !old.controller.closed &&
         !old.controller.hasWrittenData;
@@ -510,9 +528,14 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   void _swapPane(PanelTerminal old, PanelTerminal session) {
-    final group = _groupOf(old)!;
-    group.panes[group.panes.indexOf(old)] = session;
-    if (group.active == old) group.active = session;
+    final index = _editors.indexOf(old);
+    if (index >= 0) {
+      _editors[index] = session;
+    } else {
+      final group = _groupOf(old)!;
+      group.panes[group.panes.indexOf(old)] = session;
+      if (group.active == old) group.active = session;
+    }
     session._setDimensions(old.fixedCols, old.fixedRows);
     // The replacement inherits the pane's mounted node and its listener.
     _watchExit(session);
@@ -576,7 +599,7 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   Future<void> _release(PanelTerminal session) {
-    if (!_items.any((item) => item.focus == session.focus)) {
+    if (!allSessions.any((item) => item.focus == session.focus)) {
       session.focus.dispose();
     }
     session.snapshot = null;
@@ -587,12 +610,37 @@ class TerminalPanelModel extends ChangeNotifier {
     return done.whenComplete(() => _closing.remove(done));
   }
 
-  Future<void> remove(PanelTerminal session) async {
-    final group = _groupOf(session);
+  // Transfers never release the controller, focus node or scroll state.
+  // Notify listeners only after the destination owns the session.
+  void moveToEditor(PanelTerminal item) {
+    if (_disposed || starting) return;
+    final group = _groupOf(item);
     if (group == null) return;
+    _detachPanel(group, item);
+    _editors.add(item);
+    _changed();
+  }
+
+  void moveToPanel(PanelTerminal item,
+      {PanelTerminal? target, bool after = true}) {
+    if (_disposed || starting || !inEditor(item)) return;
+    final group = target == null ? null : _groupOf(target);
+    if (target != null && (group == null || target.controller.closed)) return;
+    _editors.remove(item);
+    if (group == null) {
+      _groups.add(_TerminalGroup(item));
+    } else {
+      final index = group.panes.indexOf(target!) + (after ? 1 : 0);
+      group.panes.insert(index, item);
+      group.distribute();
+    }
+    _singleTab(item);
+    _changed();
+  }
+
+  void _detachPanel(_TerminalGroup group, PanelTerminal session) {
     final wasActive = _active == session;
-    final restoreFocus = wasActive && session.focus.hasFocus;
-    if (failed?.parent == session || failed?.replace == session) {
+    if (failed?.parent == session) {
       failed = null;
       _problem = null;
     }
@@ -616,6 +664,19 @@ class TerminalPanelModel extends ChangeNotifier {
     if (_selectedIds.isEmpty && _active != null) _singleTab(_active!);
     if (_anchorId == session.id) _anchorId = _active?.id;
     if (_cursorId == session.id) _cursorId = _active?.id;
+  }
+
+  Future<void> remove(PanelTerminal session) async {
+    final restoreFocus = _active == session && session.focus.hasFocus;
+    if (!_editors.remove(session)) {
+      final group = _groupOf(session);
+      if (group == null) return;
+      _detachPanel(group, session);
+    }
+    if (failed?.replace == session) {
+      failed = null;
+      _problem = null;
+    }
     _changed();
     final done = _release(session);
     // Detaching the old node asks Flutter to focus the most recently used
@@ -631,7 +692,8 @@ class TerminalPanelModel extends ChangeNotifier {
       _contributions = TerminalContributions(onEnvironmentChanged);
     }
     final pending = _starting;
-    final sessions = _items.toList();
+    final sessions = allSessions;
+    _editors.clear();
     _groups.clear();
     _selectedIds.clear();
     _anchorId = _cursorId = null;
@@ -794,6 +856,9 @@ class TerminalPanel extends StatelessWidget {
                   itemBuilder: (_) => [
                         const PopupMenuItem(
                             value: splitTerminalCommand, child: Text('拆分终端')),
+                        const PopupMenuItem(
+                            value: 'workbench.action.terminal.moveToEditor',
+                            child: Text('移入编辑器区域')),
                         if (model.activePanes.length > 1) ...const [
                           PopupMenuItem(
                               value: unsplitTerminalCommand,

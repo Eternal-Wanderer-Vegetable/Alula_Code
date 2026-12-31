@@ -87,7 +87,7 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
         mounted &&
         !_disposing &&
         !_closingWorkbenchWindow &&
-        _terminalPanel.items.contains(item) &&
+        _terminalPanel.allSessions.contains(item) &&
         _commands.isEnabled(command);
 
     List<QuickItem> entries(String input) {
@@ -95,11 +95,14 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
           ? input.substring(_terminalPrefix.length).trim()
           : input.trim();
       final rows = <QuickItem>[];
-      for (final item in _terminalPanel.items) {
+      String? previous;
+      for (final item in _terminalPanel.allSessions) {
         if (fuzzyScore(query, item.label) == null) continue;
         final tint = colors[item.identity.color];
-        if (rows.isEmpty) {
-          rows.add(const QuickItem(label: '面板', kind: QuickItemKind.separator));
+        final group = _terminalPanel.inEditor(item) ? '编辑器' : '面板';
+        if (previous != group) {
+          rows.add(QuickItem(label: group, kind: QuickItemKind.separator));
+          previous = group;
         }
         rows.add(QuickItem(
             label: item.label,
@@ -107,13 +110,12 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
             semanticsLabel: item.details,
             leading: ProductIcon(item.identity.icon,
                 size: 16, color: tint == null ? null : Color(tint)),
-            initiallyActive: item == _terminalPanel.active,
+            initiallyActive: item == _commandTerminal,
             commandId: switchTerminalCommand,
             arguments: item.id,
             onRunInBackground: (_) async {
               if (!current(item, switchTerminalCommand)) return;
-              _terminalPanel.select(item.id);
-              _revealTerminal(focus: false);
+              _switchTerminal(item.id, focus: false);
             },
             buttons: [
               QuickItemButton(

@@ -10,20 +10,28 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   void _syncTerminalContext() {
     if (!mounted || _disposing) return;
-    final count = _terminalPanel.items.length;
-    final focus = _mainWindowFocused != false &&
+    final count = _terminalPanel.allSessions.length;
+    final editor = _editorTerminal;
+    final editorFocus =
+        _mainWindowFocused != false && editor?.focus.hasFocus == true;
+    final panelFocus = _mainWindowFocused != false &&
         _terminalVisible &&
         _terminalPanel.focus.hasFocus &&
-        count != 0;
+        _terminalPanel.active != null;
+    final focus = panelFocus || editorFocus;
     _commands.context.setValues({
       'terminalProcessSupported': Platform.isWindows,
       'terminalIsOpen': count > 0,
       'terminalCount': count,
+      'terminalPanelHasSessions': _terminalPanel.items.isNotEmpty,
+      'terminalEditorActive': editor != null,
+      'terminalEditorFocus': editorFocus,
       'terminalGroupCount': _terminalPanel.groupCount,
-      'terminalSplitPaneActive': _terminalPanel.activePanes.length > 1,
-      'terminalHasFixedWidth': _terminalPanel.active?.fixedCols != null,
+      'terminalSplitPaneActive':
+          !editorFocus && _terminalPanel.activePanes.length > 1,
+      'terminalHasFixedWidth': _commandTerminal?.fixedCols != null,
       'terminalDimensionsEditable':
-          _terminalPanel.active?.controller.closed == false,
+          _commandTerminal?.controller.closed == false,
       'terminalViewShowing': _terminalVisible,
       'terminalFocus': focus,
       'terminalFocusInAny': focus,
@@ -38,6 +46,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   }
 
   void _registerTerminalPanelCommands() {
+    _registerTerminalEditors();
     _registerTerminalIdentityCommands();
     _registerTerminalEntryCommands();
     _registerTerminalChangeCommands();
@@ -167,14 +176,23 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     });
   }
 
-  void _switchTerminal(int id) {
+  void _switchTerminal(int id, {bool focus = true}) {
+    if (!mounted || _disposing) return;
+    for (final group in _groups.values) {
+      for (final input in group._terminals) {
+        if (input.item.id == id) {
+          _activateTerminalInput(group, input, focus: focus);
+          return;
+        }
+      }
+    }
     if (!mounted ||
         _disposing ||
         !_terminalPanel.items.any((item) => item.id == id)) {
       return;
     }
     _terminalPanel.select(id);
-    _revealTerminal();
+    _revealTerminal(focus: focus);
   }
 
   void _revealTerminal({bool focus = true}) {
@@ -189,27 +207,30 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     if (Platform.isWindows &&
         _terminalPanel.active == null &&
         !_terminalPanel.starting) {
-      await _createTerminal();
+      _revealTerminal();
+      await _selectTerminalProfile(
+          save: false, useDefault: true, forcePanel: true);
     } else {
       _revealTerminal();
     }
   }
 
   Future<void> _createTerminal() async {
-    _revealTerminal();
+    if (_terminalSetting('defaultLocation') != 'editor') _revealTerminal();
     await _selectTerminalProfile(save: false, useDefault: true);
   }
 
-  Future<void> _toggleTerminalWidth({bool tabs = false}) async {
+  Future<void> _toggleTerminalWidth(
+      {bool tabs = false, PanelTerminal? target}) async {
     final targets = tabs
         ? _terminalPanel.tabTargets()
-        : [if (_terminalPanel.active case final item?) item];
+        : [if (target ?? _commandTerminal case final item?) item];
     for (final item in targets) {
       if (!await _terminalPanel.toggleContentWidth(item) &&
           mounted &&
           !_disposing &&
           !item.controller.closed &&
-          _terminalPanel.items.contains(item)) {
+          _terminalPanel.allSessions.contains(item)) {
         _profileWarning('无法读取终端内容宽度');
       }
     }
@@ -222,14 +243,15 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     }
   }
 
-  Future<void> _setTerminalDimensions([Object? arguments]) async {
-    final item = _terminalPanel.active;
+  Future<void> _setTerminalDimensions(
+      [Object? arguments, PanelTerminal? target]) async {
+    final item = target ?? _commandTerminal;
     if (item == null) return;
     bool current() =>
         mounted &&
         !_disposing &&
         !_closingWorkbenchWindow &&
-        item == _terminalPanel.active &&
+        item == (target == null ? _commandTerminal : _terminalPanel.active) &&
         !item.controller.closed;
     int? cols, rows;
     if (arguments != null) {
@@ -277,7 +299,11 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     }
     if (!current()) return;
     _terminalPanel.setDimensions(item, cols, rows);
-    if (_terminalVisible) _focusVisiblePanel();
+    if (_terminalPanel.inEditor(item)) {
+      _focusTerminalInput(item);
+    } else if (_terminalVisible) {
+      _focusVisiblePanel();
+    }
   }
 
   void _resizeTerminal(String direction) {
@@ -299,11 +325,19 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     }
   }
 
-  Future<void> _splitTerminal({bool tabs = false, Object? arguments}) async {
+  Future<void> _splitTerminal(
+      {bool tabs = false, Object? arguments, PanelTerminal? target}) async {
+    if (!tabs &&
+        target == null &&
+        _commandTerminal != null &&
+        _commandTerminal == _editorTerminal) {
+      await _newEditorTerminal(side: true, arguments: arguments);
+      return;
+    }
     final model = _terminalPanel;
     final targets = tabs
         ? model.tabTargets()
-        : [if (model.active case final session?) session];
+        : [if (target ?? model.active case final session?) session];
     final roots = _workspaceRoots;
     final profile = _activeProfileId;
     final trust = _workspaceTrustGeneration;
@@ -364,17 +398,21 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   Future<void> _launchTerminal(
       TerminalProfileLaunch item, WorkspaceConfiguration config,
-      {PanelTerminal? replace,
+      {EditorGroup? editorGroup,
+      bool editorSide = false,
+      PanelTerminal? replace,
       PanelTerminal? parent,
       SplitDirectory? splitDirectory,
       String? waitMessage,
       String? explorerCwd,
       bool Function()? targetCurrent,
       bool activate = true}) async {
-    if (item.location == 'editor') {
-      _profileWarning('当前仅支持在面板中新建终端');
-      return;
-    }
+    final asEditor = replace != null
+        ? _terminalPanel.inEditor(replace)
+        : parent == null &&
+            explorerCwd == null &&
+            (item.location ?? _terminalSetting('defaultLocation')) == 'editor';
+    final before = _terminalPanel.editorSessions;
     final profile = _activeProfileId;
     final generation = _quickOpenWorkspaceGeneration;
     final trust = _workspaceTrustGeneration;
@@ -385,12 +423,13 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         !_disposing &&
         !_closingWorkbenchWindow &&
         !_profileSwitchPending &&
+        (!asEditor || !_terminalConfirmationPending) &&
         profile == _activeProfileId &&
         generation == _quickOpenWorkspaceGeneration &&
         trust == _workspaceTrustGeneration &&
         roots == _workspaceRoots &&
         (targetCurrent?.call() ?? true);
-    _revealTerminal(focus: activate);
+    if (!asEditor) _revealTerminal(focus: activate);
     final probe = widget.terminalProfileProbe;
     final launch = TerminalLaunchContext(
         window: _terminalPanel.window,
@@ -430,6 +469,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
             color: item.color,
             setting: (key) =>
                 preferences.getValue('terminal.integrated.tabs.$key')),
+        editor: asEditor,
         replace: replace,
         splitDirectory: splitDirectory,
         parent: parent,
@@ -438,7 +478,17 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         waitMessage: waitMessage);
     if (!current()) return;
     if (_terminalPanel.problem case final message?) _profileWarning(message);
-    if (activate && _terminalVisible) _focusVisiblePanel();
+    if (asEditor) {
+      final created =
+          _terminalPanel.editorSessions.where((s) => !before.contains(s));
+      if (created.firstOrNull case final terminal?) {
+        _putTerminalsInEditor([terminal],
+            group: replace == null ? editorGroup : _terminalOwner(terminal),
+            side: editorSide);
+      }
+    } else if (activate && _terminalVisible) {
+      _focusVisiblePanel();
+    }
   }
 
   Object? _terminalSetting(String name) => _readExplorerSettings()
@@ -449,12 +499,18 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   Future<bool> _confirmTerminalClose(List<PanelTerminal> sessions,
       {required bool window}) async {
     if (_terminalConfirmationPending) return false;
-    final live = sessions.where((s) => !s.controller.closed).toList();
-    if (live.isEmpty) return true;
     final policy = _terminalSetting(window ? 'confirmOnExit' : 'confirmOnKill');
-    if (window
-        ? policy != 'always' && policy != 'hasChildProcesses'
-        : policy != 'panel' && policy != 'always') {
+    final live = sessions
+        .where((s) =>
+            !s.controller.closed &&
+            (window ||
+                policy == 'always' ||
+                (_terminalPanel.inEditor(s)
+                    ? (policy ?? 'editor') == 'editor'
+                    : policy == 'panel')))
+        .toList();
+    if (live.isEmpty) return true;
+    if (window && policy != 'always' && policy != 'hasChildProcesses') {
       return true;
     }
     _terminalConfirmationPending = true;
@@ -469,8 +525,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       }
       if (!mounted || _disposing) return false;
       final remaining = live
-          .where(
-              (s) => _terminalPanel.items.contains(s) && !s.controller.closed)
+          .where((s) =>
+              _terminalPanel.allSessions.contains(s) && !s.controller.closed)
           .length;
       if (remaining == 0) return true;
       final confirmed = await showDialog<bool>(
@@ -495,9 +551,12 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       if (confirmed != true &&
           mounted &&
           !_disposing &&
-          _terminalVisible &&
           _terminalPicker == null) {
-        _focusVisiblePanel();
+        if (live.contains(_editorTerminal)) {
+          _focusTerminalInput(_editorTerminal!);
+        } else if (_terminalVisible) {
+          _focusVisiblePanel();
+        }
       }
       return confirmed == true && mounted && !_disposing;
     } finally {
@@ -506,12 +565,19 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   }
 
   Future<void> _killTerminals(
-      {required bool all, bool group = false, PanelTerminal? target}) async {
+      {required bool all,
+      bool group = false,
+      PanelTerminal? target,
+      bool panel = false}) async {
     if (_closingWorkbenchWindow || _terminalConfirmationPending) return;
-    if (target != null && !_terminalPanel.items.contains(target)) return;
-    final active = target ?? _terminalPanel.active;
+    if (target != null && !_terminalPanel.allSessions.contains(target)) return;
+    final active = target ?? (panel ? _terminalPanel.active : _commandTerminal);
+    if (!all && !group && active != null && _terminalPanel.inEditor(active)) {
+      await _closeEditorTerminals([active]);
+      return;
+    }
     final targets = all
-        ? _terminalPanel.items
+        ? _terminalPanel.allSessions
         : group
             ? _terminalPanel.activePanes
             : [if (active != null) active];
@@ -523,8 +589,14 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     if (target == null && _terminalPanel.failed != null) {
       _terminalPanel.dismissFailure();
     }
+    final restoreEditor = targets.contains(_editorTerminal);
     await Future.wait(targets.map(_terminalPanel.remove));
-    _afterTerminalClose(focus: target == null);
+    if (!mounted || _disposing) return;
+    _afterTerminalClose(focus: target == null && !restoreEditor);
+    if (restoreEditor) {
+      _syncCommandContext();
+      _focusActiveEditorGroup();
+    }
   }
 
   void _afterTerminalClose({required bool focus}) {
@@ -555,14 +627,20 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     if (code != 0 && _terminalSetting('showExitAlert') != false) {
       _profileWarning('终端进程已退出，状态为 $status');
     }
+    if (_terminalPanel.inEditor(session)) {
+      unawaited(_closeEditorTerminals([session], confirmed: true));
+      return;
+    }
     final restore = active && session.focus.hasFocus;
     unawaited(_terminalPanel.remove(session));
     _afterTerminalClose(focus: restore);
   }
 
-  Future<void> _relaunchTerminal({bool approved = false}) async {
-    final failed = _terminalPanel.failed;
-    final old = failed == null ? _terminalPanel.active : failed.replace;
+  Future<void> _relaunchTerminal(
+      {bool approved = false, PanelTerminal? target}) async {
+    final failed = target == null ? _terminalPanel.failed : null;
+    final old = failed == null ? target ?? _commandTerminal : failed.replace;
+    if (old != null && !_terminalPanel.allSessions.contains(old)) return;
     final name = failed?.name ?? old?.name;
     if (name == null ||
         _terminalConfirmationPending ||
@@ -583,6 +661,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         explorerCwd: failed?.explorerCwd ?? old?.explorerCwd,
         arguments: {
           'profileName': name,
+          if (failed != null) 'location': failed.editor ? 'editor' : 'view',
           'waitOnExit': failed?.waitMessage ?? old?.waitMessage,
         });
   }
@@ -618,25 +697,70 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     });
   }
 
-  Widget _buildTerminalPanel() => TerminalPanel(
+  // A toolbar button or tab menu identifies the panel even when an
+  // editor still owns keyboard focus. Capture its session before any prompt.
+  void _runPanelTerminalCommand(String id) {
+    final panel = _terminalPanel;
+    if (panel.starting || _closingWorkbenchWindow || _disposing) return;
+    final item = panel.active;
+    if (id == closeTerminalCommand) {
+      unawaited(_killTerminals(all: false, panel: true));
+      return;
+    }
+    if (id == relaunchTerminalCommand && panel.failed != null) {
+      unawaited(_relaunchTerminal());
+      return;
+    }
+    if (item == null) return;
+    switch (id) {
+      case relaunchTerminalCommand:
+        unawaited(_relaunchTerminal(target: item));
+      case splitTerminalCommand:
+        unawaited(_splitTerminal(target: item));
+      case fixedTerminalDimensionsCommand:
+        unawaited(_setTerminalDimensions(null, item));
+      case terminalContentWidthCommand:
+        unawaited(_toggleTerminalWidth(target: item));
+      case renameTerminalCommand ||
+            changeTerminalIcon ||
+            changeTerminalColor ||
+            resetTerminalIdentity:
+        unawaited(_editTerminalIdentity(id, targetSession: item));
+      case showTerminalEnvironment:
+        unawaited(_showTerminalEnvironment(item));
+      case unsplitTerminalCommand:
+        panel.unsplit();
+        _revealTerminal();
+      case equalizeTerminalCommand:
+        panel.equalizePanes();
+      default:
+        _runCommand(id);
+    }
+  }
+
+  Widget _buildTerminalPanel() => TerminalPanelDropZone(
+      model: _terminalPanel,
       vertical: _layout.panelPosition == PanelPosition.left ||
           _layout.panelPosition == PanelPosition.right,
-      showDimensions: _currentExplorerSettings.configuration
+      child: TerminalPanel(
+          vertical: _layout.panelPosition == PanelPosition.left ||
+              _layout.panelPosition == PanelPosition.right,
+          showDimensions: _currentExplorerSettings.configuration
+                  .forResource()
+                  .getValue(
+                      'terminal.integrated.resizeDimensionsOverlay.enabled') !=
+              false,
+          option: (key) => _currentExplorerSettings.configuration
               .forResource()
-              .getValue(
-                  'terminal.integrated.resizeDimensionsOverlay.enabled') !=
-          false,
-      option: (key) => _currentExplorerSettings.configuration
-          .forResource()
-          .getValue('terminal.integrated.tabs.$key'),
-      closeTabs: (targets) => unawaited(_killTerminalTabs(targets)),
-      model: _terminalPanel,
-      colors: _terminalIconColors(),
-      edit: (id) => _runCommand(id),
-      supported: Platform.isWindows,
-      create: () => _runCommand(newTerminalCommand),
-      choose: () => _runCommand(newTerminalWithProfile),
-      retry: () => _runCommand(relaunchTerminalCommand),
-      kill: () => _runCommand(closeTerminalCommand),
-      select: (id) => _runCommand(switchTerminalCommand, arguments: id));
+              .getValue('terminal.integrated.tabs.$key'),
+          closeTabs: (targets) => unawaited(_killTerminalTabs(targets)),
+          model: _terminalPanel,
+          colors: _terminalIconColors(),
+          edit: _runPanelTerminalCommand,
+          supported: Platform.isWindows,
+          create: () => _runCommand(newTerminalCommand),
+          choose: () => _runCommand(newTerminalWithProfile),
+          retry: () => _runPanelTerminalCommand(relaunchTerminalCommand),
+          kill: () => _runPanelTerminalCommand(closeTerminalCommand),
+          select: (id) => _runCommand(switchTerminalCommand, arguments: id)));
 }

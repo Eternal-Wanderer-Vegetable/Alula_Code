@@ -678,6 +678,7 @@ class KeybindingSet {
 
   /// Default context for commands whose chord is shared with a general action.
   static const Map<String, String> defaultWhen = {
+    'workbench.action.terminal.killEditor': 'terminalFocus && terminalEditorFocus',
     'workbench.action.terminal.sizeToContentWidth': 'terminalFocus && terminalIsOpen',
     'workbench.action.terminal.split': 'terminalFocus && terminalProcessSupported',
     'workbench.action.terminal.splitActiveTab': 'terminalTabsFocus && terminalProcessSupported',
@@ -821,6 +822,9 @@ class KeybindingSet {
 
   /// Platform-specific defaults with an explicit Merge Editor context.
   static Map<String, String> contextualDefaultsFor(TargetPlatform platform) => {
+        'workbench.action.terminal.killEditor':
+            pinnedDefaultKeys[_referencePlatform(platform)]![
+                'workbench.action.closeActiveEditor']!,
         'workbench.action.terminal.sizeToContentWidth': 'alt+z',
         'workbench.action.terminal.split':
             platform == TargetPlatform.macOS ? r'cmd+\,ctrl+shift+5' : 'ctrl+shift+5',

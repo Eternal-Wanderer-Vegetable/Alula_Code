@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/terminal/terminal_panel.dart';
 import 'package:alula_app/terminal/external_terminal.dart';
 import 'package:alula_app/configuration/configuration_layers.dart';
@@ -35,6 +36,7 @@ import 'helpers/native_drag_drop.dart';
 part 'parity_ter_04_lifecycle.dart';
 part 'parity_ter_05_tabs.dart';
 part 'parity_ter_05_drag.dart';
+part 'parity_ter_06_editor.dart';
 part 'parity_ter_05_split.dart';
 part 'parity_ter_05_dimensions.dart';
 part 'parity_ter_05_content.dart';
@@ -247,6 +249,7 @@ void main() {
 
   registerTabTests();
   _dragTests();
+  _terminalEditorTests();
   _splitTests();
   _dimensionTests();
   _contentTests();
