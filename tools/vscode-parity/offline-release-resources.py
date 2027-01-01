@@ -39,6 +39,7 @@ AUDITED_DIRECTORIES = (
     "assets/bundled_color_themes",
     "assets/bundled_file_icons",
     "assets/bundled_grammars",
+    "assets/shell_integration",
     "assets/seti",
     "assets/outline_symbols",
     "assets/editor",
@@ -328,6 +329,11 @@ def build_catalog(reference, flutter):
     line_gap.update(source="app/assets/editor/line_gap.ttf", sourceRevision=LINE_GAP_COMMIT)
     assert line_gap["sha256"] == digest(git_blob(ROOT, LINE_GAP_COMMIT, line_gap["source"]))
     add(EDITOR_NOTICE, "editor-font")
+    add("assets/shell_integration/LICENSE.txt", "shell-integration", "LICENSE.txt")
+    add("assets/shell_integration/NOTICE.md", "shell-integration")
+    add("assets/shell_integration/shellIntegration-bash.sh", "shell-integration",
+        "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh",
+        binary=True, transformed="Interactive Bash hooks with isolated nonce and prompt arrays, see NOTICE.md")
     add(MATERIAL_LICENSE, "material-icons")
     assert entries[MATERIAL_LICENSE]["sha256"] == digest(
         (flutter_source / "materialicons_license.txt").read_bytes(), "text-lf"
@@ -356,6 +362,7 @@ def build_catalog(reference, flutter):
             "grammars": [CODE_OSS_LICENSE, CODE_OSS_NOTICE],
             "codicons": [CODICON_LICENSE, CODICON_NOTICE],
             "editor-font": [EDITOR_NOTICE],
+            "shell-integration": ["assets/shell_integration/LICENSE.txt", "assets/shell_integration/NOTICE.md"],
             "material-icons": [MATERIAL_LICENSE, EDITOR_NOTICE],
         },
         "sdkFont": {

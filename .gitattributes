@@ -4,5 +4,6 @@ app/assets/bundled_color_themes/* -text
 # Grammar packages retain the pinned upstream bytes for checksum verification.
 app/assets/bundled_grammars/* -text
 app/assets/language_detection/* -text
+app/assets/shell_integration/* text eol=lf
 # Quiet Light carries mixed indentation in the pinned source bytes.
 app/assets/bundled_color_themes/theme-quietlight--themes--quietlight-color-theme.json whitespace=-space-before-tab

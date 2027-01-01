@@ -73,6 +73,7 @@ flutter:
     - assets/bundled_file_icons/vscode-modern-icons/
     - assets/bundled_file_icons/vscode-modern-icons/images/
     - assets/release_resources/catalog.json
+    - assets/shell_integration/
   fonts:
     - family: AlulaSeti
       fonts:

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-14 Bash 启动与手动集成（#867）
+
+[#867 Bash 启动与手动集成](docs/diagnostics/2027-01-02-p10/parity-ter-14-bash.md)。Windows Git Bash 5.3.15 登录、非登录、手动与重复加载均完成实测，ConPTY 验证命令凭据与输入，已登记脚本来源、许可、变更与离线校验。Linux / macOS 启动和 PTY 未验。
+
 ### P10 / feat-032 · TER-14 Shell 集成探测与降级（#866）
 
 [#866 Shell 集成探测与降级](docs/diagnostics/2027-01-02-p10/parity-ter-14-integration.md)。ABI 138，逐会话识别 OSC 633、133 和兼容目录，独立核验命令行、目录与环境，标签提示和活动上下文随握手变化。Windows ConPTY 夹具验证超时、迟到握手、重启和手动集成。各 shell 随附脚本留给 #867–#870，Unix 未实测。
