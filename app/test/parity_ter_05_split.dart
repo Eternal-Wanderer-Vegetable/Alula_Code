@@ -89,8 +89,10 @@ void _splitTests() {
           horizontal ? '${prefix}resizePaneRight' : '${prefix}resizePaneDown');
       final moved = lengths(axis);
       expect(moved[0], closeTo(initial[0], .01));
-      expect(moved[1] - initial[1], closeTo(horizontal ? 36 : 72, .1));
-      expect(initial[2] - moved[2], closeTo(horizontal ? 36 : 72, .1));
+      final cell = tester.widget<TerminalViewport>(pane(b)).metrics;
+      final step = 4 * (horizontal ? cell.width : cell.height);
+      expect(moved[1] - initial[1], closeTo(step, .1));
+      expect(initial[2] - moved[2], closeTo(step, .1));
       await checkSize(host, b);
       await host.invoke(
           horizontal ? '${prefix}resizePaneLeft' : '${prefix}resizePaneUp');

@@ -73,7 +73,13 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
       );
 
   Widget _grid(BuildContext context, BoxConstraints box) {
+    final font = item.readFont?.call();
+    final metrics = font == null
+        ? const TerminalMetrics()
+        : TerminalMetrics.measure(font, MediaQuery.devicePixelRatioOf(context));
     final view = TerminalViewport(
+      metrics: metrics,
+      onZoom: item.zoom,
       controller: item.controller,
       focusNode: item.focus,
       isWindowActive:
@@ -82,7 +88,6 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
     final cols = item.fixedCols;
     final rows = item.fixedRows;
     if (cols == null && rows == null) return view;
-    const metrics = TerminalMetrics();
     var width = cols == null ? box.maxWidth : cols * metrics.width;
     var height = rows == null ? box.maxHeight : rows * metrics.height;
     // If only one dimension is fixed, constrain the automatic axis first.

@@ -100,6 +100,41 @@ abstract final class WorkbenchFonts {
   static double editorFontSize([TargetPlatform? platform]) =>
       (platform ?? defaultTargetPlatform) == TargetPlatform.macOS ? 12 : 14;
 
+  /// Terminal defaults follow the editor family, but keep their own size.
+  static double terminalFontSize([TargetPlatform? platform]) =>
+      editorFontSize(platform);
+
+  static List<String> terminalFamilies(String configured, String editor,
+      [TargetPlatform? platform]) {
+    final target = platform ?? defaultTargetPlatform;
+    final defaults = [editorFamily(target), ...editorFallback(target)];
+    final names = <String>{};
+    final family = configured.trim().isEmpty ? editor : configured;
+    if (family.length <= 2048) {
+      for (final part in family.split(',').take(16)) {
+        var name = part.trim();
+        if (name.length >= 2 &&
+            (name.startsWith("'") || name.startsWith('"')) &&
+            name.endsWith(name[0])) {
+          name = name.substring(1, name.length - 1).trim();
+        }
+        if (name.isEmpty ||
+            name.length > 128 ||
+            name.contains(RegExp(r'[\x00-\x1f]'))) {
+          continue;
+        }
+        if (name.toLowerCase() == 'monospace') {
+          names.addAll(defaults);
+        } else {
+          names.add(name);
+        }
+      }
+    }
+    names.addAll(defaults);
+    if (target == TargetPlatform.macOS) names.add('AppleBraille');
+    return List.unmodifiable(names);
+  }
+
   /// Default editor line height in logical pixels:
   /// `Math.round(GOLDEN_LINE_HEIGHT_RATIO * fontSize)`.
   static double editorLineHeight([TargetPlatform? platform]) {

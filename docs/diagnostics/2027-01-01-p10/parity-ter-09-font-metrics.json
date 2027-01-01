@@ -1,0 +1,29 @@
+{
+  "charWidth": 9.375,
+  "charHeight": 19.0,
+  "baseline": 14.84375,
+  "cell": [
+    10.0,
+    21.0
+  ],
+  "cols": 32,
+  "rows": 5,
+  "width": 320,
+  "height": 105,
+  "dpr": 1.0,
+  "changedByRow": [
+    772,
+    309,
+    280,
+    467,
+    551
+  ],
+  "totalChanged": 2379,
+  "ligaturesOnVsOffByRow": [
+    0,
+    0,
+    419,
+    0,
+    0
+  ]
+}

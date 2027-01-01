@@ -155,6 +155,7 @@ import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_window.dart';
 import '../terminal/terminal_viewport.dart';
+import '../terminal/terminal_grid_painter.dart';
 import '../terminal/terminal_identity.dart';
 import '../terminal/terminal_profile_detector.dart';
 import '../terminal/terminal_profile_menu.dart';
@@ -358,6 +359,7 @@ part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
+part 'workbench_terminal_font.dart';
 part 'workbench_terminal_editor.dart';
 part 'workbench_terminal_window.dart';
 part 'workbench_terminal_entry.dart';
@@ -1488,7 +1490,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Timer? _terminalEnvironmentTimer;
   int _terminalEnvironmentEpoch = 0;
   bool _checkingTerminalEnvironment = false;
+  WorkspaceConfiguration? _terminalFontSource;
+  TerminalFontSettings? _cachedTerminalFont;
   late final _terminalPanel = TerminalPanelModel(
+    readFont: _readTerminalFont,
+    zoom: (delta) => unawaited(_zoomTerminal(delta)),
     onExit: _terminalExited, onEnvironmentChanged: _scheduleTerminalChanges,
     isWindowActive: (item) => mounted && !_disposing &&
         !_closingWorkbenchWindow && _mainWindowFocused != false &&
@@ -24838,6 +24844,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     if (previous != null) {
       _refreshFileAssociations(previous.configuration, settings.configuration);
       _scheduleTerminalChanges();
+      if (_terminalWindows.isNotEmpty) _syncTerminalWindows();
     }
     _updateGitSettings(previous: previous?.configuration);
     _invalidateNpmTree();

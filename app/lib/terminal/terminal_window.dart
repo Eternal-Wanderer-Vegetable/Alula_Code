@@ -64,7 +64,8 @@ class TerminalWindowLink {
       item.identity.title,
       controller.closed,
       item.fixedCols,
-      item.fixedRows
+      item.fixedRows,
+      item.readFont?.call().wire
     );
     if (_last == stamp) return;
     _last = stamp;
@@ -84,6 +85,7 @@ class TerminalWindowLink {
           'waitMessage': item.waitMessage,
           'fixedCols': item.fixedCols,
           'fixedRows': item.fixedRows,
+          'font': item.readFont?.call().wire,
         }));
     _sending = false;
     if (_detached) return;

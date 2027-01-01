@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +16,7 @@ class TerminalViewport extends StatefulWidget {
       this.visible = true,
       this.focusNode,
       this.isWindowActive,
+      this.onZoom,
       this.metrics = const TerminalMetrics(),
       this.onSelection});
   final TerminalSurface controller;
@@ -22,6 +24,7 @@ class TerminalViewport extends StatefulWidget {
   final FocusNode? focusNode;
   final bool Function()? isWindowActive;
   final TerminalMetrics metrics;
+  final ValueChanged<int>? onZoom;
   final ValueChanged<String>? onSelection;
 
   // Resolve commands in the engine hosting this node. A detached view must
@@ -209,6 +212,25 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   void _scroll(PointerSignalEvent event) {
     if (event is! PointerScrollEvent || event.scrollDelta.dy == 0) return;
+    final keys = HardwareKeyboard.instance;
+    final modifier = defaultTargetPlatform == TargetPlatform.macOS
+        ? (keys.isMetaPressed || keys.isControlPressed)
+        : keys.isControlPressed && !keys.isMetaPressed;
+    if (modifier &&
+        !keys.isAltPressed &&
+        !keys.isShiftPressed &&
+        widget.metrics.font?.wheelZoom == true &&
+        widget.onZoom != null) {
+      GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+        if (!mounted ||
+            !widget.visible ||
+            widget.isWindowActive?.call() == false) {
+          return;
+        }
+        widget.onZoom!(event.scrollDelta.dy < 0 ? 1 : -1);
+      });
+      return;
+    }
     if (HardwareKeyboard.instance.isShiftPressed &&
         Scrollable.maybeOf(context, axis: Axis.horizontal) != null) {
       return;

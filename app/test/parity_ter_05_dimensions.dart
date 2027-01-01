@@ -72,12 +72,15 @@ void _dimensionTests() {
     final item = await open(host);
     await edit(host, '160', '12');
     expect((item.fixedCols, item.fixedRows), (160, 12));
-    expect(tester.getSize(pane(item)), const Size(1440, 216));
+    final cell = tester.widget<TerminalViewport>(pane(item)).metrics;
+    final fixedSize = Size(cell.width * 160, cell.height * 12);
+    expect(tester.getSize(pane(item)), fixedSize);
     await actual(host, item, 160, 12);
     tester.view.physicalSize = const Size(940, 800);
     await tester.pumpAndSettle();
-    expect(tester.getSize(pane(item)), const Size(1440, 216));
-    expect(tester.getSize(find.byType(TerminalPanel)).width, lessThan(1440));
+    expect(tester.getSize(pane(item)), fixedSize);
+    expect(tester.getSize(find.byType(TerminalPanel)).width,
+        lessThan(fixedSize.width));
     await edit(host, '', '');
     expect(item.fixedCols, isNull);
     expect(item.fixedRows, isNull);

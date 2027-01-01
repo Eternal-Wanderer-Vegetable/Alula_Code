@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-01 更新）
 
+### P10 / feat-032 · TER-09 终端字体、连字与网格度量（#854）
+
+[#854 终端字体、连字与网格度量](docs/diagnostics/2027-01-01-p10/parity-ter-09-font.md)。Windows 已接入终端字体设置、缩放、按 DPI 度量和浮窗同步。固定版 xterm 与 Flutter 单元格均为 10×21，未遮罩截图有 2,379 / 33,600 像素差异。真实 ConPTY、模拟浮窗通道和分数 DPI 组件测试分列登记，实体跨屏和 Unix 未验。
+
 ### P10 / feat-032 · TER-06 终端编辑器辅助浮窗（#853）
 
 [#853 终端编辑器辅助浮窗](docs/diagnostics/2027-01-01-p10/parity-ter-06-window.md)。Windows 主窗保留 ConPTY 和退出决策，每个终端浮窗使用一个受管渲染进程，规避固定版 Flutter 双引擎 ANGLE 崩溃。定向 27 项、联合 764 项通过，联合跳过 2 项。首次前台 Debug 核实原 PID 回显。最终 Release 在隔离桌面连续 5 轮核实失焦拒绝、回迁、崩溃恢复和退出，最终进程树均为空。真实跨屏不同 DPI、Unix PTY 和 macOS/Linux 设备未验证。

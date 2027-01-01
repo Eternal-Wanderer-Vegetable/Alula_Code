@@ -112,6 +112,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   late final Timer _firstFrame;
   _AuxiliaryTerminalSurface? _surface;
   int? _id, _pid, _cols, _rows;
+  TerminalFontSettings? _font;
   String? _title, _waitMessage;
   bool _nativeFocus = false;
   bool _ending = false;
@@ -203,6 +204,9 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       throw const FormatException('Invalid terminal window frame');
     }
     final title = data['title'] as String;
+    final wire = data['font'] as String;
+    final fontChanged = _font?.wire != wire;
+    if (fontChanged) _font = TerminalFontSettings.decode(wire);
     final closed = data['closed'] as bool;
     final wait = closed ? data['waitMessage'] as String? : null;
     final cols = data['fixedCols'] as int?;
@@ -222,7 +226,8 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       final wasClosed = surface.closed;
       surface.apply(frame, closed);
       // Ordinary output invalidates only TerminalViewport.
-      if (wasClosed == closed &&
+      if (!fontChanged &&
+          wasClosed == closed &&
           (_title, _waitMessage, _cols, _rows) == (title, wait, cols, rows)) {
         return;
       }
@@ -253,7 +258,9 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       final bytes = utf8.encode(text).length;
       if (_queuedBytes + bytes > 100000) return false;
       _queuedBytes += bytes;
-    } else if (_pending.isNotEmpty && _pending.last['op'] == op) {
+    } else if (op != 'zoom' &&
+        _pending.isNotEmpty &&
+        _pending.last['op'] == op) {
       final previous = _pending.removeLast();
       if (op == 'scroll') {
         values['lines'] =
@@ -439,9 +446,12 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   }
 
   Widget _viewport(BuildContext context, BoxConstraints box) {
-    const metrics = TerminalMetrics();
+    final metrics =
+        TerminalMetrics.measure(_font!, MediaQuery.devicePixelRatioOf(context));
     Widget child = TerminalViewport(
       controller: _surface!,
+      metrics: metrics,
+      onZoom: (delta) => _queue('zoom', {'delta': delta}),
       focusNode: _focus,
       isWindowActive: () => _active && !_deciding,
     );
