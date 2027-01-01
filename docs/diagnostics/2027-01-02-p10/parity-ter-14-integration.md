@@ -41,3 +41,6 @@ Rust 专项 4 项、核心终端 9 项、Flutter 专项 5 项通过。98 文件�
 ## 本地门禁
 
 Windows 本地通过 `cargo fmt --check`、`bash scripts/build_core.sh`、`flutter analyze --no-pub`（0 问题）、`bash init.sh`（Rust 497 通过、31 忽略，全目标 Clippy -D warnings 通过，Flutter 3.50.3 4,383 通过、14 跳过）和 Harness 100/100。本轮 Flutter 并发 4。
+
+PR #958 首次 CodeQL 扫描指出 terminal_frame.rs 的测试夹具将固定字面量传给 nonce 接口。核心帧和协议用例改由 getrandom 在测试时生成，每个会话独立取值，保留错误凭据、交错和不回显断言。生产启动逻辑未变，未调整 CodeQL 规则。
+修正后复跑同一套全量门禁，通过数与忽略数相同，分析零问题，Harness 100/100。

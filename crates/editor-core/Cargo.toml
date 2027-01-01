@@ -29,4 +29,5 @@ base64 = "0.23"
 getrandom = "0.4"
 
 [dev-dependencies]
+getrandom = "0.4"
 tempfile = "3"

@@ -3,8 +3,11 @@ use editor_terminal::{
     GridSize,
 };
 
-const ONE: &str = "abcdef0123456789abcdef0123456789";
-const TWO: &str = "0123456789abcdef0123456789abcdef";
+fn session_token() -> String {
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes).unwrap();
+    format!("{:032x}", u128::from_le_bytes(bytes))
+}
 
 fn term(nonce: Option<&str>) -> Terminal {
     let mut t = Terminal::new(GridSize::new(40, 4).unwrap()).unwrap();
@@ -20,14 +23,19 @@ fn osc(t: &mut Terminal, s: &str) {
 
 #[test]
 fn split_every_byte_two_sessions_and_restart() {
-    let mut a = term(Some(ONE));
-    let mut b = term(Some(TWO));
-    let stream=format!("\u{feff}👩🏾‍💻e\u{301}\r\n\x1b]133;A\x07\x1b]633;A\x1b\\\x1b]633;B\x07\x1b]633;P;Cwd=/中\\x3b🦊;{ONE}\x07\x1b]633;E;echo\\x20中;{TWO}\x1b\\");
+    let first = session_token();
+    let second = session_token();
+    let mut a = term(Some(&first));
+    let mut b = term(Some(&second));
+    let stream = format!(
+        "\u{feff}👩🏾‍💻e\u{301}\r\n\x1b]133;A\x07\x1b]633;A\x1b\\\x1b]633;B\x07\
+         \x1b]633;P;Cwd=/中\\x3b🦊;{first}\x07\x1b]633;E;echo\\x20中;{second}\x1b\\"
+    );
     for byte in stream.as_bytes().chunks(1) {
         a.feed(byte);
         b.feed(byte);
     }
-    let mut whole = term(Some(ONE));
+    let mut whole = term(Some(&first));
     whole.feed(stream.as_bytes());
     assert_eq!(whole.shell_capabilities(), a.shell_capabilities());
     assert_eq!(a.shell_capabilities().protocol, ShellProtocol::VsCode);
@@ -40,12 +48,12 @@ fn split_every_byte_two_sessions_and_restart() {
         assert_eq!(t.recovery().faults, 0);
         assert!(t.take_replies().is_empty());
         let debug = format!("{:?}", t.osc());
-        assert!(!debug.contains(ONE) && !debug.contains(TWO) && !debug.contains("echo"));
+        assert!(!debug.contains(&first) && !debug.contains(&second) && !debug.contains("echo"));
         assert_eq!(t.screen().cursor(), (0, 1));
     }
-    let mut restarted = term(Some(TWO));
+    let mut restarted = term(Some(&second));
     assert_eq!(restarted.shell_capabilities(), Default::default());
-    osc(&mut restarted, &format!("633;P;Cwd=/;{ONE}"));
+    osc(&mut restarted, &format!("633;P;Cwd=/;{first}"));
     assert_eq!(restarted.shell_capabilities().cwd, Some(false));
 }
 
@@ -58,7 +66,7 @@ fn compatible_manual_and_duplicate_handshake() {
             assert!(isolated.shell_capabilities().commands);
         }
     }
-    let mut mixed = term(Some(ONE));
+    let mut mixed = term(Some(&session_token()));
     osc(&mut mixed, "633;P;IsWindows=True");
     assert!(!mixed.shell_capabilities().commands);
     osc(&mut mixed, "133;B");
@@ -105,38 +113,44 @@ fn downgrade_only_the_field_received() {
         "633;P;Cwd=/x",
         "633;P;Cwd=/x;bad",
     ] {
-        let mut t = term(Some(ONE));
-        osc(&mut t, &format!("633;E;x;{ONE}"));
-        osc(&mut t, &format!("633;P;Cwd=/y;{ONE}"));
+        let valid = session_token();
+        let mut t = term(Some(&valid));
+        osc(&mut t, &format!("633;E;x;{valid}"));
+        osc(&mut t, &format!("633;P;Cwd=/y;{valid}"));
         osc(&mut t, path);
         assert_eq!(t.shell_capabilities().cwd, Some(false));
         assert_eq!(t.shell_capabilities().command_line, Some(true));
-        osc(&mut t, &format!("633;E;x;{ONE};extra"));
+        osc(&mut t, &format!("633;E;x;{valid};extra"));
         assert_eq!(t.shell_capabilities().command_line, Some(false));
     }
 }
 
 #[test]
 fn environment_batches_require_continuous_authentication() {
-    let mut t = term(Some(ONE));
-    osc(&mut t, &format!(r#"633;EnvJson;{{"PATH":"a\x3bb"}};{ONE}"#));
-    assert_eq!(t.shell_capabilities().environment, Some(true));
-    for (clear, token, expected) in [(1, TWO, false), (0, ONE, false), (1, ONE, true)] {
-        osc(&mut t, &format!("633;EnvSingleStart;{clear};{ONE};"));
-        osc(&mut t, &format!("633;EnvSingleEntry;PATH;a;{token}"));
-        osc(&mut t, "633;P;IsWindows=True");
-        osc(&mut t, &format!("633;EnvSingleDelete;HOME;;{ONE}"));
-        osc(&mut t, &format!("633;EnvSingleEnd;{ONE};"));
-        assert_eq!(t.shell_capabilities().environment, Some(expected));
-    }
-    osc(&mut t, "633;EnvJson;{};other");
-    assert_eq!(t.shell_capabilities().environment, Some(false));
-    osc(&mut t, &format!("633;EnvSingleStart;1;{ONE}"));
+    let valid = session_token();
+    let other = session_token();
+    let mut t = term(Some(&valid));
     osc(
         &mut t,
-        &format!("633;EnvSingleEntry;PATH;{};{ONE}", "x".repeat(4096)),
+        &format!(r#"633;EnvJson;{{"PATH":"a\x3bb"}};{valid}"#),
     );
-    osc(&mut t, &format!("633;EnvSingleEnd;{ONE}"));
+    assert_eq!(t.shell_capabilities().environment, Some(true));
+    for (clear, token, expected) in [(1, &other, false), (0, &valid, false), (1, &valid, true)] {
+        osc(&mut t, &format!("633;EnvSingleStart;{clear};{valid};"));
+        osc(&mut t, &format!("633;EnvSingleEntry;PATH;a;{token}"));
+        osc(&mut t, "633;P;IsWindows=True");
+        osc(&mut t, &format!("633;EnvSingleDelete;HOME;;{valid}"));
+        osc(&mut t, &format!("633;EnvSingleEnd;{valid};"));
+        assert_eq!(t.shell_capabilities().environment, Some(expected));
+    }
+    osc(&mut t, &format!("633;EnvJson;{{}};{other}"));
+    assert_eq!(t.shell_capabilities().environment, Some(false));
+    osc(&mut t, &format!("633;EnvSingleStart;1;{valid}"));
+    osc(
+        &mut t,
+        &format!("633;EnvSingleEntry;PATH;{};{valid}", "x".repeat(4096)),
+    );
+    osc(&mut t, &format!("633;EnvSingleEnd;{valid}"));
     assert_eq!(t.shell_capabilities().environment, Some(false));
     assert_eq!(t.recovery().faults, 1);
 }

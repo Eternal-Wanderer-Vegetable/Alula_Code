@@ -264,8 +264,10 @@ mod tests {
     #[test]
     fn parity_ter_14_integration_reports_only_capabilities() {
         let mut frame = Frame::new(Frame::size(16, 3).unwrap()).unwrap();
-        let token = "0123456789abcdef0123456789abcdef";
-        frame.vt.set_shell_nonce(token.into());
+        let mut bytes = [0u8; 16];
+        getrandom::fill(&mut bytes).unwrap();
+        let token = format!("{:032x}", u128::from_le_bytes(bytes));
+        frame.vt.set_shell_nonce(token.clone());
         assert_eq!(frame.update(true)["integration"]["protocol"], "off");
         frame.vt.feed(
             format!("\x1b]633;E;private;{token}\x07\x1b]633;P;Cwd=/private;bad\x07").as_bytes(),
@@ -275,7 +277,7 @@ mod tests {
             assert_eq!(state["integration"]["line"], true);
             assert_eq!(state["integration"]["cwd"], false);
             assert!(!state.to_string().contains("private"));
-            assert!(!state.to_string().contains(token));
+            assert!(!state.to_string().contains(&token));
         }
     }
 
