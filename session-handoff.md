@@ -4,7 +4,7 @@ Last Updated: 2027-01-01
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#855 终端主题、最小对比度与光标样式](docs/diagnostics/2027-01-01-p10/parity-ter-09-colors.md)。ABI 134 在帧中标识程序覆盖色。四种主题的 16 个颜色取样点对齐，未遮罩差异 9,810 / 100,800 像素。真实 Windows ConPTY 重置、模拟浮窗回迁和组件闪烁周期分列验证，原生辅助窗配色和 Unix 未验。
+P10 / feat-032 按 #824 逐项交付。[#856 终端 GPU 选项与渲染回退](docs/diagnostics/2027-01-01-p10/parity-ter-09-gpu.md)。Windows 引擎查询实际 DXGI 适配器，切换终端字形纹理或直接绘制。三轮独立 Release 验证共 66 次同会话回显，457 张纹理全部释放，末轮差异 43 / 72,000 像素。物理设备丢失、长期显存与 Unix 未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #855 的关联 PR、CI、合并和关闭。继续核对 #856 与直接前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #856 的关联 PR、CI、合并和关闭。继续核对 #857 与直接前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

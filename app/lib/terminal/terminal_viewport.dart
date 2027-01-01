@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'terminal_grid_painter.dart';
+import 'terminal_renderer.dart';
 import 'terminal_view_controller.dart';
 
 /// The owning session outlives this widget when hidden or reparented.
@@ -54,6 +55,23 @@ class _TerminalViewportState extends State<TerminalViewport>
     with WidgetsBindingObserver {
   final _local = FocusNode(debugLabel: 'terminal');
   final _glyphs = TerminalGlyphs();
+  final _renderer = TerminalRenderer();
+
+  void _configureRenderer() {
+    unawaited(_renderer
+        .configure(widget.appearance?.gpu ?? 'off', visible: widget.visible)
+        .then((changed) {
+      if (changed && mounted) setState(() {});
+    }));
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    _renderer.contextLost();
+    _glyphs.clear();
+    if (mounted) setState(() {});
+  }
+
   TerminalPosition? _anchor;
   GridSelection? _selection;
   TerminalDimensions? _pending;
@@ -107,6 +125,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     _resumed = state == null || state == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
     widget.controller.addListener(_changed);
+    _configureRenderer();
   }
 
   @override
@@ -114,6 +133,13 @@ class _TerminalViewportState extends State<TerminalViewport>
     _focusGeneration++;
     _resumed = state == AppLifecycleState.resumed;
     if (!_resumed) _stopBlink();
+    if (state == AppLifecycleState.detached ||
+        state == AppLifecycleState.hidden) {
+      unawaited(
+          _renderer.configure(widget.appearance?.gpu ?? 'off', visible: false));
+    } else if (_resumed && !_renderer.accelerated) {
+      _configureRenderer();
+    }
     if (mounted) setState(() {});
   }
 
@@ -133,6 +159,12 @@ class _TerminalViewportState extends State<TerminalViewport>
       old.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
     }
+    if (replaced ||
+        old.visible != widget.visible ||
+        widget.metrics != old.metrics ||
+        old.appearance?.wire != widget.appearance?.wire) {
+      _configureRenderer();
+    }
     if (replaced || !widget.visible || widget.metrics != old.metrics) {
       _anchor = null;
       _selection = null;
@@ -145,6 +177,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   @override
   void dispose() {
     _stopBlink();
+    _renderer.dispose();
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_changed);
     _local.dispose();
@@ -355,6 +388,7 @@ class _TerminalViewportState extends State<TerminalViewport>
           child: RepaintBoundary(
               child: CustomPaint(
             painter: TerminalGridPainter(screen, widget.metrics, _glyphs,
+                renderer: _renderer,
                 focused: focused,
                 appearance: widget.appearance,
                 showCursor: _showCursor,
