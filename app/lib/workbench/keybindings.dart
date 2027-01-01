@@ -1097,6 +1097,8 @@ class KeybindingSet {
     final mac = platform == TargetPlatform.macOS;
     const focus = 'terminalFocus';
     const selected = 'terminalFocus && terminalTextSelected';
+    yield (mac ? 'ctrl+shift+m' : 'ctrl+m',
+        const KeybindingBinding(commandId: terminalTabModeCommand, when: focus));
     yield (mac ? 'cmd+c' : 'ctrl+shift+c',
         const KeybindingBinding(commandId: terminalCopyCommand, when: selected));
     if (platform == TargetPlatform.windows) {

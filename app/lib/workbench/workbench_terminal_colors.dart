@@ -7,6 +7,10 @@ extension _WorkbenchTerminalColors on _WorkbenchPageState {
   TerminalAppearance _readTerminalColors(PanelTerminal item) {
     final settings = _currentExplorerSettings.configuration;
     if (!identical(_terminalColorSource, settings)) {
+      final tabConfig =
+          settings.forResource().getValue('editor.tabFocusMode') == true;
+      if (tabConfig != _terminalTabConfig) _terminalTabOverride = null;
+      _terminalTabConfig = tabConfig;
       _terminalColorSource = settings;
       _terminalAppearances.clear();
     }
@@ -20,7 +24,11 @@ extension _WorkbenchTerminalColors on _WorkbenchPageState {
           theme,
           _syntaxThemeFor(theme)?.colors ?? const {},
           rules is Map<String, Object?> ? rules : const {});
-      return TerminalAppearance.read(tokens, (key) => source.getValue(key),
+      return TerminalAppearance.read(
+          tokens,
+          (key) => key == 'editor.tabFocusMode'
+              ? _terminalTabOverride ?? _terminalTabConfig
+              : source.getValue(key),
           editor: editor);
     });
   }

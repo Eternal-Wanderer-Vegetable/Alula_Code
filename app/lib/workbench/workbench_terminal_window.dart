@@ -368,7 +368,9 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         final text = value['text'];
         return _focusedTerminalWindow == link &&
             text is String &&
-            controller.send(text);
+            (value['binaryMouse'] == true
+                ? controller.sendMouse(text)
+                : controller.send(text));
       case 'zoom':
         final delta = value['delta'];
         if (_focusedTerminalWindow != link ||

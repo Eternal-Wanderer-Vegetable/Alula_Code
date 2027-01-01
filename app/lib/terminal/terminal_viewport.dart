@@ -9,6 +9,7 @@ import 'terminal_echo.dart';
 import 'terminal_grid_painter.dart';
 import 'terminal_ime.dart';
 import 'terminal_keys.dart';
+import 'terminal_pointer.dart';
 import 'terminal_renderer.dart';
 import 'terminal_view_controller.dart';
 
@@ -23,6 +24,7 @@ class TerminalViewport extends StatefulWidget {
       this.onZoom,
       this.appearance,
       this.keyHandler,
+      this.tabFocus,
       this.metrics = const TerminalMetrics(),
       this.onSelection});
   final TerminalSurface controller;
@@ -32,6 +34,7 @@ class TerminalViewport extends StatefulWidget {
   final TerminalMetrics metrics;
   final TerminalAppearance? appearance;
   final TerminalKeyHandler? keyHandler;
+  final bool? tabFocus;
   final ValueChanged<int>? onZoom;
   final ValueChanged<String>? onSelection;
 
@@ -168,6 +171,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       mounted && widget.visible && _active && !widget.controller.closed;
 
   void _dropInput() {
+    _resetPointer();
     _discardEcho();
     _ime?.close();
     _ime = null;
@@ -278,7 +282,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       _configureRenderer();
     }
     if (replaced || !widget.visible || widget.metrics != old.metrics) {
-      _anchor = null;
+      _resetPointer();
       _selection = null;
       _pending = null;
       _glyphs.clear();
@@ -305,6 +309,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   void _changed() {
     if (!mounted || !widget.visible) return;
     if (widget.controller.closed) _dropInput();
+    _checkMouseMode();
     _echo?.observe(widget.controller.screen);
     if (_selection != null) widget.onSelection?.call('');
     setState(() {
@@ -428,6 +433,20 @@ class _TerminalViewportState extends State<TerminalViewport>
                 key == LogicalKeyboardKey.f4)) {
       return KeyEventResult.skipRemainingHandlers;
     }
+    if (key == LogicalKeyboardKey.tab &&
+        (widget.tabFocus ?? _pointerSettings.tabFocus) &&
+        !control &&
+        !meta &&
+        !alt) {
+      if (event is KeyDownEvent) {
+        if (shift) {
+          node.previousFocus();
+        } else {
+          node.nextFocus();
+        }
+      }
+      return KeyEventResult.handled;
+    }
     if (shift &&
         (key == LogicalKeyboardKey.pageUp ||
             key == LogicalKeyboardKey.pageDown)) {
@@ -452,8 +471,175 @@ class _TerminalViewportState extends State<TerminalViewport>
     return KeyEventResult.handled;
   }
 
+  TerminalPointerSettings get _pointerSettings =>
+      widget.appearance?.pointer ?? const TerminalPointerSettings();
+  (Object?, Object?, bool, int, int)? _mouseMode;
+  int? _pressedPointer;
+  int? _pressedButton;
+  Duration? _altDown;
+  String? _lastMove;
+  double _fraction = 0;
+
+  bool get _tracking => const ['x10', 'vt200', 'drag', 'any']
+      .contains(widget.controller.screen.modes['mouse']);
+  bool get _forceSelection => defaultTargetPlatform == TargetPlatform.macOS
+      ? _pointerSettings.forceOption && HardwareKeyboard.instance.isAltPressed
+      : HardwareKeyboard.instance.isShiftPressed;
+  bool get _pointerAvailable =>
+      mounted &&
+      widget.visible &&
+      _resumed &&
+      widget.isWindowActive?.call() != false &&
+      _ime?.composing != true;
+
+  void _resetPointer() {
+    _pressedPointer = null;
+    _pressedButton = null;
+    _altDown = null;
+    _anchor = null;
+    _lastMove = null;
+    _fraction = 0;
+  }
+
+  void _checkMouseMode() {
+    final s = widget.controller.screen;
+    final mode =
+        (s.modes['mouse'], s.modes['encoding'], s.alternate, s.cols, s.height);
+    if (mode != _mouseMode) {
+      _mouseMode = mode;
+      _resetPointer();
+    }
+  }
+
+  bool _report(PointerEvent event, TerminalMouseAction action,
+      {int button = 3}) {
+    _checkMouseMode();
+    if (!_tracking || !_pointerAvailable || !_acceptsInput) return false;
+    final keyboard = HardwareKeyboard.instance;
+    final owner = widget.controller;
+    final screen = owner.screen;
+    final point = event.localPosition;
+    final metrics = widget.metrics;
+    final cell = metrics.hit(point, screen);
+    final pixel = (
+      x: point.dx.clamp(0, screen.cols * metrics.width - 0.000001).floor(),
+      y: point.dy.clamp(0, screen.height * metrics.height - 0.000001).floor()
+    );
+    final report = terminalMouseReport(screen, action,
+        cell: cell,
+        pixel: pixel,
+        button: button,
+        control: keyboard.isControlPressed,
+        alt: keyboard.isAltPressed,
+        shift: keyboard.isShiftPressed);
+    final moving = action == TerminalMouseAction.move;
+    if (report == null || moving && _lastMove == report) return false;
+    _cancelEcho();
+    final sent = report.startsWith('\x1b[M') && owner is TerminalMouseInput
+        ? (owner as TerminalMouseInput).sendMouse(report)
+        : owner.send(report);
+    if (sent) _lastMove = moving ? report : null;
+    return sent;
+  }
+
+  void _pointerDown(PointerDownEvent event) {
+    _checkMouseMode();
+    if (!_pointerAvailable || _pressedPointer != null) return;
+    final button = switch (event.buttons) {
+      kPrimaryButton => 0,
+      kMiddleMouseButton => 1,
+      kSecondaryButton => 2,
+      _ => null
+    };
+    if (button == null) return;
+    _cancelEcho();
+    _focus.requestFocus();
+    final screen = widget.controller.screen;
+    if (_tracking && !_forceSelection) {
+      final mode = _mouseMode;
+      _pressedPointer = event.pointer;
+      void press() {
+        if (!mounted ||
+            _pressedPointer != event.pointer ||
+            mode != _mouseMode) {
+          return;
+        }
+        if (_report(event, TerminalMouseAction.press, button: button)) {
+          _pressedButton = button;
+        }
+      }
+
+      if (_focus.hasPrimaryFocus) {
+        press();
+      } else {
+        scheduleMicrotask(press);
+      }
+      return;
+    }
+    if (button != 0) return;
+    _pressedPointer = event.pointer;
+    _anchor = widget.metrics.hit(event.localPosition, screen);
+    if (!_tracking &&
+        HardwareKeyboard.instance.isAltPressed &&
+        _pointerSettings.altClick &&
+        screen.base == screen.viewport) {
+      _altDown = event.timeStamp;
+    }
+    setState(() => _selection = null);
+    widget.onSelection?.call('');
+  }
+
+  void _pointerMove(PointerMoveEvent event) {
+    _checkMouseMode();
+    if (event.pointer != _pressedPointer || !_pointerAvailable) return;
+    if (_pressedButton case final button?) {
+      _report(event, TerminalMouseAction.move, button: button);
+      return;
+    }
+    final anchor = _anchor;
+    if (anchor == null) return;
+    final screen = widget.controller.screen;
+    final target = widget.metrics.hit(event.localPosition, screen);
+    if (target != anchor) _altDown = null;
+    final range = GridSelection(anchor, target);
+    setState(() => _selection = range);
+    widget.onSelection?.call(range.text(screen));
+  }
+
+  void _pointerUp(PointerUpEvent event) {
+    _checkMouseMode();
+    if (event.pointer != _pressedPointer) return;
+    final button = _pressedButton, down = _altDown, anchor = _anchor;
+    _pressedPointer = null;
+    _pressedButton = null;
+    _altDown = null;
+    _anchor = null;
+    if (!_pointerAvailable || !_acceptsInput) return;
+    if (button != null) {
+      _report(event, TerminalMouseAction.release, button: button);
+      return;
+    }
+    if (down == null ||
+        _tracking ||
+        !_pointerSettings.altClick ||
+        !HardwareKeyboard.instance.isAltPressed ||
+        event.timeStamp - down >= const Duration(milliseconds: 500)) {
+      return;
+    }
+    final screen = widget.controller.screen;
+    final target = widget.metrics.hit(event.localPosition, screen);
+    if (target != anchor) return;
+    final data = terminalMoveTo(screen, target);
+    if (data.isNotEmpty) _sendInput(data);
+  }
+
   void _scroll(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent || event.scrollDelta.dy == 0) return;
+    if (event is! PointerScrollEvent ||
+        event.scrollDelta.dy == 0 ||
+        !_pointerAvailable) {
+      return;
+    }
+    _checkMouseMode();
     final keys = HardwareKeyboard.instance;
     final modifier = defaultTargetPlatform == TargetPlatform.macOS
         ? (keys.isMetaPressed || keys.isControlPressed)
@@ -478,11 +664,37 @@ class _TerminalViewportState extends State<TerminalViewport>
       return;
     }
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
-      if (!mounted || !widget.visible) return;
+      if (!_pointerAvailable) return;
       _cancelEcho();
       final dy = event.scrollDelta.dy;
-      widget.controller
-          .scroll((dy.abs() / widget.metrics.height).ceil() * dy.sign.toInt());
+      final screen = widget.controller.screen;
+      final wheel = _tracking && screen.modes['mouse'] != 'x10';
+      final options = _pointerSettings;
+      final fast =
+          keys.isAltPressed || keys.isControlPressed || keys.isShiftPressed;
+      final lines = dy /
+          widget.metrics.height *
+          options.sensitivity *
+          (fast ? options.fast : 1);
+      if (!lines.isFinite || lines == 0) return;
+      if (wheel || screen.alternate) {
+        if (!_acceptsInput || keys.isShiftPressed) return;
+        _fraction += lines * (dy.abs() < 50 ? 0.3 : 1);
+        if (_fraction.abs() < 1) return;
+        _fraction = _fraction.remainder(1.0);
+        if (wheel) {
+          _report(
+              event,
+              dy < 0
+                  ? TerminalMouseAction.wheelUp
+                  : TerminalMouseAction.wheelDown);
+        } else {
+          _sendInput((screen.modes['cursor'] == true ? '\x1bO' : '\x1b[') +
+              (dy < 0 ? 'A' : 'B'));
+        }
+        return;
+      }
+      widget.controller.scroll(lines.abs().ceil() * lines.sign.toInt());
     });
   }
 
@@ -531,27 +743,11 @@ class _TerminalViewportState extends State<TerminalViewport>
         return Listener(
           behavior: HitTestBehavior.opaque,
           onPointerSignal: _scroll,
-          onPointerDown: (event) {
-            if (event.buttons & kPrimaryButton == 0) return;
-            _cancelEcho();
-            _focus.requestFocus();
-            _anchor = widget.metrics.hit(event.localPosition, screen);
-            setState(() {
-              _selection = null;
-            });
-            widget.onSelection?.call('');
-          },
-          onPointerMove: (event) {
-            if (_anchor == null) return;
-            final range = GridSelection(
-                _anchor!, widget.metrics.hit(event.localPosition, screen));
-            setState(() {
-              _selection = range;
-            });
-            widget.onSelection?.call(range.text(screen));
-          },
-          onPointerUp: (_) => _anchor = null,
-          onPointerCancel: (_) => _anchor = null,
+          onPointerDown: _pointerDown,
+          onPointerMove: _pointerMove,
+          onPointerHover: (event) => _report(event, TerminalMouseAction.move),
+          onPointerUp: _pointerUp,
+          onPointerCancel: (_) => _resetPointer(),
           child: RepaintBoundary(
               child: CustomPaint(
             painter: TerminalGridPainter(screen, widget.metrics, _glyphs,

@@ -57,7 +57,7 @@ Future<void> runAuxiliaryTerminalEngine({
 }
 
 class _AuxiliaryTerminalSurface extends ChangeNotifier
-    implements TerminalSurface {
+    implements TerminalSurface, TerminalMouseInput {
   _AuxiliaryTerminalSurface(this.screen, this.closed, this._queue);
 
   @override
@@ -76,6 +76,10 @@ class _AuxiliaryTerminalSurface extends ChangeNotifier
   @override
   bool send(String text) =>
       !closed && text.isNotEmpty && _queue('input', {'text': text});
+
+  @override
+  bool sendMouse(String report) =>
+      !closed && _queue('input', {'text': report, 'binaryMouse': true});
 
   @override
   void resize(int cols, int rows) {
@@ -120,6 +124,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   final _keys = KeybindingSet.load();
   final _keyContext = ContextKeyService();
   String? _shellType;
+  bool? _tabOverride;
   String? _title, _waitMessage;
   bool _nativeFocus = false;
   bool _ending = false;
@@ -216,7 +221,13 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     final wire = data['font'] as String;
     final theme = data['appearance'] as String;
     final colorsChanged = _appearance?.wire != theme;
-    if (colorsChanged) _appearance = TerminalAppearance.decode(theme);
+    if (colorsChanged) {
+      final next = TerminalAppearance.decode(theme);
+      if (_appearance?.pointer.tabFocus != next.pointer.tabFocus) {
+        _tabOverride = null;
+      }
+      _appearance = next;
+    }
     final fontChanged = _font?.wire != wire;
     if (fontChanged) _font = TerminalFontSettings.decode(wire);
     final closed = data['closed'] as bool;
@@ -441,6 +452,11 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
           _key(_focus, event) == KeyEventResult.handled;
     }
     switch (id) {
+      case terminalTabModeCommand:
+        if (event is KeyDownEvent) {
+          setState(() =>
+              _tabOverride = !(_tabOverride ?? _appearance!.pointer.tabFocus));
+        }
       case sendSequenceCommand:
         if (binding?.arguments case {'text': final String text}) {
           TerminalViewport.sendSequence(_focus, text);
@@ -509,9 +525,10 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       metrics: metrics,
       appearance: _appearance,
       keyHandler: _localKey,
+      tabFocus: _tabOverride,
       onZoom: (delta) => _queue('zoom', {'delta': delta}),
       focusNode: _focus,
-      isWindowActive: () => _active && !_deciding,
+      isWindowActive: () => !_ending && _nativeFocus && !_deciding,
     );
     final cols = _cols, rows = _rows;
     if (cols == null && rows == null) return child;

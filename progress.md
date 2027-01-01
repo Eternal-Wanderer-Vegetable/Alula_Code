@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-01 更新）
 
+### P10 / feat-032 · TER-12 鼠标报告、Alt 点击与 Tab 焦点（#860）
+
+[#860 鼠标报告、Alt 点击与 Tab 焦点](docs/diagnostics/2027-01-01-p10/parity-ter-12-pointer.md)。真实 Windows ConPTY 验证提示符、全屏跟踪、滚轮与恢复，Ctrl+M 和 Tab 焦点往返保持原 PID。7200 项 xterm 协议对拍一致。保留 Unix、硬件与候选窗人工实测。
+
 ### P10 / feat-032 · TER-12 终端快捷键与 shell 输入分派（#859）
 
 [#859 终端快捷键与 shell 输入分派](docs/diagnostics/2027-01-01-p10/parity-ter-12-keys.md)。Windows 真实 ConPTY 确认 Ctrl+C 复制与中断、删词、导航、用户覆盖与组合键超时和失焦。384 组 VT 序列与固定 xterm 一致。浮窗沿用本地命令权限，真实 AltGr、死键与 Unix 平台未验。

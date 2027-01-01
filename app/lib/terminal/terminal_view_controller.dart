@@ -127,9 +127,16 @@ abstract interface class TerminalSurface implements Listenable {
   void scroll(int lines);
 }
 
+/// Legacy CSI M is binary. Coordinates above 95 cannot pass through the
+/// normal UTF-8 text encoder. Accept only a single six-byte mouse report.
+abstract interface class TerminalMouseInput {
+  bool sendMouse(String report);
+}
+
 /// Exclusive consumer of one bridge. Keep this controller when moving or
 /// hiding the view. The session owner must close it on workspace teardown.
-class TerminalViewController extends ChangeNotifier implements TerminalSurface {
+class TerminalViewController extends ChangeNotifier
+    implements TerminalSurface, TerminalMouseInput {
   TerminalViewController(TerminalBridge bridge)
       : _bridge = bridge,
         screen = TerminalScreen(bridge.ready.frame!) {
@@ -180,7 +187,22 @@ class TerminalViewController extends ChangeNotifier implements TerminalSurface {
     if (_stop || text.isEmpty || text.length > 100000 || _input.length >= 256) {
       return false;
     }
-    final bytes = utf8.encode(text);
+    return _enqueue(utf8.encode(text));
+  }
+
+  @override
+  bool sendMouse(String report) {
+    if (_stop ||
+        _input.length >= 256 ||
+        report.length != 6 ||
+        !report.startsWith('\x1b[M') ||
+        report.codeUnits.skip(3).any((b) => b < 32 || b > 255)) {
+      return false;
+    }
+    return _enqueue(Uint8List.fromList(report.codeUnits));
+  }
+
+  bool _enqueue(Uint8List bytes) {
     if (_bytes + bytes.length > 100000) return false;
     if (screen.viewport != screen.base) _scroll = 100000;
     _hasWrittenData = true;
