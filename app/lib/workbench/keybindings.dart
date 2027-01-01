@@ -1112,6 +1112,10 @@ class KeybindingSet {
       yield ('ctrl+c',
           const KeybindingBinding(commandId: copyClearCommand, when: selected));
     }
+    if (platform == TargetPlatform.linux) {
+      yield ('shift+insert',
+          const KeybindingBinding(commandId: terminalPrimaryCommand, when: focus));
+    }
     for (final key in [
       if (mac) 'cmd+v',
       if (!mac) 'ctrl+shift+v',

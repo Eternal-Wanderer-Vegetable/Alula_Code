@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-01 更新）
 
+### P10 / feat-032 · TER-11 终端复制、右键与选择剪贴板（#862）
+
+[#862 终端复制、右键与选择剪贴板](docs/diagnostics/2027-01-01-p10/parity-ter-11-copy.md)。ABI 136 按需提供 UTF-16 样式段。Windows Release 实读 HTML 和纯文本，跨行、矩形、占用失败保留选区及重试通过。Linux PRIMARY 和 macOS 路由平台模拟通过，实机保留。92 文件回归 945 通过、2 跳过。
+
 ### P10 / feat-032 · TER-11 终端字符、词、行与矩形选择（#861）
 
 [#861 终端字符、词、行与矩形选择](docs/diagnostics/2027-01-01-p10/parity-ter-11-selection.md)。ABI 135 按网格绝对端点查询保留历史，越界拖动滚动，切屏或缩放后丢弃旧选区。固定版 xterm Unicode 11 独立样本 11 组通过，保留显式尾空格，记录连续操作的上游缓存差异。真实 Windows ConPTY 与扩展回归 936 通过、2 跳过。Unix、浮窗原生操作、物理跨屏和 #911 未验。

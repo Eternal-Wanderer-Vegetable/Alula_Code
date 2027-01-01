@@ -1,6 +1,6 @@
 //! Only changed rows cross the ABI. Offsets in row text use UTF-16 code units.
 use editor_terminal::{
-    vt::{Cell, Color, Line, MouseEncoding, MouseTracking, Palette, Terminal},
+    vt::{Cell, Color, Line, MouseEncoding, MouseTracking, Palette, Rendition, Terminal},
     GridSize,
 };
 use serde_json::{json, Value};
@@ -21,32 +21,30 @@ fn color(color: Color) -> i32 {
     }
 }
 
+fn style_run(end: usize, s: Rendition) -> [i32; 4] {
+    let flags = [
+        s.bold,
+        s.dim,
+        s.italic,
+        s.underline,
+        s.blink,
+        s.inverse,
+        s.invisible,
+        s.strike,
+    ]
+    .into_iter()
+    .enumerate()
+    .fold(0, |acc, (i, b)| acc | (i32::from(b) << i));
+    [end as i32, flags, color(s.foreground), color(s.background)]
+}
+
 fn row(y: usize, line: &Line) -> Value {
     let map = line.text_map();
     // Group adjacent cells of identical style. Color tags are -1 default,
     // 0..255 palette or 0x01RRGGBB. The end column is exclusive.
     let mut styles: Vec<[i32; 4]> = Vec::new();
     for (x, c) in line.cells().iter().enumerate() {
-        let s = c.style;
-        let flags = [
-            s.bold,
-            s.dim,
-            s.italic,
-            s.underline,
-            s.blink,
-            s.inverse,
-            s.invisible,
-            s.strike,
-        ]
-        .into_iter()
-        .enumerate()
-        .fold(0, |acc, (i, b)| acc | (i32::from(b) << i));
-        let run = [
-            (x + 1) as i32,
-            flags,
-            color(s.foreground),
-            color(s.background),
-        ];
+        let run = style_run(x + 1, c.style);
         if let Some(last) = styles.last_mut().filter(|last| last[1..] == run[1..]) {
             last[0] = run[0];
         } else {
@@ -89,6 +87,37 @@ impl Frame {
     pub fn scroll(&mut self, lines: i32) -> Value {
         self.vt.scroll_lines(lines as isize);
         self.render(false)
+    }
+
+    pub fn copy_styled(
+        &self,
+        content: u64,
+        from: [usize; 2],
+        to: [usize; 2],
+        column: bool,
+    ) -> Result<Value, &'static str> {
+        use editor_terminal::vt::SelectionUnit;
+        if content != self.content {
+            return Err("StaleSelection");
+        }
+        let screen = self.vt.screen();
+        let unit = if column {
+            SelectionUnit::Column
+        } else {
+            SelectionUnit::Character
+        };
+        let range = screen
+            .selection(from, to, unit, "")
+            .ok_or("InvalidSelection")?;
+        let copy = screen
+            .styled_selection(range, if cfg!(windows) { "\r\n" } else { "\n" })
+            .ok_or("SelectionTooLarge")?;
+        let styles: Vec<_> = copy
+            .runs
+            .into_iter()
+            .map(|(end, style)| style_run(end, style))
+            .collect();
+        Ok(json!({"event":"copyStyled","content":content,"text":copy.text,"styles":styles}))
     }
 
     pub fn selection(
@@ -198,6 +227,31 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_11_copy_styles_and_stale_frame() {
+        let mut frame = Frame::new(Frame::size(12, 2).unwrap()).unwrap();
+        frame
+            .vt
+            .feed("\x1b[1;3;4;31m中🦊e\u{301}\x1b[0m!\r\nb\r\nc".as_bytes());
+        let id = frame.update(true)["content"].as_u64().unwrap();
+        let copied = frame.copy_styled(id, [1, 0], [0, 1], false).unwrap();
+        let newline = if cfg!(windows) { "\r\n" } else { "\n" };
+        assert_eq!(copied["text"], format!("中🦊e\u{301}!{newline}b"));
+        assert_eq!(
+            copied["styles"],
+            json!([[5, 13, 1, -1], [7 + newline.len(), 0, -1, -1]])
+        );
+        assert_eq!(
+            frame.copy_styled(id, [12, 0], [0, 1], true),
+            Err("InvalidSelection")
+        );
+        frame.update(false);
+        assert_eq!(
+            frame.copy_styled(id, [1, 0], [0, 1], true),
+            Err("StaleSelection")
+        );
+    }
+
     #[test]
     fn parity_ter_11_selection_tracks_content_not_scroll() {
         let mut frame = Frame::new(Frame::size(8, 2).unwrap()).unwrap();

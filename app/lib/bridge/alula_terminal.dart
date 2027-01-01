@@ -199,7 +199,8 @@ class TerminalBridge {
   }
 
   Future<TerminalJson> selection(TerminalJson request) async => (await _send({
-        'action': 'selection',
+        'action': request['styled'] == true ? 'copyStyled' : 'selection',
+        if (request['styled'] == true) 'column': request['unit'] == 'column',
         for (final k in const [
           'content',
           'from',

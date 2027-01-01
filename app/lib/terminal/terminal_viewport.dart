@@ -5,6 +5,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:material_ui/material_ui.dart'
+    show PopupMenuItem, PopupMenuDivider, showMenu;
+
+import 'terminal_clipboard.dart';
 import 'terminal_echo.dart';
 import 'terminal_grid_painter.dart';
 import 'terminal_ime.dart';
@@ -60,6 +64,7 @@ class TerminalViewport extends StatefulWidget {
     view._resetPointer();
     if (all) {
       view._selectAll();
+      view._selectionFinished();
     } else {
       view._clearRange();
     }
@@ -76,6 +81,12 @@ class TerminalViewport extends StatefulWidget {
 
   static Future<bool> paste(FocusNode node) =>
       _focusedState(node)?._paste() ?? Future.value(false);
+
+  static Future<bool> copyAsHtml(FocusNode node) =>
+      _focusedState(node)?._copy(styled: true) ?? Future.value(false);
+
+  static Future<bool> pastePrimary(FocusNode node) =>
+      _focusedState(node)?._paste(primary: true) ?? Future.value(false);
 
   static Future<bool> copySelection(FocusNode node) =>
       _focusedState(node)?._copy() ?? Future.value(false);
@@ -344,7 +355,19 @@ class _TerminalViewportState extends State<TerminalViewport>
         (state == null || state == AppLifecycleState.resumed);
   }
 
-  Future<bool> _copy({bool clear = false}) async {
+  TerminalClipboardOptions get _options =>
+      widget.appearance?.clipboard ?? const TerminalClipboardOptions();
+
+  bool get _linux => defaultTargetPlatform == TargetPlatform.linux;
+
+  void _selectionFinished() {
+    if (_hasRange && (_options.auto || _linux)) {
+      unawaited(_copy(automatic: true));
+    }
+  }
+
+  Future<bool> _copy(
+      {bool clear = false, bool styled = false, bool automatic = false}) async {
     if (!_hasRange || !_canUseClipboard) return false;
     final serial = _serial, generation = _focusGeneration;
     bool current() =>
@@ -356,29 +379,59 @@ class _TerminalViewportState extends State<TerminalViewport>
       if (_expanding) await _resolution;
       final selection = _selection;
       if (selection == null || !current()) return false;
+      if (styled) {
+        final source = widget.controller;
+        if (source is! TerminalSelectionSource) return false;
+        final result = await (source as TerminalSelectionSource).selection({
+          ..._query(selection.start, selection.end,
+              selection.column ? 'column' : 'character', true),
+          'styled': true,
+        });
+        if (!current() || result == null || !identical(selection, _selection)) {
+          return false;
+        }
+        final text = result['text'], styles = result['styles'];
+        if (text is! String || styles is! List) return false;
+        final html = TerminalClipboard.html(text, styles,
+            TerminalPalette(_screen.palette, widget.appearance, true));
+        if (html == null) return false;
+        return await TerminalClipboard.writeRich(text, html);
+      }
       final text = await _readRange(selection);
       if (text == null || !current() || !identical(selection, _selection)) {
         return false;
       }
-      await Clipboard.setData(ClipboardData(text: text));
-      if (clear && mounted && identical(selection, _selection)) {
+      if (automatic && _linux) {
+        try {
+          await TerminalClipboard.writePrimary(text);
+        } on Object {
+          // A missing PRIMARY backend does not disable explicit copy-on-selection.
+        }
+        if (!_options.auto || !current()) return false;
+      }
+      await Clipboard.setData(ClipboardData(text: text))
+          .timeout(TerminalClipboard.timeout);
+      if (clear && current() && identical(selection, _selection)) {
         _clearRange();
       }
       return true;
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
+    } on Object {
+      // Busy clipboard, unavailable native provider or stale session.
       return false;
     }
   }
 
-  Future<bool> _paste() async {
-    if (_pastePending || !_canUseClipboard) return false;
+  Future<bool> _paste({bool primary = false}) async {
+    if (_pastePending || !_canUseClipboard || primary && !_linux) return false;
     _pastePending = true;
     final owner = widget.controller;
     final generation = _focusGeneration;
     try {
-      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+      final text = primary
+          ? await TerminalClipboard.readPrimary()
+          : (await Clipboard.getData(Clipboard.kTextPlain)
+                  .timeout(TerminalClipboard.timeout))
+              ?.text;
       if (text == null ||
           text.isEmpty ||
           text.length > 100000 ||
@@ -394,9 +447,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       // A pasted escape must not end the bracketed block prematurely.
       final safe = input.replaceAll('\x1b', '\u241b');
       return owner.send('\x1b[200~$safe\x1b[201~');
-    } on PlatformException {
-      return false;
-    } on MissingPluginException {
+    } on Object {
       return false;
     } finally {
       _pastePending = false;
@@ -595,7 +646,8 @@ class _TerminalViewportState extends State<TerminalViewport>
     _cancelEcho();
     _focus.requestFocus();
     final screen = widget.controller.screen;
-    if (_tracking && !_forceSelection) {
+    final shift = HardwareKeyboard.instance.isShiftPressed;
+    if (_tracking && !_forceSelection && !(button == 2 && shift)) {
       final mode = _mouseMode;
       _pressedPointer = event.pointer;
       void press() {
@@ -616,7 +668,18 @@ class _TerminalViewportState extends State<TerminalViewport>
       }
       return;
     }
-    if (button != 0) return;
+    if (button != 0) {
+      final owner = widget.controller;
+      scheduleMicrotask(() {
+        if (mounted &&
+            identical(owner, widget.controller) &&
+            _canUseClipboard &&
+            _pointerAvailable) {
+          unawaited(_clipboardButton(button, event, shift));
+        }
+      });
+      return;
+    }
     _pressedPointer = event.pointer;
     _anchor = widget.metrics.hit(event.localPosition, screen);
     if (!_tracking &&
@@ -631,6 +694,100 @@ class _TerminalViewportState extends State<TerminalViewport>
             !(defaultTargetPlatform == TargetPlatform.macOS &&
                 _pointerSettings.forceOption),
         extend: keyboard.isShiftPressed && !_tracking);
+  }
+
+  bool _menuOpen = false;
+
+  Future<void> _clipboardButton(
+      int button, PointerDownEvent event, bool shift) async {
+    if (_menuOpen) return;
+    if (button == 1) {
+      if (_options.middlePaste || _linux) {
+        await _paste(primary: !_options.middlePaste);
+      }
+      return;
+    }
+    final action = shift ? 'default' : _options.right;
+    switch (action) {
+      case 'nothing':
+        return;
+      case 'copyPaste':
+        if (_hasRange) {
+          await _copy(clear: true);
+          return;
+        }
+        await _paste();
+        return;
+      case 'paste':
+        final selected = _selection;
+        if (await _paste() &&
+            mounted &&
+            defaultTargetPlatform == TargetPlatform.macOS &&
+            identical(selected, _selection) &&
+            selected != null) {
+          _clearRange();
+        }
+        return;
+    }
+
+    if (!mounted || Navigator.maybeOf(context) == null) return;
+    final owner = widget.controller;
+    final epoch = _focusGeneration;
+    bool valid() =>
+        mounted &&
+        identical(owner, widget.controller) &&
+        epoch == _focusGeneration &&
+        _canUseClipboard;
+    _menuOpen = true;
+    try {
+      if (action == 'selectWord') {
+        final cell = widget.metrics.hit(event.localPosition, _screen);
+        if (await _wordForMenu(cell) && valid()) _selectionFinished();
+      }
+      if (!mounted || !valid()) return;
+      final serial = _serial;
+      final overlay =
+          Overlay.of(context).context.findRenderObject()! as RenderBox;
+      final selected = _hasRange;
+      final command = await showMenu<String>(
+          context: context,
+          requestFocus: false,
+          position: RelativeRect.fromRect(
+              overlay.globalToLocal(event.position) & Size.zero,
+              Offset.zero & overlay.size),
+          items: [
+            PopupMenuItem(
+                value: terminalCopyCommand,
+                enabled: selected,
+                child: const Text('复制')),
+            PopupMenuItem(
+                value: terminalHtmlCommand,
+                enabled: selected,
+                child: const Text('复制为 HTML')),
+            const PopupMenuItem(value: terminalPasteCommand, child: Text('粘贴')),
+            if (_linux)
+              const PopupMenuItem(
+                  value: terminalPrimaryCommand, child: Text('粘贴选择剪贴板')),
+            const PopupMenuDivider(),
+            const PopupMenuItem(
+                value: terminalSelectAllCommand, child: Text('全选')),
+          ]);
+      if (!valid()) return;
+      switch (command) {
+        case terminalCopyCommand:
+        case terminalHtmlCommand:
+          if (serial == _serial) {
+            await _copy(styled: command == terminalHtmlCommand);
+          }
+        case terminalPasteCommand:
+        case terminalPrimaryCommand:
+          await _paste(primary: command == terminalPrimaryCommand);
+        case terminalSelectAllCommand:
+          TerminalViewport.changeSelection(_focus, all: true);
+      }
+    } finally {
+      _menuOpen = false;
+    }
   }
 
   void _pointerMove(PointerMoveEvent event) {
@@ -662,6 +819,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       _report(event, TerminalMouseAction.release, button: button);
       return;
     }
+    if (anchor != null) _selectionFinished();
     if (down == null ||
         _tracking ||
         !_pointerSettings.altClick ||

@@ -1,6 +1,6 @@
 //! Inclusive cell ranges in the retained buffer. Never move the viewport or
 //! retain history for a selection. Cell boundaries map to whole graphemes.
-use super::{Line, Screen};
+use super::{Line, Rendition, Screen};
 use std::collections::HashSet;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,6 +17,11 @@ pub struct Selection {
     pub start: [usize; 2],
     pub end: [usize; 2],
     pub column: bool,
+}
+
+pub struct StyledSelection {
+    pub text: String,
+    pub runs: Vec<(usize, Rendition)>,
 }
 
 impl Line {
@@ -158,6 +163,24 @@ impl Screen {
     /// Walk one row at a time. Do not silently truncate the clipboard if a
     /// pathological buffer of combining characters exceeds the transfer budget.
     pub fn selection_text(&self, range: Selection, newline: &str) -> Option<String> {
+        self.extract(range, newline, None)
+    }
+
+    /// Style boundaries are exclusive UTF-16 offsets into the same plain
+    /// text. Do not send cells, hyperlinks or the entire retained buffer.
+    pub fn styled_selection(&self, range: Selection, newline: &str) -> Option<StyledSelection> {
+        let mut runs = Vec::new();
+        let text = self.extract(range, newline, Some(&mut runs))?;
+        Some(StyledSelection { text, runs })
+    }
+
+    fn extract(
+        &self,
+        range: Selection,
+        newline: &str,
+        mut runs: Option<&mut Vec<(usize, Rendition)>>,
+    ) -> Option<String> {
+        let mut offset = 0;
         let [x0, y0] = range.start;
         let [x1, y1] = range.end;
         if y1 < y0
@@ -172,6 +195,7 @@ impl Screen {
             let line = self.buffer_line(y)?;
             if y != y0 && (range.column || !line.wrapped()) {
                 text.push_str(newline);
+                offset += newline.encode_utf16().count();
             }
             let left = if range.column || y == y0 { x0 } else { 0 };
             let right = if range.column || y == y1 {
@@ -184,6 +208,25 @@ impl Screen {
                 let map = line.text_map();
                 let first = map.at_column(left)?.bytes.start;
                 let end = map.at_column(right - 1)?.bytes.end;
+                if let Some(styles) = runs.as_deref_mut() {
+                    for hit in map
+                        .hits()
+                        .iter()
+                        .skip_while(|h| h.columns.end <= left)
+                        .take_while(|h| h.columns.start < right)
+                    {
+                        offset += hit.utf16.len();
+                        let style = line.cells()[hit.columns.start].style;
+                        if let Some(last) = styles.last_mut().filter(|(_, s)| *s == style) {
+                            last.0 = offset;
+                        } else {
+                            if styles.len() >= 16384 {
+                                return None;
+                            }
+                            styles.push((offset, style));
+                        }
+                    }
+                }
                 text.push_str(&map.text()[first..end]);
             }
             if text.len() > 4 * 1024 * 1024 {
