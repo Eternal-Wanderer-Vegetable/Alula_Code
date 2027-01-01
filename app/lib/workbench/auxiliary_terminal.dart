@@ -1,0 +1,540 @@
+import 'dart:async';
+import 'dart:collection';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../terminal/terminal_grid_painter.dart';
+import '../terminal/terminal_view_controller.dart';
+import '../terminal/terminal_viewport.dart';
+import 'desktop_window.dart';
+
+/// The child engine owns only a view. The PTY and all close decisions stay in
+/// the workbench that issued [token].
+Future<void> runAuxiliaryTerminalEngine({
+  required String windowId,
+  required void Function(Future<Object?> Function(Object?)) bind,
+  required Future<Object?> Function(Map<String, Object>) request,
+  required String token,
+  required String name,
+  required bool compact,
+}) async {
+  await windowManager.ensureInitialized();
+  try {
+    await windowManager.setPreventClose(true);
+    await windowManager.waitUntilReadyToShow(
+      WindowOptions(
+        title: name,
+        titleBarStyle: TitleBarStyle.normal,
+        minimumSize: const Size(320, 180),
+      ),
+      () async {
+        await windowManager.show();
+        await windowManager.focus();
+      },
+    );
+    runApp(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark(),
+      home: _AuxiliaryTerminalWindow(
+        windowId: windowId,
+        bind: bind,
+        request: request,
+        token: token,
+        compact: compact,
+      ),
+    ));
+  } on Object {
+    await windowManager.destroy();
+  }
+}
+
+class _AuxiliaryTerminalSurface extends ChangeNotifier
+    implements TerminalSurface {
+  _AuxiliaryTerminalSurface(this.screen, this.closed, this._queue);
+
+  @override
+  final TerminalScreen screen;
+  @override
+  bool closed;
+  final bool Function(String, Map<String, Object>) _queue;
+
+  void apply(Map<String, Object?> frame, bool exited) {
+    final changed = screen.apply(frame);
+    final wasClosed = closed;
+    closed = exited;
+    if (changed || wasClosed != closed) notifyListeners();
+  }
+
+  @override
+  bool send(String text) =>
+      !closed && text.isNotEmpty && _queue('input', {'text': text});
+
+  @override
+  void resize(int cols, int rows) {
+    if (!closed) _queue('resize', {'cols': cols, 'rows': rows});
+  }
+
+  @override
+  void scroll(int lines) {
+    if (!closed) _queue('scroll', {'lines': lines});
+  }
+}
+
+class _AuxiliaryTerminalWindow extends StatefulWidget {
+  const _AuxiliaryTerminalWindow({
+    required this.windowId,
+    required this.bind,
+    required this.request,
+    required this.token,
+    required this.compact,
+  });
+
+  final String windowId;
+  final void Function(Future<Object?> Function(Object?)) bind;
+  final Future<Object?> Function(Map<String, Object>) request;
+  final String token;
+  final bool compact;
+
+  @override
+  State<_AuxiliaryTerminalWindow> createState() =>
+      _AuxiliaryTerminalWindowState();
+}
+
+class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
+    with WindowListener {
+  final _focus = FocusNode(debugLabel: 'auxiliary-terminal');
+  final _pending = Queue<Map<String, Object>>();
+  late final Timer _firstFrame;
+  _AuxiliaryTerminalSurface? _surface;
+  int? _id, _pid, _cols, _rows;
+  String? _title, _waitMessage;
+  bool _nativeFocus = false;
+  bool _ending = false;
+  bool _sending = false;
+  bool _deciding = false;
+  int _queuedBytes = 0;
+  PointerDownEvent? _drag;
+
+  bool get _active => !_ending && _nativeFocus && _focus.hasPrimaryFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    windowManager.addListener(this);
+    _focus.addListener(_publishFocus);
+    FocusManager.instance.addEarlyKeyEventHandler(_cancelDrag);
+    _firstFrame = Timer(const Duration(seconds: 15), _finish);
+    unawaited(_connect());
+  }
+
+  Future<void> _connect() async {
+    try {
+      _nativeFocus = await windowManager.isFocused();
+      if (_ending) return;
+      widget.bind(_update);
+    } on Object {
+      await _finish();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ending = true;
+    _firstFrame.cancel();
+    _pending.clear();
+    windowManager.removeListener(this);
+    FocusManager.instance.removeEarlyKeyEventHandler(_cancelDrag);
+    _focus.dispose();
+    _surface?.dispose();
+    super.dispose();
+  }
+
+  Future<Object?> _update(Object? args) async {
+    if (_ending || args is! Map || args['token'] != widget.token) {
+      return false;
+    }
+    switch (args['op']) {
+      case 'ready':
+        return true;
+      case 'status':
+        final surface = _surface;
+        return {
+          'focused': _nativeFocus,
+          'terminalEditorFocus': _active,
+          'id': _id,
+          'pid': _pid,
+          'cols': surface?.screen.cols,
+          'rows': surface?.screen.height,
+          'title': _title,
+          'dpr': View.of(context).devicePixelRatio,
+          'revision': surface?.screen.revision,
+          'closed': surface?.closed ?? false,
+        };
+      case 'focus':
+        await _activate();
+        return !_ending;
+      case 'dispose':
+        await _finish();
+        return true;
+      case 'frame':
+        try {
+          final data =
+              jsonDecode(args['data'] as String) as Map<String, Object?>;
+          _apply(data);
+          return true;
+        } on Object {
+          await _finish();
+          return false;
+        }
+    }
+    return false;
+  }
+
+  void _apply(Map<String, Object?> data) {
+    final frame = data['frame'] as Map<String, Object?>;
+    final id = data['id'] as int;
+    final pid = data['pid'] as int;
+    if (frame['full'] != true || _id != null && (_id != id || _pid != pid)) {
+      throw const FormatException('Invalid terminal window frame');
+    }
+    final title = data['title'] as String;
+    final closed = data['closed'] as bool;
+    final wait = closed ? data['waitMessage'] as String? : null;
+    final cols = data['fixedCols'] as int?;
+    final rows = data['fixedRows'] as int?;
+    final surface = _surface;
+    if (surface == null) {
+      _surface =
+          _AuxiliaryTerminalSurface(TerminalScreen(frame), closed, _queue);
+      _firstFrame.cancel();
+      _id = id;
+      _pid = pid;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_ending) return;
+        _focusTerminal();
+      });
+    } else {
+      final wasClosed = surface.closed;
+      surface.apply(frame, closed);
+      // Ordinary output invalidates only TerminalViewport.
+      if (wasClosed == closed &&
+          (_title, _waitMessage, _cols, _rows) == (title, wait, cols, rows)) {
+        return;
+      }
+    }
+    if (_title != title) {
+      unawaited(windowManager.setTitle(title).catchError((Object _) {}));
+    }
+    setState(() {
+      _title = title;
+      _waitMessage = wait;
+      _cols = cols;
+      _rows = rows;
+    });
+  }
+
+  /// Keep one request in flight, including ownership changes. An accepted move
+  /// must not overtake earlier keystrokes. Coalesce repeated geometry events.
+  bool _queue(String op, Map<String, Object> values) {
+    if (_ending || _surface == null) return false;
+    if (op == 'input') {
+      final text = values['text'] as String;
+      if (!_active ||
+          _deciding ||
+          text.length > 100000 ||
+          _pending.length >= 256) {
+        return false;
+      }
+      final bytes = utf8.encode(text).length;
+      if (_queuedBytes + bytes > 100000) return false;
+      _queuedBytes += bytes;
+    } else if (_pending.isNotEmpty && _pending.last['op'] == op) {
+      final previous = _pending.removeLast();
+      if (op == 'scroll') {
+        values['lines'] =
+            ((previous['lines'] as int) + (values['lines'] as int))
+                .clamp(-100000, 100000);
+      }
+    } else if (_pending.length >= 260 && !_actions.contains(op)) {
+      return false;
+    }
+    _pending.add({'op': op, ...values});
+    if (!_sending) unawaited(_drain());
+    return true;
+  }
+
+  static const _actions = {'restore', 'panel', 'drop', 'kill', 'close', 'new'};
+
+  void _action(String op, [Map<String, Object> args = const {}]) {
+    if (_ending || _deciding || _surface == null) return;
+    _deciding = true;
+    _drag = null;
+    _queue(op, args);
+  }
+
+  Future<void> _drain() async {
+    _sending = true;
+    try {
+      while (!_ending && _pending.isNotEmpty) {
+        final message = _pending.removeFirst();
+        final op = message['op'];
+        final accepted = await widget.request({
+          'windowId': widget.windowId,
+          'token': widget.token,
+          ...message,
+        }).timeout(_actions.contains(op)
+            ? const Duration(minutes: 5) // user confirmation may be open
+            : const Duration(seconds: 5));
+        if (_ending) return;
+        if (message['text'] case final String text) {
+          _queuedBytes -= utf8.encode(text).length;
+        }
+        if (_actions.contains(op)) {
+          if (accepted == true && op != 'new') {
+            await _finish();
+            return;
+          }
+          _deciding = false;
+          if (accepted != true) await _activate();
+        }
+      }
+    } on Object {
+      // Never retry uncertain input or terminate the owner's PTY.
+      await _finish();
+    } finally {
+      _sending = false;
+    }
+  }
+
+  void _publishFocus() => _queue('focus', {'focused': _active});
+
+  void _focusTerminal() {
+    if (_ending || _surface == null) return;
+    _focus.requestFocus();
+    // A newly requested node gains primary focus in a microtask. Its listener
+    // queues focus(true) before keyboard input. An already focused node will
+    // not notify when only the native window regains focus.
+    if (_focus.hasPrimaryFocus || !_nativeFocus) _publishFocus();
+  }
+
+  @override
+  void onWindowFocus() {
+    _nativeFocus = true;
+    _focusTerminal();
+  }
+
+  @override
+  void onWindowBlur() {
+    _nativeFocus = false;
+    _drag = null;
+    _publishFocus();
+  }
+
+  @override
+  void onWindowClose() {
+    if (_surface == null) {
+      unawaited(_finish());
+    } else {
+      _action('close');
+    }
+  }
+
+  Future<void> _activate() async {
+    await windowManager.show();
+    if (_ending) return;
+    await windowManager.focus();
+    _focusTerminal();
+  }
+
+  Future<void> _finish() async {
+    if (_ending) return;
+    _ending = true;
+    _firstFrame.cancel();
+    _pending.clear();
+    try {
+      await windowManager.hide();
+    } on Object {
+      // A native close can arrive before the channel acknowledgement.
+    }
+    // Let the method reply leave this engine before destroying its window.
+    Timer.run(() async {
+      try {
+        await windowManager.destroy();
+      } on Object {
+        // A failed native close must not leave a hidden, unclosable window.
+        try {
+          await windowManager.setPreventClose(false);
+          await windowManager.show();
+        } on Object {
+          // This engine's window was already destroyed.
+        }
+      }
+    });
+  }
+
+  KeyEventResult _cancelDrag(KeyEvent event) {
+    if (_drag == null || event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    _drag = null;
+    return KeyEventResult.handled;
+  }
+
+  Future<void> _released(PointerUpEvent event) async {
+    final start = _drag;
+    if (start == null || event.pointer != start.pointer) return;
+    _drag = null;
+    if ((start.position - event.position).distance < kTouchSlop) return;
+    try {
+      final point = await windowManager.getCursorScreenPoint();
+      final bounds = await windowManager.getBounds();
+      if (!_ending && _nativeFocus && !bounds.contains(point)) {
+        _action('drop', {'x': point.dx, 'y': point.dy});
+      }
+    } on Object {
+      // Without screen coordinates the owner cannot validate the target.
+    }
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent || !_active || _deciding) {
+      return KeyEventResult.ignored;
+    }
+    final keys = HardwareKeyboard.instance;
+    final key = event.logicalKey;
+    final command =
+        Platform.isMacOS ? keys.isMetaPressed : keys.isControlPressed;
+    if (command && !keys.isAltPressed && key == LogicalKeyboardKey.keyW) {
+      _action(keys.isShiftPressed ? 'close' : 'kill');
+    } else if (command &&
+        keys.isShiftPressed &&
+        key == LogicalKeyboardKey.backquote) {
+      _action('new');
+    } else if (keys.isControlPressed &&
+        !keys.isShiftPressed &&
+        !keys.isAltPressed &&
+        key == LogicalKeyboardKey.f4) {
+      _action('kill');
+    } else if (_surface?.closed == true &&
+        !const [
+          LogicalKeyboardKey.shiftLeft,
+          LogicalKeyboardKey.shiftRight,
+          LogicalKeyboardKey.controlLeft,
+          LogicalKeyboardKey.controlRight,
+          LogicalKeyboardKey.metaLeft,
+          LogicalKeyboardKey.metaRight,
+          LogicalKeyboardKey.altLeft,
+          LogicalKeyboardKey.altRight,
+        ].contains(key)) {
+      _action('kill');
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  Widget _viewport(BuildContext context, BoxConstraints box) {
+    const metrics = TerminalMetrics();
+    Widget child = TerminalViewport(
+      controller: _surface!,
+      focusNode: _focus,
+      isWindowActive: () => _active && !_deciding,
+    );
+    final cols = _cols, rows = _rows;
+    if (cols == null && rows == null) return child;
+    final width = cols == null
+        ? math.min(box.maxWidth, (32768 ~/ rows!) * metrics.width)
+        : cols * metrics.width;
+    final height = rows == null
+        ? math.min(box.maxHeight, (32768 ~/ cols!) * metrics.height)
+        : rows * metrics.height;
+    child = SizedBox(width: width, height: height, child: child);
+    if (height > box.maxHeight) {
+      child = SingleChildScrollView(primary: false, child: child);
+    }
+    if (width > box.maxWidth) {
+      child = SingleChildScrollView(
+          primary: false, scrollDirection: Axis.horizontal, child: child);
+    }
+    return Align(alignment: Alignment.topLeft, child: child);
+  }
+
+  static const _tools = {
+    'new': ('新建终端窗口', Icons.add),
+    'restore': ('移回编辑器区域', Icons.tab),
+    'panel': ('移到面板', Icons.vertical_align_bottom),
+    'kill': ('终止终端', Icons.delete_outline),
+  };
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: const Color(0xff1e1e1e),
+        body: _surface == null
+            ? const Center(child: CircularProgressIndicator())
+            : Focus(
+                canRequestFocus: false,
+                onKeyEvent: _key,
+                child: Column(children: [
+                  if (!widget.compact)
+                    Material(
+                        color: const Color(0xff252526),
+                        child: Row(children: [
+                          Expanded(
+                              child: Listener(
+                            behavior: HitTestBehavior.opaque,
+                            onPointerDown: (event) {
+                              _drag = event.buttons == kPrimaryButton &&
+                                      _drag == null
+                                  ? event
+                                  : null;
+                              _focus.requestFocus();
+                            },
+                            onPointerCancel: (_) => _drag = null,
+                            onPointerUp: _released,
+                            child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Text(_title!,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1)),
+                          )),
+                          for (final entry in _tools.entries)
+                            IconButton(
+                                tooltip: entry.value.$1,
+                                icon: Icon(entry.value.$2, size: 17),
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () => _action(entry.key)),
+                        ])),
+                  Expanded(
+                      child: Stack(fit: StackFit.expand, children: [
+                    LayoutBuilder(builder: _viewport),
+                    if (widget.compact)
+                      Positioned(
+                          right: 0,
+                          top: 0,
+                          child: PopupMenuButton<String>(
+                            tooltip: '终端操作',
+                            onSelected: _action,
+                            itemBuilder: (_) => [
+                              for (final entry in _tools.entries)
+                                PopupMenuItem(
+                                    value: entry.key,
+                                    child: Text(entry.value.$1)),
+                            ],
+                          )),
+                    if (_waitMessage case final message?)
+                      Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Material(
+                              color: const Color(0xff252526),
+                              child: Padding(
+                                  padding: const EdgeInsets.all(6),
+                                  child: Text(message)))),
+                  ])),
+                ])),
+      );
+}

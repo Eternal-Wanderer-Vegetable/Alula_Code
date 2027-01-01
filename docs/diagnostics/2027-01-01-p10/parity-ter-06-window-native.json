@@ -1,0 +1,1274 @@
+{
+  "foregroundDebug": {
+    "runnerExitCode": 0,
+    "report": {
+      "passed": true,
+      "runnerPid": 58632,
+      "stage": "native main close requested",
+      "mainCloseApproved": true,
+      "steps": [
+        {
+          "main": "0b8b7b47-07c4-442d-8b1c-d1acdb19c7fe",
+          "hwnd": 289609558,
+          "id": 1,
+          "pid": 41732
+        },
+        {
+          "role": "restore",
+          "auxiliary": "terminal-view-25500",
+          "hwnd": 618336008,
+          "flutterPid": 25500,
+          "focused": true,
+          "terminalEditorFocus": true,
+          "id": 1,
+          "pid": 41732,
+          "cols": 140,
+          "rows": 35,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 5,
+          "closed": false
+        },
+        {
+          "afterResize": "settled",
+          "focused": true,
+          "terminalEditorFocus": true,
+          "id": 1,
+          "pid": 41732,
+          "cols": 60,
+          "rows": 16,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 8,
+          "closed": false
+        },
+        {
+          "afterResize": "refocused",
+          "focused": true,
+          "terminalEditorFocus": true,
+          "id": 1,
+          "pid": 41732,
+          "cols": 60,
+          "rows": 16,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 8,
+          "closed": false
+        },
+        {
+          "childEcho": "ECHO-x-41732-60x16",
+          "focused": true,
+          "terminalEditorFocus": true,
+          "id": 1,
+          "pid": 41732,
+          "cols": 60,
+          "rows": 16,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 10,
+          "closed": false
+        },
+        {
+          "windowExit": "terminal-view-25500",
+          "exitCode": 0,
+          "forced": false
+        },
+        {
+          "restored": "0b8b7b47-07c4-442d-8b1c-d1acdb19c7fe",
+          "pid": 41732,
+          "retainedEcho": "ECHO-x-41732-60x16",
+          "reply": "ECHO-m-41732-"
+        },
+        {
+          "role": "pipe loss",
+          "auxiliary": "terminal-view-60236",
+          "hwnd": 8068388,
+          "flutterPid": 60236,
+          "focused": true,
+          "terminalEditorFocus": true,
+          "id": 1,
+          "pid": 41732,
+          "cols": 140,
+          "rows": 35,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 15,
+          "closed": false
+        },
+        {
+          "windowExit": "terminal-view-60236",
+          "exitCode": -1,
+          "forced": true
+        },
+        {
+          "restored": "0b8b7b47-07c4-442d-8b1c-d1acdb19c7fe",
+          "pid": 41732,
+          "retainedEcho": "ECHO-x-41732-60x16",
+          "reply": "ECHO-c-41732-"
+        },
+        {
+          "role": "native close",
+          "auxiliary": "terminal-view-53776",
+          "hwnd": 618467080,
+          "flutterPid": 53776,
+          "focused": true,
+          "terminalEditorFocus": true,
+          "id": 1,
+          "pid": 41732,
+          "cols": 79,
+          "rows": 32,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 18,
+          "closed": false
+        },
+        {
+          "windowExit": "terminal-view-53776",
+          "exitCode": 0,
+          "forced": false
+        },
+        {
+          "retiredPid": 41732
+        },
+        {
+          "main": "0b8b7b47-07c4-442d-8b1c-d1acdb19c7fe",
+          "hwnd": 289609558,
+          "id": 2,
+          "pid": 37004
+        },
+        {
+          "role": "owner shutdown",
+          "auxiliary": "terminal-view-58696",
+          "hwnd": 618532616,
+          "flutterPid": 58696,
+          "focused": true,
+          "terminalEditorFocus": true,
+          "id": 2,
+          "pid": 37004,
+          "cols": 140,
+          "rows": 35,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 6,
+          "closed": false
+        },
+        {
+          "windowExit": "terminal-view-58696",
+          "exitCode": 0,
+          "forced": false
+        },
+        {
+          "retiredPid": 37004
+        }
+      ],
+      "processes": [
+        {
+          "role": "restore",
+          "windowId": "terminal-view-25500",
+          "flutterPid": 25500,
+          "shellPid": 41732,
+          "hwnd": 618336008,
+          "exitCode": 0
+        },
+        {
+          "role": "pipe loss",
+          "windowId": "terminal-view-60236",
+          "flutterPid": 60236,
+          "shellPid": 41732,
+          "hwnd": 8068388,
+          "exitCode": -1
+        },
+        {
+          "role": "native close",
+          "windowId": "terminal-view-53776",
+          "flutterPid": 53776,
+          "shellPid": 41732,
+          "hwnd": 618467080,
+          "exitCode": 0
+        },
+        {
+          "role": "owner shutdown",
+          "windowId": "terminal-view-58696",
+          "flutterPid": 58696,
+          "shellPid": 37004,
+          "hwnd": 618532616,
+          "exitCode": 0
+        }
+      ],
+      "lastStatus": {
+        "focused": true,
+        "terminalEditorFocus": true,
+        "id": 2,
+        "pid": 37004,
+        "cols": 140,
+        "rows": 35,
+        "title": "ConPTY Smoke",
+        "dpr": 1.25,
+        "revision": 6,
+        "closed": false
+      }
+    }
+  },
+  "inactiveRelease": [
+    {
+      "runnerExitCode": 0,
+      "capturedAt": "2026-12-31 16:50:29 UTC",
+      "report": {
+        "passed": true,
+        "runnerPid": 58748,
+        "inactiveDesktop": true,
+        "stage": "native main close requested",
+        "mainCloseApproved": true,
+        "steps": [
+          {
+            "main": "5df8609e-1f4d-4215-b6a4-66133ea9d62e",
+            "hwnd": 12584654,
+            "id": 1,
+            "pid": 56664
+          },
+          {
+            "role": "restore",
+            "auxiliary": "terminal-view-28076",
+            "hwnd": 37297958,
+            "flutterPid": 28076,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 56664,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "afterResize": "settled",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 56664,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "afterResize": "refocused",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 56664,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "ownerEcho": "ECHO-b-56664-60x16",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 56664,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 9,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-28076",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "restored": "5df8609e-1f4d-4215-b6a4-66133ea9d62e",
+            "pid": 56664,
+            "retainedEcho": "ECHO-b-56664-60x16",
+            "reply": "ECHO-m-56664-"
+          },
+          {
+            "role": "pipe loss",
+            "auxiliary": "terminal-view-58912",
+            "hwnd": 15146548,
+            "flutterPid": 58912,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 56664,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 13,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-58912",
+            "exitCode": -1,
+            "forced": true
+          },
+          {
+            "restored": "5df8609e-1f4d-4215-b6a4-66133ea9d62e",
+            "pid": 56664,
+            "retainedEcho": "ECHO-b-56664-60x16",
+            "reply": "ECHO-c-56664-"
+          },
+          {
+            "role": "native close",
+            "auxiliary": "terminal-view-16588",
+            "hwnd": 52958660,
+            "flutterPid": 16588,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 56664,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 15,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-16588",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 56664
+          },
+          {
+            "main": "5df8609e-1f4d-4215-b6a4-66133ea9d62e",
+            "hwnd": 12584654,
+            "id": 2,
+            "pid": 14632
+          },
+          {
+            "role": "owner shutdown",
+            "auxiliary": "terminal-view-32264",
+            "hwnd": 15277620,
+            "flutterPid": 32264,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 2,
+            "pid": 14632,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-32264",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 14632
+          }
+        ],
+        "processes": [
+          {
+            "role": "restore",
+            "windowId": "terminal-view-28076",
+            "flutterPid": 28076,
+            "shellPid": 56664,
+            "hwnd": 37297958,
+            "exitCode": 0
+          },
+          {
+            "role": "pipe loss",
+            "windowId": "terminal-view-58912",
+            "flutterPid": 58912,
+            "shellPid": 56664,
+            "hwnd": 15146548,
+            "exitCode": -1
+          },
+          {
+            "role": "native close",
+            "windowId": "terminal-view-16588",
+            "flutterPid": 16588,
+            "shellPid": 56664,
+            "hwnd": 52958660,
+            "exitCode": 0
+          },
+          {
+            "role": "owner shutdown",
+            "windowId": "terminal-view-32264",
+            "flutterPid": 32264,
+            "shellPid": 14632,
+            "hwnd": 15277620,
+            "exitCode": 0
+          }
+        ],
+        "lastStatus": {
+          "focused": false,
+          "terminalEditorFocus": false,
+          "id": 2,
+          "pid": 14632,
+          "cols": 79,
+          "rows": 32,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 5,
+          "closed": false
+        }
+      }
+    },
+    {
+      "runnerExitCode": 0,
+      "capturedAt": "2026-12-31 16:50:34 UTC",
+      "report": {
+        "passed": true,
+        "runnerPid": 23412,
+        "inactiveDesktop": true,
+        "stage": "native main close requested",
+        "mainCloseApproved": true,
+        "steps": [
+          {
+            "main": "8567edf3-1c19-4026-8474-380e175d8259",
+            "hwnd": 628166408,
+            "id": 1,
+            "pid": 49100
+          },
+          {
+            "role": "restore",
+            "auxiliary": "terminal-view-48304",
+            "hwnd": 19996160,
+            "flutterPid": 48304,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 49100,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "afterResize": "settled",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 49100,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "afterResize": "refocused",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 49100,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "ownerEcho": "ECHO-b-49100-60x16",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 49100,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 9,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-48304",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "restored": "8567edf3-1c19-4026-8474-380e175d8259",
+            "pid": 49100,
+            "retainedEcho": "ECHO-b-49100-60x16",
+            "reply": "ECHO-m-49100-"
+          },
+          {
+            "role": "pipe loss",
+            "auxiliary": "terminal-view-46628",
+            "hwnd": 15801958,
+            "flutterPid": 46628,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 49100,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 13,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-46628",
+            "exitCode": -1,
+            "forced": true
+          },
+          {
+            "restored": "8567edf3-1c19-4026-8474-380e175d8259",
+            "pid": 49100,
+            "retainedEcho": "ECHO-b-49100-60x16",
+            "reply": "ECHO-c-49100-"
+          },
+          {
+            "role": "native close",
+            "auxiliary": "terminal-view-28136",
+            "hwnd": 9247966,
+            "flutterPid": 28136,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 49100,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 15,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-28136",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 49100
+          },
+          {
+            "main": "8567edf3-1c19-4026-8474-380e175d8259",
+            "hwnd": 628166408,
+            "id": 2,
+            "pid": 37220
+          },
+          {
+            "role": "owner shutdown",
+            "auxiliary": "terminal-view-43832",
+            "hwnd": 15539764,
+            "flutterPid": 43832,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 2,
+            "pid": 37220,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-43832",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 37220
+          }
+        ],
+        "processes": [
+          {
+            "role": "restore",
+            "windowId": "terminal-view-48304",
+            "flutterPid": 48304,
+            "shellPid": 49100,
+            "hwnd": 19996160,
+            "exitCode": 0
+          },
+          {
+            "role": "pipe loss",
+            "windowId": "terminal-view-46628",
+            "flutterPid": 46628,
+            "shellPid": 49100,
+            "hwnd": 15801958,
+            "exitCode": -1
+          },
+          {
+            "role": "native close",
+            "windowId": "terminal-view-28136",
+            "flutterPid": 28136,
+            "shellPid": 49100,
+            "hwnd": 9247966,
+            "exitCode": 0
+          },
+          {
+            "role": "owner shutdown",
+            "windowId": "terminal-view-43832",
+            "flutterPid": 43832,
+            "shellPid": 37220,
+            "hwnd": 15539764,
+            "exitCode": 0
+          }
+        ],
+        "lastStatus": {
+          "focused": false,
+          "terminalEditorFocus": false,
+          "id": 2,
+          "pid": 37220,
+          "cols": 79,
+          "rows": 32,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 5,
+          "closed": false
+        }
+      }
+    },
+    {
+      "runnerExitCode": 0,
+      "capturedAt": "2026-12-31 16:50:40 UTC",
+      "report": {
+        "passed": true,
+        "runnerPid": 37792,
+        "inactiveDesktop": true,
+        "stage": "native main close requested",
+        "mainCloseApproved": true,
+        "steps": [
+          {
+            "main": "264f4d0a-c338-4ab1-a574-8dcf06a4012b",
+            "hwnd": 60296934,
+            "id": 1,
+            "pid": 36280
+          },
+          {
+            "role": "restore",
+            "auxiliary": "terminal-view-19992",
+            "hwnd": 7151490,
+            "flutterPid": 19992,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 36280,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "afterResize": "settled",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 36280,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "afterResize": "refocused",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 36280,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "ownerEcho": "ECHO-b-36280-60x16",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 36280,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 9,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-19992",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "restored": "264f4d0a-c338-4ab1-a574-8dcf06a4012b",
+            "pid": 36280,
+            "retainedEcho": "ECHO-b-36280-60x16",
+            "reply": "ECHO-m-36280-"
+          },
+          {
+            "role": "pipe loss",
+            "auxiliary": "terminal-view-51308",
+            "hwnd": 9313572,
+            "flutterPid": 51308,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 36280,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 13,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-51308",
+            "exitCode": -1,
+            "forced": true
+          },
+          {
+            "restored": "264f4d0a-c338-4ab1-a574-8dcf06a4012b",
+            "pid": 36280,
+            "retainedEcho": "ECHO-b-36280-60x16",
+            "reply": "ECHO-c-36280-"
+          },
+          {
+            "role": "native close",
+            "auxiliary": "terminal-view-43988",
+            "hwnd": 9510110,
+            "flutterPid": 43988,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 36280,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 15,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-43988",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 36280
+          },
+          {
+            "main": "264f4d0a-c338-4ab1-a574-8dcf06a4012b",
+            "hwnd": 60296934,
+            "id": 2,
+            "pid": 53140
+          },
+          {
+            "role": "owner shutdown",
+            "auxiliary": "terminal-view-40472",
+            "hwnd": 20454912,
+            "flutterPid": 40472,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 2,
+            "pid": 53140,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-40472",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 53140
+          }
+        ],
+        "processes": [
+          {
+            "role": "restore",
+            "windowId": "terminal-view-19992",
+            "flutterPid": 19992,
+            "shellPid": 36280,
+            "hwnd": 7151490,
+            "exitCode": 0
+          },
+          {
+            "role": "pipe loss",
+            "windowId": "terminal-view-51308",
+            "flutterPid": 51308,
+            "shellPid": 36280,
+            "hwnd": 9313572,
+            "exitCode": -1
+          },
+          {
+            "role": "native close",
+            "windowId": "terminal-view-43988",
+            "flutterPid": 43988,
+            "shellPid": 36280,
+            "hwnd": 9510110,
+            "exitCode": 0
+          },
+          {
+            "role": "owner shutdown",
+            "windowId": "terminal-view-40472",
+            "flutterPid": 40472,
+            "shellPid": 53140,
+            "hwnd": 20454912,
+            "exitCode": 0
+          }
+        ],
+        "lastStatus": {
+          "focused": false,
+          "terminalEditorFocus": false,
+          "id": 2,
+          "pid": 53140,
+          "cols": 79,
+          "rows": 32,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 5,
+          "closed": false
+        }
+      }
+    },
+    {
+      "runnerExitCode": 0,
+      "capturedAt": "2026-12-31 16:50:45 UTC",
+      "report": {
+        "passed": true,
+        "runnerPid": 51940,
+        "inactiveDesktop": true,
+        "stage": "native main close requested",
+        "mainCloseApproved": true,
+        "steps": [
+          {
+            "main": "112df3dd-9821-4377-b831-848ea06777e1",
+            "hwnd": 8062900,
+            "id": 1,
+            "pid": 44880
+          },
+          {
+            "role": "restore",
+            "auxiliary": "terminal-view-28144",
+            "hwnd": 16260710,
+            "flutterPid": 28144,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 44880,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "afterResize": "settled",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 44880,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "afterResize": "refocused",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 44880,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "ownerEcho": "ECHO-b-44880-60x16",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 44880,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 9,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-28144",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "restored": "112df3dd-9821-4377-b831-848ea06777e1",
+            "pid": 44880,
+            "retainedEcho": "ECHO-b-44880-60x16",
+            "reply": "ECHO-m-44880-"
+          },
+          {
+            "role": "pipe loss",
+            "auxiliary": "terminal-view-59612",
+            "hwnd": 38149926,
+            "flutterPid": 59612,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 44880,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 13,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-59612",
+            "exitCode": -1,
+            "forced": true
+          },
+          {
+            "restored": "112df3dd-9821-4377-b831-848ea06777e1",
+            "pid": 44880,
+            "retainedEcho": "ECHO-b-44880-60x16",
+            "reply": "ECHO-c-44880-"
+          },
+          {
+            "role": "native close",
+            "auxiliary": "terminal-view-18164",
+            "hwnd": 20651520,
+            "flutterPid": 18164,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 44880,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 15,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-18164",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 44880
+          },
+          {
+            "main": "112df3dd-9821-4377-b831-848ea06777e1",
+            "hwnd": 8062900,
+            "id": 2,
+            "pid": 50332
+          },
+          {
+            "role": "owner shutdown",
+            "auxiliary": "terminal-view-53188",
+            "hwnd": 16457318,
+            "flutterPid": 53188,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 2,
+            "pid": 50332,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-53188",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 50332
+          }
+        ],
+        "processes": [
+          {
+            "role": "restore",
+            "windowId": "terminal-view-28144",
+            "flutterPid": 28144,
+            "shellPid": 44880,
+            "hwnd": 16260710,
+            "exitCode": 0
+          },
+          {
+            "role": "pipe loss",
+            "windowId": "terminal-view-59612",
+            "flutterPid": 59612,
+            "shellPid": 44880,
+            "hwnd": 38149926,
+            "exitCode": -1
+          },
+          {
+            "role": "native close",
+            "windowId": "terminal-view-18164",
+            "flutterPid": 18164,
+            "shellPid": 44880,
+            "hwnd": 20651520,
+            "exitCode": 0
+          },
+          {
+            "role": "owner shutdown",
+            "windowId": "terminal-view-53188",
+            "flutterPid": 53188,
+            "shellPid": 50332,
+            "hwnd": 16457318,
+            "exitCode": 0
+          }
+        ],
+        "lastStatus": {
+          "focused": false,
+          "terminalEditorFocus": false,
+          "id": 2,
+          "pid": 50332,
+          "cols": 79,
+          "rows": 32,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 5,
+          "closed": false
+        }
+      }
+    },
+    {
+      "runnerExitCode": 0,
+      "capturedAt": "2026-12-31 16:50:50 UTC",
+      "report": {
+        "passed": true,
+        "runnerPid": 29584,
+        "inactiveDesktop": true,
+        "stage": "native main close requested",
+        "mainCloseApproved": true,
+        "steps": [
+          {
+            "main": "278ef988-a4d4-4f30-9346-c7d035432812",
+            "hwnd": 53810628,
+            "id": 1,
+            "pid": 43576
+          },
+          {
+            "role": "restore",
+            "auxiliary": "terminal-view-16864",
+            "hwnd": 22880160,
+            "flutterPid": 16864,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 43576,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "afterResize": "settled",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 43576,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "afterResize": "refocused",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 43576,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 7,
+            "closed": false
+          },
+          {
+            "ownerEcho": "ECHO-b-43576-60x16",
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 43576,
+            "cols": 60,
+            "rows": 16,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 9,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-16864",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "restored": "278ef988-a4d4-4f30-9346-c7d035432812",
+            "pid": 43576,
+            "retainedEcho": "ECHO-b-43576-60x16",
+            "reply": "ECHO-m-43576-"
+          },
+          {
+            "role": "pipe loss",
+            "auxiliary": "terminal-view-45060",
+            "hwnd": 20848128,
+            "flutterPid": 45060,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 43576,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 13,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-45060",
+            "exitCode": -1,
+            "forced": true
+          },
+          {
+            "restored": "278ef988-a4d4-4f30-9346-c7d035432812",
+            "pid": 43576,
+            "retainedEcho": "ECHO-b-43576-60x16",
+            "reply": "ECHO-c-43576-"
+          },
+          {
+            "role": "native close",
+            "auxiliary": "terminal-view-53444",
+            "hwnd": 9903396,
+            "flutterPid": 53444,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 1,
+            "pid": 43576,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 15,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-53444",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 43576
+          },
+          {
+            "main": "278ef988-a4d4-4f30-9346-c7d035432812",
+            "hwnd": 53810628,
+            "id": 2,
+            "pid": 55824
+          },
+          {
+            "role": "owner shutdown",
+            "auxiliary": "terminal-view-40336",
+            "hwnd": 16326196,
+            "flutterPid": 40336,
+            "focused": false,
+            "terminalEditorFocus": false,
+            "id": 2,
+            "pid": 55824,
+            "cols": 79,
+            "rows": 32,
+            "title": "ConPTY Smoke",
+            "dpr": 1.25,
+            "revision": 5,
+            "closed": false
+          },
+          {
+            "windowExit": "terminal-view-40336",
+            "exitCode": 0,
+            "forced": false
+          },
+          {
+            "retiredPid": 55824
+          }
+        ],
+        "processes": [
+          {
+            "role": "restore",
+            "windowId": "terminal-view-16864",
+            "flutterPid": 16864,
+            "shellPid": 43576,
+            "hwnd": 22880160,
+            "exitCode": 0
+          },
+          {
+            "role": "pipe loss",
+            "windowId": "terminal-view-45060",
+            "flutterPid": 45060,
+            "shellPid": 43576,
+            "hwnd": 20848128,
+            "exitCode": -1
+          },
+          {
+            "role": "native close",
+            "windowId": "terminal-view-53444",
+            "flutterPid": 53444,
+            "shellPid": 43576,
+            "hwnd": 9903396,
+            "exitCode": 0
+          },
+          {
+            "role": "owner shutdown",
+            "windowId": "terminal-view-40336",
+            "flutterPid": 40336,
+            "shellPid": 55824,
+            "hwnd": 16326196,
+            "exitCode": 0
+          }
+        ],
+        "lastStatus": {
+          "focused": false,
+          "terminalEditorFocus": false,
+          "id": 2,
+          "pid": 55824,
+          "cols": 79,
+          "rows": 32,
+          "title": "ConPTY Smoke",
+          "dpr": 1.25,
+          "revision": 5,
+          "closed": false
+        }
+      }
+    }
+  ]
+}

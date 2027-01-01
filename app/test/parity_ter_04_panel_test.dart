@@ -1,9 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/terminal/terminal_panel.dart';
+import 'package:alula_app/terminal/terminal_window.dart';
+import 'package:alula_app/workbench/terminal_window_process.dart';
+import 'package:alula_app/workbench/auxiliary_window.dart'
+    show AuxiliaryWindowPayload;
 import 'package:alula_app/terminal/external_terminal.dart';
 import 'package:alula_app/configuration/configuration_layers.dart';
 import 'package:alula_app/terminal/terminal_identity.dart';
@@ -37,6 +42,7 @@ part 'parity_ter_04_lifecycle.dart';
 part 'parity_ter_05_tabs.dart';
 part 'parity_ter_05_drag.dart';
 part 'parity_ter_06_editor.dart';
+part 'parity_ter_06_window.dart';
 part 'parity_ter_05_split.dart';
 part 'parity_ter_05_dimensions.dart';
 part 'parity_ter_05_content.dart';
@@ -128,6 +134,7 @@ class _Host {
   Future<void> mount(
       {bool project = false,
       bool nativeMenu = false,
+      OpenTerminalWindow? openTerminalWindow,
       Future<void> Function(ExternalTerminalLaunch)? external,
       String? autoFolder,
       String? startupFile,
@@ -185,6 +192,7 @@ class _Host {
                 recentHistoryPath: p.join(dir.path, 'recent.json'),
                 terminalProfileProbe: _Probe(home.path),
                 externalTerminalLauncher: external,
+                openTerminalWindow: openTerminalWindow,
                 onCommandServiceReady: (service) => commands = service))));
     await tester.pumpAndSettle();
   }
@@ -250,6 +258,7 @@ void main() {
   registerTabTests();
   _dragTests();
   _terminalEditorTests();
+  _terminalWindowTests();
   _splitTests();
   _dimensionTests();
   _contentTests();

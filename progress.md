@@ -3,7 +3,11 @@
 > agent 会话状态文件：每完成一项工作就追加记录。任务权威分解在 `docs/03`，
 > 功能状态机在 `feature_list.json`，本文件记录「何时、做了什么、证据是什么」。
 
-## Current State（当前状态，2026-12-31 更新）
+## Current State（当前状态，2027-01-01 更新）
+
+### P10 / feat-032 · TER-06 终端编辑器辅助浮窗（#853）
+
+[#853 终端编辑器辅助浮窗](docs/diagnostics/2027-01-01-p10/parity-ter-06-window.md)。Windows 主窗保留 ConPTY 和退出决策，每个终端浮窗使用一个受管渲染进程，规避固定版 Flutter 双引擎 ANGLE 崩溃。定向 27 项、联合 764 项通过，联合跳过 2 项。首次前台 Debug 核实原 PID 回显。最终 Release 在隔离桌面连续 5 轮核实失焦拒绝、回迁、崩溃恢复和退出，最终进程树均为空。真实跨屏不同 DPI、Unix PTY 和 macOS/Linux 设备未验证。
 
 ### P10 / feat-032 · TER-06 终端编辑器与面板双向移动（#852）
 

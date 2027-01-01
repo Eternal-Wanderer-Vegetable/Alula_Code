@@ -6,6 +6,7 @@ const _terminalPrefix = 'term ';
 const _terminalMenuGroups = [
   [
     (newTerminalCommand, '新建终端(&&N)'),
+    (_newTerminalWindow, '在新窗口中新建终端'),
     (newTerminalWithProfile, '使用配置文件新建终端…(&&P)'),
     (selectDefaultTerminalProfile, '选择默认配置文件…(&&D)'),
   ],
@@ -99,7 +100,11 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
       for (final item in _terminalPanel.allSessions) {
         if (fuzzyScore(query, item.label) == null) continue;
         final tint = colors[item.identity.color];
-        final group = _terminalPanel.inEditor(item) ? '编辑器' : '面板';
+        final group = _windowForTerminal(item) != null
+            ? '辅助窗口'
+            : _terminalPanel.inEditor(item)
+                ? '编辑器'
+                : '面板';
         if (previous != group) {
           rows.add(QuickItem(label: group, kind: QuickItemKind.separator));
           previous = group;

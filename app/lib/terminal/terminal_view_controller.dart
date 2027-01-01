@@ -51,6 +51,33 @@ class TerminalScreen {
   bool get cursorVisible =>
       modes['visible'] == true && cursor.y >= 0 && cursor.y < height;
 
+  /// A self-contained full frame for a second view. Only the visible page
+  /// crosses the window boundary. [apply] replaces changed rows and palettes,
+  /// so unchanged runs can be serialized directly without copying history.
+  TerminalJson snapshot() => {
+        'revision': revision,
+        'full': true,
+        'cols': cols,
+        'height': height,
+        'base': base,
+        'viewport': viewport,
+        'title': title,
+        'alternate': alternate,
+        'modes': modes,
+        'palette': palette,
+        'cursor': [cursor.x, cursor.y - base + viewport],
+        'rows': [
+          for (final (index, row) in rows.indexed)
+            {
+              'row': index,
+              'text': row.text,
+              'wrapped': row.wrapped,
+              'spans': row.spans,
+              'styles': row.styles,
+            }
+        ],
+      };
+
   bool apply(TerminalJson frame) {
     final next = frame['revision'] as int;
     if (next <= revision) return false;
@@ -90,9 +117,19 @@ class TerminalScreen {
   String get visibleText => rows.map((r) => r.text.trimRight()).join('\n');
 }
 
+/// A viewport can display either the session owner or a remote view of it.
+/// Closing the process and reading its bridge remain owner-only operations.
+abstract interface class TerminalSurface implements Listenable {
+  TerminalScreen get screen;
+  bool get closed;
+  bool send(String text);
+  void resize(int cols, int rows);
+  void scroll(int lines);
+}
+
 /// Exclusive consumer of one bridge. Keep this controller when moving or
 /// hiding the view. The session owner must close it on workspace teardown.
-class TerminalViewController extends ChangeNotifier {
+class TerminalViewController extends ChangeNotifier implements TerminalSurface {
   TerminalViewController(TerminalBridge bridge)
       : _bridge = bridge,
         screen = TerminalScreen(bridge.ready.frame!) {
@@ -100,6 +137,7 @@ class TerminalViewController extends ChangeNotifier {
   }
 
   final TerminalBridge _bridge;
+  @override
   final TerminalScreen screen;
   final _input = Queue<Uint8List>();
   late final Future<void> _worker;
@@ -113,6 +151,7 @@ class TerminalViewController extends ChangeNotifier {
 
   TerminalJson? get exit => _exit;
   String? get error => _error;
+  @override
   bool get closed => _stop;
   Future<void> get done => _worker;
   int get pendingBytes => _bytes;
@@ -136,6 +175,7 @@ class TerminalViewController extends ChangeNotifier {
     }
   }
 
+  @override
   bool send(String text) {
     if (_stop || text.isEmpty || text.length > 100000 || _input.length >= 256) {
       return false;
@@ -149,6 +189,7 @@ class TerminalViewController extends ChangeNotifier {
     return true;
   }
 
+  @override
   void resize(int cols, int rows) {
     if (_stop) return;
     cols = cols.clamp(1, 512);
@@ -156,6 +197,7 @@ class TerminalViewController extends ChangeNotifier {
     _size = (cols: cols, rows: rows);
   }
 
+  @override
   void scroll(int lines) {
     if (!_stop) _scroll = (_scroll + lines).clamp(-100000, 100000);
   }

@@ -153,6 +153,8 @@ import '../terminal/external_terminal.dart';
 import '../terminal/terminal_routes.dart';
 import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
+import '../terminal/terminal_window.dart';
+import '../terminal/terminal_viewport.dart';
 import '../terminal/terminal_identity.dart';
 import '../terminal/terminal_profile_detector.dart';
 import '../terminal/terminal_profile_menu.dart';
@@ -336,6 +338,7 @@ import 'workbench_color_customizations.dart'
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
+import 'terminal_window_process.dart';
 import 'modal_editor.dart';
 import '../theme/workbench_typography.dart';
 
@@ -356,6 +359,7 @@ part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
 part 'workbench_terminal_editor.dart';
+part 'workbench_terminal_window.dart';
 part 'workbench_terminal_entry.dart';
 part 'workbench_external_terminal.dart';
 part 'workbench_terminal_changes.dart';
@@ -689,6 +693,8 @@ class WorkbenchPage extends StatefulWidget {
     this.externalTerminalLauncher,
     this.terminalProfileProbe = const DesktopProfileProbe(),
     this.onTerminalProfileLaunch,
+    this.onTerminalPanelReady,
+    this.openTerminalWindow,
     this.readConfigurationPolicy = readDesktopConfigurationPolicy,
     this.workspaceTrustStore,
   })  : layoutStore = layoutStore ?? _defaultStore,
@@ -819,6 +825,9 @@ class WorkbenchPage extends StatefulWidget {
   final Future<void> Function(ExternalTerminalLaunch)? externalTerminalLauncher;
 
   final TerminalProfileProbe terminalProfileProbe;
+  @visibleForTesting
+  final ValueChanged<TerminalPanelModel>? onTerminalPanelReady;
+  final OpenTerminalWindow? openTerminalWindow;
   final Future<void> Function(TerminalProfileLaunch launch)? onTerminalProfileLaunch;
 
   final ValueChanged<WorkbenchColors>? onWorkbenchColorsChanged;
@@ -1481,9 +1490,16 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _checkingTerminalEnvironment = false;
   late final _terminalPanel = TerminalPanelModel(
     onExit: _terminalExited, onEnvironmentChanged: _scheduleTerminalChanges,
+    isWindowActive: (item) => mounted && !_disposing &&
+        !_closingWorkbenchWindow && _mainWindowFocused != false &&
+        _windowForTerminal(item) == null && _focusedTerminalWindow == null,
   )
     ..addListener(_syncTerminalContext)
-    ..addListener(_terminalEditorsChanged);
+    ..addListener(_terminalEditorsChanged)
+    ..addListener(_syncTerminalWindows);
+  final _terminalWindows = <String, TerminalWindowLink>{};
+  final _terminalRenderers = <TerminalWindowProcess>{};
+  final _openingTerminalWindows = <PanelTerminal>{};
   bool _terminalEditorFramePending = false;
   void _updateTerminalEditors(VoidCallback mutate) => setState(mutate);
   bool _terminalConfirmationPending = false;
@@ -2042,6 +2058,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   @override
   void initState() {
     super.initState();
+    widget.onTerminalPanelReady?.call(_terminalPanel);
     _problemsFilterController.addListener(_onProblemsFilterChanged);
     windowManager.addListener(this);
     WidgetsBinding.instance.addObserver(this);
@@ -8344,7 +8361,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
                 action(
                   '将编辑器移到新窗口(&&W)',
                   'workbench.action.moveEditorToNewWindow',
-                  enabled: _active != null,
+                  enabled: _active != null || _editorTerminal != null,
                   restoreFocus: false,
                 ),
             ],
@@ -21689,6 +21706,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _quickOpenWorkspaceGeneration++;
     _terminalProfileDetector?.cancel();
     _cancelTerminalChanges();
+    _disposeTerminalWindows();
     unawaited(_terminalPanel.shutdown());
     _gitStashDraft = null;
     _references.reset();
@@ -29703,7 +29721,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     }
     final opening = target == null;
     if (opening &&
-        _auxiliaryWindowIds.length + _auxiliaryWindowCreationsInProgress >=
+        _auxiliaryWindowIds.length + _terminalRenderers.length + _auxiliaryWindowCreationsInProgress >=
             maxAuxiliaryFocusWindows) {
       setState(() => _statusDetail = '辅助窗口数量已达到上限（$maxAuxiliaryFocusWindows）');
       return;
@@ -30407,6 +30425,10 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   }
 
   Future<void> _moveFocusedEditorToNewWindow() async {
+    if (_editorTerminal case final item?) {
+      await _moveTerminalToWindow(item);
+      return;
+    }
     final group = _focused;
     final active = group.active;
     if (active == null) return;
@@ -52077,6 +52099,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     _disposing = true;
     _terminalProfileDetector?.cancel();
     _cancelTerminalChanges();
+    _disposeTerminalWindows();
     _terminalPanel.dispose();
     _gitOutput.dispose();
     _markerDiffFocus.dispose();
@@ -52313,6 +52336,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       if (_saveWindowState()) {
         await _profileUiStateWrites;
         if (!mounted || _disposing) return;
+        if (!await _closeTerminalWindowsForExit()) return;
         _shutdownLspWorkspace();
         await Future.wait([
           ..._languageStops.values,
@@ -52335,6 +52359,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       }
     } finally {
       _closingWorkbenchWindow = false;
+      if (!nativeCloseRequested && mounted && !_disposing) _syncTerminalWindows();
       if (gitRetired && !nativeCloseRequested && mounted && !_disposing) {
         if (_git != null) _git = _timelineGitForDirectory(_git!.root);
         unawaited(_refreshGit());
@@ -62925,6 +62950,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         model: _terminalPanel,
         region: g.region,
         item: item,
+        onOutside: () => unawaited(_tearOutTerminal(g, item)),
         onPanel: (pane, after) =>
             _returnTerminalToPanel(item, target: pane, after: after),
         child: Listener(
