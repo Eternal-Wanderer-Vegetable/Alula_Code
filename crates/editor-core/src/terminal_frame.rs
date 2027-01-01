@@ -89,6 +89,29 @@ impl Frame {
         self.render(false)
     }
 
+    pub fn find(
+        &self,
+        content: u64,
+        query: &str,
+        regex: bool,
+        whole: bool,
+        sensitive: bool,
+    ) -> Result<Value, &'static str> {
+        if content != self.content {
+            return Err("StaleSelection");
+        }
+        let result = self
+            .vt
+            .screen()
+            .find_matches(query, regex, whole, sensitive);
+        Ok(match result {
+            Ok(r) => {
+                json!({"event":"find","content":content,"matches":r.matches,"limited":r.limited})
+            }
+            Err(e) => json!({"event":"find","content":content,"error":e}),
+        })
+    }
+
     pub fn copy_styled(
         &self,
         content: u64,
@@ -227,6 +250,27 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_10_find_rejects_content_changes_and_preserves_projection() {
+        let mut frame = Frame::new(Frame::size(8, 2).unwrap()).unwrap();
+        frame.vt.feed("\u{feff}中🦊e\u{301}  \r\nb\r\nc".as_bytes());
+        let id = frame.update(true)["content"].as_u64().unwrap();
+        let reply = frame.find(id, "🦊e", false, false, true).unwrap();
+        assert_eq!(reply["matches"], json!([[2, 0, 4, 0]]));
+        assert_eq!(
+            frame.find(id, "[", true, false, true).unwrap()["error"],
+            "InvalidRegex"
+        );
+        frame.scroll(-1);
+        assert_eq!(frame.find(id, "🦊e", false, false, true).unwrap(), reply);
+        frame.vt.feed(b"\x1b[2J\x1b[3J");
+        frame.update(false);
+        assert_eq!(
+            frame.find(id, "b", false, false, true),
+            Err("StaleSelection")
+        );
+    }
+
     #[test]
     fn parity_ter_11_copy_styles_and_stale_frame() {
         let mut frame = Frame::new(Frame::size(12, 2).unwrap()).unwrap();

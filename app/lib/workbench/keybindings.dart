@@ -1097,6 +1097,29 @@ class KeybindingSet {
     final mac = platform == TargetPlatform.macOS;
     const focus = 'terminalFocus';
     const selected = 'terminalFocus && terminalTextSelected';
+    const search = 'terminalFocusInAny || terminalFindFocus';
+    yield (mac ? 'cmd+f' : 'ctrl+f',
+        const KeybindingBinding(commandId: terminalFindFocus, when: search));
+    for (final key in ['escape','shift+escape']) {
+      yield (key, const KeybindingBinding(commandId: terminalFindHide,
+          when: 'terminalFocusInAny && terminalFindVisible'));
+    }
+    for (final (key, id) in [('c', terminalFindCase), ('r', terminalFindRegex), ('w', terminalFindWord)]) {
+      yield (mac ? 'cmd+alt+$key' : 'alt+$key',
+          KeybindingBinding(commandId: id, when: 'terminalFindVisible'));
+    }
+    for (final (key, id) in [
+      ('f3', terminalFindNext), ('shift+f3', terminalFindPrevious),
+      if (mac) ('cmd+g', terminalFindNext),
+      if (mac) ('cmd+shift+g', terminalFindPrevious),
+    ]) {
+      yield (key, KeybindingBinding(commandId: id, when: search));
+    }
+    yield ('enter', const KeybindingBinding(commandId: terminalFindPrevious,
+        when: 'terminalFindInputFocus'));
+    yield ('shift+enter', const KeybindingBinding(commandId: terminalFindNext,
+        when: 'terminalFindInputFocus'));
+
     yield ('escape', const KeybindingBinding(
         commandId: terminalClearSelectionCommand,
         when: 'terminalFocusInAny && terminalTextSelected && !terminalFindVisible'));

@@ -149,7 +149,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   bool _pasteQueued = false;
   PointerDownEvent? _drag;
 
-  bool get _active => !_ending && _nativeFocus && _focus.hasPrimaryFocus;
+  bool get _active => !_ending && _nativeFocus && _focus.hasFocus;
 
   @override
   void initState() {
@@ -493,6 +493,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
               'terminalFocus': true,
               'terminalFocusInAny': true,
               'terminalEditorFocus': true,
+              'terminalFindVisible': TerminalViewport.findVisible(_focus),
               'terminalTextSelected': selected,
               'terminalShellType': _shellType,
             }));
@@ -503,6 +504,10 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
           chord.shift &&
           chord.key == LogicalKeyboardKey.keyW &&
           _key(_focus, event) == KeyEventResult.handled;
+    }
+    if (terminalFindCommands.containsKey(id)) {
+      if (event is KeyDownEvent) TerminalViewport.findCommand(_focus, id);
+      return true;
     }
     switch (id) {
       case terminalSelectAllCommand:

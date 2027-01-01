@@ -21,7 +21,12 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         _terminalVisible &&
         _terminalPanel.focus.hasFocus &&
         _terminalPanel.active != null;
-    final focus = panelFocus || editorFocus;
+    final target = editorFocus ? editor : _terminalPanel.active;
+    final visible = target != null &&
+        target.focus.hasFocus &&
+        TerminalViewport.findVisible(target.focus);
+    final finding = visible && !target.focus.hasPrimaryFocus;
+    final focus = (panelFocus || editorFocus) && !finding;
     // Keep the last active session when focus goes back to a text editor.
     // Store only ids so a closed terminal cannot be retained.
     final panelId = _terminalPanel.active?.id;
@@ -50,6 +55,9 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       'terminalDimensionsEditable':
           _commandTerminal?.controller.closed == false,
       'terminalViewShowing': _terminalVisible,
+      'terminalFindVisible': visible,
+      'terminalFindFocus': finding,
+      'terminalFindInputFocus': finding,
       'terminalFocus': focus,
       'terminalShellType': focus ? _commandTerminal?.shellType : null,
       'terminalFocusInAny': focus || floating != null,

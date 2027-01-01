@@ -63,6 +63,13 @@ enum Command {
     },
     Status,
     ContentWidth,
+    Find {
+        content: u64,
+        query: String,
+        regex: bool,
+        whole: bool,
+        sensitive: bool,
+    },
     CopyStyled {
         content: u64,
         from: [usize; 2],
@@ -215,6 +222,13 @@ impl Host {
             Command::Scroll { lines } => {
                 Ok(json!({"event":"scroll","frame":self.frame.scroll(lines)}))
             }
+            Command::Find {
+                content,
+                query,
+                regex,
+                whole,
+                sensitive,
+            } => self.frame.find(content, &query, regex, whole, sensitive),
             Command::CopyStyled {
                 content,
                 from,
@@ -401,6 +415,15 @@ mod tests {
         selection["separators"] = json!(" ");
         selection["extract"] = json!(true);
         assert_eq!(invoke(selection.clone())["data"]["result"]["text"], "");
+        let mut find = selection.clone();
+        find["action"] = json!("find");
+        find["query"] = json!("abc");
+        find["regex"] = json!(false);
+        find["whole"] = json!(true);
+        find["sensitive"] = json!(true);
+        assert_eq!(invoke(find.clone())["data"]["result"]["matches"], json!([]));
+        find["generation"] = json!(7);
+        assert_eq!(invoke(find)["error"]["code"], "StaleSession");
         selection["generation"] = json!(7);
         assert_eq!(invoke(selection)["error"]["code"], "StaleSession");
         let mut width = release.clone();

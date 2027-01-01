@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart'
 import 'terminal_clipboard.dart';
 import 'terminal_echo.dart';
 import 'terminal_grid_painter.dart';
+import 'terminal_find.dart';
+import 'terminal_find_bar.dart';
 import 'terminal_ime.dart';
 import 'terminal_keys.dart';
 import 'terminal_pointer.dart';
@@ -55,6 +57,19 @@ class TerminalViewport extends StatefulWidget {
     }
     final state = context.findAncestorStateOfType<_TerminalViewportState>();
     return state?._focus == node ? state : null;
+  }
+
+  static _TerminalViewportState? _findOwner(FocusNode node) {
+    final context = node.context;
+    if (context == null || !context.mounted) return null;
+    final view = context.findAncestorStateOfType<_TerminalViewportState>();
+    return view?._focus == node ? view : null;
+  }
+
+  static bool findVisible(FocusNode node) => _findOwner(node)?._find != null;
+  static void findCommand(FocusNode node, String id) {
+    final state = _findOwner(node);
+    if (state != null) unawaited(state._findCommand(id));
   }
 
   static Future<bool> copyAndClear(FocusNode node) =>
@@ -258,6 +273,69 @@ class _TerminalViewportState extends State<TerminalViewport>
     }
   }
 
+  TerminalFind? _find;
+
+  void _releaseFind() {
+    _find?.dispose();
+    _find = null;
+  }
+
+  void _hideFind() {
+    if (_find == null) return;
+    setState(_releaseFind);
+    _focus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _find == null) _syncInput();
+    });
+  }
+
+  Future<void> _findCommand(String id) async {
+    if (!widget.visible ||
+        widget.controller.closed ||
+        _prompt != null ||
+        widget.controller is! TerminalSelectionSource) {
+      return;
+    }
+    if (id == terminalFindHide) {
+      _hideFind();
+      return;
+    }
+    final old = _find;
+    if (old != null) {
+      old.command(id);
+      return;
+    }
+    _dropInput();
+    final selection = _selection;
+    final state = _find = TerminalFind(widget.controller, () {
+      if (mounted) setState(() {});
+    });
+    setState(() {});
+    state.command(terminalFindFocus);
+    if (id != terminalFindFocus &&
+        id != terminalFindNext &&
+        id != terminalFindPrevious) {
+      state.command(id);
+    }
+    if (selection == null) return;
+    final content = _screen.content;
+    final text = await _readRange(selection);
+    if (!mounted ||
+        state != _find ||
+        content != _screen.content ||
+        text == null ||
+        text.isEmpty ||
+        text.length > 4096 ||
+        text.contains('\n') ||
+        text.contains('\r') ||
+        state.input.text.isNotEmpty) {
+      return;
+    }
+    state.input.text = text;
+    state.command(terminalFindFocus);
+    state.refresh(first: id == terminalFindNext);
+  }
+
   int _focusGeneration = 0;
   bool _pastePending = false;
   TerminalPastePrompt? _prompt;
@@ -299,6 +377,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     if (replaced || old.focusNode != widget.focusNode || !widget.visible) {
       _focusGeneration++;
       _prompt?.cancel();
+      _releaseFind();
       _dropInput();
     }
     if (replaced ||
@@ -331,6 +410,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     _stopBlink();
     _forgetSelection();
     _prompt?.cancel();
+    _releaseFind();
     _dropInput();
     for (final position in _scrolls) {
       position.removeListener(_schedulePosition);
@@ -348,7 +428,10 @@ class _TerminalViewportState extends State<TerminalViewport>
     if (!mounted || !widget.visible) return;
     if (widget.controller.closed) {
       _prompt?.cancel();
+      _releaseFind();
       _dropInput();
+    } else {
+      _find?.frame();
     }
     _checkMouseMode();
     _echo?.observe(widget.controller.screen);
@@ -376,7 +459,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   bool get _linux => defaultTargetPlatform == TargetPlatform.linux;
 
   void _selectionFinished() {
-    if (_hasRange && (_options.auto || _linux)) {
+    if (_find == null && _hasRange && (_options.auto || _linux)) {
       unawaited(_copy(automatic: true));
     }
   }
@@ -521,6 +604,23 @@ class _TerminalViewportState extends State<TerminalViewport>
             keyboard.isLogicalKeyPressed(LogicalKeyboardKey.altRight) &&
             !keyboard.isLogicalKeyPressed(LogicalKeyboardKey.altLeft)) {
       return KeyEventResult.skipRemainingHandlers;
+    }
+    if (widget.keyHandler == null) {
+      String? find;
+      if ((mac ? meta : control) &&
+          !shift &&
+          !alt &&
+          key == LogicalKeyboardKey.keyF) {
+        find = terminalFindFocus;
+      } else if (key == LogicalKeyboardKey.f3) {
+        find = shift ? terminalFindPrevious : terminalFindNext;
+      } else if (_find != null && key == LogicalKeyboardKey.escape) {
+        find = terminalFindHide;
+      }
+      if (find != null && settings.intercept(find, meta: meta)) {
+        if (event is KeyDownEvent) unawaited(_findCommand(find));
+        return KeyEventResult.handled;
+      }
     }
     final handler = widget.keyHandler;
     if (handler != null) {
@@ -973,7 +1073,10 @@ class _TerminalViewportState extends State<TerminalViewport>
       focusNode: _focus,
       onKeyEvent: _key,
       onFocusChange: (focused) {
-        if (!focused) _prompt?.cancel();
+        if (!focused) {
+          _prompt?.cancel();
+          _releaseFind();
+        }
         _focusGeneration++;
         if (mounted) {
           _syncInput();
@@ -983,7 +1086,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       },
       child: LayoutBuilder(builder: (context, constraints) {
         _layout(constraints.biggest);
-        return Listener(
+        final grid = Listener(
           behavior: HitTestBehavior.opaque,
           onPointerSignal: _scroll,
           onPointerDown: _pointerDown,
@@ -1000,14 +1103,30 @@ class _TerminalViewportState extends State<TerminalViewport>
                 appearance: widget.appearance,
                 showCursor: _showCursor && !composing,
                 selection: _selection?.projected(screen.viewport)),
-            foregroundPainter: composing
-                ? TerminalPreedit(input.currentTextEditingValue, widget.metrics,
-                    screen.cursor)
-                : null,
+            foregroundPainter: _find != null
+                ? TerminalFindPainter(_find!, widget.metrics, widget.appearance)
+                : composing
+                    ? TerminalPreedit(input.currentTextEditingValue,
+                        widget.metrics, screen.cursor)
+                    : null,
             size: constraints.constrain(Size(screen.cols * widget.metrics.width,
                 screen.height * widget.metrics.height)),
           )),
         );
+        final search = _find;
+        if (search == null) return grid;
+        final top = search.active?.start.y;
+        final below =
+            top != null && top - screen.viewport < 3 && screen.height > 4;
+        return Stack(fit: StackFit.passthrough, children: [
+          grid,
+          Positioned(
+              right: 0,
+              top: below ? null : 0,
+              bottom: below ? 0 : null,
+              width: constraints.maxWidth.clamp(0.0, 440.0),
+              child: TerminalFindBar(search, _hideFind)),
+        ]);
       }),
     );
   }

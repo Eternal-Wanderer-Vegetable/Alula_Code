@@ -53,6 +53,7 @@ part 'parity_ter_03_echo.dart';
 part 'parity_ter_12_keys.dart';
 part 'parity_ter_12_pointer.dart';
 part 'parity_ter_11_selection.dart';
+part 'parity_ter_10_find.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
 part 'parity_ter_12_runtext.dart';
@@ -283,6 +284,7 @@ void main() {
   _terminalKeyTests();
   _terminalPointerTests();
   _terminalSelectionTests();
+  _terminalFindTests();
   _terminalCopyTests();
   _terminalPasteTests();
   _terminalRunTests();
