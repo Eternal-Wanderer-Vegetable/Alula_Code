@@ -54,6 +54,25 @@ Map<String,int?> resolveGitDecorationColors(String theme,Map<String,Object?> rul
   });
 }
 
+Map<String, int?> resolveTerminalGridColors(
+  String theme,
+  Map<String, String> colors,
+  Map<String, Object?> rules,
+) {
+  final resolver = _ColorResolver(
+    workbenchThemeSchemes[theme]!,
+    colors.isEmpty ? workbenchExplicitColors[theme]! : colors,
+    themeColorRecipes,
+    _colorOverrides(theme, rules, themeColorRecipes),
+  );
+  return {
+    for (final id in themeColorRecipes.keys)
+      if (id.startsWith('terminal.') || id.startsWith('terminalCursor.') ||
+          id == 'panel.background' || id == 'editor.background')
+        id: resolver.color(id)?.argb,
+  };
+}
+
 Map<String, int?> resolveTerminalProfileColors(
   String theme,
   Map<String, String> colors,

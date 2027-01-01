@@ -1,0 +1,150 @@
+{
+  "Dark 2026": {
+    "changedByRow": [
+      743,
+      641,
+      343,
+      539,
+      279
+    ],
+    "referenceAndActual": {
+      "background": [
+        "191a1b",
+        "191a1b"
+      ],
+      "inverse": [
+        "cccccc",
+        "cccccc"
+      ],
+      "contrast": [
+        "3e3f40",
+        "3e3f40"
+      ],
+      "selection": [
+        "3a3d41",
+        "3a3d41"
+      ]
+    },
+    "resolvedForegrounds": [
+      "cccccc",
+      "d75959",
+      "f14c4c",
+      "5aa0dc",
+      "737374",
+      "191a1b",
+      "aeaeaf",
+      "cccccc"
+    ]
+  },
+  "Light 2026": {
+    "changedByRow": [
+      659,
+      641,
+      343,
+      507,
+      247
+    ],
+    "referenceAndActual": {
+      "background": [
+        "fafafd",
+        "fafafd"
+      ],
+      "inverse": [
+        "3b3b3b",
+        "3b3b3b"
+      ],
+      "contrast": [
+        "3e3f40",
+        "3e3f40"
+      ],
+      "selection": [
+        "e5ebf1",
+        "e5ebf1"
+      ]
+    },
+    "resolvedForegrounds": [
+      "3b3b3b",
+      "cd3131",
+      "c23d3d",
+      "4074a0",
+      "9b9b9c",
+      "fafafd",
+      "aeaeaf",
+      "3b3b3b"
+    ]
+  },
+  "Default High Contrast": {
+    "changedByRow": [
+      709,
+      641,
+      343,
+      515,
+      286
+    ],
+    "referenceAndActual": {
+      "background": [
+        "000000",
+        "000000"
+      ],
+      "inverse": [
+        "ffffff",
+        "ffffff"
+      ],
+      "contrast": [
+        "3e3f40",
+        "3e3f40"
+      ],
+      "selection": [
+        "b3b3b3",
+        "b3b3b3"
+      ]
+    },
+    "resolvedForegrounds": [
+      "ffffff",
+      "db4646",
+      "ff0000",
+      "5aa0dc",
+      "808080",
+      "000000",
+      "aeaeaf",
+      "000000"
+    ]
+  },
+  "Default High Contrast Light": {
+    "changedByRow": [
+      659,
+      627,
+      343,
+      498,
+      247
+    ],
+    "referenceAndActual": {
+      "background": [
+        "ffffff",
+        "ffffff"
+      ],
+      "inverse": [
+        "292929",
+        "292929"
+      ],
+      "contrast": [
+        "3e3f40",
+        "3e3f40"
+      ],
+      "selection": [
+        "87a4c2",
+        "87a4c2"
+      ]
+    },
+    "resolvedForegrounds": [
+      "292929",
+      "cd3131",
+      "cd3131",
+      "4074a0",
+      "949494",
+      "ffffff",
+      "aeaeaf",
+      "383838"
+    ]
+  }
+}

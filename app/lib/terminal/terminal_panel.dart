@@ -41,6 +41,7 @@ class PanelTerminal {
       TerminalBridge bridge, VoidCallback changed,
       {this.isWindowActive,
       this.readFont,
+      this.readColors,
       this.zoom,
       this.explorerCwd,
       this.splitDirectory,
@@ -89,6 +90,7 @@ class PanelTerminal {
   final FocusNode focus;
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
+  final TerminalAppearance Function(PanelTerminal)? readColors;
   final ValueChanged<int>? zoom;
   // The two fixed-grid scroll positions belong to the session even when
   // moving it between different split trees destroys its old viewport.
@@ -119,6 +121,7 @@ class TerminalPanelModel extends ChangeNotifier {
       {required this.onExit,
       required this.onEnvironmentChanged,
       this.readFont,
+      this.readColors,
       this.zoom,
       this.isWindowActive}) {
     _contributions = TerminalContributions(onEnvironmentChanged);
@@ -129,6 +132,7 @@ class TerminalPanelModel extends ChangeNotifier {
   final VoidCallback onEnvironmentChanged;
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
+  final TerminalAppearance Function(PanelTerminal)? readColors;
   final ValueChanged<int>? zoom;
   late TerminalContributions _contributions;
   TerminalContributions get contributions => _contributions;
@@ -404,6 +408,7 @@ class TerminalPanelModel extends ChangeNotifier {
           id, name, waitMessage, identity, bridge, _changed,
           isWindowActive: isWindowActive,
           readFont: readFont,
+          readColors: readColors,
           zoom: zoom,
           focus: replace?.focus ?? FocusNode(debugLabel: 'terminal input'),
           explorerCwd: explorerCwd,
@@ -520,6 +525,7 @@ class TerminalPanelModel extends ChangeNotifier {
           old.identity, replacement, _changed,
           isWindowActive: isWindowActive,
           readFont: readFont,
+          readColors: readColors,
           zoom: zoom,
           focus: old.focus,
           explorerCwd: old.explorerCwd,

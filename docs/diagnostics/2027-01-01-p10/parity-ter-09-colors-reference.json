@@ -1,0 +1,128 @@
+{
+  "versions": {
+    "xterm": "6.1.0-beta.304",
+    "addon-webgl": "0.20.0-beta.300"
+  },
+  "electron": "43.8.3",
+  "settings": {
+    "fontFamily": "\"Cascadia Code\", monospace",
+    "fontSize": 16,
+    "letterSpacing": 1,
+    "lineHeight": 1.15,
+    "cols": 24,
+    "rows": 5,
+    "scrollback": 0,
+    "minimumContrastRatio": 4.5,
+    "drawBoldTextInBrightColors": true,
+    "cursorStyle": "block",
+    "cursorInactiveStyle": "outline",
+    "cursorBlink": false
+  },
+  "lines": [
+    "Default \u001b[31mRed \u001b[1mBold",
+    "\u001b[0;38;2;90;160;220mTrue \u001b[0;2mDim \u001b[0;7mInverse",
+    "\u001b[0;38;2;61;62;63;48;2;62;63;64mContrast\u001b[0m",
+    "Selected text",
+    "Cursor "
+  ],
+  "states": [
+    {
+      "id": "Dark 2026",
+      "theme": {
+        "background": "#191a1b",
+        "foreground": "#cccccc",
+        "red": "#cd3131",
+        "brightRed": "#f14c4c",
+        "selectionBackground": "#3994bc33",
+        "selectionInactiveBackground": "#3a3d41",
+        "cursor": "#bfbfbf",
+        "cursorAccent": "#191a1b"
+      },
+      "canvas": {
+        "width": 240,
+        "height": 105
+      },
+      "cell": {
+        "width": 10,
+        "height": 21
+      },
+      "selection": "Selected",
+      "cursorX": 7
+    },
+    {
+      "id": "Light 2026",
+      "theme": {
+        "background": "#fafafd",
+        "foreground": "#3b3b3b",
+        "red": "#cd3131",
+        "brightRed": "#f14c4c",
+        "selectionBackground": "#0069cc26",
+        "selectionInactiveBackground": "#e5ebf1",
+        "cursor": "#202020",
+        "cursorAccent": "#ffffff"
+      },
+      "canvas": {
+        "width": 240,
+        "height": 105
+      },
+      "cell": {
+        "width": 10,
+        "height": 21
+      },
+      "selection": "Selected",
+      "cursorX": 7
+    },
+    {
+      "id": "Default High Contrast",
+      "theme": {
+        "background": "#000000",
+        "foreground": "#ffffff",
+        "red": "#cd0000",
+        "brightRed": "#ff0000",
+        "selectionBackground": "#ffffff",
+        "selectionInactiveBackground": "#ffffffb3",
+        "selectionForeground": "#000000",
+        "cursor": "#ffffff",
+        "cursorAccent": "#000000"
+      },
+      "canvas": {
+        "width": 240,
+        "height": 105
+      },
+      "cell": {
+        "width": 10,
+        "height": 21
+      },
+      "selection": "Selected",
+      "cursorX": 7
+    },
+    {
+      "id": "Default High Contrast Light",
+      "theme": {
+        "background": "#ffffff",
+        "foreground": "#292929",
+        "red": "#cd3131",
+        "brightRed": "#cd3131",
+        "selectionBackground": "#0f4a85",
+        "selectionInactiveBackground": "#0f4a8580",
+        "selectionForeground": "#ffffff",
+        "cursor": "#292929",
+        "cursorAccent": "#ffffff"
+      },
+      "canvas": {
+        "width": 240,
+        "height": 105
+      },
+      "cell": {
+        "width": 10,
+        "height": 21
+      },
+      "selection": "Selected",
+      "cursorX": 7
+    }
+  ],
+  "focused": false,
+  "width": 240,
+  "height": 420,
+  "dpr": 1
+}

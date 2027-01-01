@@ -79,6 +79,7 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
         : TerminalMetrics.measure(font, MediaQuery.devicePixelRatioOf(context));
     final view = TerminalViewport(
       metrics: metrics,
+      appearance: item.readColors?.call(item),
       onZoom: item.zoom,
       controller: item.controller,
       focusNode: item.focus,

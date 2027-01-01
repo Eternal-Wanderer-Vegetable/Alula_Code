@@ -113,6 +113,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   _AuxiliaryTerminalSurface? _surface;
   int? _id, _pid, _cols, _rows;
   TerminalFontSettings? _font;
+  TerminalAppearance? _appearance;
   String? _title, _waitMessage;
   bool _nativeFocus = false;
   bool _ending = false;
@@ -205,6 +206,9 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     }
     final title = data['title'] as String;
     final wire = data['font'] as String;
+    final theme = data['appearance'] as String;
+    final colorsChanged = _appearance?.wire != theme;
+    if (colorsChanged) _appearance = TerminalAppearance.decode(theme);
     final fontChanged = _font?.wire != wire;
     if (fontChanged) _font = TerminalFontSettings.decode(wire);
     final closed = data['closed'] as bool;
@@ -226,7 +230,8 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       final wasClosed = surface.closed;
       surface.apply(frame, closed);
       // Ordinary output invalidates only TerminalViewport.
-      if (!fontChanged &&
+      if (!colorsChanged &&
+          !fontChanged &&
           wasClosed == closed &&
           (_title, _waitMessage, _cols, _rows) == (title, wait, cols, rows)) {
         return;
@@ -331,13 +336,15 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
 
   @override
   void onWindowFocus() {
-    _nativeFocus = true;
+    if (!mounted || _ending) return;
+    setState(() => _nativeFocus = true);
     _focusTerminal();
   }
 
   @override
   void onWindowBlur() {
-    _nativeFocus = false;
+    if (!mounted || _ending) return;
+    setState(() => _nativeFocus = false);
     _drag = null;
     _publishFocus();
   }
@@ -451,6 +458,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     Widget child = TerminalViewport(
       controller: _surface!,
       metrics: metrics,
+      appearance: _appearance,
       onZoom: (delta) => _queue('zoom', {'delta': delta}),
       focusNode: _focus,
       isWindowActive: () => _active && !_deciding,

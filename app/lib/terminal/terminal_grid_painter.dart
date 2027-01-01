@@ -2,7 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme/workbench_typography.dart';
+import 'terminal_colors.dart';
 import 'terminal_font.dart';
+export 'terminal_colors.dart';
 import 'terminal_view_controller.dart';
 export 'terminal_font.dart';
 
@@ -129,26 +131,23 @@ class TerminalGlyphs {
 
 class TerminalGridPainter extends CustomPainter {
   TerminalGridPainter(this.screen, this.metrics, this.glyphs,
-      {this.focused = false, this.selection})
+      {this.focused = false,
+      this.selection,
+      this.appearance,
+      this.showCursor = true})
       : revision = screen.revision;
   final TerminalScreen screen;
   final TerminalMetrics metrics;
   final TerminalGlyphs glyphs;
   final int revision;
-  final bool focused;
+  final bool focused, showCursor;
+  final TerminalAppearance? appearance;
   final GridSelection? selection;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final palette = screen.palette;
-    final indexed = palette['indexed'] as List;
-    final defaultBg = Color(palette['bg'] as int);
-    final defaultFg = Color(palette['fg'] as int);
-    final cursorColor = Color(palette['cursor'] as int);
-    Color resolve(int code, Color defaultColor) => code < 0
-        ? defaultColor
-        : Color(
-            code < 256 ? indexed[code] as int : 0xff000000 | (code & 0xffffff));
+    final palette = TerminalPalette(screen.palette, appearance, focused);
+    final defaultBg = palette.background;
     // Adjacent fractional cell edges must not blend twice into the backdrop.
     final paint = Paint()..isAntiAlias = false;
     canvas.save();
@@ -169,21 +168,18 @@ class TerminalGridPainter extends CustomPainter {
         }
         final run = row.styles[styleIndex];
         final flags = run[1];
-        var fg = resolve(run[2], defaultFg);
-        var bg = resolve(run[3], defaultBg);
-        if (flags & 32 != 0) (fg, bg) = (bg, fg);
-        if (flags & 2 != 0) fg = Color.lerp(bg, fg, 0.5)!;
         final selected = selection?.includes(y, left, right) == true;
-        if (selected) {
-          bg = const Color(0xff264f78);
-        }
-        final caret = screen.cursorVisible &&
+        final ink = palette.ink(run, row.text.codeUnitAt(span[2]), selected);
+        var fg = ink.fg, bg = ink.bg;
+        final caret = showCursor &&
+            palette.shape != 'none' &&
+            screen.cursorVisible &&
             y == cursor.y &&
             left <= cursor.x &&
             cursor.x < right;
-        if (caret && focused) {
-          fg = bg;
-          bg = cursorColor;
+        if (caret && palette.shape == 'block') {
+          fg = palette.accent;
+          bg = palette.cursor;
         }
         // Shape adjacent single-column characters together. Keep native
         // UTF-16 spans for selection/hits and split at style/caret boundaries.
@@ -201,13 +197,32 @@ class TerminalGridPainter extends CustomPainter {
         final cell = Rect.fromLTRB(
             left * width, y * height, right * width, (y + 1) * height);
         if (bg != defaultBg) canvas.drawRect(cell, paint..color = bg);
-        if (caret && !focused) {
-          canvas.drawRect(
-              cell.deflate(0.5),
-              Paint()
-                ..color = cursorColor
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1);
+        if (caret && palette.shape != 'block') {
+          final cursorPaint = Paint()
+            ..color = palette.cursor
+            ..isAntiAlias = false;
+          final stroke = 1 / metrics.dpr;
+          switch (palette.shape) {
+            case 'line':
+              canvas.drawRect(
+                  Rect.fromLTWH(
+                      cell.left,
+                      cell.top,
+                      math.min(cell.width, (appearance?.width ?? 1).toDouble()),
+                      cell.height),
+                  cursorPaint);
+            case 'underline':
+              canvas.drawRect(
+                  Rect.fromLTWH(
+                      cell.left, cell.bottom - stroke, cell.width, stroke),
+                  cursorPaint);
+            case 'outline':
+              canvas.drawRect(
+                  cell.deflate(stroke / 2),
+                  cursorPaint
+                    ..style = PaintingStyle.stroke
+                    ..strokeWidth = stroke);
+          }
         }
         if (flags & 64 != 0) continue;
         final text = row.text.substring(span[2], row.spans[i][3]);
@@ -280,6 +295,8 @@ class TerminalGridPainter extends CustomPainter {
       old.revision != revision ||
       old.screen != screen ||
       old.metrics != metrics ||
+      old.appearance != appearance ||
+      old.showCursor != showCursor ||
       old.focused != focused ||
       old.selection != selection;
 }
