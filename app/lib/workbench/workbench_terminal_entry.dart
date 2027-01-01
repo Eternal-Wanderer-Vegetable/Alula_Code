@@ -11,6 +11,10 @@ const _terminalMenuGroups = [
     (selectDefaultTerminalProfile, '选择默认配置文件…(&&D)'),
   ],
   [
+    (runTerminalFile, '运行活动文件(&&A)'),
+    (runTerminalSelection, '运行所选文本(&&T)'),
+  ],
+  [
     (quickOpenTerminalCommand, '切换活动终端…(&&S)'),
     (previousTerminalCommand, '上一个终端(&&B)'),
     (nextTerminalCommand, '下一个终端(&&F)'),
@@ -43,6 +47,7 @@ extension _WorkbenchTerminalEntry on _WorkbenchPageState {
   }
 
   void _registerTerminalEntryCommands() {
+    _registerTerminalRunCommands();
     for (final route in TerminalRoute.values) {
       _commands.register(Command(
           id: route.id,

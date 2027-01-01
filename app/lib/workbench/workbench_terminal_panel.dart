@@ -22,6 +22,17 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         _terminalPanel.focus.hasFocus &&
         _terminalPanel.active != null;
     final focus = panelFocus || editorFocus;
+    // Keep the last active session when focus goes back to a text editor.
+    // Store only ids so a closed terminal cannot be retained.
+    final panelId = _terminalPanel.active?.id;
+    if (floating != null) {
+      _terminalRunTarget = floating.item.id;
+    } else if (editorFocus) {
+      _terminalRunTarget = editor?.id;
+    } else if (panelFocus || panelId != null && panelId != _lastPanelTerminal) {
+      _terminalRunTarget = panelId;
+    }
+    _lastPanelTerminal = panelId;
     _commands.context.setValues({
       'terminalProcessSupported': Platform.isWindows,
       'terminalIsOpen': count > 0,
@@ -423,6 +434,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       String? waitMessage,
       String? explorerCwd,
       bool Function()? targetCurrent,
+      ValueChanged<PanelTerminal>? onCreated,
       bool activate = true}) async {
     final asEditor = replace != null
         ? _terminalPanel.inEditor(replace)
@@ -487,6 +499,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
             setting: (key) =>
                 preferences.getValue('terminal.integrated.tabs.$key')),
         editor: asEditor,
+        onCreated: onCreated,
         replace: replace,
         splitDirectory: splitDirectory,
         parent: parent,
@@ -501,7 +514,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       if (created.firstOrNull case final terminal?) {
         _putTerminalsInEditor([terminal],
             group: replace == null ? editorGroup : _terminalOwner(terminal),
-            side: editorSide);
+            side: editorSide,
+            activate: activate);
       }
     } else if (activate && _terminalVisible) {
       _focusVisiblePanel();

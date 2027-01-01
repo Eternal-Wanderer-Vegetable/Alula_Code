@@ -43,6 +43,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
       SplitDirectory? splitDirectory,
       String? explorerCwd,
       bool Function()? targetCurrent,
+      ValueChanged<PanelTerminal>? onCreated,
       bool activate = true}) async {
     if (!mounted ||
         _disposing ||
@@ -204,6 +205,7 @@ extension _WorkbenchTerminalProfiles on _WorkbenchPageState {
             splitDirectory: splitDirectory,
             explorerCwd: explorerCwd,
             targetCurrent: targetCurrent,
+            onCreated: onCreated,
             activate: activate,
             waitMessage: wait == true
                 ? '按任意键关闭终端'

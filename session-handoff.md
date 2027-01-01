@@ -1,10 +1,10 @@
 # Session Handoff
 
-Last Updated: 2027-01-01
+Last Updated: 2027-01-02
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#863 终端安全粘贴与多行确认](docs/diagnostics/2027-01-01-p10/parity-ter-11-paste.md)。普通、括号和 PRIMARY 粘贴共用预览、取消、会话及模式检查。504 组固定版决策与结果一致。parity-ter-03-paste 验证跨块有序背压，Windows ConPTY 宽字符实收重编码后 164217 字节相符。专项 9 项、扩展回归 954 项通过，2 项跳过。Unix、macOS 实机、浮窗弹窗和像素对拍未验。
+P10 / feat-032 按 #824 逐项交付。[#864 编辑器运行选区、当前行与活动文件](docs/diagnostics/2027-01-02-p10/parity-ter-12-runtext.md)。默认配置创建、会话定位、工作区信任、目标变更取消及运行后焦点。固定版 50 组执行文本和 9 组路径相符，Windows PowerShell 对中文特殊路径执行磁盘文件一次，保留脏编辑和选区。专项 9 项、扩展回归 963 项通过，2 项跳过。辅助缓冲区最终聚焦留给 TER-20，Unix 和 macOS 实机未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #863 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #864 及其前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #864 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #865 及其前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

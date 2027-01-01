@@ -367,6 +367,7 @@ class TerminalPanelModel extends ChangeNotifier {
       PanelTerminal? replace,
       PanelTerminal? parent,
       SplitDirectory? splitDirectory,
+      ValueChanged<PanelTerminal>? onCreated,
       String? explorerCwd,
       bool activate = true,
       bool editor = false,
@@ -441,6 +442,7 @@ class TerminalPanelModel extends ChangeNotifier {
         group.distribute();
       }
       _watchFocus(session.focus);
+      onCreated?.call(session);
       if (!editor && (activate || _active == null)) _singleTab(session);
       _watchExit(session);
     } on TerminalLaunchException catch (e) {

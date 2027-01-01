@@ -146,7 +146,7 @@ extension _WorkbenchTerminalEditors on _WorkbenchPageState {
   }
 
   void _putTerminalsInEditor(List<PanelTerminal> items,
-      {EditorGroup? group, bool side = false}) {
+      {EditorGroup? group, bool side = false, bool activate = true}) {
     if (!mounted ||
         _disposing ||
         _closingWorkbenchWindow ||
@@ -187,7 +187,12 @@ extension _WorkbenchTerminalEditors on _WorkbenchPageState {
     }
     if (last == null) return;
     if (fromPanel) _afterTerminalClose(focus: false);
-    _activateTerminalInput(target, last);
+    if (activate) {
+      _activateTerminalInput(target, last);
+    } else {
+      _updateTerminalEditors(() {});
+      _syncCommandContext();
+    }
   }
 
   void _returnTerminalToPanel(PanelTerminal item,
