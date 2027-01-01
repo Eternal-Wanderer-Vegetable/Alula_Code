@@ -497,6 +497,14 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
         if (event is KeyDownEvent) {
           unawaited(TerminalViewport.copySelection(_focus));
         }
+      case terminalHtmlCommand:
+        if (event is KeyDownEvent) {
+          unawaited(TerminalViewport.copyAsHtml(_focus));
+        }
+      case terminalPrimaryCommand:
+        if (event is KeyDownEvent) {
+          unawaited(TerminalViewport.pastePrimary(_focus));
+        }
       case terminalPasteCommand:
         if (event is KeyDownEvent) unawaited(TerminalViewport.paste(_focus));
       case 'workbench.action.terminal.new':

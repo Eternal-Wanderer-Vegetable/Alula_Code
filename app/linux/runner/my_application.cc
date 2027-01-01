@@ -73,6 +73,46 @@ static void accessibility_method_call(FlMethodChannel*,
             g_object_ref(call));
 }
 
+// X11 PRIMARY (and the display backend's equivalent) must stay separate
+// from CLIPBOARD. Never block the GTK thread waiting for another owner.
+static void terminal_primary_method_call(FlMethodChannel*, FlMethodCall* call,
+                                         gpointer data) {
+  GtkClipboard* primary = gtk_clipboard_get_for_display(
+      gtk_widget_get_display(GTK_WIDGET(data)), GDK_SELECTION_PRIMARY);
+  const gchar* method = fl_method_call_get_name(call);
+  if (g_strcmp0(method, "read") == 0) {
+    gtk_clipboard_request_text(
+        primary,
+        [](GtkClipboard*, const gchar* text, gpointer pending) {
+          g_autoptr(FlMethodCall) request = FL_METHOD_CALL(pending);
+          g_autoptr(FlValue) value =
+              text != nullptr ? fl_value_new_string(text) : nullptr;
+          fl_method_call_respond_success(request, value, nullptr);
+        },
+        g_object_ref(call));
+  } else if (g_strcmp0(method, "write") == 0) {
+    FlValue* args = fl_method_call_get_args(call);
+    if (args == nullptr || fl_value_get_type(args) != FL_VALUE_TYPE_STRING) {
+      fl_method_call_respond_error(call, "invalid", "Expected text", nullptr,
+                                   nullptr);
+      return;
+    }
+    gtk_clipboard_set_text(primary, fl_value_get_string(args), -1);
+    fl_method_call_respond_success(call, nullptr, nullptr);
+  } else {
+    fl_method_call_respond_not_implemented(call, nullptr);
+  }
+}
+
+static void register_terminal_primary(FlView* view) {
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_autoptr(FlMethodChannel) channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "alula/terminal_primary", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      channel, terminal_primary_method_call, view, nullptr);
+}
+
 // Flutter keyboard events do not follow a native drag into another engine.
 static void drag_input_method_call(FlMethodChannel*,
                                    FlMethodCall* call,
@@ -189,6 +229,7 @@ static void my_application_activate(GApplication* application) {
   RegisterHoldInputChannel(view);
   register_window_host(view);
   RegisterSystemWideKeybindingsChannel(view);
+  register_terminal_primary(view);
 
   g_autoptr(FlStandardMethodCodec) accessibility_codec =
       fl_standard_method_codec_new();
@@ -209,6 +250,7 @@ static void my_application_activate(GApplication* application) {
         fl_register_plugins(registry);
         RegisterHoldInputChannel(FL_VIEW(registry));
         register_window_host(FL_VIEW(registry));
+        register_terminal_primary(FL_VIEW(registry));
         RegisterX11AuxiliaryClose(FL_VIEW(registry));
       });
 

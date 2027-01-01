@@ -212,6 +212,46 @@ mixin _TerminalSelection on State<TerminalViewport> {
     }
   }
 
+  Future<bool> _wordForMenu(TerminalPosition cell) async {
+    final owner = widget.controller;
+    final hit = _absolute(cell);
+    final span = _screen.rows[cell.y].hit(cell.x);
+    if (_selection?.includes(hit.y, span[0], span[1]) == true ||
+        owner is! TerminalSelectionSource) {
+      return false;
+    }
+    final serial = _serial, content = _screen.content;
+    final result = await (owner as TerminalSelectionSource).selection({
+      ..._query(hit, hit, 'word', false),
+      'content': content,
+    });
+    if (!mounted ||
+        !_acceptsInput ||
+        !identical(owner, widget.controller) ||
+        serial != _serial ||
+        content != _screen.content) {
+      return false;
+    }
+    if (result
+        case {
+          'start': [final int x, final int y],
+          'end': [final int u, final int v]
+        }) {
+      final range = GridSelection((x: x, y: y), (x: u, y: v));
+      if (range.projected(_screen.viewport).text(_screen).trim().isEmpty) {
+        return false;
+      }
+      _forgetSelection();
+      _selectionContent = content;
+      _unit = 'word';
+      _origin = hit;
+      _extent = hit;
+      _showRange(range);
+      return true;
+    }
+    return false;
+  }
+
   Future<String?> _readRange(GridSelection range) async {
     final owner = widget.controller;
     if (range.start.y >= _screen.viewport &&

@@ -56,7 +56,10 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
       },
     ));
     for (final (id, title, invoke) in [
-      ('workbench.action.terminal.paste', '粘贴到终端', TerminalViewport.paste),
+      (terminalPasteCommand, '粘贴到终端', TerminalViewport.paste),
+      (terminalHtmlCommand, '将终端选区复制为 HTML', TerminalViewport.copyAsHtml),
+      if (defaultTargetPlatform == TargetPlatform.linux)
+        (terminalPrimaryCommand, '将选择剪贴板粘贴到终端', TerminalViewport.pastePrimary),
       (
         'workbench.action.terminal.copySelection',
         '复制终端选区',

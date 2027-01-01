@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
+
 import 'terminal_echo.dart';
 import 'terminal_keys.dart';
 import 'terminal_pointer.dart';
@@ -22,7 +25,8 @@ class TerminalAppearance {
       this.echo,
       this.keys,
       this.pointer,
-      this.wordSeparators);
+      this.wordSeparators,
+      this.clipboard);
 
   static const ansi = [
     'Black',
@@ -53,6 +57,7 @@ class TerminalAppearance {
   final TerminalKeySettings keys;
   final TerminalPointerSettings pointer;
   final String wordSeparators;
+  final TerminalClipboardOptions clipboard;
   static const defaultWordSeparators = " ()[]{}',\"\x60─‘’“”|";
 
   factory TerminalAppearance.read(
@@ -118,7 +123,8 @@ class TerminalAppearance {
         ),
         separators is String && utf8.encode(separators).length <= 4096
             ? separators
-            : defaultWordSeparators);
+            : defaultWordSeparators,
+        TerminalClipboardOptions.read(setting));
   }
 
   late final wire = jsonEncode([
@@ -134,7 +140,8 @@ class TerminalAppearance {
     echo.wire,
     keys.wire,
     pointer.wire,
-    wordSeparators
+    wordSeparators,
+    clipboard.wire,
   ]);
   factory TerminalAppearance.decode(String source) {
     final values = jsonDecode(source) as List;
@@ -157,8 +164,43 @@ class TerminalAppearance {
         values.length > 11
             ? TerminalPointerSettings.decode(values[11] as List)
             : const TerminalPointerSettings(),
-        values.length > 12 ? values[12] as String : defaultWordSeparators);
+        values.length > 12 ? values[12] as String : defaultWordSeparators,
+        values.length > 13
+            ? TerminalClipboardOptions.decode(values[13] as List)
+            : const TerminalClipboardOptions());
   }
+}
+
+class TerminalClipboardOptions {
+  const TerminalClipboardOptions(
+      {this.auto = false, this.middlePaste = false, String? right})
+      : _right = right;
+  final bool auto, middlePaste;
+  final String? _right;
+  String get right =>
+      _right ??
+      switch (defaultTargetPlatform) {
+        TargetPlatform.windows => 'copyPaste',
+        TargetPlatform.macOS => 'selectWord',
+        _ => 'default'
+      };
+  factory TerminalClipboardOptions.read(Object? Function(String) setting) {
+    final right = setting('rightClickBehavior');
+    return TerminalClipboardOptions(
+      auto: setting('copyOnSelection') == true,
+      middlePaste: setting('middleClickBehavior') == 'paste',
+      right: const ['copyPaste', 'selectWord', 'default', 'nothing', 'paste']
+              .contains(right)
+          ? right as String
+          : null,
+    );
+  }
+  List<Object?> get wire => [auto, middlePaste, _right];
+  factory TerminalClipboardOptions.decode(List data) =>
+      TerminalClipboardOptions(
+          auto: data[0] == true,
+          middlePaste: data[1] == true,
+          right: data[2] as String?);
 }
 
 typedef TerminalInk = ({Color fg, Color bg});

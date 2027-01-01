@@ -9,6 +9,8 @@ const terminalTabModeCommand = 'editor.action.toggleTabFocusMode';
 const sendSequenceCommand = 'workbench.action.terminal.sendSequence';
 const copyClearCommand = 'workbench.action.terminal.copyAndClearSelection';
 const terminalCopyCommand = 'workbench.action.terminal.copySelection';
+const terminalHtmlCommand = 'workbench.action.terminal.copySelectionAsHtml';
+const terminalPrimaryCommand = 'workbench.action.terminal.pasteSelection';
 const terminalPasteCommand = 'workbench.action.terminal.paste';
 
 typedef TerminalKeyHandler = bool Function(
@@ -69,6 +71,8 @@ class TerminalKeySettings {
             copyClearCommand,
             terminalCopyCommand,
             terminalPasteCommand,
+            terminalHtmlCommand,
+            terminalPrimaryCommand,
             'workbench.action.terminal.new',
             'workbench.action.terminal.killEditor',
             'workbench.action.closeWindow'

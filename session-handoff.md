@@ -4,7 +4,7 @@ Last Updated: 2027-01-01
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#861 终端字符、词、行与矩形选择](docs/diagnostics/2027-01-01-p10/parity-ter-11-selection.md)。ABI 135 按网格绝对端点查询保留历史，越界拖动滚动，切屏或缩放后丢弃旧选区。固定版 xterm Unicode 11 独立样本 11 组通过，保留显式尾空格，记录连续操作的上游缓存差异。真实 Windows ConPTY 与扩展回归 936 通过、2 跳过。Unix、浮窗原生操作、物理跨屏和 #911 未验。
+P10 / feat-032 按 #824 逐项交付。[#862 终端复制、右键与选择剪贴板](docs/diagnostics/2027-01-01-p10/parity-ter-11-copy.md)。ABI 136 按需提供 UTF-16 样式段。Windows Release 实读 HTML 和纯文本，跨行、矩形、占用失败保留选区及重试通过。Linux PRIMARY 和 macOS 路由平台模拟通过，实机保留。92 文件回归 945 通过、2 跳过。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #861 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #862 及前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #862 的关联 PR、CI、合并和关闭。合并并确认关闭后继续核对 #863 及前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

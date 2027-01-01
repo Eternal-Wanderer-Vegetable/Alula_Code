@@ -63,6 +63,12 @@ enum Command {
     },
     Status,
     ContentWidth,
+    CopyStyled {
+        content: u64,
+        from: [usize; 2],
+        to: [usize; 2],
+        column: bool,
+    },
     Selection {
         content: u64,
         from: [usize; 2],
@@ -209,6 +215,12 @@ impl Host {
             Command::Scroll { lines } => {
                 Ok(json!({"event":"scroll","frame":self.frame.scroll(lines)}))
             }
+            Command::CopyStyled {
+                content,
+                from,
+                to,
+                column,
+            } => self.frame.copy_styled(content, from, to, column),
             Command::Selection {
                 content,
                 from,
