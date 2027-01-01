@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 editor-process.workspace = true
+regex.workspace = true
 unicode-segmentation = "1.14"
 
 [target.'cfg(unix)'.dependencies]

@@ -2,6 +2,23 @@ import 'package:flutter/services.dart';
 
 import 'terminal_skip_shell.dart';
 
+const terminalFindFocus = 'workbench.action.terminal.focusFind';
+const terminalFindHide = 'workbench.action.terminal.hideFind';
+const terminalFindCase = 'workbench.action.terminal.toggleFindCaseSensitive';
+const terminalFindWord = 'workbench.action.terminal.toggleFindWholeWord';
+const terminalFindRegex = 'workbench.action.terminal.toggleFindRegex';
+const terminalFindPrevious = 'workbench.action.terminal.findPrevious';
+const terminalFindNext = 'workbench.action.terminal.findNext';
+const terminalFindCommands = {
+  terminalFindFocus: '聚焦查找',
+  terminalFindHide: '隐藏查找',
+  terminalFindCase: '切换查找区分大小写',
+  terminalFindWord: '切换查找全字匹配',
+  terminalFindRegex: '切换查找正则表达式',
+  terminalFindPrevious: '查找上一个',
+  terminalFindNext: '查找下一个',
+};
+
 const terminalSelectAllCommand = 'workbench.action.terminal.selectAll';
 const terminalClearSelectionCommand =
     'workbench.action.terminal.clearSelection';

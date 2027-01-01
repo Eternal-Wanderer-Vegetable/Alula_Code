@@ -198,20 +198,35 @@ class TerminalBridge {
     pending.complete(TerminalEvent._(generation, result, handle));
   }
 
-  Future<TerminalJson> selection(TerminalJson request) async => (await _send({
-        'action': request['styled'] == true ? 'copyStyled' : 'selection',
-        if (request['styled'] == true) 'column': request['unit'] == 'column',
-        for (final k in const [
-          'content',
-          'from',
-          'to',
-          'unit',
-          'separators',
-          'extract'
-        ])
-          k: request[k]
+  Future<TerminalJson> selection(TerminalJson request) async {
+    // Both queries are read-only and tied to the same content generation.
+    // Whitelist fields before crossing the session and ABI boundary.
+    if (request['find'] case final String query) {
+      return (await _send({
+        'action': 'find',
+        'content': request['content'],
+        'query': query,
+        'regex': request['regex'] == true,
+        'whole': request['whole'] == true,
+        'sensitive': request['sensitive'] == true,
       }))
           .data;
+    }
+    return (await _send({
+      'action': request['styled'] == true ? 'copyStyled' : 'selection',
+      if (request['styled'] == true) 'column': request['unit'] == 'column',
+      for (final k in const [
+        'content',
+        'from',
+        'to',
+        'unit',
+        'separators',
+        'extract'
+      ])
+        k: request[k]
+    }))
+        .data;
+  }
 
   Future<TerminalEvent> _send(TerminalJson request) {
     final releasing = request['action'] == 'release';

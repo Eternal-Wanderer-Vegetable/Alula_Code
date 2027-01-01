@@ -3,6 +3,8 @@ use crate::GridSize;
 use modes::Page;
 use std::io::ErrorKind;
 
+mod find;
+pub use find::{FindResults, FIND_LIMIT};
 mod selection;
 pub use selection::{Selection, SelectionUnit};
 mod unicode11;
