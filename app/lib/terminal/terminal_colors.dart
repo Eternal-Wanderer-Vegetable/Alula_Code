@@ -2,11 +2,22 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'terminal_echo.dart';
+
 /// Theme tokens are resolved by the owner. The rendering process receives
-/// only the effective colors and cursor options, never the user's settings.
+/// only the effective terminal rendering options, never the full settings.
 class TerminalAppearance {
-  TerminalAppearance._(this.colors, this.bright, this.minimum, this.active,
-      this.inactive, this.width, this.blink, this.gpu, this.transparency);
+  TerminalAppearance._(
+      this.colors,
+      this.bright,
+      this.minimum,
+      this.active,
+      this.inactive,
+      this.width,
+      this.blink,
+      this.gpu,
+      this.transparency,
+      this.echo);
 
   static const ansi = [
     'Black',
@@ -33,6 +44,7 @@ class TerminalAppearance {
   final int width;
   final String gpu;
   final bool transparency;
+  final TerminalEchoSettings echo;
 
   factory TerminalAppearance.read(
       Map<String, int?> tokens, Object? Function(String) read,
@@ -82,7 +94,8 @@ class TerminalAppearance {
           'off' => 'off',
           _ => 'auto'
         },
-        setting('enableImages') == true);
+        setting('enableImages') == true,
+        TerminalEchoSettings.read(read));
   }
 
   late final wire = jsonEncode([
@@ -94,7 +107,8 @@ class TerminalAppearance {
     width,
     blink,
     gpu,
-    transparency
+    transparency,
+    echo.wire
   ]);
   factory TerminalAppearance.decode(String source) {
     final values = jsonDecode(source) as List;
@@ -107,7 +121,10 @@ class TerminalAppearance {
         values[5] as int,
         values[6] as bool,
         values[7] as String,
-        values[8] as bool);
+        values[8] as bool,
+        values.length > 9
+            ? TerminalEchoSettings.decode(values[9] as List)
+            : TerminalEchoSettings.read((_) => null));
   }
 }
 

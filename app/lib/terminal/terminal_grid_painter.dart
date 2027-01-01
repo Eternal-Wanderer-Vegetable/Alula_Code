@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/workbench_typography.dart';
 import 'terminal_colors.dart';
+import 'terminal_echo.dart';
 import 'terminal_font.dart';
 import 'terminal_renderer.dart';
 export 'terminal_colors.dart';
@@ -136,10 +137,12 @@ class TerminalGridPainter extends CustomPainter {
       this.selection,
       this.appearance,
       this.renderer,
+      this.prediction,
       this.showCursor = true})
       : generation = renderer?.epoch,
         revision = screen.revision;
   final TerminalRenderer? renderer;
+  final TerminalPrediction? prediction;
   final int? generation;
   final TerminalScreen screen;
   final TerminalMetrics metrics;
@@ -159,7 +162,7 @@ class TerminalGridPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, paint..color = defaultBg);
     final width = metrics.width, height = metrics.height;
-    final cursor = screen.cursor;
+    final cursor = prediction?.cursor ?? screen.cursor;
     for (var y = 0; y < screen.height && y * height < size.height; y++) {
       final row = screen.rows[y];
       var styleIndex = 0;
@@ -171,10 +174,12 @@ class TerminalGridPainter extends CustomPainter {
         while (row.styles[styleIndex][0] <= left) {
           styleIndex++;
         }
-        final run = row.styles[styleIndex];
+        final preview = prediction?.at(left, y);
+        final run = preview == null ? row.styles[styleIndex] : prediction!.run;
         final flags = run[1];
         final selected = selection?.includes(y, left, right) == true;
-        final ink = palette.ink(run, row.text.codeUnitAt(span[2]), selected);
+        final ink = palette.ink(run,
+            preview?.codeUnitAt(0) ?? row.text.codeUnitAt(span[2]), selected);
         var fg = ink.fg, bg = ink.bg;
         final caret = showCursor &&
             palette.shape != 'none' &&
@@ -190,6 +195,7 @@ class TerminalGridPainter extends CustomPainter {
         // UTF-16 spans for selection/hits and split at style/caret boundaries.
         final font = metrics.font;
         if (font != null &&
+            prediction?.cursor.y != y &&
             font.ligatures &&
             !caret &&
             right == left + 1 &&
@@ -230,7 +236,7 @@ class TerminalGridPainter extends CustomPainter {
           }
         }
         if (flags & 64 != 0) continue;
-        final text = row.text.substring(span[2], row.spans[i][3]);
+        final text = preview ?? row.text.substring(span[2], row.spans[i][3]);
         if (text != ' ') {
           final glyph = glyphs.get(
               text,
@@ -301,6 +307,7 @@ class TerminalGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TerminalGridPainter old) =>
+      old.prediction != prediction ||
       old.generation != generation ||
       old.renderer != renderer ||
       old.revision != revision ||
