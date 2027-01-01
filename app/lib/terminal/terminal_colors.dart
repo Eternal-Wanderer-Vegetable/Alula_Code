@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'terminal_echo.dart';
+import 'terminal_keys.dart';
 
 /// Theme tokens are resolved by the owner. The rendering process receives
 /// only the effective terminal rendering options, never the full settings.
@@ -17,7 +18,8 @@ class TerminalAppearance {
       this.blink,
       this.gpu,
       this.transparency,
-      this.echo);
+      this.echo,
+      this.keys);
 
   static const ansi = [
     'Black',
@@ -45,6 +47,7 @@ class TerminalAppearance {
   final String gpu;
   final bool transparency;
   final TerminalEchoSettings echo;
+  final TerminalKeySettings keys;
 
   factory TerminalAppearance.read(
       Map<String, int?> tokens, Object? Function(String) read,
@@ -95,7 +98,8 @@ class TerminalAppearance {
           _ => 'auto'
         },
         setting('enableImages') == true,
-        TerminalEchoSettings.read(read));
+        TerminalEchoSettings.read(read),
+        TerminalKeySettings.read(setting));
   }
 
   late final wire = jsonEncode([
@@ -108,7 +112,8 @@ class TerminalAppearance {
     blink,
     gpu,
     transparency,
-    echo.wire
+    echo.wire,
+    keys.wire
   ]);
   factory TerminalAppearance.decode(String source) {
     final values = jsonDecode(source) as List;
@@ -124,7 +129,10 @@ class TerminalAppearance {
         values[8] as bool,
         values.length > 9
             ? TerminalEchoSettings.decode(values[9] as List)
-            : TerminalEchoSettings.read((_) => null));
+            : TerminalEchoSettings.read((_) => null),
+        values.length > 10
+            ? TerminalKeySettings.decode(values[10] as List)
+            : const TerminalKeySettings());
   }
 }
 

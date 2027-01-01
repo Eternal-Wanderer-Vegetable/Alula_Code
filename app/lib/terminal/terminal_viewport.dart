@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'terminal_echo.dart';
 import 'terminal_grid_painter.dart';
 import 'terminal_ime.dart';
+import 'terminal_keys.dart';
 import 'terminal_renderer.dart';
 import 'terminal_view_controller.dart';
 
@@ -21,6 +22,7 @@ class TerminalViewport extends StatefulWidget {
       this.isWindowActive,
       this.onZoom,
       this.appearance,
+      this.keyHandler,
       this.metrics = const TerminalMetrics(),
       this.onSelection});
   final TerminalSurface controller;
@@ -29,6 +31,7 @@ class TerminalViewport extends StatefulWidget {
   final bool Function()? isWindowActive;
   final TerminalMetrics metrics;
   final TerminalAppearance? appearance;
+  final TerminalKeyHandler? keyHandler;
   final ValueChanged<int>? onZoom;
   final ValueChanged<String>? onSelection;
 
@@ -41,6 +44,17 @@ class TerminalViewport extends StatefulWidget {
     }
     final state = context.findAncestorStateOfType<_TerminalViewportState>();
     return state?._focus == node ? state : null;
+  }
+
+  static Future<bool> copyAndClear(FocusNode node) =>
+      _focusedState(node)?._copy(clear: true) ?? Future.value(false);
+
+  static bool sendSequence(FocusNode node, String text) {
+    final view = _focusedState(node);
+    return view != null &&
+        view._acceptsInput &&
+        view._ime?.composing != true &&
+        view._sendInput(text);
   }
 
   static Future<bool> paste(FocusNode node) =>
@@ -312,12 +326,16 @@ class _TerminalViewportState extends State<TerminalViewport>
         (state == null || state == AppLifecycleState.resumed);
   }
 
-  Future<bool> _copy() async {
+  Future<bool> _copy({bool clear = false}) async {
     final selection = _selection;
     if (selection == null || !_canUseClipboard) return false;
     try {
       final text = selection.text(widget.controller.screen);
       await Clipboard.setData(ClipboardData(text: text));
+      if (clear && mounted && identical(selection, _selection)) {
+        setState(() => _selection = null);
+        widget.onSelection?.call('');
+      }
       return true;
     } on PlatformException {
       return false;
@@ -369,48 +387,68 @@ class _TerminalViewportState extends State<TerminalViewport>
       return KeyEventResult.handled;
     }
     final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isMetaPressed) return KeyEventResult.ignored;
-    if (keyboard.isLogicalKeyPressed(LogicalKeyboardKey.altGraph) ||
-        keyboard.isControlPressed && keyboard.isAltPressed) {
+    final key = event.logicalKey;
+    final alt = keyboard.isAltPressed;
+    final control = keyboard.isControlPressed;
+    final shift = keyboard.isShiftPressed;
+    final meta = keyboard.isMetaPressed;
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    final settings = widget.appearance?.keys ?? const TerminalKeySettings();
+    // Windows may deliver the character after the physical AltGr event.
+    if (key == LogicalKeyboardKey.process ||
+        keyboard.isLogicalKeyPressed(LogicalKeyboardKey.altGraph) ||
+        control &&
+            keyboard.isLogicalKeyPressed(LogicalKeyboardKey.altRight) &&
+            !keyboard.isLogicalKeyPressed(LogicalKeyboardKey.altLeft)) {
       return KeyEventResult.skipRemainingHandlers;
     }
-    if (keyboard.isAltPressed) return KeyEventResult.ignored;
-    if (keyboard.isControlPressed) {
-      if (event.logicalKey == LogicalKeyboardKey.keyV) {
+    final handler = widget.keyHandler;
+    if (handler != null) {
+      if (handler(event, settings, _selection != null)) {
+        return KeyEventResult.handled;
+      }
+    } else if (control && !alt && !meta) {
+      // An embedded viewport without a workbench retains its clipboard keys.
+      if (key == LogicalKeyboardKey.keyV &&
+          settings.intercept(terminalPasteCommand)) {
         if (event is KeyDownEvent) unawaited(_paste());
         return KeyEventResult.handled;
       }
-      if (event.logicalKey == LogicalKeyboardKey.keyC && _selection != null) {
+      if (key == LogicalKeyboardKey.keyC &&
+          _selection != null &&
+          settings.intercept(terminalCopyCommand)) {
         if (event is KeyDownEvent) unawaited(_copy());
         return KeyEventResult.handled;
       }
-      if (keyboard.isShiftPressed) return KeyEventResult.ignored;
     }
-    final prefix =
-        widget.controller.screen.modes['cursor'] == true ? '\x1bO' : '\x1b[';
-    final data = keyboard.isControlPressed
-        ? (event.logicalKey == LogicalKeyboardKey.keyC && _selection == null
-            ? '\x03'
-            : null)
-        : switch (event.logicalKey) {
-            LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter => '\r',
-            LogicalKeyboardKey.backspace => '\x7f',
-            LogicalKeyboardKey.tab => '\t',
-            LogicalKeyboardKey.escape => '\x1b',
-            LogicalKeyboardKey.arrowUp => '${prefix}A',
-            LogicalKeyboardKey.arrowDown => '${prefix}B',
-            LogicalKeyboardKey.arrowRight => '${prefix}C',
-            LogicalKeyboardKey.arrowLeft => '${prefix}D',
-            _ => null,
-          };
-    // Unhandled text goes to the embedder, including dead keys. Never
-    // forward event.character in addition to its text-input commit.
-    if (data == null && !keyboard.isControlPressed && event.character != null) {
+    if (alt &&
+        (!mac && settings.mnemonics ||
+            defaultTargetPlatform == TargetPlatform.windows &&
+                !control &&
+                key == LogicalKeyboardKey.f4)) {
       return KeyEventResult.skipRemainingHandlers;
     }
-    if (data == null || !_sendInput(data)) {
-      return KeyEventResult.ignored;
+    if (shift &&
+        (key == LogicalKeyboardKey.pageUp ||
+            key == LogicalKeyboardKey.pageDown)) {
+      final lines = widget.controller.screen.height;
+      widget.controller
+          .scroll(key == LogicalKeyboardKey.pageUp ? -lines : lines);
+      return KeyEventResult.handled;
     }
+    final data = terminalKeySequence(key,
+        cursor: widget.controller.screen.modes['cursor'] == true,
+        control: control,
+        alt: alt,
+        shift: shift,
+        meta: meta,
+        mac: mac,
+        optionIsMeta: settings.optionIsMeta);
+    // Once resolved, never dispatch the same event again in an editor or
+    // parent Focus, including on PTY backpressure. Native text commits are
+    // owned by TerminalIme, not event.character.
+    if (data == null) return KeyEventResult.skipRemainingHandlers;
+    _sendInput(data);
     return KeyEventResult.handled;
   }
 

@@ -40,6 +40,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
           _commandTerminal?.controller.closed == false,
       'terminalViewShowing': _terminalVisible,
       'terminalFocus': focus,
+      'terminalShellType': focus ? _commandTerminal?.shellType : null,
       'terminalFocusInAny': focus || floating != null,
       'terminalTabsFocus': _terminalVisible && _terminalPanel.tabFocus.hasFocus,
       'terminalTabsSingularSelection': _terminalPanel.selectedTabs.length == 1,
@@ -53,6 +54,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   void _registerTerminalPanelCommands() {
     _registerTerminalEditors();
+    _registerTerminalKeys();
     _registerTerminalFontCommands();
     _registerTerminalIdentityCommands();
     _registerTerminalEntryCommands();

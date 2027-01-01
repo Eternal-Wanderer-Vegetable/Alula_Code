@@ -15,6 +15,7 @@ import 'terminal_changes.dart';
 import 'terminal_identity.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
+import 'terminal_keys.dart';
 
 part 'terminal_tabs.dart';
 part 'terminal_splits.dart';
@@ -42,6 +43,7 @@ class PanelTerminal {
       {this.isWindowActive,
       this.readFont,
       this.readColors,
+      this.keyHandler,
       this.zoom,
       this.explorerCwd,
       this.splitDirectory,
@@ -62,6 +64,10 @@ class PanelTerminal {
     });
   }
   final TerminalIdentity identity;
+  String get shellType => switch (identity.process.toLowerCase()) {
+        'powershell' || 'pwsh' => 'pwsh',
+        final process => process,
+      };
   TerminalEnvironmentSnapshot? snapshot;
   String? environmentChanges;
   String get environmentStatus => environmentChanges == null
@@ -91,6 +97,7 @@ class PanelTerminal {
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
+  final TerminalKeyHandler? keyHandler;
   final ValueChanged<int>? zoom;
   // The two fixed-grid scroll positions belong to the session even when
   // moving it between different split trees destroys its old viewport.
@@ -122,6 +129,7 @@ class TerminalPanelModel extends ChangeNotifier {
       required this.onEnvironmentChanged,
       this.readFont,
       this.readColors,
+      this.keyHandler,
       this.zoom,
       this.isWindowActive}) {
     _contributions = TerminalContributions(onEnvironmentChanged);
@@ -133,6 +141,7 @@ class TerminalPanelModel extends ChangeNotifier {
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
+  final TerminalKeyHandler? keyHandler;
   final ValueChanged<int>? zoom;
   late TerminalContributions _contributions;
   TerminalContributions get contributions => _contributions;
@@ -409,6 +418,7 @@ class TerminalPanelModel extends ChangeNotifier {
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
+          keyHandler: keyHandler,
           zoom: zoom,
           focus: replace?.focus ?? FocusNode(debugLabel: 'terminal input'),
           explorerCwd: explorerCwd,
@@ -526,6 +536,7 @@ class TerminalPanelModel extends ChangeNotifier {
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
+          keyHandler: keyHandler,
           zoom: zoom,
           focus: old.focus,
           explorerCwd: old.explorerCwd,

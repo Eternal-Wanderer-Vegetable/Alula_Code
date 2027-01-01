@@ -4,7 +4,7 @@ Last Updated: 2027-01-01
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#858 本地预回显与真实回显校正](docs/diagnostics/2027-01-01-p10/parity-ter-03-echo.md)。默认关闭的预测只影响活动视口绘制，首字符需真实确认。覆盖延迟阈值、排除标题、样式、分帧退格、预测错误、敏感输入和组合取消。Windows ConPTY 与辅助窗配置测试通过。无提示的原地回显模式切换、真实远程和 Unix 环境未验。
+P10 / feat-032 按 #824 逐项交付。[#859 终端快捷键与 shell 输入分派](docs/diagnostics/2027-01-01-p10/parity-ter-12-keys.md)。Windows 真实 ConPTY 确认 Ctrl+C 复制与中断、删词、导航、用户覆盖与组合键超时和失焦。384 组 VT 序列与固定 xterm 一致。浮窗沿用本地命令权限，真实 AltGr、死键与 Unix 平台未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #858 的关联 PR、CI、合并和关闭。继续核对 #859 快捷键、组合键与 shell 输入分派。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #859 的关联 PR、CI、合并和关闭。接续核对 #860 鼠标报告、Alt 点击定位与 Tab 焦点。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
