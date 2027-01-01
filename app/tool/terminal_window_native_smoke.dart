@@ -88,7 +88,15 @@ Future<Object?> _probe(String method, Object? arguments) async {
             handled = direct || result is Map && result['handled'] == true;
           }
         }
-        if (handled == _inactive) return false;
+        if (character != null) {
+          if (handled) return false;
+          // Emulate the Windows text hook for an unhandled printable key.
+          TextInput.updateEditingValue(TextEditingValue(
+              text: character,
+              selection: TextSelection.collapsed(offset: character.length)));
+        } else if (handled == _inactive) {
+          return false;
+        }
       }
       return true;
     case 'close':

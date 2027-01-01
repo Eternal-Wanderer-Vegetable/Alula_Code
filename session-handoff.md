@@ -4,7 +4,7 @@ Last Updated: 2027-01-01
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#856 终端 GPU 选项与渲染回退](docs/diagnostics/2027-01-01-p10/parity-ter-09-gpu.md)。Windows 引擎查询实际 DXGI 适配器，切换终端字形纹理或直接绘制。三轮独立 Release 验证共 66 次同会话回显，457 张纹理全部释放，末轮差异 43 / 72,000 像素。物理设备丢失、长期显存与 Unix 未验。
+P10 / feat-032 按 #824 逐项交付。[#857 终端预编辑、死键和 AltGr](docs/diagnostics/2027-01-01-p10/parity-ter-03-ime.md)。Windows 终端按焦点接入 Flutter 文本输入，分开控制键、预编辑和提交，拦截 IMM 取消时的误提交。原生 Release 三次通过，候选锚点与系统插入点一致，ConPTY 回读字节匹配，编辑器选区与撤销通过。真实 AltGr 和死键布局、手动选词、Unix 仍未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #856 的关联 PR、CI、合并和关闭。继续核对 #857 与直接前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #857 的关联 PR、CI、合并和关闭。继续核对 #858 本地预回显与真实回显校正。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

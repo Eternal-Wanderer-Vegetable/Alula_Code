@@ -379,6 +379,8 @@ void main() {
       expect(focus.hasFocus, isTrue);
       expect(selection, 'READY');
       await tester.sendKeyEvent(LogicalKeyboardKey.keyA, character: 'a');
+      tester.testTextInput.enterText('a');
+      await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.runAsync(() => waitFor(owner, 'ECHO=a'));
       await tester.pump();

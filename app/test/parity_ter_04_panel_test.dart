@@ -235,6 +235,8 @@ class _Host {
 
   Future<void> type(LogicalKeyboardKey key, String character) async {
     await tester.sendKeyEvent(key, character: character);
+    tester.testTextInput.enterText(character);
+    await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
   }
@@ -279,6 +281,57 @@ void main() {
   registerChangeTests();
   registerExplorerTests();
   registerLifecycleTests();
+  testWidgets(
+      'parity-ter-03-ime session changes preserve editor selection and undo',
+      (tester) async {
+    final host = _Host(tester);
+    final file = File(p.join(host.dir.path, 'notes.txt'))
+      ..writeAsStringSync('saved');
+    await host
+        .mount(startupFile: file.path, settings: {'files.autoSave': 'off'});
+    final field = find.byType(RustTextInputField);
+    final state = tester.state<RustTextInputFieldState>(field);
+    final doc = tester.widget<RustTextInputField>(field).inputWindow.document;
+    state.requestFocus();
+    await tester.pump();
+    const draft = 'draft 😀 edited';
+    tester.testTextInput.updateEditingValue(const TextEditingValue(
+        text: draft, selection: TextSelection(baseOffset: 6, extentOffset: 8)));
+    await tester.pumpAndSettle();
+    final before = state.editingValue;
+    final version = doc.version;
+    expect(before.text, draft);
+    expect(before.selection.textInside(before.text), '😀');
+    await host.invoke(newTerminalCommand);
+    final first = host.model.active!;
+    await host.see(first, 'START-ONE');
+    tester.testTextInput.updateEditingValue(const TextEditingValue(
+        text: 'pending',
+        composing: TextRange(start: 0, end: 7),
+        selection: TextSelection.collapsed(offset: 7)));
+    await tester.pump();
+    await host.invoke(newTerminalCommand);
+    final second = host.model.active!;
+    await host.see(second, 'START-ONE');
+    await host.type(LogicalKeyboardKey.keyB, 'b');
+    await host.see(second, 'ONE=b');
+    await host.invoke(previousTerminalCommand);
+    await host.type(LogicalKeyboardKey.keyA, 'a');
+    await host.see(first, 'ONE=a');
+    for (final item in [first, second]) {
+      expect(item.controller.screen.visibleText, isNot(contains('pending')));
+    }
+    expect(doc.version, version);
+    expect(state.editingValue, before);
+    state.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(state.editingValue.text, 'saved');
+    expect(file.readAsStringSync(), 'saved');
+  });
   testWidgets('parity-ter-04-panel keyboard, switch, move, hide and dispose',
       (tester) async {
     final host = _Host(tester);

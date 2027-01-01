@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'terminal_grid_painter.dart';
+import 'terminal_ime.dart';
 import 'terminal_renderer.dart';
 import 'terminal_view_controller.dart';
 
@@ -114,6 +115,66 @@ class _TerminalViewportState extends State<TerminalViewport>
     });
   }
 
+  TerminalIme? _ime;
+
+  bool get _acceptsInput =>
+      mounted && widget.visible && _active && !widget.controller.closed;
+
+  void _dropInput() {
+    _ime?.close();
+    _ime = null;
+  }
+
+  void _syncInput() {
+    if (!_acceptsInput) {
+      _dropInput();
+      return;
+    }
+    if (_ime?.attached == true) return;
+    _ime = TerminalIme(
+        View.of(context).viewId, () => _acceptsInput, widget.controller.send,
+        () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  // Fixed dimensions may wrap the viewport in two scrollables. Their
+  // paint transforms change without a terminal rebuild or cursor change.
+  final _scrolls = <ScrollPosition>{};
+  bool _positionPending = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    for (final position in _scrolls) {
+      position.removeListener(_schedulePosition);
+    }
+    _scrolls.clear();
+    for (final axis in Axis.values) {
+      final position = Scrollable.maybeOf(context, axis: axis)?.position;
+      if (position != null && _scrolls.add(position)) {
+        position.addListener(_schedulePosition);
+      }
+    }
+  }
+
+  void _schedulePosition() {
+    if (_positionPending || !_acceptsInput) return;
+    _positionPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _positionPending = false;
+      if (!mounted) return;
+      _syncInput();
+      if (_ime != null) _positionInput();
+    });
+  }
+
+  void _positionInput() {
+    final box = context.findRenderObject();
+    if (box is RenderBox) {
+      _ime?.position(box, widget.metrics, widget.controller.screen.cursor);
+    }
+  }
+
   int _focusGeneration = 0;
   bool _pastePending = false;
   FocusNode get _focus => widget.focusNode ?? _local;
@@ -133,6 +194,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     _focusGeneration++;
     _resumed = state == AppLifecycleState.resumed;
     if (!_resumed) _stopBlink();
+    _syncInput();
     if (state == AppLifecycleState.detached ||
         state == AppLifecycleState.hidden) {
       unawaited(
@@ -149,6 +211,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     final replaced = !identical(old.controller, widget.controller);
     if (replaced || old.focusNode != widget.focusNode || !widget.visible) {
       _focusGeneration++;
+      _dropInput();
     }
     if (replaced ||
         old.appearance != widget.appearance ||
@@ -177,6 +240,11 @@ class _TerminalViewportState extends State<TerminalViewport>
   @override
   void dispose() {
     _stopBlink();
+    _dropInput();
+    for (final position in _scrolls) {
+      position.removeListener(_schedulePosition);
+    }
+    _scrolls.clear();
     _renderer.dispose();
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_changed);
@@ -187,6 +255,7 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   void _changed() {
     if (!mounted || !widget.visible) return;
+    if (widget.controller.closed) _dropInput();
     if (_selection != null) widget.onSelection?.call('');
     setState(() {
       _selection = null;
@@ -195,7 +264,8 @@ class _TerminalViewportState extends State<TerminalViewport>
   }
 
   bool get _canUseClipboard {
-    if (!mounted ||
+    if (_ime?.composing == true ||
+        !mounted ||
         !widget.visible ||
         !_focus.hasPrimaryFocus ||
         widget.controller.closed) {
@@ -251,16 +321,23 @@ class _TerminalViewportState extends State<TerminalViewport>
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent ||
-        !widget.visible ||
-        widget.controller.closed ||
-        widget.isWindowActive?.call() == false) {
-      return KeyEventResult.ignored;
+    if (event is KeyUpEvent || !_acceptsInput) return KeyEventResult.ignored;
+    _syncInput();
+    if (_ime?.composing == true) {
+      if (event.logicalKey != LogicalKeyboardKey.escape) {
+        return KeyEventResult.skipRemainingHandlers;
+      }
+      _dropInput();
+      setState(() {});
+      return KeyEventResult.handled;
     }
     final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isMetaPressed || keyboard.isAltPressed) {
-      return KeyEventResult.ignored;
+    if (keyboard.isMetaPressed) return KeyEventResult.ignored;
+    if (keyboard.isLogicalKeyPressed(LogicalKeyboardKey.altGraph) ||
+        keyboard.isControlPressed && keyboard.isAltPressed) {
+      return KeyEventResult.skipRemainingHandlers;
     }
+    if (keyboard.isAltPressed) return KeyEventResult.ignored;
     if (keyboard.isControlPressed) {
       if (event.logicalKey == LogicalKeyboardKey.keyV) {
         if (event is KeyDownEvent) unawaited(_paste());
@@ -287,8 +364,13 @@ class _TerminalViewportState extends State<TerminalViewport>
             LogicalKeyboardKey.arrowDown => '${prefix}B',
             LogicalKeyboardKey.arrowRight => '${prefix}C',
             LogicalKeyboardKey.arrowLeft => '${prefix}D',
-            _ => event.character,
+            _ => null,
           };
+    // Unhandled text goes to the embedder, including dead keys. Never
+    // forward event.character in addition to its text-input commit.
+    if (data == null && !keyboard.isControlPressed && event.character != null) {
+      return KeyEventResult.skipRemainingHandlers;
+    }
     if (data == null || !widget.controller.send(data)) {
       return KeyEventResult.ignored;
     }
@@ -348,6 +430,10 @@ class _TerminalViewportState extends State<TerminalViewport>
   @override
   Widget build(BuildContext context) {
     final focused = widget.visible && _active;
+    if (!_acceptsInput) _dropInput();
+    _schedulePosition();
+    final input = _ime;
+    final composing = input != null && input.composing;
     _syncBlink(focused &&
         widget.appearance?.blink == true &&
         TickerMode.valuesOf(context).enabled);
@@ -358,6 +444,10 @@ class _TerminalViewportState extends State<TerminalViewport>
       onKeyEvent: _key,
       onFocusChange: (_) {
         _focusGeneration++;
+        if (mounted) {
+          _syncInput();
+          _schedulePosition();
+        }
         if (mounted) setState(() {});
       },
       child: LayoutBuilder(builder: (context, constraints) {
@@ -391,8 +481,12 @@ class _TerminalViewportState extends State<TerminalViewport>
                 renderer: _renderer,
                 focused: focused,
                 appearance: widget.appearance,
-                showCursor: _showCursor,
+                showCursor: _showCursor && !composing,
                 selection: _selection),
+            foregroundPainter: composing
+                ? TerminalPreedit(input.currentTextEditingValue, widget.metrics,
+                    screen.cursor)
+                : null,
             size: constraints.constrain(Size(screen.cols * widget.metrics.width,
                 screen.height * widget.metrics.height)),
           )),

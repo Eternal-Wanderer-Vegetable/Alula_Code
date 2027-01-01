@@ -1,0 +1,133 @@
+{
+  "label": "parity-ter-03-ime-native",
+  "exe": "E:\\alula-p10-tmp/iso853.exe",
+  "args": [],
+  "duration_s": 90.0,
+  "interval_s": 0.1,
+  "root_pid": 43788,
+  "platform": "windows",
+  "captured_at": "2027-01-01 06:37:04 UTC",
+  "samples": [
+    {
+      "t": 2.9e-6,
+      "total_private": 1343488,
+      "total_working_set": 8024064,
+      "n_processes": 1
+    },
+    {
+      "t": 0.1013312,
+      "total_private": 10739712,
+      "total_working_set": 37224448,
+      "n_processes": 2
+    },
+    {
+      "t": 0.2024349,
+      "total_private": 41807872,
+      "total_working_set": 50298880,
+      "n_processes": 2
+    },
+    {
+      "t": 0.3035359,
+      "total_private": 109318144,
+      "total_working_set": 104292352,
+      "n_processes": 4
+    },
+    {
+      "t": 0.4040984,
+      "total_private": 116625408,
+      "total_working_set": 128348160,
+      "n_processes": 4
+    },
+    {
+      "t": 0.5053635,
+      "total_private": 152178688,
+      "total_working_set": 160403456,
+      "n_processes": 4
+    },
+    {
+      "t": 0.6070224,
+      "total_private": 229253120,
+      "total_working_set": 195768320,
+      "n_processes": 4
+    },
+    {
+      "t": 0.7080768,
+      "total_private": 244838400,
+      "total_working_set": 204664832,
+      "n_processes": 4
+    },
+    {
+      "t": 0.8091467,
+      "total_private": 244703232,
+      "total_working_set": 204640256,
+      "n_processes": 4
+    },
+    {
+      "t": 0.9100558,
+      "total_private": 243142656,
+      "total_working_set": 204623872,
+      "n_processes": 4
+    },
+    {
+      "t": 1.0111708,
+      "total_private": 247955456,
+      "total_working_set": 209465344,
+      "n_processes": 4
+    },
+    {
+      "t": 1.1120574,
+      "total_private": 252866560,
+      "total_working_set": 209358848,
+      "n_processes": 4
+    },
+    {
+      "t": 1.2130772,
+      "total_private": 258228224,
+      "total_working_set": 213618688,
+      "n_processes": 4
+    },
+    {
+      "t": 1.3141266,
+      "total_private": 301395968,
+      "total_working_set": 232538112,
+      "n_processes": 4
+    },
+    {
+      "t": 1.4151993,
+      "total_private": 305725440,
+      "total_working_set": 236863488,
+      "n_processes": 4
+    },
+    {
+      "t": 1.5161559,
+      "total_private": 306515968,
+      "total_working_set": 238268416,
+      "n_processes": 4
+    },
+    {
+      "t": 1.6174601,
+      "total_private": 249589760,
+      "total_working_set": 158683136,
+      "n_processes": 3
+    },
+    {
+      "t": 1.7181591,
+      "total_private": 206839808,
+      "total_working_set": 127700992,
+      "n_processes": 2
+    },
+    {
+      "t": 1.8193115,
+      "total_private": 77824,
+      "total_working_set": 32768,
+      "n_processes": 1
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 306515968,
+    "stable_private": 258228224,
+    "final_private": 77824,
+    "final_working_set": 32768
+  }
+}
