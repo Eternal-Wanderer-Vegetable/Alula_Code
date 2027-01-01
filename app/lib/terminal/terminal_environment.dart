@@ -10,6 +10,7 @@ import '../workbench/workspace_configuration.dart';
 import '../workspace/local_file_uri.dart';
 import 'terminal_profile_detector.dart';
 import 'terminal_changes.dart';
+import 'terminal_integration.dart';
 import 'terminal_profile_menu.dart';
 import 'terminal_profile_probe.dart';
 
@@ -47,6 +48,7 @@ class TerminalLaunchPlan {
       this.arguments,
       this.environment,
       this.snapshot,
+      this.integration,
       this.issues);
   final int window;
   final String profileId;
@@ -57,6 +59,7 @@ class TerminalLaunchPlan {
   final String arguments;
   final Map<String, String> environment;
   final TerminalEnvironmentSnapshot? snapshot;
+  final IntegrationLaunch integration;
   final Set<TerminalLaunchIssue> issues;
 
   /// Recheck the caller's window/workspace/profile generation on both sides
@@ -78,7 +81,11 @@ class TerminalLaunchPlan {
         workspace: workspace,
         executable: executable,
         cwd: cwd,
-        arguments: arguments,
+        arguments: integration.arguments == null
+            ? arguments
+            : TerminalProfileLaunch.quoteWindowsArguments(
+                integration.arguments!),
+        inject: integration.injected,
         environment: environment,
         cols: cols,
         rows: rows,
@@ -154,6 +161,7 @@ class TerminalLaunchContext {
       TerminalContributions? contributions,
       Map<String, String?> environment = const {},
       bool strictEnv = false,
+      ShellBootstrap? bootstrap,
       bool ignoreConfigurationCwd = false,
       String? confirmedUnsafePath,
       Duration directoryTimeout = const Duration(seconds: 3)}) async {
@@ -258,6 +266,24 @@ class TerminalLaunchContext {
             resourceUri: resourceUri,
             root: root,
             command: [profileId, item.path, directory, arguments]);
+    // Reserve injection controls even if added by a profile or contribution.
+    env.removeWhere((key, _) => const {'VSCODE_NONCE', 'VSCODE_INJECTION'}
+        .contains(windows ? key.toUpperCase() : key));
+    final integration = IntegrationLaunch.resolve(
+        windows: windows,
+        executable: item.path,
+        argv: argv,
+        raw: item.rawArguments == null ? null : arguments,
+        enabled:
+            settings.getValue('terminal.integrated.shellIntegration.enabled') ==
+                true,
+        strict: strictEnv,
+        timeout: switch (
+            settings.getValue('terminal.integrated.shellIntegration.timeout')) {
+          final int value => value,
+          _ => -1,
+        },
+        bootstrap: bootstrap);
     final length = env.entries
         .fold<int>(1, (n, e) => n + e.key.length + e.value.length + 2);
     if (length > 96 * 1024) {
@@ -273,6 +299,7 @@ class TerminalLaunchContext {
         arguments,
         Map.unmodifiable(env),
         snapshot,
+        integration,
         Set.unmodifiable(issues));
   }
 

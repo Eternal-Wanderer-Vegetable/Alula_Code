@@ -496,6 +496,8 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
               'terminalFindVisible': TerminalViewport.findVisible(_focus),
               'terminalTextSelected': selected,
               'terminalShellType': _shellType,
+              'terminalShellIntegrationEnabled': _surface?.closed == false &&
+                  _surface?.screen.integration.protocol == '633',
             }));
     final id = binding?.commandId;
     if (id == null || !settings.intercept(id, meta: chord.meta)) {

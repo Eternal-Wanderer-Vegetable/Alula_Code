@@ -129,6 +129,7 @@ dependencies = [
  "editor-terminal",
  "editor-tsserver",
  "editor-workspace",
+ "getrandom",
  "serde",
  "serde_json",
  "tempfile",
@@ -200,6 +201,7 @@ name = "editor-terminal"
 version = "0.1.0"
 dependencies = [
  "editor-process",
+ "getrandom",
  "libc",
  "regex",
  "serde_json",

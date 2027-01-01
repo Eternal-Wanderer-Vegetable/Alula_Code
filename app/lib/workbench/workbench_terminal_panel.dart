@@ -59,6 +59,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       'terminalFindFocus': finding,
       'terminalFindInputFocus': finding,
       'terminalFocus': focus,
+      'terminalShellIntegrationEnabled':
+          focus && target?.controller.integrationEnabled == true,
       'terminalShellType': focus ? _commandTerminal?.shellType : null,
       'terminalFocusInAny': focus || floating != null,
       'terminalTabsFocus': _terminalVisible && _terminalPanel.tabFocus.hasFocus,

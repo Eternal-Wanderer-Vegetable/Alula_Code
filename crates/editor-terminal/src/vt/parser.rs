@@ -47,6 +47,7 @@ pub(super) struct Parser {
 
 impl Parser {
     fn fault(&mut self, fault: Fault) {
+        self.osc.integration.interrupt();
         self.recovery.faults = self.recovery.faults.saturating_add(1);
         self.recovery.last = Some((self.recovery.consumed, fault));
         self.state = State::Ground;

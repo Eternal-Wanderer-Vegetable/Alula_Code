@@ -1,6 +1,9 @@
 //! Only changed rows cross the ABI. Offsets in row text use UTF-16 code units.
 use editor_terminal::{
-    vt::{Cell, Color, Line, MouseEncoding, MouseTracking, Palette, Rendition, Terminal},
+    vt::{
+        Cell, Color, Line, MouseEncoding, MouseTracking, Palette, Rendition, ShellProtocol,
+        Terminal,
+    },
     GridSize,
 };
 use serde_json::{json, Value};
@@ -238,7 +241,15 @@ impl Frame {
         } else {
             None
         };
-        json!({"palette":colors,"content":self.content,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
+        let caps = self.vt.shell_capabilities();
+        let protocol = match caps.protocol {
+            ShellProtocol::Off => "off",
+            ShellProtocol::FinalTerm => "133",
+            ShellProtocol::VsCode => "633",
+        };
+        json!({"integration":{"protocol":protocol,"commands":caps.commands,"rich":caps.rich,
+            "marks":caps.marks,"cwd":caps.cwd,"line":caps.command_line,"env":caps.environment},
+            "palette":colors,"content":self.content,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
             "cursor":screen.cursor(),"title":self.vt.osc().title(),"alternate":screen.alternate(),
             "base":screen.base(),"viewport":screen.viewport(),
             "modes":{"cursor":modes.application_cursor,"keypad":modes.application_keypad,
@@ -250,6 +261,26 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_14_integration_reports_only_capabilities() {
+        let mut frame = Frame::new(Frame::size(16, 3).unwrap()).unwrap();
+        let mut bytes = [0u8; 16];
+        getrandom::fill(&mut bytes).unwrap();
+        let token = format!("{:032x}", u128::from_le_bytes(bytes));
+        frame.vt.set_shell_nonce(token.clone());
+        assert_eq!(frame.update(true)["integration"]["protocol"], "off");
+        frame.vt.feed(
+            format!("\x1b]633;E;private;{token}\x07\x1b]633;P;Cwd=/private;bad\x07").as_bytes(),
+        );
+        for state in [frame.update(false), frame.update(true)] {
+            assert_eq!(state["integration"]["protocol"], "633");
+            assert_eq!(state["integration"]["line"], true);
+            assert_eq!(state["integration"]["cwd"], false);
+            assert!(!state.to_string().contains("private"));
+            assert!(!state.to_string().contains(&token));
+        }
+    }
+
     #[test]
     fn parity_ter_10_find_rejects_content_changes_and_preserves_projection() {
         let mut frame = Frame::new(Frame::size(8, 2).unwrap()).unwrap();

@@ -16,6 +16,8 @@ use history::History;
 pub use history::{Marker, Scrollback, DEFAULT_SCROLLBACK, MAX_SCROLLBACK};
 mod modes;
 pub use modes::{Modes, MouseEncoding, MouseTracking};
+mod integration;
+pub use integration::{ShellCapabilities, ShellProtocol};
 mod osc;
 mod parser;
 mod rendition;

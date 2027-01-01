@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../bridge/alula_terminal.dart';
 import 'terminal_paste.dart';
+import 'terminal_integration.dart';
 
 typedef TerminalPosition = ({int x, int y});
 typedef TerminalDimensions = ({int cols, int rows});
@@ -45,6 +46,7 @@ class TerminalScreen {
   int viewport = 0;
   int fullFrames = 0;
   bool alternate = false;
+  ShellCapabilities integration = shellCapabilities(null);
   String title = '';
   late TerminalJson modes;
   late TerminalJson palette;
@@ -66,6 +68,7 @@ class TerminalScreen {
         'base': base,
         'viewport': viewport,
         'title': title,
+        if (integration.detected) 'integration': integration.toJson(),
         'alternate': alternate,
         'modes': modes,
         'palette': palette,
@@ -113,6 +116,7 @@ class TerminalScreen {
     base = frame['base'] as int;
     viewport = frame['viewport'] as int;
     title = frame['title'] as String;
+    integration = shellCapabilities(frame['integration'] as TerminalJson?);
     alternate = frame['alternate'] as bool;
     modes = frame['modes'] as TerminalJson;
     final pos = (frame['cursor'] as List).cast<int>();
@@ -159,9 +163,16 @@ class TerminalViewController extends ChangeNotifier
         TerminalMouseInput,
         TerminalSelectionSource,
         TerminalPasteSink {
-  TerminalViewController(TerminalBridge bridge)
+  TerminalViewController(TerminalBridge bridge, {IntegrationLaunch? launch})
       : _bridge = bridge,
         screen = TerminalScreen(bridge.ready.frame!) {
+    if (launch != null && launch.injected && !screen.integration.detected) {
+      _handshake = Timer(launch.timeout, () {
+        if (_stop || screen.integration.detected) return;
+        _timedOut = true;
+        notifyListeners();
+      });
+    }
     _worker = _run();
   }
 
@@ -176,6 +187,10 @@ class TerminalViewController extends ChangeNotifier
     }
   }
 
+  Timer? _handshake;
+  bool _timedOut = false;
+  bool get integrationTimedOut => _timedOut;
+  bool get integrationEnabled => !_stop && screen.integration.protocol == '633';
   final TerminalBridge _bridge;
   @override
   final TerminalScreen screen;
@@ -287,7 +302,13 @@ class TerminalViewController extends ChangeNotifier
       _exit = event.data['exit'] as TerminalJson;
       _stop = true;
     }
-    if (screen.apply(event.frame!)) notifyListeners();
+    if (screen.apply(event.frame!)) {
+      if (screen.integration.detected) {
+        _handshake?.cancel();
+        _timedOut = false;
+      }
+      notifyListeners();
+    }
   }
 
   Future<void> _run() async {
@@ -348,12 +369,14 @@ class TerminalViewController extends ChangeNotifier
       }
     } finally {
       _stop = true;
+      _handshake?.cancel();
       _input.clear();
       await _bridge.release();
     }
   }
 
   Future<void> close() {
+    _handshake?.cancel();
     _stop = true;
     return _worker;
   }
