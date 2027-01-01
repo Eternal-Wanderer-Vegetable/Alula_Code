@@ -331,6 +331,9 @@ def build_catalog(reference, flutter):
     add(EDITOR_NOTICE, "editor-font")
     add("assets/shell_integration/LICENSE.txt", "shell-integration", "LICENSE.txt")
     add("assets/shell_integration/NOTICE.md", "shell-integration")
+    add("assets/shell_integration/shellIntegration.ps1", "shell-integration",
+        "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration.ps1",
+        binary=True, transformed="Preserve host profiles and input bindings, see NOTICE.md")
     add("assets/shell_integration/shellIntegration-bash.sh", "shell-integration",
         "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh",
         binary=True, transformed="Interactive Bash hooks with isolated nonce and prompt arrays, see NOTICE.md")

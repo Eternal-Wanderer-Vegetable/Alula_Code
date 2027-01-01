@@ -13,3 +13,17 @@ fi
 ```
 
 The application never edits shell startup files. Manual reports do not carry a host-issued credential.
+
+# PowerShell shell integration
+
+The file `shellIntegration.ps1` adapts the [Code OSS 1.145.0 PowerShell script](https://github.com/microsoft/vscode/blob/4bda7217fc83e8e838b1edd9ebaf21bb9b498c7e/src/vs/workbench/contrib/terminal/common/scripts/shellIntegration.ps1), copyright Microsoft Corporation, under the [MIT license](LICENSE.txt). See the release resource catalog for the revision and both SHA-256 digests.
+
+Alula supports PowerShell 5.1 and later in FullLanguage mode. It keeps the current profile, prompt and loaded line editor. Missing PSReadLine limits detection to the prompt, directory and completion status. The script avoids overwriting user key bindings. It omits extension activation, environment reporting, AI history overrides, screen reader module replacement and Insiders-only features. No PSReadLine module is redistributed.
+
+For manual use, turn off automatic injection with `terminal.integrated.shellIntegration.enabled` and dot-source the installed script from an interactive PowerShell profile where script execution is permitted. Adapt the path to your installation.
+
+```powershell
+if ($env:TERM_PROGRAM -eq 'vscode') {
+    . 'C:\Program Files\Alula Code\data\flutter_assets\assets\shell_integration\shellIntegration.ps1'
+}
+```
