@@ -50,6 +50,7 @@ part 'parity_ter_09_colors.dart';
 part 'parity_ter_09_gpu.dart';
 part 'parity_ter_03_echo.dart';
 part 'parity_ter_12_keys.dart';
+part 'parity_ter_12_pointer.dart';
 part 'parity_ter_05_split.dart';
 part 'parity_ter_05_dimensions.dart';
 part 'parity_ter_05_content.dart';
@@ -273,6 +274,7 @@ void main() {
   _terminalGpuTests();
   _terminalEchoTests();
   _terminalKeyTests();
+  _terminalPointerTests();
   _splitTests();
   _dimensionTests();
   _contentTests();

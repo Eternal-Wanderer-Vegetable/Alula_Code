@@ -3,6 +3,14 @@ part of 'workbench_page.dart';
 extension _WorkbenchTerminalKeys on _WorkbenchPageState {
   void _registerTerminalKeys() {
     _commands.register(Command(
+      id: terminalTabModeCommand,
+      title: '切换 Tab 键移动焦点',
+      category: '终端',
+      shortcut: _keybindings.shortcutFor(terminalTabModeCommand),
+      when: 'terminalFocus',
+      run: _toggleTerminalTabMode,
+    ));
+    _commands.register(Command(
       id: sendSequenceCommand,
       title: '发送按键序列',
       category: '终端',

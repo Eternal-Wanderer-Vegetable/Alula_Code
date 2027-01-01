@@ -1,9 +1,6 @@
 part of 'parity_ter_04_panel_test.dart';
 
-void _terminalKeyTests() {
-  if (!Platform.isWindows) return;
-  const prefix = 'parity-ter-12-keys';
-  const raw = r'''
+const _rawInputSetup = r'''
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -15,6 +12,13 @@ public static class KeyboardInput {
 $h = [KeyboardInput]::GetStdHandle(-10)
 if (![KeyboardInput]::SetConsoleMode($h,512)) { throw 'VT input unavailable' }
 $inputStream = [Console]::OpenStandardInput()
+''';
+
+void _terminalKeyTests() {
+  if (!Platform.isWindows) return;
+  const prefix = 'parity-ter-12-keys';
+  const raw = _rawInputSetup +
+      r'''
 [Console]::WriteLine("KEYS-READY")
 while ($true) {
   $b = $inputStream.ReadByte()

@@ -1495,6 +1495,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   int _terminalEnvironmentEpoch = 0;
   bool _checkingTerminalEnvironment = false;
   String _terminalColorThemeId = '';
+  Future<void> _toggleTerminalTabMode() async {
+    if (!mounted || _disposing) return;
+    setState(() {
+      _terminalTabOverride = !(_terminalTabOverride ?? _terminalTabConfig);
+      _terminalAppearances.clear();
+    });
+    _syncTerminalWindows();
+  }
+
+  bool _terminalTabConfig = false;
+  bool? _terminalTabOverride;
   WorkspaceConfiguration? _terminalColorSource;
   final _terminalAppearances = <bool, TerminalAppearance>{};
   WorkspaceConfiguration? _terminalFontSource;

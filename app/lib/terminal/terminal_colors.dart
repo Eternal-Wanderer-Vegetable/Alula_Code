@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'terminal_echo.dart';
 import 'terminal_keys.dart';
+import 'terminal_pointer.dart';
 
 /// Theme tokens are resolved by the owner. The rendering process receives
 /// only the effective terminal rendering options, never the full settings.
@@ -19,7 +20,8 @@ class TerminalAppearance {
       this.gpu,
       this.transparency,
       this.echo,
-      this.keys);
+      this.keys,
+      this.pointer);
 
   static const ansi = [
     'Black',
@@ -48,6 +50,7 @@ class TerminalAppearance {
   final bool transparency;
   final TerminalEchoSettings echo;
   final TerminalKeySettings keys;
+  final TerminalPointerSettings pointer;
 
   factory TerminalAppearance.read(
       Map<String, int?> tokens, Object? Function(String) read,
@@ -99,7 +102,16 @@ class TerminalAppearance {
         },
         setting('enableImages') == true,
         TerminalEchoSettings.read(read),
-        TerminalKeySettings.read(setting));
+        TerminalKeySettings.read(setting),
+        TerminalPointerSettings(
+          altClick: setting('altClickMovesCursor') != false &&
+              read('editor.multiCursorModifier') != 'ctrlCmd',
+          forceOption: setting('macOptionClickForcesSelection') == true,
+          tabFocus: read('editor.tabFocusMode') == true,
+          sensitivity:
+              number('mouseWheelScrollSensitivity', 1).clamp(0, 100).toDouble(),
+          fast: number('fastScrollSensitivity', 5).clamp(0, 100).toDouble(),
+        ));
   }
 
   late final wire = jsonEncode([
@@ -113,7 +125,8 @@ class TerminalAppearance {
     gpu,
     transparency,
     echo.wire,
-    keys.wire
+    keys.wire,
+    pointer.wire
   ]);
   factory TerminalAppearance.decode(String source) {
     final values = jsonDecode(source) as List;
@@ -132,7 +145,10 @@ class TerminalAppearance {
             : TerminalEchoSettings.read((_) => null),
         values.length > 10
             ? TerminalKeySettings.decode(values[10] as List)
-            : const TerminalKeySettings());
+            : const TerminalKeySettings(),
+        values.length > 11
+            ? TerminalPointerSettings.decode(values[11] as List)
+            : const TerminalPointerSettings());
   }
 }
 
