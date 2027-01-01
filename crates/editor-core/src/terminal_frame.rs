@@ -10,6 +10,7 @@ pub(super) struct Frame {
     previous: Vec<(bool, Vec<Cell>)>,
     palette: Option<(Palette, u32)>,
     revision: u64,
+    content: u64,
 }
 
 fn color(color: Color) -> i32 {
@@ -57,7 +58,7 @@ fn row(y: usize, line: &Line) -> Value {
         .iter()
         .map(|h| [h.columns.start, h.columns.end, h.utf16.start, h.utf16.end])
         .collect();
-    json!({"row":y,"wrapped":line.wrapped(),"text":map.text(),"styles":styles,"spans":spans})
+    json!({"row":y,"printed":line.printed_columns(),"wrapped":line.wrapped(),"text":map.text(),"styles":styles,"spans":spans})
 }
 
 impl Frame {
@@ -74,10 +75,63 @@ impl Frame {
             previous: Vec::new(),
             palette: None,
             revision: 0,
+            content: 0,
         })
     }
 
     pub fn update(&mut self, full: bool) -> Value {
+        self.content += 1;
+        self.render(full)
+    }
+
+    /// A scroll affects projection only. Every other update invalidates old
+    /// absolute coordinates, even if the viewport has the same dimensions.
+    pub fn scroll(&mut self, lines: i32) -> Value {
+        self.vt.scroll_lines(lines as isize);
+        self.render(false)
+    }
+
+    pub fn selection(
+        &self,
+        content: u64,
+        from: [usize; 2],
+        to: [usize; 2],
+        unit: &str,
+        separators: &str,
+        extract: bool,
+    ) -> Result<Value, &'static str> {
+        use editor_terminal::vt::SelectionUnit;
+        if content != self.content {
+            return Err("StaleSelection");
+        }
+        let unit = match unit {
+            "character" => SelectionUnit::Character,
+            "word" => SelectionUnit::Word,
+            "line" => SelectionUnit::Line,
+            "column" => SelectionUnit::Column,
+            "all" => SelectionUnit::All,
+            _ => return Err("InvalidSelection"),
+        };
+        let screen = self.vt.screen();
+        let range = screen
+            .selection(from, to, unit, separators)
+            .ok_or("InvalidSelection")?;
+        let text = if extract {
+            Some(
+                screen
+                    .selection_text(range, if cfg!(windows) { "\r\n" } else { "\n" })
+                    .ok_or("SelectionTooLarge")?,
+            )
+        } else {
+            None
+        };
+        Ok(
+            json!({"event":"selection","content":content,"start":range.start,"end":range.end,
+              "column":range.column,"text":text}),
+        )
+    }
+
+    fn render(&mut self, full: bool) -> Value {
         let screen = self.vt.screen();
         let mut rows = Vec::new();
         if full {
@@ -132,7 +186,7 @@ impl Frame {
         } else {
             None
         };
-        json!({"palette":colors,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
+        json!({"palette":colors,"content":self.content,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
             "cursor":screen.cursor(),"title":self.vt.osc().title(),"alternate":screen.alternate(),
             "base":screen.base(),"viewport":screen.viewport(),
             "modes":{"cursor":modes.application_cursor,"keypad":modes.application_keypad,
@@ -144,6 +198,37 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_11_selection_tracks_content_not_scroll() {
+        let mut frame = Frame::new(Frame::size(8, 2).unwrap()).unwrap();
+        frame.vt.feed("中🦊e\u{301}  \r\nb\r\nc".as_bytes());
+        let initial = frame.update(true);
+        let id = initial["content"].as_u64().unwrap();
+        let scroll = frame.scroll(-1);
+        assert_eq!(scroll["content"], id);
+        assert_eq!(scroll["rows"][0]["printed"], 7);
+        let selected = frame
+            .selection(id, [1, 0], [3, 0], "character", "", true)
+            .unwrap();
+        assert_eq!(selected["text"], "中🦊");
+        assert_eq!(selected["start"], json!([0, 0]));
+        assert_eq!(selected["end"], json!([3, 0]));
+        assert!(frame
+            .selection(id, [0, 0], [0, 1], "line", "", false)
+            .unwrap()["text"]
+            .is_null());
+        assert_eq!(
+            frame.selection(id, [8, 0], [0, 0], "column", "", true),
+            Err("InvalidSelection")
+        );
+        frame.vt.feed(b"\x1b[?1049h");
+        frame.update(false);
+        assert_eq!(
+            frame.selection(id, [0, 0], [0, 0], "all", "", true),
+            Err("StaleSelection")
+        );
+    }
+
     #[test]
     fn parity_ter_09_colors_keep_explicit_defaults_and_reset_by_slot() {
         let mut f = Frame::new(Frame::size(20, 3).unwrap()).unwrap();

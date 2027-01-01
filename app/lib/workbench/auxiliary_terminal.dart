@@ -57,8 +57,14 @@ Future<void> runAuxiliaryTerminalEngine({
 }
 
 class _AuxiliaryTerminalSurface extends ChangeNotifier
-    implements TerminalSurface, TerminalMouseInput {
-  _AuxiliaryTerminalSurface(this.screen, this.closed, this._queue);
+    implements TerminalSurface, TerminalMouseInput, TerminalSelectionSource {
+  _AuxiliaryTerminalSurface(
+      this.screen, this.closed, this._queue, this.selectionQuery);
+  final Future<Map<String, Object?>?> Function(Map<String, Object?>)
+      selectionQuery;
+  @override
+  Future<Map<String, Object?>?> selection(Map<String, Object?> query) =>
+      selectionQuery(query);
 
   @override
   final TerminalScreen screen;
@@ -236,8 +242,23 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     final rows = data['fixedRows'] as int?;
     final surface = _surface;
     if (surface == null) {
-      _surface =
-          _AuxiliaryTerminalSurface(TerminalScreen(frame), closed, _queue);
+      _surface = _AuxiliaryTerminalSurface(
+          TerminalScreen(frame), closed, _queue, (query) async {
+        if (!_active || _deciding) return null;
+        try {
+          final result = await widget.request({
+            'windowId': widget.windowId,
+            'token': widget.token,
+            'op': 'selection',
+            'query': query
+          }).timeout(const Duration(seconds: 5));
+          return _active && !_deciding && result is Map<String, Object?>
+              ? result
+              : null;
+        } on Object {
+          return null;
+        }
+      });
       _firstFrame.cancel();
       _id = id;
       _pid = pid;
@@ -439,6 +460,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     final binding = _keys.bindingForChord(chord,
         matchesWhen: (when) => _keyContext.matches(when, overrides: {
               'terminalFocus': true,
+              'terminalFocusInAny': true,
               'terminalEditorFocus': true,
               'terminalTextSelected': selected,
               'terminalShellType': _shellType,
@@ -452,6 +474,12 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
           _key(_focus, event) == KeyEventResult.handled;
     }
     switch (id) {
+      case terminalSelectAllCommand:
+      case terminalClearSelectionCommand:
+        if (event is KeyDownEvent) {
+          TerminalViewport.changeSelection(_focus,
+              all: id == terminalSelectAllCommand);
+        }
       case terminalTabModeCommand:
         if (event is KeyDownEvent) {
           setState(() =>

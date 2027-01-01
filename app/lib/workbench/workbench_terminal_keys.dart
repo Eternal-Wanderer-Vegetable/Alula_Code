@@ -2,6 +2,29 @@ part of 'workbench_page.dart';
 
 extension _WorkbenchTerminalKeys on _WorkbenchPageState {
   void _registerTerminalKeys() {
+    for (final (id, title, all) in [
+      (terminalSelectAllCommand, '选择终端全部内容', true),
+      (terminalClearSelectionCommand, '清除终端选择', false),
+    ]) {
+      _commands.register(Command(
+          id: id,
+          title: title,
+          category: '终端',
+          shortcut: _keybindings.shortcutFor(id),
+          when: 'terminalIsOpen',
+          run: () async {
+            final item = _commandTerminal;
+            if (item == null || item.controller.closed) return;
+            if (!item.focus.hasPrimaryFocus) {
+              item.focus.requestFocus();
+              await WidgetsBinding.instance.endOfFrame;
+            }
+            if (mounted && !_disposing && identical(_commandTerminal, item)) {
+              TerminalViewport.changeSelection(item.focus, all: all);
+            }
+          }));
+    }
+
     _commands.register(Command(
       id: terminalTabModeCommand,
       title: '切换 Tab 键移动焦点',

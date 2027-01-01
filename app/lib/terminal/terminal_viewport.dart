@@ -13,6 +13,8 @@ import 'terminal_pointer.dart';
 import 'terminal_renderer.dart';
 import 'terminal_view_controller.dart';
 
+part 'terminal_selection.dart';
+
 /// The owning session outlives this widget when hidden or reparented.
 class TerminalViewport extends StatefulWidget {
   const TerminalViewport(
@@ -52,6 +54,18 @@ class TerminalViewport extends StatefulWidget {
   static Future<bool> copyAndClear(FocusNode node) =>
       _focusedState(node)?._copy(clear: true) ?? Future.value(false);
 
+  static bool changeSelection(FocusNode node, {required bool all}) {
+    final view = _focusedState(node);
+    if (view == null || !view._canUseClipboard) return false;
+    view._resetPointer();
+    if (all) {
+      view._selectAll();
+    } else {
+      view._clearRange();
+    }
+    return true;
+  }
+
   static bool sendSequence(FocusNode node, String text) {
     final view = _focusedState(node);
     return view != null &&
@@ -71,7 +85,7 @@ class TerminalViewport extends StatefulWidget {
 }
 
 class _TerminalViewportState extends State<TerminalViewport>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, _TerminalSelection {
   final _local = FocusNode(debugLabel: 'terminal');
   final _glyphs = TerminalGlyphs();
   final _renderer = TerminalRenderer();
@@ -92,7 +106,6 @@ class _TerminalViewportState extends State<TerminalViewport>
   }
 
   TerminalPosition? _anchor;
-  GridSelection? _selection;
   TerminalDimensions? _pending;
   Timer? _blink;
   bool _showCursor = true;
@@ -167,6 +180,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     return true;
   }
 
+  @override
   bool get _acceptsInput =>
       mounted && widget.visible && _active && !widget.controller.closed;
 
@@ -283,7 +297,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     }
     if (replaced || !widget.visible || widget.metrics != old.metrics) {
       _resetPointer();
-      _selection = null;
+      _forgetSelection();
       _pending = null;
       _glyphs.clear();
     }
@@ -293,6 +307,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   @override
   void dispose() {
     _stopBlink();
+    _forgetSelection();
     _dropInput();
     for (final position in _scrolls) {
       position.removeListener(_schedulePosition);
@@ -311,11 +326,9 @@ class _TerminalViewportState extends State<TerminalViewport>
     if (widget.controller.closed) _dropInput();
     _checkMouseMode();
     _echo?.observe(widget.controller.screen);
-    if (_selection != null) widget.onSelection?.call('');
-    setState(() {
-      _selection = null;
-      _anchor = null;
-    });
+    _selectionFrame();
+    if (_origin == null) _anchor = null;
+    setState(() {});
   }
 
   bool get _canUseClipboard {
@@ -332,14 +345,24 @@ class _TerminalViewportState extends State<TerminalViewport>
   }
 
   Future<bool> _copy({bool clear = false}) async {
-    final selection = _selection;
-    if (selection == null || !_canUseClipboard) return false;
+    if (!_hasRange || !_canUseClipboard) return false;
+    final serial = _serial, generation = _focusGeneration;
+    bool current() =>
+        mounted &&
+        generation == _focusGeneration &&
+        serial == _serial &&
+        _canUseClipboard;
     try {
-      final text = selection.text(widget.controller.screen);
+      if (_expanding) await _resolution;
+      final selection = _selection;
+      if (selection == null || !current()) return false;
+      final text = await _readRange(selection);
+      if (text == null || !current() || !identical(selection, _selection)) {
+        return false;
+      }
       await Clipboard.setData(ClipboardData(text: text));
       if (clear && mounted && identical(selection, _selection)) {
-        setState(() => _selection = null);
-        widget.onSelection?.call('');
+        _clearRange();
       }
       return true;
     } on PlatformException {
@@ -409,9 +432,24 @@ class _TerminalViewportState extends State<TerminalViewport>
     }
     final handler = widget.keyHandler;
     if (handler != null) {
-      if (handler(event, settings, _selection != null)) {
+      if (handler(event, settings, _hasRange)) {
         return KeyEventResult.handled;
       }
+    } else if (!alt &&
+        !control &&
+        !shift &&
+        (mac &&
+                meta &&
+                key == LogicalKeyboardKey.keyA &&
+                settings.intercept(terminalSelectAllCommand) ||
+            !meta &&
+                key == LogicalKeyboardKey.escape &&
+                _hasRange &&
+                settings.intercept(terminalClearSelectionCommand))) {
+      if (event is KeyDownEvent) {
+        TerminalViewport.changeSelection(node, all: meta);
+      }
+      return KeyEventResult.handled;
     } else if (control && !alt && !meta) {
       // An embedded viewport without a workbench retains its clipboard keys.
       if (key == LogicalKeyboardKey.keyV &&
@@ -420,7 +458,7 @@ class _TerminalViewportState extends State<TerminalViewport>
         return KeyEventResult.handled;
       }
       if (key == LogicalKeyboardKey.keyC &&
-          _selection != null &&
+          _hasRange &&
           settings.intercept(terminalCopyCommand)) {
         if (event is KeyDownEvent) unawaited(_copy());
         return KeyEventResult.handled;
@@ -485,6 +523,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   bool get _forceSelection => defaultTargetPlatform == TargetPlatform.macOS
       ? _pointerSettings.forceOption && HardwareKeyboard.instance.isAltPressed
       : HardwareKeyboard.instance.isShiftPressed;
+  @override
   bool get _pointerAvailable =>
       mounted &&
       widget.visible &&
@@ -493,6 +532,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       _ime?.composing != true;
 
   void _resetPointer() {
+    _stopScrolling();
     _pressedPointer = null;
     _pressedButton = null;
     _altDown = null;
@@ -585,8 +625,12 @@ class _TerminalViewportState extends State<TerminalViewport>
         screen.base == screen.viewport) {
       _altDown = event.timeStamp;
     }
-    setState(() => _selection = null);
-    widget.onSelection?.call('');
+    final keyboard = HardwareKeyboard.instance;
+    _beginSelection(_anchor!, event.timeStamp,
+        column: keyboard.isAltPressed &&
+            !(defaultTargetPlatform == TargetPlatform.macOS &&
+                _pointerSettings.forceOption),
+        extend: keyboard.isShiftPressed && !_tracking);
   }
 
   void _pointerMove(PointerMoveEvent event) {
@@ -601,14 +645,13 @@ class _TerminalViewportState extends State<TerminalViewport>
     final screen = widget.controller.screen;
     final target = widget.metrics.hit(event.localPosition, screen);
     if (target != anchor) _altDown = null;
-    final range = GridSelection(anchor, target);
-    setState(() => _selection = range);
-    widget.onSelection?.call(range.text(screen));
+    _dragSelection(event.localPosition, target);
   }
 
   void _pointerUp(PointerUpEvent event) {
     _checkMouseMode();
     if (event.pointer != _pressedPointer) return;
+    _stopScrolling();
     final button = _pressedButton, down = _altDown, anchor = _anchor;
     _pressedPointer = null;
     _pressedButton = null;
@@ -756,7 +799,7 @@ class _TerminalViewportState extends State<TerminalViewport>
                 focused: focused,
                 appearance: widget.appearance,
                 showCursor: _showCursor && !composing,
-                selection: _selection),
+                selection: _selection?.projected(screen.viewport)),
             foregroundPainter: composing
                 ? TerminalPreedit(input.currentTextEditingValue, widget.metrics,
                     screen.cursor)

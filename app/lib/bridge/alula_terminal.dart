@@ -198,6 +198,20 @@ class TerminalBridge {
     pending.complete(TerminalEvent._(generation, result, handle));
   }
 
+  Future<TerminalJson> selection(TerminalJson request) async => (await _send({
+        'action': 'selection',
+        for (final k in const [
+          'content',
+          'from',
+          'to',
+          'unit',
+          'separators',
+          'extract'
+        ])
+          k: request[k]
+      }))
+          .data;
+
   Future<TerminalEvent> _send(TerminalJson request) {
     final releasing = request['action'] == 'release';
     if (_done.isCompleted || (_closing && !releasing)) {
