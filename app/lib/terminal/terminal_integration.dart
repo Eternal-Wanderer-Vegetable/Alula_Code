@@ -20,7 +20,9 @@ enum IntegrationMode {
 }
 
 class IntegrationLaunch {
-  const IntegrationLaunch(this.mode, this.timeout, [this.arguments]);
+  const IntegrationLaunch(this.mode, this.timeout,
+      [this.arguments, this.candidate]);
+  final ({IntegrationShell shell, bool login})? candidate;
   final IntegrationMode mode;
   final Duration timeout;
   final List<String>? arguments;
@@ -79,7 +81,11 @@ class IntegrationLaunch {
         login = true;
       }
     }
-    final replacement = bootstrap?.call(shell, login);
+    if (bootstrap == null) {
+      return IntegrationLaunch(
+          IntegrationMode.manual, delay, null, (shell: shell, login: login));
+    }
+    final replacement = bootstrap(shell, login);
     if (replacement == null ||
         replacement.isEmpty ||
         replacement.any((arg) => arg.contains('\x00'))) {

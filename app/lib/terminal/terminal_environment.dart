@@ -11,6 +11,7 @@ import '../workspace/local_file_uri.dart';
 import 'terminal_profile_detector.dart';
 import 'terminal_changes.dart';
 import 'terminal_integration.dart';
+import 'terminal_shell_scripts.dart';
 import 'terminal_profile_menu.dart';
 import 'terminal_profile_probe.dart';
 
@@ -162,6 +163,7 @@ class TerminalLaunchContext {
       Map<String, String?> environment = const {},
       bool strictEnv = false,
       ShellBootstrap? bootstrap,
+      TerminalShellScripts scripts = const TerminalShellScripts(),
       bool ignoreConfigurationCwd = false,
       String? confirmedUnsafePath,
       Duration directoryTimeout = const Duration(seconds: 3)}) async {
@@ -269,7 +271,7 @@ class TerminalLaunchContext {
     // Reserve injection controls even if added by a profile or contribution.
     env.removeWhere((key, _) => const {'VSCODE_NONCE', 'VSCODE_INJECTION'}
         .contains(windows ? key.toUpperCase() : key));
-    final integration = IntegrationLaunch.resolve(
+    final policy = IntegrationLaunch.resolve(
         windows: windows,
         executable: item.path,
         argv: argv,
@@ -284,6 +286,7 @@ class TerminalLaunchContext {
           _ => -1,
         },
         bootstrap: bootstrap);
+    final integration = await scripts.prepare(policy, env);
     final length = env.entries
         .fold<int>(1, (n, e) => n + e.key.length + e.value.length + 2);
     if (length > 96 * 1024) {

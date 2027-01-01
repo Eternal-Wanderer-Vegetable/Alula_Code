@@ -2016,6 +2016,29 @@
       "source": "extensions/theme-seti/icons/vs-seti-icon-theme.json",
       "sourceSha256": "2088843e6f00a81870ed2890132fb658cf33406177a5dd58c9c7001e5184ca2a",
       "transformation": "WOFF resource path switched to the equivalent TTF"
+    },
+    {
+      "asset": "assets/shell_integration/LICENSE.txt",
+      "group": "shell-integration",
+      "encoding": "text-lf",
+      "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9",
+      "source": "LICENSE.txt",
+      "sourceSha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+    },
+    {
+      "asset": "assets/shell_integration/NOTICE.md",
+      "group": "shell-integration",
+      "encoding": "text-lf",
+      "sha256": "49dbe9272d29fcf67ccf5a49c9d9bf88832d7d79ecafc46ab0b600fb3d632ef0"
+    },
+    {
+      "asset": "assets/shell_integration/shellIntegration-bash.sh",
+      "group": "shell-integration",
+      "encoding": "binary",
+      "sha256": "e8f9d5631ec7481d4f220288e05653bdd976c948f0ca5c6ffe7c2eee9ef5fdc0",
+      "source": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh",
+      "sourceSha256": "d332cf4f442951caf33f3280a9f33cdfc50c80cdfa644edf73db48e02c2b0734",
+      "transformation": "Interactive Bash hooks with isolated nonce and prompt arrays, see NOTICE.md"
     }
   ],
   "attribution": {
@@ -2040,6 +2063,10 @@
     ],
     "editor-font": [
       "assets/editor/NOTICE.md"
+    ],
+    "shell-integration": [
+      "assets/shell_integration/LICENSE.txt",
+      "assets/shell_integration/NOTICE.md"
     ],
     "material-icons": [
       "assets/editor/LICENSE-MaterialIcons.txt",
