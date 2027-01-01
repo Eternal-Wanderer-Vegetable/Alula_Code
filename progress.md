@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-01 更新）
 
+### P10 / feat-032 · TER-11 终端安全粘贴与多行确认（#863）
+
+[#863 终端安全粘贴与多行确认](docs/diagnostics/2027-01-01-p10/parity-ter-11-paste.md)。普通、括号和 PRIMARY 粘贴共用预览、取消、会话及模式检查。504 组固定版决策与结果一致。parity-ter-03-paste 验证跨块有序背压，Windows ConPTY 宽字符实收重编码后 164217 字节相符。专项 9 项、扩展回归 954 项通过，2 项跳过。Unix、macOS 实机、浮窗弹窗和像素对拍未验。
+
 ### P10 / feat-032 · TER-11 终端复制、右键与选择剪贴板（#862）
 
 [#862 终端复制、右键与选择剪贴板](docs/diagnostics/2027-01-01-p10/parity-ter-11-copy.md)。ABI 136 按需提供 UTF-16 样式段。Windows Release 实读 HTML 和纯文本，跨行、矩形、占用失败保留选区及重试通过。Linux PRIMARY 和 macOS 路由平台模拟通过，实机保留。92 文件回归 945 通过、2 跳过。

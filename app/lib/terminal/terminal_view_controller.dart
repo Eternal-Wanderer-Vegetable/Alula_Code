@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
 import '../bridge/alula_terminal.dart';
+import 'terminal_paste.dart';
 
 typedef TerminalPosition = ({int x, int y});
 typedef TerminalDimensions = ({int cols, int rows});
@@ -133,6 +133,12 @@ abstract interface class TerminalSurface implements Listenable {
   void scroll(int lines);
 }
 
+/// The owning session checks the mode again at admission and applies one
+/// bracket pair around the entire ordered write.
+abstract interface class TerminalPasteSink {
+  bool sendPaste(String text, {required bool bracketed});
+}
+
 /// Stateless queries are scoped to one content revision. A view never
 /// takes ownership of the retained scrollback or a native history handle.
 abstract interface class TerminalSelectionSource {
@@ -148,7 +154,11 @@ abstract interface class TerminalMouseInput {
 /// Exclusive consumer of one bridge. Keep this controller when moving or
 /// hiding the view. The session owner must close it on workspace teardown.
 class TerminalViewController extends ChangeNotifier
-    implements TerminalSurface, TerminalMouseInput, TerminalSelectionSource {
+    implements
+        TerminalSurface,
+        TerminalMouseInput,
+        TerminalSelectionSource,
+        TerminalPasteSink {
   TerminalViewController(TerminalBridge bridge)
       : _bridge = bridge,
         screen = TerminalScreen(bridge.ready.frame!) {
@@ -169,11 +179,10 @@ class TerminalViewController extends ChangeNotifier
   final TerminalBridge _bridge;
   @override
   final TerminalScreen screen;
-  final _input = Queue<Uint8List>();
+  final _input = TerminalInputQueue();
   late final Future<void> _worker;
   TerminalDimensions? _size;
   int _scroll = 0;
-  int _bytes = 0;
   bool _stop = false;
   TerminalJson? _exit;
   String? _error;
@@ -184,7 +193,7 @@ class TerminalViewController extends ChangeNotifier
   @override
   bool get closed => _stop;
   Future<void> get done => _worker;
-  int get pendingBytes => _bytes;
+  int get pendingBytes => _input.pendingBytes;
   bool _hasWrittenData = false;
   bool get hasWrittenData => _hasWrittenData;
 
@@ -225,13 +234,26 @@ class TerminalViewController extends ChangeNotifier
     return _enqueue(Uint8List.fromList(report.codeUnits));
   }
 
+  @override
+  bool sendPaste(String text, {required bool bracketed}) {
+    if (_stop ||
+        (screen.modes['paste'] == true) != bracketed ||
+        !_input.addPaste(text, bracketed)) {
+      return false;
+    }
+    _acceptedInput();
+    return true;
+  }
+
   bool _enqueue(Uint8List bytes) {
-    if (_bytes + bytes.length > 100000) return false;
+    if (!_input.add(bytes)) return false;
+    _acceptedInput();
+    return true;
+  }
+
+  void _acceptedInput() {
     if (screen.viewport != screen.base) _scroll = 100000;
     _hasWrittenData = true;
-    _bytes += bytes.length;
-    _input.add(bytes);
-    return true;
   }
 
   @override
@@ -278,10 +300,9 @@ class TerminalViewController extends ChangeNotifier
             count < 16 && _input.isNotEmpty && !_stop;
             count++) {
           try {
-            final data = _input.first;
+            final data = _input.head;
             await _bridge.write(data);
-            _input.removeFirst();
-            _bytes -= data.length;
+            _input.accept(data.length);
           } on TerminalFailure catch (e) {
             if (e.code != 'WouldBlock') rethrow;
             blocked = true;
@@ -316,7 +337,6 @@ class TerminalViewController extends ChangeNotifier
     } finally {
       _stop = true;
       _input.clear();
-      _bytes = 0;
       await _bridge.release();
     }
   }

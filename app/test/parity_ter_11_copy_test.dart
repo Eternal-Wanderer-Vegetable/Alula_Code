@@ -78,6 +78,8 @@ Future<_Surface> _mount(WidgetTester t,
     owner.dispose();
   });
   final settings = {
+    // This fixture isolates copy/menu routing. Confirmation is covered by TER-11 paste.
+    'terminal.integrated.enableMultiLinePasteWarning': 'never',
     'terminal.integrated.rightClickBehavior': right,
     'terminal.integrated.middleClickBehavior': middle ? 'paste' : 'default',
     'terminal.integrated.copyOnSelection': auto,

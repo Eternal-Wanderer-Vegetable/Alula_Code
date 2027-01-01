@@ -14,6 +14,8 @@ import 'terminal_grid_painter.dart';
 import 'terminal_ime.dart';
 import 'terminal_keys.dart';
 import 'terminal_pointer.dart';
+import 'terminal_paste.dart';
+import 'terminal_paste_prompt.dart';
 import 'terminal_renderer.dart';
 import 'terminal_view_controller.dart';
 
@@ -193,7 +195,11 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   @override
   bool get _acceptsInput =>
-      mounted && widget.visible && _active && !widget.controller.closed;
+      mounted &&
+      widget.visible &&
+      _active &&
+      _prompt == null &&
+      !widget.controller.closed;
 
   void _dropInput() {
     _resetPointer();
@@ -254,6 +260,7 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   int _focusGeneration = 0;
   bool _pastePending = false;
+  TerminalPastePrompt? _prompt;
   FocusNode get _focus => widget.focusNode ?? _local;
 
   @override
@@ -270,7 +277,10 @@ class _TerminalViewportState extends State<TerminalViewport>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _focusGeneration++;
     _resumed = state == AppLifecycleState.resumed;
-    if (!_resumed) _stopBlink();
+    if (!_resumed) {
+      _prompt?.cancel();
+      _stopBlink();
+    }
     _syncInput();
     if (state == AppLifecycleState.detached ||
         state == AppLifecycleState.hidden) {
@@ -288,6 +298,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     final replaced = !identical(old.controller, widget.controller);
     if (replaced || old.focusNode != widget.focusNode || !widget.visible) {
       _focusGeneration++;
+      _prompt?.cancel();
       _dropInput();
     }
     if (replaced ||
@@ -319,6 +330,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   void dispose() {
     _stopBlink();
     _forgetSelection();
+    _prompt?.cancel();
     _dropInput();
     for (final position in _scrolls) {
       position.removeListener(_schedulePosition);
@@ -334,7 +346,10 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   void _changed() {
     if (!mounted || !widget.visible) return;
-    if (widget.controller.closed) _dropInput();
+    if (widget.controller.closed) {
+      _prompt?.cancel();
+      _dropInput();
+    }
     _checkMouseMode();
     _echo?.observe(widget.controller.screen);
     _selectionFrame();
@@ -432,21 +447,43 @@ class _TerminalViewportState extends State<TerminalViewport>
           : (await Clipboard.getData(Clipboard.kTextPlain)
                   .timeout(TerminalClipboard.timeout))
               ?.text;
-      if (text == null ||
-          text.isEmpty ||
-          text.length > 100000 ||
-          !mounted ||
-          generation != _focusGeneration ||
-          !identical(owner, widget.controller) ||
-          !_canUseClipboard) {
-        return false;
+      bool current() =>
+          mounted &&
+          generation == _focusGeneration &&
+          identical(owner, widget.controller) &&
+          _canUseClipboard;
+      if (!current()) return false;
+      final bracketed = owner.screen.modes['paste'] == true;
+      final options = _options;
+      final plan = TerminalPaste.prepare(text,
+          bracketed: bracketed, policy: options.warning);
+      if (plan == null) return false;
+      TerminalPasteChoice? choice;
+      if (plan.preview != null) {
+        if (!mounted) return false;
+        final prompt = _prompt = TerminalPastePrompt();
+        _dropInput();
+        try {
+          choice = await prompt.show(context, plan,
+              canRemember: options.neverWarn != null);
+        } finally {
+          _prompt = null;
+          if (mounted) _syncInput();
+        }
+        if (choice == null ||
+            !current() ||
+            bracketed != (owner.screen.modes['paste'] == true)) {
+          return false;
+        }
       }
-      final input = text.replaceAll('\r\n', '\r').replaceAll('\n', '\r');
+      final input = plan.normalized(singleLine: choice?.singleLine == true);
+      if (input.isEmpty) return false;
       _cancelEcho();
-      if (owner.screen.modes['paste'] != true) return owner.send(input);
-      // A pasted escape must not end the bracketed block prematurely.
-      final safe = input.replaceAll('\x1b', '\u241b');
-      return owner.send('\x1b[200~$safe\x1b[201~');
+      final accepted = owner is TerminalPasteSink
+          ? (owner as TerminalPasteSink).sendPaste(input, bracketed: bracketed)
+          : owner.send(TerminalPaste.wrap(input, bracketed));
+      if (accepted && choice?.remember == true) options.neverWarn?.call();
+      return accepted;
     } on Object {
       return false;
     } finally {
@@ -455,6 +492,10 @@ class _TerminalViewportState extends State<TerminalViewport>
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (_prompt case final prompt?) {
+      prompt.key(event);
+      return KeyEventResult.handled;
+    }
     if (event is KeyUpEvent || !_acceptsInput) return KeyEventResult.ignored;
     _syncInput();
     if (_ime?.composing == true) {
@@ -931,7 +972,8 @@ class _TerminalViewportState extends State<TerminalViewport>
     return Focus(
       focusNode: _focus,
       onKeyEvent: _key,
-      onFocusChange: (_) {
+      onFocusChange: (focused) {
+        if (!focused) _prompt?.cancel();
         _focusGeneration++;
         if (mounted) {
           _syncInput();

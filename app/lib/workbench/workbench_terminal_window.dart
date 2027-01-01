@@ -376,6 +376,16 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         return _focusedTerminalWindow == link && _ownsTerminalWindow(link)
             ? result
             : null;
+      case 'neverWarn':
+        if (_focusedTerminalWindow != link) return false;
+        await _disableTerminalPasteWarning();
+        return true;
+      case 'paste':
+        final text = value['value'], bracketed = value['bracketed'];
+        return _focusedTerminalWindow == link &&
+            text is String &&
+            bracketed is bool &&
+            controller.sendPaste(text, bracketed: bracketed);
       case 'input':
         final text = value['text'];
         return _focusedTerminalWindow == link &&
