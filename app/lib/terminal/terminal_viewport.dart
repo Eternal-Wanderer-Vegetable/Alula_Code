@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'terminal_echo.dart';
 import 'terminal_grid_painter.dart';
 import 'terminal_ime.dart';
 import 'terminal_renderer.dart';
@@ -116,11 +117,44 @@ class _TerminalViewportState extends State<TerminalViewport>
   }
 
   TerminalIme? _ime;
+  TerminalEcho? _echo;
+
+  void _discardEcho() {
+    _echo?.reset();
+    _echo = null;
+  }
+
+  void _cancelEcho() {
+    final visible = _echo?.prediction != null;
+    _echo?.reset();
+    if (visible && mounted) setState(() {});
+  }
+
+  bool _sendInput(String text) {
+    final owner = widget.controller;
+    final accepted = owner.send(text);
+    final settings = widget.appearance?.echo;
+    if (!accepted ||
+        _ime?.composing == true ||
+        settings == null ||
+        !settings.enabled()) {
+      _cancelEcho();
+      return accepted;
+    }
+    final echo = _echo ??= TerminalEcho(settings, () {
+      if (mounted) setState(() {});
+    });
+    final previous = echo.prediction;
+    echo.input(owner.screen, text);
+    if (mounted && previous != echo.prediction) setState(() {});
+    return true;
+  }
 
   bool get _acceptsInput =>
       mounted && widget.visible && _active && !widget.controller.closed;
 
   void _dropInput() {
+    _discardEcho();
     _ime?.close();
     _ime = null;
   }
@@ -131,9 +165,9 @@ class _TerminalViewportState extends State<TerminalViewport>
       return;
     }
     if (_ime?.attached == true) return;
-    _ime = TerminalIme(
-        View.of(context).viewId, () => _acceptsInput, widget.controller.send,
+    _ime = TerminalIme(View.of(context).viewId, () => _acceptsInput, _sendInput,
         () {
+      if (_ime?.composing == true) _echo?.reset();
       if (mounted) setState(() {});
     });
   }
@@ -226,6 +260,7 @@ class _TerminalViewportState extends State<TerminalViewport>
         old.visible != widget.visible ||
         widget.metrics != old.metrics ||
         old.appearance?.wire != widget.appearance?.wire) {
+      _discardEcho();
       _configureRenderer();
     }
     if (replaced || !widget.visible || widget.metrics != old.metrics) {
@@ -256,6 +291,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   void _changed() {
     if (!mounted || !widget.visible) return;
     if (widget.controller.closed) _dropInput();
+    _echo?.observe(widget.controller.screen);
     if (_selection != null) widget.onSelection?.call('');
     setState(() {
       _selection = null;
@@ -307,6 +343,7 @@ class _TerminalViewportState extends State<TerminalViewport>
         return false;
       }
       final input = text.replaceAll('\r\n', '\r').replaceAll('\n', '\r');
+      _cancelEcho();
       if (owner.screen.modes['paste'] != true) return owner.send(input);
       // A pasted escape must not end the bracketed block prematurely.
       final safe = input.replaceAll('\x1b', '\u241b');
@@ -371,7 +408,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     if (data == null && !keyboard.isControlPressed && event.character != null) {
       return KeyEventResult.skipRemainingHandlers;
     }
-    if (data == null || !widget.controller.send(data)) {
+    if (data == null || !_sendInput(data)) {
       return KeyEventResult.ignored;
     }
     return KeyEventResult.handled;
@@ -404,6 +441,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     }
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
       if (!mounted || !widget.visible) return;
+      _cancelEcho();
       final dy = event.scrollDelta.dy;
       widget.controller
           .scroll((dy.abs() / widget.metrics.height).ceil() * dy.sign.toInt());
@@ -457,6 +495,7 @@ class _TerminalViewportState extends State<TerminalViewport>
           onPointerSignal: _scroll,
           onPointerDown: (event) {
             if (event.buttons & kPrimaryButton == 0) return;
+            _cancelEcho();
             _focus.requestFocus();
             _anchor = widget.metrics.hit(event.localPosition, screen);
             setState(() {
@@ -478,6 +517,7 @@ class _TerminalViewportState extends State<TerminalViewport>
           child: RepaintBoundary(
               child: CustomPaint(
             painter: TerminalGridPainter(screen, widget.metrics, _glyphs,
+                prediction: composing || !focused ? null : _echo?.prediction,
                 renderer: _renderer,
                 focused: focused,
                 appearance: widget.appearance,

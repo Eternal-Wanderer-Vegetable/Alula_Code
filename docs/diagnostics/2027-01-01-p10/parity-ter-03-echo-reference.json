@@ -1,0 +1,53 @@
+{
+  "versions": {
+    "xterm": "6.1.0-beta.304",
+    "addon-webgl": "0.20.0-beta.300"
+  },
+  "electron": "43.8.3",
+  "settings": {
+    "cols": 24,
+    "rows": 6,
+    "fontSize": 14,
+    "fontFamily": "Consolas",
+    "lineHeight": 1.1,
+    "letterSpacing": 2,
+    "scrollback": 0,
+    "cursorBlink": false,
+    "minimumContrastRatio": 1,
+    "allowProposedApi": true,
+    "theme": {
+      "foreground": "#ffffff",
+      "background": "#000000"
+    }
+  },
+  "cell": {
+    "width": 9,
+    "height": 18
+  },
+  "styles": [
+    "bold",
+    "dim",
+    "italic",
+    "underlined",
+    "inverted",
+    "#ff0000"
+  ],
+  "sgr": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "7",
+    "38;2;255;0;0"
+  ],
+  "dpr": 1,
+  "rows": [
+    443,
+    320,
+    277,
+    437,
+    298,
+    311
+  ],
+  "changed": 2086
+}
