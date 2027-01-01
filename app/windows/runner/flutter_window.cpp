@@ -2,6 +2,7 @@
 
 #include <commctrl.h>
 #include <dxgi.h>
+#include <imm.h>
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
 
@@ -36,6 +37,30 @@ LRESULT CALLBACK GuardWindowClose(HWND host, UINT message, WPARAM wparam,
     RemoveWindowSubclass(host, GuardWindowClose, id);
   }
   return DefSubclassProc(host, message, wparam, lparam);
+}
+
+// Flutter 3.50.3 commits the last preedit on WM_IME_ENDCOMPOSITION.
+// Some Windows IMEs end a cancelled composition without first sending
+// WM_IME_COMPOSITION(0). Supply that missing clear only for a terminal.
+// The subclass ref data tracks an outstanding preedit, never user text.
+LRESULT CALLBACK TerminalImeProc(HWND view, UINT message, WPARAM wparam,
+                                 LPARAM lparam, UINT_PTR id, DWORD_PTR pending) {
+  if (message == WM_NCDESTROY) {
+    RemoveWindowSubclass(view, TerminalImeProc, id);
+  } else if (message == WM_IME_STARTCOMPOSITION) {
+    SetWindowSubclass(view, TerminalImeProc, id, 0);
+  } else if (message == WM_IME_COMPOSITION) {
+    // A result and the next preedit can share a single message.
+    if (lparam & GCS_COMPSTR) {
+      SetWindowSubclass(view, TerminalImeProc, id, 1);
+    } else if (lparam == 0 || (lparam & GCS_RESULTSTR)) {
+      SetWindowSubclass(view, TerminalImeProc, id, 0);
+    }
+  } else if (message == WM_IME_ENDCOMPOSITION && pending) {
+    SetWindowSubclass(view, TerminalImeProc, id, 0);
+    DefSubclassProc(view, WM_IME_COMPOSITION, 0, 0);
+  }
+  return DefSubclassProc(view, message, wparam, lparam);
 }
 
 // Each engine can start while a different window still has focus.
@@ -86,6 +111,21 @@ void RegisterWindowHostChannel(flutter::FlutterViewController& controller) {
         }
         if (call.method_name() == "getHandle") {
           result->Success(flutter::EncodableValue(reinterpret_cast<int64_t>(host)));
+        } else if (call.method_name() == "setTerminalIme") {
+          const auto* active = std::get_if<bool>(call.arguments());
+          if (!active) {
+            result->Error("invalid-arguments", "Expected a boolean");
+            return;
+          }
+          if (*active) {
+            if (!SetWindowSubclass(view, TerminalImeProc, 1, 0)) {
+              result->Error("terminal-ime", "Unable to observe IME cancellation");
+              return;
+            }
+          } else {
+            RemoveWindowSubclass(view, TerminalImeProc, 1);
+          }
+          result->Success();
         } else if (call.method_name() == "setPreventClose") {
           const auto* prevent = std::get_if<bool>(call.arguments());
           if (!prevent) {

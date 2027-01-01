@@ -1,0 +1,62 @@
+{
+  "versions": {
+    "xterm": "6.1.0-beta.304",
+    "addon-webgl": "0.20.0-beta.300"
+  },
+  "electron": "43.8.3",
+  "cell": {
+    "width": 9,
+    "height": 18
+  },
+  "cursor": [
+    0,
+    1
+  ],
+  "rect": [
+    0,
+    18,
+    46.1875,
+    18
+  ],
+  "dpr": 1,
+  "fontFamily": "Consolas",
+  "fontSize": 14,
+  "lineHeight": 1.1,
+  "letterSpacing": 2,
+  "preedit": [],
+  "data": [
+    "你好"
+  ],
+  "actual": {
+    "candidateForm": [
+      0,
+      128,
+      430,
+      359,
+      430,
+      336,
+      442,
+      359
+    ],
+    "cursor": [
+      0,
+      1
+    ],
+    "cell": [
+      0,
+      18,
+      9,
+      18
+    ],
+    "expected": [
+      430.99999999999994,
+      359
+    ],
+    "nativeFocus": true,
+    "nativeCaret": [
+      430,
+      359
+    ]
+  },
+  "changed": 1317
+}
