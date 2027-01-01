@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 
 import 'terminal_echo.dart';
 import 'terminal_keys.dart';
+import 'terminal_paste.dart';
 import 'terminal_pointer.dart';
 
 /// Theme tokens are resolved by the owner. The rendering process receives
@@ -62,7 +63,7 @@ class TerminalAppearance {
 
   factory TerminalAppearance.read(
       Map<String, int?> tokens, Object? Function(String) read,
-      {bool editor = false}) {
+      {bool editor = false, VoidCallback? neverWarn}) {
     Object? setting(String key) => read('terminal.integrated.$key');
     double number(String key, double fallback) {
       final v = setting(key);
@@ -124,7 +125,7 @@ class TerminalAppearance {
         separators is String && utf8.encode(separators).length <= 4096
             ? separators
             : defaultWordSeparators,
-        TerminalClipboardOptions.read(setting));
+        TerminalClipboardOptions.read(setting, neverWarn: neverWarn));
   }
 
   late final wire = jsonEncode([
@@ -143,7 +144,7 @@ class TerminalAppearance {
     wordSeparators,
     clipboard.wire,
   ]);
-  factory TerminalAppearance.decode(String source) {
+  factory TerminalAppearance.decode(String source, {VoidCallback? neverWarn}) {
     final values = jsonDecode(source) as List;
     return TerminalAppearance._(
         Map<String, int?>.unmodifiable(values[0] as Map),
@@ -166,16 +167,23 @@ class TerminalAppearance {
             : const TerminalPointerSettings(),
         values.length > 12 ? values[12] as String : defaultWordSeparators,
         values.length > 13
-            ? TerminalClipboardOptions.decode(values[13] as List)
+            ? TerminalClipboardOptions.decode(values[13] as List,
+                neverWarn: neverWarn)
             : const TerminalClipboardOptions());
   }
 }
 
 class TerminalClipboardOptions {
   const TerminalClipboardOptions(
-      {this.auto = false, this.middlePaste = false, String? right})
+      {this.auto = false,
+      this.middlePaste = false,
+      this.warning = 'auto',
+      this.neverWarn,
+      String? right})
       : _right = right;
   final bool auto, middlePaste;
+  final String warning;
+  final VoidCallback? neverWarn;
   final String? _right;
   String get right =>
       _right ??
@@ -184,10 +192,13 @@ class TerminalClipboardOptions {
         TargetPlatform.macOS => 'selectWord',
         _ => 'default'
       };
-  factory TerminalClipboardOptions.read(Object? Function(String) setting) {
+  factory TerminalClipboardOptions.read(Object? Function(String) setting,
+      {VoidCallback? neverWarn}) {
     final right = setting('rightClickBehavior');
     return TerminalClipboardOptions(
       auto: setting('copyOnSelection') == true,
+      warning: TerminalPaste.warning(setting('enableMultiLinePasteWarning')),
+      neverWarn: neverWarn,
       middlePaste: setting('middleClickBehavior') == 'paste',
       right: const ['copyPaste', 'selectWord', 'default', 'nothing', 'paste']
               .contains(right)
@@ -195,12 +206,15 @@ class TerminalClipboardOptions {
           : null,
     );
   }
-  List<Object?> get wire => [auto, middlePaste, _right];
-  factory TerminalClipboardOptions.decode(List data) =>
+  List<Object?> get wire => [auto, middlePaste, _right, warning];
+  factory TerminalClipboardOptions.decode(List data,
+          {VoidCallback? neverWarn}) =>
       TerminalClipboardOptions(
           auto: data[0] == true,
           middlePaste: data[1] == true,
-          right: data[2] as String?);
+          right: data[2] as String?,
+          warning: data.length > 3 ? TerminalPaste.warning(data[3]) : 'auto',
+          neverWarn: neverWarn);
 }
 
 typedef TerminalInk = ({Color fg, Color bg});

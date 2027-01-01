@@ -12,6 +12,7 @@ import '../terminal/terminal_grid_painter.dart';
 import '../terminal/terminal_view_controller.dart';
 import '../terminal/terminal_viewport.dart';
 import '../terminal/terminal_keys.dart';
+import '../terminal/terminal_paste.dart';
 import 'context_keys.dart';
 import 'keybindings.dart';
 import 'desktop_window.dart';
@@ -57,7 +58,11 @@ Future<void> runAuxiliaryTerminalEngine({
 }
 
 class _AuxiliaryTerminalSurface extends ChangeNotifier
-    implements TerminalSurface, TerminalMouseInput, TerminalSelectionSource {
+    implements
+        TerminalSurface,
+        TerminalMouseInput,
+        TerminalSelectionSource,
+        TerminalPasteSink {
   _AuxiliaryTerminalSurface(
       this.screen, this.closed, this._queue, this.selectionQuery);
   final Future<Map<String, Object?>?> Function(Map<String, Object?>)
@@ -82,6 +87,10 @@ class _AuxiliaryTerminalSurface extends ChangeNotifier
   @override
   bool send(String text) =>
       !closed && text.isNotEmpty && _queue('input', {'text': text});
+
+  @override
+  bool sendPaste(String text, {required bool bracketed}) =>
+      !closed && _queue('paste', {'value': text, 'bracketed': bracketed});
 
   @override
   bool sendMouse(String report) =>
@@ -137,6 +146,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   bool _sending = false;
   bool _deciding = false;
   int _queuedBytes = 0;
+  bool _pasteQueued = false;
   PointerDownEvent? _drag;
 
   bool get _active => !_ending && _nativeFocus && _focus.hasPrimaryFocus;
@@ -228,7 +238,9 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     final theme = data['appearance'] as String;
     final colorsChanged = _appearance?.wire != theme;
     if (colorsChanged) {
-      final next = TerminalAppearance.decode(theme);
+      final next = TerminalAppearance.decode(theme, neverWarn: () {
+        if (_active && !_deciding) _queue('neverWarn', const {});
+      });
       if (_appearance?.pointer.tabFocus != next.pointer.tabFocus) {
         _tabOverride = null;
       }
@@ -292,7 +304,18 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   /// must not overtake earlier keystrokes. Coalesce repeated geometry events.
   bool _queue(String op, Map<String, Object> values) {
     if (_ending || _surface == null) return false;
-    if (op == 'input') {
+    if (op == 'paste') {
+      final text = values['value'] as String;
+      if (!_active ||
+          _deciding ||
+          _pasteQueued ||
+          _pending.length >= 256 ||
+          text.isEmpty ||
+          text.length > TerminalPaste.maxUnits) {
+        return false;
+      }
+      _pasteQueued = true;
+    } else if (op == 'input') {
       final text = values['text'] as String;
       if (!_active ||
           _deciding ||
@@ -343,6 +366,14 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
             ? const Duration(minutes: 5) // user confirmation may be open
             : const Duration(seconds: 5));
         if (_ending) return;
+        if (op == 'paste') {
+          // Only one paste can be outstanding. Its opt-out is queued
+          // synchronously behind it, before the owner's response arrives.
+          if (accepted != true) {
+            _pending.removeWhere((next) => next['op'] == 'neverWarn');
+          }
+          _pasteQueued = false;
+        }
         if (message['text'] case final String text) {
           _queuedBytes -= utf8.encode(text).length;
         }
