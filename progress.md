@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-15 提示符、命令区间与工作目录（#871）
+
+[#871 提示符、命令区间与工作目录](docs/diagnostics/2027-01-02-p10/parity-ter-15-commands.md)。按会话解析 OSC 633、133 和目录、标记事件，命令和 cwd 独立认证。ABI 139 按内容版本查询有界记录，重排跟随单元格、淘汰失效。Windows ConPTY Bash 和 PowerShell 实测通过，固定版 Bash 录制流 33 个事件坐标与 xterm 一致。Unix PTY、Zsh 和 Fish 仍待实测。
+
 ### P10 / feat-032 · TER-14 PowerShell 与 PSReadLine 集成（#870）
 
 [#870 PowerShell 与 PSReadLine 集成](docs/diagnostics/2027-01-02-p10/parity-ter-14-powershell.md)。Windows PowerShell 5.1 / PSReadLine 2.0.0、pwsh 7.6.9 / 2.4.5 已对照手动标记并实测 ConPTY 续行、重启和 Restricted 回退，脚本与许可已纳入离线校验。#868 Zsh、#869 Fish 仅走 Unix 注入，按约定保留待实测。

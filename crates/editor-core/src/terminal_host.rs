@@ -65,6 +65,9 @@ enum Command {
     },
     Status,
     ContentWidth,
+    Commands {
+        content: u64,
+    },
     Find {
         content: u64,
         query: String,
@@ -224,6 +227,7 @@ impl Host {
             Command::Scroll { lines } => {
                 Ok(json!({"event":"scroll","frame":self.frame.scroll(lines)}))
             }
+            Command::Commands { content } => self.frame.commands(content),
             Command::Find {
                 content,
                 query,

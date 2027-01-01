@@ -92,6 +92,16 @@ impl Frame {
         self.render(false)
     }
 
+    pub fn commands(&self, content: u64) -> Result<Value, &'static str> {
+        if content != self.content {
+            return Err("StaleCommands");
+        }
+        let mut history = self.vt.command_history();
+        history["event"] = json!("commands");
+        history["content"] = json!(content);
+        Ok(history)
+    }
+
     pub fn find(
         &self,
         content: u64,
@@ -261,6 +271,27 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_15_commands_only_on_request_and_for_this_content() {
+        let mut frame = Frame::new(Frame::size(16, 3).unwrap()).unwrap();
+        let mut bytes = [0u8; 16];
+        getrandom::fill(&mut bytes).unwrap();
+        let token = format!("{:032x}", u128::from_le_bytes(bytes));
+        frame.vt.set_shell_nonce(token.clone());
+        frame.vt.feed(format!("\x1b]633;A\x07>\x1b]633;B\x07\x1b]633;E;private;{token}\x07\x1b]633;C\x07\r\n\x1b]633;D;1\x07").as_bytes());
+        let view = frame.update(true);
+        assert!(!view.to_string().contains("private"));
+        assert!(!view.to_string().contains(&token));
+        let id = view["content"].as_u64().unwrap();
+        frame.scroll(-1);
+        let result = frame.commands(id).unwrap();
+        assert_eq!(result["commands"][0]["command"], "private");
+        assert_eq!(result["commands"][0]["trusted"], true);
+        assert!(!result.to_string().contains(&token));
+        frame.update(false);
+        assert_eq!(frame.commands(id), Err("StaleCommands"));
+    }
+
     #[test]
     fn parity_ter_14_integration_reports_only_capabilities() {
         let mut frame = Frame::new(Frame::size(16, 3).unwrap()).unwrap();

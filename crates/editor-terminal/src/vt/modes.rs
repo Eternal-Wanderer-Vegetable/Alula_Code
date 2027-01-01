@@ -160,7 +160,11 @@ impl Screen {
         (self.page.top, self.page.bottom)
     }
 
-    pub(super) fn resize(&mut self, size: GridSize) -> Result<(), ErrorKind> {
+    pub(super) fn resize(
+        &mut self,
+        size: GridSize,
+        commands: &mut super::commands::Commands,
+    ) -> Result<(), ErrorKind> {
         if self.cols() == usize::from(size.cols.get())
             && self.rows() == usize::from(size.rows.get())
         {
@@ -170,10 +174,10 @@ impl Screen {
         let mut page = self.page.resized(size)?;
         if let Some(normal) = &mut self.normal {
             let mut next = normal.resized(size)?;
-            self.history.reflow(normal, &mut next);
+            self.history.reflow(normal, &mut next, commands);
             *normal = next;
         } else {
-            self.history.reflow(&mut self.page, &mut page);
+            self.history.reflow(&mut self.page, &mut page, commands);
         }
         self.can_join = false;
         self.page = page;

@@ -176,6 +176,17 @@ class TerminalViewController extends ChangeNotifier
     _worker = _run();
   }
 
+  /// Metadata is private to this live session and absolute buffer version.
+  Future<TerminalJson?> commands() async {
+    if (_stop) return null;
+    try {
+      final result = await _bridge.commands(screen.content);
+      return !_stop && result['content'] == screen.content ? result : null;
+    } on TerminalFailure {
+      return null;
+    }
+  }
+
   @override
   Future<TerminalJson?> selection(TerminalJson request) async {
     if (_stop || request['content'] != screen.content) return null;

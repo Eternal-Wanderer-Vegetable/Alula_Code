@@ -53,6 +53,10 @@ impl Terminal {
 }
 
 impl Integration {
+    pub(super) fn authenticates(&self, nonce: Option<&str>) -> bool {
+        self.nonce.is_some() && nonce == self.nonce.as_deref()
+    }
+
     pub(super) fn interrupt(&mut self) {
         self.batch = None;
     }
@@ -164,8 +168,8 @@ impl Integration {
 }
 
 // OSC 633 escapes backslashes and encodes separators as \xHH. Decode only
-// for shape validation, bounded by the OSC parser's 4096-byte limit.
-fn valid_environment(data: &str) -> bool {
+// within the parser's size limit. Reject partial escapes.
+pub(super) fn decode_field(data: &str) -> Option<String> {
     let mut chars = data.chars();
     let mut decoded = String::with_capacity(data.len());
     while let Some(ch) = chars.next() {
@@ -177,14 +181,19 @@ fn valid_environment(data: &str) -> bool {
             Some('\\') => decoded.push('\\'),
             Some('x' | 'X') => {
                 let mut hex = || chars.next().and_then(|d| d.to_digit(16));
-                let (Some(hi), Some(lo)) = (hex(), hex()) else {
-                    return false;
-                };
+                let (hi, lo) = (hex()?, hex()?);
                 decoded.push((hi * 16 + lo) as u8 as char);
             }
-            _ => return false,
+            _ => return None,
         }
     }
+    Some(decoded)
+}
+
+fn valid_environment(data: &str) -> bool {
+    let Some(decoded) = decode_field(data) else {
+        return false;
+    };
     serde_json::from_str::<serde_json::Value>(&decoded).is_ok_and(|v| {
         v.as_object()
             .is_some_and(|m| m.values().all(|x| x.is_string() || x.is_null()))
