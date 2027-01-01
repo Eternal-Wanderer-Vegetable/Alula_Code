@@ -245,6 +245,18 @@ class TerminalViewController extends ChangeNotifier
     return true;
   }
 
+  /// Admit the complete command including Enter as one ordered queue item.
+  bool sendExecution(String data) {
+    if (_stop ||
+        data.isEmpty ||
+        data.length > TerminalPaste.maxUnits + 13 ||
+        !_input.add(utf8.encode(data), paste: true)) {
+      return false;
+    }
+    _acceptedInput();
+    return true;
+  }
+
   bool _enqueue(Uint8List bytes) {
     if (!_input.add(bytes)) return false;
     _acceptedInput();

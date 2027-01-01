@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/terminal/terminal_panel.dart';
+import 'package:alula_app/terminal/terminal_run.dart';
 import 'package:alula_app/terminal/terminal_keys.dart';
 import 'package:alula_app/terminal/terminal_window.dart';
 import 'package:alula_app/workbench/terminal_window_process.dart';
@@ -54,6 +55,7 @@ part 'parity_ter_12_pointer.dart';
 part 'parity_ter_11_selection.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
+part 'parity_ter_12_runtext.dart';
 part 'parity_ter_05_split.dart';
 part 'parity_ter_05_dimensions.dart';
 part 'parity_ter_05_content.dart';
@@ -140,6 +142,7 @@ class _Host {
   final WidgetTester tester;
   final dir = Directory.systemTemp.createTempSync('alula-ter04-');
   late CommandService commands;
+  WorkspaceTrustStore? trustStore;
   TerminalPanelModel get model =>
       tester.widget<TerminalPanel>(find.byType(TerminalPanel)).model;
   Future<void> mount(
@@ -149,6 +152,7 @@ class _Host {
       Future<void> Function(ExternalTerminalLaunch)? external,
       String? autoFolder,
       String? startupFile,
+      TerminalProfileProbe? probe,
       Map<String, Object?> settings = const {}}) async {
     tester.view.physicalSize = const Size(1420, 960);
     tester.view.devicePixelRatio = 1;
@@ -195,13 +199,13 @@ class _Host {
                 sessionStore: session,
                 autoFolder: autoFolder,
                 startupFile: startupFile,
-                workspaceTrustStore:
+                workspaceTrustStore: trustStore ??
                     WorkspaceTrustStore(applicationDataDirectory: dir.path),
                 layoutStore: LayoutStore(path: p.join(dir.path, 'layout.json')),
                 keybindingsStore:
                     KeybindingsStore(path: p.join(dir.path, 'keys.json')),
                 recentHistoryPath: p.join(dir.path, 'recent.json'),
-                terminalProfileProbe: _Probe(home.path),
+                terminalProfileProbe: probe ?? _Probe(home.path),
                 externalTerminalLauncher: external,
                 openTerminalWindow: openTerminalWindow,
                 onCommandServiceReady: (service) => commands = service))));
@@ -281,6 +285,7 @@ void main() {
   _terminalSelectionTests();
   _terminalCopyTests();
   _terminalPasteTests();
+  _terminalRunTests();
   _splitTests();
   _dimensionTests();
   _contentTests();
