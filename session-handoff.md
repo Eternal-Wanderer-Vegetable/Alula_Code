@@ -4,7 +4,7 @@ Last Updated: 2027-01-02
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#867 Bash 启动与手动集成](docs/diagnostics/2027-01-02-p10/parity-ter-14-bash.md)。Windows Git Bash 5.3.15 登录、非登录、手动与重复加载均完成实测，ConPTY 验证命令凭据与输入，已登记脚本来源、许可、变更与离线校验。Linux / macOS 启动和 PTY 未验。
+P10 / feat-032 按 #824 逐项交付。[#870 PowerShell 与 PSReadLine 集成](docs/diagnostics/2027-01-02-p10/parity-ter-14-powershell.md)。Windows PowerShell 5.1 / PSReadLine 2.0.0、pwsh 7.6.9 / 2.4.5 已对照手动标记并实测 ConPTY 续行、重启和 Restricted 回退，脚本与许可已纳入离线校验。#868 Zsh、#869 Fish 仅走 Unix 注入，按约定保留待实测。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #867 的关联 PR、CI、合并和关闭。合并并关闭后核对 #868 的 Zsh 交付条件。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #870 的关联 PR、CI、合并和关闭。合并并关闭后核对 #871 的命令与工作目录还原。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

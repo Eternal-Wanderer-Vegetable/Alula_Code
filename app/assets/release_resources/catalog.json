@@ -2029,7 +2029,7 @@
       "asset": "assets/shell_integration/NOTICE.md",
       "group": "shell-integration",
       "encoding": "text-lf",
-      "sha256": "49dbe9272d29fcf67ccf5a49c9d9bf88832d7d79ecafc46ab0b600fb3d632ef0"
+      "sha256": "543674457674bdffd4f6f567e130d39b30a08fbcc71a7a79e5df5fd4daf577d4"
     },
     {
       "asset": "assets/shell_integration/shellIntegration-bash.sh",
@@ -2039,6 +2039,15 @@
       "source": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh",
       "sourceSha256": "d332cf4f442951caf33f3280a9f33cdfc50c80cdfa644edf73db48e02c2b0734",
       "transformation": "Interactive Bash hooks with isolated nonce and prompt arrays, see NOTICE.md"
+    },
+    {
+      "asset": "assets/shell_integration/shellIntegration.ps1",
+      "group": "shell-integration",
+      "encoding": "binary",
+      "sha256": "0bb71aafe2b039a35b4ad69fd5ffcbff5538597c13e08d010503ae61ee6d54a6",
+      "source": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration.ps1",
+      "sourceSha256": "03ad774e17026ac72a48997e33ea9724ba69a0aacf4b8d6991fd648db5cfb483",
+      "transformation": "Preserve host profiles and input bindings, see NOTICE.md"
     }
   ],
   "attribution": {

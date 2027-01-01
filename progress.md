@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-14 PowerShell 与 PSReadLine 集成（#870）
+
+[#870 PowerShell 与 PSReadLine 集成](docs/diagnostics/2027-01-02-p10/parity-ter-14-powershell.md)。Windows PowerShell 5.1 / PSReadLine 2.0.0、pwsh 7.6.9 / 2.4.5 已对照手动标记并实测 ConPTY 续行、重启和 Restricted 回退，脚本与许可已纳入离线校验。#868 Zsh、#869 Fish 仅走 Unix 注入，按约定保留待实测。
+
 ### P10 / feat-032 · TER-14 Bash 启动与手动集成（#867）
 
 [#867 Bash 启动与手动集成](docs/diagnostics/2027-01-02-p10/parity-ter-14-bash.md)。Windows Git Bash 5.3.15 登录、非登录、手动与重复加载均完成实测，ConPTY 验证命令凭据与输入，已登记脚本来源、许可、变更与离线校验。Linux / macOS 启动和 PTY 未验。
