@@ -44,6 +44,7 @@ part 'parity_ter_05_drag.dart';
 part 'parity_ter_06_editor.dart';
 part 'parity_ter_06_window.dart';
 part 'parity_ter_09_font.dart';
+part 'parity_ter_09_colors.dart';
 part 'parity_ter_05_split.dart';
 part 'parity_ter_05_dimensions.dart';
 part 'parity_ter_05_content.dart';
@@ -261,6 +262,7 @@ void main() {
   _terminalEditorTests();
   _terminalWindowTests();
   _terminalFontTests();
+  _terminalColorTests();
   _splitTests();
   _dimensionTests();
   _contentTests();

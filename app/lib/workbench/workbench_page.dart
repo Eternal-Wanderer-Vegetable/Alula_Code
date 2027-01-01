@@ -335,7 +335,8 @@ import 'workbench_colors.dart';
 import 'workbench_color_customizations.dart'
     show ModernFrameColors, resolveConnectedTabForeground,
         resolveConnectedTabsBackground, resolveCurrentLineColors,
-        resolveModernFrameColors, resolveWordHighlightColors, resolveTerminalProfileColors;
+        resolveModernFrameColors, resolveWordHighlightColors, resolveTerminalProfileColors,
+        resolveTerminalGridColors;
 import 'window_open_routing.dart';
 import 'workbench_window_title.dart';
 import 'auxiliary_window.dart';
@@ -360,6 +361,7 @@ part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
 part 'workbench_terminal_font.dart';
+part 'workbench_terminal_colors.dart';
 part 'workbench_terminal_editor.dart';
 part 'workbench_terminal_window.dart';
 part 'workbench_terminal_entry.dart';
@@ -1490,10 +1492,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   Timer? _terminalEnvironmentTimer;
   int _terminalEnvironmentEpoch = 0;
   bool _checkingTerminalEnvironment = false;
+  String _terminalColorThemeId = '';
+  WorkspaceConfiguration? _terminalColorSource;
+  final _terminalAppearances = <bool, TerminalAppearance>{};
   WorkspaceConfiguration? _terminalFontSource;
   TerminalFontSettings? _cachedTerminalFont;
   late final _terminalPanel = TerminalPanelModel(
     readFont: _readTerminalFont,
+    readColors: _readTerminalColors,
     zoom: (delta) => unawaited(_zoomTerminal(delta)),
     onExit: _terminalExited, onEnvironmentChanged: _scheduleTerminalChanges,
     isWindowActive: (item) => mounted && !_disposing &&
@@ -52634,6 +52640,15 @@ class _WorkbenchPageState extends State<WorkbenchPage>
             final String id => settings.colorsForTheme(id),
             null => settings.colorsFor(_systemColorKind(settings)),
           };
+    if (_terminalColorThemeId != colors.id) {
+      _terminalColorThemeId = colors.id;
+      _terminalAppearances.clear();
+      if (_terminalWindows.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_disposing) _syncTerminalWindows();
+        });
+      }
+    }
     final colorsChanged = !colors.samePalette(previousColors);
     if (colorsChanged || fileIconThemeId != _quickInputFileIconTheme.value) {
       // Update the navigator and auxiliary engines after this build.
@@ -64370,7 +64385,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       final catalog = await ColorThemeCatalog.read();
       final theme = await catalog.loadTheme(themeId);
       if (!mounted || _disposing || _requestedSyntaxThemeId != themeId) return;
-      setState(() => _syntaxTheme = theme);
+      setState(() {
+        _syntaxTheme = theme;
+        _terminalAppearances.clear();
+      });
+      if (_terminalWindows.isNotEmpty && _terminalColorThemeId == themeId) {
+        _syncTerminalWindows();
+      }
     } catch (error) {
       debugPrint('Could not load syntax colors for $themeId: $error');
     }

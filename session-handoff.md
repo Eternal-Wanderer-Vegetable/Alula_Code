@@ -4,7 +4,7 @@ Last Updated: 2027-01-01
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#854 终端字体、连字与网格度量](docs/diagnostics/2027-01-01-p10/parity-ter-09-font.md)。Windows 已接入终端字体设置、缩放、按 DPI 度量和浮窗同步。固定版 xterm 与 Flutter 单元格均为 10×21，未遮罩截图有 2,379 / 33,600 像素差异。真实 ConPTY、模拟浮窗通道和分数 DPI 组件测试分列登记，实体跨屏和 Unix 未验。
+P10 / feat-032 按 #824 逐项交付。[#855 终端主题、最小对比度与光标样式](docs/diagnostics/2027-01-01-p10/parity-ter-09-colors.md)。ABI 134 在帧中标识程序覆盖色。四种主题的 16 个颜色取样点对齐，未遮罩差异 9,810 / 100,800 像素。真实 Windows ConPTY 重置、模拟浮窗回迁和组件闪烁周期分列验证，原生辅助窗配色和 Unix 未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #854 的关联 PR、CI、合并和关闭。继续核对 #855 与直接前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #855 的关联 PR、CI、合并和关闭。继续核对 #856 与直接前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

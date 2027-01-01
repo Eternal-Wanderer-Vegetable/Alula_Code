@@ -17,6 +17,7 @@ class TerminalViewport extends StatefulWidget {
       this.focusNode,
       this.isWindowActive,
       this.onZoom,
+      this.appearance,
       this.metrics = const TerminalMetrics(),
       this.onSelection});
   final TerminalSurface controller;
@@ -24,6 +25,7 @@ class TerminalViewport extends StatefulWidget {
   final FocusNode? focusNode;
   final bool Function()? isWindowActive;
   final TerminalMetrics metrics;
+  final TerminalAppearance? appearance;
   final ValueChanged<int>? onZoom;
   final ValueChanged<String>? onSelection;
 
@@ -55,6 +57,45 @@ class _TerminalViewportState extends State<TerminalViewport>
   TerminalPosition? _anchor;
   GridSelection? _selection;
   TerminalDimensions? _pending;
+  Timer? _blink;
+  bool _showCursor = true;
+  bool _resumed = true;
+  TerminalPosition? _blinkPosition;
+
+  void _stopBlink() {
+    _blink?.cancel();
+    _blink = null;
+    _showCursor = true;
+    _blinkPosition = null;
+  }
+
+  bool get _active =>
+      _resumed &&
+      _focus.hasPrimaryFocus &&
+      (widget.isWindowActive?.call() ?? true);
+
+  void _syncBlink(bool enabled) {
+    final screen = widget.controller.screen;
+    if (!enabled ||
+        widget.controller.closed ||
+        !screen.cursorVisible ||
+        screen.cursor.x < 0 ||
+        screen.cursor.x >= screen.cols) {
+      _stopBlink();
+      return;
+    }
+    if (_blinkPosition != screen.cursor) _stopBlink();
+    _blinkPosition = screen.cursor;
+    _blink ??= Timer.periodic(const Duration(milliseconds: 600), (_) {
+      if (!mounted || !_active || widget.controller.closed) {
+        _stopBlink();
+        if (mounted) setState(() {});
+        return;
+      }
+      setState(() => _showCursor = !_showCursor);
+    });
+  }
+
   int _focusGeneration = 0;
   bool _pastePending = false;
   FocusNode get _focus => widget.focusNode ?? _local;
@@ -62,6 +103,8 @@ class _TerminalViewportState extends State<TerminalViewport>
   @override
   void initState() {
     super.initState();
+    final state = WidgetsBinding.instance.lifecycleState;
+    _resumed = state == null || state == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
     widget.controller.addListener(_changed);
   }
@@ -69,6 +112,9 @@ class _TerminalViewportState extends State<TerminalViewport>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _focusGeneration++;
+    _resumed = state == AppLifecycleState.resumed;
+    if (!_resumed) _stopBlink();
+    if (mounted) setState(() {});
   }
 
   @override
@@ -77,6 +123,11 @@ class _TerminalViewportState extends State<TerminalViewport>
     final replaced = !identical(old.controller, widget.controller);
     if (replaced || old.focusNode != widget.focusNode || !widget.visible) {
       _focusGeneration++;
+    }
+    if (replaced ||
+        old.appearance != widget.appearance ||
+        old.focusNode != widget.focusNode) {
+      _stopBlink();
     }
     if (replaced) {
       old.controller.removeListener(_changed);
@@ -93,6 +144,7 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   @override
   void dispose() {
+    _stopBlink();
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_changed);
     _local.dispose();
@@ -262,6 +314,10 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   @override
   Widget build(BuildContext context) {
+    final focused = widget.visible && _active;
+    _syncBlink(focused &&
+        widget.appearance?.blink == true &&
+        TickerMode.valuesOf(context).enabled);
     if (!widget.visible) return const SizedBox.shrink();
     final screen = widget.controller.screen;
     return Focus(
@@ -299,7 +355,10 @@ class _TerminalViewportState extends State<TerminalViewport>
           child: RepaintBoundary(
               child: CustomPaint(
             painter: TerminalGridPainter(screen, widget.metrics, _glyphs,
-                focused: _focus.hasFocus, selection: _selection),
+                focused: focused,
+                appearance: widget.appearance,
+                showCursor: _showCursor,
+                selection: _selection),
             size: constraints.constrain(Size(screen.cols * widget.metrics.width,
                 screen.height * widget.metrics.height)),
           )),

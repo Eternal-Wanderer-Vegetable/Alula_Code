@@ -45,6 +45,9 @@ impl Default for Palette {
 pub struct Osc {
     pub(super) initial: Palette,
     pub(super) palette: Palette,
+    // Slots 0..15 are theme ANSI colors, 16..18 are FG, BG and cursor.
+    // A program can explicitly set a color equal to the initial value.
+    theme_overrides: u32,
     title: String,
     replies: String,
     dropped: u64,
@@ -53,6 +56,9 @@ pub struct Osc {
 impl Osc {
     pub fn title(&self) -> &str {
         &self.title
+    }
+    pub fn theme_overrides(&self) -> u32 {
+        self.theme_overrides
     }
     pub fn palette(&self) -> &Palette {
         &self.palette
@@ -88,15 +94,30 @@ impl Osc {
                     self.change(target, None, spec);
                 }
             }
-            104 if data.is_empty() => self.palette.indexed = self.initial.indexed,
+            104 if data.is_empty() => {
+                self.palette.indexed = self.initial.indexed;
+                self.theme_overrides &= !0xffff;
+            }
             104 => {
                 for i in data.split(';').filter_map(index) {
                     self.palette.indexed[i] = self.initial.indexed[i];
+                    if i < 16 {
+                        self.theme_overrides &= !(1 << i);
+                    }
                 }
             }
-            110 => self.palette.foreground = self.initial.foreground,
-            111 => self.palette.background = self.initial.background,
-            112 => self.palette.cursor = self.initial.cursor,
+            110 => {
+                self.palette.foreground = self.initial.foreground;
+                self.theme_overrides &= !(1 << 16);
+            }
+            111 => {
+                self.palette.background = self.initial.background;
+                self.theme_overrides &= !(1 << 17);
+            }
+            112 => {
+                self.palette.cursor = self.initial.cursor;
+                self.theme_overrides &= !(1 << 18);
+            }
             _ => {}
         }
     }
@@ -123,6 +144,11 @@ impl Osc {
             }
         } else if let Some(rgb) = parse_color(spec) {
             *color = rgb;
+            match index {
+                Some(i) if i < 16 => self.theme_overrides |= 1 << i,
+                None => self.theme_overrides |= 1 << (code + 6),
+                _ => {}
+            }
         }
     }
 }

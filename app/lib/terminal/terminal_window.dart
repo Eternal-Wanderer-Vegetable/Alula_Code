@@ -65,7 +65,8 @@ class TerminalWindowLink {
       controller.closed,
       item.fixedCols,
       item.fixedRows,
-      item.readFont?.call().wire
+      item.readFont?.call().wire,
+      item.readColors?.call(item).wire
     );
     if (_last == stamp) return;
     _last = stamp;
@@ -86,6 +87,7 @@ class TerminalWindowLink {
           'fixedCols': item.fixedCols,
           'fixedRows': item.fixedRows,
           'font': item.readFont?.call().wire,
+          'appearance': item.readColors?.call(item).wire,
         }));
     _sending = false;
     if (_detached) return;

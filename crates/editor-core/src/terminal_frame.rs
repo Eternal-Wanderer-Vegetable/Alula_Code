@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 pub(super) struct Frame {
     pub vt: Terminal,
     previous: Vec<(bool, Vec<Cell>)>,
-    palette: Option<Palette>,
+    palette: Option<(Palette, u32)>,
     revision: u64,
 }
 
@@ -116,11 +116,17 @@ impl Frame {
             MouseEncoding::SgrPixels => "pixels",
         };
         let palette = self.vt.osc().palette();
-        let colors = if full || self.palette.as_ref() != Some(palette) {
-            self.palette = Some(palette.clone());
+        let overrides = self.vt.osc().theme_overrides();
+        let colors = if full
+            || self
+                .palette
+                .as_ref()
+                .is_none_or(|(old, mask)| old != palette || *mask != overrides)
+        {
+            self.palette = Some((palette.clone(), overrides));
             let rgb = |[r, g, b]: [u8; 3]| u32::from_be_bytes([255, r, g, b]);
             Some(
-                json!({"fg":rgb(palette.foreground),"bg":rgb(palette.background),
+                json!({"overrides":overrides,"fg":rgb(palette.foreground),"bg":rgb(palette.background),
                 "cursor":rgb(palette.cursor),"indexed":palette.indexed.map(rgb).as_slice()}),
             )
         } else {
@@ -138,6 +144,39 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_09_colors_keep_explicit_defaults_and_reset_by_slot() {
+        let mut f = Frame::new(Frame::size(20, 3).unwrap()).unwrap();
+        assert_eq!(f.update(true)["palette"]["overrides"], 0);
+        f.vt.feed(
+            b"\x1b]4;1;#cc0000;15;#eeeeec;255;#112233\x07\x1b]10;#ffffff;#000000;#ffffff\x07",
+        );
+        let mask = (1 << 1) | (1 << 15) | (7 << 16);
+        assert_eq!(f.update(false)["palette"]["overrides"], mask);
+        f.vt.feed(b"\x1b]4;3;?\x07\x1b]10;bad-color\x07");
+        assert!(f.update(false)["palette"].is_null());
+        f.vt.feed(b"\x1b]104;1\x07\x1b]111\x07");
+        assert_eq!(
+            f.update(false)["palette"]["overrides"],
+            (1 << 15) | (5 << 16)
+        );
+        f.vt.feed(b"\x1b]104\x07\x1b]110\x07\x1b]112\x07");
+        assert_eq!(f.update(false)["palette"]["overrides"], 0);
+        f.vt.feed("\u{feff}😀e\u{301}\r\n中".as_bytes());
+        let snapshot = f.update(true);
+        assert_eq!(
+            snapshot["rows"][1]["text"].as_str().unwrap().trim_end(),
+            "中"
+        );
+        let first = &snapshot["rows"][0];
+        let text = first["text"].as_str().unwrap();
+        assert!(text.contains("😀e\u{301}"));
+        assert_eq!(
+            first["spans"].as_array().unwrap().last().unwrap()[3],
+            text.encode_utf16().count()
+        );
+    }
+
     #[test]
     fn parity_ter_09_viewport_deltas_follow_history_and_palette() {
         let mut f = Frame::new(Frame::size(12, 3).unwrap()).unwrap();
