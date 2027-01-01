@@ -40,6 +40,7 @@ pub(super) struct Parser {
     pub recovery: Recovery,
     csi: Vec<u8>,
     pub osc: super::Osc,
+    pub commands: super::commands::Commands,
     body: Vec<u8>,
     utf8: [u8; 4],
     pending: usize,
@@ -48,6 +49,7 @@ pub(super) struct Parser {
 impl Parser {
     fn fault(&mut self, fault: Fault) {
         self.osc.integration.interrupt();
+        self.commands.interrupt();
         self.recovery.faults = self.recovery.faults.saturating_add(1);
         self.recovery.last = Some((self.recovery.consumed, fault));
         self.state = State::Ground;
@@ -57,6 +59,7 @@ impl Parser {
     }
 
     pub fn finish(&mut self) {
+        self.commands.interrupt();
         if self.pending != 0 || self.state != State::Ground {
             self.fault(Fault::Incomplete);
         }
@@ -73,10 +76,10 @@ impl Parser {
         }
     }
 
-    fn end_osc(&mut self) {
+    fn end_osc(&mut self, screen: &mut Screen) {
         self.state = State::Ground;
         match std::str::from_utf8(&self.body) {
-            Ok(text) => self.osc.dispatch(text),
+            Ok(text) => self.osc.dispatch(text, screen, &mut self.commands),
             Err(_) => self.fault(Fault::InvalidUtf8),
         }
         self.body.clear();
@@ -89,7 +92,7 @@ impl Parser {
         }
         if self.state == OscEscape {
             if b == b'\\' {
-                self.end_osc();
+                self.end_osc(screen);
                 return;
             }
             // An unrelated escape aborts this OSC. Dispatch its final byte once.
@@ -115,7 +118,7 @@ impl Parser {
                 return;
             }
             7 if self.state == Osc => {
-                self.end_osc();
+                self.end_osc(screen);
                 return;
             }
             _ if self.state == String => return,
@@ -154,6 +157,9 @@ impl Parser {
                     b'P' | b'^' | b'_' | b'X' => String,
                     0x20..=0x2f => Intermediate,
                     _ => {
+                        if b == b'c' {
+                            self.commands = Default::default();
+                        }
                         screen.escape(b);
                         Ground
                     }

@@ -71,14 +71,22 @@ impl Osc {
         std::mem::take(&mut self.replies)
     }
 
-    pub(super) fn dispatch(&mut self, body: &str) {
+    pub(super) fn dispatch(
+        &mut self,
+        body: &str,
+        screen: &mut super::Screen,
+        commands: &mut super::commands::Commands,
+    ) {
         let (id, data) = body.split_once(';').unwrap_or((body, ""));
         if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
             return;
         }
         let Ok(code) = id.parse::<u16>() else { return };
         match code {
-            7 | 9 | 133 | 633 | 1337 => self.integration.handle(code, data),
+            7 | 9 | 133 | 633 | 1337 => {
+                self.integration.handle(code, data);
+                commands.handle(screen, code, data, &self.integration);
+            }
             0 | 2 => {
                 self.title.clear();
                 self.title.extend(data.chars().filter(|c| !c.is_control()));

@@ -3,6 +3,7 @@ use crate::GridSize;
 use modes::Page;
 use std::io::ErrorKind;
 
+mod commands;
 mod find;
 pub use find::{FindResults, FIND_LIMIT};
 mod selection;
@@ -91,7 +92,7 @@ impl Terminal {
         self.parser.feed(&mut self.screen, data);
     }
     pub fn resize(&mut self, size: GridSize) -> Result<(), ErrorKind> {
-        self.screen.resize(size)
+        self.screen.resize(size, &mut self.parser.commands)
     }
     /// End of stream restores the primary display and neutral input modes.
     pub fn finish(&mut self) {

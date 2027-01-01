@@ -264,7 +264,13 @@ impl History {
 
     /// Stream complete rows into a bounded deque. In particular, expanding
     /// thousands of short lines to a very wide grid must not allocate them all.
-    pub(super) fn reflow(&mut self, page: &mut Page, next: &mut Page) {
+    pub(super) fn reflow(
+        &mut self,
+        page: &mut Page,
+        next: &mut Page,
+        commands: &mut super::commands::Commands,
+    ) {
+        let mut remap = commands.remap();
         let cols = next.cols;
         let rows = next.lines.len();
         let cap = self.capacity(cols) + rows;
@@ -313,6 +319,7 @@ impl History {
             }
             if page.cols == cols || (start..=end).contains(&i) {
                 if page.cols != cols {
+                    remap.take(&line).truncate(cols);
                     let mut cells = line.cells.into_vec();
                     cells.resize(cols, Cell::default());
                     if cells[cols - 1].width() == 2 {
@@ -333,6 +340,7 @@ impl History {
                 if i == anchor {
                     view_row = output.count() + usize::from(x == cols);
                 }
+                let mut positions = remap.take(&line);
                 for (column, cell) in line.cells.into_vec().into_iter().take(len).enumerate() {
                     let width = cell.width();
                     if width == 0 || width > cols {
@@ -347,6 +355,7 @@ impl History {
                     if column == 0 && row.marker.is_none() {
                         row.marker = line.marker.take();
                     }
+                    positions.through(column, &mut row, x);
                     if width == 2 {
                         row.cells[x + 1] = Cell {
                             span: super::Span::Tail,
@@ -360,6 +369,7 @@ impl History {
                 if len == 0 && row.marker.is_none() {
                     row.marker = line.marker.take();
                 }
+                positions.through(usize::MAX, &mut row, x);
                 i += 1;
                 if continuation.is_none() {
                     break;

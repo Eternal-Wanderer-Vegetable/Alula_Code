@@ -200,6 +200,9 @@ class TerminalBridge {
     pending.complete(TerminalEvent._(generation, result, handle));
   }
 
+  Future<TerminalJson> commands(int content) async =>
+      (await _send({'action': 'commands', 'content': content})).data;
+
   Future<TerminalJson> selection(TerminalJson request) async {
     // Both queries are read-only and tied to the same content generation.
     // Whitelist fields before crossing the session and ABI boundary.
