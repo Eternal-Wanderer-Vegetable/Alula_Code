@@ -54,6 +54,7 @@ part 'parity_ter_12_keys.dart';
 part 'parity_ter_12_pointer.dart';
 part 'parity_ter_11_selection.dart';
 part 'parity_ter_10_find.dart';
+part 'parity_ter_14_integration.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
 part 'parity_ter_12_runtext.dart';
@@ -94,6 +95,11 @@ Map<String, Object?> _profile(String label, {String? cwd}) {
 [Console]::WriteLine("ENV="+$env:ALULA_CHANGE_TEST+";")
 [Console]::WriteLine("DIR="+[IO.Path]::GetFileName([Environment]::CurrentDirectory))
 while (($value=[Console]::ReadLine()) -ne $null) {
+  if($value -eq 'manual'){
+    [Console]::Write("$([char]27)]633;A$([char]7)$([char]27)]633;P;Cwd=/fixture$([char]7)")
+    [Console]::WriteLine("REPORTED")
+    continue
+  }
   if($value -eq 'wide'){ [Console]::WriteLine(('W' * 310) + 'WIDE'); continue }
   if($value -eq 'huge'){ [Console]::WriteLine(('H' * 2700) + 'HUGE'); continue }
   if($value -eq 'pwd'){ [Console]::WriteLine('CWD64='+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([Environment]::CurrentDirectory))); continue }
@@ -301,6 +307,7 @@ void main() {
   registerChangeTests();
   registerExplorerTests();
   registerLifecycleTests();
+  _integrationTests();
   testWidgets(
       'parity-ter-03-ime session changes preserve editor selection and undo',
       (tester) async {

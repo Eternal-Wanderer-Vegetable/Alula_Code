@@ -41,6 +41,8 @@ enum Command {
         arguments: String,
         cwd: PathBuf,
         environment: Option<std::collections::BTreeMap<String, String>>,
+        #[serde(default)]
+        inject: bool,
         cols: u16,
         rows: u16,
         scrollback: usize,
@@ -286,7 +288,8 @@ pub(super) fn dispatch(req: Value) -> Result<Value, &'static str> {
         executable,
         arguments,
         cwd,
-        environment,
+        mut environment,
+        inject,
         cols,
         rows,
         scrollback,
@@ -303,6 +306,21 @@ pub(super) fn dispatch(req: Value) -> Result<Value, &'static str> {
         let size = Frame::size(cols, rows)?;
         let mut frame = Frame::new(size)?;
         frame.vt.set_scrollback(scrollback);
+        if inject {
+            // Only a prepared shell adapter can request injection. No nonce in
+            // a Dart object, restart plan, command line or diagnostic response.
+            let env = environment.as_mut().ok_or("InvalidRequest")?;
+            let mut bytes = [0u8; 16];
+            getrandom::fill(&mut bytes).map_err(|_| "RandomUnavailable")?;
+            let nonce = format!("{:032x}", u128::from_le_bytes(bytes));
+            env.retain(|key, _| {
+                !key.eq_ignore_ascii_case("VSCODE_NONCE")
+                    && !key.eq_ignore_ascii_case("VSCODE_INJECTION")
+            });
+            env.insert("VSCODE_INJECTION".into(), "1".into());
+            env.insert("VSCODE_NONCE".into(), nonce.clone());
+            frame.vt.set_shell_nonce(nonce);
+        }
         key.request = NEXT.fetch_add(1, Ordering::Relaxed);
         let owner = Arc::new(Mutex::new(None));
         let mut guard = owner.lock().unwrap();

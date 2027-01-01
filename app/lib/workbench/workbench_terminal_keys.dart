@@ -91,6 +91,7 @@ extension _WorkbenchTerminalKeys on _WorkbenchPageState {
       'terminalFocus': true,
       'terminalFocusInAny': true,
       'terminalShellType': item.shellType,
+      'terminalShellIntegrationEnabled': item.controller.integrationEnabled,
       'terminalFindVisible': TerminalViewport.findVisible(item.focus),
       'terminalTextSelected': selected,
       'terminalTextSelectedInFocused': selected,

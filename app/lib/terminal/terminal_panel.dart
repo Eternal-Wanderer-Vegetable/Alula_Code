@@ -16,6 +16,7 @@ import 'terminal_identity.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
 import 'terminal_keys.dart';
+import 'terminal_integration.dart';
 
 part 'terminal_tabs.dart';
 part 'terminal_splits.dart';
@@ -49,20 +50,30 @@ class PanelTerminal {
       this.splitDirectory,
       required this.focus,
       required this.initialCwd,
+      required this.integration,
       required this.snapshot})
       : resourceUri = snapshot?.resourceUri,
         root = snapshot?.root,
         pid = bridge.ready.data['pid'] as int,
-        controller = TerminalViewController(bridge) {
+        controller = TerminalViewController(bridge, launch: integration) {
+    var capabilities = controller.screen.integration;
+    var timedOut = controller.integrationTimedOut;
     var last = controller.screen.title;
     identity.updateSequence(last);
     controller.addListener(() {
       final next = controller.screen.title;
-      if (next == last) return;
+      final titleChanged = next != last && identity.updateSequence(next);
       last = next;
-      if (identity.updateSequence(next)) changed();
+      if (titleChanged ||
+          capabilities != controller.screen.integration ||
+          timedOut != controller.integrationTimedOut) {
+        capabilities = controller.screen.integration;
+        timedOut = controller.integrationTimedOut;
+        changed();
+      }
     });
   }
+  final IntegrationLaunch integration;
   final TerminalIdentity identity;
   String get shellType => switch (identity.process.toLowerCase()) {
         'powershell' || 'pwsh' => 'pwsh',
@@ -83,6 +94,8 @@ class PanelTerminal {
         if (!controller.closed &&
             (environmentChanges != null || (snapshot?.count ?? 0) != 0))
           environmentStatus,
+        if (!controller.closed)
+          'Shell 集成：${controller.screen.integration.describe(integration.mode, controller.integrationTimedOut)}',
         if (!controller.closed) '运行中'
       ].join('\n');
   final int id;
@@ -425,6 +438,7 @@ class TerminalPanelModel extends ChangeNotifier {
           explorerCwd: explorerCwd,
           initialCwd: plan.cwd,
           splitDirectory: splitDirectory,
+          integration: plan.integration,
           snapshot: plan.snapshot);
       if (replace != null) {
         _swapPane(replace, session);
@@ -544,6 +558,7 @@ class TerminalPanelModel extends ChangeNotifier {
           explorerCwd: old.explorerCwd,
           initialCwd: plan.cwd,
           splitDirectory: old.splitDirectory,
+          integration: plan.integration,
           snapshot: plan.snapshot);
       replacement = null;
       _swapPane(old, session);

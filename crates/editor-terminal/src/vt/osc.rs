@@ -43,6 +43,7 @@ impl Default for Palette {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Osc {
+    pub(super) integration: super::integration::Integration,
     pub(super) initial: Palette,
     pub(super) palette: Palette,
     // Slots 0..15 are theme ANSI colors, 16..18 are FG, BG and cursor.
@@ -77,6 +78,7 @@ impl Osc {
         }
         let Ok(code) = id.parse::<u16>() else { return };
         match code {
+            7 | 9 | 133 | 633 | 1337 => self.integration.handle(code, data),
             0 | 2 => {
                 self.title.clear();
                 self.title.extend(data.chars().filter(|c| !c.is_control()));

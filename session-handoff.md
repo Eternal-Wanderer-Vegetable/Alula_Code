@@ -4,7 +4,7 @@ Last Updated: 2027-01-02
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#865 终端当前屏与历史查找](docs/diagnostics/2027-01-02-p10/parity-ter-10-find.md)。ABI 137 按当前内容版本查询软换行、整词与正则，选区预填、计数、全部高亮和循环导航接入当前终端。固定版对拍 11/14 相符，保留完整组合字符及后续有效整词。Rust 专项 5 项、核心 8 项、Flutter 专项 5 项，扩展回归 974 项通过、2 跳过。Unix、macOS、浮窗实机和完整像素对拍未验。
+P10 / feat-032 按 #824 逐项交付。[#866 Shell 集成探测与降级](docs/diagnostics/2027-01-02-p10/parity-ter-14-integration.md)。ABI 138，逐会话识别 OSC 633、133 和兼容目录，独立核验命令行、目录与环境，标签提示和活动上下文随握手变化。Windows ConPTY 夹具验证超时、迟到握手、重启和手动集成。各 shell 随附脚本留给 #867–#870，Unix 未实测。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #865 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #866 及其前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #866 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #867 的 Bash 启动与手动集成。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

@@ -129,6 +129,7 @@ dependencies = [
  "editor-terminal",
  "editor-tsserver",
  "editor-workspace",
+ "getrandom",
  "serde",
  "serde_json",
  "tempfile",
