@@ -4,7 +4,7 @@ Last Updated: 2027-01-01
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#853 终端编辑器辅助浮窗](docs/diagnostics/2027-01-01-p10/parity-ter-06-window.md)。Windows 主窗保留 ConPTY 和退出决策，每个终端浮窗使用一个受管渲染进程，规避固定版 Flutter 双引擎 ANGLE 崩溃。定向 27 项、联合 764 项通过，联合跳过 2 项。首次前台 Debug 核实原 PID 回显。最终 Release 在隔离桌面连续 5 轮核实失焦拒绝、回迁、崩溃恢复和退出，最终进程树均为空。真实跨屏不同 DPI、Unix PTY 和 macOS/Linux 设备未验证。
+P10 / feat-032 按 #824 逐项交付。[#854 终端字体、连字与网格度量](docs/diagnostics/2027-01-01-p10/parity-ter-09-font.md)。Windows 已接入终端字体设置、缩放、按 DPI 度量和浮窗同步。固定版 xterm 与 Flutter 单元格均为 10×21，未遮罩截图有 2,379 / 33,600 像素差异。真实 ConPTY、模拟浮窗通道和分数 DPI 组件测试分列登记，实体跨屏和 Unix 未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #853 的关联 PR、CI、合并和关闭。继续核对 #854 的依赖、固定版入口和平台边界。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #854 的关联 PR、CI、合并和关闭。继续核对 #855 与直接前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

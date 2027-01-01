@@ -40,6 +40,8 @@ class PanelTerminal {
   PanelTerminal(this.id, this.name, this.waitMessage, this.identity,
       TerminalBridge bridge, VoidCallback changed,
       {this.isWindowActive,
+      this.readFont,
+      this.zoom,
       this.explorerCwd,
       this.splitDirectory,
       required this.focus,
@@ -86,6 +88,8 @@ class PanelTerminal {
   final SplitDirectory? splitDirectory;
   final FocusNode focus;
   final bool Function(PanelTerminal)? isWindowActive;
+  final TerminalFontSettings Function()? readFont;
+  final ValueChanged<int>? zoom;
   // The two fixed-grid scroll positions belong to the session even when
   // moving it between different split trees destroys its old viewport.
   PageStorageBucket _gridScroll = PageStorageBucket();
@@ -114,6 +118,8 @@ class TerminalPanelModel extends ChangeNotifier {
   TerminalPanelModel(
       {required this.onExit,
       required this.onEnvironmentChanged,
+      this.readFont,
+      this.zoom,
       this.isWindowActive}) {
     _contributions = TerminalContributions(onEnvironmentChanged);
     _emptyFocus.addListener(_changed);
@@ -122,6 +128,8 @@ class TerminalPanelModel extends ChangeNotifier {
   final void Function(PanelTerminal session) onExit;
   final VoidCallback onEnvironmentChanged;
   final bool Function(PanelTerminal)? isWindowActive;
+  final TerminalFontSettings Function()? readFont;
+  final ValueChanged<int>? zoom;
   late TerminalContributions _contributions;
   TerminalContributions get contributions => _contributions;
   Future<void>? get pendingLaunch => _starting;
@@ -305,7 +313,8 @@ class TerminalPanelModel extends ChangeNotifier {
     _changed();
   }
 
-  Future<bool> toggleContentWidth(PanelTerminal item) async {
+  Future<bool> toggleContentWidth(PanelTerminal item,
+      {required double cellWidth}) async {
     if (!_owns(item) || item.controller.closed) return false;
     if (item.fixedCols != null) {
       setDimensions(item, null, null);
@@ -324,9 +333,7 @@ class TerminalPanelModel extends ChangeNotifier {
         item.fixedRows != rows) {
       return false;
     }
-    final max = (4096 / const TerminalMetrics().width)
-        .floor()
-        .clamp(1, 32768 ~/ (rows ?? 1));
+    final max = (4096 / cellWidth).floor().clamp(1, 32768 ~/ (rows ?? 1));
     final proposed = width.clamp(1, max);
     if (proposed > item.controller.screen.cols) {
       setDimensions(item, proposed, rows);
@@ -396,6 +403,8 @@ class TerminalPanelModel extends ChangeNotifier {
       final session = PanelTerminal(
           id, name, waitMessage, identity, bridge, _changed,
           isWindowActive: isWindowActive,
+          readFont: readFont,
+          zoom: zoom,
           focus: replace?.focus ?? FocusNode(debugLabel: 'terminal input'),
           explorerCwd: explorerCwd,
           initialCwd: plan.cwd,
@@ -510,6 +519,8 @@ class TerminalPanelModel extends ChangeNotifier {
       final session = PanelTerminal(old.id, old.name, old.waitMessage,
           old.identity, replacement, _changed,
           isWindowActive: isWindowActive,
+          readFont: readFont,
+          zoom: zoom,
           focus: old.focus,
           explorerCwd: old.explorerCwd,
           initialCwd: plan.cwd,
@@ -584,8 +595,7 @@ class TerminalPanelModel extends ChangeNotifier {
     _changed();
   }
 
-  static double resizeStep(bool horizontal) {
-    const metrics = TerminalMetrics();
+  static double resizeStep(bool horizontal, TerminalMetrics metrics) {
     return 4 * (horizontal ? metrics.width : metrics.height);
   }
 

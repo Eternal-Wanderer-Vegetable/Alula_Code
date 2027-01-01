@@ -1,31 +1,74 @@
 import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
+import '../theme/workbench_typography.dart';
+import 'terminal_font.dart';
 import 'terminal_view_controller.dart';
+export 'terminal_font.dart';
 
-/// Fixed logical cell size for the initial viewport host.
+/// A synthetic cell size can be supplied by standalone viewport fixtures.
+/// Live surfaces resolve a physical cell for the current font and display.
 class TerminalMetrics {
   const TerminalMetrics(
       {this.width = 9,
       this.height = 18,
       this.fontSize = 14,
-      this.fontFamily = 'Consolas'})
-      : assert(width > 0 && height > 0 && fontSize > 0);
-  final double width, height, fontSize;
-  final String fontFamily;
+      String? fontFamily,
+      this.font,
+      this.dpr = 1})
+      : _family = fontFamily,
+        assert(width > 0 && height > 0 && fontSize > 0);
+  final double width, height, fontSize, dpr;
+  final TerminalFontSettings? font;
+  final String? _family;
+  String get fontFamily =>
+      _family ?? font?.families.first ?? WorkbenchFonts.editorFamily();
+
+  // At most one measurement per live settings snapshot. The next display
+  // replaces it, and obsolete snapshots never remain strongly referenced.
+  static final _latest = Expando<TerminalMetrics>();
+
+  factory TerminalMetrics.measure(TerminalFontSettings settings, double ratio) {
+    final dpr = ratio.isFinite && ratio > 0 ? ratio : 1.0;
+    final cached = _latest[settings];
+    if (cached != null && cached.dpr == dpr) return cached;
+    final painter = TextPainter(
+        text: TextSpan(
+            text: 'W',
+            style: settings.style.copyWith(fontWeight: FontWeight.normal)),
+        textDirection: TextDirection.ltr,
+        maxLines: 1)
+      ..layout();
+    try {
+      final w = (painter.width * dpr).floor() + settings.spacing;
+      final h = ((painter.height * dpr).ceil() * settings.lineHeight).floor();
+      return _latest[settings] = TerminalMetrics(
+          width: math.max(1, w) / dpr,
+          height: math.max(1, h) / dpr,
+          fontSize: settings.size.toDouble(),
+          font: settings,
+          dpr: dpr);
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  // A physical edge divided by a fractional DPR may land just below its
+  // integer column after a round trip through logical coordinates.
+  static int _index(double offset, double extent) =>
+      (offset / extent + 1e-9).floor();
 
   TerminalDimensions fit(Size size) {
-    final cols = (size.width / width).floor().clamp(1, 512);
+    final cols = _index(size.width, width).clamp(1, 512);
     return (
       cols: cols,
-      rows:
-          (size.height / height).floor().clamp(1, math.min(256, 32768 ~/ cols))
+      rows: _index(size.height, height).clamp(1, math.min(256, 32768 ~/ cols))
     );
   }
 
   TerminalPosition hit(Offset point, TerminalScreen screen) => (
-        x: (point.dx / width).floor().clamp(0, screen.cols - 1),
-        y: (point.dy / height).floor().clamp(0, screen.height - 1)
+        x: _index(point.dx, width).clamp(0, screen.cols - 1),
+        y: _index(point.dy, height).clamp(0, screen.height - 1)
       );
 }
 
@@ -116,8 +159,10 @@ class TerminalGridPainter extends CustomPainter {
     for (var y = 0; y < screen.height && y * height < size.height; y++) {
       final row = screen.rows[y];
       var styleIndex = 0;
-      for (final span in row.spans) {
-        final left = span[0], right = span[1];
+      for (var i = 0; i < row.spans.length; i++) {
+        final span = row.spans[i];
+        final left = span[0];
+        var right = span[1];
         if (left * width >= size.width) break;
         while (row.styles[styleIndex][0] <= left) {
           styleIndex++;
@@ -128,7 +173,8 @@ class TerminalGridPainter extends CustomPainter {
         var bg = resolve(run[3], defaultBg);
         if (flags & 32 != 0) (fg, bg) = (bg, fg);
         if (flags & 2 != 0) fg = Color.lerp(bg, fg, 0.5)!;
-        if (selection?.includes(y, left, right) == true) {
+        final selected = selection?.includes(y, left, right) == true;
+        if (selected) {
           bg = const Color(0xff264f78);
         }
         final caret = screen.cursorVisible &&
@@ -138,6 +184,19 @@ class TerminalGridPainter extends CustomPainter {
         if (caret && focused) {
           fg = bg;
           bg = cursorColor;
+        }
+        // Shape adjacent single-column characters together. Keep native
+        // UTF-16 spans for selection/hits and split at style/caret boundaries.
+        final font = metrics.font;
+        if (font != null &&
+            font.ligatures &&
+            !caret &&
+            right == left + 1 &&
+            span[3] == span[2] + 1 &&
+            row.text.codeUnitAt(span[2]) > 32) {
+          final end = _joinEnd(row, i, run[0], y, selected, font);
+          right = row.spans[end][1];
+          i = end;
         }
         final cell = Rect.fromLTRB(
             left * width, y * height, right * width, (y + 1) * height);
@@ -151,16 +210,19 @@ class TerminalGridPainter extends CustomPainter {
                 ..strokeWidth = 1);
         }
         if (flags & 64 != 0) continue;
-        final text = row.text.substring(span[2], span[3]);
+        final text = row.text.substring(span[2], row.spans[i][3]);
         if (text != ' ') {
           final glyph = glyphs.get(
               text,
-              TextStyle(
+              (font?.style ??
+                      TextStyle(
+                          fontFamily: metrics.fontFamily,
+                          fontSize: metrics.fontSize))
+                  .copyWith(
                 color: fg,
-                fontFamily: metrics.fontFamily,
-                fontSize: metrics.fontSize,
-                fontWeight:
-                    flags & 1 != 0 ? FontWeight.bold : FontWeight.normal,
+                fontWeight: flags & 1 != 0
+                    ? (font?.bold ?? FontWeight.bold)
+                    : (font?.normal ?? FontWeight.normal),
                 fontStyle: flags & 4 != 0 ? FontStyle.italic : FontStyle.normal,
               ));
           final scale = math.min(1.0, cell.width / math.max(1.0, glyph.width));
@@ -184,6 +246,33 @@ class TerminalGridPainter extends CustomPainter {
       }
     }
     canvas.restore();
+  }
+
+  int _joinEnd(TerminalRow row, int start, int styleEnd, int y, bool selected,
+      TerminalFontSettings font) {
+    final first = row.spans[start];
+    final offset = first[2];
+    for (final match in font.sequences(row.text.codeUnitAt(offset))) {
+      final end = start + match.length - 1;
+      if (end >= row.spans.length ||
+          first[0] + match.length > styleEnd ||
+          !row.text.startsWith(match, offset)) {
+        continue;
+      }
+      var valid = true;
+      for (var i = start + 1; i <= end; i++) {
+        final next = row.spans[i];
+        if (next[1] != next[0] + 1 ||
+            next[3] != next[2] + 1 ||
+            (selection?.includes(y, next[0], next[1]) == true) != selected ||
+            screen.cursorVisible && screen.cursor == (x: next[0], y: y)) {
+          valid = false;
+          break;
+        }
+      }
+      if (valid) return end;
+    }
+    return start;
   }
 
   @override

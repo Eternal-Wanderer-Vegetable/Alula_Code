@@ -53,6 +53,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   void _registerTerminalPanelCommands() {
     _registerTerminalEditors();
+    _registerTerminalFontCommands();
     _registerTerminalIdentityCommands();
     _registerTerminalEntryCommands();
     _registerTerminalChangeCommands();
@@ -238,7 +239,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         ? _terminalPanel.tabTargets()
         : [if (target ?? _commandTerminal case final item?) item];
     for (final item in targets) {
-      if (!await _terminalPanel.toggleContentWidth(item) &&
+      if (!await _terminalPanel.toggleContentWidth(item,
+              cellWidth: _mainTerminalMetrics.width) &&
           mounted &&
           !_disposing &&
           !item.controller.closed &&
@@ -323,7 +325,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     final position = _layout.panelPosition;
     final dockedSide =
         position == PanelPosition.left || position == PanelPosition.right;
-    final delta = TerminalPanelModel.resizeStep(horizontal);
+    final delta =
+        TerminalPanelModel.resizeStep(horizontal, _mainTerminalMetrics);
     if (horizontal == dockedSide) {
       final shrink = position == PanelPosition.left && direction == 'Left' ||
           position == PanelPosition.right && direction == 'Right' ||

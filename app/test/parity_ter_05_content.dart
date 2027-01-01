@@ -31,6 +31,8 @@ void _contentTests() {
       (tester) async {
     final host = _Host(tester);
     await host.mount(settings: {
+      // Keep the 314-column line below the physical 4096 px scroll cap.
+      'terminal.integrated.fontSize': 10,
       'terminal.integrated.tabs.description': r'${fixedDimensions}'
     });
     await host.invoke(newTerminalCommand);
@@ -85,6 +87,10 @@ void _contentTests() {
     final item = host.model.active!;
     await host.see(item, 'START-ONE');
     await tester.pump(const Duration(milliseconds: 1100));
+    final cell = tester
+        .widget<TerminalViewport>(find.byType(TerminalViewport).first)
+        .metrics;
+    final limit = (4096 / cell.width).floor().clamp(1, 512);
     await sendWide(host, item, huge: true);
     expect(item.controller.screen.base, greaterThan(0));
     Future<void> menu() async {
@@ -96,8 +102,9 @@ void _contentTests() {
 
     await menu();
     await tester.tap(find.text('按内容调整宽度'));
-    await pumpUntil(tester, () => item.controller.screen.cols == 455, '4096/9');
-    expect(item.fixedCols, 455);
+    await pumpUntil(tester, () => item.controller.screen.cols == limit,
+        '4096 / measured width');
+    expect(item.fixedCols, limit);
     expect(item.fixedRows, isNull);
     expect(
         find.byKey(ValueKey('terminal-dimensions-${item.id}')), findsNothing);
@@ -105,11 +112,12 @@ void _contentTests() {
     final fresh = host.model.active!;
     expect(fresh.id, item.id);
     expect(fresh.pid, isNot(item.pid));
-    expect(fresh.fixedCols, 455);
+    expect(fresh.fixedCols, limit);
     await host.see(fresh, 'START-ONE');
     await menu();
     await tester.tap(find.text('恢复自动尺寸'));
-    await pumpUntil(tester, () => fresh.controller.screen.cols < 455, 'reset');
+    await pumpUntil(
+        tester, () => fresh.controller.screen.cols < limit, 'reset');
     expect(fresh.fixedCols, isNull);
     await host.invoke(closeTerminalCommand);
   });

@@ -369,6 +369,16 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         return _focusedTerminalWindow == link &&
             text is String &&
             controller.send(text);
+      case 'zoom':
+        final delta = value['delta'];
+        if (_focusedTerminalWindow != link ||
+            !_readTerminalFont().wheelZoom ||
+            delta is! int ||
+            delta.abs() != 1) {
+          return false;
+        }
+        await _zoomTerminal(delta);
+        return true;
       case 'scroll':
         final lines = value['lines'];
         if (controller.closed ||
