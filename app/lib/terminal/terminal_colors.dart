@@ -21,7 +21,8 @@ class TerminalAppearance {
       this.transparency,
       this.echo,
       this.keys,
-      this.pointer);
+      this.pointer,
+      this.wordSeparators);
 
   static const ansi = [
     'Black',
@@ -51,6 +52,8 @@ class TerminalAppearance {
   final TerminalEchoSettings echo;
   final TerminalKeySettings keys;
   final TerminalPointerSettings pointer;
+  final String wordSeparators;
+  static const defaultWordSeparators = " ()[]{}',\"\x60─‘’“”|";
 
   factory TerminalAppearance.read(
       Map<String, int?> tokens, Object? Function(String) read,
@@ -87,6 +90,7 @@ class TerminalAppearance {
           tokens[editor ? 'editor.background' : 'panel.background'] ??
           tokens['editor.background']
     };
+    final separators = setting('wordSeparators');
     return TerminalAppearance._(
         Map.unmodifiable(colors),
         setting('drawBoldTextInBrightColors') != false,
@@ -111,7 +115,10 @@ class TerminalAppearance {
           sensitivity:
               number('mouseWheelScrollSensitivity', 1).clamp(0, 100).toDouble(),
           fast: number('fastScrollSensitivity', 5).clamp(0, 100).toDouble(),
-        ));
+        ),
+        separators is String && utf8.encode(separators).length <= 4096
+            ? separators
+            : defaultWordSeparators);
   }
 
   late final wire = jsonEncode([
@@ -126,7 +133,8 @@ class TerminalAppearance {
     transparency,
     echo.wire,
     keys.wire,
-    pointer.wire
+    pointer.wire,
+    wordSeparators
   ]);
   factory TerminalAppearance.decode(String source) {
     final values = jsonDecode(source) as List;
@@ -148,7 +156,8 @@ class TerminalAppearance {
             : const TerminalKeySettings(),
         values.length > 11
             ? TerminalPointerSettings.decode(values[11] as List)
-            : const TerminalPointerSettings());
+            : const TerminalPointerSettings(),
+        values.length > 12 ? values[12] as String : defaultWordSeparators);
   }
 }
 

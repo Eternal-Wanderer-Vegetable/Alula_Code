@@ -77,30 +77,52 @@ class TerminalMetrics {
 }
 
 class GridSelection {
-  GridSelection(TerminalPosition from, TerminalPosition to)
+  GridSelection(TerminalPosition from, TerminalPosition to,
+      {this.column = false})
       : start = _before(from, to) ? from : to,
         end = _before(from, to) ? to : from;
   final TerminalPosition start, end;
+  final bool column;
+
+  GridSelection projected(int viewport) => viewport == 0
+      ? this
+      : GridSelection(
+          (x: start.x, y: start.y - viewport), (x: end.x, y: end.y - viewport),
+          column: column);
+
   static bool _before(TerminalPosition a, TerminalPosition b) =>
       a.y < b.y || a.y == b.y && a.x <= b.x;
 
   bool includes(int y, int left, int right) =>
       y >= start.y &&
       y <= end.y &&
-      (y > start.y || right > start.x) &&
-      (y < end.y || left <= end.x);
+      (column
+          ? right > math.min(start.x, end.x) && left <= math.max(start.x, end.x)
+          : (y > start.y || right > start.x) && (y < end.y || left <= end.x));
 
-  String text(TerminalScreen screen) {
+  /// Visible projection only. Cross-page copies go to the session owner.
+  String text(TerminalScreen screen, {String newline = '\n'}) {
     final buffer = StringBuffer();
-    for (var y = start.y; y <= end.y && y < screen.height; y++) {
+    final top = math.max(0, start.y);
+    for (var y = top; y <= end.y && y < screen.height; y++) {
       final row = screen.rows[y];
-      final first = y == start.y ? row.hit(start.x)[2] : 0;
-      final last = y == end.y ? row.hit(end.x)[3] : row.text.length;
-      if (y != start.y && !row.wrapped) buffer.write('\n');
-      final part = row.text.substring(first, last);
-      buffer.write(y == end.y ? part : part.trimRight());
+      if (y != top && (column || !row.wrapped)) buffer.write(newline);
+      final first = column
+          ? math.min(start.x, end.x)
+          : y == start.y
+              ? start.x
+              : 0;
+      final through = column
+          ? math.max(start.x, end.x)
+          : y == end.y
+              ? end.x
+              : screen.cols - 1;
+      final last = math.min(through, (row.printed ?? screen.cols) - 1);
+      if (first > last) continue;
+      final part = row.text.substring(row.hit(first)[2], row.hit(last)[3]);
+      buffer.write(row.printed == null && y != end.y ? part.trimRight() : part);
     }
-    return buffer.toString();
+    return buffer.toString().replaceAll('\u00a0', ' ');
   }
 }
 

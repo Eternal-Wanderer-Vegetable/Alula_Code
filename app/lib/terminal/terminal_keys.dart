@@ -2,6 +2,9 @@ import 'package:flutter/services.dart';
 
 import 'terminal_skip_shell.dart';
 
+const terminalSelectAllCommand = 'workbench.action.terminal.selectAll';
+const terminalClearSelectionCommand =
+    'workbench.action.terminal.clearSelection';
 const terminalTabModeCommand = 'editor.action.toggleTabFocusMode';
 const sendSequenceCommand = 'workbench.action.terminal.sendSequence';
 const copyClearCommand = 'workbench.action.terminal.copyAndClearSelection';
@@ -59,6 +62,8 @@ class TerminalKeySettings {
         mnemonics,
         {
           for (final id in const [
+            terminalSelectAllCommand,
+            terminalClearSelectionCommand,
             terminalTabModeCommand,
             sendSequenceCommand,
             copyClearCommand,

@@ -1097,6 +1097,13 @@ class KeybindingSet {
     final mac = platform == TargetPlatform.macOS;
     const focus = 'terminalFocus';
     const selected = 'terminalFocus && terminalTextSelected';
+    yield ('escape', const KeybindingBinding(
+        commandId: terminalClearSelectionCommand,
+        when: 'terminalFocusInAny && terminalTextSelected && !terminalFindVisible'));
+    if (mac) {
+      yield ('cmd+a', const KeybindingBinding(
+          commandId: terminalSelectAllCommand, when: 'terminalFocusInAny'));
+    }
     yield (mac ? 'ctrl+shift+m' : 'ctrl+m',
         const KeybindingBinding(commandId: terminalTabModeCommand, when: focus));
     yield (mac ? 'cmd+c' : 'ctrl+shift+c',

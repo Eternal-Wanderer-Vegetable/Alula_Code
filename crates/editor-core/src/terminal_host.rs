@@ -63,6 +63,14 @@ enum Command {
     },
     Status,
     ContentWidth,
+    Selection {
+        content: u64,
+        from: [usize; 2],
+        to: [usize; 2],
+        unit: String,
+        separators: String,
+        extract: bool,
+    },
     Release,
 }
 
@@ -199,9 +207,18 @@ impl Host {
                 Ok(json!({"event":"resize","frame":self.frame.update(true)}))
             }
             Command::Scroll { lines } => {
-                self.frame.vt.scroll_lines(lines as isize);
-                Ok(json!({"event":"scroll","frame":self.frame.update(false)}))
+                Ok(json!({"event":"scroll","frame":self.frame.scroll(lines)}))
             }
+            Command::Selection {
+                content,
+                from,
+                to,
+                unit,
+                separators,
+                extract,
+            } => self
+                .frame
+                .selection(content, from, to, &unit, &separators, extract),
             Command::ContentWidth => Ok(json!({
                 "event": "contentWidth",
                 "cols": self.frame.vt.longest_viewport_line(),
@@ -363,6 +380,17 @@ mod tests {
         release["handle"] = second["data"]["handle"].clone();
         assert_eq!(invoke(release.clone())["error"]["code"], "StaleSession");
         release["generation"] = json!(8);
+        let mut selection = release.clone();
+        selection["action"] = json!("selection");
+        selection["from"] = json!([0, 0]);
+        selection["to"] = json!([1, 0]);
+        selection["content"] = second["data"]["result"]["frame"]["content"].clone();
+        selection["unit"] = json!("character");
+        selection["separators"] = json!(" ");
+        selection["extract"] = json!(true);
+        assert_eq!(invoke(selection.clone())["data"]["result"]["text"], "");
+        selection["generation"] = json!(7);
+        assert_eq!(invoke(selection)["error"]["code"], "StaleSession");
         let mut width = release.clone();
         width["action"] = json!("contentWidth");
         assert_eq!(invoke(width.clone())["data"]["result"]["cols"], 0);

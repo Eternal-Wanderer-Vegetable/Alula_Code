@@ -3,6 +3,8 @@ use crate::GridSize;
 use modes::Page;
 use std::io::ErrorKind;
 
+mod selection;
+pub use selection::{Selection, SelectionUnit};
 mod unicode11;
 mod width;
 use width::Span;

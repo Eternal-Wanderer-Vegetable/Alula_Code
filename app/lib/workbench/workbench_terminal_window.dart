@@ -329,7 +329,7 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
     return true;
   }
 
-  Future<bool> _terminalWindowRequest(Object? value) async {
+  Future<Object?> _terminalWindowRequest(Object? value) async {
     if (!mounted || _disposing || value is! Map) return false;
     final link = _terminalWindows[value['windowId']];
     if (link == null ||
@@ -364,6 +364,15 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
       return false;
     }
     switch (op) {
+      case 'selection':
+        final query = value['query'];
+        if (_focusedTerminalWindow != link || query is! Map<String, Object?>) {
+          return false;
+        }
+        final result = await controller.selection(query);
+        return _focusedTerminalWindow == link && _ownsTerminalWindow(link)
+            ? result
+            : null;
       case 'input':
         final text = value['text'];
         return _focusedTerminalWindow == link &&

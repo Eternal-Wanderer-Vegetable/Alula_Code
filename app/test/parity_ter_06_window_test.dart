@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 TerminalJson _windowFrame() => {
       'revision': 1,
+      'content': 1,
       'full': true,
       'height': 2,
       'cols': 6,
@@ -28,6 +29,7 @@ TerminalJson _windowFrame() => {
       'rows': [
         {
           'row': 0,
+          'printed': 6,
           'text': 'A🦊e\u0301界',
           'wrapped': false,
           'spans': [
@@ -43,6 +45,7 @@ TerminalJson _windowFrame() => {
         },
         {
           'row': 1,
+          'printed': 6,
           'text': 'second',
           'wrapped': true,
           'spans': [
@@ -143,6 +146,7 @@ void main() {
     owner.apply({
       ...frame,
       'revision': 2,
+      'content': 2,
       'full': false,
       'palette': null,
       'rows': [
@@ -152,6 +156,7 @@ void main() {
     owner.apply({
       ...frame,
       'revision': 3,
+      'content': 2,
       'full': false,
       'palette': null,
       'rows': [],
@@ -159,6 +164,8 @@ void main() {
       'modes': {'visible': true, 'paste': true},
     });
     expect(remote.apply(owner.snapshot()), isTrue);
+    expect(remote.content, 2);
+    expect(remote.rows.last.printed, 6);
     expect(remote.visibleText, 'A🦊e\u0301界\nlatest');
     expect(remote.cursor, (x: 4, y: 1));
     expect(remote.cursorVisible, isTrue);

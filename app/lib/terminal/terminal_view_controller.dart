@@ -12,11 +12,13 @@ typedef TerminalDimensions = ({int cols, int rows});
 class TerminalRow {
   TerminalRow(TerminalJson row)
       : text = row['text'] as String,
+        printed = row['printed'] as int?,
         wrapped = row['wrapped'] as bool,
         spans = _runs(row['spans']),
         styles = _runs(row['styles']);
   final String text;
   final bool wrapped;
+  final int? printed;
   // [first column, exclusive end, first UTF-16 unit, exclusive end].
   final List<List<int>> spans;
   // [exclusive column, style bits, foreground, background].
@@ -36,6 +38,7 @@ class TerminalScreen {
   }
 
   int revision = 0;
+  int content = 0;
   int cols = 0;
   int height = 0;
   int base = 0;
@@ -56,6 +59,7 @@ class TerminalScreen {
   /// so unchanged runs can be serialized directly without copying history.
   TerminalJson snapshot() => {
         'revision': revision,
+        'content': content,
         'full': true,
         'cols': cols,
         'height': height,
@@ -72,6 +76,7 @@ class TerminalScreen {
               'row': index,
               'text': row.text,
               'wrapped': row.wrapped,
+              if (row.printed != null) 'printed': row.printed,
               'spans': row.spans,
               'styles': row.styles,
             }
@@ -104,6 +109,7 @@ class TerminalScreen {
     }
     if (frame['palette'] case final TerminalJson colors) palette = colors;
     revision = next;
+    content = frame['content'] as int? ?? next;
     base = frame['base'] as int;
     viewport = frame['viewport'] as int;
     title = frame['title'] as String;
@@ -127,6 +133,12 @@ abstract interface class TerminalSurface implements Listenable {
   void scroll(int lines);
 }
 
+/// Stateless queries are scoped to one content revision. A view never
+/// takes ownership of the retained scrollback or a native history handle.
+abstract interface class TerminalSelectionSource {
+  Future<TerminalJson?> selection(TerminalJson request);
+}
+
 /// Legacy CSI M is binary. Coordinates above 95 cannot pass through the
 /// normal UTF-8 text encoder. Accept only a single six-byte mouse report.
 abstract interface class TerminalMouseInput {
@@ -136,11 +148,22 @@ abstract interface class TerminalMouseInput {
 /// Exclusive consumer of one bridge. Keep this controller when moving or
 /// hiding the view. The session owner must close it on workspace teardown.
 class TerminalViewController extends ChangeNotifier
-    implements TerminalSurface, TerminalMouseInput {
+    implements TerminalSurface, TerminalMouseInput, TerminalSelectionSource {
   TerminalViewController(TerminalBridge bridge)
       : _bridge = bridge,
         screen = TerminalScreen(bridge.ready.frame!) {
     _worker = _run();
+  }
+
+  @override
+  Future<TerminalJson?> selection(TerminalJson request) async {
+    if (_stop || request['content'] != screen.content) return null;
+    try {
+      final result = await _bridge.selection(request);
+      return !_stop && result['content'] == screen.content ? result : null;
+    } on TerminalFailure {
+      return null;
+    }
   }
 
   final TerminalBridge _bridge;
