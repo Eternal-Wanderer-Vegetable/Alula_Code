@@ -668,6 +668,7 @@ class KeybindingSet {
     'view.panelSyntax': 'f3',
     'workbench.action.terminal.toggleTerminal': 'ctrl+`',
     'workbench.action.terminal.new': 'ctrl+shift+`',
+    'workbench.action.terminal.newInNewWindow': 'ctrl+shift+alt+`',
   };
 
   static const notificationPrimaryActionWhen =

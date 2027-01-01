@@ -131,6 +131,7 @@ extension _WorkbenchTerminalChanges on _WorkbenchPageState {
           final changes = previous.changes(next);
           _terminalPanel.reportEnvironment(item, changes);
           if (changes == null ||
+              _windowForTerminal(item) != null ||
               !previous.sameCommand(next) ||
               previous.root != next.root ||
               item.controller.hasWrittenData ||
@@ -149,6 +150,7 @@ extension _WorkbenchTerminalChanges on _WorkbenchPageState {
               () =>
                   live() &&
                   !_terminalConfirmationPending &&
+                  _windowForTerminal(item) == null &&
                   !_openingExplorerTerminals);
         } on TerminalLaunchException {
           if (live()) _terminalPanel.reportEnvironment(item, '无法解析当前启动配置');

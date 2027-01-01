@@ -37,6 +37,7 @@ extension _WorkbenchTerminalEditors on _WorkbenchPageState {
   }
 
   void _registerTerminalEditors() {
+    _registerTerminalWindows();
     void command(
         String id, String title, Future<void> Function() run, String enabled,
         {bool hidden = false,
@@ -152,6 +153,7 @@ extension _WorkbenchTerminalEditors on _WorkbenchPageState {
         _terminalConfirmationPending ||
         _terminalPanel.starting ||
         items.isEmpty ||
+        items.any((item) => _windowForTerminal(item) != null) ||
         !items.every(_terminalPanel.allSessions.contains)) {
       return;
     }
@@ -195,6 +197,7 @@ extension _WorkbenchTerminalEditors on _WorkbenchPageState {
         _closingWorkbenchWindow ||
         _terminalConfirmationPending ||
         _terminalPanel.starting ||
+        _windowForTerminal(item) != null ||
         !_terminalPanel.inEditor(item) ||
         target != null &&
             (target.controller.closed ||
@@ -327,6 +330,7 @@ extension _WorkbenchTerminalEditors on _WorkbenchPageState {
             position & Size.zero, Offset.zero & overlay.size),
         items: const [
           PopupMenuItem(value: _moveTerminalPanel, child: Text('移到面板')),
+          PopupMenuItem(value: _moveEditorToWindow, child: Text('移动到新窗口')),
           PopupMenuItem(value: _createTerminalSame, child: Text('在当前组新建终端')),
           PopupMenuItem(value: _createTerminalSide, child: Text('在侧边新建终端')),
           PopupMenuDivider(),
@@ -342,6 +346,8 @@ extension _WorkbenchTerminalEditors on _WorkbenchPageState {
     switch (menu) {
       case _moveTerminalPanel:
         _returnTerminalToPanel(item);
+      case _moveEditorToWindow:
+        await _moveTerminalToWindow(item);
       case _killTerminalEditor:
         await _closeEditorTerminals([item]);
       case _createTerminalSame:

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -12,41 +14,72 @@ class TerminalViewport extends StatefulWidget {
       required this.controller,
       this.visible = true,
       this.focusNode,
+      this.isWindowActive,
       this.metrics = const TerminalMetrics(),
       this.onSelection});
-  final TerminalViewController controller;
+  final TerminalSurface controller;
   final bool visible;
   final FocusNode? focusNode;
+  final bool Function()? isWindowActive;
   final TerminalMetrics metrics;
   final ValueChanged<String>? onSelection;
+
+  // Resolve commands in the engine hosting this node. A detached view must
+  // not forward clipboard contents to another session that now has focus.
+  static _TerminalViewportState? _focusedState(FocusNode node) {
+    final context = node.context;
+    if (!node.hasPrimaryFocus || context == null || !context.mounted) {
+      return null;
+    }
+    final state = context.findAncestorStateOfType<_TerminalViewportState>();
+    return state?._focus == node ? state : null;
+  }
+
+  static Future<bool> paste(FocusNode node) =>
+      _focusedState(node)?._paste() ?? Future.value(false);
+
+  static Future<bool> copySelection(FocusNode node) =>
+      _focusedState(node)?._copy() ?? Future.value(false);
+
   @override
   State<TerminalViewport> createState() => _TerminalViewportState();
 }
 
-class _TerminalViewportState extends State<TerminalViewport> {
+class _TerminalViewportState extends State<TerminalViewport>
+    with WidgetsBindingObserver {
   final _local = FocusNode(debugLabel: 'terminal');
   final _glyphs = TerminalGlyphs();
   TerminalPosition? _anchor;
   GridSelection? _selection;
   TerminalDimensions? _pending;
+  int _focusGeneration = 0;
+  bool _pastePending = false;
   FocusNode get _focus => widget.focusNode ?? _local;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     widget.controller.addListener(_changed);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _focusGeneration++;
   }
 
   @override
   void didUpdateWidget(TerminalViewport old) {
     super.didUpdateWidget(old);
-    if (old.controller != widget.controller) {
+    final replaced = !identical(old.controller, widget.controller);
+    if (replaced || old.focusNode != widget.focusNode || !widget.visible) {
+      _focusGeneration++;
+    }
+    if (replaced) {
       old.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
     }
-    if (old.controller != widget.controller ||
-        !widget.visible ||
-        widget.metrics != old.metrics) {
+    if (replaced || !widget.visible || widget.metrics != old.metrics) {
       _anchor = null;
       _selection = null;
       _pending = null;
@@ -57,6 +90,7 @@ class _TerminalViewportState extends State<TerminalViewport> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_changed);
     _local.dispose();
     _glyphs.clear();
@@ -72,13 +106,83 @@ class _TerminalViewportState extends State<TerminalViewport> {
     });
   }
 
+  bool get _canUseClipboard {
+    if (!mounted ||
+        !widget.visible ||
+        !_focus.hasPrimaryFocus ||
+        widget.controller.closed) {
+      return false;
+    }
+    final state = WidgetsBinding.instance.lifecycleState;
+    return widget.isWindowActive?.call() ??
+        (state == null || state == AppLifecycleState.resumed);
+  }
+
+  Future<bool> _copy() async {
+    final selection = _selection;
+    if (selection == null || !_canUseClipboard) return false;
+    try {
+      final text = selection.text(widget.controller.screen);
+      await Clipboard.setData(ClipboardData(text: text));
+      return true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<bool> _paste() async {
+    if (_pastePending || !_canUseClipboard) return false;
+    _pastePending = true;
+    final owner = widget.controller;
+    final generation = _focusGeneration;
+    try {
+      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+      if (text == null ||
+          text.isEmpty ||
+          text.length > 100000 ||
+          !mounted ||
+          generation != _focusGeneration ||
+          !identical(owner, widget.controller) ||
+          !_canUseClipboard) {
+        return false;
+      }
+      final input = text.replaceAll('\r\n', '\r').replaceAll('\n', '\r');
+      if (owner.screen.modes['paste'] != true) return owner.send(input);
+      // A pasted escape must not end the bracketed block prematurely.
+      final safe = input.replaceAll('\x1b', '\u241b');
+      return owner.send('\x1b[200~$safe\x1b[201~');
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    } finally {
+      _pastePending = false;
+    }
+  }
+
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent || !widget.visible || widget.controller.closed) {
+    if (event is KeyUpEvent ||
+        !widget.visible ||
+        widget.controller.closed ||
+        widget.isWindowActive?.call() == false) {
       return KeyEventResult.ignored;
     }
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isMetaPressed || keyboard.isAltPressed) {
       return KeyEventResult.ignored;
+    }
+    if (keyboard.isControlPressed) {
+      if (event.logicalKey == LogicalKeyboardKey.keyV) {
+        if (event is KeyDownEvent) unawaited(_paste());
+        return KeyEventResult.handled;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.keyC && _selection != null) {
+        if (event is KeyDownEvent) unawaited(_copy());
+        return KeyEventResult.handled;
+      }
+      if (keyboard.isShiftPressed) return KeyEventResult.ignored;
     }
     final prefix =
         widget.controller.screen.modes['cursor'] == true ? '\x1bO' : '\x1b[';
@@ -142,6 +246,7 @@ class _TerminalViewportState extends State<TerminalViewport> {
       focusNode: _focus,
       onKeyEvent: _key,
       onFocusChange: (_) {
+        _focusGeneration++;
         if (mounted) setState(() {});
       },
       child: LayoutBuilder(builder: (context, constraints) {

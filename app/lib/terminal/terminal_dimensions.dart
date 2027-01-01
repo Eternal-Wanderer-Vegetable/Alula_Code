@@ -73,8 +73,12 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
       );
 
   Widget _grid(BuildContext context, BoxConstraints box) {
-    final view =
-        TerminalViewport(controller: item.controller, focusNode: item.focus);
+    final view = TerminalViewport(
+      controller: item.controller,
+      focusNode: item.focus,
+      isWindowActive:
+          item.isWindowActive == null ? null : () => item.isWindowActive!(item),
+    );
     final cols = item.fixedCols;
     final rows = item.fixedRows;
     if (cols == null && rows == null) return view;

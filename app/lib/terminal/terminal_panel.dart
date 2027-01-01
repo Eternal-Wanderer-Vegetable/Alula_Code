@@ -39,7 +39,8 @@ const killAllTerminalsCommand = 'workbench.action.terminal.killAll';
 class PanelTerminal {
   PanelTerminal(this.id, this.name, this.waitMessage, this.identity,
       TerminalBridge bridge, VoidCallback changed,
-      {this.explorerCwd,
+      {this.isWindowActive,
+      this.explorerCwd,
       this.splitDirectory,
       required this.focus,
       required this.initialCwd,
@@ -84,6 +85,7 @@ class PanelTerminal {
   final String? resourceUri, root;
   final SplitDirectory? splitDirectory;
   final FocusNode focus;
+  final bool Function(PanelTerminal)? isWindowActive;
   // The two fixed-grid scroll positions belong to the session even when
   // moving it between different split trees destroys its old viewport.
   PageStorageBucket _gridScroll = PageStorageBucket();
@@ -110,13 +112,16 @@ class PanelTerminal {
 /// Retain the last frame of an exited session until the user dismisses it.
 class TerminalPanelModel extends ChangeNotifier {
   TerminalPanelModel(
-      {required this.onExit, required this.onEnvironmentChanged}) {
+      {required this.onExit,
+      required this.onEnvironmentChanged,
+      this.isWindowActive}) {
     _contributions = TerminalContributions(onEnvironmentChanged);
     _emptyFocus.addListener(_changed);
     tabFocus.addListener(_changed);
   }
   final void Function(PanelTerminal session) onExit;
   final VoidCallback onEnvironmentChanged;
+  final bool Function(PanelTerminal)? isWindowActive;
   late TerminalContributions _contributions;
   TerminalContributions get contributions => _contributions;
   Future<void>? get pendingLaunch => _starting;
@@ -390,6 +395,7 @@ class TerminalPanelModel extends ChangeNotifier {
       }
       final session = PanelTerminal(
           id, name, waitMessage, identity, bridge, _changed,
+          isWindowActive: isWindowActive,
           focus: replace?.focus ?? FocusNode(debugLabel: 'terminal input'),
           explorerCwd: explorerCwd,
           initialCwd: plan.cwd,
@@ -503,6 +509,7 @@ class TerminalPanelModel extends ChangeNotifier {
       }
       final session = PanelTerminal(old.id, old.name, old.waitMessage,
           old.identity, replacement, _changed,
+          isWindowActive: isWindowActive,
           focus: old.focus,
           explorerCwd: old.explorerCwd,
           initialCwd: plan.cwd,
@@ -859,6 +866,10 @@ class TerminalPanel extends StatelessWidget {
                         const PopupMenuItem(
                             value: 'workbench.action.terminal.moveToEditor',
                             child: Text('移入编辑器区域')),
+                        const PopupMenuItem(
+                            value:
+                                'workbench.action.terminal.moveIntoNewWindow',
+                            child: Text('移动到新窗口')),
                         if (model.activePanes.length > 1) ...const [
                           PopupMenuItem(
                               value: unsplitTerminalCommand,

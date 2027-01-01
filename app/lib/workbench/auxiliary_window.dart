@@ -55,6 +55,8 @@ const auxiliaryKeybindingsResourceChangedMethod =
 class AuxiliaryWindowPayload {
   const AuxiliaryWindowPayload({
     required this.isAuxiliary,
+    this.terminalToken,
+    this.terminalCompact = false,
     this.path,
     this.mainWindowId,
     this.themeId,
@@ -71,6 +73,8 @@ class AuxiliaryWindowPayload {
   static const businessId = 'alula-auxiliary-editor';
 
   final bool isAuxiliary;
+  final String? terminalToken;
+  final bool terminalCompact;
   final String? path;
   final String? mainWindowId;
   final String? themeId;
@@ -133,6 +137,8 @@ class AuxiliaryWindowPayload {
       final extent = map['selectionExtent'];
       return AuxiliaryWindowPayload(
         isAuxiliary: true,
+        terminalToken: map['terminalToken'] is String ? map['terminalToken'] as String : null,
+        terminalCompact: map['terminalCompact'] == true,
         path: pathValue == null || pathValue.isEmpty ? null : pathValue,
         mainWindowId: mainWindowIdValue == null || mainWindowIdValue.isEmpty
             ? null
@@ -156,6 +162,8 @@ class AuxiliaryWindowPayload {
 
   Map<String, Object?> toMap() => {
         'businessId': businessId,
+        if (terminalToken != null) 'terminalToken': terminalToken,
+        if (terminalCompact) 'terminalCompact': true,
         'path': path ?? '',
         'mainWindowId': mainWindowId ?? '',
         if (themeId != null) 'themeId': themeId,

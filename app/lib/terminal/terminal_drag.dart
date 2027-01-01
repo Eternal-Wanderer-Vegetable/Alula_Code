@@ -159,12 +159,14 @@ class TerminalEditorTabDrag extends StatefulWidget {
     required this.model,
     required this.item,
     required this.region,
+    this.onOutside,
     required this.onPanel,
     required this.child,
   });
   final TerminalPanelModel model;
   final PanelTerminal item;
   final String region;
+  final VoidCallback? onOutside;
   final void Function(PanelTerminal? target, bool after) onPanel;
   final Widget child;
 
@@ -218,7 +220,13 @@ class _TerminalEditorTabDragState extends State<TerminalEditorTabDrag> {
   void _finish(int pointer, Offset global) {
     if (pointer != _pointer) return;
     final hit = _hint.hit;
-    if (_owner == null || !_valid || hit == null) return _cancel();
+    if (_owner == null || !_valid) return _cancel();
+    if (hit == null) {
+      _cancel();
+      final size = MediaQuery.sizeOf(context);
+      if (!(Offset.zero & size).contains(global)) widget.onOutside?.call();
+      return;
+    }
     final path = _dragPath(context, global);
     if (_transferHit(path, global, widget.model, widget.region) != hit) {
       return _cancel();

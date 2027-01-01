@@ -12,9 +12,12 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     if (!mounted || _disposing) return;
     final count = _terminalPanel.allSessions.length;
     final editor = _editorTerminal;
-    final editorFocus =
-        _mainWindowFocused != false && editor?.focus.hasFocus == true;
-    final panelFocus = _mainWindowFocused != false &&
+    final floating = _focusedTerminalWindow;
+    final editorFocus = floating == null &&
+        _mainWindowFocused != false &&
+        editor?.focus.hasFocus == true;
+    final panelFocus = floating == null &&
+        _mainWindowFocused != false &&
         _terminalVisible &&
         _terminalPanel.focus.hasFocus &&
         _terminalPanel.active != null;
@@ -24,6 +27,9 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       'terminalIsOpen': count > 0,
       'terminalCount': count,
       'terminalPanelHasSessions': _terminalPanel.items.isNotEmpty,
+      'terminalHasAuxiliaryWindow': _terminalWindows.isNotEmpty,
+      'terminalAuxiliaryFocus': floating != null,
+      'terminalAuxiliaryId': floating?.item.id,
       'terminalEditorActive': editor != null,
       'terminalEditorFocus': editorFocus,
       'terminalGroupCount': _terminalPanel.groupCount,
@@ -34,7 +40,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
           _commandTerminal?.controller.closed == false,
       'terminalViewShowing': _terminalVisible,
       'terminalFocus': focus,
-      'terminalFocusInAny': focus,
+      'terminalFocusInAny': focus || floating != null,
       'terminalTabsFocus': _terminalVisible && _terminalPanel.tabFocus.hasFocus,
       'terminalTabsSingularSelection': _terminalPanel.selectedTabs.length == 1,
       'isTerminalTabsNarrow': _terminalPanel.tabsNarrow,
@@ -178,6 +184,12 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   void _switchTerminal(int id, {bool focus = true}) {
     if (!mounted || _disposing) return;
+    for (final link in _terminalWindows.values) {
+      if (link.item.id == id) {
+        if (focus) unawaited(link.update('focus'));
+        return;
+      }
+    }
     for (final group in _groups.values) {
       for (final input in group._terminals) {
         if (input.item.id == id) {
@@ -561,6 +573,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
       return confirmed == true && mounted && !_disposing;
     } finally {
       _terminalConfirmationPending = false;
+      if (mounted && !_disposing) _syncTerminalWindows();
     }
   }
 
@@ -717,6 +730,10 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
         unawaited(_relaunchTerminal(target: item));
       case splitTerminalCommand:
         unawaited(_splitTerminal(target: item));
+      case 'workbench.action.terminal.moveIntoNewWindowActiveTab':
+        _runCommand(_movePanelToWindow);
+      case _movePanelToWindow:
+        unawaited(_moveTerminalToWindow(item));
       case fixedTerminalDimensionsCommand:
         unawaited(_setTerminalDimensions(null, item));
       case terminalContentWidthCommand:

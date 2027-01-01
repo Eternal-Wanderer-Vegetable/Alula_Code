@@ -18,6 +18,7 @@ import 'package:alula_app/workbench/desktop_window.dart';
 
 import 'bridge/alula_core.dart';
 import 'workbench/auxiliary_window.dart';
+import 'workbench/terminal_window_process.dart';
 import 'workbench/bundled_grammars.dart';
 import 'editor/find_replace_history.dart';
 import 'editor/paste_as.dart';
@@ -42,6 +43,10 @@ import 'theme/workbench_typography.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (args.length == 1 && args.single == terminalWindowProcessFlag) {
+    await runTerminalWindowProcess();
+    return;
+  }
   if (args case ['--bundled-grammar-probe', final scope, final reportPath]) {
     try {
       final catalog = await BundledGrammarCatalog.read();
