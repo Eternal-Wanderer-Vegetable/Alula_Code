@@ -1,6 +1,7 @@
 #include "flutter_window.h"
 
 #include <commctrl.h>
+#include <dxgi.h>
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
 
@@ -42,6 +43,38 @@ void RegisterWindowHostChannel(flutter::FlutterViewController& controller) {
   const HWND view = controller.view()->GetNativeWindow();
   const HWND host = GetAncestor(view, GA_ROOT);
   auto* messenger = controller.engine()->messenger();
+  flutter::MethodChannel<flutter::EncodableValue> renderer(
+      messenger, "alula/terminal_renderer",
+      &flutter::StandardMethodCodec::GetInstance());
+  renderer.SetMethodCallHandler(
+      [engine = controller.engine()](const auto& call, auto result) {
+        if (call.method_name() != "adapter") {
+          result->NotImplemented();
+          return;
+        }
+        // Query this engine, never an arbitrary adapter installed on the PC.
+        IDXGIAdapter* adapter = nullptr;
+        if (!engine->GetGraphicsAdapter(&adapter) || !adapter) {
+          result->Success();
+          return;
+        }
+        DXGI_ADAPTER_DESC description{};
+        const auto status = adapter->GetDesc(&description);
+        adapter->Release();
+        // WARP reports the Microsoft Basic Render Driver vendor/device ID.
+        if (FAILED(status) ||
+            (description.VendorId == 0x1414 && description.DeviceId == 0x008c)) {
+          result->Success();
+          return;
+        }
+        char name[512]{};
+        if (!WideCharToMultiByte(CP_UTF8, 0, description.Description, -1,
+                                 name, sizeof(name), nullptr, nullptr)) {
+          result->Success();
+          return;
+        }
+        result->Success(flutter::EncodableValue(std::string(name)));
+      });
   flutter::MethodChannel<flutter::EncodableValue> channel(
       messenger, "alula/window_host",
       &flutter::StandardMethodCodec::GetInstance());

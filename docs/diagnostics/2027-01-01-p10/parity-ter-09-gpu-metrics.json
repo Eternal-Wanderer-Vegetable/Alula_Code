@@ -1,0 +1,29 @@
+{
+  "cols": 40,
+  "rows": 10,
+  "cursor": [
+    0,
+    4
+  ],
+  "width": 360,
+  "height": 200,
+  "dpr": 1.25,
+  "changed": 43,
+  "alpha": [
+    128,
+    128
+  ],
+  "renderer": {
+    "requested": "auto",
+    "path": "glyph-textures",
+    "reason": "hardware",
+    "adapter": "NVIDIA GeForce RTX 5080",
+    "count": 50,
+    "rgbaBytes": 38880,
+    "created": 50,
+    "reused": 83,
+    "released": 0,
+    "generation": 2,
+    "disposed": false
+  }
+}

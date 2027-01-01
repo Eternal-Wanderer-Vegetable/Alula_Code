@@ -6,7 +6,7 @@ import 'dart:ui';
 /// only the effective colors and cursor options, never the user's settings.
 class TerminalAppearance {
   TerminalAppearance._(this.colors, this.bright, this.minimum, this.active,
-      this.inactive, this.width, this.blink);
+      this.inactive, this.width, this.blink, this.gpu, this.transparency);
 
   static const ansi = [
     'Black',
@@ -31,6 +31,8 @@ class TerminalAppearance {
   final bool bright, blink;
   final String active, inactive;
   final int width;
+  final String gpu;
+  final bool transparency;
 
   factory TerminalAppearance.read(
       Map<String, int?> tokens, Object? Function(String) read,
@@ -74,11 +76,26 @@ class TerminalAppearance {
         shape('cursorStyle', true),
         shape('cursorStyleInactive', false),
         number('cursorWidth', 1).clamp(1, 512).floor(),
-        setting('cursorBlinking') == true);
+        setting('cursorBlinking') == true,
+        switch (setting('gpuAcceleration')) {
+          'on' => 'on',
+          'off' => 'off',
+          _ => 'auto'
+        },
+        setting('enableImages') == true);
   }
 
-  late final wire =
-      jsonEncode([colors, bright, minimum, active, inactive, width, blink]);
+  late final wire = jsonEncode([
+    colors,
+    bright,
+    minimum,
+    active,
+    inactive,
+    width,
+    blink,
+    gpu,
+    transparency
+  ]);
   factory TerminalAppearance.decode(String source) {
     final values = jsonDecode(source) as List;
     return TerminalAppearance._(
@@ -88,7 +105,9 @@ class TerminalAppearance {
         values[3] as String,
         values[4] as String,
         values[5] as int,
-        values[6] as bool);
+        values[6] as bool,
+        values[7] as String,
+        values[8] as bool);
   }
 }
 
@@ -111,6 +130,8 @@ class TerminalPalette {
   }
 
   late final background =
+      theme?.transparency == true ? _background : _background.withAlpha(255);
+  late final _background =
       _slot(17, 'terminal.background', Color(native['bg'] as int));
   late final foreground =
       _slot(16, 'terminal.foreground', Color(native['fg'] as int));

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../theme/workbench_typography.dart';
 import 'terminal_colors.dart';
 import 'terminal_font.dart';
+import 'terminal_renderer.dart';
 export 'terminal_colors.dart';
 import 'terminal_view_controller.dart';
 export 'terminal_font.dart';
@@ -134,8 +135,12 @@ class TerminalGridPainter extends CustomPainter {
       {this.focused = false,
       this.selection,
       this.appearance,
+      this.renderer,
       this.showCursor = true})
-      : revision = screen.revision;
+      : generation = renderer?.epoch,
+        revision = screen.revision;
+  final TerminalRenderer? renderer;
+  final int? generation;
   final TerminalScreen screen;
   final TerminalMetrics metrics;
   final TerminalGlyphs glyphs;
@@ -243,9 +248,13 @@ class TerminalGridPainter extends CustomPainter {
           final scale = math.min(1.0, cell.width / math.max(1.0, glyph.width));
           canvas.save();
           canvas.clipRect(cell);
-          canvas.translate(cell.left, cell.top + (height - glyph.height) / 2);
-          if (scale != 1) canvas.scale(scale, 1);
-          glyph.paint(canvas, Offset.zero);
+          canvas.translate(cell.left, cell.top);
+          if (renderer?.draw(canvas, glyph, metrics.dpr, cell.size, scale) !=
+              true) {
+            canvas.translate(0, (height - glyph.height) / 2);
+            if (scale != 1) canvas.scale(scale, 1);
+            glyph.paint(canvas, Offset.zero);
+          }
           canvas.restore();
         }
         if (flags & 8 != 0) {
@@ -292,6 +301,8 @@ class TerminalGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TerminalGridPainter old) =>
+      old.generation != generation ||
+      old.renderer != renderer ||
       old.revision != revision ||
       old.screen != screen ||
       old.metrics != metrics ||

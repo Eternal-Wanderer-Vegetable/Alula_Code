@@ -1,0 +1,259 @@
+{
+  "label": "parity-ter-09-gpu-native",
+  "exe": "E:\\alula-p10-tmp/iso853.exe",
+  "args": [],
+  "duration_s": 90.0,
+  "interval_s": 0.1,
+  "root_pid": 24832,
+  "platform": "windows",
+  "captured_at": "2027-01-01 04:58:57 UTC",
+  "samples": [
+    {
+      "t": 3.2e-6,
+      "total_private": 1720320,
+      "total_working_set": 10559488,
+      "n_processes": 2
+    },
+    {
+      "t": 0.1013885,
+      "total_private": 11837440,
+      "total_working_set": 38912000,
+      "n_processes": 2
+    },
+    {
+      "t": 0.2025149,
+      "total_private": 51212288,
+      "total_working_set": 52326400,
+      "n_processes": 2
+    },
+    {
+      "t": 0.3031334,
+      "total_private": 109580288,
+      "total_working_set": 105234432,
+      "n_processes": 4
+    },
+    {
+      "t": 0.404292,
+      "total_private": 150081536,
+      "total_working_set": 154390528,
+      "n_processes": 4
+    },
+    {
+      "t": 0.505457,
+      "total_private": 207835136,
+      "total_working_set": 178405376,
+      "n_processes": 4
+    },
+    {
+      "t": 0.6061404,
+      "total_private": 232779776,
+      "total_working_set": 200253440,
+      "n_processes": 4
+    },
+    {
+      "t": 0.7074,
+      "total_private": 241188864,
+      "total_working_set": 203120640,
+      "n_processes": 4
+    },
+    {
+      "t": 0.8084251,
+      "total_private": 243089408,
+      "total_working_set": 204587008,
+      "n_processes": 4
+    },
+    {
+      "t": 0.9091926,
+      "total_private": 252272640,
+      "total_working_set": 212877312,
+      "n_processes": 4
+    },
+    {
+      "t": 1.0101065,
+      "total_private": 252682240,
+      "total_working_set": 213037056,
+      "n_processes": 4
+    },
+    {
+      "t": 1.1112647,
+      "total_private": 266493952,
+      "total_working_set": 224555008,
+      "n_processes": 4
+    },
+    {
+      "t": 1.2122347,
+      "total_private": 267132928,
+      "total_working_set": 225861632,
+      "n_processes": 4
+    },
+    {
+      "t": 1.3134503,
+      "total_private": 274558976,
+      "total_working_set": 232468480,
+      "n_processes": 4
+    },
+    {
+      "t": 1.4144484,
+      "total_private": 297246720,
+      "total_working_set": 243236864,
+      "n_processes": 4
+    },
+    {
+      "t": 1.5151061000000001,
+      "total_private": 298000384,
+      "total_working_set": 243896320,
+      "n_processes": 4
+    },
+    {
+      "t": 1.6162369,
+      "total_private": 301760512,
+      "total_working_set": 243843072,
+      "n_processes": 4
+    },
+    {
+      "t": 1.7173547999999998,
+      "total_private": 301776896,
+      "total_working_set": 243896320,
+      "n_processes": 4
+    },
+    {
+      "t": 1.8184802,
+      "total_private": 302489600,
+      "total_working_set": 244867072,
+      "n_processes": 4
+    },
+    {
+      "t": 1.9191255,
+      "total_private": 304168960,
+      "total_working_set": 246476800,
+      "n_processes": 4
+    },
+    {
+      "t": 2.0205309,
+      "total_private": 304439296,
+      "total_working_set": 245628928,
+      "n_processes": 4
+    },
+    {
+      "t": 2.1211935,
+      "total_private": 303755264,
+      "total_working_set": 244989952,
+      "n_processes": 4
+    },
+    {
+      "t": 2.2223804,
+      "total_private": 304685056,
+      "total_working_set": 246386688,
+      "n_processes": 4
+    },
+    {
+      "t": 2.3230532,
+      "total_private": 304410624,
+      "total_working_set": 246104064,
+      "n_processes": 4
+    },
+    {
+      "t": 2.4242329,
+      "total_private": 304553984,
+      "total_working_set": 245608448,
+      "n_processes": 4
+    },
+    {
+      "t": 2.5253595,
+      "total_private": 306671616,
+      "total_working_set": 247087104,
+      "n_processes": 4
+    },
+    {
+      "t": 2.6264219,
+      "total_private": 306810880,
+      "total_working_set": 247005184,
+      "n_processes": 4
+    },
+    {
+      "t": 2.7272314,
+      "total_private": 306368512,
+      "total_working_set": 246202368,
+      "n_processes": 4
+    },
+    {
+      "t": 2.8283858,
+      "total_private": 307417088,
+      "total_working_set": 247574528,
+      "n_processes": 4
+    },
+    {
+      "t": 2.9290528,
+      "total_private": 308166656,
+      "total_working_set": 247283712,
+      "n_processes": 4
+    },
+    {
+      "t": 3.0303484,
+      "total_private": 308232192,
+      "total_working_set": 247697408,
+      "n_processes": 4
+    },
+    {
+      "t": 3.1312,
+      "total_private": 309280768,
+      "total_working_set": 248483840,
+      "n_processes": 4
+    },
+    {
+      "t": 3.2324085,
+      "total_private": 308232192,
+      "total_working_set": 247631872,
+      "n_processes": 4
+    },
+    {
+      "t": 3.3334324,
+      "total_private": 309542912,
+      "total_working_set": 247042048,
+      "n_processes": 4
+    },
+    {
+      "t": 3.4345063,
+      "total_private": 311721984,
+      "total_working_set": 249782272,
+      "n_processes": 4
+    },
+    {
+      "t": 3.535203,
+      "total_private": 311197696,
+      "total_working_set": 248729600,
+      "n_processes": 4
+    },
+    {
+      "t": 3.6367513000000002,
+      "total_private": 312131584,
+      "total_working_set": 248373248,
+      "n_processes": 4
+    },
+    {
+      "t": 3.7373716999999997,
+      "total_private": 253235200,
+      "total_working_set": 168943616,
+      "n_processes": 3
+    },
+    {
+      "t": 3.8389971000000003,
+      "total_private": 214487040,
+      "total_working_set": 140111872,
+      "n_processes": 2
+    },
+    {
+      "t": 3.9394896,
+      "total_private": 169746432,
+      "total_working_set": 110473216,
+      "n_processes": 2
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 312131584,
+    "stable_private": 308166656,
+    "final_private": 169746432,
+    "final_working_set": 110473216
+  }
+}
