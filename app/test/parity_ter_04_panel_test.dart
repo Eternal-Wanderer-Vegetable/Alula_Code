@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/terminal/terminal_panel.dart';
+import 'package:alula_app/terminal/terminal_keys.dart';
 import 'package:alula_app/terminal/terminal_window.dart';
 import 'package:alula_app/workbench/terminal_window_process.dart';
 import 'package:alula_app/workbench/auxiliary_window.dart'
@@ -48,6 +49,7 @@ part 'parity_ter_09_font.dart';
 part 'parity_ter_09_colors.dart';
 part 'parity_ter_09_gpu.dart';
 part 'parity_ter_03_echo.dart';
+part 'parity_ter_12_keys.dart';
 part 'parity_ter_05_split.dart';
 part 'parity_ter_05_dimensions.dart';
 part 'parity_ter_05_content.dart';
@@ -270,6 +272,7 @@ void main() {
   _terminalColorTests();
   _terminalGpuTests();
   _terminalEchoTests();
+  _terminalKeyTests();
   _splitTests();
   _dimensionTests();
   _contentTests();

@@ -82,6 +82,7 @@ class TerminalWindowLink {
           'id': item.id,
           'pid': item.pid,
           'title': item.identity.title,
+          'shellType': item.shellType,
           'closed': controller.closed,
           'waitMessage': item.waitMessage,
           'fixedCols': item.fixedCols,

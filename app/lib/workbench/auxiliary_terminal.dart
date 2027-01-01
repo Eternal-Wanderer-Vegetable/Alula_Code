@@ -11,6 +11,9 @@ import 'package:material_ui/material_ui.dart';
 import '../terminal/terminal_grid_painter.dart';
 import '../terminal/terminal_view_controller.dart';
 import '../terminal/terminal_viewport.dart';
+import '../terminal/terminal_keys.dart';
+import 'context_keys.dart';
+import 'keybindings.dart';
 import 'desktop_window.dart';
 
 /// The child engine owns only a view. The PTY and all close decisions stay in
@@ -114,6 +117,9 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
   int? _id, _pid, _cols, _rows;
   TerminalFontSettings? _font;
   TerminalAppearance? _appearance;
+  final _keys = KeybindingSet.load();
+  final _keyContext = ContextKeyService();
+  String? _shellType;
   String? _title, _waitMessage;
   bool _nativeFocus = false;
   bool _ending = false;
@@ -151,6 +157,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     _pending.clear();
     windowManager.removeListener(this);
     FocusManager.instance.removeEarlyKeyEventHandler(_cancelDrag);
+    _keyContext.dispose();
     _focus.dispose();
     _surface?.dispose();
     super.dispose();
@@ -205,6 +212,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       throw const FormatException('Invalid terminal window frame');
     }
     final title = data['title'] as String;
+    _shellType = data['shellType'] as String?;
     final wire = data['font'] as String;
     final theme = data['appearance'] as String;
     final colorsChanged = _appearance?.wire != theme;
@@ -415,6 +423,47 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     }
   }
 
+  bool _localKey(KeyEvent event, TerminalKeySettings settings, bool selected) {
+    final chord = KeyChord.fromEvent(event);
+    final binding = _keys.bindingForChord(chord,
+        matchesWhen: (when) => _keyContext.matches(when, overrides: {
+              'terminalFocus': true,
+              'terminalEditorFocus': true,
+              'terminalTextSelected': selected,
+              'terminalShellType': _shellType,
+            }));
+    final id = binding?.commandId;
+    if (id == null || !settings.intercept(id, meta: chord.meta)) {
+      // Ctrl+Shift+W is a native child-window operation.
+      return !settings.sendToShell &&
+          chord.shift &&
+          chord.key == LogicalKeyboardKey.keyW &&
+          _key(_focus, event) == KeyEventResult.handled;
+    }
+    switch (id) {
+      case sendSequenceCommand:
+        if (binding?.arguments case {'text': final String text}) {
+          TerminalViewport.sendSequence(_focus, text);
+        }
+      case copyClearCommand:
+        if (event is KeyDownEvent) {
+          unawaited(TerminalViewport.copyAndClear(_focus));
+        }
+      case terminalCopyCommand:
+        if (event is KeyDownEvent) {
+          unawaited(TerminalViewport.copySelection(_focus));
+        }
+      case terminalPasteCommand:
+        if (event is KeyDownEvent) unawaited(TerminalViewport.paste(_focus));
+      case 'workbench.action.terminal.new':
+      case 'workbench.action.terminal.killEditor':
+        if (event is KeyDownEvent) _key(_focus, event);
+      default:
+        return false;
+    }
+    return true;
+  }
+
   KeyEventResult _key(FocusNode _, KeyEvent event) {
     if (event is! KeyDownEvent || !_active || _deciding) {
       return KeyEventResult.ignored;
@@ -459,6 +508,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       controller: _surface!,
       metrics: metrics,
       appearance: _appearance,
+      keyHandler: _localKey,
       onZoom: (delta) => _queue('zoom', {'delta': delta}),
       focusNode: _focus,
       isWindowActive: () => _active && !_deciding,

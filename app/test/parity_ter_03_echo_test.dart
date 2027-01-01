@@ -148,7 +148,7 @@ void main() {
     final appearance = _appearance(excluded: ['vim', 'custom'], style: '#14b');
     expect(TerminalAppearance.decode(appearance.wire).echo.wire,
         appearance.echo.wire);
-    final old = jsonDecode(appearance.wire) as List..removeLast();
+    final old = (jsonDecode(appearance.wire) as List).take(9).toList();
     expect(TerminalAppearance.decode(jsonEncode(old)).echo.mode, 'off');
   });
 

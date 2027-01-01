@@ -155,6 +155,7 @@ import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_window.dart';
 import '../terminal/terminal_viewport.dart';
+import '../terminal/terminal_keys.dart';
 import '../terminal/terminal_grid_painter.dart';
 import '../terminal/terminal_identity.dart';
 import '../terminal/terminal_profile_detector.dart';
@@ -360,6 +361,7 @@ part 'workbench_json.dart';
 part 'workbench_npm.dart';
 part 'workbench_terminal_profiles.dart';
 part 'workbench_terminal_panel.dart';
+part 'workbench_terminal_keys.dart';
 part 'workbench_terminal_font.dart';
 part 'workbench_terminal_colors.dart';
 part 'workbench_terminal_editor.dart';
@@ -1500,6 +1502,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   late final _terminalPanel = TerminalPanelModel(
     readFont: _readTerminalFont,
     readColors: _readTerminalColors,
+    keyHandler: _dispatchTerminalKey,
     zoom: (delta) => unawaited(_zoomTerminal(delta)),
     onExit: _terminalExited, onEnvironmentChanged: _scheduleTerminalChanges,
     isWindowActive: (item) => mounted && !_disposing &&
@@ -38779,12 +38782,13 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     KeyEvent event,
     KeyChord chord, {
     Set<String>? permittedCommands,
+    bool Function(String?)? matchesWhen,
   }) {
     if (_lockedScrollingHeld) return false;
     final result = _commandChord.dispatch(
       chord,
       _keybindings,
-      matchesWhen: _matchesKeybindingContext,
+      matchesWhen: matchesWhen ?? _matchesKeybindingContext,
       allows: (binding) =>
           (binding.isUserDefined ||
               (permittedCommands?.contains(binding.commandId) ?? true)) &&

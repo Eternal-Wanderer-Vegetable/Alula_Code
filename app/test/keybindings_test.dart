@@ -1006,6 +1006,8 @@ void main() {
       final expectedChords = [
         ...KeybindingSet.defaultsFor(TargetPlatform.windows).values,
         ...KeybindingSet.contextualDefaultsFor(TargetPlatform.windows).values,
+        for (final (key, _) in KeybindingSet.terminalDefaultsFor(TargetPlatform.windows))
+          key,
       ].expand((value) => value.split(','))
           .map(parseChord)
           .whereType<KeyChord>()

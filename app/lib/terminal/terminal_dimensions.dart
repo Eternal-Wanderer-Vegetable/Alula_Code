@@ -80,6 +80,7 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
     final view = TerminalViewport(
       metrics: metrics,
       appearance: item.readColors?.call(item),
+      keyHandler: item.keyHandler,
       onZoom: item.zoom,
       controller: item.controller,
       focusNode: item.focus,

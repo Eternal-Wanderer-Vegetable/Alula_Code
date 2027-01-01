@@ -25,6 +25,7 @@ import 'package:flutter/widgets.dart' show SingleActivator;
 import 'package:path/path.dart' as p;
 import 'package:super_native_extensions/raw_keyboard_layout.dart';
 
+import '../terminal/terminal_keys.dart';
 import 'commands.dart';
 import 'context_keys.dart';
 import 'default_keybindings.g.dart';
@@ -1088,6 +1089,55 @@ class KeybindingSet {
         _ => 'windows',
       };
 
+  /// Per-key arguments and shell-specific conditions cannot be expressed
+  /// by the command-to-accelerators map used for simpler defaults.
+  static Iterable<(String, KeybindingBinding)> terminalDefaultsFor(
+    TargetPlatform platform,
+  ) sync* {
+    final mac = platform == TargetPlatform.macOS;
+    const focus = 'terminalFocus';
+    const selected = 'terminalFocus && terminalTextSelected';
+    yield (mac ? 'cmd+c' : 'ctrl+shift+c',
+        const KeybindingBinding(commandId: terminalCopyCommand, when: selected));
+    if (platform == TargetPlatform.windows) {
+      yield ('ctrl+c',
+          const KeybindingBinding(commandId: copyClearCommand, when: selected));
+    }
+    for (final key in [
+      if (mac) 'cmd+v',
+      if (!mac) 'ctrl+shift+v',
+      if (platform == TargetPlatform.windows) 'ctrl+v',
+    ]) {
+      yield (key, const KeybindingBinding(commandId: terminalPasteCommand, when: focus));
+    }
+    for (final (key, text) in [
+      ('alt+arrowup', '\x1b[1;5A'),
+      ('alt+arrowdown', '\x1b[1;5B'),
+      ('alt+arrowright', mac ? '\x1bf' : '\x1b[1;5C'),
+      ('alt+arrowleft', mac ? '\x1bb' : '\x1b[1;5D'),
+      ('ctrl+alt+g', '\x07'),
+      (mac ? 'alt+backspace' : 'ctrl+backspace', '\x17'),
+      (mac ? 'alt+delete' : 'ctrl+delete', '\x1bd'),
+      if (mac) ...[
+        ('cmd+backspace', '\x15'),
+        ('cmd+arrowleft', '\x01'),
+        ('cmd+arrowright', '\x05'),
+      ],
+      ('ctrl+shift+2', '\x00'),
+      ('ctrl+shift+6', '\x1e'),
+    ]) {
+      yield (key, KeybindingBinding(commandId: sendSequenceCommand,
+          when: focus, arguments: {'text': text}));
+    }
+    if (platform == TargetPlatform.windows) {
+      yield ('ctrl+backspace', const KeybindingBinding(
+        commandId: sendSequenceCommand,
+        when: "terminalFocus && terminalShellType == 'cmd'",
+        arguments: {'text': '\b'},
+      ));
+    }
+  }
+
   static Iterable<(String, KeybindingBinding)> _defaultBindings(
     TargetPlatform platform,
   ) sync* {
@@ -1104,6 +1154,10 @@ class KeybindingSet {
         yield (key.trim(), binding);
       }
     }
+
+    // Place terminal rules after general editor bindings, before the more
+    // specific split-pane navigation rules. User removals apply to all three.
+    yield* terminalDefaultsFor(platform);
     for (final entry in contextualDefaultsFor(platform).entries) {
       final binding = KeybindingBinding(
         commandId: entry.key,
@@ -1151,6 +1205,7 @@ class KeybindingSet {
         return '  ${jsonEncode({
               'key': key,
               'command': binding.commandId,
+              if (binding.arguments case final args?) 'args': args,
               if (binding.when case final condition?) 'when': condition,
             })}';
       }).join(',\n'))
