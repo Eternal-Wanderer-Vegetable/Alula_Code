@@ -15,8 +15,15 @@ extension _WorkbenchTerminalColors on _WorkbenchPageState {
         '命令装饰');
   }
 
+  Future<void> _toggleTerminalSticky() {
+    const key = 'terminal.integrated.stickyScroll.enabled';
+    final settings = _currentExplorerSettings.configuration.forResource();
+    return _saveTerminalPreference(
+        key, settings.getValue(key) == false, '粘性滚动');
+  }
+
   Future<void> _saveTerminalPreference(
-      String key, String value, String label) async {
+      String key, Object value, String label) async {
     if (!mounted || _disposing || _closingWorkbenchWindow) return;
     try {
       if (widget.readConfigurationPolicy(key) != null) {
@@ -65,6 +72,7 @@ extension _WorkbenchTerminalColors on _WorkbenchPageState {
               ? _terminalTabOverride ?? _terminalTabConfig
               : source.getValue(key),
           editor: editor,
+          toggleSticky: _toggleTerminalSticky,
           changeDecorations: _changeTerminalDecorations,
           neverWarn: _disableTerminalPasteWarning);
     });

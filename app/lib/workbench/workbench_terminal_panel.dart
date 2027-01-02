@@ -96,6 +96,8 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
           runWithArguments: arguments));
     }
 
+    register('workbench.action.terminal.toggleStickyScroll', '切换粘性滚动',
+        _toggleTerminalSticky);
     for (final entry in terminalRecentCommands.entries) {
       register(entry.key, entry.value,
           () => _showTerminalRecent(entry.key == terminalRecentDirectory),

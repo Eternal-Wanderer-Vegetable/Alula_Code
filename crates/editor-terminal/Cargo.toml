@@ -8,6 +8,7 @@ license.workspace = true
 editor-process.workspace = true
 regex.workspace = true
 serde_json.workspace = true
+sha2 = "0.11.3"
 unicode-segmentation = "1.14"
 
 [target.'cfg(unix)'.dependencies]

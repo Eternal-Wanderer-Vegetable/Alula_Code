@@ -238,7 +238,9 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     final theme = data['appearance'] as String;
     final colorsChanged = _appearance?.wire != theme;
     if (colorsChanged) {
-      final next = TerminalAppearance.decode(theme, changeDecorations: (mode) {
+      final next = TerminalAppearance.decode(theme, toggleSticky: () {
+        if (_active && !_deciding) _queue('toggleSticky', const {});
+      }, changeDecorations: (mode) {
         if (_active && !_deciding) _queue('decorations', {'mode': mode});
       }, neverWarn: () {
         if (_active && !_deciding) _queue('neverWarn', const {});
