@@ -372,6 +372,33 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         if (_focusedTerminalWindow != link || query is! Map<String, Object?>) {
           return false;
         }
+        if (query.containsKey('linkCell')) {
+          final revision = controller.screen.revision;
+          if (query['linkCell'] case [int x, int y]) {
+            if (controller.closed ||
+                query['revision'] != revision ||
+                x < 0 ||
+                y < 0 ||
+                x >= controller.screen.cols ||
+                y >= controller.screen.height) {
+              return null;
+            }
+            final spans = await item.links.hint((x: x, y: y));
+            if (_focusedTerminalWindow != link ||
+                !_ownsTerminalWindow(link) ||
+                controller.closed ||
+                controller.screen.revision != revision) {
+              return null;
+            }
+            return {
+              'revision': revision,
+              'spans': [
+                for (final s in spans) [s.row, s.left, s.right, s.start, s.end]
+              ]
+            };
+          }
+          return null;
+        }
         final result = await controller.selection(query);
         return _focusedTerminalWindow == link && _ownsTerminalWindow(link)
             ? result

@@ -4,6 +4,7 @@ use modes::Page;
 use std::io::ErrorKind;
 
 mod commands;
+mod links;
 pub use commands::StickyCommand;
 mod find;
 pub use find::{FindResults, FIND_LIMIT};
@@ -37,6 +38,7 @@ pub struct Cell {
     pub character: Option<char>,
     pub style: Rendition,
     span: Span,
+    link: u32,
     suffix: Option<Box<str>>,
 }
 
@@ -113,6 +115,7 @@ pub struct Screen {
     page: Page,
     normal: Option<Page>,
     history: History,
+    links: links::Hyperlinks,
     style: Rendition,
     modes: Modes,
     can_join: bool,
@@ -124,6 +127,7 @@ impl Screen {
             page: Page::new(size, Cell::default())?,
             normal: None,
             history: History::default(),
+            links: Default::default(),
             style: Rendition::default(),
             modes: Modes::default(),
             can_join: false,
@@ -182,6 +186,7 @@ impl Screen {
         line.split_at(x + width, &blank);
         line.cells[x] = Cell {
             character: Some(ch),
+            link: self.links.active,
             style: self.style,
             span: if width == 2 { Span::Wide } else { Span::Single },
             suffix: None,
@@ -243,6 +248,7 @@ impl Screen {
             b'8' => self.restore(),
             b'c' => {
                 self.session_ended();
+                self.links = Default::default();
                 self.clear_history();
                 self.page.x = 0;
                 self.page.y = 0;

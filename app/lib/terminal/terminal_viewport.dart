@@ -28,6 +28,7 @@ import 'terminal_find.dart';
 import 'terminal_find_bar.dart';
 import 'terminal_ime.dart';
 import 'terminal_keys.dart';
+import 'terminal_links.dart';
 import 'terminal_pointer.dart';
 import 'terminal_paste.dart';
 import 'terminal_paste_prompt.dart';
@@ -36,6 +37,7 @@ import 'terminal_sticky_settings.dart';
 import 'terminal_view_controller.dart';
 
 part 'terminal_selection.dart';
+part 'terminal_link_hover.dart';
 part 'terminal_marks.dart';
 part 'terminal_decorations.dart';
 part 'terminal_command_guide.dart';
@@ -46,6 +48,7 @@ class TerminalViewport extends StatefulWidget {
   const TerminalViewport(
       {super.key,
       required this.controller,
+      this.links,
       this.visible = true,
       this.workbenchGutter = false,
       this.focusNode,
@@ -58,6 +61,7 @@ class TerminalViewport extends StatefulWidget {
       this.metrics = const TerminalMetrics(),
       this.onSelection});
   final TerminalSurface controller;
+  final TerminalLinkHints? links;
   final bool visible;
   final bool workbenchGutter;
   final FocusNode? focusNode;
@@ -1218,8 +1222,19 @@ class _TerminalViewportState extends State<TerminalViewport>
           )),
         );
         final search = _find;
+        final detector = widget.links;
+        final content = detector == null ||
+                composing ||
+                search != null ||
+                widget.controller.closed
+            ? grid
+            : _LinkHover(
+                detector: detector,
+                metrics: widget.metrics,
+                active: () => _pointerAvailable && !_tracking,
+                child: grid);
         final decorated =
-            insets.horizontal == 0 ? grid : _decorate(grid, insets);
+            insets.horizontal == 0 ? content : _decorate(content, insets);
         final header = search == null &&
                 !composing &&
                 _resumed &&

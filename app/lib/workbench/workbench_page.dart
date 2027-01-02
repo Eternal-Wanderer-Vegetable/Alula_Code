@@ -154,6 +154,7 @@ import '../terminal/terminal_routes.dart';
 import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_history.dart';
+import '../terminal/terminal_links.dart';
 import '../terminal/terminal_paste.dart';
 import '../terminal/terminal_run.dart';
 import '../terminal/terminal_recent.dart';
@@ -1528,6 +1529,17 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ),
     readFont: _readTerminalFont,
     readColors: _readTerminalColors,
+    linkContext: (item) {
+      final files = _currentExplorerSettings.configuration.forResource()
+          .getValue('terminal.integrated.enableFileLinks');
+      final env = widget.terminalProfileProbe.environment;
+      return TerminalLinkContext(
+        cwd: item.initialCwd,
+        home: env[Platform.isWindows ? 'USERPROFILE' : 'HOME'],
+        roots: _workspaceRoots.paths,
+        fileLinks: files != false && files != 'off',
+      );
+    },
     keyHandler: _dispatchTerminalKey,
     onRecent: (item, directories) =>
         unawaited(_showTerminalRecent(directories, target: item)),

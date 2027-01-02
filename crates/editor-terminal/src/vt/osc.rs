@@ -83,6 +83,7 @@ impl Osc {
         }
         let Ok(code) = id.parse::<u16>() else { return };
         match code {
+            8 => screen.links.update(data),
             7 | 9 | 133 | 633 | 1337 => {
                 self.integration.handle(code, data);
                 commands.handle(screen, code, data, &self.integration);

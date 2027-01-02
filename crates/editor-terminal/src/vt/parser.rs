@@ -67,12 +67,16 @@ impl Parser {
 
     pub fn feed(&mut self, screen: &mut Screen, bytes: &[u8]) {
         for &b in bytes {
+            let faults = self.recovery.faults;
             // Reprocess a non-continuation, especially ESC, as its own input.
             if self.pending != 0 && b & 0xc0 != 0x80 {
                 self.fault(Fault::InvalidUtf8);
             }
             self.recovery.consumed = self.recovery.consumed.saturating_add(1);
             self.byte(screen, b);
+            if self.recovery.faults != faults {
+                screen.links.active = 0;
+            }
         }
     }
 

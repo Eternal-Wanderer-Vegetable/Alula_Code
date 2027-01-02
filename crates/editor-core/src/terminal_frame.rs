@@ -269,6 +269,8 @@ impl Frame {
             Some(json!({"start":h.start,"count":h.count,"end":h.end,"key":h.key,"rows":lines?}))
         });
         json!({"decorations":decorations,"sticky":sticky,
+            "links":screen.visible_hyperlinks(),
+            "continues":screen.buffer_line(screen.viewport()+screen.rows()).is_some_and(Line::wrapped),
             "integration":{"protocol":protocol,"commands":caps.commands,"rich":caps.rich,
             "marks":caps.marks,"cwd":caps.cwd,"line":caps.command_line,"env":caps.environment},
             "palette":colors,"content":self.content,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
@@ -283,6 +285,22 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_13_detectlinks_updates_even_for_unchanged_text() {
+        let mut f = Frame::new(Frame::size(12, 3).unwrap()).unwrap();
+        f.vt.feed("\u{feff}\r\n\x1b]8;;https://old\x07🦊e\u{301}\x1b]8;;\x07".as_bytes());
+        let before = f.update(true);
+        assert_eq!(before["links"]["runs"], json!([[1, 0, 3, 1]]));
+        assert_eq!(before["rows"][1]["spans"][1], json!([2, 3, 2, 4]));
+        f.vt.feed("\r\x1b]8;;https://new\x07🦊e\u{301}\x1b]8;;\x07".as_bytes());
+        let after = f.update(false);
+        assert_eq!(after["links"]["targets"], json!({"2":"https://new"}));
+        assert_eq!(after["rows"][0]["row"], 1);
+        f.vt.feed(b"\r\x1b[2K");
+        assert!(f.update(false)["links"].is_null());
+        f.vt.feed(b"abcdefghijklmnopqrstuvwxy");
+        assert_eq!(f.scroll(-1)["continues"], true);
+    }
     #[test]
     fn parity_ter_16_sticky_projects_bounded_styled_utf16_rows() {
         let mut f = Frame::new(Frame::size(24, 6).unwrap()).unwrap();

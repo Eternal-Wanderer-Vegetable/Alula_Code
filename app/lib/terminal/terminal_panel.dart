@@ -14,6 +14,7 @@ import 'terminal_environment.dart';
 import 'terminal_changes.dart';
 import 'terminal_identity.dart';
 import 'terminal_history.dart';
+import 'terminal_links.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
 import 'terminal_keys.dart';
@@ -46,6 +47,7 @@ class PanelTerminal {
       TerminalHistory? history,
       this.readFont,
       this.readColors,
+      this.linkContext,
       this.keyHandler,
       this.onRecent,
       this.zoom,
@@ -117,6 +119,7 @@ class PanelTerminal {
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
+  final TerminalLinkContext Function(PanelTerminal)? linkContext;
   final TerminalKeyHandler? keyHandler;
   final void Function(PanelTerminal, bool)? onRecent;
   final ValueChanged<int>? zoom;
@@ -136,6 +139,8 @@ class PanelTerminal {
 
   bool get waiting => waitMessage != null && controller.closed;
   final TerminalViewController controller;
+  late final links = TerminalLinkDetector(controller,
+      () => linkContext?.call(this) ?? TerminalLinkContext(cwd: initialCwd));
   String get label {
     final status = controller.exit?['code'] ?? controller.error;
     return '$id: ${identity.title}${status == null ? '' : ' · 已退出 ($status)'}';
@@ -151,6 +156,7 @@ class TerminalPanelModel extends ChangeNotifier {
       this.history,
       this.readFont,
       this.readColors,
+      this.linkContext,
       this.keyHandler,
       this.onRecent,
       this.zoom,
@@ -165,6 +171,7 @@ class TerminalPanelModel extends ChangeNotifier {
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
+  final TerminalLinkContext Function(PanelTerminal)? linkContext;
   final TerminalKeyHandler? keyHandler;
   final void Function(PanelTerminal, bool)? onRecent;
   final ValueChanged<int>? zoom;
@@ -445,6 +452,7 @@ class TerminalPanelModel extends ChangeNotifier {
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
+          linkContext: linkContext,
           keyHandler: keyHandler,
           onRecent: onRecent,
           zoom: zoom,
@@ -567,6 +575,7 @@ class TerminalPanelModel extends ChangeNotifier {
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
+          linkContext: linkContext,
           keyHandler: keyHandler,
           onRecent: onRecent,
           zoom: zoom,

@@ -185,6 +185,7 @@ impl Screen {
     }
 
     pub(super) fn session_ended(&mut self) {
+        self.links.active = 0;
         if let Some(normal) = self.normal.take() {
             self.page = normal;
         }
@@ -224,6 +225,7 @@ impl Screen {
         if enable == self.alternate() {
             return;
         }
+        self.links.active = 0;
         let (x, y) = self.cursor();
         if enable {
             if save {

@@ -12,6 +12,7 @@ import '../terminal/terminal_grid_painter.dart';
 import '../terminal/terminal_view_controller.dart';
 import '../terminal/terminal_viewport.dart';
 import '../terminal/terminal_keys.dart';
+import '../terminal/terminal_links.dart';
 import '../terminal/terminal_paste.dart';
 import 'context_keys.dart';
 import 'keybindings.dart';
@@ -60,6 +61,7 @@ Future<void> runAuxiliaryTerminalEngine({
 class _AuxiliaryTerminalSurface extends ChangeNotifier
     implements
         TerminalSurface,
+        TerminalLinkHints,
         TerminalMouseInput,
         TerminalSelectionSource,
         TerminalPasteSink {
@@ -73,6 +75,35 @@ class _AuxiliaryTerminalSurface extends ChangeNotifier
 
   @override
   final TerminalScreen screen;
+  int _hoverGeneration = 0;
+  @override
+  TerminalSurface get owner => this;
+  @override
+  void cancel() {
+    _hoverGeneration++;
+  }
+
+  @override
+  Future<List<TerminalLinkSpan>> hint(TerminalPosition cell) async {
+    final generation = ++_hoverGeneration;
+    final revision = screen.revision;
+    final data = await selectionQuery({
+      'linkCell': [cell.x, cell.y],
+      'revision': revision
+    });
+    if (closed ||
+        generation != _hoverGeneration ||
+        screen.revision != revision ||
+        data?['revision'] != revision) {
+      return const [];
+    }
+    return [
+      for (final raw in data?['spans'] as List? ?? const [])
+        if (raw case [int row, int left, int right, int start, int end])
+          (row: row, left: left, right: right, start: start, end: end)
+    ];
+  }
+
   @override
   bool closed;
   final bool Function(String, Map<String, Object>) _queue;
@@ -614,6 +645,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     Widget child = TerminalViewport(
       workbenchGutter: true,
       controller: _surface!,
+      links: _surface!,
       metrics: metrics,
       appearance: _appearance,
       keyHandler: _localKey,
