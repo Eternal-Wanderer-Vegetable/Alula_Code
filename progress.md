@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-16 最近命令、目录与原生历史（#875）
+
+[#875 最近命令、目录与原生历史](docs/diagnostics/2027-01-02-p10/parity-ter-16-history.md)。ABI 142 分批捕获已完成命令和目录。按 shell 区分命令，同一应用数据目录跨窗、工作区和用户档案共享持久记录。Windows Release 双窗、两根、PowerShell、Git Bash 和重启实测通过。原生文件只读，Unix 实机及远程环境未验。
+
 ### P10 / feat-032 · TER-25 命令悬停引导线（#874）
 
 [#874 命令悬停引导线](docs/diagnostics/2027-01-02-p10/parity-ter-25-guide.md)。ABI 141 在已有装饰中传递完整命令的行范围，主窗和辅助窗按设置与主题绘制。Windows 真实 ConPTY、跨屏裁剪、标签切换与悬停离开已验证。Unix 原生交互和辅助窗实机悬停未验。

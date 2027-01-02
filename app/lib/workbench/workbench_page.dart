@@ -153,6 +153,7 @@ import '../terminal/external_terminal.dart';
 import '../terminal/terminal_routes.dart';
 import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
+import '../terminal/terminal_history.dart';
 import '../terminal/terminal_paste.dart';
 import '../terminal/terminal_run.dart';
 import '../terminal/terminal_window.dart';
@@ -1514,6 +1515,14 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   WorkspaceConfiguration? _terminalFontSource;
   TerminalFontSettings? _cachedTerminalFont;
   late final _terminalPanel = TerminalPanelModel(
+    history: TerminalHistory(
+      path: p.join(
+        p.dirname(widget.recentHistoryPath ?? widget.sessionStore.resolvePath()),
+        'terminal-history.json',
+      ),
+      setting: () => _currentExplorerSettings.configuration
+          .forResource().getValue(terminalHistorySetting),
+    ),
     readFont: _readTerminalFont,
     readColors: _readTerminalColors,
     keyHandler: _dispatchTerminalKey,

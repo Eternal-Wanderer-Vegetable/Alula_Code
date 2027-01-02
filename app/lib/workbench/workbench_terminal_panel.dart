@@ -95,6 +95,15 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
           runWithArguments: arguments));
     }
 
+    register(clearTerminalHistory, '清除上一会话历史记录', () async {
+      final history = _terminalPanel.history;
+      if (history == null) return;
+      await history.clearPrevious();
+      if (mounted && !_disposing && !history.lastWriteSucceeded) {
+        _profileWarning('无法清除终端历史记录，请检查文件权限');
+      }
+    }, when: 'terminalProcessSupported || terminalHasBeenCreated');
+
     register(toggleTerminalCommand, '切换终端', () async {
       if (_terminalVisible) {
         _togglePanel();

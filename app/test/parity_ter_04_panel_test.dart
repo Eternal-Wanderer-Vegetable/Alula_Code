@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/terminal/terminal_panel.dart';
+import 'package:alula_app/terminal/terminal_history.dart';
 import 'package:alula_app/terminal/terminal_run.dart';
 import 'package:alula_app/terminal/terminal_keys.dart';
 import 'package:alula_app/terminal/terminal_window.dart';
@@ -57,6 +58,7 @@ part 'parity_ter_10_find.dart';
 part 'parity_ter_15_marks.dart';
 part 'parity_ter_15_decorations.dart';
 part 'parity_ter_25_guide.dart';
+part 'parity_ter_16_history.dart';
 part 'parity_ter_14_integration.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
@@ -311,6 +313,7 @@ void main() {
   _terminalMarkTests();
   _terminalDecorationTests();
   _terminalGuideTests();
+  _terminalHistoryTests();
   _terminalCopyTests();
   _terminalPasteTests();
   _terminalRunTests();

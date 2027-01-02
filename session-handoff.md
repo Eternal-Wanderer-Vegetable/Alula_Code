@@ -4,7 +4,7 @@ Last Updated: 2027-01-02
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#874 命令悬停引导线](docs/diagnostics/2027-01-02-p10/parity-ter-25-guide.md)。ABI 141 在已有装饰中传递完整命令的行范围，主窗和辅助窗按设置与主题绘制。Windows 真实 ConPTY、跨屏裁剪、标签切换与悬停离开已验证。Unix 原生交互和辅助窗实机悬停未验。
+P10 / feat-032 按 #824 逐项交付。[#875 最近命令、目录与原生历史](docs/diagnostics/2027-01-02-p10/parity-ter-16-history.md)。ABI 142 分批捕获已完成命令和目录。按 shell 区分命令，同一应用数据目录跨窗、工作区和用户档案共享持久记录。Windows Release 双窗、两根、PowerShell、Git Bash 和重启实测通过。原生文件只读，Unix 实机及远程环境未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #874 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #875 的命令和目录历史。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #875 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #876 的最近命令和目录选择器。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 

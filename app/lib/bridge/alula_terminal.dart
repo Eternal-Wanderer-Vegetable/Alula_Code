@@ -250,11 +250,16 @@ class TerminalBridge {
 
   /// A null read timed out or was invalidated by a workspace change.
   /// Consume each data event and acknowledge its end before reading again.
-  Future<TerminalEvent?> read({int timeoutMs = 100}) async {
+  Future<TerminalEvent?> read(
+      {int timeoutMs = 100, bool history = false}) async {
     if (_reading) throw const TerminalFailure('ReadPending');
     _reading = true;
     try {
-      final event = await _send({'action': 'read', 'timeout': timeoutMs});
+      final event = await _send({
+        'action': 'read',
+        'timeout': timeoutMs,
+        if (history) 'history': true
+      });
       return event.kind == 'idle' ? null : event;
     } on TerminalFailure catch (e) {
       if (_closing && (e.code == 'StaleSession' || e.code == 'Closed')) {
