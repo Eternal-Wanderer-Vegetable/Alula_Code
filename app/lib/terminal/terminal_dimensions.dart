@@ -88,6 +88,7 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
           : (directories) => item.onRecent!(item, directories),
       onZoom: item.zoom,
       controller: item.controller,
+      links: item.links,
       focusNode: item.focus,
       isWindowActive:
           item.isWindowActive == null ? null : () => item.isWindowActive!(item),

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-13 终端链接检测与定位（#878）
+
+[#878 终端链接检测与定位](docs/diagnostics/2027-01-02-p10/parity-ter-13-detectlinks.md)。ABI 144 帧携带可见 OSC 8 范围，面板、编辑器和辅助窗接入可取消的链接检测。已核对 Windows ConPTY、UTF-16 命中和模拟辅助窗请求。Unix 实机及独立进程指针未验，打开与权限留给 #879。
+
 ### P10 / feat-032 · TER-16 终端 Sticky Scroll 和命令定位（#877）
 
 [#877 终端 Sticky Scroll 和命令定位](docs/diagnostics/2027-01-02-p10/parity-ter-16-sticky.md)。复用命令锚点、样式行和终端网格，ABI 143 同步。已核对 12 个上游场景、3,600 像素背景边界、Windows ConPTY 跳回及设置持久化。物理跨屏、真实辅助窗和 Unix 原生交互未验。
