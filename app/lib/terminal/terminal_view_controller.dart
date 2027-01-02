@@ -47,6 +47,7 @@ class TerminalScreen {
   int viewport = 0;
   int fullFrames = 0;
   bool alternate = false;
+  TerminalJson? sticky;
   List<TerminalJson> decorations = const [];
   ShellCapabilities integration = shellCapabilities(null);
   String title = '';
@@ -72,6 +73,7 @@ class TerminalScreen {
         'title': title,
         if (integration.detected) 'integration': integration.toJson(),
         'alternate': alternate,
+        if (sticky != null) 'sticky': sticky,
         if (decorations.isNotEmpty) 'decorations': decorations,
         'modes': modes,
         'palette': palette,
@@ -121,6 +123,9 @@ class TerminalScreen {
     title = frame['title'] as String;
     integration = shellCapabilities(frame['integration'] as TerminalJson?);
     alternate = frame['alternate'] as bool;
+    sticky = alternate || !integration.commands
+        ? null
+        : frame['sticky'] as TerminalJson?;
     decorations = alternate
         ? const []
         : (frame['decorations'] as List? ?? const [])

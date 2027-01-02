@@ -70,6 +70,8 @@ Map<String, int?> resolveTerminalGridColors(
       if (id.startsWith('terminal.') || id.startsWith('terminalCursor.') ||
           id.startsWith('terminalCommandDecoration.') ||
           id == 'terminalCommandGuide.foreground' ||
+          id.startsWith('terminalStickyScroll.') ||
+          id == 'terminalStickyScrollHover.background' ||
           id == 'focusBorder' || id == 'panel.background' || id == 'editor.background')
         id: resolver.color(id)?.argb,
   };

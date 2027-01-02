@@ -431,6 +431,95 @@ impl Record {
     }
 }
 
+/// Only geometry and a normalized lookup key for ignored commands. Never
+/// forward raw shell metadata, working directories or nonces to renderers.
+#[derive(Debug)]
+pub struct StickyCommand {
+    pub start: usize,
+    pub count: usize,
+    pub end: Option<usize>,
+    pub key: Option<[u8; 32]>,
+}
+
+impl Record {
+    fn sticky(&self, screen: &Screen, rows: &HashMap<*const (), usize>) -> Option<StickyCommand> {
+        use sha2::{Digest, Sha256};
+        let top = screen.viewport();
+        let mut start = self.prompt.position(rows)?[1];
+        let [x, input] = self.input.as_ref()?.position(rows)?;
+        let [col, executed] = self.executed.as_ref()?.position(rows)?;
+        if start > input || input > executed {
+            return None;
+        }
+        let blank = |line: &Line| {
+            line.cells()
+                .iter()
+                .all(|c| matches!(c.character, None | Some(' ')))
+        };
+        while start < input && blank(screen.buffer_line(start)?) {
+            start += 1;
+        }
+        let after = executed + usize::from(col > 0);
+        if top <= start || after <= start {
+            return None;
+        }
+        let (cx, cy) = screen.cursor();
+        let end = if let Some(marker) = &self.end {
+            let row = marker.position(rows)?[1];
+            let last = row.min(screen.base() + cy);
+            if row < executed || top >= last {
+                return None;
+            }
+            Some(last)
+        } else {
+            if top == screen.base() && cy + 1 == screen.rows() {
+                let line = screen.line(cy)?;
+                let prefix = |s: &str| {
+                    line.cells()
+                        .iter()
+                        .take(s.len())
+                        .map(|c| c.character.unwrap_or(' '))
+                        .eq(s.chars())
+                };
+                if (cx == 1 && prefix(":")) || (cx == 5 && prefix("(END)")) {
+                    return None;
+                }
+            }
+            None
+        };
+        let count = after - start;
+        if (start..start + count.min(10)).all(|y| screen.buffer_line(y).is_none_or(blank)) {
+            return None;
+        }
+        // OSC 133 can omit command text. For a single input row use only
+        // its typed cells, excluding the prompt and the following output.
+        let fallback;
+        let command = if let Some(value) = text(&self.command) {
+            Some(value)
+        } else if after == input + 1 {
+            let cells = screen.buffer_line(input)?.cells();
+            let right = if col == 0 { cells.len() } else { col };
+            fallback = cells
+                .get(x..right)?
+                .iter()
+                .filter_map(|c| c.character)
+                .collect::<String>();
+            Some(fallback.as_str())
+        } else {
+            None
+        };
+        let key = command
+            .filter(|s| !s.is_empty())
+            .map(|s| Sha256::digest(s.trim().to_lowercase().as_bytes()).into());
+        Some(StickyCommand {
+            start,
+            count,
+            end,
+            key,
+        })
+    }
+}
+
 impl Terminal {
     /// Collect only shell-reported changes, never input bytes, environment or
     /// output. Draining here keeps history out of snapshots and detached views.
@@ -460,12 +549,24 @@ impl Terminal {
     /// At most 128 completed commands, one active input and 128 visible marks.
     /// Same row resolution and eviction rules as the content-scoped query.
     pub fn command_decorations(&self) -> Vec<Value> {
+        self.command_overlays().0
+    }
+
+    /// Resolve buffer anchors once for the gutter, ruler and sticky header.
+    pub fn command_overlays(&self) -> (Vec<Value>, Option<StickyCommand>) {
         let state = &self.parser.commands;
         let rows = self.command_rows();
         let mut out = Vec::new();
         if rows.is_empty() {
-            return out;
+            return (out, None);
         }
+        let top = self.screen.viewport();
+        let sticky = state
+            .active
+            .iter()
+            .chain(state.completed.iter().rev())
+            .find(|r| r.prompt.position(&rows).is_some_and(|p| p[1] <= top))
+            .and_then(|r| r.sticky(&self.screen, &rows));
         for r in &state.completed {
             if let Some(mut d) = r.snapshot(&rows, Some(&self.screen)) {
                 d["index"] = json!(out.len());
@@ -485,7 +586,7 @@ impl Terminal {
                 out.push(json!({"row":row,"status":"mark"}));
             }
         }
-        out
+        (out, sticky)
     }
 
     /// On demand only. Half-open [column, absolute buffer row] boundaries

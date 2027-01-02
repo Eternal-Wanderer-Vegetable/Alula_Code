@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert' show base64Encode;
 import 'dart:io' show Platform, Process;
 import 'package:path/path.dart' as path;
 import '../theme/workbench_typography.dart';
@@ -31,12 +32,14 @@ import 'terminal_pointer.dart';
 import 'terminal_paste.dart';
 import 'terminal_paste_prompt.dart';
 import 'terminal_renderer.dart';
+import 'terminal_sticky_settings.dart';
 import 'terminal_view_controller.dart';
 
 part 'terminal_selection.dart';
 part 'terminal_marks.dart';
 part 'terminal_decorations.dart';
 part 'terminal_command_guide.dart';
+part 'terminal_sticky_scroll.dart';
 
 /// The owning session outlives this widget when hidden or reparented.
 class TerminalViewport extends StatefulWidget {
@@ -1217,7 +1220,18 @@ class _TerminalViewportState extends State<TerminalViewport>
         final search = _find;
         final decorated =
             insets.horizontal == 0 ? grid : _decorate(grid, insets);
-        if (search == null) return decorated;
+        final header = search == null &&
+                !composing &&
+                _resumed &&
+                !widget.controller.closed &&
+                TickerMode.valuesOf(context).enabled
+            ? _stickyHeader(inner.biggest, insets)
+            : null;
+        if (search == null) {
+          return header == null
+              ? decorated
+              : Stack(fit: StackFit.passthrough, children: [decorated, header]);
+        }
         final top = search.active?.start.y;
         final below =
             top != null && top - screen.viewport < 3 && screen.height > 4;

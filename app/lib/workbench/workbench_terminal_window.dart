@@ -385,6 +385,10 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         }
         unawaited(_showTerminalRecent(dirs, target: item, detached: link));
         return true;
+      case 'toggleSticky':
+        if (_focusedTerminalWindow != link || controller.closed) return false;
+        await _toggleTerminalSticky();
+        return true;
       case 'decorations':
         final mode = value['mode'];
         if (_focusedTerminalWindow != link ||

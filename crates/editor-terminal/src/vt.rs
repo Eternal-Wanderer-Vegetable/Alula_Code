@@ -4,6 +4,7 @@ use modes::Page;
 use std::io::ErrorKind;
 
 mod commands;
+pub use commands::StickyCommand;
 mod find;
 pub use find::{FindResults, FIND_LIMIT};
 mod selection;

@@ -155,7 +155,9 @@ class TerminalGlyphs {
 
 class TerminalGridPainter extends CustomPainter {
   TerminalGridPainter(this.screen, this.metrics, this.glyphs,
-      {this.focused = false,
+      {this.header,
+      this.headerBackground,
+      this.focused = false,
       this.selection,
       this.appearance,
       this.renderer,
@@ -167,6 +169,8 @@ class TerminalGridPainter extends CustomPainter {
   final TerminalPrediction? prediction;
   final int? generation;
   final TerminalScreen screen;
+  final List<TerminalRow>? header;
+  final Color? headerBackground;
   final TerminalMetrics metrics;
   final TerminalGlyphs glyphs;
   final int revision;
@@ -182,11 +186,13 @@ class TerminalGridPainter extends CustomPainter {
     final paint = Paint()..isAntiAlias = false;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, paint..color = defaultBg);
+    canvas.drawRect(
+        Offset.zero & size, paint..color = headerBackground ?? defaultBg);
     final width = metrics.width, height = metrics.height;
     final cursor = prediction?.cursor ?? screen.cursor;
-    for (var y = 0; y < screen.height && y * height < size.height; y++) {
-      final row = screen.rows[y];
+    final lines = header ?? screen.rows;
+    for (var y = 0; y < lines.length && y * height < size.height; y++) {
+      final row = lines[y];
       var styleIndex = 0;
       for (var i = 0; i < row.spans.length; i++) {
         final span = row.spans[i];
@@ -329,6 +335,8 @@ class TerminalGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TerminalGridPainter old) =>
+      old.header != header ||
+      old.headerBackground != headerBackground ||
       old.prediction != prediction ||
       old.generation != generation ||
       old.renderer != renderer ||

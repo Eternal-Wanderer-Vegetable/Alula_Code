@@ -9,6 +9,7 @@ import 'terminal_echo.dart';
 import 'terminal_keys.dart';
 import 'terminal_paste.dart';
 import 'terminal_pointer.dart';
+import 'terminal_sticky_settings.dart';
 
 /// Theme tokens are resolved by the owner. The rendering process receives
 /// only the effective terminal rendering options, never the full settings.
@@ -28,6 +29,7 @@ class TerminalAppearance {
       this.pointer,
       this.wordSeparators,
       this.clipboard,
+      this.sticky,
       this.showCommandGuide,
       this.decorations,
       this.changeDecorations);
@@ -63,6 +65,7 @@ class TerminalAppearance {
   final String wordSeparators;
   final TerminalClipboardOptions clipboard;
   static const decorationModes = {'both', 'gutter', 'overviewRuler', 'never'};
+  final TerminalStickySettings sticky;
   final bool showCommandGuide;
   final String decorations;
   final void Function(String)? changeDecorations;
@@ -74,6 +77,7 @@ class TerminalAppearance {
       Map<String, int?> tokens, Object? Function(String) read,
       {bool editor = false,
       VoidCallback? neverWarn,
+      VoidCallback? toggleSticky,
       void Function(String)? changeDecorations}) {
     Object? setting(String key) => read('terminal.integrated.$key');
     double number(String key, double fallback) {
@@ -99,6 +103,9 @@ class TerminalAppearance {
         'terminalCursor.foreground',
         'focusBorder',
         'terminalCommandGuide.foreground',
+        'terminalStickyScroll.background',
+        'terminalStickyScrollHover.background',
+        'terminalStickyScroll.border',
         'terminalCommandDecoration.defaultBackground',
         'terminalCommandDecoration.successBackground',
         'terminalCommandDecoration.errorBackground',
@@ -146,6 +153,7 @@ class TerminalAppearance {
             ? separators
             : defaultWordSeparators,
         TerminalClipboardOptions.read(setting, neverWarn: neverWarn),
+        TerminalStickySettings.read(setting, toggle: toggleSticky),
         setting('shellIntegration.showCommandGuide') != false,
         _mode(setting('shellIntegration.decorationsEnabled')),
         changeDecorations);
@@ -168,9 +176,12 @@ class TerminalAppearance {
     clipboard.wire,
     decorations,
     showCommandGuide,
+    sticky.wire,
   ]);
   factory TerminalAppearance.decode(String source,
-      {VoidCallback? neverWarn, void Function(String)? changeDecorations}) {
+      {VoidCallback? neverWarn,
+      VoidCallback? toggleSticky,
+      void Function(String)? changeDecorations}) {
     final values = jsonDecode(source) as List;
     return TerminalAppearance._(
         Map<String, int?>.unmodifiable(values[0] as Map),
@@ -196,6 +207,9 @@ class TerminalAppearance {
             ? TerminalClipboardOptions.decode(values[13] as List,
                 neverWarn: neverWarn)
             : const TerminalClipboardOptions(),
+        values.length > 16
+            ? TerminalStickySettings.decode(values[16] as List, toggleSticky)
+            : TerminalStickySettings.defaults,
         values.length <= 15 || values[15] != false,
         _mode(values.length > 14 ? values[14] : null),
         changeDecorations);

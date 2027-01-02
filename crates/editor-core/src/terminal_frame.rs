@@ -257,7 +257,18 @@ impl Frame {
             ShellProtocol::FinalTerm => "133",
             ShellProtocol::VsCode => "633",
         };
-        json!({"decorations":self.vt.command_decorations(),
+        let (decorations, header) = self.vt.command_overlays();
+        let sticky = header.and_then(|h| {
+            let n = h.count.min(10).min(screen.rows() * 2 / 5);
+            if n == 0 {
+                return None;
+            }
+            let lines: Option<Vec<_>> = (0..n)
+                .map(|i| screen.buffer_line(h.start + i).map(|line| row(i, line)))
+                .collect();
+            Some(json!({"start":h.start,"count":h.count,"end":h.end,"key":h.key,"rows":lines?}))
+        });
+        json!({"decorations":decorations,"sticky":sticky,
             "integration":{"protocol":protocol,"commands":caps.commands,"rich":caps.rich,
             "marks":caps.marks,"cwd":caps.cwd,"line":caps.command_line,"env":caps.environment},
             "palette":colors,"content":self.content,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
@@ -272,6 +283,24 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_16_sticky_projects_bounded_styled_utf16_rows() {
+        let mut f = Frame::new(Frame::size(24, 6).unwrap()).unwrap();
+        f.vt.feed("\u{feff}\r\n\x1b]633;A\x07\x1b[31m🦊\x1b[m\r\nx\r\n> \x1b]633;B\x07ok\r\n\x1b]633;E;private\x07\x1b]633;C\x07".as_bytes());
+        f.vt.feed(b"1\r\n2\r\n3\r\n4\r\n5\r\n6\r\n7\r\n");
+        let view = f.update(true);
+        let h = &view["sticky"];
+        assert_eq!(h["count"], 3);
+        assert_eq!(h["key"].as_array().unwrap().len(), 32);
+        assert_eq!(h["rows"].as_array().unwrap().len(), 2);
+        assert_eq!(h["rows"][0]["spans"][0], json!([0, 2, 0, 2]));
+        assert_eq!(h["rows"][0]["styles"][0][2], 1);
+        assert!(!view.to_string().contains("private"));
+        assert!(f.scroll(-100)["sticky"].is_null());
+        assert_eq!(f.scroll(100)["sticky"], *h);
+        f.vt.feed(b"\x1b[?1049h");
+        assert!(f.update(true)["sticky"].is_null());
+    }
     #[test]
     fn parity_ter_15_decorations_are_projected_without_input() {
         let mut f = Frame::new(Frame::size(12, 2).unwrap()).unwrap();
