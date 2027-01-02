@@ -26,7 +26,7 @@ void _dimensionTests() {
     return tester
         .widget<TerminalViewport>(target)
         .metrics
-        .fit(tester.getSize(target));
+        .fit(_terminalGridRect(tester, target).size);
   }
 
   Future<void> resized(
@@ -74,11 +74,11 @@ void _dimensionTests() {
     expect((item.fixedCols, item.fixedRows), (160, 12));
     final cell = tester.widget<TerminalViewport>(pane(item)).metrics;
     final fixedSize = Size(cell.width * 160, cell.height * 12);
-    expect(tester.getSize(pane(item)), fixedSize);
+    expect(_terminalGridRect(tester, pane(item)).size, fixedSize);
     await actual(host, item, 160, 12);
     tester.view.physicalSize = const Size(940, 800);
     await tester.pumpAndSettle();
-    expect(tester.getSize(pane(item)), fixedSize);
+    expect(_terminalGridRect(tester, pane(item)).size, fixedSize);
     expect(tester.getSize(find.byType(TerminalPanel)).width,
         lessThan(fixedSize.width));
     await edit(host, '', '');

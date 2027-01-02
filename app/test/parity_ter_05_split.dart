@@ -30,7 +30,7 @@ void _splitTests() {
     final target = pane(item);
     final tester = host.tester;
     final metrics = tester.widget<TerminalViewport>(target).metrics;
-    final expected = metrics.fit(tester.getSize(target));
+    final expected = metrics.fit(_terminalGridRect(tester, target).size);
     final screen = item.controller.screen;
     await tester.runAsync(() => until(
         () => screen.cols == expected.cols && screen.height == expected.rows,

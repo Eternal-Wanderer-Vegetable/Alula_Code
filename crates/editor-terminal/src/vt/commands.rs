@@ -5,6 +5,7 @@ use super::{Line, Screen, Terminal};
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Weak};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const LIMIT: usize = 128;
 const MAX_SPANS: usize = 16;
@@ -31,6 +32,8 @@ struct Mark {
 }
 
 struct Record {
+    started: Option<(u64, Instant)>,
+    duration: Option<u64>,
     protocol: u16,
     prompt: Anchor,
     input: Option<Anchor>,
@@ -180,6 +183,8 @@ impl Commands {
             }
             (633 | 133, "A") => {
                 self.active = Some(Record {
+                    started: None,
+                    duration: None,
                     protocol: code,
                     prompt: Anchor::capture(screen),
                     input: None,
@@ -252,7 +257,14 @@ impl Commands {
                 }
                 span.end = Some(Anchor::capture(screen));
             }
-            "C" if editing && !open => r.executed = Some(Anchor::capture(screen)),
+            "C" if editing && !open => {
+                r.executed = Some(Anchor::capture(screen));
+                let utc = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_millis();
+                r.started = Some((utc as u64, Instant::now()));
+            }
             "D" if r.input.is_some() && !open => {
                 // Empty/cancelled input may get D without C. Never promote a
                 // command lacking an execution boundary to trusted history.
@@ -264,6 +276,9 @@ impl Commands {
                     .and_then(|v| v.parse().ok())
                     .filter(|_| fields.next().is_none());
                 r.end = Some(Anchor::capture(screen));
+                r.duration = r
+                    .started
+                    .map(|(_, clock)| clock.elapsed().as_millis() as u64);
                 push(&mut self.completed, r);
                 return;
             }
@@ -323,7 +338,7 @@ fn trusted(field: &Option<Field>) -> bool {
 }
 
 impl Record {
-    fn snapshot(&self, rows: &HashMap<*const (), usize>) -> Option<Value> {
+    fn snapshot(&self, rows: &HashMap<*const (), usize>, decoration: bool) -> Option<Value> {
         let prompt = self.prompt.position(rows)?;
         let mut last = prompt;
         let mut next = |a: &Option<Anchor>| {
@@ -351,7 +366,23 @@ impl Record {
                     Some(p)
                 }
             };
-            spans.push(json!({"right":span.right,"start":start,"end":to}));
+            if !decoration {
+                spans.push(json!({"right":span.right,"start":start,"end":to}));
+            }
+        }
+        // A compact frame has no text, mark ids, directory or nonce.
+        // Index completed records in precisely the order of the full query.
+        if decoration {
+            let status = match (end, executed, self.exit) {
+                (None, Some(_), _) => "running",
+                (Some(_), _, Some(0)) => "success",
+                (Some(_), _, Some(_)) => "error",
+                _ => "unknown",
+            };
+            return Some(
+                json!({"row":input.map(|p|p[1]),"status":status,"exit":self.exit,
+                "start":self.started.map(|s|s.0),"duration":self.duration}),
+            );
         }
         Some(json!({
             "protocol":self.protocol,"prompt":prompt,"input":input,"executed":executed,"end":end,
@@ -362,9 +393,7 @@ impl Record {
 }
 
 impl Terminal {
-    /// On demand only. Half-open [column, absolute buffer row] boundaries
-    /// include pending wrap. An evicted boundary invalidates the whole range.
-    pub fn command_history(&self) -> Value {
+    fn command_rows(&self) -> HashMap<*const (), usize> {
         let state = &self.parser.commands;
         let mut rows = HashMap::new();
         if !self.screen.alternate()
@@ -372,16 +401,57 @@ impl Terminal {
         {
             for y in 0..self.screen.base() + self.screen.rows() {
                 if let Some(id) = self.screen.buffer_line(y).and_then(|l| l.marker.as_ref()) {
-                    rows.insert(Arc::as_ptr(id), y);
+                    if Arc::weak_count(id) != 0 {
+                        rows.insert(Arc::as_ptr(id), y);
+                    }
                 }
             }
         }
+        rows
+    }
+
+    /// At most 128 completed commands, one active input and 128 visible marks.
+    /// Same row resolution and eviction rules as the content-scoped query.
+    pub fn command_decorations(&self) -> Vec<Value> {
+        let state = &self.parser.commands;
+        let rows = self.command_rows();
+        let mut out = Vec::new();
+        if rows.is_empty() {
+            return out;
+        }
+        for r in &state.completed {
+            if let Some(mut d) = r.snapshot(&rows, true) {
+                d["index"] = json!(out.len());
+                out.push(d);
+            }
+        }
+        if let Some(d) = state
+            .active
+            .as_ref()
+            .filter(|r| r.input.is_some())
+            .and_then(|r| r.snapshot(&rows, true))
+        {
+            out.push(d);
+        }
+        for mark in state.marks.iter().filter(|m| !m.hidden) {
+            if let Some([_, row]) = mark.at.position(&rows) {
+                out.push(json!({"row":row,"status":"mark"}));
+            }
+        }
+        out
+    }
+
+    /// On demand only. Half-open [column, absolute buffer row] boundaries
+    /// include pending wrap. An evicted boundary invalidates the whole range.
+    pub fn command_history(&self) -> Value {
+        let state = &self.parser.commands;
+        let rows = self.command_rows();
         let commands: Vec<_> = state
             .completed
             .iter()
-            .filter_map(|r| r.snapshot(&rows))
+            .filter_map(|r| r.snapshot(&rows, false))
             .collect();
-        let active = state.active.as_ref().and_then(|r| r.snapshot(&rows));
+        let active = state.active.as_ref().and_then(|r| r.snapshot(&rows, false));
         let marks: Vec<_> = state
             .marks
             .iter()

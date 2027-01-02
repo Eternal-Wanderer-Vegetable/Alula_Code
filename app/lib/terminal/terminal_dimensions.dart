@@ -77,7 +77,9 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
     final metrics = font == null
         ? const TerminalMetrics()
         : TerminalMetrics.measure(font, MediaQuery.devicePixelRatioOf(context));
+    final extra = TerminalViewport.workbenchInsets.horizontal;
     final view = TerminalViewport(
+      workbenchGutter: true,
       metrics: metrics,
       appearance: item.readColors?.call(item),
       keyHandler: item.keyHandler,
@@ -90,11 +92,12 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
     final cols = item.fixedCols;
     final rows = item.fixedRows;
     if (cols == null && rows == null) return view;
-    var width = cols == null ? box.maxWidth : cols * metrics.width;
+    var width = cols == null ? box.maxWidth : cols * metrics.width + extra;
     var height = rows == null ? box.maxHeight : rows * metrics.height;
     // If only one dimension is fixed, constrain the automatic axis first.
     if (cols == null && width > (32768 ~/ rows!) * metrics.width) {
-      width = (32768 ~/ rows) * metrics.width;
+      width =
+          ((32768 ~/ rows) * metrics.width + extra).clamp(0.0, box.maxWidth);
     }
     if (rows == null && height > (32768 ~/ cols!) * metrics.height) {
       height = (32768 ~/ cols) * metrics.height;

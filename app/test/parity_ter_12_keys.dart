@@ -187,8 +187,8 @@ while ($true) {
         messenger.setMockMethodCallHandler(SystemChannels.platform, null));
     final view = find.byType(TerminalViewport);
     final metrics = t.widget<TerminalViewport>(view).metrics;
-    final origin =
-        t.getTopLeft(view) + Offset(metrics.width * 2.25, metrics.height / 2);
+    final origin = _terminalGridRect(t, view).topLeft +
+        Offset(metrics.width * 2.25, metrics.height / 2);
     final drag = await t.startGesture(origin);
     await drag.moveBy(Offset(metrics.width * 3, 0));
     await drag.up();

@@ -238,7 +238,9 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     final theme = data['appearance'] as String;
     final colorsChanged = _appearance?.wire != theme;
     if (colorsChanged) {
-      final next = TerminalAppearance.decode(theme, neverWarn: () {
+      final next = TerminalAppearance.decode(theme, changeDecorations: (mode) {
+        if (_active && !_deciding) _queue('decorations', {'mode': mode});
+      }, neverWarn: () {
         if (_active && !_deciding) _queue('neverWarn', const {});
       });
       if (_appearance?.pointer.tabFocus != next.pointer.tabFocus) {
@@ -602,6 +604,7 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
     final metrics =
         TerminalMetrics.measure(_font!, MediaQuery.devicePixelRatioOf(context));
     Widget child = TerminalViewport(
+      workbenchGutter: true,
       controller: _surface!,
       metrics: metrics,
       appearance: _appearance,
@@ -611,11 +614,12 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       focusNode: _focus,
       isWindowActive: () => !_ending && _nativeFocus && !_deciding,
     );
+    final extra = TerminalViewport.workbenchInsets.horizontal;
     final cols = _cols, rows = _rows;
     if (cols == null && rows == null) return child;
     final width = cols == null
-        ? math.min(box.maxWidth, (32768 ~/ rows!) * metrics.width)
-        : cols * metrics.width;
+        ? math.min(box.maxWidth, (32768 ~/ rows!) * metrics.width + extra)
+        : cols * metrics.width + extra;
     final height = rows == null
         ? math.min(box.maxHeight, (32768 ~/ cols!) * metrics.height)
         : rows * metrics.height;

@@ -55,6 +55,7 @@ part 'parity_ter_12_pointer.dart';
 part 'parity_ter_11_selection.dart';
 part 'parity_ter_10_find.dart';
 part 'parity_ter_15_marks.dart';
+part 'parity_ter_15_decorations.dart';
 part 'parity_ter_14_integration.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
@@ -261,6 +262,20 @@ class _Host {
   }
 }
 
+// Character coordinates exclude the command gutter and overview ruler.
+// Check both margins independently of the production layout constants.
+Rect _terminalGridRect(WidgetTester tester, Finder viewport) {
+  final outer = tester.getRect(viewport);
+  final grid = tester.getRect(find.descendant(
+      of: viewport,
+      matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is TerminalGridPainter)));
+  expect(grid.left - outer.left, closeTo(20, 0.001));
+  expect(outer.right - grid.right, closeTo(6, 0.001));
+  expect(grid.height, closeTo(outer.height, 0.001));
+  return grid;
+}
+
 void main() {
   setUp(mockNativeDragDrop);
   testWidgets('parity-ter-04-panel empty commands and unsupported platform',
@@ -293,6 +308,7 @@ void main() {
   _terminalSelectionTests();
   _terminalFindTests();
   _terminalMarkTests();
+  _terminalDecorationTests();
   _terminalCopyTests();
   _terminalPasteTests();
   _terminalRunTests();
