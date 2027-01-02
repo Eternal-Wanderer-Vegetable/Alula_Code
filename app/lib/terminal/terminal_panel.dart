@@ -48,6 +48,7 @@ class PanelTerminal {
       this.readFont,
       this.readColors,
       this.linkContext,
+      this.openLink,
       this.keyHandler,
       this.onRecent,
       this.zoom,
@@ -120,6 +121,7 @@ class PanelTerminal {
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
   final TerminalLinkContext Function(PanelTerminal)? linkContext;
+  final void Function(PanelTerminal, TerminalPosition)? openLink;
   final TerminalKeyHandler? keyHandler;
   final void Function(PanelTerminal, bool)? onRecent;
   final ValueChanged<int>? zoom;
@@ -157,6 +159,7 @@ class TerminalPanelModel extends ChangeNotifier {
       this.readFont,
       this.readColors,
       this.linkContext,
+      this.openLink,
       this.keyHandler,
       this.onRecent,
       this.zoom,
@@ -172,6 +175,7 @@ class TerminalPanelModel extends ChangeNotifier {
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
   final TerminalLinkContext Function(PanelTerminal)? linkContext;
+  final void Function(PanelTerminal, TerminalPosition)? openLink;
   final TerminalKeyHandler? keyHandler;
   final void Function(PanelTerminal, bool)? onRecent;
   final ValueChanged<int>? zoom;
@@ -453,6 +457,7 @@ class TerminalPanelModel extends ChangeNotifier {
           readFont: readFont,
           readColors: readColors,
           linkContext: linkContext,
+          openLink: openLink,
           keyHandler: keyHandler,
           onRecent: onRecent,
           zoom: zoom,
@@ -576,6 +581,7 @@ class TerminalPanelModel extends ChangeNotifier {
           readFont: readFont,
           readColors: readColors,
           linkContext: linkContext,
+          openLink: openLink,
           keyHandler: keyHandler,
           onRecent: onRecent,
           zoom: zoom,

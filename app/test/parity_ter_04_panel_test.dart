@@ -65,6 +65,7 @@ part 'parity_ter_16_history.dart';
 part 'parity_ter_16_picker.dart';
 part 'parity_ter_16_sticky.dart';
 part 'parity_ter_13_detectlinks.dart';
+part 'parity_ter_13_openlinks.dart';
 part 'parity_ter_14_integration.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
@@ -167,6 +168,7 @@ class _Host {
       {bool project = false,
       bool nativeMenu = false,
       OpenTerminalWindow? openTerminalWindow,
+      TerminalLinkServices links = const TerminalLinkServices(),
       Future<void> Function(ExternalTerminalLaunch)? external,
       String? autoFolder,
       String? startupFile,
@@ -225,6 +227,7 @@ class _Host {
                 recentHistoryPath: p.join(dir.path, 'recent.json'),
                 terminalProfileProbe: probe ?? _Probe(home.path),
                 externalTerminalLauncher: external,
+                terminalLinkServices: links,
                 openTerminalWindow: openTerminalWindow,
                 onCommandServiceReady: (service) => commands = service))));
     await tester.pumpAndSettle();
@@ -323,6 +326,7 @@ void main() {
   _terminalPickerTests();
   _terminalStickyTests();
   _terminalDetectLinksTests();
+  _terminalOpenLinksTests();
   _terminalCopyTests();
   _terminalPasteTests();
   _terminalRunTests();

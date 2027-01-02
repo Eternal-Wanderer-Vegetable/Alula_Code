@@ -10,6 +10,14 @@ Future<bool> _launchGitHubLink(Uri link) async {
       !const {'github.com', 'vscode.dev'}.contains(link.authority)) {
     return false;
   }
+  return _launchWorkbenchUri(link);
+}
+
+Future<bool> _launchWorkbenchUri(Uri link) async {
+  if (!const {'http', 'https', 'mailto'}.contains(link.scheme) ||
+      link.userInfo.isNotEmpty) {
+    return false;
+  }
   final url = link.toString();
   final result = Platform.isWindows
       ? await Process.run(

@@ -49,6 +49,7 @@ class TerminalViewport extends StatefulWidget {
       {super.key,
       required this.controller,
       this.links,
+      this.openLink,
       this.visible = true,
       this.workbenchGutter = false,
       this.focusNode,
@@ -62,6 +63,7 @@ class TerminalViewport extends StatefulWidget {
       this.onSelection});
   final TerminalSurface controller;
   final TerminalLinkHints? links;
+  final ValueChanged<TerminalPosition>? openLink;
   final bool visible;
   final bool workbenchGutter;
   final FocusNode? focusNode;
@@ -810,6 +812,12 @@ class _TerminalViewportState extends State<TerminalViewport>
   int? _pressedPointer;
   int? _pressedButton;
   Duration? _altDown;
+  (int, TerminalPosition)? _linkDown;
+  bool get _linkModifier => _pointerSettings.altLink
+      ? HardwareKeyboard.instance.isAltPressed
+      : defaultTargetPlatform == TargetPlatform.macOS
+          ? HardwareKeyboard.instance.isMetaPressed
+          : HardwareKeyboard.instance.isControlPressed;
   String? _lastMove;
   double _fraction = 0;
 
@@ -827,6 +835,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       _ime?.composing != true;
 
   void _resetPointer() {
+    _linkDown = null;
     _stopScrolling();
     _pressedPointer = null;
     _pressedButton = null;
@@ -925,7 +934,15 @@ class _TerminalViewportState extends State<TerminalViewport>
       return;
     }
     _pressedPointer = event.pointer;
-    _anchor = widget.metrics.hit(event.localPosition, screen);
+    final cell = widget.metrics.hit(event.localPosition, screen);
+    if (!_tracking &&
+        widget.openLink != null &&
+        _linkModifier &&
+        _find == null) {
+      _linkDown = (screen.revision, cell);
+      return;
+    }
+    _anchor = cell;
     if (!_tracking &&
         HardwareKeyboard.instance.isAltPressed &&
         _pointerSettings.altClick &&
@@ -1037,6 +1054,13 @@ class _TerminalViewportState extends State<TerminalViewport>
   void _pointerMove(PointerMoveEvent event) {
     _checkMouseMode();
     if (event.pointer != _pressedPointer || !_pointerAvailable) return;
+    if (_linkDown case (_, final cell)) {
+      if (widget.metrics.hit(event.localPosition, widget.controller.screen) !=
+          cell) {
+        _linkDown = null;
+      }
+      return;
+    }
     if (_pressedButton case final button?) {
       _report(event, TerminalMouseAction.move, button: button);
       return;
@@ -1052,6 +1076,19 @@ class _TerminalViewportState extends State<TerminalViewport>
   void _pointerUp(PointerUpEvent event) {
     _checkMouseMode();
     if (event.pointer != _pressedPointer) return;
+    if (_linkDown case (final revision, final cell)) {
+      _resetPointer();
+      final screen = widget.controller.screen;
+      if (_pointerAvailable &&
+          _linkModifier &&
+          !_tracking &&
+          !widget.controller.closed &&
+          screen.revision == revision &&
+          widget.metrics.hit(event.localPosition, screen) == cell) {
+        widget.openLink?.call(cell);
+      }
+      return;
+    }
     _stopScrolling();
     final button = _pressedButton, down = _altDown, anchor = _anchor;
     _pressedPointer = null;
@@ -1230,6 +1267,15 @@ class _TerminalViewportState extends State<TerminalViewport>
             ? grid
             : _LinkHover(
                 detector: detector,
+                modifier: widget.openLink == null
+                    ? null
+                    : _pointerSettings.altLink
+                        ? defaultTargetPlatform == TargetPlatform.macOS
+                            ? 'Option'
+                            : 'Alt'
+                        : defaultTargetPlatform == TargetPlatform.macOS
+                            ? 'Cmd'
+                            : 'Ctrl',
                 metrics: widget.metrics,
                 active: () => _pointerAvailable && !_tracking,
                 child: grid);

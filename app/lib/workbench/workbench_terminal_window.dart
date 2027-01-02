@@ -403,6 +403,27 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         return _focusedTerminalWindow == link && _ownsTerminalWindow(link)
             ? result
             : null;
+      case 'openLink':
+        final screen = controller.screen;
+        if (_focusedTerminalWindow != link ||
+            controller.closed ||
+            value['revision'] != screen.revision) {
+          return false;
+        }
+        if (value['cell'] case [int x, int y]) {
+          if (x < 0 || y < 0 || x >= screen.cols || y >= screen.height) {
+            return false;
+          }
+          unawaited(_openTerminalLinks(item, terminalDetectedLink,
+              detached: link, cell: (x: x, y: y)));
+          return true;
+        }
+        final command = value['command'];
+        if (command is! String || !terminalLinkCommands.containsKey(command)) {
+          return false;
+        }
+        unawaited(_openTerminalLinks(item, command, detached: link));
+        return true;
       case 'recent':
         final dirs = value['directories'];
         if (_focusedTerminalWindow != link ||

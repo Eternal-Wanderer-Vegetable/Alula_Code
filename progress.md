@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-13 终端链接打开与搜索（#879）
+
+[#879 终端链接打开与搜索](docs/diagnostics/2027-01-02-p10/parity-ter-13-openlinks.md)。终端链接通过修饰键或选择器进入主窗校验，复用工作台文件、URI 与 Quick Open。Windows ConPTY 已验同名三候选、行列、失效回退、权限与取消，浏览器使用注入接口。实际外部应用、浮窗独立进程指针及 Unix 原生交互未验。
+
 ### P10 / feat-032 · TER-13 终端链接检测与定位（#878）
 
 [#878 终端链接检测与定位](docs/diagnostics/2027-01-02-p10/parity-ter-13-detectlinks.md)。ABI 144 帧携带可见 OSC 8 范围，面板、编辑器和辅助窗接入可取消的链接检测。已核对 Windows ConPTY、UTF-16 命中和模拟辅助窗请求。Unix 实机及独立进程指针未验，打开与权限留给 #879。

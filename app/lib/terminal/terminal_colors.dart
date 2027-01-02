@@ -141,6 +141,7 @@ class TerminalAppearance {
         TerminalEchoSettings.read(read),
         TerminalKeySettings.read(setting),
         TerminalPointerSettings(
+          altLink: read('editor.multiCursorModifier') == 'ctrlCmd',
           altClick: setting('altClickMovesCursor') != false &&
               read('editor.multiCursorModifier') != 'ctrlCmd',
           forceOption: setting('macOptionClickForcesSelection') == true,

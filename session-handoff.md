@@ -4,7 +4,7 @@ Last Updated: 2027-01-02
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#878 终端链接检测与定位](docs/diagnostics/2027-01-02-p10/parity-ter-13-detectlinks.md)。ABI 144 帧携带可见 OSC 8 范围，面板、编辑器和辅助窗接入可取消的链接检测。已核对 Windows ConPTY、UTF-16 命中和模拟辅助窗请求。Unix 实机及独立进程指针未验，打开与权限留给 #879。
+P10 / feat-032 按 #824 逐项交付。[#879 终端链接打开与搜索](docs/diagnostics/2027-01-02-p10/parity-ter-13-openlinks.md)。终端链接通过修饰键或选择器进入主窗校验，复用工作台文件、URI 与 Quick Open。Windows ConPTY 已验同名三候选、行列、失效回退、权限与取消，浏览器使用注入接口。实际外部应用、浮窗独立进程指针及 Unix 原生交互未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #878 的关联 PR、CI、合并和关闭。合并并关闭后核对 #879 的打开路径、选择器与信任要求。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #879 的关联 PR、CI、合并和关闭。合并并关闭后核对 #880 及其前置。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
