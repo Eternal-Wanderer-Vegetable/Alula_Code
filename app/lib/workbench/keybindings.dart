@@ -1099,6 +1099,11 @@ class KeybindingSet {
     const selected = 'terminalFocus && terminalTextSelected';
     const search = 'terminalFocusInAny || terminalFindFocus';
     final modifier = mac ? 'cmd' : 'ctrl';
+    yield ('$modifier+shift+o', const KeybindingBinding(
+        commandId: terminalDetectedLink, when: focus));
+    yield ('$modifier+shift+g', const KeybindingBinding(
+        commandId: terminalDetectedLink,
+        when: 'accessibleViewIsShown && accessibleViewCurrentProviderId == terminal'));
     yield ('$modifier+g', const KeybindingBinding(
         commandId: terminalRecentDirectory, when: focus));
     yield ('ctrl+alt+r', const KeybindingBinding(

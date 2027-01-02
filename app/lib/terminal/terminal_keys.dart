@@ -2,6 +2,15 @@ import 'package:flutter/services.dart';
 
 import 'terminal_skip_shell.dart';
 
+const terminalDetectedLink = 'workbench.action.terminal.openDetectedLink';
+const terminalFileLink = 'workbench.action.terminal.openFileLink';
+const terminalUrlLink = 'workbench.action.terminal.openUrlLink';
+const terminalLinkCommands = {
+  terminalDetectedLink: '打开检测到的链接...',
+  terminalFileLink: '打开上一个本地文件链接',
+  terminalUrlLink: '打开上一个 URL 链接',
+};
+
 const terminalRecentCommand = 'workbench.action.terminal.runRecentCommand';
 const terminalRecentDirectory = 'workbench.action.terminal.goToRecentDirectory';
 const terminalRecentCommands = {
@@ -105,7 +114,9 @@ class TerminalKeySettings {
 
   bool intercept(String id, {bool meta = false}) =>
       !sendToShell &&
-      (meta || (_overrides[id] ?? terminalSkipShell.contains(id)));
+      (meta ||
+          (_overrides[id] ??
+              (id == terminalDetectedLink || terminalSkipShell.contains(id))));
 
   List<Object> get wire => [
         allowChords,

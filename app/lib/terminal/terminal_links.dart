@@ -6,8 +6,9 @@ import 'package:path/path.dart' as p;
 import 'terminal_view_controller.dart';
 
 part 'terminal_link_parser.dart';
+part 'terminal_link_actions.dart';
 
-enum TerminalLinkKind { explicit, web, localPort, file, directory }
+enum TerminalLinkKind { explicit, web, localPort, file, directory, search }
 
 /// Physical columns and row-local UTF-16 offsets, both half-open. The row
 /// is viewport-relative. Never reuse coordinates from an earlier frame.
@@ -34,12 +35,18 @@ class TerminalLinkContext {
       this.home,
       this.roots = const [],
       this.fileLinks = true,
+      this.providers = const [],
+      this.wordSeparators,
+      this.allowedSchemes = const {'http', 'https', 'file', 'mailto'},
       bool? windows})
       : windows = windows ?? Platform.isWindows;
   final String cwd;
   final String? home;
   final Iterable<String> roots;
   final bool fileLinks, windows;
+  final List<TerminalLinkProvider> providers;
+  final String? wordSeparators;
+  final Set<String> allowedSchemes;
 }
 
 abstract interface class TerminalLinkHints {
@@ -66,7 +73,7 @@ class TerminalLinkDetector implements TerminalLinkHints {
 
   @override
   Future<List<TerminalLinkSpan>> hint(TerminalPosition cell) async {
-    final links = await detect(cell: cell);
+    final links = await detect(cell: cell, includeWords: true);
     return links.isEmpty || !links.first.current ? const [] : links.first.spans;
   }
 
@@ -77,7 +84,8 @@ class TerminalLinkDetector implements TerminalLinkHints {
     _cancel = null;
   }
 
-  Future<List<TerminalLink>> detect({TerminalPosition? cell}) async {
+  Future<List<TerminalLink>> detect(
+      {TerminalPosition? cell, bool includeWords = false}) async {
     cancel();
     if (owner.closed) return const [];
     final revision = owner.screen.revision;
@@ -93,11 +101,20 @@ class TerminalLinkDetector implements TerminalLinkHints {
 
     owner.addListener(changed);
     try {
+      final config = context();
       final links = await Future.any<List<TerminalLink>>([
-        _scan(context(), cell, valid),
+        _scan(config, cell, valid),
         stop.future.then<List<TerminalLink>>((_) => const []),
       ]);
-      return valid() ? List.unmodifiable(links) : const [];
+      if (!valid()) return const [];
+      if (includeWords &&
+          config.wordSeparators != null &&
+          links.length < 128 &&
+          (cell == null || links.isEmpty)) {
+        _addSearchLinks(
+            owner.screen, config.wordSeparators!, cell, valid, links);
+      }
+      return List.unmodifiable(links);
     } finally {
       owner.removeListener(changed);
       if (identical(_cancel, stop)) _cancel = null;
@@ -121,12 +138,35 @@ class TerminalLinkDetector implements TerminalLinkHints {
       }
     }
     for (final group in _logicalLines(screen, cell)) {
+      for (final provider in config.providers.take(8)) {
+        try {
+          for (final match in provider(group.text).take(32)) {
+            if (match.start < 0 ||
+                match.end <= match.start ||
+                match.end > group.text.length ||
+                match.target.isEmpty ||
+                match.target.length > 2048 ||
+                _bad.hasMatch(match.target)) {
+              continue;
+            }
+            final spans = group.spans(match.start, match.end);
+            if (!wanted(spans) || _overlaps(output, spans)) continue;
+            output.add(TerminalLink._(
+                TerminalLinkKind.explicit,
+                group.text.substring(match.start, match.end),
+                match.target,
+                spans,
+                valid));
+            if (output.length >= 128 || cell != null) return output;
+          }
+        } on Object {
+          // A failed provider cannot prevent the built-in detectors running.
+        }
+      }
       var files = 0;
       for (final candidate in _parse(group.text)) {
         final spans = group.spans(candidate.start, candidate.end);
-        if (!wanted(spans) ||
-            spans.any((s) => output.any((l) => l.spans.any((r) =>
-                r.row == s.row && r.left < s.right && s.left < r.right)))) {
+        if (!wanted(spans) || _overlaps(output, spans)) {
           continue;
         }
         if (candidate.kind == TerminalLinkKind.file) {

@@ -4,15 +4,18 @@ import 'terminal_view_controller.dart';
 class TerminalPointerSettings {
   const TerminalPointerSettings(
       {this.altClick = true,
+      this.altLink = false,
       this.forceOption = false,
       this.tabFocus = false,
       this.sensitivity = 1,
       this.fast = 5});
-  final bool altClick, forceOption, tabFocus;
+  final bool altLink, altClick, forceOption, tabFocus;
   final double sensitivity, fast;
 
-  List<Object> get wire => [altClick, forceOption, tabFocus, sensitivity, fast];
+  List<Object> get wire =>
+      [altClick, forceOption, tabFocus, sensitivity, fast, altLink];
   factory TerminalPointerSettings.decode(List row) => TerminalPointerSettings(
+      altLink: row.length > 5 && row[5] == true,
       altClick: row[0] as bool,
       forceOption: row[1] as bool,
       tabFocus: row[2] as bool,

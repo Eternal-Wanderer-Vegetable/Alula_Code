@@ -374,6 +374,7 @@ part 'workbench_terminal_window.dart';
 part 'workbench_terminal_entry.dart';
 part 'workbench_terminal_run.dart';
 part 'workbench_terminal_recent.dart';
+part 'workbench_terminal_links.dart';
 part 'workbench_external_terminal.dart';
 part 'workbench_terminal_changes.dart';
 part 'workbench_terminal_explorer.dart';
@@ -699,6 +700,7 @@ class WorkbenchPage extends StatefulWidget {
     this.gitPublishProviders,
     this.gitHubAccounts = const GitHubCliAccounts(),
     this.gitHubLinkOpener,
+    this.terminalLinkServices = const TerminalLinkServices(),
     this.onWorkbenchColorsChanged,
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
@@ -854,6 +856,7 @@ class WorkbenchPage extends StatefulWidget {
   final List<GitPublishProvider>? gitPublishProviders;
   final GitHubAccountProvider gitHubAccounts;
   final Future<bool> Function(Uri)? gitHubLinkOpener;
+  final TerminalLinkServices terminalLinkServices;
 
   static final LayoutStore _defaultStore = LayoutStore();
   static final SessionStore _defaultSessionStore = SessionStore();
@@ -1529,7 +1532,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ),
     readFont: _readTerminalFont,
     readColors: _readTerminalColors,
+    openLink: (item, cell) => unawaited(_openTerminalLinks(
+        item, terminalDetectedLink, cell: cell)),
     linkContext: (item) {
+      final schemes = _currentExplorerSettings.configuration.forResource()
+          .getValue('terminal.integrated.allowedLinkSchemes');
       final files = _currentExplorerSettings.configuration.forResource()
           .getValue('terminal.integrated.enableFileLinks');
       final env = widget.terminalProfileProbe.environment;
@@ -1537,6 +1544,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
         cwd: item.initialCwd,
         home: env[Platform.isWindows ? 'USERPROFILE' : 'HOME'],
         roots: _workspaceRoots.paths,
+        providers: widget.terminalLinkServices.providers,
+        wordSeparators: _readTerminalColors(item).wordSeparators,
+        allowedSchemes: schemes is List
+            ? schemes.whereType<String>().toSet()
+            : const {'file', 'http', 'https', 'mailto'},
         fileLinks: files != false && files != 'off',
       );
     },
@@ -1560,6 +1572,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   bool _terminalConfirmationPending = false;
   bool _runningTerminalText = false;
   bool _terminalRecentOpen = false;
+  bool _terminalLinkOpen = false;
+  VoidCallback? _validateLinkPicker;
   VoidCallback? _validateRecentPicker;
   int? _terminalRunTarget, _lastPanelTerminal;
   Object? _terminalPicker;

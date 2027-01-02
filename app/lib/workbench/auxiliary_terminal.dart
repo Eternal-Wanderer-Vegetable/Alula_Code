@@ -542,6 +542,13 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
           chord.key == LogicalKeyboardKey.keyW &&
           _key(_focus, event) == KeyEventResult.handled;
     }
+    if (terminalLinkCommands.containsKey(id)) {
+      if (event is KeyDownEvent && _active && !_deciding) {
+        _queue(
+            'openLink', {'command': id, 'revision': _surface!.screen.revision});
+      }
+      return true;
+    }
     if (terminalRecentCommands.containsKey(id)) {
       if (event is KeyDownEvent && _active && !_deciding) {
         _queue('recent', {'directories': id == terminalRecentDirectory});
@@ -646,6 +653,14 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       workbenchGutter: true,
       controller: _surface!,
       links: _surface!,
+      openLink: (cell) {
+        if (_active && !_deciding) {
+          _queue('openLink', {
+            'cell': [cell.x, cell.y],
+            'revision': _surface!.screen.revision
+          });
+        }
+      },
       metrics: metrics,
       appearance: _appearance,
       keyHandler: _localKey,

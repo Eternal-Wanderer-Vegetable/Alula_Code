@@ -11,6 +11,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
   void _syncTerminalContext() {
     if (!mounted || _disposing) return;
     _validateRecentPicker?.call();
+    _validateLinkPicker?.call();
     final count = _terminalPanel.allSessions.length;
     final editor = _editorTerminal;
     final floating = _focusedTerminalWindow;
@@ -98,6 +99,15 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
     register('workbench.action.terminal.toggleStickyScroll', '切换粘性滚动',
         _toggleTerminalSticky);
+    for (final entry in terminalLinkCommands.entries) {
+      register(
+          entry.key,
+          entry.value,
+          () => _openTerminalLinks(_runTarget, entry.key,
+              detached: _focusedTerminalWindow),
+          when: 'terminalHasBeenCreated',
+          enablement: 'terminalIsOpen && !terminalStarting');
+    }
     for (final entry in terminalRecentCommands.entries) {
       register(entry.key, entry.value,
           () => _showTerminalRecent(entry.key == terminalRecentDirectory),

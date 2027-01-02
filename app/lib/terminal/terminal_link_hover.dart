@@ -5,10 +5,12 @@ part of 'terminal_viewport.dart';
 class _LinkHover extends StatefulWidget {
   const _LinkHover(
       {required this.detector,
+      required this.modifier,
       required this.metrics,
       required this.active,
       required this.child});
   final TerminalLinkHints detector;
+  final String? modifier;
   final TerminalMetrics metrics;
   final bool Function() active;
   final Widget child;
@@ -101,6 +103,33 @@ class _LinkHoverState extends State<_LinkHover> {
         onExit: (_) => _exit(),
         child: Stack(fit: StackFit.passthrough, children: [
           widget.child,
+          if (hit != null &&
+              widget.modifier != null &&
+              widget.detector.owner.screen.revision == _revision)
+            Positioned(
+                left: 0,
+                right: 0,
+                top: hit.first.row < 2
+                    ? (hit.first.row + 1) * metrics.height
+                    : null,
+                bottom: hit.first.row < 2
+                    ? null
+                    : (widget.detector.owner.screen.height - hit.first.row) *
+                        metrics.height,
+                child: IgnorePointer(
+                    child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: DecoratedBox(
+                            decoration:
+                                const BoxDecoration(color: Color(0xff252526)),
+                            child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 3),
+                                child: Text('${widget.modifier} + 单击打开链接或搜索',
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                        color: Color(0xffeeeeee),
+                                        fontSize: 12))))))),
           if (hit != null && widget.detector.owner.screen.revision == _revision)
             for (final span in hit)
               Positioned(
