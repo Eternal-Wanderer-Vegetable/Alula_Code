@@ -15,6 +15,7 @@ import 'terminal_changes.dart';
 import 'terminal_identity.dart';
 import 'terminal_history.dart';
 import 'terminal_links.dart';
+import 'terminal_suggest.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
 import 'terminal_keys.dart';
@@ -45,6 +46,8 @@ class PanelTerminal {
       TerminalBridge bridge, VoidCallback changed,
       {this.isWindowActive,
       TerminalHistory? history,
+      List<TerminalCompletionProvider> providers = const [],
+      TerminalSuggestContext Function(PanelTerminal)? suggestContext,
       this.readFont,
       this.readColors,
       this.linkContext,
@@ -64,6 +67,23 @@ class PanelTerminal {
         controller = TerminalViewController(bridge,
             launch: integration,
             history: history?.session(_shellType(identity))) {
+    suggestions = TerminalSuggestions(
+        controller,
+        () =>
+            suggestContext?.call(this) ??
+            (
+              focused: false,
+              trusted: false,
+              version: 0,
+              settings: const TerminalSuggestSettings()
+            ),
+        shellType,
+        initialCwd,
+        providers);
+    if (suggestions.providers.isNotEmpty) {
+      controller.onInputAccepted = suggestions.input;
+      focus.addListener(suggestions.validate);
+    }
     var capabilities = controller.screen.integration;
     var timedOut = controller.integrationTimedOut;
     var last = controller.screen.title;
@@ -81,6 +101,7 @@ class PanelTerminal {
       }
     });
   }
+  late final TerminalSuggestions suggestions;
   final IntegrationLaunch integration;
   final TerminalIdentity identity;
   String get shellType => _shellType(identity);
@@ -156,6 +177,8 @@ class TerminalPanelModel extends ChangeNotifier {
       {required this.onExit,
       required this.onEnvironmentChanged,
       this.history,
+      this.providers = const [],
+      this.suggestContext,
       this.readFont,
       this.readColors,
       this.linkContext,
@@ -171,6 +194,8 @@ class TerminalPanelModel extends ChangeNotifier {
   final void Function(PanelTerminal session) onExit;
   final VoidCallback onEnvironmentChanged;
   final TerminalHistory? history;
+  final List<TerminalCompletionProvider> providers;
+  final TerminalSuggestContext Function(PanelTerminal)? suggestContext;
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
@@ -456,6 +481,8 @@ class TerminalPanelModel extends ChangeNotifier {
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
+          providers: providers,
+          suggestContext: suggestContext,
           linkContext: linkContext,
           openLink: openLink,
           keyHandler: keyHandler,
@@ -580,6 +607,8 @@ class TerminalPanelModel extends ChangeNotifier {
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
+          providers: providers,
+          suggestContext: suggestContext,
           linkContext: linkContext,
           openLink: openLink,
           keyHandler: keyHandler,
@@ -681,6 +710,9 @@ class TerminalPanelModel extends ChangeNotifier {
   }
 
   Future<void> _release(PanelTerminal session) {
+    session.controller.onInputAccepted = null;
+    session.focus.removeListener(session.suggestions.validate);
+    session.suggestions.dispose();
     if (!allSessions.any((item) => item.focus == session.focus)) {
       session.focus.dispose();
     }

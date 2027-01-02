@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-17 终端非 AI 补全请求与筛选（#880）
+
+[#880 终端非 AI 补全请求与筛选](docs/diagnostics/2027-01-02-p10/parity-ter-17-providers.md)。工作台会话按活动输入锚点请求补全，核对受限模式、来源开关、取消、快慢合并和 UTF-16 范围。Windows PowerShell ConPTY 已验，Unix 原生、浮窗实机和 Shell 内联预测未验。生产来源及弹层由 #881–#884 继续。
+
 ### P10 / feat-032 · TER-13 终端链接打开与搜索（#879）
 
 [#879 终端链接打开与搜索](docs/diagnostics/2027-01-02-p10/parity-ter-13-openlinks.md)。终端链接通过修饰键或选择器进入主窗校验，复用工作台文件、URI 与 Quick Open。Windows ConPTY 已验同名三候选、行列、失效回退、权限与取消，浏览器使用注入接口。实际外部应用、浮窗独立进程指针及 Unix 原生交互未验。

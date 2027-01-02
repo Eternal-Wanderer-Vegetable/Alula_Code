@@ -12,6 +12,9 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
     if (!mounted || _disposing) return;
     _validateRecentPicker?.call();
     _validateLinkPicker?.call();
+    for (final item in _terminalPanel.allSessions) {
+      item.suggestions.validate();
+    }
     final count = _terminalPanel.allSessions.length;
     final editor = _editorTerminal;
     final floating = _focusedTerminalWindow;

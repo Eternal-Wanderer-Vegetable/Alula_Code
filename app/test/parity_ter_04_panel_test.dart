@@ -7,6 +7,7 @@ import 'package:alula_app/editor/rust_text_input_field.dart';
 import 'package:alula_app/terminal/terminal_panel.dart';
 import 'package:alula_app/terminal/terminal_history.dart';
 import 'package:alula_app/terminal/terminal_links.dart';
+import 'package:alula_app/terminal/terminal_suggest.dart';
 import 'package:alula_app/terminal/terminal_run.dart';
 import 'package:alula_app/terminal/terminal_keys.dart';
 import 'package:alula_app/terminal/terminal_window.dart';
@@ -66,6 +67,7 @@ part 'parity_ter_16_picker.dart';
 part 'parity_ter_16_sticky.dart';
 part 'parity_ter_13_detectlinks.dart';
 part 'parity_ter_13_openlinks.dart';
+part 'parity_ter_17_providers.dart';
 part 'parity_ter_14_integration.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
@@ -169,6 +171,7 @@ class _Host {
       bool nativeMenu = false,
       OpenTerminalWindow? openTerminalWindow,
       TerminalLinkServices links = const TerminalLinkServices(),
+      List<TerminalCompletionProvider> providers = const [],
       Future<void> Function(ExternalTerminalLaunch)? external,
       String? autoFolder,
       String? startupFile,
@@ -228,6 +231,7 @@ class _Host {
                 terminalProfileProbe: probe ?? _Probe(home.path),
                 externalTerminalLauncher: external,
                 terminalLinkServices: links,
+                terminalCompletionProviders: providers,
                 openTerminalWindow: openTerminalWindow,
                 onCommandServiceReady: (service) => commands = service))));
     await tester.pumpAndSettle();
@@ -327,6 +331,7 @@ void main() {
   _terminalStickyTests();
   _terminalDetectLinksTests();
   _terminalOpenLinksTests();
+  _terminalProviderTests();
   _terminalCopyTests();
   _terminalPasteTests();
   _terminalRunTests();
