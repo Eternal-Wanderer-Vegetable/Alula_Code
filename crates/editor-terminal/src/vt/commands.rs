@@ -338,7 +338,11 @@ fn trusted(field: &Option<Field>) -> bool {
 }
 
 impl Record {
-    fn snapshot(&self, rows: &HashMap<*const (), usize>, decoration: bool) -> Option<Value> {
+    fn snapshot(
+        &self,
+        rows: &HashMap<*const (), usize>,
+        decoration: Option<&Screen>,
+    ) -> Option<Value> {
         let prompt = self.prompt.position(rows)?;
         let mut last = prompt;
         let mut next = |a: &Option<Anchor>| {
@@ -366,23 +370,37 @@ impl Record {
                     Some(p)
                 }
             };
-            if !decoration {
+            if decoration.is_none() {
                 spans.push(json!({"right":span.right,"start":start,"end":to}));
             }
         }
         // A compact frame has no text, mark ids, directory or nonce.
         // Index completed records in precisely the order of the full query.
-        if decoration {
+        if let Some(screen) = decoration {
             let status = match (end, executed, self.exit) {
                 (None, Some(_), _) => "running",
                 (Some(_), _, Some(0)) => "success",
                 (Some(_), _, Some(_)) => "error",
                 _ => "unknown",
             };
-            return Some(
-                json!({"row":input.map(|p|p[1]),"status":status,"exit":self.exit,
-                "start":self.started.map(|s|s.0),"duration":self.duration}),
-            );
+            let mut item = json!({"row":input.map(|p|p[1]),"status":status,"exit":self.exit,
+                "start":self.started.map(|s|s.0),"duration":self.duration});
+            if let (Some(input), Some(_), Some(end)) = (input, executed, end) {
+                // Strip empty leading prompt rows. Keep the half-open range
+                // in buffer coordinates so scrolling needs no text query.
+                let mut start = prompt[1];
+                while start < input[1]
+                    && screen
+                        .buffer_line(start)
+                        .is_some_and(|line| line.cells().iter().all(|c| c.character.is_none()))
+                {
+                    start += 1;
+                }
+                if (1..=200).contains(&(end[1] - start)) {
+                    item["guide"] = json!([start, end[1]]);
+                }
+            }
+            return Some(item);
         }
         Some(json!({
             "protocol":self.protocol,"prompt":prompt,"input":input,"executed":executed,"end":end,
@@ -420,7 +438,7 @@ impl Terminal {
             return out;
         }
         for r in &state.completed {
-            if let Some(mut d) = r.snapshot(&rows, true) {
+            if let Some(mut d) = r.snapshot(&rows, Some(&self.screen)) {
                 d["index"] = json!(out.len());
                 out.push(d);
             }
@@ -429,7 +447,7 @@ impl Terminal {
             .active
             .as_ref()
             .filter(|r| r.input.is_some())
-            .and_then(|r| r.snapshot(&rows, true))
+            .and_then(|r| r.snapshot(&rows, Some(&self.screen)))
         {
             out.push(d);
         }
@@ -449,9 +467,9 @@ impl Terminal {
         let commands: Vec<_> = state
             .completed
             .iter()
-            .filter_map(|r| r.snapshot(&rows, false))
+            .filter_map(|r| r.snapshot(&rows, None))
             .collect();
-        let active = state.active.as_ref().and_then(|r| r.snapshot(&rows, false));
+        let active = state.active.as_ref().and_then(|r| r.snapshot(&rows, None));
         let marks: Vec<_> = state
             .marks
             .iter()

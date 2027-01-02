@@ -28,6 +28,7 @@ class TerminalAppearance {
       this.pointer,
       this.wordSeparators,
       this.clipboard,
+      this.showCommandGuide,
       this.decorations,
       this.changeDecorations);
 
@@ -62,6 +63,7 @@ class TerminalAppearance {
   final String wordSeparators;
   final TerminalClipboardOptions clipboard;
   static const decorationModes = {'both', 'gutter', 'overviewRuler', 'never'};
+  final bool showCommandGuide;
   final String decorations;
   final void Function(String)? changeDecorations;
   static String _mode(Object? value) =>
@@ -96,6 +98,7 @@ class TerminalAppearance {
         'terminalCursor.background',
         'terminalCursor.foreground',
         'focusBorder',
+        'terminalCommandGuide.foreground',
         'terminalCommandDecoration.defaultBackground',
         'terminalCommandDecoration.successBackground',
         'terminalCommandDecoration.errorBackground',
@@ -143,6 +146,7 @@ class TerminalAppearance {
             ? separators
             : defaultWordSeparators,
         TerminalClipboardOptions.read(setting, neverWarn: neverWarn),
+        setting('shellIntegration.showCommandGuide') != false,
         _mode(setting('shellIntegration.decorationsEnabled')),
         changeDecorations);
   }
@@ -163,6 +167,7 @@ class TerminalAppearance {
     wordSeparators,
     clipboard.wire,
     decorations,
+    showCommandGuide,
   ]);
   factory TerminalAppearance.decode(String source,
       {VoidCallback? neverWarn, void Function(String)? changeDecorations}) {
@@ -191,6 +196,7 @@ class TerminalAppearance {
             ? TerminalClipboardOptions.decode(values[13] as List,
                 neverWarn: neverWarn)
             : const TerminalClipboardOptions(),
+        values.length <= 15 || values[15] != false,
         _mode(values.length > 14 ? values[14] : null),
         changeDecorations);
   }

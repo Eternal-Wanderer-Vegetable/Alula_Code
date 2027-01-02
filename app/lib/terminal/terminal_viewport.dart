@@ -36,6 +36,7 @@ import 'terminal_view_controller.dart';
 part 'terminal_selection.dart';
 part 'terminal_marks.dart';
 part 'terminal_decorations.dart';
+part 'terminal_command_guide.dart';
 
 /// The owning session outlives this widget when hidden or reparented.
 class TerminalViewport extends StatefulWidget {
@@ -153,6 +154,18 @@ class _TerminalViewportState extends State<TerminalViewport>
   final _renderer = TerminalRenderer();
   final _marks = _MarkState();
   final _gridKey = GlobalKey();
+  double? _guideY;
+
+  void _hoverGuide(double? y) {
+    if (!mounted || y == _guideY) return;
+    final height = widget.metrics.height;
+    final oldRow = _guideY == null ? null : (_guideY! / height).floor();
+    _guideY = y;
+    if (oldRow != (y == null ? null : (y / height).floor())) {
+      setState(() {});
+    }
+  }
+
   void _refreshMarks() => setState(() {});
 
   void _configureRenderer() {
@@ -228,7 +241,10 @@ class _TerminalViewportState extends State<TerminalViewport>
   bool _sendInput(String text) {
     final owner = widget.controller;
     final accepted = owner.send(text);
-    if (accepted) _marks.reset();
+    if (accepted) {
+      _marks.reset();
+      _hoverGuide(null);
+    }
     final settings = widget.appearance?.echo;
     if (!accepted ||
         _ime?.composing == true ||
@@ -394,6 +410,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     _focusGeneration++;
     _resumed = state == AppLifecycleState.resumed;
     if (!_resumed) {
+      _guideY = null;
       _prompt?.cancel();
       _stopBlink();
     }
@@ -413,6 +430,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     super.didUpdateWidget(old);
     final replaced = !identical(old.controller, widget.controller);
     if (replaced || old.focusNode != widget.focusNode || !widget.visible) {
+      _guideY = null;
       _marks.reset();
       _focusGeneration++;
       _prompt?.cancel();
@@ -608,6 +626,7 @@ class _TerminalViewportState extends State<TerminalViewport>
       final accepted = owner is TerminalPasteSink
           ? (owner as TerminalPasteSink).sendPaste(input, bracketed: bracketed)
           : owner.send(TerminalPaste.wrap(input, bracketed));
+      if (accepted) _hoverGuide(null);
       if (accepted && choice?.remember == true) options.neverWarn?.call();
       return accepted;
     } on Object {
