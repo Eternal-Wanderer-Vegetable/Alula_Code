@@ -376,6 +376,15 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         return _focusedTerminalWindow == link && _ownsTerminalWindow(link)
             ? result
             : null;
+      case 'decorations':
+        final mode = value['mode'];
+        if (_focusedTerminalWindow != link ||
+            mode is! String ||
+            !TerminalAppearance.decorationModes.contains(mode)) {
+          return false;
+        }
+        await _changeTerminalDecorations(mode);
+        return true;
       case 'neverWarn':
         if (_focusedTerminalWindow != link) return false;
         await _disableTerminalPasteWarning();

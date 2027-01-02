@@ -1,4 +1,9 @@
 import 'dart:async';
+import 'dart:io' show Platform, Process;
+import 'package:path/path.dart' as path;
+import '../theme/workbench_typography.dart';
+import '../workbench/product_icon_theme.dart';
+import 'terminal_run.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -6,7 +11,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:material_ui/material_ui.dart'
-    show PopupMenuItem, PopupMenuDivider, showMenu;
+    show
+        PopupMenuItem,
+        PopupMenuDivider,
+        showMenu,
+        Tooltip,
+        AlertDialog,
+        TextButton,
+        showDialog;
 
 import 'terminal_clipboard.dart';
 import 'terminal_echo.dart';
@@ -23,6 +35,7 @@ import 'terminal_view_controller.dart';
 
 part 'terminal_selection.dart';
 part 'terminal_marks.dart';
+part 'terminal_decorations.dart';
 
 /// The owning session outlives this widget when hidden or reparented.
 class TerminalViewport extends StatefulWidget {
@@ -30,6 +43,7 @@ class TerminalViewport extends StatefulWidget {
       {super.key,
       required this.controller,
       this.visible = true,
+      this.workbenchGutter = false,
       this.focusNode,
       this.isWindowActive,
       this.onZoom,
@@ -40,6 +54,7 @@ class TerminalViewport extends StatefulWidget {
       this.onSelection});
   final TerminalSurface controller;
   final bool visible;
+  final bool workbenchGutter;
   final FocusNode? focusNode;
   final bool Function()? isWindowActive;
   final TerminalMetrics metrics;
@@ -66,6 +81,10 @@ class TerminalViewport extends StatefulWidget {
     final view = context.findAncestorStateOfType<_TerminalViewportState>();
     return view?._focus == node ? view : null;
   }
+
+  // Reserve both lanes before the first shell output. Detecting OSC 633 or
+  // toggling decorations must not reflow an already running ConPTY session.
+  static const workbenchInsets = EdgeInsets.only(left: 20, right: 6);
 
   static bool findVisible(FocusNode node) => _findOwner(node)?._find != null;
   static void findCommand(FocusNode node, String id) {
@@ -133,6 +152,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   final _glyphs = TerminalGlyphs();
   final _renderer = TerminalRenderer();
   final _marks = _MarkState();
+  final _gridKey = GlobalKey();
   void _refreshMarks() => setState(() {});
 
   void _configureRenderer() {
@@ -285,7 +305,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   }
 
   void _positionInput() {
-    final box = context.findRenderObject();
+    final box = _gridKey.currentContext?.findRenderObject();
     if (box is RenderBox) {
       _ime?.position(box, widget.metrics, widget.controller.screen.cursor);
     }
@@ -1123,8 +1143,13 @@ class _TerminalViewportState extends State<TerminalViewport>
         if (mounted) setState(() {});
       },
       child: LayoutBuilder(builder: (context, constraints) {
-        _layout(constraints.biggest);
+        final insets = widget.workbenchGutter
+            ? TerminalViewport.workbenchInsets
+            : EdgeInsets.zero;
+        final inner = constraints.deflate(insets);
+        _layout(inner.biggest);
         final grid = Listener(
+          key: _gridKey,
           behavior: HitTestBehavior.opaque,
           onPointerSignal: _scroll,
           onPointerDown: _pointerDown,
@@ -1147,17 +1172,19 @@ class _TerminalViewportState extends State<TerminalViewport>
                     ? TerminalPreedit(input.currentTextEditingValue,
                         widget.metrics, screen.cursor)
                     : _markPainter(),
-            size: constraints.constrain(Size(screen.cols * widget.metrics.width,
+            size: inner.constrain(Size(screen.cols * widget.metrics.width,
                 screen.height * widget.metrics.height)),
           )),
         );
         final search = _find;
-        if (search == null) return grid;
+        final decorated =
+            insets.horizontal == 0 ? grid : _decorate(grid, insets);
+        if (search == null) return decorated;
         final top = search.active?.start.y;
         final below =
             top != null && top - screen.viewport < 3 && screen.height > 4;
         return Stack(fit: StackFit.passthrough, children: [
-          grid,
+          decorated,
           Positioned(
               right: 0,
               top: below ? null : 0,

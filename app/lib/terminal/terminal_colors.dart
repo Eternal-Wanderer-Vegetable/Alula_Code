@@ -27,7 +27,9 @@ class TerminalAppearance {
       this.keys,
       this.pointer,
       this.wordSeparators,
-      this.clipboard);
+      this.clipboard,
+      this.decorations,
+      this.changeDecorations);
 
   static const ansi = [
     'Black',
@@ -59,11 +61,18 @@ class TerminalAppearance {
   final TerminalPointerSettings pointer;
   final String wordSeparators;
   final TerminalClipboardOptions clipboard;
+  static const decorationModes = {'both', 'gutter', 'overviewRuler', 'never'};
+  final String decorations;
+  final void Function(String)? changeDecorations;
+  static String _mode(Object? value) =>
+      value is String && decorationModes.contains(value) ? value : 'both';
   static const defaultWordSeparators = " ()[]{}',\"\x60─‘’“”|";
 
   factory TerminalAppearance.read(
       Map<String, int?> tokens, Object? Function(String) read,
-      {bool editor = false, VoidCallback? neverWarn}) {
+      {bool editor = false,
+      VoidCallback? neverWarn,
+      void Function(String)? changeDecorations}) {
     Object? setting(String key) => read('terminal.integrated.$key');
     double number(String key, double fallback) {
       final v = setting(key);
@@ -87,6 +96,9 @@ class TerminalAppearance {
         'terminalCursor.background',
         'terminalCursor.foreground',
         'focusBorder',
+        'terminalCommandDecoration.defaultBackground',
+        'terminalCommandDecoration.successBackground',
+        'terminalCommandDecoration.errorBackground',
         'terminal.findMatchBackground',
         'terminal.findMatchBorder',
         'terminal.findMatchHighlightBackground',
@@ -130,7 +142,9 @@ class TerminalAppearance {
         separators is String && utf8.encode(separators).length <= 4096
             ? separators
             : defaultWordSeparators,
-        TerminalClipboardOptions.read(setting, neverWarn: neverWarn));
+        TerminalClipboardOptions.read(setting, neverWarn: neverWarn),
+        _mode(setting('shellIntegration.decorationsEnabled')),
+        changeDecorations);
   }
 
   late final wire = jsonEncode([
@@ -148,8 +162,10 @@ class TerminalAppearance {
     pointer.wire,
     wordSeparators,
     clipboard.wire,
+    decorations,
   ]);
-  factory TerminalAppearance.decode(String source, {VoidCallback? neverWarn}) {
+  factory TerminalAppearance.decode(String source,
+      {VoidCallback? neverWarn, void Function(String)? changeDecorations}) {
     final values = jsonDecode(source) as List;
     return TerminalAppearance._(
         Map<String, int?>.unmodifiable(values[0] as Map),
@@ -174,7 +190,9 @@ class TerminalAppearance {
         values.length > 13
             ? TerminalClipboardOptions.decode(values[13] as List,
                 neverWarn: neverWarn)
-            : const TerminalClipboardOptions());
+            : const TerminalClipboardOptions(),
+        _mode(values.length > 14 ? values[14] : null),
+        changeDecorations);
   }
 }
 

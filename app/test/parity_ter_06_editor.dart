@@ -62,7 +62,7 @@ void _terminalEditorTests() {
     final expected = tester
         .widget<TerminalViewport>(target)
         .metrics
-        .fit(tester.getSize(target));
+        .fit(_terminalGridRect(tester, target).size);
     final screen = item.controller.screen;
     await tester.runAsync(() => until(
         () => screen.cols == expected.cols && screen.height == expected.rows,

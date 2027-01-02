@@ -1,0 +1,270 @@
+{
+  "label": "parity-ter-15-decorations",
+  "exe": "E:\\alula-p09-tmp\\flutter\\bin\\cache\\dart-sdk\\bin\\dart.exe",
+  "args": [
+    "--packages=E:\\alula-p09-tmp\\flutter\\packages\\flutter_tools\\.dart_tool\\package_config.json",
+    "E:\\alula-p09-tmp\\flutter\\bin\\cache\\flutter_tools.snapshot",
+    "test",
+    "--no-pub",
+    "--reporter",
+    "expanded",
+    "--plain-name",
+    "parity-ter-15-decorations",
+    "test/parity_ter_15_decorations_test.dart",
+    "test/parity_ter_04_panel_test.dart"
+  ],
+  "duration_s": 360.0,
+  "interval_s": 0.25,
+  "root_pid": 46912,
+  "platform": "windows",
+  "captured_at": "2027-01-02 01:52:47 UTC",
+  "samples": [
+    {
+      "t": 5.3e-6,
+      "total_private": 1998848,
+      "total_working_set": 10878976,
+      "n_processes": 1
+    },
+    {
+      "t": 0.2516129,
+      "total_private": 146501632,
+      "total_working_set": 160321536,
+      "n_processes": 3
+    },
+    {
+      "t": 0.5021255,
+      "total_private": 151527424,
+      "total_working_set": 183517184,
+      "n_processes": 5
+    },
+    {
+      "t": 0.7534098,
+      "total_private": 149897216,
+      "total_working_set": 160165888,
+      "n_processes": 2
+    },
+    {
+      "t": 1.0042058,
+      "total_private": 151461888,
+      "total_working_set": 162476032,
+      "n_processes": 2
+    },
+    {
+      "t": 1.2552216,
+      "total_private": 155451392,
+      "total_working_set": 183472128,
+      "n_processes": 5
+    },
+    {
+      "t": 1.5064641,
+      "total_private": 156303360,
+      "total_working_set": 165912576,
+      "n_processes": 2
+    },
+    {
+      "t": 1.7574877,
+      "total_private": 161054720,
+      "total_working_set": 170442752,
+      "n_processes": 2
+    },
+    {
+      "t": 2.0082207,
+      "total_private": 169324544,
+      "total_working_set": 179535872,
+      "n_processes": 2
+    },
+    {
+      "t": 2.259143,
+      "total_private": 177278976,
+      "total_working_set": 187056128,
+      "n_processes": 2
+    },
+    {
+      "t": 2.51008,
+      "total_private": 197107712,
+      "total_working_set": 204681216,
+      "n_processes": 2
+    },
+    {
+      "t": 2.7614214,
+      "total_private": 243396608,
+      "total_working_set": 264298496,
+      "n_processes": 4
+    },
+    {
+      "t": 3.0121772,
+      "total_private": 426762240,
+      "total_working_set": 444870656,
+      "n_processes": 4
+    },
+    {
+      "t": 3.2631079,
+      "total_private": 447328256,
+      "total_working_set": 465510400,
+      "n_processes": 4
+    },
+    {
+      "t": 3.5145241,
+      "total_private": 449863680,
+      "total_working_set": 468037632,
+      "n_processes": 4
+    },
+    {
+      "t": 3.7651272000000002,
+      "total_private": 453951488,
+      "total_working_set": 472117248,
+      "n_processes": 4
+    },
+    {
+      "t": 4.0164933,
+      "total_private": 467099648,
+      "total_working_set": 485240832,
+      "n_processes": 4
+    },
+    {
+      "t": 4.2672532,
+      "total_private": 515915776,
+      "total_working_set": 533250048,
+      "n_processes": 4
+    },
+    {
+      "t": 4.5182433,
+      "total_private": 652685312,
+      "total_working_set": 669282304,
+      "n_processes": 4
+    },
+    {
+      "t": 4.7692323,
+      "total_private": 766750720,
+      "total_working_set": 783069184,
+      "n_processes": 4
+    },
+    {
+      "t": 5.0201076,
+      "total_private": 881598464,
+      "total_working_set": 897503232,
+      "n_processes": 4
+    },
+    {
+      "t": 5.2712315,
+      "total_private": 1014984704,
+      "total_working_set": 1030864896,
+      "n_processes": 4
+    },
+    {
+      "t": 5.5222853,
+      "total_private": 1218699264,
+      "total_working_set": 1232474112,
+      "n_processes": 4
+    },
+    {
+      "t": 5.7732952,
+      "total_private": 1280438272,
+      "total_working_set": 1297051648,
+      "n_processes": 6
+    },
+    {
+      "t": 6.0243504,
+      "total_private": 1375809536,
+      "total_working_set": 1460838400,
+      "n_processes": 6
+    },
+    {
+      "t": 6.2755817,
+      "total_private": 1559117824,
+      "total_working_set": 1739894784,
+      "n_processes": 8
+    },
+    {
+      "t": 6.52634,
+      "total_private": 1611833344,
+      "total_working_set": 1804357632,
+      "n_processes": 8
+    },
+    {
+      "t": 6.77712,
+      "total_private": 1647964160,
+      "total_working_set": 1845972992,
+      "n_processes": 8
+    },
+    {
+      "t": 7.0283638,
+      "total_private": 1682583552,
+      "total_working_set": 1888792576,
+      "n_processes": 8
+    },
+    {
+      "t": 7.2792172,
+      "total_private": 1698013184,
+      "total_working_set": 1906180096,
+      "n_processes": 8
+    },
+    {
+      "t": 7.5301035,
+      "total_private": 1508003840,
+      "total_working_set": 1635770368,
+      "n_processes": 6
+    },
+    {
+      "t": 7.7812987,
+      "total_private": 1524342784,
+      "total_working_set": 1652895744,
+      "n_processes": 6
+    },
+    {
+      "t": 8.0323561,
+      "total_private": 1526960128,
+      "total_working_set": 1664057344,
+      "n_processes": 8
+    },
+    {
+      "t": 8.2832847,
+      "total_private": 1581010944,
+      "total_working_set": 1738031104,
+      "n_processes": 8
+    },
+    {
+      "t": 8.534066,
+      "total_private": 1604608000,
+      "total_working_set": 1756803072,
+      "n_processes": 8
+    },
+    {
+      "t": 8.7851697,
+      "total_private": 1611005952,
+      "total_working_set": 1763639296,
+      "n_processes": 8
+    },
+    {
+      "t": 9.0363593,
+      "total_private": 1634349056,
+      "total_working_set": 1786417152,
+      "n_processes": 8
+    },
+    {
+      "t": 9.287112,
+      "total_private": 1649422336,
+      "total_working_set": 1802539008,
+      "n_processes": 8
+    },
+    {
+      "t": 9.5380934,
+      "total_private": 1572016128,
+      "total_working_set": 1703383040,
+      "n_processes": 6
+    },
+    {
+      "t": 9.7896075,
+      "total_private": 1238216704,
+      "total_working_set": 1252438016,
+      "n_processes": 4
+    }
+  ],
+  "final_processes": [],
+  "summary": {
+    "peak_private": 1698013184,
+    "stable_private": 1604608000,
+    "final_private": 1238216704,
+    "final_working_set": 1252438016
+  }
+}

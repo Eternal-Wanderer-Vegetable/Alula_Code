@@ -257,7 +257,8 @@ impl Frame {
             ShellProtocol::FinalTerm => "133",
             ShellProtocol::VsCode => "633",
         };
-        json!({"integration":{"protocol":protocol,"commands":caps.commands,"rich":caps.rich,
+        json!({"decorations":self.vt.command_decorations(),
+            "integration":{"protocol":protocol,"commands":caps.commands,"rich":caps.rich,
             "marks":caps.marks,"cwd":caps.cwd,"line":caps.command_line,"env":caps.environment},
             "palette":colors,"content":self.content,"revision":self.revision,"full":full,"rows":rows,"height":screen.rows(),"cols":screen.cols(),
             "cursor":screen.cursor(),"title":self.vt.osc().title(),"alternate":screen.alternate(),
@@ -271,6 +272,23 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parity_ter_15_decorations_are_projected_without_input() {
+        let mut f = Frame::new(Frame::size(12, 2).unwrap()).unwrap();
+        f.vt.feed(b"\x1b]633;A\x07>\x1b]633;B\x07\x1b]633;E;private\x07\x1b]633;C\x07\r\n");
+        let frame = f.update(true);
+        assert_eq!(frame["decorations"][0]["status"], "running");
+        assert!(!frame.to_string().contains("private"));
+        f.vt.feed(b"\r\n\x1b]633;D;2\x07");
+        let view = f.update(false);
+        assert_eq!(view["decorations"][0]["status"], "error");
+        assert_eq!(view["decorations"], f.scroll(-1)["decorations"]);
+        assert_eq!(view["decorations"][0]["exit"], 2);
+        assert!(!view.to_string().contains("private"));
+        f.vt.clear_buffer();
+        assert_eq!(f.update(true)["decorations"], json!([]));
+    }
+
     #[test]
     fn parity_ter_15_commands_only_on_request_and_for_this_content() {
         let mut frame = Frame::new(Frame::size(16, 3).unwrap()).unwrap();

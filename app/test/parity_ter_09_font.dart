@@ -28,7 +28,7 @@ void _terminalFontTests() {
       expect(metrics.font!.bold.value, 800);
       expect(metrics.fontFamily, 'Example Mono');
       expect(metrics.font!.spacing, 2);
-      final grid = metrics.fit(tester.getSize(pane));
+      final grid = metrics.fit(_terminalGridRect(tester, pane).size);
       final screen = item.controller.screen;
       await tester.runAsync(() => until(
           () => screen.cols == grid.cols && screen.height == grid.rows,

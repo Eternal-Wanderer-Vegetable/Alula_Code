@@ -98,7 +98,7 @@ while($true){
     final screen = item.controller.screen;
     final view = find.byType(TerminalViewport);
     final size = t.widget<TerminalViewport>(view).metrics;
-    final origin = t.getTopLeft(view);
+    final origin = _terminalGridRect(t, view).topLeft;
     final cell = origin + Offset(size.width * 2.5, size.height * 1.5);
     expect(screen.alternate, isFalse);
     await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);

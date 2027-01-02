@@ -28,7 +28,8 @@ void _terminalCopyTests() {
     expect(copied, isEmpty);
     final view = find.byType(TerminalViewport);
     final m = t.widget<TerminalViewport>(view).metrics;
-    final origin = t.getTopLeft(view) + Offset(m.width * 0.25, m.height * 0.5);
+    final origin = _terminalGridRect(t, view).topLeft +
+        Offset(m.width * 0.25, m.height * 0.5);
     final pointer = await t.startGesture(origin);
     await pointer.moveBy(Offset(m.width * 4, 0));
     await t.pump();

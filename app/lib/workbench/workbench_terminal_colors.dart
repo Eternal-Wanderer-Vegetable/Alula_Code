@@ -4,9 +4,20 @@
 part of 'workbench_page.dart';
 
 extension _WorkbenchTerminalColors on _WorkbenchPageState {
-  Future<void> _disableTerminalPasteWarning() async {
+  Future<void> _disableTerminalPasteWarning() => _saveTerminalPreference(
+      'terminal.integrated.enableMultiLinePasteWarning', 'never', '粘贴警告');
+
+  Future<void> _changeTerminalDecorations(String value) async {
+    if (!TerminalAppearance.decorationModes.contains(value)) return;
+    await _saveTerminalPreference(
+        'terminal.integrated.shellIntegration.decorationsEnabled',
+        value,
+        '命令装饰');
+  }
+
+  Future<void> _saveTerminalPreference(
+      String key, String value, String label) async {
     if (!mounted || _disposing || _closingWorkbenchWindow) return;
-    const key = 'terminal.integrated.enableMultiLinePasteWarning';
     try {
       if (widget.readConfigurationPolicy(key) != null) {
         throw const FormatException('配置由策略管理');
@@ -17,12 +28,14 @@ extension _WorkbenchTerminalColors on _WorkbenchPageState {
           : SettingsJsonScope.user;
       final path = _settingsJsonTarget(scope, key: key).path;
       await _updateSettingsJson(
-          SettingsJsonWrite(scope, JsoncPropertyEdit.set([key], 'never')));
+          SettingsJsonWrite(scope, JsoncPropertyEdit.set([key], value)));
       if (mounted && !_disposing && !_closingWorkbenchWindow) {
         _reloadExplorerSettings(paths: {path});
       }
     } on Exception {
-      if (mounted && !_disposing) _profileWarning('无法保存终端粘贴警告设置，请检查配置文件或策略');
+      if (mounted && !_disposing) {
+        _profileWarning('无法保存终端$label设置，请检查配置文件或策略');
+      }
     }
   }
 
@@ -52,6 +65,7 @@ extension _WorkbenchTerminalColors on _WorkbenchPageState {
               ? _terminalTabOverride ?? _terminalTabConfig
               : source.getValue(key),
           editor: editor,
+          changeDecorations: _changeTerminalDecorations,
           neverWarn: _disableTerminalPasteWarning);
     });
   }

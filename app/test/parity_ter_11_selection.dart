@@ -45,7 +45,7 @@ while($true){
     final metrics = t.widget<TerminalViewport>(view).metrics;
     final y = screen.rows.indexWhere((r) => r.text.contains('hello.example'));
     Offset cell(int x) =>
-        t.getTopLeft(view) +
+        _terminalGridRect(t, view).topLeft +
         Offset(metrics.width * (x + 0.25), metrics.height * (y + 0.5));
     GridSelection? selection() {
       final grid = t

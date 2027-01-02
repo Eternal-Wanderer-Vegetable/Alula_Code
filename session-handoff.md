@@ -4,7 +4,7 @@ Last Updated: 2027-01-02
 
 ## Current Objective
 
-P10 / feat-032 按 #824 逐项交付。[#872 命令和标记导航](docs/diagnostics/2027-01-02-p10/parity-ter-15-marks.md)。接入前后命令、扩选命令与行、指定标记定位及三种复制操作。固定版导航和软行输出回放、Windows 真实 ConPTY 与模拟剪贴板验证通过。系统剪贴板未访问，Unix 原生交互仍待验证。
+P10 / feat-032 按 #824 逐项交付。[#873 命令状态装饰和菜单](docs/diagnostics/2027-01-02-p10/parity-ter-15-decorations.md)。ABI 140 按帧提供有界装饰信息，支持悬停、概览标尺、位置开关和按命令操作。Windows 真实 ConPTY 和设置写回、模拟剪贴板、装饰与导航联合专项及 103 文件扩展回归通过。Unix 原生交互与全窗视觉比对未验。
 
 ## Blockers
 
@@ -12,7 +12,7 @@ P05、P07 与 N.2 尚未验收。Unix PTY #826 保持开放。仅跳过必须有
 
 ## Files and Next Session
 
-核对 #872 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #873 命令状态装饰、悬停与菜单。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
+核对 #873 的关联 PR、CI、合并和关闭。合并并关闭后继续核对 #874 当前命令的悬停引导。 详见上述证据和 `progress.md`。使用 Flutter 3.50.3 和真实临时目录，夹具退出后再运行 Cargo。
 
 ### 上一轮 0.5.0 Preview
 
