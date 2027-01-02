@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../bridge/alula_terminal.dart';
 import 'terminal_paste.dart';
+import 'terminal_history.dart';
 import 'terminal_integration.dart';
 
 typedef TerminalPosition = ({int x, int y});
@@ -171,7 +172,8 @@ class TerminalViewController extends ChangeNotifier
         TerminalMouseInput,
         TerminalSelectionSource,
         TerminalPasteSink {
-  TerminalViewController(TerminalBridge bridge, {IntegrationLaunch? launch})
+  TerminalViewController(TerminalBridge bridge,
+      {IntegrationLaunch? launch, this.history})
       : _bridge = bridge,
         screen = TerminalScreen(bridge.ready.frame!) {
     if (launch != null && launch.injected && !screen.integration.detected) {
@@ -213,6 +215,7 @@ class TerminalViewController extends ChangeNotifier
   bool get integrationTimedOut => _timedOut;
   bool get integrationEnabled => !_stop && screen.integration.protocol == '633';
   final TerminalBridge _bridge;
+  final TerminalHistorySession? history;
   @override
   final TerminalScreen screen;
   final _input = TerminalInputQueue();
@@ -324,6 +327,9 @@ class TerminalViewController extends ChangeNotifier
       _stop = true;
     }
     if (screen.apply(event.frame!)) {
+      if (event.data['history'] case final List changes) {
+        history?.record(changes);
+      }
       if (screen.integration.detected) {
         _handshake?.cancel();
         _timedOut = false;
@@ -367,6 +373,7 @@ class TerminalViewController extends ChangeNotifier
         // One outstanding blocking read on the bridge isolate. No screen
         // snapshots, repaint callbacks or status requests when idle.
         final event = await _bridge.read(
+            history: history != null,
             timeoutMs: blocked
                 ? 12
                 : _input.isEmpty

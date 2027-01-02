@@ -17,6 +17,8 @@ pub(super) struct Commands {
     active: Option<Record>,
     completed: VecDeque<Record>,
     marks: VecDeque<Mark>,
+    // Present only while the session owner requests a batch of history.
+    history: Option<VecDeque<Value>>,
 }
 
 #[derive(Clone)]
@@ -140,6 +142,15 @@ impl Commands {
         self.active = None;
     }
 
+    fn set_directory(&mut self, next: Option<Field>) {
+        if text(&self.cwd) != text(&next) {
+            if let (Some(events), Some(value)) = (&mut self.history, text(&next)) {
+                push(events, json!({"cwd":value}));
+            }
+        }
+        self.cwd = next;
+    }
+
     pub fn handle(
         &mut self,
         screen: &mut Screen,
@@ -171,8 +182,9 @@ impl Commands {
             (633, "P") => {
                 match fields.next().and_then(|s| s.split_once('=')) {
                     Some(("Cwd", dir)) => {
-                        self.cwd =
-                            field(dir, fields, integration).filter(|dir| !dir.value.is_empty());
+                        self.set_directory(
+                            field(dir, fields, integration).filter(|dir| !dir.value.is_empty()),
+                        );
                     }
                     Some(("ContinuationPrompt", raw)) => {
                         self.continuation = decode_field(raw).map(|s| plain_prompt(&s));
@@ -207,12 +219,14 @@ impl Commands {
                     }
                     _ => return,
                 };
-                self.cwd = value
-                    .filter(|v| !v.is_empty() && !v.contains(char::is_control))
-                    .map(|value| Field {
-                        value,
-                        trusted: false,
-                    });
+                self.set_directory(
+                    value
+                        .filter(|v| !v.is_empty() && !v.contains(char::is_control))
+                        .map(|value| Field {
+                            value,
+                            trusted: false,
+                        }),
+                );
                 return;
             }
         }
@@ -279,6 +293,13 @@ impl Commands {
                 r.duration = r
                     .started
                     .map(|(_, clock)| clock.elapsed().as_millis() as u64);
+                if let (Some(events), Some(command), Some(_)) =
+                    (&mut self.history, text(&r.command), &r.executed)
+                {
+                    if !command.trim().is_empty() {
+                        push(events, json!({"command":command}));
+                    }
+                }
                 push(&mut self.completed, r);
                 return;
             }
@@ -411,6 +432,14 @@ impl Record {
 }
 
 impl Terminal {
+    /// Collect only shell-reported changes, never input bytes, environment or
+    /// output. Draining here keeps history out of snapshots and detached views.
+    pub fn feed_with_history(&mut self, data: &[u8]) -> VecDeque<Value> {
+        self.parser.commands.history = Some(VecDeque::new());
+        self.feed(data);
+        self.parser.commands.history.take().unwrap_or_default()
+    }
+
     fn command_rows(&self) -> HashMap<*const (), usize> {
         let state = &self.parser.commands;
         let mut rows = HashMap::new();

@@ -49,6 +49,8 @@ enum Command {
     },
     Read {
         timeout: u64,
+        #[serde(default)]
+        history: bool,
     },
     Write {
         bytes: String,
@@ -172,7 +174,7 @@ impl Host {
     fn execute(&mut self, key: SessionKey, command: Command) -> Result<Value, &'static str> {
         let pty = &mut self.supervisor;
         match command {
-            Command::Read { timeout } => {
+            Command::Read { timeout, history } => {
                 if self.pending.is_some() {
                     return Err("AckRequired");
                 }
@@ -185,13 +187,20 @@ impl Host {
                 {
                     None => Ok(json!({"event":"idle"})),
                     Some(BatchOutput::Bytes(batch)) => {
-                        self.frame.vt.feed(&batch.bytes);
+                        let changes = if history {
+                            self.frame.vt.feed_with_history(&batch.bytes)
+                        } else {
+                            self.frame.vt.feed(&batch.bytes);
+                            Default::default()
+                        };
                         self.pending = Some(batch.end);
                         let replies = self.frame.vt.take_replies();
-                        Ok(
-                            json!({"event":"data","end":batch.end,"bytes":batch.bytes.len(),
-                            "frame":self.frame.update(false),"replies":replies}),
-                        )
+                        let mut event = json!({"event":"data","end":batch.end,"bytes":batch.bytes.len(),
+                            "frame":self.frame.update(false),"replies":replies});
+                        if !changes.is_empty() {
+                            event["history"] = json!(changes);
+                        }
+                        Ok(event)
                     }
                     Some(BatchOutput::Exited(exit, status)) => {
                         self.frame.vt.finish();

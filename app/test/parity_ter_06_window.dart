@@ -431,13 +431,13 @@ void _terminalWindowTests() {
     await f.move();
     final close =
         tester.widget<AlulaTitleBar>(find.byType(AlulaTitleBar)).closeWindow!;
-    var closed = false;
+    // The native close callback may run during pump. Snapshot at that
+    // instant, then use Flutter's guarded assertions once pump completes.
+    final atClose = <(int, bool)>[];
     await f.settle(close(() async {
-      expect(f.model.allSessions, isEmpty);
-      expect(f.live, isFalse);
-      closed = true;
+      atClose.add((f.model.allSessions.length, f.live));
     }), confirm: true);
-    expect(closed, isTrue);
+    expect(atClose, [(0, false)]);
     expect(f.updates.where((op) => op == 'dispose'), hasLength(1));
     expect(await tester.runAsync(() => alive(f.item.pid)), isFalse);
   });

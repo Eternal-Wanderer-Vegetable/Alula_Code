@@ -1,0 +1,67 @@
+[
+  {
+    "pid": 9648,
+    "role": "first",
+    "profile": "默认",
+    "root": "one",
+    "limit": 20,
+    "shellPid": 36264,
+    "shell": "pwsh",
+    "own": [
+      "current echo one",
+      "native native-entry"
+    ],
+    "powershell": [
+      "previous echo one",
+      "native native-entry"
+    ],
+    "bash": [
+      "previous echo two"
+    ],
+    "directories": [
+      "previous /two",
+      "previous /one"
+    ]
+  },
+  {
+    "pid": 25624,
+    "role": "second",
+    "profile": "Other",
+    "root": "two",
+    "limit": 10,
+    "shellPid": 55336,
+    "shell": "bash",
+    "own": [
+      "current echo two"
+    ],
+    "powershell": [
+      "previous echo one",
+      "native native-entry"
+    ],
+    "bash": [
+      "previous echo two"
+    ],
+    "directories": [
+      "previous /two",
+      "previous /one"
+    ]
+  },
+  {
+    "pid": 52416,
+    "role": "restart",
+    "profile": "默认",
+    "root": "one",
+    "limit": 20,
+    "powershell": [
+      "previous echo one",
+      "native native-entry"
+    ],
+    "bash": [
+      "previous echo two"
+    ],
+    "directories": [
+      "previous /two",
+      "previous /one"
+    ]
+  }
+]

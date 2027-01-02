@@ -13,6 +13,7 @@ import 'terminal_grid_painter.dart';
 import 'terminal_environment.dart';
 import 'terminal_changes.dart';
 import 'terminal_identity.dart';
+import 'terminal_history.dart';
 import 'terminal_view_controller.dart';
 import 'terminal_viewport.dart';
 import 'terminal_keys.dart';
@@ -42,6 +43,7 @@ class PanelTerminal {
   PanelTerminal(this.id, this.name, this.waitMessage, this.identity,
       TerminalBridge bridge, VoidCallback changed,
       {this.isWindowActive,
+      TerminalHistory? history,
       this.readFont,
       this.readColors,
       this.keyHandler,
@@ -55,7 +57,9 @@ class PanelTerminal {
       : resourceUri = snapshot?.resourceUri,
         root = snapshot?.root,
         pid = bridge.ready.data['pid'] as int,
-        controller = TerminalViewController(bridge, launch: integration) {
+        controller = TerminalViewController(bridge,
+            launch: integration,
+            history: history?.session(_shellType(identity))) {
     var capabilities = controller.screen.integration;
     var timedOut = controller.integrationTimedOut;
     var last = controller.screen.title;
@@ -75,7 +79,9 @@ class PanelTerminal {
   }
   final IntegrationLaunch integration;
   final TerminalIdentity identity;
-  String get shellType => switch (identity.process.toLowerCase()) {
+  String get shellType => _shellType(identity);
+  static String _shellType(TerminalIdentity identity) =>
+      switch (identity.process.toLowerCase()) {
         'powershell' || 'pwsh' => 'pwsh',
         final process => process,
       };
@@ -140,6 +146,7 @@ class TerminalPanelModel extends ChangeNotifier {
   TerminalPanelModel(
       {required this.onExit,
       required this.onEnvironmentChanged,
+      this.history,
       this.readFont,
       this.readColors,
       this.keyHandler,
@@ -151,6 +158,7 @@ class TerminalPanelModel extends ChangeNotifier {
   }
   final void Function(PanelTerminal session) onExit;
   final VoidCallback onEnvironmentChanged;
+  final TerminalHistory? history;
   final bool Function(PanelTerminal)? isWindowActive;
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
@@ -429,6 +437,7 @@ class TerminalPanelModel extends ChangeNotifier {
       }
       final session = PanelTerminal(
           id, name, waitMessage, identity, bridge, _changed,
+          history: history,
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
@@ -549,6 +558,7 @@ class TerminalPanelModel extends ChangeNotifier {
       }
       final session = PanelTerminal(old.id, old.name, old.waitMessage,
           old.identity, replacement, _changed,
+          history: history,
           isWindowActive: isWindowActive,
           readFont: readFont,
           readColors: readColors,
@@ -758,6 +768,7 @@ class TerminalPanelModel extends ChangeNotifier {
       ..._closing,
       for (final item in sessions) _release(item),
     ]);
+    await history?.flush();
     _changed();
   }
 
