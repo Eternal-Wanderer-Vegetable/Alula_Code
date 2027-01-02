@@ -85,28 +85,47 @@ extension _TerminalDecorations on _TerminalViewportState {
         rows[row] = d;
       }
     }
-    return Stack(fit: StackFit.passthrough, children: [
-      Padding(padding: insets, child: grid),
-      if (mode == 'both' || mode == 'overviewRuler')
-        Positioned(
-            top: 0,
-            bottom: 0,
-            right: 0,
-            width: insets.right,
-            child: IgnorePointer(
-                child: ClipRect(
-                    child: CustomPaint(
-                        key: const ValueKey('terminal-command-overview'),
-                        painter: _Overview(screen.decorations,
-                            screen.base + screen.height, widget.appearance))))),
-      for (final entry in rows.entries)
-        Positioned(
-            left: insets.left - offset,
-            top: entry.key * widget.metrics.height,
-            width: offset,
-            height: widget.metrics.height,
-            child: _decorationIcon(entry.value)),
-    ]);
+    final enabled = widget.appearance?.showCommandGuide != false &&
+        screen.integration.commands &&
+        !screen.alternate &&
+        !widget.controller.closed &&
+        _resumed &&
+        TickerMode.valuesOf(context).enabled;
+    if (!enabled) _guideY = null;
+    return MouseRegion(
+        opaque: false,
+        hitTestBehavior: HitTestBehavior.translucent,
+        onHover: enabled ? (e) => _hoverGuide(e.localPosition.dy) : null,
+        onExit: enabled ? (_) => _hoverGuide(null) : null,
+        child: Stack(fit: StackFit.passthrough, children: [
+          Padding(padding: insets, child: grid),
+          if (mode == 'both' || mode == 'overviewRuler')
+            Positioned(
+                top: 0,
+                bottom: 0,
+                right: 0,
+                width: insets.right,
+                child: IgnorePointer(
+                    child: ClipRect(
+                        child: CustomPaint(
+                            key: const ValueKey('terminal-command-overview'),
+                            painter: _Overview(
+                                screen.decorations,
+                                screen.base + screen.height,
+                                widget.appearance))))),
+          for (final entry in rows.entries)
+            Positioned(
+                left: insets.left - offset,
+                top: entry.key * widget.metrics.height,
+                width: offset,
+                height: widget.metrics.height,
+                child: _decorationIcon(entry.value)),
+          if (enabled)
+            if (_commandGuide(
+                    screen, _guideY, widget.metrics, widget.appearance)
+                case final guide?)
+              guide,
+        ]));
   }
 
   Widget _decorationIcon(_MarkData d) {

@@ -69,6 +69,7 @@ Map<String, int?> resolveTerminalGridColors(
     for (final id in themeColorRecipes.keys)
       if (id.startsWith('terminal.') || id.startsWith('terminalCursor.') ||
           id.startsWith('terminalCommandDecoration.') ||
+          id == 'terminalCommandGuide.foreground' ||
           id == 'focusBorder' || id == 'panel.background' || id == 'editor.background')
         id: resolver.color(id)?.argb,
   };
