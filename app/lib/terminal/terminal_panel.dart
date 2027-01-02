@@ -47,6 +47,7 @@ class PanelTerminal {
       this.readFont,
       this.readColors,
       this.keyHandler,
+      this.onRecent,
       this.zoom,
       this.explorerCwd,
       this.splitDirectory,
@@ -117,6 +118,7 @@ class PanelTerminal {
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
   final TerminalKeyHandler? keyHandler;
+  final void Function(PanelTerminal, bool)? onRecent;
   final ValueChanged<int>? zoom;
   // The two fixed-grid scroll positions belong to the session even when
   // moving it between different split trees destroys its old viewport.
@@ -150,6 +152,7 @@ class TerminalPanelModel extends ChangeNotifier {
       this.readFont,
       this.readColors,
       this.keyHandler,
+      this.onRecent,
       this.zoom,
       this.isWindowActive}) {
     _contributions = TerminalContributions(onEnvironmentChanged);
@@ -163,6 +166,7 @@ class TerminalPanelModel extends ChangeNotifier {
   final TerminalFontSettings Function()? readFont;
   final TerminalAppearance Function(PanelTerminal)? readColors;
   final TerminalKeyHandler? keyHandler;
+  final void Function(PanelTerminal, bool)? onRecent;
   final ValueChanged<int>? zoom;
   late TerminalContributions _contributions;
   TerminalContributions get contributions => _contributions;
@@ -442,6 +446,7 @@ class TerminalPanelModel extends ChangeNotifier {
           readFont: readFont,
           readColors: readColors,
           keyHandler: keyHandler,
+          onRecent: onRecent,
           zoom: zoom,
           focus: replace?.focus ?? FocusNode(debugLabel: 'terminal input'),
           explorerCwd: explorerCwd,
@@ -563,6 +568,7 @@ class TerminalPanelModel extends ChangeNotifier {
           readFont: readFont,
           readColors: readColors,
           keyHandler: keyHandler,
+          onRecent: onRecent,
           zoom: zoom,
           focus: old.focus,
           explorerCwd: old.explorerCwd,

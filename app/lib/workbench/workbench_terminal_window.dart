@@ -376,6 +376,15 @@ extension _WorkbenchTerminalWindows on _WorkbenchPageState {
         return _focusedTerminalWindow == link && _ownsTerminalWindow(link)
             ? result
             : null;
+      case 'recent':
+        final dirs = value['directories'];
+        if (_focusedTerminalWindow != link ||
+            dirs is! bool ||
+            controller.closed) {
+          return false;
+        }
+        unawaited(_showTerminalRecent(dirs, target: item, detached: link));
+        return true;
       case 'decorations':
         final mode = value['mode'];
         if (_focusedTerminalWindow != link ||

@@ -83,6 +83,9 @@ class _DimensionedViewportState extends State<_DimensionedViewport> {
       metrics: metrics,
       appearance: item.readColors?.call(item),
       keyHandler: item.keyHandler,
+      onRecent: item.onRecent == null
+          ? null
+          : (directories) => item.onRecent!(item, directories),
       onZoom: item.zoom,
       controller: item.controller,
       focusNode: item.focus,

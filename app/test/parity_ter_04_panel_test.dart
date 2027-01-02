@@ -59,6 +59,7 @@ part 'parity_ter_15_marks.dart';
 part 'parity_ter_15_decorations.dart';
 part 'parity_ter_25_guide.dart';
 part 'parity_ter_16_history.dart';
+part 'parity_ter_16_picker.dart';
 part 'parity_ter_14_integration.dart';
 part 'parity_ter_11_copy.dart';
 part 'parity_ter_11_paste.dart';
@@ -314,6 +315,7 @@ void main() {
   _terminalDecorationTests();
   _terminalGuideTests();
   _terminalHistoryTests();
+  _terminalPickerTests();
   _terminalCopyTests();
   _terminalPasteTests();
   _terminalRunTests();

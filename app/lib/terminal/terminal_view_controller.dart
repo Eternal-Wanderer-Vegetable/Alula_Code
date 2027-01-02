@@ -222,6 +222,18 @@ class TerminalViewController extends ChangeNotifier
   late final Future<void> _worker;
   TerminalDimensions? _size;
   int _scroll = 0;
+  int? _previewRow;
+  int _inputVersion = 0;
+  int get inputVersion => _inputVersion;
+
+  /// Coalesce picker moves by absolute row. A frame can still be in flight
+  /// when the picker closes and requests the original viewport.
+  void previewScroll(int row) {
+    if (_stop) return;
+    _scroll = 0;
+    _previewRow = row;
+  }
+
   bool _stop = false;
   TerminalJson? _exit;
   String? _error;
@@ -303,6 +315,8 @@ class TerminalViewController extends ChangeNotifier
   }
 
   void _acceptedInput() {
+    _inputVersion++;
+    _previewRow = null;
     if (screen.viewport != screen.base) _scroll = 100000;
     _hasWrittenData = true;
   }
@@ -346,10 +360,15 @@ class TerminalViewController extends ChangeNotifier
         if (size != null &&
             (size.cols != screen.cols || size.rows != screen.height)) {
           resizeCount++;
+          history?.invalidateRanges();
           _accept(await _bridge.resize(size.cols, size.rows));
           if (_stop) break;
         }
-        final delta = _scroll;
+        final preview = _previewRow;
+        _previewRow = null;
+        final delta = preview == null
+            ? _scroll
+            : preview.clamp(0, screen.base) - screen.viewport;
         _scroll = 0;
         if (delta != 0) {
           _accept(await _bridge.scroll(delta));
