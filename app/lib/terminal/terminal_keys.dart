@@ -2,6 +2,32 @@ import 'package:flutter/services.dart';
 
 import 'terminal_skip_shell.dart';
 
+const terminalPreviousCommand =
+    'workbench.action.terminal.scrollToPreviousCommand';
+const terminalNextCommand = 'workbench.action.terminal.scrollToNextCommand';
+const terminalSelectPreviousCommand =
+    'workbench.action.terminal.selectToPreviousCommand';
+const terminalSelectNextCommand =
+    'workbench.action.terminal.selectToNextCommand';
+const terminalSelectPreviousLine =
+    'workbench.action.terminal.selectToPreviousLine';
+const terminalSelectNextLine = 'workbench.action.terminal.selectToNextLine';
+const terminalCopyLast = 'workbench.action.terminal.copyLastCommand';
+const terminalCopyOutput = 'workbench.action.terminal.copyLastCommandOutput';
+const terminalCopyBoth =
+    'workbench.action.terminal.copyLastCommandAndLastCommandOutput';
+const terminalMarkCommands = {
+  terminalPreviousCommand: '滚动到上一条命令',
+  terminalNextCommand: '滚动到下一条命令',
+  terminalSelectPreviousCommand: '选择到上一条命令',
+  terminalSelectNextCommand: '选择到下一条命令',
+  terminalSelectPreviousLine: '选择到上一行',
+  terminalSelectNextLine: '选择到下一行',
+  terminalCopyLast: '复制上一条命令',
+  terminalCopyOutput: '复制上一条命令的输出',
+  terminalCopyBoth: '复制上一条命令及其输出',
+};
+
 const terminalFindFocus = 'workbench.action.terminal.focusFind';
 const terminalFindHide = 'workbench.action.terminal.hideFind';
 const terminalFindCase = 'workbench.action.terminal.toggleFindCaseSensitive';
@@ -81,6 +107,10 @@ class TerminalKeySettings {
         mnemonics,
         {
           for (final id in const [
+            terminalPreviousCommand,
+            terminalNextCommand,
+            terminalSelectPreviousCommand,
+            terminalSelectNextCommand,
             terminalSelectAllCommand,
             terminalClearSelectionCommand,
             terminalTabModeCommand,

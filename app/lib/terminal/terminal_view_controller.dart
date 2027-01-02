@@ -190,6 +190,8 @@ class TerminalViewController extends ChangeNotifier
   @override
   Future<TerminalJson?> selection(TerminalJson request) async {
     if (_stop || request['content'] != screen.content) return null;
+    // Reuse the focused renderer's read-only channel for mark navigation.
+    if (request['commands'] == true) return commands();
     try {
       final result = await _bridge.selection(request);
       return !_stop && result['content'] == screen.content ? result : null;
