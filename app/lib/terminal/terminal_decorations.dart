@@ -274,6 +274,13 @@ extension _TerminalDecorations on _TerminalViewportState {
               const PopupMenuItem(value: 'html', child: Text('复制输出为 HTML')),
             ],
             const PopupMenuDivider(),
+            if (widget.onRecent != null) ...[
+              const PopupMenuItem(
+                  value: terminalRecentCommand, child: Text('运行最近的命令')),
+              const PopupMenuItem(
+                  value: terminalRecentDirectory, child: Text('转到最近的目录')),
+              const PopupMenuDivider(),
+            ],
             const PopupMenuItem(value: 'learn', child: Text('了解 Shell 集成')),
           ]);
       if (!mounted || action == null || !valid()) return;
@@ -296,6 +303,10 @@ extension _TerminalDecorations on _TerminalViewportState {
         if (choice != null && valid()) {
           widget.appearance?.changeDecorations?.call(choice);
         }
+        return;
+      }
+      if (terminalRecentCommands.containsKey(action)) {
+        widget.onRecent?.call(action == terminalRecentDirectory);
         return;
       }
       if (action == 'learn') {

@@ -2,6 +2,13 @@ import 'package:flutter/services.dart';
 
 import 'terminal_skip_shell.dart';
 
+const terminalRecentCommand = 'workbench.action.terminal.runRecentCommand';
+const terminalRecentDirectory = 'workbench.action.terminal.goToRecentDirectory';
+const terminalRecentCommands = {
+  terminalRecentCommand: '运行最近的命令...',
+  terminalRecentDirectory: '转到最近的目录...',
+};
+
 const terminalPreviousCommand =
     'workbench.action.terminal.scrollToPreviousCommand';
 const terminalNextCommand = 'workbench.action.terminal.scrollToNextCommand';

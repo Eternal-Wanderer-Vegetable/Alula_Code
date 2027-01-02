@@ -10,6 +10,7 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
 
   void _syncTerminalContext() {
     if (!mounted || _disposing) return;
+    _validateRecentPicker?.call();
     final count = _terminalPanel.allSessions.length;
     final editor = _editorTerminal;
     final floating = _focusedTerminalWindow;
@@ -95,6 +96,12 @@ extension _WorkbenchTerminalPanel on _WorkbenchPageState {
           runWithArguments: arguments));
     }
 
+    for (final entry in terminalRecentCommands.entries) {
+      register(entry.key, entry.value,
+          () => _showTerminalRecent(entry.key == terminalRecentDirectory),
+          when: 'terminalProcessSupported || terminalHasBeenCreated',
+          enablement: '!terminalStarting && !inTerminalRunCommandPicker');
+    }
     register(clearTerminalHistory, '清除上一会话历史记录', () async {
       final history = _terminalPanel.history;
       if (history == null) return;

@@ -509,6 +509,12 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
           chord.key == LogicalKeyboardKey.keyW &&
           _key(_focus, event) == KeyEventResult.handled;
     }
+    if (terminalRecentCommands.containsKey(id)) {
+      if (event is KeyDownEvent && _active && !_deciding) {
+        _queue('recent', {'directories': id == terminalRecentDirectory});
+      }
+      return true;
+    }
     if (terminalMarkCommands.containsKey(id)) {
       if (!TerminalViewport.canMark(_focus, id)) return false;
       if (event is KeyDownEvent) {
@@ -609,6 +615,11 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
       metrics: metrics,
       appearance: _appearance,
       keyHandler: _localKey,
+      onRecent: (directories) {
+        if (_active && !_deciding) {
+          _queue('recent', {'directories': directories});
+        }
+      },
       tabFocus: _tabOverride,
       onZoom: (delta) => _queue('zoom', {'delta': delta}),
       focusNode: _focus,

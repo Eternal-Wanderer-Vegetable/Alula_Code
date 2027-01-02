@@ -50,6 +50,7 @@ class TerminalViewport extends StatefulWidget {
       this.onZoom,
       this.appearance,
       this.keyHandler,
+      this.onRecent,
       this.tabFocus,
       this.metrics = const TerminalMetrics(),
       this.onSelection});
@@ -61,6 +62,7 @@ class TerminalViewport extends StatefulWidget {
   final TerminalMetrics metrics;
   final TerminalAppearance? appearance;
   final TerminalKeyHandler? keyHandler;
+  final ValueChanged<bool>? onRecent;
   final bool? tabFocus;
   final ValueChanged<int>? onZoom;
   final ValueChanged<String>? onSelection;
@@ -86,6 +88,23 @@ class TerminalViewport extends StatefulWidget {
   // Reserve both lanes before the first shell output. Detecting OSC 633 or
   // toggling decorations must not reflow an already running ConPTY session.
   static const workbenchInsets = EdgeInsets.only(left: 20, right: 6);
+
+  // Quick input owns focus during preview. Only paint while the original
+  // viewport is still showing the command's buffer generation.
+  static void previewRecent(FocusNode node, int content,
+      {int? start, int? last}) {
+    final state = _findOwner(node);
+    if (state == null ||
+        !state.mounted ||
+        !state.widget.visible ||
+        state._screen.content != content) {
+      return;
+    }
+    final marks = state._marks..reset();
+    marks.content = content;
+    marks.highlight = start == null ? null : (row: start, last: last ?? start);
+    state._refreshMarks();
+  }
 
   static bool findVisible(FocusNode node) => _findOwner(node)?._find != null;
   static void findCommand(FocusNode node, String id) {

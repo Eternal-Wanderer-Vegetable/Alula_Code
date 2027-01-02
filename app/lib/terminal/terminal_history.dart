@@ -213,6 +213,26 @@ class TerminalHistory {
     return flush();
   }
 
+  // Workspace pins share the same bounded, locked writer. Only opaque item
+  // identifiers are stored. Pins cannot resurrect deleted or hidden entries.
+  Future<List<String>> recentPins(String scope) async {
+    if (!RegExp(r'^[a-f0-9]{16}$').hasMatch(scope)) return const [];
+    final data = await _snapshot('$path.pins/$scope.json');
+    return data.commands.keys.toList(growable: false);
+  }
+
+  Future<bool> setRecentPin(String scope, String id, bool pinned) {
+    if (!RegExp(r'^[a-f0-9]{16}$').hasMatch(scope) ||
+        !RegExp(r'^[a-f0-9]{64}$').hasMatch(id)) {
+      return Future.value(false);
+    }
+    return _save('$path.pins/$scope.json', 64, (
+      commands: <String, String?>{id: pinned ? '' : null},
+      dirs: <String, String?>{},
+      clear: false
+    ));
+  }
+
   Future<void> clearPrevious() {
     _clear = true;
     _commands.clear();
@@ -227,8 +247,14 @@ class TerminalHistorySession {
   final TerminalHistory _owner;
   final String shell;
   final String authority;
-  final _commands = <String>{};
-  final _dirs = <String>{};
+  final _commands = <String, int>{};
+  final _dirs = <String, int>{};
+  int _geometry = 0;
+
+  // ConPTY can repaint the screen after a resize without replaying the
+  // original OSC markers. Keep the text but retire those output ranges.
+  void invalidateRanges() => _geometry++;
+  bool canPreview(String command) => _commands[command] == _geometry;
 
   bool get enabled => _owner.limit > 0;
 
@@ -248,16 +274,19 @@ class TerminalHistorySession {
       }
       final current = directory ? _dirs : _commands;
       current.remove(value);
-      current.add(value);
+      current[value] = _geometry;
       while (current.length > _maximum) {
-        current.remove(current.first);
+        current.remove(current.keys.first);
       }
       _owner._edit(value, directory ? authority : shell, directory);
     }
   }
 
   Future<List<TerminalHistoryEntry>> entries(
-      {bool directories = false, bool native = true, String? executing}) async {
+      {bool directories = false,
+      bool native = true,
+      bool refreshNative = false,
+      String? executing}) async {
     final max = _owner.limit;
     if (max == 0) return const [];
     await _owner.flush();
@@ -275,7 +304,8 @@ class TerminalHistorySession {
       }
     }
 
-    for (final value in (directories ? _dirs : _commands).toList().reversed) {
+    for (final value
+        in (directories ? _dirs : _commands).keys.toList().reversed) {
       add(value, TerminalHistorySource.current);
     }
     final bucket = directories ? stored.dirs : stored.commands;
@@ -289,6 +319,7 @@ class TerminalHistorySession {
           windows: _owner.windows,
           environment: _owner.environment ?? Platform.environment);
       if (source != null) {
+        if (refreshNative) _owner._files.remove(shell);
         final values = await _owner._files
             .putIfAbsent(shell, () => _readShell(source, shell));
         for (final value in values) {

@@ -5,6 +5,10 @@
 
 ## Current State（当前状态，2027-01-02 更新）
 
+### P10 / feat-032 · TER-16 最近命令与目录选择器（#876）
+
+[#876 最近命令与目录选择器](docs/diagnostics/2027-01-02-p10/parity-ter-16-picker.md)。QuickInput 接通历史分组、筛选、固定、预览、复制、插入、运行、移除和清除。Windows 已验证 ConPTY 字节、PowerShell 与 Git Bash 目录、切窗和失效保护。剪贴板通道与辅助窗交接为模拟，Unix 交互未验。
+
 ### P10 / feat-032 · TER-16 最近命令、目录与原生历史（#875）
 
 [#875 最近命令、目录与原生历史](docs/diagnostics/2027-01-02-p10/parity-ter-16-history.md)。ABI 142 分批捕获已完成命令和目录。按 shell 区分命令，同一应用数据目录跨窗、工作区和用户档案共享持久记录。Windows Release 双窗、两根、PowerShell、Git Bash 和重启实测通过。原生文件只读，Unix 实机及远程环境未验。

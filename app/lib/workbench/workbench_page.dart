@@ -156,6 +156,7 @@ import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_history.dart';
 import '../terminal/terminal_paste.dart';
 import '../terminal/terminal_run.dart';
+import '../terminal/terminal_recent.dart';
 import '../terminal/terminal_window.dart';
 import '../terminal/terminal_viewport.dart';
 import '../terminal/terminal_keys.dart';
@@ -371,6 +372,7 @@ part 'workbench_terminal_editor.dart';
 part 'workbench_terminal_window.dart';
 part 'workbench_terminal_entry.dart';
 part 'workbench_terminal_run.dart';
+part 'workbench_terminal_recent.dart';
 part 'workbench_external_terminal.dart';
 part 'workbench_terminal_changes.dart';
 part 'workbench_terminal_explorer.dart';
@@ -1516,6 +1518,7 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   TerminalFontSettings? _cachedTerminalFont;
   late final _terminalPanel = TerminalPanelModel(
     history: TerminalHistory(
+      environment: widget.terminalProfileProbe.environment,
       path: p.join(
         p.dirname(widget.recentHistoryPath ?? widget.sessionStore.resolvePath()),
         'terminal-history.json',
@@ -1526,6 +1529,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     readFont: _readTerminalFont,
     readColors: _readTerminalColors,
     keyHandler: _dispatchTerminalKey,
+    onRecent: (item, directories) =>
+        unawaited(_showTerminalRecent(directories, target: item)),
     zoom: (delta) => unawaited(_zoomTerminal(delta)),
     onExit: _terminalExited, onEnvironmentChanged: _scheduleTerminalChanges,
     isWindowActive: (item) => mounted && !_disposing &&
@@ -1542,6 +1547,8 @@ class _WorkbenchPageState extends State<WorkbenchPage>
   void _updateTerminalEditors(VoidCallback mutate) => setState(mutate);
   bool _terminalConfirmationPending = false;
   bool _runningTerminalText = false;
+  bool _terminalRecentOpen = false;
+  VoidCallback? _validateRecentPicker;
   int? _terminalRunTarget, _lastPanelTerminal;
   Object? _terminalPicker;
   bool _openingExplorerTerminals = false;
