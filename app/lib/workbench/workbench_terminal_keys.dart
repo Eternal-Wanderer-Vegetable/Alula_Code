@@ -2,6 +2,28 @@ part of 'workbench_page.dart';
 
 extension _WorkbenchTerminalKeys on _WorkbenchPageState {
   void _registerTerminalKeys() {
+    for (final entry in terminalMarkCommands.entries) {
+      _commands.register(Command(
+        id: entry.key,
+        title: entry.value,
+        category: '终端',
+        shortcut: _keybindings.shortcutFor(entry.key),
+        when: 'terminalIsOpen',
+        run: () async {
+          final item = _commandTerminal;
+          if (item == null || item.controller.closed) return;
+          if (item.focus.context == null) _switchTerminal(item.id);
+          if (!item.focus.hasPrimaryFocus) {
+            item.focus.requestFocus();
+            await WidgetsBinding.instance.endOfFrame;
+          }
+          if (mounted && !_disposing && identical(_commandTerminal, item)) {
+            await TerminalViewport.markCommand(item.focus, entry.key);
+          }
+        },
+      ));
+    }
+
     for (final entry in terminalFindCommands.entries) {
       _commands.register(Command(
         id: entry.key,
@@ -120,6 +142,10 @@ extension _WorkbenchTerminalKeys on _WorkbenchPageState {
         binding.isUnbound ||
         !settings.intercept(binding.commandId, meta: chord.meta) ||
         !_commands.isEnabled(binding.commandId)) {
+      return false;
+    }
+    if (terminalMarkCommands.containsKey(binding.commandId) &&
+        !TerminalViewport.canMark(item.focus, binding.commandId)) {
       return false;
     }
     if (event is KeyDownEvent || binding.commandId == sendSequenceCommand) {

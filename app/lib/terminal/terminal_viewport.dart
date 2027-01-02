@@ -22,6 +22,7 @@ import 'terminal_renderer.dart';
 import 'terminal_view_controller.dart';
 
 part 'terminal_selection.dart';
+part 'terminal_marks.dart';
 
 /// The owning session outlives this widget when hidden or reparented.
 class TerminalViewport extends StatefulWidget {
@@ -72,6 +73,20 @@ class TerminalViewport extends StatefulWidget {
     if (state != null) unawaited(state._findCommand(id));
   }
 
+  static bool canMark(FocusNode node, String id) {
+    final view = _focusedState(node);
+    return view != null && _canNavigate(view._screen, id);
+  }
+
+  static Future<bool> markCommand(FocusNode node, String id) =>
+      _focusedState(node)?._markCommand(id) ?? Future.value(false);
+
+  static Future<bool> scrollToMark(FocusNode node, String start,
+          {String? end, bool highlight = false}) =>
+      _focusedState(node)
+          ?._markCommand(null, start: start, end: end, highlight: highlight) ??
+      Future.value(false);
+
   static Future<bool> copyAndClear(FocusNode node) =>
       _focusedState(node)?._copy(clear: true) ?? Future.value(false);
 
@@ -117,6 +132,8 @@ class _TerminalViewportState extends State<TerminalViewport>
   final _local = FocusNode(debugLabel: 'terminal');
   final _glyphs = TerminalGlyphs();
   final _renderer = TerminalRenderer();
+  final _marks = _MarkState();
+  void _refreshMarks() => setState(() {});
 
   void _configureRenderer() {
     unawaited(_renderer
@@ -191,6 +208,7 @@ class _TerminalViewportState extends State<TerminalViewport>
   bool _sendInput(String text) {
     final owner = widget.controller;
     final accepted = owner.send(text);
+    if (accepted) _marks.reset();
     final settings = widget.appearance?.echo;
     if (!accepted ||
         _ime?.composing == true ||
@@ -375,6 +393,7 @@ class _TerminalViewportState extends State<TerminalViewport>
     super.didUpdateWidget(old);
     final replaced = !identical(old.controller, widget.controller);
     if (replaced || old.focusNode != widget.focusNode || !widget.visible) {
+      _marks.reset();
       _focusGeneration++;
       _prompt?.cancel();
       _releaseFind();
@@ -407,6 +426,7 @@ class _TerminalViewportState extends State<TerminalViewport>
 
   @override
   void dispose() {
+    _marks.reset();
     _stopBlink();
     _forgetSelection();
     _prompt?.cancel();
@@ -435,6 +455,9 @@ class _TerminalViewportState extends State<TerminalViewport>
     }
     _checkMouseMode();
     _echo?.observe(widget.controller.screen);
+    if (widget.controller.closed || _marks.content != _screen.content) {
+      _marks.reset();
+    }
     _selectionFrame();
     if (_origin == null) _anchor = null;
     setState(() {});
@@ -606,6 +629,21 @@ class _TerminalViewportState extends State<TerminalViewport>
       return KeyEventResult.skipRemainingHandlers;
     }
     if (widget.keyHandler == null) {
+      if ((mac ? meta && !control : control && !meta) &&
+          !alt &&
+          (shift ||
+              MediaQuery.maybeOf(context)?.accessibleNavigation != true) &&
+          (key == LogicalKeyboardKey.arrowUp ||
+              key == LogicalKeyboardKey.arrowDown)) {
+        final up = key == LogicalKeyboardKey.arrowUp;
+        final id = shift
+            ? (up ? terminalSelectPreviousCommand : terminalSelectNextCommand)
+            : (up ? terminalPreviousCommand : terminalNextCommand);
+        if (settings.intercept(id, meta: meta) && _canNavigate(_screen, id)) {
+          if (event is KeyDownEvent) unawaited(_markCommand(id));
+          return KeyEventResult.handled;
+        }
+      }
       String? find;
       if ((mac ? meta : control) &&
           !shift &&
@@ -1108,7 +1146,7 @@ class _TerminalViewportState extends State<TerminalViewport>
                 : composing
                     ? TerminalPreedit(input.currentTextEditingValue,
                         widget.metrics, screen.cursor)
-                    : null,
+                    : _markPainter(),
             size: constraints.constrain(Size(screen.cols * widget.metrics.width,
                 screen.height * widget.metrics.height)),
           )),

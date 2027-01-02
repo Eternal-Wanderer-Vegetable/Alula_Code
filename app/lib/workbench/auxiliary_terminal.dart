@@ -507,6 +507,13 @@ class _AuxiliaryTerminalWindowState extends State<_AuxiliaryTerminalWindow>
           chord.key == LogicalKeyboardKey.keyW &&
           _key(_focus, event) == KeyEventResult.handled;
     }
+    if (terminalMarkCommands.containsKey(id)) {
+      if (!TerminalViewport.canMark(_focus, id)) return false;
+      if (event is KeyDownEvent) {
+        unawaited(TerminalViewport.markCommand(_focus, id));
+      }
+      return true;
+    }
     if (terminalFindCommands.containsKey(id)) {
       if (event is KeyDownEvent) TerminalViewport.findCommand(_focus, id);
       return true;

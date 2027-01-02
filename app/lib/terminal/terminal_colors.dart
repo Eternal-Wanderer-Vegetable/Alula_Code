@@ -86,6 +86,7 @@ class TerminalAppearance {
         'terminal.foreground',
         'terminalCursor.background',
         'terminalCursor.foreground',
+        'focusBorder',
         'terminal.findMatchBackground',
         'terminal.findMatchBorder',
         'terminal.findMatchHighlightBackground',

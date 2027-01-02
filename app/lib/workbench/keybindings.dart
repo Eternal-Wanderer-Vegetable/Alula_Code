@@ -1098,6 +1098,15 @@ class KeybindingSet {
     const focus = 'terminalFocus';
     const selected = 'terminalFocus && terminalTextSelected';
     const search = 'terminalFocusInAny || terminalFindFocus';
+    final modifier = mac ? 'cmd' : 'ctrl';
+    for (final (key, scroll, select) in [
+      ('arrowup', terminalPreviousCommand, terminalSelectPreviousCommand),
+      ('arrowdown', terminalNextCommand, terminalSelectNextCommand),
+    ]) {
+      yield ('$modifier+$key', KeybindingBinding(commandId: scroll,
+          when: 'terminalFocus && !accessibilityModeEnabled'));
+      yield ('$modifier+shift+$key', KeybindingBinding(commandId: select, when: focus));
+    }
     yield (mac ? 'cmd+f' : 'ctrl+f',
         const KeybindingBinding(commandId: terminalFindFocus, when: search));
     for (final key in ['escape','shift+escape']) {

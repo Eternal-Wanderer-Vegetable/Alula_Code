@@ -68,7 +68,7 @@ Map<String, int?> resolveTerminalGridColors(
   return {
     for (final id in themeColorRecipes.keys)
       if (id.startsWith('terminal.') || id.startsWith('terminalCursor.') ||
-          id == 'panel.background' || id == 'editor.background')
+          id == 'focusBorder' || id == 'panel.background' || id == 'editor.background')
         id: resolver.color(id)?.argb,
   };
 }
