@@ -281,7 +281,8 @@ class TerminalViewController extends ChangeNotifier
     if (_stop || text.isEmpty || text.length > 100000 || _input.length >= 256) {
       return false;
     }
-    return _enqueue(utf8.encode(text));
+    return _enqueue(utf8.encode(text),
+        typed: onInputAccepted != null && !_nonTyping.hasMatch(text));
   }
 
   @override
@@ -319,17 +320,26 @@ class TerminalViewController extends ChangeNotifier
     return true;
   }
 
-  bool _enqueue(Uint8List bytes) {
+  // No input content is retained by this notification.
+  ValueChanged<bool>? onInputAccepted;
+  static final _nonTyping = RegExp(r'[\x00-\x1f\x7f-\x9f]');
+  bool _enqueue(Uint8List bytes, {bool typed = false}) {
     if (!_input.add(bytes)) return false;
-    _acceptedInput();
+    _acceptedInput(typed: typed);
     return true;
   }
 
-  void _acceptedInput() {
+  void _acceptedInput({bool typed = false}) {
     _inputVersion++;
     _previewRow = null;
     if (screen.viewport != screen.base) _scroll = 100000;
     _hasWrittenData = true;
+    try {
+      onInputAccepted?.call(typed);
+    } on Object {
+      // A failed suggestion observer must never turn admitted input into
+      // a failed send: a caller could retry and duplicate it in the shell.
+    }
   }
 
   @override

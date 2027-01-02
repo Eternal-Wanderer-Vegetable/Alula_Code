@@ -155,6 +155,7 @@ import '../terminal/terminal_changes.dart';
 import '../terminal/terminal_panel.dart';
 import '../terminal/terminal_history.dart';
 import '../terminal/terminal_links.dart';
+import '../terminal/terminal_suggest.dart';
 import '../terminal/terminal_paste.dart';
 import '../terminal/terminal_run.dart';
 import '../terminal/terminal_recent.dart';
@@ -701,6 +702,7 @@ class WorkbenchPage extends StatefulWidget {
     this.gitHubAccounts = const GitHubCliAccounts(),
     this.gitHubLinkOpener,
     this.terminalLinkServices = const TerminalLinkServices(),
+    this.terminalCompletionProviders = const [],
     this.onWorkbenchColorsChanged,
     this.onAuxiliaryFocusContextChanged,
     this.explorerPathRevealer,
@@ -857,6 +859,7 @@ class WorkbenchPage extends StatefulWidget {
   final GitHubAccountProvider gitHubAccounts;
   final Future<bool> Function(Uri)? gitHubLinkOpener;
   final TerminalLinkServices terminalLinkServices;
+  final List<TerminalCompletionProvider> terminalCompletionProviders;
 
   static final LayoutStore _defaultStore = LayoutStore();
   static final SessionStore _defaultSessionStore = SessionStore();
@@ -1532,6 +1535,25 @@ class _WorkbenchPageState extends State<WorkbenchPage>
     ),
     readFont: _readTerminalFont,
     readColors: _readTerminalColors,
+    providers: widget.terminalCompletionProviders,
+    suggestContext: (item) {
+      final config = _currentExplorerSettings.configuration;
+      final source = config.forResource(item.resourceUri);
+      final floating = _focusedTerminalWindow;
+      return (
+        focused: mounted && !_disposing && !_closingWorkbenchWindow &&
+            !_profileSwitchPending && !_terminalConfirmationPending &&
+            (floating == null
+                ? _mainWindowFocused != false && item.focus.hasPrimaryFocus &&
+                    _windowForTerminal(item) == null
+                : floating.item == item && !floating.lost && !floating.deciding),
+        trusted: config.workspaceTrusted,
+        version: (config, _workspaceTrustGeneration, _quickOpenWorkspaceGeneration,
+            _mainNativeFocusGeneration, _activeProfileId, floating),
+        settings: TerminalSuggestSettings.read((key) => source.getValue(key),
+            providerIds: item.suggestions.providers.map((p) => p.id)),
+      );
+    },
     openLink: (item, cell) => unawaited(_openTerminalLinks(
         item, terminalDetectedLink, cell: cell)),
     linkContext: (item) {
@@ -24909,6 +24931,11 @@ class _WorkbenchPageState extends State<WorkbenchPage>
       _pruneExplorerMultiSelection();
     });
     if (previous != null) {
+      if (widget.terminalCompletionProviders.isNotEmpty) {
+        for (final item in _terminalPanel.allSessions) {
+          item.suggestions.cancel();
+        }
+      }
       _refreshFileAssociations(previous.configuration, settings.configuration);
       _scheduleTerminalChanges();
       if (_terminalWindows.isNotEmpty) _syncTerminalWindows();
